@@ -24,6 +24,26 @@ python -B formal/f0.py
 python -B formal/test_f0.py
 ```
 
+### 2.1 P1 符号模型
+
+同一份[双机调度声明](examples/two_machines.json)可绑定多个规模。以下 Python 代码在项目根目录运行，得到最大完工时间 6。输入和决策向量在绑定时检查长度与元素类型。
+
+```python
+from core.math import load
+from core.problem import declare
+
+problem = declare(load("examples/two_machines.json"))
+instance = problem.bind(load("legacy/models/five_jobs.json"))
+print(instance.evaluate({"m": [1, 1, 0, 0, 0]}))
+```
+
+运行下列命令可检查旧命令兼容性、符号项与实例绑定，并生成每个指派的机器可读对照记录。对照结果只覆盖列出的输入。
+
+```powershell
+python -B -m unittest discover -s tests
+python -B -m tests.differential.replay
+```
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

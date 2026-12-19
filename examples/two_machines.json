@@ -1,0 +1,12 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"n": "Nat", "p": ["Vec", "n", "Nat"]},
+  "decisions": {"m": {"type": ["Vec", "n", "Nat"], "domain": [0, 1]}},
+  "assumptions": [],
+  "constraints": [],
+  "direction": "minimize",
+  "objective": ["max",
+    ["sum", "i", "n", ["*", ["at", "p", "i"], ["at", "m", "i"]]],
+    ["sum", "i", "n", ["*", ["at", "p", "i"], ["-", 1, ["at", "m", "i"]]]]
+  ]
+}
