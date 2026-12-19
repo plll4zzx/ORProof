@@ -1,0 +1,14 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat", "capacity": "Nat",
+    "w": ["Vec", "n", "Nat"], "v": ["Vec", "n", "Int"]
+  },
+  "decisions": {"x": {"type": ["Vec", "n", "Nat"], "domain": [0, 1]}},
+  "assumptions": [],
+  "constraints": [
+    ["<=", ["sum", "i", "n", ["*", ["at", "w", "i"], ["at", "x", "i"]]], "capacity"]
+  ],
+  "direction": "maximize",
+  "objective": ["sum", "i", "n", ["*", ["at", "v", "i"], ["at", "x", "i"]]]
+}

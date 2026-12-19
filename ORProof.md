@@ -44,6 +44,17 @@ python -B -m unittest discover -s tests
 python -B -m tests.differential.replay
 ```
 
+### 2.2 从两个入口检查背包决策
+
+新[背包模型](examples/knapsack.json)将容量、重量和价值作为参数。旧模型把这些数值写在声明里。下面两条命令都应得到可行、最大化、价值 15。`evaluated` 只表示求值成功，是否可行单独看 `feasible`。
+
+```powershell
+python -B -m frontends examples/knapsack.json --dialect orproof.problem.v1 --data examples/items.json --point examples/pack.point.json
+python -B -m frontends legacy/models/knapsack.orp --dialect legacy.v04 --point examples/pack.point.json
+```
+
+[旧格式适配器](frontends/legacy_v04.py)支持整数标量、一维数组、整数区间、索引、加减乘、求和、二元最大最小和简单比较。暂未支持矩阵、取模或全异约束，相关模型仍用历史入口。两个入口都不执行输入文件中的宿主代码。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
