@@ -145,6 +145,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [分析模型核验指南](docs/analysis-bounds.md)展示如何从双机调度程序构造分支、重放线性组合并回传保证，如何由抽象点恢复执行，以及如何将组合规则用于生产费用下界。
 
+### 2.22 保证驱动的参数推导
+
+[参数推导指南](docs/parameter-derivation.md)从双机调度的性能要求反推提前处理阈值，重放带来源的消元证书，并导出通过 Lean 核验的新程序。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

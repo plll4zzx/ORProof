@@ -90,9 +90,12 @@ def derive(program, task, paths):
     goal = Row.make("quality", dict(base=ratio.numerator, z=-ratio.denominator), 0,
                     dict(guarantee=task.target, task=task.id, reference=task.reference_id))
 
-    def row(name, terms, lemma, *indices, constant=0):
+    def row(name, terms, lemma, *indices, constant=0, parameter=None):
         origins = [dict(block=i, path=blocks[i].path, op=blocks[i].op) for i in indices]
-        return Row.make(name, terms, constant, dict(lemma=lemma, origins=origins))
+        source = dict(lemma=lemma, origins=origins)
+        if parameter is not None:
+            source["parameter"] = dict(axis="base", factor=parameter, guard=blocks[10].args[0].id)
+        return Row.make(name, terms, constant, source)
 
     base = row("base", dict(base=1), "Nat", 6)
     zero = (base, row("zeroB", dict(base=-1), "zeroOK", 6), row("zeroZ", dict(z=-1), "zeroOK", 2, 22))
@@ -110,12 +113,12 @@ def derive(program, task, paths):
             rows = (*common, row("idleA", dict(a=-1), "initOK", 3),
                     row("idleB", dict(b=-1), "initOK", 3))
         elif tag == "small":
-            rows = (*common, row("small", dict(base=t, q=-1), "scanOK", 10))
+            rows = (*common, row("small", dict(base=t, q=-1), "scanOK", 10, parameter=1))
         else:
             side = "a" if tag == "largeLeft" else "b"
             rows = (*common,
                     row("large", dict(q=t.denominator, base=-t.numerator), "scanOK", 10, constant=-1),
-                    row("carried", {side: 1, "base": -t}, "firstOK", 10, 11, 16, 21))
+                    row("carried", {side: 1, "base": -t}, "firstOK", 10, 11, 16, 21, parameter=-1))
         branches.append(Branch(tag, VARIABLES, rows, goal))
     files = ("ORProof/Performance.lean", "ORProof/Allocation.lean", "ORProof/Analysis.lean",
              "../library/schedule_model.py", "../library/performance.py", "../core/analysis/linear.py",
