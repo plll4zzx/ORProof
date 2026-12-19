@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-02，下一项是 P5-03 的冻结选型。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度示例属于开发集。
+当前开发已推进到 P5-03 的[冻结选型](selection.md)，下一项是 P5-04 的联合搜索。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -47,7 +47,7 @@ Table 2-2-1. 算法搜索、Agent 与扩展的代表性证据。
 | R12 | 保证反推条件 | 部分 | [projection.py](../core/analysis/projection.py)、[threshold.py](../library/threshold.py) | [withdrawn_sources_and_changed_chooser](../tests/test_parameter_projection.py)、[non_scheduling_projection_with_nonunit_coefficients](../tests/test_parameter_projection.py) | [capacity](../formal/ORProof/Allocation.lean) | 扩展单参数仿射推导及必要条件 |
 | R13 | 结构搜索 | 部分 | [patches.py](../core/synthesis/patches.py)、[schedule_search.py](../library/schedule_search.py) | [new_subroutine_and_score_without_proof_rule](../tests/test_synthesis.py)、[original_locations_and_lean_recheck](../tests/test_schedule_rewrites.py) | [permutation](../formal/ORProof/Indexed.lean) | 扫描补丁由 Agent 提交，独立发现未验收 |
 | R14 | 反例筛选 | 案例核验 | [queue.py](../core/synthesis/queue.py) | [real_counterexample_does_not_transfer_to_repaired_program](../tests/test_synthesis.py)、[abstract_violation_cannot_reject](../tests/test_synthesis.py) | - | 仅按已重放的具体失败排除当前程序 |
-| R15 | 冻结与选择 | 待实施 | - | - | - | P5-03 固定协议、训练选择、留出隔离和停止报告 |
+| R15 | 冻结与选择 | 案例核验 | [evaluation.py](../core/synthesis/evaluation.py)、[rounds.py](../core/synthesis/rounds.py) | [kernel_freeze_then_evaluate](../tests/test_selection.py)、[no_retuning_or_repeated_evaluation](../tests/test_selection.py)、[no_sufficient_parameter_keeps_class_open](../tests/test_selection.py) | - | 同一宿主轮次内隔离留出评价，独立盲测仍需数据保管 |
 | R16 | 增量重验 | 部分 | [derivation.py](../core/derivation.py) | [withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py) | - | 程序、方向和后端信任策略的全量对照待补 |
 | R17 | 结构化反馈 | 部分 | [data.py](../core/math/data.py)、[synthesize.py](../frontends/synthesize.py) | [hole_blocks_only_reached_path](../tests/test_program.py)、[forged_checkpoint_and_changed_host](../tests/test_synthesis.py) | - | Agent 只读机器报告完成修复的实验待做 |
 | R18 | 权限与修订 | 部分 | [patches.py](../core/synthesis/patches.py) | [locked_sites_local_writes_and_types](../tests/test_synthesis.py)、[seed_and_independent_revision](../tests/test_synthesis.py) | - | 统一撤销协议和历史恢复待补 |

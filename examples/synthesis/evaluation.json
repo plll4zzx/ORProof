@@ -1,0 +1,26 @@
+{
+  "schema": "orproof.evaluation.v1",
+  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+  "training": [
+    "9c7820501dfa6923317fba73ccbe5d78eb1812a9287cb41869c518ccc0379a8b",
+    "b002cd8d0cbae22167ccbcd69c96a74ca926d2fd537bdac33f9aff6915fb971e",
+    "8a67f0ba43e90a38a14071808a24056340e272aa3c1d1def1c665d979865f3eb"
+  ],
+  "held_out": [
+    "ff8cbd7b3258ac2624a7077939f383456a825a712dbf6f6d4193d52a9d650b6b",
+    "5952716b2b727d6c43af6fc5f9d04193f5d8664c0401682868dbdd69231b64ff",
+    "aaca8bbe2aa1d53a4bebc83b48f818fb73ed70a032c081dceaf7e6144139c697"
+  ],
+  "limits": {
+    "candidates": 5,
+    "paths": 1000,
+    "fuel": 100000,
+    "limit": 100000
+  },
+  "comparison": "lexicographic",
+  "metrics": [
+    "objective",
+    "reads"
+  ],
+  "aggregation": "mean_of_worst_paths"
+}

@@ -13,7 +13,7 @@ def screen(space, revision, instances, limits, previous=None):
     """A negative decision requires a concrete, independently replayable execution."""
     task, program = space.task, revision.program
     trials = []
-    result = dict(status="screened", training=trials, family="open", witness=None)
+    result = dict(status="screened", trials=trials, family="open", witness=None)
     for instance in instances:
         search = explore(program, task, instance, **limits)
         leaves = search["executions"]
@@ -74,6 +74,7 @@ class Queue:
             entry = pending.pop(0)
             rev = revisions[entry["revision"]["id"]]
             outcome = screen(self.space, rev, self.instances, self.limits, previous)
+            outcome["training"] = outcome.pop("trials")
             hints = [self.hint(rev, point) for point in self.points] if entry["origin"] != "seed" else []
             record = dict(entry, **outcome, hints=hints, expansion=None)
             if entry["origin"] == "agent":
