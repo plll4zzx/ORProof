@@ -118,6 +118,7 @@ class CostTests(unittest.TestCase):
     def test_replay_unmetered_schema_keeps_old_scope(self):
         i, t, p = jobs(0), scheduling_task(), simple("assert true")
         old = run(p, t, i)
+        old.pop("implementation")
         old.pop("cost")
         old["schema"] = "orproof.execution.v1"
         old["evidence"]["cost"] = "instrumented_blocks.v1"

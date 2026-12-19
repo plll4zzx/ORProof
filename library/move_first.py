@@ -239,13 +239,14 @@ def generate(program, task):
     exact scanSound (by omega) _ (packOK n p)""", "/body", ["referenceOK", "callOK", "scanOK", "packOK"])
     source += "".join(f"run_cmd ORProof.audit `{node['name']}\n" for node in nodes)
     files = ("ORProof/Loop.lean", "ORProof/Indexed.lean", "ORProof/Allocation.lean", "ORProof/Audit.lean",
-             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "kernel.py", "loops.py", "indexed.py",
+             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "kernel.py", "loops.py", "indexed.py", "receipts.py",
              "../library/move_first.py", "../core/program/lower.py", "../core/math/terms.py",
              "../core/problem/__init__.py", "../core/contracts/spec.py", "../core/analysis/spec.py",
              "../frontends/program_text.py")
     hashes = {f: digest((ROOT / f).read_text(encoding="utf8")) for f in files}
     scope = dict(rule=RULE, subject=subject.id, task=task.id, contract=task.contract.id, program=program.id,
                  problem=program.problem, domain="family", actions=task.contract.actions, trust=task.trust,
+                 computation=task.computation.id,
                  reference=task.reference_id, target_sha256=digest(source), sources=hashes)
     for node in nodes:
         node["id"] = identity("loop-goal.v1", [scope, node["name"], node["formula"], node["dependencies"]])

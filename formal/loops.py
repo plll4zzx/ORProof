@@ -4,6 +4,7 @@ import subprocess
 
 from core.math import Diagnostic, fields, identity
 from .kernel import ROOT, build, check_module, digest, lake
+from .receipts import index
 
 RULE = "orproof.total-loop.v1"
 _UNSAVED = object()
@@ -176,11 +177,12 @@ def generate(program, task):
     names = [x["name"] for x in nodes]
     source += "".join(f"run_cmd ORProof.audit `{name}\n" for name in names)
     files = ("ORProof/Loop.lean", "ORProof/Audit.lean", "lean-toolchain", "lake-manifest.json",
-             "lakefile.toml", "kernel.py", "loops.py", "../core/program/lower.py",
+             "lakefile.toml", "kernel.py", "loops.py", "receipts.py", "../core/program/lower.py",
              "../core/math/terms.py", "../core/problem/__init__.py", "../core/contracts/spec.py")
     hashes = {f: digest((ROOT / f).read_text(encoding="utf8")) for f in files}
     scope = dict(rule=RULE, subject=subject.id, task=task.id, contract=task.contract.id, program=program.id,
                  problem=program.problem, domain="family", actions=task.contract.actions, trust=task.trust,
+                 computation=task.computation.id,
                  target_sha256=digest(source), sources=hashes)
     for node in nodes:
         node["id"] = identity("loop-goal.v1", [scope, node["name"], node["formula"], node["dependencies"]])
@@ -228,6 +230,12 @@ def check_generated(graph, source, module, saved=_UNSAVED):
     """Only callers generating fresh trusted source may use this internal backend."""
     if saved is not _UNSAVED:
         validate_graph(saved, graph)
+    report = _check(graph, source, module)
+    report["receipt"] = index(report)
+    return report
+
+
+def _check(graph, source, module):
     names = [g["name"] for g in graph["nodes"]]
     report = dict(schema="orproof.loop-report.v1", graph=graph, target_source=source,
                   trust=dict(translation="trusted", proof="lean_kernel", implementation_refinement="open",

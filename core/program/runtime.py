@@ -9,6 +9,7 @@ from .search import Frontier
 from .cost import Meter
 from .stream import Stream
 from .oracles import call as call_oracle
+from .implementation import binding
 
 
 @dataclass
@@ -265,7 +266,8 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit, tim
     if type(fuel) is not int or fuel <= 0:
         raise Diagnostic("E_BUDGET", "/fuel", "positive host budget", fuel)
     m = _Machine(program, task, instance, {} if arrived is None else arrived, actions, fork, fuel)
-    result = dict(schema="orproof.program-execution.v2", instance=instance.id, subject=subject.id, program=program.id,
+    result = dict(schema="orproof.program-execution.v3", instance=instance.id, subject=subject.id, program=program.id,
+                  implementation=binding(program, task),
                   task=task.id, selector=subject.selector, arrived=m.arrived, actions=m.actions,
                   trace=m.trace, counts=m.counts, scope="single_execution", family="open", coverage="open",
                   evidence=dict(execution="interpreter", exit="exact_finite", program_theorem="open",
@@ -337,10 +339,12 @@ def replay(program, task, instance, record, *, arrived=None, fuel=100000, limit=
     if type(record) is not dict or type(record.get("actions")) is not list:
         raise Diagnostic("E_EVIDENCE", "/actions", "execution with action list", "missing")
     rebuilt = _execution(program, task, instance, arrived, record["actions"], False, fuel, limit)
+    if record.get("schema") in ("orproof.execution.v1", "orproof.program-execution.v2"):
+        rebuilt.pop("implementation")
+        rebuilt["schema"] = record["schema"]
     if record.get("schema") == "orproof.execution.v1":
         # Compare an old program receipt only at its original level of detail.
         rebuilt.pop("cost")
-        rebuilt["schema"] = "orproof.execution.v1"
         rebuilt["counts"] = {k: rebuilt["counts"][k] for k in ("steps", "reads", "writes", "comparisons")}
         rebuilt["evidence"]["cost"] = "instrumented_blocks.v1"
     for key in sorted(set(record) | set(rebuilt)):

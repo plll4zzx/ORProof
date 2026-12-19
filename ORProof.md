@@ -105,6 +105,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [双机调度证明指南](docs/move-first.md)演示如何从首件移位程序和宿主契约生成 Lean 定理，核验任意规模、任意合法选择下的 $4/3$ 上界，并定位改写程序后失效的目标。
 
+### 2.12 导出与实现对应
+
+[程序定理、可执行导出与运行证据](docs/refinement.md)演示如何将全动作保证传递给确定性 Lean 函数，核对 Python 运行，并在替换实现后定位失效的证据。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
