@@ -34,11 +34,11 @@ python -B formal/test_f0.py
 
 ## 4. 可选 Mathlib 扩展
 
-[重排定理](bridge/Bridge.lean)组合循环正确性和 Mathlib 的 `List.Perm.sum_eq`，证明输入任意重排后运行结果相同。依赖由[独立清单](bridge/lake-manifest.json)固定。以下命令需要 Lake 可执行文件在 PATH 中。首次运行需要下载依赖。若 Windows 自带 tar 无法输出 UTF-8，可在当前会话优先使用 Git for Windows 的 `usr/bin`。
+[Mathlib 扩展](bridge/Bridge.lean)组合循环正确性和 Mathlib 的 `List.Perm.sum_eq`，证明输入任意重排后运行结果相同。P1 新增实区间 $(0,1]$ 下确界未取得的定理。依赖由[独立清单](bridge/lake-manifest.json)固定。以下命令需要 Lake 可执行文件在 PATH 中。首次运行需要下载依赖。若 Windows 自带 tar 无法输出 UTF-8，可在当前会话优先使用 Git for Windows 的 `usr/bin`。
 
 ```powershell
 Push-Location -LiteralPath .\formal\bridge
-lake exe cache get Mathlib.Algebra.BigOperators.Group.List.Basic
+lake exe cache get Mathlib.Algebra.BigOperators.Group.List.Basic Mathlib.Data.Real.Basic Mathlib.Order.Bounds.Basic Mathlib.Algebra.Order.Field.Basic
 lake build Bridge
 Pop-Location
 ```

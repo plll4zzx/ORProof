@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.theorem.v1",
+  "uses": [
+    {"law": "triangle", "at": ["a", "b", "d"]},
+    {"law": "triangle", "at": ["b", "c", "d"]}
+  ],
+  "conclusion": {
+    "forall": ["a", "b", "c", "d"],
+    "body": ["<=", ["call", "distance", "a", "d"],
+      ["+", ["call", "distance", "a", "b"],
+        ["+", ["call", "distance", "b", "c"], ["call", "distance", "c", "d"]]]]
+  }
+}

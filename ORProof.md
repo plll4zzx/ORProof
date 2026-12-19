@@ -7,7 +7,7 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在改�
 
 ## 1. 现行设计
 
-新架构并列建设三项基础能力，包括 Lean 4 与 Mathlib 形式化语义、数学模型分析与重构、可供 Agent 检索和核验的运筹优化知识库。[F0 语义实验](formal/README.md)已完成前缀求和循环的机器核验。P1 从符号模型和多规模实例的对照开始。
+新架构并列建设三项基础能力，包括 Lean 4 与 Mathlib 形式化语义、数学模型分析与重构、可供 Agent 检索和核验的运筹优化知识库。[F0 语义实验](formal/README.md)已完成前缀求和循环的机器核验。P1 已支持符号模型、独立契约和[数学结构与定理实例化](docs/contracts-and-structures.md)的首批语法。
 
 1. [顶层设计](docs/architecture.md)定义数学基础、问题变换与研究搜索。
 2. [需求规格说明书](docs/requirements.md)定义用户场景、保证范围和验收标准。
@@ -37,7 +37,7 @@ instance = problem.bind(load("legacy/models/five_jobs.json"))
 print(instance.evaluate({"m": [1, 1, 0, 0, 0]}))
 ```
 
-运行下列命令可检查旧命令兼容性、符号项与实例绑定，并生成每个指派的机器可读对照记录。对照结果只覆盖列出的输入。
+第一条命令运行现行测试，含需要 Lean 的定理核验。第二条生成每个指派的机器可读对照记录，只需 Python。对照结果只覆盖列出的输入。
 
 ```powershell
 python -B -m unittest discover -s tests
@@ -54,6 +54,15 @@ python -B -m frontends legacy/models/knapsack.orp --dialect legacy.v04 --point e
 ```
 
 [旧格式适配器](frontends/legacy_v04.py)支持整数标量、一维数组、整数区间、索引、加减乘、求和、二元最大最小和简单比较。暂未支持矩阵、取模或全异约束，相关模型仍用历史入口。两个入口都不执行输入文件中的宿主代码。
+
+### 2.3 独立契约和定理核验
+
+第一条命令核验背包解是否最优，第二条用 Lean 证明三段路径费用不低于直达费用，并核验三点距离表满足所需的三角不等式。保证范围、负例和退出码见[独立契约与数学结构](docs/contracts-and-structures.md)。
+
+```powershell
+python -B -m frontends.contract examples/knapsack.json examples/contracts/decision.json --data examples/items.json --exit examples/contracts/pack.exit.json
+python -B -m frontends.structure examples/structures/distance.json examples/structures/shortcut.json --instance examples/structures/line.json
+```
 
 ## 3. 历史原型
 

@@ -1,0 +1,11 @@
+{
+  "schema": "orproof.structure.v1",
+  "operations": {"distance": 2},
+  "laws": {
+    "triangle": {
+      "forall": ["x", "y", "z"],
+      "body": ["<=", ["call", "distance", "x", "z"],
+        ["+", ["call", "distance", "x", "y"], ["call", "distance", "y", "z"]]]
+    }
+  }
+}

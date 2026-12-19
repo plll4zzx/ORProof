@@ -43,15 +43,17 @@
   "target_sha256": "fed7b4450a423203a4f38ef612a87d61bd341c011453fcc32c41f7ec6b2acc05",
   "toolchain": "Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)",
   "sources": {
-    "ORProof.lean": "c198260203eeccfa34483db99e315740b27eb39c8fe443f7c193462a691bbbc3",
+    "ORProof.lean": "d07c4378802928b340e42d10caabdd1bdb6f28bc1fc3b631b0e01f4e9dd6d33d",
     "ORProof/Core.lean": "d48c63c2cf90574a9a17fa913efe9a5ee4bd1c04f21cc093e8ef797e1ea0d31e",
     "ORProof/Prefix.lean": "307e7398ec9208622fe2fb406821be8f14f813b8f60fef880dedb99d224cb878",
     "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+    "ORProof/Optimization.lean": "f9df0ebe556a3e612abb1321a3cb26cc8da3900776ae7bfe958d9ca9cf14124f",
     "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
     "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
     "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
     "program.py": "6c9fb5258abcc0ed4c59ffdd50acaf443db547de2ae68ee3c86ca1841c3b6ddf",
-    "f0.py": "3d3bb1f362768632af58a89c726a3bd0b11651769801ca4e754e63faf1aacc92"
+    "kernel.py": "8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9",
+    "f0.py": "abda30dca4538977cbd7aa0298f534e3b9449ba39a3a67b8640603f725f22980"
   },
   "scope": "Lean IR only",
   "translation": {

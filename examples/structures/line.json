@@ -1,0 +1,5 @@
+{
+  "schema": "orproof.structure-instance.v1",
+  "size": 3,
+  "tables": {"distance": [[0, 1, 2], [1, 0, 1], [2, 1, 0]]}
+}
