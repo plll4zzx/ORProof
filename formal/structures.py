@@ -1,6 +1,4 @@
 """Lower a typed user rule to an abstract Lean theorem and a checked application."""
-from pathlib import Path
-
 from core.math import Diagnostic
 from .kernel import ROOT, build, check_module, digest
 
@@ -81,7 +79,7 @@ def check_rule(rule, instance=None):
     source, declarations = render(rule, instance)
     structure = rule.structure
     files = [ROOT / "ORProof/Audit.lean", ROOT / "lean-toolchain", ROOT / "kernel.py",
-             ROOT / "lake-manifest.json", ROOT / "lakefile.toml", Path(__file__),
+             ROOT / "lake-manifest.json", ROOT / "lakefile.toml", ROOT / "structures.py",
              ROOT.parent / "core/math/structure.py", ROOT.parent / "core/math/terms.py",
              ROOT.parent / "core/math/data.py"]
     report = dict(schema="orproof.rule-report.v1", structure=structure.id, theorem=rule.id,
