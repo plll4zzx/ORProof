@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from core.math import Diagnostic, load
-from core.program import SCHEMA, explore, lower, profile, replay, run
+from core.program import SCHEMA, compare_prefixes, explore, lower, profile, replay, run
 from .analysis import inputs
 from .program_text import parse
 
@@ -30,7 +30,8 @@ def inspect(program, task, spans):
                                path=b.path, source=_location(b.path, spans)))
     return dict(schema="orproof.program-report.v1", status="lowered", program=program.id,
                 task=task.id, subject=subject.id, selector=subject.selector,
-                blocks=blocks, input_reads=program.read_sets(), obligations=program.obligations(task), family="open")
+                blocks=blocks, input_reads=program.read_sets(), access_sites=program.access_sites(task),
+                obligations=program.obligations(task), family="open")
 
 
 def command(args, spans):
@@ -48,6 +49,11 @@ def command(args, spans):
     if not 0 <= args.on < len(instances):
         raise Diagnostic("E_INDEX", "/on", "input index within --data", args.on)
     instance = instances[args.on]
+    if args.compare_prefix is not None:
+        if args.arrived is not None or not 0 <= args.compare_prefix < len(instances):
+            raise Diagnostic("E_PROTOCOL", "/compare-prefix", "second data index without --arrived", args.compare_prefix)
+        return compare_prefixes(program, task, instance, instances[args.compare_prefix],
+                                paths=args.paths, fuel=args.fuel, limit=args.limit)
     options = dict(fuel=args.fuel, limit=args.limit,
                    arrived=load(args.arrived) if args.arrived is not None else {})
     if args.replay:
@@ -75,6 +81,7 @@ def main():
     parser.add_argument("--paths", type=int, default=1000, help="Maximum number of explored leaves")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", action="store_true")
+    mode.add_argument("--compare-prefix", type=int, help="Compare common visible rounds with another --data index")
     mode.add_argument("--explore", action="store_true")
     mode.add_argument("--profile", action="store_true", help="Separate interpreter and exit check timings")
     mode.add_argument("--exit-only", action="store_true", help="Emit only a checked exit for frontends.contract")
@@ -95,7 +102,8 @@ def main():
     except RecursionError:
         result = dict(status="invalid", diagnostic=dict(code="E_DEPTH", reason="nesting limit"))
     print(json.dumps(result, ensure_ascii=True, indent=2))
-    return int(result["status"] not in ("lowered", "execution_checked", "instance_checked", "partial_checked"))
+    return int(result["status"] not in ("lowered", "execution_checked", "instance_checked", "partial_checked",
+                                        "prefixes_checked"))
 
 
 if __name__ == "__main__":

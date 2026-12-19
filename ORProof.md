@@ -93,6 +93,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [程序计量与背包动态规划](docs/cost-and-dp.md)用同一契约比较三种程序，区分输入编码长度、表更新次数和实测耗时。
 
+### 2.9 在线决策和外部能力
+
+[在线决策指南](docs/online.md)演示逐次提交、相同可见前缀下的配对检查，以及外部求解和缓存的权限与计费。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

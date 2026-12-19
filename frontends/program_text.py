@@ -174,10 +174,15 @@ class _Parser:
             axis = line.expr()
             values = line.args(line.expr) if line.accept("values") else None
             return [op, name, axis, values]
-        if op in ("let", "state", "call"):
+        if op == "commit":
+            lhs, value = line.assignment()
+            if type(lhs) is not list:
+                line.fail("indexed decision")
+            return [op, lhs[1], lhs[2], value]
+        if op in ("let", "state", "call", "query", "memo"):
             name = line.name()
             line.take("=")
-            if op == "call":
+            if op in ("call", "query", "memo"):
                 return [op, name, line.name(), line.args(line.expr)]
             return [op, name, line.expr()]
         if op == "update":

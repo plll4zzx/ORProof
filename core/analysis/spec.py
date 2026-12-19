@@ -51,10 +51,15 @@ class ComputationModel:
     charged_phases: tuple
     limits: tuple
     encoding: str
+    stream: Optional[str] = None
 
     @property
     def id(self):
-        return identity("computation.v1", asdict(self))
+        value = asdict(self)
+        if self.stream is None:
+            del value["stream"]
+            return identity("computation.v1", value)
+        return identity("computation.v2", value)
 
     def require_read(self, field, path, *, position=None, arrived=None):
         """A prefix contains the first 'arrived' elements. Length is an independent input."""
@@ -81,9 +86,10 @@ class ComputationModel:
 
 def computation_model(problem, raw):
     path = "/analysis/computation"
-    fields(raw, path, ("schema", "observations", "oracles", "cost_units", "charged_phases",
-                       "limits", "encoding"))
-    choice(raw["schema"], ("orproof.computation.v1",), path + "/schema")
+    keys = ("schema", "observations", "oracles", "cost_units", "charged_phases", "limits", "encoding")
+    stream = type(raw) is dict and raw.get("schema") == "orproof.computation.v2"
+    fields(raw, path, (*keys, "commit_each") if stream else keys)
+    choice(raw["schema"], ("orproof.computation.v1", "orproof.computation.v2"), path + "/schema")
     encoding = choice(raw["encoding"], ("binary", "unary"), path + "/encoding")
     obs = raw["observations"]
     params = {d.name: d.kind for d in problem.params}
@@ -127,7 +133,20 @@ def computation_model(problem, raw):
         oracles.append(Oracle(_name(name, loc), _name(item["signature"], loc + "/signature"), inputs,
                               _names(item["guarantees"], loc + "/guarantees"),
                               _names(item["failure_exits"], loc + "/failure_exits"), costs))
-    return ComputationModel(tuple(observations), tuple(oracles), units, phases, limits, encoding)
+    decision = None
+    if stream:
+        decision = _name(raw["commit_each"], path + "/commit_each")
+        columns = [params[o.field] for o in observations if o.when == "arrival"]
+        outputs = problem.decisions
+        if (not columns or len(outputs) != 1 or outputs[0].name != decision or
+                not isinstance(outputs[0].kind, Vector) or
+                any(c.size != outputs[0].kind.size for c in columns)):
+            raise Diagnostic("E_PROTOCOL", path + "/commit_each",
+                             "one decision vector aligned with all arriving vectors", decision)
+        size = columns[0].size
+        if isinstance(size, str) and obs[size]["when"] != "start":
+            raise Diagnostic("E_PROTOCOL", path + "/observations/" + size, "public length", obs[size]["when"])
+    return ComputationModel(tuple(observations), tuple(oracles), units, phases, limits, encoding, decision)
 
 
 @dataclass(frozen=True)

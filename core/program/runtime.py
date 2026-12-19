@@ -7,6 +7,8 @@ from core.math import Diagnostic, Vector, canonical, identity, scalar
 from .lower import SEARCH_OPS
 from .search import Frontier
 from .cost import Meter
+from .stream import Stream
+from .oracles import call as call_oracle
 
 
 @dataclass
@@ -30,6 +32,8 @@ class _Machine:
         self.task = task
         self.instance, self.frontier = instance, None
         self.inputs = dict(instance.parameters)
+        self.observed, self.cache = set(), {}
+        self.stream = None
         self.arrived, self.trace, self.actions = {}, [], []
         self.plan, self.explore, self.fuel = actions, explore, fuel
         self.stack = []
@@ -42,6 +46,9 @@ class _Machine:
             if name not in fields or type(n) is not int or not 0 <= n <= len(self.inputs[name]):
                 raise Diagnostic("E_VISIBILITY", "/arrived", "valid visible prefix", [name, n])
         self.arrived = {name: arrived.get(name, 0) for name in sorted(fields)}
+        if task.computation.stream is not None:
+            self.stream = Stream(task.computation, instance, arrived)
+            self.arrived = self.stream.visible
         self.limits = dict(task.computation.limits)
         if task.contract.steps is not None:
             limit = self.limits.get("steps")
@@ -71,6 +78,7 @@ class _Machine:
         name = source.value
         if name in self.inputs:
             self.task.computation.require_read(name, t.path, position=index, arrived=self.arrived.get(name))
+            self.observed.add(name)
             self.trace[-1].setdefault("observations", []).append([name, index])
         count = len(self.inputs[name]) if (index is None and isinstance(t.kind, Vector)
                                            and name in self.inputs) else 1
@@ -180,6 +188,15 @@ class _Machine:
             f.pc = b.next
             if op == "phase":
                 event["phase"] = self.meter.phase
+            elif op in ("query", "memo"):
+                call_oracle(self, b, env, event)
+            elif op == "commit":
+                if self.stream is None:
+                    raise Diagnostic("E_PROTOCOL", b.path, "stream computation model", "snapshot")
+                index, value = (self.evaluate(t, env) for t in args[1:])
+                self.charge("writes", b.path)
+                self.stream.commit(args[0], index, value, b.path, event)
+                self.arrived = self.stream.visible
             elif op == "frontier":
                 self.frontier = Frontier(self, b, env)
             elif op in SEARCH_OPS:
@@ -255,8 +272,12 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit, tim
                                 cost="orproof.cost.v1", membership="open"))
     if timing is not None:
         start = perf_counter_ns()
+    if m.stream is not None:
+        result["commitments"] = m.stream.rounds
     try:
         output = m.execute(program.procedures[0])
+        if m.stream is not None:
+            m.stream.check_output(output)
         if timing is not None:
             timing["execute"] = perf_counter_ns() - start
             start = perf_counter_ns()
@@ -289,6 +310,8 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit, tim
         if exc.code == "E_ACTION":
             raise
         status = {"E_FUEL": "unknown", "E_HOLE": "blocked", "E_UNMETERED": "blocked",
+                  "E_ORACLE": "blocked", "E_CHARGES": "blocked", "E_ORACLE_ANSWER": "blocked",
+                  "E_ORACLE_FAILURE": "unknown", "E_ORACLE_TIMEOUT": "unknown",
                   "E_BUDGET": "unknown"}.get(exc.code, "execution_error")
         result.update(status=status, diagnostic=exc.record())
         if m.frontier is not None and "output" not in result:

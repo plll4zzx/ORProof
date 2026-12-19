@@ -1,0 +1,13 @@
+program v1
+
+algorithm Dispatch() implements host
+  state plan = fill(n, 0)
+  state load = fill(2, 0)
+  state i = 0
+  state machine = 0
+  while i < n invariant i <= n decreases n - i
+    let duration = p[i]
+    choose machine in range(2) where load[machine] == min(load[0], load[1]) prefer machine
+    commit m[i] = machine
+    update plan[i] = machine, load[machine] = load[machine] + duration, i = i + 1
+  return m = plan

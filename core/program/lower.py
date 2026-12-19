@@ -122,6 +122,9 @@ class Program:
                        "allowed_successors" if task.contract.actions == "all" else "selected_successor"),
             "if": ("guard", "branches"), "update": ("definedness", "disjoint_writes"),
             "call": ("arguments", "precondition", "frame", "postcondition", "termination"),
+            "commit": ("observation_prefix", "decision_domain", "irrevocable_output"),
+            "query": ("oracle_signature", "oracle_permissions", "answer_validation", "oracle_charge"),
+            "memo": ("cache_origin", "cache_key", "oracle_permissions", "answer_validation", "oracle_charge"),
             "return": ("definedness", "exit_contract"), "assert": ("assertion",),
             "frontier": ("root_coverage", "information", "rank_nonnegative"),
             "focus": ("live_region",), "split": ("child_coverage", "rank_decrease"),
@@ -141,6 +144,52 @@ class Program:
                                     computation=task.computation.id)
                     goals.append(goal)
         return goals
+
+    def access_sites(self, task):
+        """Potential reads only. Branch reachability and dynamic indices still need checking."""
+        from .oracles import capability
+        policy = {o.field: o for o in task.computation.observations}
+
+        def references(node):
+            if isinstance(node, Term):
+                if node.op == "at":
+                    yield node.args[0], node.args[1]
+                    yield from references(node.args[1])
+                elif node.op == "global":
+                    yield node, None
+                else:
+                    yield from references(node.args)
+            elif isinstance(node, tuple):
+                for item in node:
+                    yield from references(item)
+
+        sites = []
+        for proc in self.procedures:
+            bodies = [("requires", proc.requires), ("ensures", proc.ensures), ("decreases", proc.decreases)]
+            bodies.extend((b.op, b.args) for b in proc.blocks)
+            for op, body in bodies:
+                for term, position in references(body):
+                    rule = policy.get(term.value)
+                    if rule is None:
+                        continue
+                    status = "start"
+                    if rule.when == "hidden" or rule.when == "arrival" and position is None:
+                        status = "forbidden_if_reached"
+                    elif rule.when == "arrival":
+                        status = "prefix_check"
+                    sites.append(dict(procedure=proc.name, op=op, path=term.path,
+                                      field=term.value, position=_key(position), access=status))
+            for b in proc.blocks:
+                if b.op in ("query", "memo"):
+                    item = dict(procedure=proc.name, op=b.op, path=b.path, oracle=b.args[1])
+                    try:
+                        oracle = capability(task.computation, b.args[1], b.path)
+                        item.update(access="check_dependencies", allowed=list(oracle.readable_inputs),
+                                    charges=dict(oracle.charges))
+                    except Diagnostic as exc:
+                        item.update(access="blocked_if_reached", diagnostic=exc.record())
+                    sites.append(item)
+        return sites
 
 
 class _Compiler:
@@ -224,7 +273,8 @@ class _Compiler:
         if type(stmt) is list and stmt and stmt[0] in SEARCH_OPS:
             return self.search_statement(stmt, env, loc, pc)
         sizes = {"state": 3, "let": 3, "update": 2, "if": 4, "while": 5, "call": 4,
-                 "choose": 6, "assert": 2, "return": 2, "hole": 2, "phase": 2}
+                 "choose": 6, "assert": 2, "return": 2, "hole": 2, "phase": 2,
+                 "commit": 4, "query": 4, "memo": 4}
         if not _list(stmt, loc) or type(stmt[0]) is not str or stmt[0] not in sizes:
             raise Diagnostic("E_STATEMENT", loc, list(sizes), stmt)
         op = stmt[0]
@@ -239,7 +289,19 @@ class _Compiler:
                 raise Diagnostic("E_WRITE", path, "mutable state", name)
             return env[name][:2]
 
-        if op == "phase":
+        if op == "commit":
+            decision = next((d for d in self.problem.decisions if d.name == stmt[1]), None)
+            if self.result is not None or decision is None or not isinstance(decision.kind, Vector):
+                raise Diagnostic("E_COMMIT", loc, "vector decision in main algorithm", stmt[1])
+            args = (decision.name, term(2, "Int"), term(3, decision.kind.element))
+        elif op in ("query", "memo"):
+            oracle = _name(stmt[2], loc)
+            terms = tuple(self.term(x, env, f"{loc}/3/{i}", "Rat")
+                          for i, x in enumerate(_list(stmt[3], loc + "/3")))
+            if not terms:
+                raise Diagnostic("E_ARITY", loc, "nonempty score list", 0)
+            args = (self.bind(env, stmt[1], "Nat", loc), oracle, terms)
+        elif op == "phase":
             if self.result is not None or stmt[1] not in PHASES:
                 raise Diagnostic("E_PHASE", loc, "main algorithm phase", stmt[1])
             args = (stmt[1],)
