@@ -1,0 +1,30 @@
+{
+  "schema": "orproof.patch.v1",
+  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+  "base": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+  "edits": [
+    {
+      "op": "fill", "node": "preprocess",
+      "body": [
+        ["let", "bound", ["max", ["maximum", "k", "n", ["at", "p", "k"], 0],
+          ["ceil_div", ["sum", "k", "n", ["at", "p", "k"]], 2]]],
+        ["state", "first", 0],
+        ["state", "k", 0],
+        ["while", ["<", "k", "n"], [["<=", "k", "n"]], ["-", "n", "k"], [
+          ["if", ["<", ["*", 1, "bound"], ["*", 1, ["at", "p", "k"]]],
+            [["update", [["first", "k"], ["k", "n"]]]],
+            [["update", [["k", ["+", "k", 1]]]]]]
+        ]]
+      ]
+    },
+    {
+      "op": "fill", "node": "position",
+      "body": [
+        ["state", "j", ["-", "i", 0]],
+        ["if", ["==", "i", 0],
+          [["update", [["j", "first"]]]],
+          [["if", ["<=", "i", "first"], [["update", [["j", ["-", "i", 1]]]]], []]]]
+      ]
+    }
+  ]
+}

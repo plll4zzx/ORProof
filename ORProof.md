@@ -149,6 +149,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [参数推导指南](docs/parameter-derivation.md)从双机调度的性能要求反推提前处理阈值，重放带来源的消元证书，并导出通过 Lean 核验的新程序。
 
+### 2.23 结构补丁与反例筛选
+
+[程序合成指南](docs/synthesis.md)演示如何从按输入顺序处理的程序出发，提交扫描和重排补丁，在真实反例上重新探索修订程序，并从保存的队列恢复推导与核验。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
