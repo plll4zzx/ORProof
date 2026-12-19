@@ -24,16 +24,18 @@ SCHEMA = "orproof.performance-certificate.v1"
 REPORT = "orproof.performance-report.v1"
 
 
-def _paths(blocks):
+def _paths(blocks, numerator=2, denominator=3):
     # Preserve both orientations of the last case, since the load coordinates are named.
     return [dict(branch=tag, guard=guard, origins=[blocks[i].path for i in indices], theorem=tag+"Bound")
             for tag, guard, indices in (
                 ("empty", "n = 0", (1, 2)),
                 ("zero", "0 < n and B = 0", (6, 22)),
                 ("first", "B > 0 and i = 0", (3, 15, 16, 20, 21)),
-                ("small", "B > 0 and i > 0 and 3*q <= 2*B", (10, 19, 20, 21)),
-                ("largeLeft", "B > 0 and i > 0 and 3*q > 2*B and 3*a > 2*B", (10, 11, 16, 20, 21)),
-                ("largeRight", "B > 0 and i > 0 and 3*q > 2*B and 3*b > 2*B", (10, 11, 16, 20, 21)),
+                ("small", f"B > 0 and i > 0 and {denominator}*q <= {numerator}*B", (10, 19, 20, 21)),
+                ("largeLeft", f"B > 0 and i > 0 and {denominator}*q > {numerator}*B and "
+                 f"{denominator}*a > {numerator}*B", (10, 11, 16, 20, 21)),
+                ("largeRight", f"B > 0 and i > 0 and {denominator}*q > {numerator}*B and "
+                 f"{denominator}*b > {numerator}*B", (10, 11, 16, 20, 21)),
             )]
 
 
@@ -62,13 +64,33 @@ def satisfiesRatio (A : Outputs) (num den : Int) :=
 """
 
 
-def generate(program, task):
+def analysis_model(program, task, *, certificate=None):
+    from .schedule_model import derive, threshold
+    blocks, _ = move_first._shape(program, task)
+    t = threshold(blocks[10])
+    model = derive(program, task, _paths(blocks, t.numerator, t.denominator))
+    if certificate is not None:
+        fields(certificate, "/certificate", ("schema", "model", "bounds", "refinements"))
+        rows = certificate["refinements"]
+        if type(rows) is not list or len(rows) > 64:
+            raise Diagnostic("E_BUDGET", "/refinements", "at most 64 rows", "invalid")
+        for row in rows:
+            model = model.extend(row)
+    return model
+
+
+def generate(program, task, *, linear=None):
     require(task.trust == "lean" and task.algorithm_class.membership == "total",
             "/analysis", "Lean, total offline solution class", task.id)
     baseline, source = move_first.generate(program, task)
     blocks = program.procedures[0].blocks
     ratio = task.guarantee.amount
     paths = _paths(blocks)
+    if linear is not None:
+        from formal.linear import branch_proof
+        model = analysis_model(program, task, certificate=linear)
+        checked = model.check(linear)
+        paths = model.subject["paths"]
     source = "import ORProof.Performance\n" + source[:source.index("run_cmd")]
     source += _definitions(blocks, ratio, paths)
     nodes = [dict(row, line=row["line"]+1) for row in baseline["nodes"]]
@@ -111,11 +133,18 @@ def generate(program, task):
   rw [executionOK] at tr
   exact zeroCost (coverage n p r tr).1 hz""", blocks[2].path, ["executionOK", "postOK"])
     for i, path in enumerate(paths):
-        theorem(path["theorem"], f"∀ x : Point, x.branch = .{path['branch']} → region x → abstractGap x ≤ 0",
-                """intro x branch hx
+        proof = """intro x branch hx
   simp only [region, branch, common] at hx
   unfold abstractGap
-  omega""", f"/abstraction/branches/{i}", [])
+  omega"""
+        deps = []
+        if linear is not None:
+            branch = model.branches[i]
+            proof = branch_proof(branch, checked[path["branch"]])
+            origins = {row.origin.get("lemma") for row in branch.rows}
+            deps = [n["name"] for n in nodes if n["name"] in origins]
+        theorem(path["theorem"], f"∀ x : Point, x.branch = .{path['branch']} → region x → abstractGap x ≤ 0",
+                proof, f"/abstraction/branches/{i}", deps)
     cases = "\n".join(f"  | {row['branch']} => exact {row['theorem']} x h hx.2" for row in paths)
     theorem("abstractUpper", "∀ x, abstractSet x → abstractGap x ≤ 0",
             "intro x hx\n  cases h : x.branch with\n" + cases, "/abstraction/upper",
@@ -146,6 +175,9 @@ def generate(program, task):
     scope = dict(baseline["scope"], rule=RULE, selector=program.bind(task).selector,
                  algorithm_class=task.algorithm_class.id, parent_graph=identity("loop-graph", baseline),
                  paths=paths, target_sha256=digest(source), sources={**baseline["scope"]["sources"], **extra})
+    if linear is not None:
+        scope.update(analysis_model=model.id, linear_bounds=identity("linear-bounds", linear))
+        scope["sources"].update(model.subject["sources"])
     for node in nodes:
         node["id"] = identity("loop-goal.v1", [scope, node["name"], node["formula"], node["dependencies"]])
     return dict(schema="orproof.loop-graph.v1", scope=scope, root="checkedPerformance", nodes=nodes), source
