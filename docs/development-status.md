@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-05 的[分配模型检索与重构](reformulation.md)，下一项是 P5-06 的多算法协同与分级规模试验。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
+当前开发已推进到 P5-06 的[多算法协同与分级规模试验](portfolio.md)，下一项是 P5-07 的程序与抽象联合搜索、紧性和研究方法归因。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -80,7 +80,7 @@ Table 2-4-1. 后端、资源与业务决策的代表性证据。
 | --- | --- | --- | --- | --- | --- | --- |
 | R32 | 成本与复杂度 | 部分 | [cost.py](../core/program/cost.py) | [binary_and_unary_are_different_from_capacity](../tests/test_cost.py)、[phase_relabel_cannot_avoid_budget](../tests/test_cost.py) | - | 实际执行成本与一般位复杂度上界仍开放 |
 | R33 | 数值与容差 | 案例核验 | [numeric.py](../core/backends/numeric.py) | [rounding_can_break_an_exactly_satisfied_row](../tests/test_backend.py)、[interval_must_fit_one_integer_in_original_units](../tests/test_backend.py) | - | 覆盖浮点候选重算和既有外部后端 |
-| R34 | 多后端协同 | 部分 | [discrete.py](../core/backends/discrete.py) | [timeout_does_not_destroy_a_valid_bound](../tests/test_backend.py)、[limit_preserves_both_sides_and_frontier](../tests/test_box_search.py) | - | 共享预算、误差曲线和取消重放待补 |
+| R34 | 多后端协同 | 案例核验 | [portfolio.py](../core/backends/portfolio.py)、[isolated.py](../core/backends/isolated.py)、[portfolio.py](../library/allocation/portfolio.py) | [distinct_sources_can_stop_before_network](../tests/test_portfolio.py)、[reference_changes_stop_and_replay](../tests/test_portfolio.py)、[reserve_and_slow_verification](../tests/test_portfolio.py)、[cancelled_foreign_and_rejected_messages](../tests/test_portfolio.py)、[worker_memory_preflight_before_dense_expansion](../tests/test_portfolio.py) | - | 串行共享整数最小化任务，尚未验证多进程并行正确性 |
 | R35 | 冲突与授权修复 | 部分 | [model.py](../library/allocation/model.py) | [all_cases](../tests/test_production.py)、[shape_units_lock_and_permission](../tests/test_production.py) | - | 缺少冲突分类和一般授权修复协议 |
 | R36 | 事件与快照 | 部分 | [data.py](../library/allocation/data.py) | [snapshot_scope_and_repricing](../tests/test_production.py) | - | 事件增量、冻结承诺和过期拒发待补 |
 | R37 | 发布与回退 | 待实施 | - | - | - | I1 工作流需授权记录、回退及反馈重放 |
@@ -113,7 +113,7 @@ Table 3-1-1. 质量目标的代表性证据。
 | Q03 | 资源上限 | 部分 | [runtime.py](../core/program/runtime.py)、[queue.py](../core/synthesis/queue.py) | [resource_gaps_are_not_refutations](../tests/test_synthesis.py)、[preflight_precedes_column_and_matrix_expansion](../tests/test_backend.py) | - | 统一解析、内存和后端资源上限待补 |
 | Q04 | 增量成本比较 | 部分 | [derivation.py](../core/derivation.py) | [withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py) | - | 待报告峰值内存、目标数及调用成本 |
 | Q05 | 扩展审计 | 部分 | [receipts.py](../formal/receipts.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py) | - | P7 核心清单冻结与变更审查待做 |
-| Q06 | 跨后端基准 | 待实施 | - | - | - | 统一环境、端到端计时和失败样本待补 |
+| Q06 | 跨后端基准 | 案例核验 | [study.py](../library/allocation/study.py)、[trial.py](../library/allocation/trial.py) | [study_retains_failures_and_replays_all_modes](../tests/test_portfolio.py)、[real_worker_interruptions](../tests/test_portfolio.py)、[generator_size_density_and_seed](../tests/test_portfolio.py) | - | 三档合成样本各运行一次，仍需多种子和独立环境的重复试验 |
 | Q07 | 事件重放 | 待实施 | - | - | - | 需测试事件幂等性、修复任务隔离与零过期发布 |
 
 ## 4. 重放和维护

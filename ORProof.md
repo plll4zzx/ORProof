@@ -14,7 +14,7 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在改�
 3. [详细设计](docs/detailed-design.md)说明语义、证明规则、反向推导和 Agent 接口。
 4. [开发计划与验收基线](docs/implementation-plan.md)列出 F0、P1 至 P7、工业验收 I1 和 15 类基准问题。
 5. [生产排程对照案例](docs/production-case.md)用独立枚举和费用流检查交期、产能、采购与计划稳定性。合成案例不代表实际生产效果。
-6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P5-05，后续阶段以工作包验收为准。
+6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P5-06，后续阶段以工作包验收为准。
 
 ## 2. 当前开发入口
 
@@ -165,6 +165,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.26 分配模型检索与重构
 
 运行 `python -B -m frontends.reformulate --opening examples/production/opening.json --compare` 可检索费用流方法，对照开班分支和去掉固定费用的松弛，并独立核验原排程的两个目标。参见[分配模型检索与重构](docs/reformulation.md)。
+
+### 2.27 共享预算与协同求解
+
+运行 `python -B -m frontends.cooperate --case repair1` 可查看启发式解与独立下界如何满足质量要求。用 `python -B -m frontends.cooperate --study --replay examples/portfolio/results.json` 重放三档规模试验。参见[协同求解与分级试验](docs/portfolio.md)。
 
 ## 3. 历史原型
 

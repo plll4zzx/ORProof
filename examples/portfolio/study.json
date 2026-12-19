@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.allocation-study.v1",
+  "generator": "deadline-prefix.v1",
+  "seed": 506,
+  "tiers": [
+    {"orders": 4, "buckets": 3, "eligible": 8},
+    {"orders": 12, "buckets": 4, "eligible": 32},
+    {"orders": 30, "buckets": 6, "eligible": 120}
+  ],
+  "quality": {"reference": "optimum", "tolerance": {"rat": [47, 1000]}},
+  "budget": {"wall_ms": 2500, "reserve_ms": 300, "memory_bytes": 134217728},
+  "enumeration_cap": 1000000000000000000000000
+}
