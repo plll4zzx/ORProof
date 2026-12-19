@@ -44,6 +44,14 @@ def command(args, spans):
     else:
         raise Diagnostic("E_SCHEMA", "/dialect", [TEXT, SCHEMA], args.dialect)
     program = lower(task.contract.problem, raw)
+    if args.prove_loop or args.replay_proof:
+        from formal.loops import verify
+        if args.replay_proof:
+            saved = load(args.replay_proof)
+            if type(saved) is dict and saved.get("schema") == "orproof.loop-report.v1":
+                saved = saved.get("graph")
+            return verify(program, task, saved)
+        return verify(program, task)
     if args.inspect:
         return inspect(program, task, spans)
     if not 0 <= args.on < len(instances):
@@ -81,6 +89,8 @@ def main():
     parser.add_argument("--paths", type=int, default=1000, help="Maximum number of explored leaves")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", action="store_true")
+    mode.add_argument("--prove-loop", action="store_true", help="Check a scalar loop family in Lean")
+    mode.add_argument("--replay-proof", help="Rebuild and recheck a saved loop graph or proof report")
     mode.add_argument("--compare-prefix", type=int, help="Compare common visible rounds with another --data index")
     mode.add_argument("--explore", action="store_true")
     mode.add_argument("--profile", action="store_true", help="Separate interpreter and exit check timings")
@@ -94,7 +104,7 @@ def main():
             print(json.dumps(result["output"], ensure_ascii=True, indent=2))
             return 0
     except Diagnostic as exc:
-        result = dict(status="invalid", diagnostic=exc.record())
+        result = dict(status="blocked" if exc.code == "E_ENCODING" else "invalid", diagnostic=exc.record())
         if spans and exc.path.startswith(("/body", "/procedures")):
             result["source"] = _location(exc.path, spans)
     except (OSError, UnicodeError) as exc:
@@ -103,7 +113,7 @@ def main():
         result = dict(status="invalid", diagnostic=dict(code="E_DEPTH", reason="nesting limit"))
     print(json.dumps(result, ensure_ascii=True, indent=2))
     return int(result["status"] not in ("lowered", "execution_checked", "instance_checked", "partial_checked",
-                                        "prefixes_checked"))
+                                        "prefixes_checked", "kernel_loop_checked"))
 
 
 if __name__ == "__main__":

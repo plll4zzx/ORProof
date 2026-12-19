@@ -1,0 +1,8 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "family",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [{"kind":"optimal"}]
+}

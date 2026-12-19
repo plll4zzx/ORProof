@@ -97,6 +97,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [在线决策指南](docs/online.md)演示逐次提交、相同可见前缀下的配对检查，以及外部求解和缓存的权限与计费。
 
+### 2.10 循环族证明
+
+[P3 通用循环规则](docs/loop-proofs.md)给出从实际标量程序生成 Lean 命题、核验任意容量下全动作最优性及重放目标图的方法。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

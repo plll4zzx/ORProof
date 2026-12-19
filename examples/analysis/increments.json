@@ -1,0 +1,15 @@
+{
+  "schema": "orproof.analysis.v1",
+  "target": 0,
+  "trust": "lean",
+  "algorithm_class": {"schema":"orproof.algorithm-class.v1", "membership":"total", "revision":"1"},
+  "computation": {
+    "schema": "orproof.computation.v1",
+    "observations": {"capacity":{"when":"start","granularity":"whole","provenance":"input"}},
+    "oracles": {},
+    "cost_units": ["reads","writes","steps","comparisons"],
+    "charged_phases": ["preprocess","train","compute","query","postprocess","verify"],
+    "limits": {"reads":null,"writes":null,"steps":null,"comparisons":null},
+    "encoding": "binary"
+  }
+}
