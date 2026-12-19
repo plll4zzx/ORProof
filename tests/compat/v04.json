@@ -1,0 +1,871 @@
+[
+  {
+    "args": [
+      "verify",
+      "models/schedule.orp",
+      "results/schedule-fast.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "feasible",
+        "lower": 3,
+        "upper": 7,
+        "point": {
+          "m[0]": 0,
+          "m[1]": 1,
+          "m[2]": 0,
+          "m[3]": 1,
+          "m[4]": 0
+        }
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/schedule.orp",
+      "results/schedule-exact.json",
+      "--decide"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "optimal",
+        "lower": 6,
+        "upper": 6,
+        "point": {
+          "m[0]": 0,
+          "m[1]": 0,
+          "m[2]": 1,
+          "m[3]": 1,
+          "m[4]": 1
+        }
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/impossible.orp",
+      "results/impossible-exact.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "infeasible"
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/knapsack.orp",
+      "results/knapsack-exact.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "optimal",
+        "lower": 15,
+        "upper": 15,
+        "point": {
+          "x[0]": 1,
+          "x[1]": 1,
+          "x[2]": 0,
+          "x[3]": 1,
+          "x[4]": 0
+        }
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/tsp.orp",
+      "results/tsp-exact.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "optimal",
+        "lower": 34,
+        "upper": 34,
+        "point": {
+          "t[0]": 0,
+          "t[1]": 2,
+          "t[2]": 1,
+          "t[3]": 4,
+          "t[4]": 3
+        }
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/schedule.orp",
+      "results/schedule-combined.json"
+    ],
+    "expected": {
+      "exit_code": 1,
+      "error_code": "E_SCOPE",
+      "output": {
+        "error": "E_SCOPE: evidence belongs to a different model or instance"
+      }
+    }
+  },
+  {
+    "args": [
+      "run",
+      "models/two_machines.orp",
+      "algorithms/exact.json",
+      "--data",
+      "models/three_jobs.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "optimal",
+        "lower": 4,
+        "upper": 4,
+        "point": {
+          "m[0]": 0,
+          "m[1]": 1,
+          "m[2]": 0
+        },
+        "visited": 11
+      }
+    }
+  },
+  {
+    "args": [
+      "check",
+      "models/two_machines.orp",
+      "algorithms/invalid.json",
+      "--data",
+      "models/three_jobs.json"
+    ],
+    "expected": {
+      "exit_code": 1,
+      "error_code": "E_GOAL",
+      "output": {
+        "error": "E_GOAL: finite budget cannot guarantee decision on every input"
+      }
+    }
+  },
+  {
+    "args": [
+      "check",
+      "models/two_machines.orp",
+      "algorithms/exact.json"
+    ],
+    "expected": {
+      "exit_code": 1,
+      "error_code": "E_DATA",
+      "output": {
+        "error": "line 2: E_DATA: missing parameter n"
+      }
+    }
+  },
+  {
+    "args": [
+      "check",
+      "models/two_machines.orp",
+      "algorithms/place.json",
+      "--data",
+      "models/unit-pair.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "schema": "orproof.execution.v1",
+        "algorithm": "Place",
+        "program": "40099e06121f823d9896c521f6c4ee65a0a23b3c199c1214cf4506fea96b31b8",
+        "scope": {
+          "problem": "7afe6cd78138889920076a2018ffb905c1557b938fc0119f24e9a883011b8e89",
+          "instance": "4d276105c52470127749e67eb7ae29e8c4058a4419e1717e1c084a92573f8ace",
+          "direction": "minimize",
+          "semantics": "integer-box.v1"
+        },
+        "mode": "check",
+        "family_proof": "open",
+        "implementation_refinement": "open",
+        "status": "instance_verified",
+        "states": 5,
+        "terminal_visits": 2,
+        "quantifier": "all_allowed_choices_on_this_instance",
+        "obligations": [
+          {
+            "id": "init.state.i",
+            "source": "state/i",
+            "when": [],
+            "prove": "defined(0)",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.state.h",
+            "source": "state/h",
+            "when": [],
+            "prove": "defined([0, 0])",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.state.plan",
+            "source": "state/plan",
+            "when": [],
+            "prove": "defined(fill(n, 0))",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.cursor",
+            "source": "invariant/cursor",
+            "when": [],
+            "prove": "((0 <= 0) and (0 <= n))",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.assigned",
+            "source": "invariant/assigned",
+            "when": [],
+            "prove": "(between(fill(n, 0), 0, 1) and (sum(fill(n, 0)) == prefix_sum(fill(n, 0), 0)))",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.cap",
+            "source": "invariant/cap",
+            "when": [],
+            "prove": "((2 * max([0, 0][0], [0, 0][1])) <= (3 * B))",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "init.accounting",
+            "source": "invariant/accounting",
+            "when": [],
+            "prove": "(([0, 0][1] == dot(p, fill(n, 0))) and (sum([0, 0]) == prefix_sum(p, 0)))",
+            "visits": 1,
+            "status": "checked"
+          },
+          {
+            "id": "loop.guard",
+            "source": "while",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))"
+            ],
+            "prove": "defined((i < n))",
+            "visits": 5,
+            "status": "checked"
+          },
+          {
+            "id": "loop.rank",
+            "source": "decreases",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "((n - i) >= 0)",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.let.job",
+            "source": "body/0",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "defined(p[i])",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.guard",
+            "source": "body/1/where",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "defined(((2 * (h[0] + p[i])) <= (3 * B)))",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.guard",
+            "source": "body/1/where",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "defined(((2 * (h[1] + p[i])) <= (3 * B)))",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.enabled",
+            "source": "body/1/where",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "(((2 * (h[0] + p[i])) <= (3 * B)) or ((2 * (h[1] + p[i])) <= (3 * B)))",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.score",
+            "source": "body/1/prefer",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "(not(((2 * (h[0] + p[i])) <= (3 * B))) or defined(h[0]))",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.body.2.update.h",
+            "source": "body/2/update/h",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined(put(h, 0, (h[0] + p[i])))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.body.2.update.plan",
+            "source": "body/2/update/plan",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined(put(plan, i, 0))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.body.2.update.i",
+            "source": "body/2/update/i",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined((i + 1))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.preserve.cursor",
+            "source": "invariant/cursor",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((0 <= (i + 1)) and ((i + 1) <= n))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.preserve.assigned",
+            "source": "invariant/assigned",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(between(put(plan, i, 0), 0, 1) and (sum(put(plan, i, 0)) == prefix_sum(put(plan, i, 0), (i + 1))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.preserve.cap",
+            "source": "invariant/cap",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((2 * max(put(h, 0, (h[0] + p[i]))[0], put(h, 0, (h[0] + p[i]))[1])) <= (3 * B))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.preserve.accounting",
+            "source": "invariant/accounting",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((put(h, 0, (h[0] + p[i]))[1] == dot(p, put(plan, i, 0))) and (sum(put(h, 0, (h[0] + p[i]))) == prefix_sum(p, (i + 1))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.length.h",
+            "source": "state/h",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(len(h) == len(put(h, 0, (h[0] + p[i]))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.length.plan",
+            "source": "state/plan",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(len(plan) == len(put(plan, i, 0)))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.0.decrease",
+            "source": "decreases",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[0] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(((n - (i + 1)) >= 0) and ((n - (i + 1)) < (n - i)))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.score",
+            "source": "body/1/prefer",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)"
+            ],
+            "prove": "(not(((2 * (h[1] + p[i])) <= (3 * B))) or defined(h[1]))",
+            "visits": 3,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.body.2.update.h",
+            "source": "body/2/update/h",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined(put(h, 1, (h[1] + p[i])))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.body.2.update.plan",
+            "source": "body/2/update/plan",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined(put(plan, i, 1))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.body.2.update.i",
+            "source": "body/2/update/i",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "defined((i + 1))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.preserve.cursor",
+            "source": "invariant/cursor",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((0 <= (i + 1)) and ((i + 1) <= n))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.preserve.assigned",
+            "source": "invariant/assigned",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(between(put(plan, i, 1), 0, 1) and (sum(put(plan, i, 1)) == prefix_sum(put(plan, i, 1), (i + 1))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.preserve.cap",
+            "source": "invariant/cap",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((2 * max(put(h, 1, (h[1] + p[i]))[0], put(h, 1, (h[1] + p[i]))[1])) <= (3 * B))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.preserve.accounting",
+            "source": "invariant/accounting",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "((put(h, 1, (h[1] + p[i]))[1] == dot(p, put(plan, i, 1))) and (sum(put(h, 1, (h[1] + p[i]))) == prefix_sum(p, (i + 1))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.length.h",
+            "source": "state/h",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(len(h) == len(put(h, 1, (h[1] + p[i]))))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.length.plan",
+            "source": "state/plan",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(len(plan) == len(put(plan, i, 1)))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "loop.machine.1.decrease",
+            "source": "decreases",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "(i < n)",
+              "((2 * (h[1] + p[i])) <= (3 * B))"
+            ],
+            "prove": "(((n - (i + 1)) >= 0) and ((n - (i + 1)) < (n - i)))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "exit.feasible",
+            "source": "return",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "not((i < n))"
+            ],
+            "prove": "feasible(plan)",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "exit.ensures.complete",
+            "source": "ensures/complete",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "not((i < n))"
+            ],
+            "prove": "(i == n)",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "exit.ensures.cache",
+            "source": "ensures/cache",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "not((i < n))"
+            ],
+            "prove": "(cost(plan) == max(h[0], h[1]))",
+            "visits": 2,
+            "status": "checked"
+          },
+          {
+            "id": "exit.ensures.quality",
+            "source": "ensures/quality",
+            "when": [
+              "((0 <= i) and (i <= n))",
+              "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+              "((2 * max(h[0], h[1])) <= (3 * B))",
+              "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+              "not((i < n))"
+            ],
+            "prove": "((2 * cost(plan)) <= (3 * B))",
+            "visits": 2,
+            "status": "checked"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "args": [
+      "replay",
+      "models/two_machines.orp",
+      "algorithms/place-unguarded.json",
+      "results/unguarded-replay.json",
+      "--data",
+      "models/unit-pair.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "schema": "orproof.execution.v1",
+        "algorithm": "Place",
+        "program": "94d1a4e5060ea5639ad7ea98d1240b85ac54a96859f60aed7fcd5c5e9770b809",
+        "scope": {
+          "problem": "7afe6cd78138889920076a2018ffb905c1557b938fc0119f24e9a883011b8e89",
+          "instance": "4d276105c52470127749e67eb7ae29e8c4058a4419e1717e1c084a92573f8ace",
+          "direction": "minimize",
+          "semantics": "integer-box.v1"
+        },
+        "mode": "replay",
+        "family_proof": "open",
+        "implementation_refinement": "open",
+        "status": "reproduced",
+        "states": 2,
+        "terminal_visits": 0,
+        "failed": {
+          "id": "loop.machine.0.preserve.cap",
+          "source": "invariant/cap",
+          "when": [
+            "((0 <= i) and (i <= n))",
+            "(between(plan, 0, 1) and (sum(plan) == prefix_sum(plan, i)))",
+            "((2 * max(h[0], h[1])) <= (3 * B))",
+            "((h[1] == dot(p, plan)) and (sum(h) == prefix_sum(p, i)))",
+            "(i < n)",
+            "True"
+          ],
+          "prove": "((2 * max(put(h, 0, (h[0] + p[i]))[0], put(h, 0, (h[0] + p[i]))[1])) <= (3 * B))",
+          "state": {
+            "i": 1,
+            "h": [
+              1,
+              0
+            ],
+            "plan": [
+              0,
+              0
+            ]
+          },
+          "inputs": {
+            "n": 2,
+            "p": [
+              1,
+              1
+            ],
+            "B": 1
+          },
+          "reason": "condition is false"
+        },
+        "counterexample": {
+          "schema": "orproof.counterexample.v1",
+          "program": "94d1a4e5060ea5639ad7ea98d1240b85ac54a96859f60aed7fcd5c5e9770b809",
+          "scope": {
+            "problem": "7afe6cd78138889920076a2018ffb905c1557b938fc0119f24e9a883011b8e89",
+            "instance": "4d276105c52470127749e67eb7ae29e8c4058a4419e1717e1c084a92573f8ace",
+            "direction": "minimize",
+            "semantics": "integer-box.v1"
+          },
+          "actions": [
+            0,
+            0
+          ],
+          "goal": "loop.machine.0.preserve.cap"
+        }
+      }
+    }
+  },
+  {
+    "args": [
+      "derive",
+      "tasks/derive.json",
+      "--verify",
+      "results/derived-conditions.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "task_id": "de6580ff20d951836fc3eaedc49a8fe86ba39439403454ca8ce2ddca89ca7691",
+        "status": "verified",
+        "scope": "local_derivation",
+        "conditions": "sufficient",
+        "rho": "4/3",
+        "threshold_interval": [
+          "2/3",
+          "2/3"
+        ],
+        "family_proof": "open"
+      }
+    }
+  },
+  {
+    "args": [
+      "lp",
+      "models/cover.lp.json",
+      "models/cover.witness.json"
+    ],
+    "expected": {
+      "exit_code": 0,
+      "error_code": null,
+      "output": {
+        "status": "optimal",
+        "lower": "2/3",
+        "upper": "2/3",
+        "point": [
+          "1/3",
+          "1/3"
+        ]
+      }
+    }
+  },
+  {
+    "args": [
+      "verify",
+      "models/schedule.orp",
+      "results/schedule-fast.json",
+      "--decide"
+    ],
+    "expected": {
+      "exit_code": 1,
+      "error_code": "E_GOAL",
+      "output": {
+        "error": "E_GOAL: result does not prove decision"
+      }
+    }
+  }
+]
