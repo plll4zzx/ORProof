@@ -87,6 +87,11 @@ class Selection:
     def goal(self):
         return ("reserve_floor", self.context.subject, self.id)
 
+    def match(self, catalog, *, absent=()):
+        env = {"$p": self.context.subject, "$s": self.id, "$d": self.demand, "$c": self.regular}
+        return catalog.bind_lemma("reserve_floor@1", "capacity.v1", "reserveFloor",
+                                  self.facts(), self.goal(), env, absent=absent)
+
     def propose(self):
         """Generate obligations only. A separate kernel replay must establish the lemma."""
         ctx = self.context

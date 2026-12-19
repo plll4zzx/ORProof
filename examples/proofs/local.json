@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.proof-plan.v1",
+  "rules": {"myShortcut@1": {"structure": "metric", "theorem": "shorten"}},
+  "withdrawn": [],
+  "goals": {
+    "example": {
+      "kind": "structure",
+      "input": "line",
+      "routes": ["myShortcut@1"],
+      "withhold": []
+    }
+  }
+}

@@ -3,7 +3,7 @@ from core.math import Diagnostic, scalar
 from .kernel import ROOT, build, check_module, digest
 
 
-def render(selection):
+def render(selection, *, direct=False):
     ctx = selection.context
     if ctx.select(selection.group) != selection:
         raise Diagnostic("E_SCOPE", "/selection", "recomputed neighborhood and totals", selection.id)
@@ -21,11 +21,12 @@ def render(selection):
 
     reg = total(lambda _, j: j in capacities)
     extra = total(lambda _, j: j not in capacities)
-    lines = [
-        "import ORProof.Audit", "import Std", "",
-        "theorem reserveFloor (d c r e : Nat) (balance : d ≤ r + e) (cap : r ≤ c) :",
-        "    d - c ≤ e := by omega",
-        "", "theorem checkedReserve"]
+    lines = ["import ORProof.Audit", "import Std", ""]
+    if not direct:
+        lines.extend([
+            "theorem reserveFloor (d c r e : Nat) (balance : d ≤ r + e) (cap : r ≤ c) :",
+            "    d - c ≤ e := by omega", ""])
+    lines.append("theorem checkedReserve")
     if edges:
         lines.append("    (" + " ".join(f"x{k}" for k in range(len(edges))) + " : Nat)")
     for h, k in enumerate(selection.group):
@@ -35,12 +36,17 @@ def render(selection):
         if k in capacities:
             quantity = total(lambda i, j: j == k)
             lines.append(f"    (capacity{h} : {quantity} ≤ {nat(capacities[k])})")
-    lines.extend([
-        f"    : {selection.floor} ≤ {extra} := by",
-        f"  have balance : {selection.demand} ≤ {reg} + {extra} := by omega",
-        f"  have cap : {reg} ≤ {selection.regular} := by omega",
-        f"  exact reserveFloor {selection.demand} {selection.regular} {reg} {extra} balance cap",
-        "run_cmd ORProof.audit `reserveFloor", "run_cmd ORProof.audit `checkedReserve"])
+    lines.append(f"    : {selection.floor} ≤ {extra} := by")
+    if direct:
+        # Independent path from the individual equations and capacity rows.
+        lines.append("  omega")
+    else:
+        lines.extend([
+            f"  have balance : {selection.demand} ≤ {reg} + {extra} := by omega",
+            f"  have cap : {reg} ≤ {selection.regular} := by omega",
+            f"  exact reserveFloor {selection.demand} {selection.regular} {reg} {extra} balance cap",
+            "run_cmd ORProof.audit `reserveFloor"])
+    lines.append("run_cmd ORProof.audit `checkedReserve")
     return "\n".join(lines) + "\n", edges
 
 

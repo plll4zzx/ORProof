@@ -26,8 +26,8 @@ def capacity_query(catalog, selection, replay=False):
     if any(m["entry"] == "aggregate_capacity@1" and m["status"] == "proposal_only" for m in matches):
         result["method"] = selection.propose()
     if replay:
-        match = _ready(matches, "reserve_floor@1", selection.goal())
-        if not match or match["theorem_ref"] != "reserveFloor" or match["kind"] != "lemma":
+        match = selection.match(catalog)
+        if match["status"] != "requires_replay":
             raise Diagnostic("E_REPLAY", "/goal", "available reserve floor rule", "blocked")
         # Never dispatch a catalog string as code or accept a user-supplied proof status.
         check = verify(selection)

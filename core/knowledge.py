@@ -154,6 +154,27 @@ class Catalog:
         self._blocked[ref] = tuple(sorted(blocked))
         return self._blocked[ref]
 
+    def bind_lemma(self, ref, generator, theorem, facts, goal, substitution, *, absent=()):
+        """Match the trusted adapter's full signature before considering partial evidence."""
+        def candidates(rows):
+            return [m for m in self.search(rows, goal) if m["entry"] == ref]
+
+        matches = candidates(facts)
+        if len(matches) != 1:
+            raise Diagnostic("E_BINDING", "/entry", "one matching registered theorem", ref)
+        match = matches[0]
+        if (match["kind"] != "lemma" or match["theorem_ref"] != theorem
+                or match["generator"] != generator or match["dependencies"]
+                or match["outstanding"] or match["unbound"] or match["substitution"] != substitution
+                or match["matched"] != [list(f) for f in facts]):
+            raise Diagnostic("E_BINDING", "/entry", "exact registered premises and substitution", ref)
+        if not absent:
+            return match
+        partial = candidates([f for f in facts if f[0] not in absent])
+        if len(partial) != 1 or not partial[0]["outstanding"]:
+            raise Diagnostic("E_BINDING", "/entry", "explicit outstanding premises", ref)
+        return partial[0]
+
     def search(self, facts, goal=None):
         if type(facts) not in (tuple, list):
             raise Diagnostic("E_TYPE", "/facts", "ground predicate list", type(facts).__name__)

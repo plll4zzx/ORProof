@@ -1,0 +1,40 @@
+{
+  "schema": "orproof.proof-plan.v1",
+  "withdrawn": [
+    "reserve_floor@1"
+  ],
+  "goals": {
+    "factory": {
+      "kind": "production",
+      "input": "orders",
+      "case": "repair2",
+      "group": [
+        "H"
+      ],
+      "routes": [
+        "reserve_floor@1"
+      ],
+      "withhold": []
+    },
+    "warehouse": {
+      "kind": "capacity",
+      "input": "depots",
+      "group": [
+        "West"
+      ],
+      "routes": [
+        "reserve_floor@1",
+        "direct_sum"
+      ],
+      "withhold": []
+    },
+    "distance": {
+      "kind": "shortcut",
+      "input": "line",
+      "routes": [
+        "three_leg_shortcut@1"
+      ],
+      "withhold": []
+    }
+  }
+}
