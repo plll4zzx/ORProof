@@ -125,6 +125,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [背包核验指南](docs/knapsack-proof.md)演示如何让动态规划和分支搜索共用一份最优性契约，从程序的写入记录提取表格，用 Lean 核验递推、回溯与最优性，并定位物品重复计入的错误。
 
+### 2.17 LP 对偶证书与整数节点
+
+[线性松弛核验指南](docs/lp-relaxation.md)展示如何从整数节点重建有理数 LP，在 Lean 中证明对偶界与节点映射，并将界交给区域证书核验器。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

@@ -102,6 +102,16 @@ class Layout:
             root.extend([decl.domain] * size)
         self.root = tuple(root)
 
+    def check_box(self, raw, path):
+        self.spend(len(self.root) + 1)
+        if type(raw) is not list or len(raw) != len(self.root):
+            raise Diagnostic("E_REGION", path, len(self.root), "wrong number of axes")
+        for i, (pair, (lo, hi)) in enumerate(zip(raw, self.root)):
+            if (type(pair) is not list or len(pair) != 2 or any(type(x) is not int for x in pair)
+                    or not lo <= pair[0] <= pair[1] <= hi):
+                raise Diagnostic("E_REGION", f"{path}/{i}", [lo, hi], pair)
+        return tuple(map(tuple, raw))
+
     def unpack(self, values):
         return {k: values[start:start+n] if vector else values[start]
                 for k, start, n, vector in self.slots}

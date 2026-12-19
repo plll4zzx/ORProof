@@ -6,6 +6,7 @@ from math import ceil, floor
 from core.math import Diagnostic, SEMANTICS, canonical, fields, identity
 from .boxes import Ledger, MAX_NODES
 from .intervals import Interval, enclose
+from .relaxation import verify_mapping
 
 SCHEMA = "orproof.region-proof.v1"
 
@@ -28,6 +29,7 @@ class Fact:
     dual: object  # In the original objective direction. None means proved empty.
     settled: bool = False  # Every point accounted for, or cut under this goal.
     point: object = None
+    relaxation: object = None
 
 
 def _paired_average(layout, box, variable, path):
@@ -79,17 +81,6 @@ class _Checker:
         self.better = min if self.ledger.minimize else max
         self.stronger = max if self.ledger.minimize else min
 
-    def box(self, raw, path):
-        root = self.ledger.root.box
-        self.ledger.spend(len(root) + 1)
-        if type(raw) is not list or len(raw) != len(root):
-            raise Diagnostic("E_REGION", path, len(root), "wrong number of axes")
-        for i, (pair, (lo, hi)) in enumerate(zip(raw, root)):
-            if (type(pair) is not list or len(pair) != 2 or any(type(x) is not int for x in pair)
-                    or not lo <= pair[0] <= pair[1] <= hi):
-                raise Diagnostic("E_REGION", f"{path}/{i}", [lo, hi], pair)
-        return tuple(map(tuple, raw))
-
     def ref(self, index, path):
         if type(index) is not int or not 0 <= index < len(self.facts):
             raise Diagnostic("E_REFERENCE", path, "prior fact", index)
@@ -140,13 +131,17 @@ class _Checker:
         rule = row.get("rule") if type(row) is dict else None
         keys = {"interval": ("box",), "empty": ("box",), "point": ("point",),
                 "average": ("box", "variable"), "restrict": ("source", "box"),
+                "relax": ("box", "mapping", "witness"),
                 "cover": ("box", "axis", "children"), "tighten": ("left", "right"),
                 "prune": ("bound", "incumbent")}
         if type(rule) is not str or rule not in keys:
             raise Diagnostic("E_RULE", path, list(keys), rule)
         fields(row, path, ("rule", *keys[rule]))
         if "box" in row:
-            box = self.box(row["box"], path + "/box")
+            box = self.ledger.layout.check_box(row["box"], path + "/box")
+        if rule == "relax":
+            transfer = verify_mapping(self.ledger.layout, box, row["mapping"], row["witness"], path)
+            return Fact(box, transfer.bound, relaxation=transfer.record())
         if rule == "point":
             return self.point(row["point"], path)
         if rule in ("interval", "empty"):
@@ -189,6 +184,8 @@ class _Checker:
         self.trace.append(dict(index=i, rule=row["rule"], region=identity("box.v1", [self.ledger.instance_id, fact.box]),
                                dual=canonical(fact.dual), empty=fact.dual is None, settled=fact.settled,
                                incumbent=canonical(self.best)))
+        if fact.relaxation is not None:
+            self.trace[-1]["relaxation"] = fact.relaxation
 
     def result(self, root, close):
         fact = self.ref(root, "/root")
