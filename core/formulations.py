@@ -81,7 +81,9 @@ class Root:
         result = self.instance.evaluate(point)
         failed = {t.path for t, holds in zip(self.instance.problem.constraints, result.constraints)
                   if not holds}
-        env = {**dict(self.instance.parameters), **point}
+        env = dict(self.instance.parameters)
+        for d in self.instance.problem.decisions:
+            env[d.name] = d.bind(point, env, "/point")
         return dict(feasible=result.feasible,
                     score=(result.objective, *(term.evaluate(env) for term in self.secondary)),
                     failed_terms=sorted(failed),
@@ -105,10 +107,14 @@ class Formulation:
     decoder: str
     objective_map: Tuple[str, ...]
     links: Tuple[Link, ...]
+    parameter_map: Tuple[Tuple[str, Tuple[str, ...]], ...]
 
     def __post_init__(self):
         if self.relation not in ("exact", "relaxation", "restriction"):
             raise Diagnostic("E_RELATION", "/relation", "known transfer direction", self.relation)
+        names = [name for name, _ in self.parameter_map]
+        if not names or len(set(names)) != len(names):
+            raise Diagnostic("E_PARAMETER_MAP", "/parameters", "distinct axes", names)
         expected = {c.rule.key for c in self.root.clauses}
         keys = {l.rule for l in self.links}
         if keys != expected or len(keys) != len(self.links):
@@ -132,7 +138,7 @@ class Formulation:
     def id(self):
         return identity("formulation.v1", [self.root.id, self.name, self.encoded, self.relation,
                                            self.encoder, self.decoder, self.objective_map,
-                                           [asdict(l) for l in self.links]])
+                                           [asdict(l) for l in self.links], self.parameter_map])
 
     @property
     def transfers(self):
@@ -156,9 +162,13 @@ class Formulation:
                                     treatment=link.treatment)
             for row in link.rows:
                 reverse.setdefault(row, []).append(link.rule)
+        order = [dict(term=t.path, priority=i, direction=self.root.instance.problem.direction,
+                      mapping=mapping) for i, (t, mapping) in enumerate(
+                          zip(self.root.objectives, self.objective_map), start=1)]
         return dict(id=self.id, name=self.name, root=self.root.id, encoded=self.encoded,
                     relation=self.relation, encoder=self.encoder, decoder=self.decoder,
-                    objectives=self.objective_map, transfer_directions=self.transfers,
+                    preference="lexicographic", objectives=order, parameters=dict(self.parameter_map),
+                    transfer_directions=self.transfers,
                     rules=rules, rows=reverse, family_proof="open")
 
 

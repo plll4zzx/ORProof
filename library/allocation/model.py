@@ -60,10 +60,14 @@ def original(s):
     return Root(instance, s.id, (secondary,), clauses)
 
 
-def direct(root):
+def _axes(s):
+    return (("orders", s.orders), ("buckets", s.buckets))
+
+
+def direct(root, s):
     links = tuple(Link(c.rule.key, c.original_terms) for c in root.clauses)
     return Formulation(root, "allocation", identity("allocation.v1", [root.instance.id, root.secondary[0].id]),
-                       "exact", "identity", "identity", ("cost", "changed"), links)
+                       "exact", "identity", "identity", ("cost", "changed"), links, _axes(s))
 
 
 def enumerate_allocations(root, limit=100000):
@@ -127,6 +131,9 @@ class FlowModel:
         n = len(self.snapshot.buckets)
         x = [0] * (len(self.snapshot.orders) * n)
         for i, j, k in self.cells:
+            a, b = self.network.arcs[k:k+2]
+            if (a.tail, a.head, b.tail, b.head) != (i, len(self.snapshot.orders) + j) * 2:
+                raise Diagnostic("E_PARAMETER_MAP", f"/arcs/{k}", [i, j], "unexpected endpoints")
             x[i * n + j] = flow[k] + flow[k + 1]
         point = {"x": x}
         original_result = self.form.root.evaluate(point)
@@ -136,13 +143,21 @@ class FlowModel:
             raise Diagnostic("E_OBJECTIVE_MAP", "/flow", "nonincreasing recovery", encoded)
         if self.form.relation == "exact" and not original_result["feasible"]:
             raise Diagnostic("E_RECOVERY", "/flow", "feasible", original_result["failed_rules"])
-        return dict(point=point, encoded_score=encoded, **original_result)
+        return dict(point=point, encoded_score=encoded,
+                    normalization="retain_first" if changes < encoded[1] else "canonical",
+                    **original_result)
 
     def candidate(self):
-        return dict(formulation=self.form.id, evidence=solve(self.network))
+        return dict(formulation=self.form.id, parameters={k: list(v) for k, v in self.form.parameter_map},
+                    evidence=solve(self.network))
 
     def replay(self, candidate):
-        fields(candidate, "/candidate", ("formulation", "evidence"))
+        fields(candidate, "/candidate", ("formulation", "parameters", "evidence"))
+        fields(candidate["parameters"], "/candidate/parameters", ("orders", "buckets"))
+        for axis, labels in _axes(self.snapshot):
+            actual = candidate["parameters"][axis]
+            if actual != list(labels):
+                raise Diagnostic("E_PARAMETER_MAP", "/candidate/parameters/" + axis, labels, actual)
         if candidate["formulation"] != self.form.id:
             raise Diagnostic("E_SCOPE", "/candidate/formulation", self.form.id, candidate["formulation"])
         proof = candidate["evidence"]
@@ -186,7 +201,7 @@ def flow_model(s, root, *, relax_deadlines=False):
                   else Link(rule.key, rows[index]) for index, rule in enumerate(s.rules))
     form = Formulation(root, "no_deadline" if relax_deadlines else "flow", network.id,
                        "relaxation" if relax_deadlines else "exact", "retain_first.v1", "sum_parallel.v1",
-                       (f"div {s.total + 1}", f"mod {s.total + 1} after normalization"), links)
+                       (f"div {s.total + 1}", f"mod {s.total + 1} after normalization"), links, _axes(s))
     return FlowModel(s, form, network, tuple(cells))
 
 
@@ -194,5 +209,5 @@ def formulate(s):
     root = original(s)
     exact = flow_model(s, root)
     relaxed = flow_model(s, root, relax_deadlines=True)
-    forms = register(root, (direct(root), exact.form, relaxed.form))
+    forms = register(root, (direct(root, s), exact.form, relaxed.form))
     return forms, exact, relaxed

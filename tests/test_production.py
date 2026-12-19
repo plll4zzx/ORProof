@@ -140,6 +140,22 @@ class AllocationTests(unittest.TestCase):
         decoded = model.decode(flow)
         self.assertEqual(decoded["encoded_score"], (6, 1))
         self.assertEqual(decoded["score"], (6, 0))
+        self.assertEqual(decoded["normalization"], "retain_first")
+
+    def test_same_cost_different_decision(self):
+        forms, exact, _ = formulate(snapshot(self.spec, "base"))
+        baseline = dict(x=[2, 0, 0, 0, 1, 1, 0, 0, 0, 2, 0, 0])
+        swap = dict(x=[2, 0, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0])
+        for point, expected in [(baseline, (6, 0)), (swap, (6, 2))]:
+            result = exact.decode(exact.encode(point))
+            self.assertTrue(result["feasible"])
+            self.assertEqual(result["score"], expected)
+        for f in forms.values():
+            self.assertEqual([o["priority"] for o in f.trace()["objectives"]], [1, 2])
+        candidate = exact.candidate()
+        candidate["parameters"]["buckets"] = ["N1", "N2", "X2", "X1"]
+        with self.assertRaisesRegex(Diagnostic, "/candidate/parameters/buckets"):
+            exact.replay(candidate)
 
     def test_different_size_and_zero_demand(self):
         spec = dict(self.spec, buckets=["r"], orders=["item"], demand=[0], baseline=[[0]],
