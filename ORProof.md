@@ -113,6 +113,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [定理实例与依赖失效指南](docs/proof-instances.md)演示引理撤销后的影响路径、独立证明切换、用户声明的数学结构以及增量核验与冷启动的对照。
 
+### 2.14 程序上界与算法类下界
+
+[双机性能分析与紧性核验](docs/performance.md)演示如何从同一程序的合法执行证明分支覆盖和目标支配，再接入独立的全指派下界，核验相对指定下界的 $4/3$ 紧性。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

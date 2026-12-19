@@ -157,21 +157,26 @@ def initial : State := ⟨fun _ => 0, fun _ => 0, 0⟩
 def quality (n : Nat) (p m : Vec) :=
   binary n m ∧ 3 * cost n p m ≤ 4 * base n p ∧ (base n p = 0 → cost n p m = 0)
 
-structure Inv (n : Nat) (p : Vec) (f : Nat) (s : State) : Prop where
+/-- Reachability facts independent of the capacity bound being analyzed. -/
+structure Ledger (n : Nat) (p : Vec) (f : Nat) (s : State) : Prop where
   index : s.i ≤ n
   feasible : binary n s.plan
   ledger : accounts n p f s
-  bounded : ∀ b, b < 2 → 3 * s.load b ≤ 4 * base n p
   large : s.i = 0 ∨ small n p n ∨ 2 * base n p < 3 * s.load 0 ∨ 2 * base n p < 3 * s.load 1
+
+structure Inv (n : Nat) (p : Vec) (f : Nat) (s : State) : Prop extends Ledger n p f s where
+  bounded : ∀ b, b < 2 → 3 * s.load b ≤ 4 * base n p
 
 theorem noWork (n : Nat) (p : Vec) (f : Nat) (m : Vec) (b : Nat) :
     sumN n (piece p f 0 m b) = 0 := by
   rw [sumCongr (w := fun _ => 0) (fun j _ => by simp [piece]), sumZero]
 
+theorem startLedger (n : Nat) (p : Vec) (f : Nat) : Ledger n p f initial := by
+  refine ⟨Nat.zero_le _, fun _ _ => Nat.zero_lt_succ 1, ?_, .inl rfl⟩
+  intro b; simp [initial, noWork]
+
 theorem start (n : Nat) (p : Vec) (f : Nat) : Inv n p f initial := by
-  refine ⟨Nat.zero_le _, fun _ _ => Nat.zero_lt_succ 1, ?_, ?_, .inl rfl⟩
-  · intro b; simp [initial, noWork]
-  · intro b _; simp [initial]
+  exact ⟨startLedger n p f, fun b _ => by simp [initial]⟩
 
 theorem monotone (p : Vec) (f : Nat) (s : State) (a b : Nat) :
     s.load b ≤ (place p f s a).load b := by
@@ -180,7 +185,7 @@ theorem monotone (p : Vec) (f : Nat) (s : State) (a b : Nat) :
   · subst b; omega
   · exact Nat.le_refl _
 
-theorem carried (hf : selected n p f) (hs : Inv n p f s) {a : Nat} (ha : a < 2) :
+theorem carried (hf : selected n p f) (hs : Ledger n p f s) {a : Nat} (ha : a < 2) :
     let t := place p f s a
     small n p n ∨ 2 * base n p < 3 * t.load 0 ∨ 2 * base n p < 3 * t.load 1 := by
   dsimp only
@@ -197,29 +202,33 @@ theorem carried (hf : selected n p f) (hs : Inv n p f s) {a : Nat} (ha : a < 2) 
   · exact .inr (.inl (Nat.lt_of_lt_of_le h (Nat.mul_le_mul_left _ (monotone p f s a 0))))
   · exact .inr (.inr (Nat.lt_of_lt_of_le h (Nat.mul_le_mul_left _ (monotone p f s a 1))))
 
-theorem remaining (hf : f < n) (hs : Inv n p f s) (hi : s.i < n) :
+theorem remaining (hf : f < n) (hs : Ledger n p f s) (hi : s.i < n) :
     s.load 0 + s.load 1 + p (front f s.i) ≤ 2 * base n p := by
   have work := accounted (record hf hi hs.ledger 0)
   simp [place, put] at work
   unfold base
   omega
 
+theorem advanceLedger (hf : selected n p f) (hs : Ledger n p f s) (hi : s.i < n)
+    {a : Nat} (ha : a < 2) : Ledger n p f (place p f s a) := by
+  refine ⟨hi, ?_, record hf.1 hi hs.ledger a, .inr (carried hf hs ha)⟩
+  intro k hk
+  simp only [place, put]
+  split
+  · exact ha
+  · exact hs.feasible k hk
+
 theorem advance (hf : selected n p f) (hs : Inv n p f s) (hi : s.i < n)
     {a : Nat} (ha : a < 2) (guard : s.load a = least (s.load 0) (s.load 1)) :
     Inv n p f (place p f s a) := by
   have hj := frontLt hf.1 hi
-  refine ⟨hi, ?_, record hf.1 hi hs.ledger a, ?_, .inr (carried hf hs ha)⟩
-  · intro k hk
-    simp only [place, put]
-    split
-    · exact ha
-    · exact hs.feasible k hk
+  refine ⟨advanceLedger hf hs.toLedger hi ha, ?_⟩
   · intro b hb
     simp only [place, put]
     split
     · have mn := (minimum (s.load 0) (s.load 1)).1
       refine capacity _ _ _ _ _ (Nat.le_trans (lePeak hj) (Nat.le_max_left _ _))
-        (remaining hf.1 hs hi) (by omega) (by omega) ?_
+        (remaining hf.1 hs.toLedger hi) (by omega) (by omega) ?_
       rcases hs.large with h | h | h
       · left; rw [hs.ledger, h, noWork]
       · exact .inr (.inl (h _ hj))

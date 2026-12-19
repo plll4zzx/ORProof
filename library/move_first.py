@@ -205,12 +205,12 @@ def generate(program, task):
             b[21].path, ["updateOK", "permutationOK"])
     theorem("monotoneOK", "∀ n p f s a d, s.load d ≤ ((schedule n p f).step s a).load d",
             "intros; rw [updateOK]; exact monotone _ _ _ _ _", b[21].path, ["updateOK"])
-    theorem("firstOK", "∀ n p f s a, selected n p f → Inv n p f s → a < 2 → "
+    theorem("firstOK", "∀ n p f s a, selected n p f → Ledger n p f s → a < 2 → "
             "let t := (schedule n p f).step s a; "
             "small n p n ∨ 2 * base n p < 3 * t.load 0 ∨ 2 * base n p < 3 * t.load 1",
             "intro n p f s a hf hs ha; rw [updateOK]; exact carried hf hs ha",
             b[16].path, ["scanOK", "monotoneOK", "orderOK"])
-    theorem("workOK", "∀ n p f s, f < n → Inv n p f s → s.i < n → "
+    theorem("workOK", "∀ n p f s, f < n → Ledger n p f s → s.i < n → "
             "s.load 0 + s.load 1 + p (job f s.i) ≤ 2 * base n p",
             "intro n p f s hf hs hi; rw [orderOK]; exact remaining hf hs hi",
             b[21].path, ["ledgerOK", "orderOK"])

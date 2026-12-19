@@ -54,7 +54,7 @@ Table 2-1-1. 三种比较基准和一个原顺序反例。
 在项目根目录使用 [Lean 工具链](../formal/README.md)运行下列命令。第二次调用只从报告提取证书，重新生成核验目标。外层状态和旧的核验回执不会作为证明输入。
 
 ```powershell
-$inputs = @("examples/two_machines.json", "examples/analysis/b01.json", "examples/analysis/offline.json", "--data", "legacy/models/three_jobs.json")
+$inputs = @("examples/two_machines.json", "examples/analysis/b01.json", "examples/analysis/offline.json", "--data", "examples/analysis/three_equal.json")
 $receipt = [System.IO.Path]::GetTempFileName()
 try {
     $report = python -B -m frontends.analysis @inputs --class-lower
@@ -69,9 +69,9 @@ try {
 
 `exact_finite` 仅表示宿主有限枚举。`lean` 额外检查生成的有限数学命题，仍信任从声明到 Lean 的编码。默认枚举上限为 100000 个指派，超限返回 `unknown`。Lean 编码限制为 64 个标量决策槽和 4096 个展开项，要求静态下标、范围和除数。无法编码时保留诊断。该路径没有证明执行器与程序语义一致。
 
-## 3. 下一阶段的验收顺序
+## 3. 分阶段验收
 
-1. P2-01、P2-02 先让结构化与文本入口生成相同的程序，记录选择器、提前出口和原顺序反例轨迹。P2-04、P2-05 同时记录读权限和完整成本。用相同可见前缀、不同未来作业检测越权重排。
-2. P3-05 从程序恢复首件、小作业和后续大作业三条路径。删除首件已放置的依据时，应重新开放后续大作业的证明。单独检查 $B=0$。
+1. P2 用结构化与文本入口生成相同的程序，记录选择器、提前出口和原顺序反例轨迹。[在线决策检查](online.md)用相同可见前缀、不同未来作业检测越权重排。
+2. P3-05 的[性能分析入口](performance.md)检查首件、小作业和后续大作业的两种机器位置，另行覆盖空输入和 $B=0$，并对给定程序与下界实例核验紧性。
 3. P4-07 从原行重放精确线性组合，再向原程序回传。B01 的小作业界为 $2z-t\le2$。B14 的 repair2 由 $4e_1+2(e_1+e_2)\ge8$ 加上常数 6 得到费用下界 14。两项推导可共用组合规则，原行必须各自取得。
 4. P5-07 在固定离线任务中搜索阈值和程序，验证 $t=2/3$ 对应的族上界，再与独立下界合成紧性。维持基准、输入域和计算模型一致，并按来源分别记录人工推导、搜索结果与 Lean 证明。
