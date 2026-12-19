@@ -1,0 +1,12 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "instance",
+  "actions": "fixed",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [
+    {"kind": "ratio", "amount": 1, "reference": "optimum"},
+    {"kind": "ratio", "amount": 1, "reference": "lower",
+     "bound": ["*", {"rat": [1, 2]}, ["sum", "i", "n", ["at", "p", "i"]]]}
+  ]
+}
