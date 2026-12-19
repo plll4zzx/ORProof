@@ -1,0 +1,17 @@
+[
+  {
+    "route": "round",
+    "model": "box_lp",
+    "threshold": "derive",
+    "lemma": "coordinate_charge",
+    "witness": {
+      "primal": [{"rat": [1, 2]}, {"rat": [1, 2]}, {"rat": [1, 2]}],
+      "dual": [{"rat": [1, 4]}, {"rat": [3, 4]}, {"rat": [5, 4]}, 0, 0, 0]
+    }
+  },
+  {
+    "route": "dual",
+    "order": [0, 1, 2],
+    "lemma": "tight_endpoints"
+  }
+]

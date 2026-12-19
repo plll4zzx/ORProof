@@ -1,0 +1,14 @@
+program v1
+
+algorithm ThresholdCover() implements host
+  state primal = fill(n, rat(0, 1))
+  ? primal
+  state threshold = rat(0, 1)
+  ? threshold
+  state selected = fill(n, 0)
+  state i = 0
+  while i < n invariant i <= n decreases n - i
+    if threshold <= primal[i]
+      update selected[i] = 1
+    update i = i + 1
+  return x = selected

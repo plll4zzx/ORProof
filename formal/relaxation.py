@@ -2,7 +2,8 @@
 from math import lcm
 import subprocess
 
-from core.math import Diagnostic
+from core.math import Diagnostic, canonical
+from core.search.boxes import Ledger
 from core.search.relaxation import verify_step
 from .analysis import Encoder, Number
 from .kernel import ROOT, build, check_module, digest, lake
@@ -148,11 +149,50 @@ theorem tightLP : relaxed {t} point ∧ lpCost {t} point = ({lower} : Int) * {t}
     return source, names, scale
 
 
+def verify_ratio(instance, step, answer, factor):
+    """Close a fixed minimization instance against every original feasible point."""
+    if type(factor) is not int or factor < 1:
+        raise Diagnostic("E_RANGE", "/factor", "positive integer", factor)
+    transfer = verify_step(instance, step)
+    model = transfer.model
+    if model.sign != 1 or model.box != Ledger(instance).layout.root:
+        raise Diagnostic("E_SCOPE", "/relax", "whole minimization instance", model.id)
+    result = instance.evaluate(answer)
+    if not result.feasible or transfer.raw < 0 or result.objective > factor * transfer.raw:
+        raise Diagnostic("E_RATIO", "/answer", "feasible and within factor of nonnegative lower bound",
+                         dict(feasible=result.feasible, cost=canonical(result.objective), lower=canonical(transfer.raw)))
+    values = []
+    for d in instance.problem.decisions:
+        v = answer[d.name]
+        values.extend(v if isinstance(v, (tuple, list)) else [v])
+    source, names, scale = _source(instance, transfer)
+    lower = _scaled(transfer.raw, scale)
+    source += "\n" + _coordinates("answer", values)
+    source += f"""
+theorem checkedOriginal : original answer ∧
+    ∀ x, original x → normalized answer ≤ {factor} * normalized x := by
+  constructor
+  · unfold original
+    decide
+  · intro x hx
+    have h := transferred x hx
+    have hb : normalized answer ≤ {factor} * ({lower} : Int) := by decide
+    omega
+run_cmd ORProof.audit `checkedOriginal
+"""
+    names.append("checkedOriginal")
+    return _audit(transfer, source, names, scale, "instance", "kernel_ratio_checked")
+
+
 def verify(instance, step):
     transfer = verify_step(instance, step)
     source, names, scale = _source(instance, transfer)
+    return _audit(transfer, source, names, scale, "instance_region", "kernel_bound_checked")
+
+
+def _audit(transfer, source, names, scale, scope, success):
     evidence = dict(transfer=transfer.record(), scale=scale, target_source=source, target_sha256=digest(source),
-                    declarations=names, translation="trusted", scope="instance_region")
+                    declarations=names, translation="trusted", scope=scope)
     try:
         version = build(ROOT)
         built = lake(ROOT, "build", "ORProof.Dual")
@@ -161,5 +201,5 @@ def verify(instance, step):
         status, axioms, log = check_module(ROOT, source, names)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(evidence, status="unknown", reason="backend_unavailable", detail=str(exc))
-    return dict(evidence, status="kernel_bound_checked" if status == "accepted" else status,
+    return dict(evidence, status=success if status == "accepted" else status,
                 toolchain=version, axioms=axioms, log="" if status == "accepted" else log)

@@ -1,0 +1,24 @@
+program v1
+
+algorithm TightCover() implements host
+  state order = fill(m, 0)
+  ? order
+  state selected = fill(n, 0)
+  state residual = w
+  state price = fill(m, rat(0, 1))
+  state i = 0
+  while i < m invariant i <= m decreases m - i
+    let e = order[i]
+    let u = left[e]
+    let v = right[e]
+    if selected[u] == 0 and selected[v] == 0
+      let delta = min(residual[u], residual[v])
+      assert 0 <= delta
+      update price[e] = delta, residual[u] = residual[u] - delta, residual[v] = residual[v] - delta
+      if residual[u] == 0
+        update selected[u] = 1
+      if residual[v] == 0
+        update selected[v] = 1
+      assert 1 <= selected[u] + selected[v]
+    update i = i + 1
+  return x = selected

@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-03 的[冻结选型](selection.md)，下一项是 P5-04 的联合搜索。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度示例属于开发集。
+当前开发已推进到 P5-04 的[联合搜索](joint-search.md)，下一项是 P5-05 的分配模型检索与重构。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -63,7 +63,7 @@ Table 2-3-1. 数学结构、建模与知识库的代表性证据。
 | R21 | 用户数学结构 | 案例核验 | [structure.py](../core/math/structure.py)、[structures.py](../formal/structures.py) | [uninterpreted_law_not_needed_for_execution](../tests/test_structures.py)、[law_failure_and_replay](../tests/test_structures.py) | - | 已覆盖有限结构及受支持的定理实例 |
 | R22 | 可信核验边界 | 部分 | [kernel.py](../formal/kernel.py)、[receipts.py](../formal/receipts.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py)、[mutated_semantics_fail_in_lean](../tests/test_move_first.py) | [audit](../formal/ORProof/Audit.lean) | Lean 已接入，Mathlib 完整依赖和翻译正确性待核验 |
 | R23 | 变换与恢复 | 案例核验 | [lift.py](../core/transforms/lift.py) | [affine_loss_keeps_both_offsets](../tests/test_transform.py)、[only_one_way_no_equivalence_or_invented_point](../tests/test_transform.py) | [recoveryTrans](../formal/ORProof/Transform.lean) | 仅在已检查的映射和损失条件内有效 |
-| R24 | 联合搜索 | 待实施 | - | - | - | P5-04 联合搜索和加权覆盖的两种求证路径 |
+| R24 | 联合搜索 | 案例核验 | [research.py](../core/synthesis/research.py)、[cover_research.py](../library/cover_research.py)、[relaxation.py](../formal/relaxation.py) | [two_original_proofs](../tests/test_research.py)、[withdrawal_rechecks_original](../tests/test_research.py)、[lean_rejects_stronger_ratio](../tests/test_research.py) | [weakDual](../formal/ORProof/Dual.lean) | 固定实例的两种求证路径，程序族定理和冻结核心实验待 P7 |
 | R25 | 能力声明 | 部分 | [spec.py](../core/analysis/spec.py) | [invalid_reference_and_empty](../tests/test_analysis.py)、[existence_is_not_a_solver](../tests/test_structures.py) | - | 未取得最优值和 Pareto 声明仍缺完整验收 |
 | R26 | 业务条款追踪 | 部分 | [formulations.py](../core/formulations.py) | [registration](../tests/test_production.py)、[no_deadline_is_one_way](../tests/test_production.py) | - | 需核对责任人、解释和批准记录 |
 | R27 | 数据口径 | 部分 | [data.py](../library/allocation/data.py) | [shape_units_lock_and_permission](../tests/test_production.py) | - | 预测来源、未知和过期产能待验收 |
