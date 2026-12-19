@@ -1,0 +1,11 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "instance",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [{
+    "kind": "local",
+    "neighborhood": {"kind": "reverse_segment", "variable": "t", "first": 1, "exclude_full": true}
+  }]
+}

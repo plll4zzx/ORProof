@@ -5,6 +5,7 @@ from typing import Optional, Tuple
 
 from core.math import Diagnostic, NUMERIC, Term, canonical, elaborate, fields, identity, require_kind, scalar
 from core.problem import Instance, Problem
+from core.search.neighborhood import Reversals
 
 
 def choice(value, allowed, path):
@@ -27,10 +28,12 @@ class Guarantee:
     reference: Optional[str] = None
     bound: Optional[Term] = None
     baselines: tuple = ()
+    neighborhood: Optional[Reversals] = None
 
     def key(self):
-        return [self.kind, canonical(self.amount), self.reference,
-                self.bound.key() if self.bound else None, canonical(self.baselines)]
+        key = [self.kind, canonical(self.amount), self.reference,
+               self.bound.key() if self.bound else None, canonical(self.baselines)]
+        return key if self.neighborhood is None else key + [self.neighborhood.key()]
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,10 @@ def _guarantee(problem, instances, spec, path):
         fields(spec, path, ("kind",))
         return Guarantee(kind)
     if kind == "local":
+        if "neighborhood" in spec:
+            fields(spec, path, ("kind", "neighborhood"))
+            moves = Reversals.read(problem, spec["neighborhood"], path + "/neighborhood")
+            return Guarantee(kind, reference="reverse_segment", neighborhood=moves)
         fields(spec, path, ("kind", "hamming"))
         radius = scalar("Nat", spec["hamming"], path + "/hamming")
         if not radius:

@@ -2,6 +2,7 @@
 from core.math import Diagnostic, SEMANTICS, canonical, fields, scalar
 from core.problem.domain import decision_domain
 from core.search import verify_cover
+from core.search import neighborhood
 from core.search.proofs import SCHEMA as REGION_PROOF, replay as replay_regions
 from .spec import choice, point_key
 
@@ -29,7 +30,7 @@ def violation(guarantee, direction, cost, benchmark):
     raise Diagnostic("E_GUARANTEE", "/kind", "scalar quality comparison", guarantee.kind)
 
 
-def _quality(instance, key, cost, feasible, best, guarantee, path):
+def _quality(instance, key, cost, feasible, best, guarantee, path, *, local=None, limit=100000):
     kind = guarantee.kind
     minimize = instance.problem.direction == "minimize"
     sign = 1 if minimize else -1
@@ -42,6 +43,17 @@ def _quality(instance, key, cost, feasible, best, guarantee, path):
     if kind == "feasible":
         return result
     if kind == "local":
+        if guarantee.neighborhood is not None:
+            center, moves = _witness(key), guarantee.neighborhood
+            if local is None:
+                local = neighborhood.scan(instance, center, moves, limit=limit)
+            proof = neighborhood.verify(instance, center, moves, local, limit=limit)
+            result.update(neighborhood=proof["scope"], checked=proof["checked"])
+            if proof["improving"]:
+                row = proof["improving"][0]
+                return fail("improving_neighbor", point=moves.apply(center, row["action"]),
+                            objective=row["objective"], action=row["action"])
+            return result
         result["hamming"] = guarantee.amount
         for point, value in feasible:
             if sign * value < sign * cost and _distance(point, key) <= guarantee.amount:
@@ -130,7 +142,15 @@ def check_exit(contract, instance, output, *, limit=100000):
                   execution="open", actions=contract.actions, step_budget=contract.steps,
                   conclusion="unknown", checked_points=0, exit=kind)
     cert = output.get("certificate")
-    if type(cert) is dict and cert.get("schema") == REGION_PROOF:
+    local = None
+    if type(cert) is dict and cert.get("schema") == neighborhood.SCHEMA:
+        if kind != "solution" or sum(g.neighborhood is not None for g in contract.guarantees) != 1:
+            raise Diagnostic("E_SCOPE", "/exit/certificate", "one matching neighborhood goal", kind)
+        fields(output, "/exit", ("kind", "point", "certificate"))
+        local = cert
+        output = dict(kind=kind, point=output["point"])
+        report.update(coverage="neighborhood", trust="python_exact")
+    elif type(cert) is dict and cert.get("schema") == REGION_PROOF:
         if kind == "partial":
             raise Diagnostic("E_FRONTIER", "/exit", "resumable frontier required", kind)
         fields(output, "/exit", ("kind", "certificate", "point") if kind == "solution" else ("kind", "certificate"))
@@ -178,7 +198,8 @@ def check_exit(contract, instance, output, *, limit=100000):
     elif kind == "infeasible":
         fields(output, "/exit", ("kind",))
     feasible, best = [], None
-    if kind != "solution" or any(g.kind not in ("feasible", "nonworse") for g in contract.guarantees):
+    if kind != "solution" or any(g.kind not in ("feasible", "nonworse") and g.neighborhood is None
+                                 for g in contract.guarantees):
         domain = decision_domain(instance, limit)
         if domain is None:
             return dict(report, status="unknown", reason="enumeration_limit", limit=limit)
@@ -197,7 +218,8 @@ def check_exit(contract, instance, output, *, limit=100000):
         return {**report, **_partial(instance, output, feasible, best, sign)}
     if best is not None and best[1] == evaluation.objective:
         report["conclusion"] = "optimal"
-    goals = [_quality(instance, key, evaluation.objective, feasible, best, g, f"/contract/guarantees/{i}")
+    goals = [_quality(instance, key, evaluation.objective, feasible, best, g, f"/contract/guarantees/{i}",
+                      local=local, limit=limit)
              for i, g in enumerate(contract.guarantees)]
     status = next((s for s in ("refuted", "blocked") if any(g["status"] == s for g in goals)),
                   "exit_checked")
