@@ -4,6 +4,7 @@ from core.problem.domain import decision_domain
 from core.search import verify_cover
 from core.search import neighborhood
 from core.search.proofs import SCHEMA as REGION_PROOF, replay as replay_regions
+from core.transforms import CERT as TRANSFORM_PROOF, replay as replay_transform
 from .spec import choice, point_key
 
 
@@ -150,16 +151,22 @@ def check_exit(contract, instance, output, *, limit=100000):
         local = cert
         output = dict(kind=kind, point=output["point"])
         report.update(coverage="neighborhood", trust="python_exact")
-    elif type(cert) is dict and cert.get("schema") == REGION_PROOF:
+    elif type(cert) is dict and cert.get("schema") in (REGION_PROOF, TRANSFORM_PROOF):
         if kind == "partial":
             raise Diagnostic("E_FRONTIER", "/exit", "resumable frontier required", kind)
         fields(output, "/exit", ("kind", "certificate", "point") if kind == "solution" else ("kind", "certificate"))
-        proof = replay_regions(instance, cert)
         expected = "optimal" if kind == "solution" else "infeasible"
-        if not proof["complete"] or proof["conclusion"] != expected:
-            raise Diagnostic("E_COVERAGE", "/exit/certificate", expected, proof["conclusion"])
-        report.update(coverage="region_proof", bounds=proof["bounds"], certificate=proof["certificate_id"],
-                      trust=proof["trust"], checked_points=sum(t["rule"] == "point" for t in proof["trace"]))
+        if cert["schema"] == TRANSFORM_PROOF:
+            checked = replay_transform(instance, cert, goal=expected, limit=limit)
+            proof = checked["result"]
+            report.update(coverage="transform_chain", bounds=proof["bounds"], certificate=checked["certificate_id"],
+                          trust=checked["trust"], transfer_checks=proof["checks"])
+        else:
+            proof = replay_regions(instance, cert)
+            if not proof["complete"] or proof["conclusion"] != expected:
+                raise Diagnostic("E_COVERAGE", "/exit/certificate", expected, proof["conclusion"])
+            report.update(coverage="region_proof", bounds=proof["bounds"], certificate=proof["certificate_id"],
+                          trust=proof["trust"], checked_points=sum(t["rule"] == "point" for t in proof["trace"]))
         if kind == "infeasible":
             return dict(report, status="exit_checked", conclusion="infeasible")
         key = point_key(instance, output["point"], "/exit/point")

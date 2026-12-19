@@ -1,0 +1,133 @@
+{
+  "schema": "orproof.transform-chain.v1",
+  "problems": {
+    "shifted": {
+      "schema": "orproof.problem.v1",
+      "params": {
+        "u": "Nat"
+      },
+      "decisions": {
+        "y": {
+          "type": "Nat",
+          "domain": [1,4]
+        }
+      },
+      "assumptions": [],
+      "constraints": [
+        ["<=",2,"y"]
+      ],
+      "direction": "minimize",
+      "objective": [
+        "+",
+        [
+          "*",
+          3,
+          ["+","y","u"]
+        ],
+        5
+      ]
+    },
+    "simple": {
+      "schema": "orproof.problem.v1",
+      "params": {
+        "v": "Nat"
+      },
+      "decisions": {
+        "z": {
+          "type": "Nat",
+          "domain": [2,5]
+        }
+      },
+      "assumptions": [],
+      "constraints": [
+        ["<=",3,"z"]
+      ],
+      "direction": "minimize",
+      "objective": ["+","z","v"]
+    }
+  },
+  "links": [
+    {
+      "source": {
+        "problem": "source",
+        "unit": "cost",
+        "box": null
+      },
+      "target": {
+        "problem": "shifted",
+        "unit": "batch",
+        "box": null
+      },
+      "requires": [
+        ["<=",1,"src_base"]
+      ],
+      "input_map": {
+        "u": ["-","src_base",1]
+      },
+      "relation": [
+        "==",
+        ["+","src_x",1],
+        "dst_y"
+      ],
+      "forward": {
+        "map": {
+          "y": ["+","src_x",1]
+        },
+        "cost": {
+          "scale": 2,
+          "offset": 3
+        }
+      },
+      "recovery": {
+        "map": {
+          "x": ["-","dst_y",1]
+        },
+        "cost": {
+          "scale": 2,
+          "offset": 3
+        }
+      }
+    },
+    {
+      "source": {
+        "problem": "shifted",
+        "unit": "batch",
+        "box": null
+      },
+      "target": {
+        "problem": "simple",
+        "unit": "item",
+        "box": null
+      },
+      "requires": [
+        ["<=",1,"src_u"]
+      ],
+      "input_map": {
+        "v": ["-","src_u",1]
+      },
+      "relation": [
+        "==",
+        ["+","src_y",1],
+        "dst_z"
+      ],
+      "forward": {
+        "map": {
+          "z": ["+","src_y",1]
+        },
+        "cost": {
+          "scale": 3,
+          "offset": 5
+        }
+      },
+      "recovery": {
+        "map": {
+          "y": ["-","dst_z",1]
+        },
+        "cost": {
+          "scale": 3,
+          "offset": 5
+        }
+      }
+    }
+  ]
+}

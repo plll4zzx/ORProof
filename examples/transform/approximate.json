@@ -1,0 +1,13 @@
+{
+  "bound": 5,
+  "point": {
+    "z": 4
+  },
+  "infeasible": false,
+  "loss": {
+    "scale": {
+      "rat": [6,5]
+    },
+    "offset": 0
+  }
+}
