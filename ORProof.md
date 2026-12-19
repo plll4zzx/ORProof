@@ -121,6 +121,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [区域证书指南](docs/region-proofs.md)演示如何在不运行搜索器的情况下重放八份旧证书，合并五作业实例的工作量下界与启发式解，并检查枚举全部最优解时的剪枝条件。
 
+### 2.16 背包的两种精确算法
+
+[背包核验指南](docs/knapsack-proof.md)演示如何让动态规划和分支搜索共用一份最优性契约，从程序的写入记录提取表格，用 Lean 核验递推、回溯与最优性，并定位物品重复计入的错误。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
