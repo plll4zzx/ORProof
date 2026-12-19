@@ -137,6 +137,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [变换链核验指南](docs/transform.md)展示如何从原问题的保证反推每段变换和终点的证明义务，逐段恢复解与费用，并在原问题上核验最优性或近似损失。
 
+### 2.20 外部求解与数值恢复
+
+[外部求解核验指南](docs/backend.md)演示如何调用 Z3 求整数流和对偶见证，核验浮点候选取整后的原约束与费用，并在不调用求解器的环境中重放最优性证明。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

@@ -26,12 +26,7 @@ def _coordinates(name, values):
     return f"def {name} : Assignment\n{items}  | _ => 0\n"
 
 
-def _source(instance, transfer):
-    """Only generated identifiers and checked integer literals reach Lean."""
-    model, checked = transfer.model, transfer.checked
-    lp, box = model.lp, model.box
-    if len(lp.rhs) > 128:
-        raise Diagnostic("E_BUDGET", "/relax/rows", 128, len(lp.rhs))
+def _original(instance, box):
     # Encode the original typed terms independently of the coefficient compiler.
     env = {}
     for d in instance.problem.decisions:
@@ -51,6 +46,16 @@ def _source(instance, transfer):
     cost = encoder.emit(instance.problem.objective)
     predicates = [f"({lo} ≤ x {j} ∧ x {j} ≤ {hi})" for j, (lo, hi) in enumerate(box)]
     predicates += [f"({encoder.emit(term)} = true)" for term in instance.problem.constraints]
+    return cost, predicates
+
+
+def _source(instance, transfer):
+    """Only generated identifiers and checked integer literals reach Lean."""
+    model, checked = transfer.model, transfer.checked
+    lp, box = model.lp, model.box
+    if len(lp.rhs) > 128:
+        raise Diagnostic("E_BUDGET", "/relax/rows", 128, len(lp.rhs))
+    cost, predicates = _original(instance, box)
     rows = []
     units = []
     for a, b in zip(lp.matrix, lp.rhs):

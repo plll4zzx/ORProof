@@ -1,0 +1,26 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "supply": ["Vec", 4, "Int"],
+    "capacity": ["Vec", 5, "Nat"],
+    "cost": ["Vec", 5, "Int"]
+  },
+  "decisions": {"f": {"type": ["Vec", 5, "Nat"], "domain": [0, 4]}},
+  "assumptions": [
+    ["==", ["sum", "i", 4, ["at", "supply", "i"]], 0],
+    ["<=", ["maximum", "j", 5, ["at", "capacity", "j"], 0], 4]
+  ],
+  "constraints": [
+    ["==", ["+", ["at", "f", 0], ["at", "f", 1]], ["at", "supply", 0]],
+    ["==", ["-", ["+", ["at", "f", 2], ["at", "f", 3]], ["at", "f", 0]], ["at", "supply", 1]],
+    ["==", ["-", ["at", "f", 4], ["+", ["at", "f", 1], ["at", "f", 2]]], ["at", "supply", 2]],
+    ["==", ["-", 0, ["+", ["at", "f", 3], ["at", "f", 4]]], ["at", "supply", 3]],
+    ["<=", ["at", "f", 0], ["at", "capacity", 0]],
+    ["<=", ["at", "f", 1], ["at", "capacity", 1]],
+    ["<=", ["at", "f", 2], ["at", "capacity", 2]],
+    ["<=", ["at", "f", 3], ["at", "capacity", 3]],
+    ["<=", ["at", "f", 4], ["at", "capacity", 4]]
+  ],
+  "direction": "minimize",
+  "objective": ["sum", "j", 5, ["*", ["at", "cost", "j"], ["at", "f", "j"]]]
+}
