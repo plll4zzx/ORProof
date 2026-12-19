@@ -1,0 +1,123 @@
+"""Run the design audit, current and archived suites, and both F0 receipts."""
+import argparse
+from hashlib import sha256
+from importlib.metadata import version, PackageNotFoundError
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+
+from .trace import ROOT, audit
+
+SUITES = (("main", ".", "tests", "test*.py", 248),
+          ("legacy", "legacy", ".", "test*.py", 52),
+          ("f0", "formal", ".", "test_f0.py", 6))
+
+
+def sources(root):
+    included = ["ORProof.md", "requirements-backend.txt", ".github/workflows/regression.yml"]
+    for directory in ("core", "checks", "tests", "frontends", "formal", "library", "examples", "legacy", "docs"):
+        for p in (root / directory).rglob("*"):
+            if {".lake", "__pycache__", ".venv", ".git"}.intersection(p.relative_to(root).parts):
+                continue
+            if p.is_file() and (p.suffix in (".py", ".md", ".json", ".lean", ".toml", ".orp") or
+                                p.name == "lean-toolchain"):
+                included.append(p.relative_to(root).as_posix())
+    return {k: sha256((root/k).read_bytes()).hexdigest() for k in sorted(included)}
+
+
+def check_links(root):
+    errors = []
+    for p in [root/"ORProof.md", root/"formal/README.md", *(root/"docs").glob("*.md")]:
+        for link in re.findall(r"\]\(([^)]+)\)", p.read_text(encoding="utf8")):
+            if "://" not in link and not (p.parent/link.split("#")[0]).exists():
+                errors.append(f"{p.name}: {link}")
+    return errors
+
+
+def validate_suite(result, minimum, required=()):
+    passed = set(result["passed"])
+    errors = []
+    if result["ran"] < minimum or result["ran"] != len(passed) or any(
+            result[k] for k in ("skipped", "errors", "unexpected", "expected_failures")):
+        errors.append(f'expected at least {minimum} distinct successes, ran {result["ran"]}, passed {len(passed)}')
+    errors.extend(f"missing passing test {test}" for test in sorted(set(required)-passed))
+    return errors
+
+
+def compare_report(actual, expected):
+    return sorted(k for k in set(expected) | set(actual)
+                  if k not in expected or k not in actual or
+                  json.dumps(actual[k], sort_keys=True) != json.dumps(expected[k], sort_keys=True))
+
+
+def invoke(folder, *argv, timeout=1800):
+    proc = subprocess.run([sys.executable, "-B", "-X", "utf8", *argv], cwd=ROOT/folder,
+                          stdout=subprocess.PIPE, encoding="utf8", timeout=timeout)
+    return proc.returncode, json.loads(proc.stdout)
+
+
+def run(report, require_current):
+    errors = report["errors"]
+    trace = audit(require_current=require_current)
+    items = trace.pop("items")
+    report["trace"] = trace
+    report["required_tests"] = {key: row["tests"] for key, row in items.items()}
+    required = {test for row in items.values() for test in row["tests"]}
+    print(f'Design baseline {trace["baseline"]}: {trace["mapped"]} mappings, absent {trace["absent"]}',
+          file=sys.stderr)
+    errors.extend(check_links(ROOT))
+    z3 = version("z3-solver")
+    report["z3"] = z3
+    if "z3-solver=="+z3 != (ROOT/"requirements-backend.txt").read_text().strip():
+        raise ValueError("install requirements-backend.txt before full regression")
+    report["lean_pin"] = (ROOT/"formal/lean-toolchain").read_text().strip()
+    local = ROOT/".tools"/("lean-"+report["lean_pin"].split(":v")[-1]+"-windows")/"bin"
+    if os.name == "nt" and local.is_dir():
+        os.environ["PATH"] = str(local)+os.pathsep+os.environ["PATH"]
+    report["sources"] = sources(ROOT)
+    for name, cwd, folder, pattern, minimum in SUITES:
+        print(f"Running {name}", file=sys.stderr, flush=True)
+        code, result = invoke(cwd, str(ROOT/"checks/suite.py"), folder, pattern)
+        report["suites"][name] = result
+        if code:
+            errors.append(f"{name} process exited {code}")
+        errors.extend(name+": "+issue for issue in validate_suite(result, minimum, required if name == "main" else ()))
+    for name, expected_code, status in (("prefix", 0, "accepted"), ("broken", 1, "open")):
+        code, actual = invoke(".", "formal/f0.py", f"formal/examples/{name}.json", timeout=300)
+        expected = json.loads((ROOT/f"formal/reports/{name}.json").read_bytes())
+        diff = compare_report(actual, expected)
+        report["reports"][name] = dict(exit_code=code, differences=diff, replay=actual)
+        if code != expected_code or actual.get("status") != status or diff:
+            errors.append(f"F0 {name} exit {code}, status {actual.get('status')}, differences {diff}")
+    if sources(ROOT) != report["sources"]:
+        errors.append("source tree changed during regression")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-current", action="store_true")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    report = dict(schema="orproof.regression.v1", python=sys.version, platform=platform.platform(),
+                  suites={}, reports={}, errors=[])
+    try:
+        run(report, args.require_current)
+    except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
+        report["errors"].append(str(exc))
+    report["status"] = "failed" if report["errors"] else "passed"
+    if args.output:
+        args.output.write_text(json.dumps(report, ensure_ascii=True, indent=2)+"\n", encoding="utf8")
+    summary = {k: report[k] for k in ("status", "errors", "trace") if k in report}
+    summary["tests"] = {k: v["ran"] for k, v in report["suites"].items()}
+    summary["reports"] = {k: v["differences"] for k, v in report["reports"].items()}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return int(bool(report["errors"]))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,51 @@
+name: ORProof regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      require_current:
+        description: Require all 45 functional and 7 quality requirements
+        type: boolean
+        default: true
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install project dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-backend.txt
+          if ($LASTEXITCODE) { throw "Backend installation failed" }
+          $pin = (Get-Content -Raw formal/lean-toolchain).Trim()
+          if ($pin -notmatch '^leanprover/lean4:v(\d+\.\d+\.\d+)$') { throw "Invalid Lean pin" }
+          $version = $Matches[1]
+          $archive = Join-Path $env:RUNNER_TEMP "lean.zip"
+          Invoke-WebRequest -Uri "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-windows.zip" -OutFile $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP "lean-$version-windows/bin" | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Replay suites and compare archived reports
+        shell: pwsh
+        env:
+          STRICT: ${{ inputs.require_current }}
+        run: |
+          $flags = @()
+          if ($env:STRICT -eq 'true') { $flags += '--require-current' }
+          python -B -X utf8 -m checks.regression @flags --output "$env:RUNNER_TEMP/regression.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: regression
+          path: ${{ runner.temp }}/regression.json
+          if-no-files-found: error
