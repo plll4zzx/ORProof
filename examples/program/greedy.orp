@@ -1,0 +1,23 @@
+program v1
+
+procedure Least(a: Nat, b: Nat) -> Nat
+  requires 0 <= a and 0 <= b
+  ensures result <= a and result <= b
+  ensures result == a or result == b
+  if a <= b
+    return a
+  return b
+
+algorithm Greedy() implements host
+  state plan = fill(n, 0)
+  if n == 0
+    return m = plan
+  state load = fill(2, 0)
+  state i = 0
+  state machine = 0
+  while i < n invariant i <= n decreases n - i
+    let j = i
+    call best = Least(load[0], load[1])
+    choose machine in range(2) where load[machine] == best prefer machine
+    update plan[j] = machine, load[machine] = load[machine] + p[j], i = i + 1
+  return m = plan

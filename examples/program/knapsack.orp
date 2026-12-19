@@ -1,0 +1,27 @@
+program v1
+
+# Pure recursive value function. Every call advances the item index.
+procedure Best(i: Nat, room: Int) -> Int
+  requires i <= n and 0 <= room
+  ensures 0 <= result
+  decreases n - i
+  if i == n
+    return 0
+  call skip = Best(i + 1, room)
+  if w[i] <= room
+    call take = Best(i + 1, room - w[i])
+    return max(skip, v[i] + take)
+  return skip
+
+algorithm Pack() implements host
+  state chosen = fill(n, 0)
+  state i = 0
+  state remaining = capacity - 0
+  while i < n invariant i <= n invariant 0 <= remaining decreases n - i
+    if w[i] <= remaining
+      call skip = Best(i + 1, remaining)
+      call take = Best(i + 1, remaining - w[i])
+      if skip < v[i] + take
+        update chosen[i] = 1, remaining = remaining - w[i]
+    update i = i + 1
+  return x = chosen

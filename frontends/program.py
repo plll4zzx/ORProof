@@ -1,0 +1,91 @@
+"""Compile, execute, explore or replay an ORProof program under a host analysis task."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from core.math import Diagnostic, load
+from core.program import SCHEMA, explore, lower, replay, run
+from .analysis import inputs
+from .program_text import parse
+
+TEXT = "orproof.program.text.v1"
+
+
+def _location(path, spans):
+    while path and path not in spans:
+        path = path.rpartition("/")[0]
+    if path in spans:
+        line, column = spans[path]
+        return dict(line=line, column=column)
+    return None
+
+
+def inspect(program, task, spans):
+    subject = program.bind(task)
+    blocks = []
+    for proc in program.procedures:
+        for pc, b in enumerate(proc.blocks):
+            blocks.append(dict(procedure=proc.name, block=pc, instruction=b.key(),
+                               path=b.path, source=_location(b.path, spans)))
+    return dict(schema="orproof.program-report.v1", status="lowered", program=program.id,
+                task=task.id, subject=subject.id, selector=subject.selector,
+                blocks=blocks, input_reads=program.read_sets(), obligations=program.obligations(task), family="open")
+
+
+def command(args, spans):
+    task, instances = inputs(args.problem, args.contract, args.analysis, args.data)
+    if args.dialect == TEXT:
+        raw, positions = parse(Path(args.program).read_text(encoding="utf-8"))
+        spans.update(positions)
+    elif args.dialect == SCHEMA:
+        raw = load(args.program)
+    else:
+        raise Diagnostic("E_SCHEMA", "/dialect", [TEXT, SCHEMA], args.dialect)
+    program = lower(task.contract.problem, raw)
+    if args.inspect:
+        return inspect(program, task, spans)
+    if not 0 <= args.on < len(instances):
+        raise Diagnostic("E_INDEX", "/on", "input index within --data", args.on)
+    instance = instances[args.on]
+    options = dict(fuel=args.fuel, limit=args.limit,
+                   arrived=load(args.arrived) if args.arrived is not None else {})
+    if args.replay:
+        return replay(program, task, instance, load(args.replay), **options)
+    if args.explore:
+        return explore(program, task, instance, paths=args.paths, **options)
+    return run(program, task, instance, **options)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("problem", "contract", "analysis", "program"):
+        parser.add_argument(name)
+    parser.add_argument("--dialect", required=True, choices=(SCHEMA, TEXT))
+    parser.add_argument("--data", action="append", default=[])
+    parser.add_argument("--on", type=int, default=0)
+    parser.add_argument("--arrived", help="Host snapshot of visible vector prefix lengths (JSON)")
+    parser.add_argument("--fuel", type=int, default=100000, help="Host work per execution")
+    parser.add_argument("--limit", type=int, default=100000, help="Original decision enumeration cap")
+    parser.add_argument("--paths", type=int, default=1000, help="Maximum number of explored leaves")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--inspect", action="store_true")
+    mode.add_argument("--explore", action="store_true")
+    mode.add_argument("--replay", help="Saved single execution JSON")
+    spans = {}
+    try:
+        result = command(parser.parse_args(), spans)
+    except Diagnostic as exc:
+        result = dict(status="invalid", diagnostic=exc.record())
+        if spans and exc.path.startswith(("/body", "/procedures")):
+            result["source"] = _location(exc.path, spans)
+    except (OSError, UnicodeError) as exc:
+        result = dict(status="invalid", diagnostic=dict(code="E_FILE", reason=str(exc)))
+    except RecursionError:
+        result = dict(status="invalid", diagnostic=dict(code="E_DEPTH", reason="nesting limit"))
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+    return int(result["status"] not in ("lowered", "execution_checked", "instance_checked"))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

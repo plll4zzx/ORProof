@@ -29,8 +29,10 @@ class Term:
     def id(self):
         return identity("term", self.key())
 
-    def evaluate(self, env, bound=()):
+    def evaluate(self, env, bound=(), observe=None):
         op, args = self.op, self.args
+        if observe is not None and op != "at":
+            observe(self, None)
         if op == "literal":
             return self.value
         if op == "local":
@@ -41,25 +43,30 @@ class Term:
             if self.value not in env:
                 raise Diagnostic("E_UNBOUND", self.path, "bound symbol", self.value)
             return env[self.value]
-        a = args[0].evaluate(env, bound)
+        # Indexing observes only the selected element, never a whole input vector.
+        a = args[0].evaluate(env, bound, None if op == "at" else observe)
         if op == "sum":
             zero = scalar(self.kind, 0, self.path)
-            return sum((args[1].evaluate(env, (i, *bound)) for i in range(a)), zero)
+            return sum((args[1].evaluate(env, (i, *bound), observe) for i in range(a)), zero)
         if op == "maximum":
             # The explicit empty-domain value is not a lower bound on nonempty maxima.
-            value = (max(args[1].evaluate(env, (i, *bound)) for i in range(a))
-                     if a else args[2].evaluate(env, bound))
+            if observe is not None:
+                observe(self, max(0, a - 1))
+            value = (max(args[1].evaluate(env, (i, *bound), observe) for i in range(a))
+                     if a else args[2].evaluate(env, bound, observe))
             return scalar(self.kind, value, self.path)
         if op == "and" and not a:
             return False
         if op == "or" and a:
             return True
-        b = args[1].evaluate(env, bound)
+        b = args[1].evaluate(env, bound, observe)
         if op == "ceil_div":
             if b == 0:
                 raise Diagnostic("E_ZERO", args[1].path, "positive divisor", b)
             return (a + b - 1) // b
         if op == "at":
+            if observe is not None:
+                observe(self, b)
             if not 0 <= b < len(a):
                 raise Diagnostic("E_INDEX", args[1].path, f"0 <= index < {len(a)}", b)
             return a[b]

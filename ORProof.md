@@ -81,6 +81,10 @@ python -B -m frontends.knowledge --task examples/production/task.json --case rep
 python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01.json examples/analysis/offline.json --data legacy/models/three_jobs.json --class-lower
 ```
 
+### 2.6 编写并重放算法
+
+[P2 程序语言指南](docs/programs.md)介绍文本和 JSON 两种入口、控制流检查、合法动作枚举及反例重放。示例包括[原顺序调度](examples/program/greedy.orp)、[首件移位](examples/program/move_first.orp)和[递归背包](examples/program/knapsack.orp)。运行结果按实例报告。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
