@@ -1,0 +1,200 @@
+{
+  "schema": "orproof.derivation.v1",
+  "task_id": "de6580ff20d951836fc3eaedc49a8fe86ba39439403454ca8ce2ddca89ca7691",
+  "status": "sufficient",
+  "family_proof": "open",
+  "contract": {
+    "scope": "family",
+    "reference": "workload",
+    "rho": "minimize",
+    "nonworse": false
+  },
+  "search": {
+    "rho": "4/3",
+    "threshold_interval": [
+      "2/3",
+      "2/3"
+    ],
+    "conditions": [
+      {
+        "name": "first",
+        "intercept": "1",
+        "slope": "0"
+      },
+      {
+        "name": "small",
+        "intercept": "1",
+        "slope": "1/2"
+      },
+      {
+        "name": "large",
+        "intercept": "2",
+        "slope": "-1"
+      }
+    ],
+    "strategy_count": 4,
+    "parameter_rule": "largest admissible threshold at selected rho",
+    "objective": "minimize training cost sum, ties in axis order",
+    "derivation": {
+      "method": "fourier_motzkin",
+      "order": "promote",
+      "job_factor": 1,
+      "scope": "sufficient_local_enabledness",
+      "row_format": "sum(coeff * variable) <= 0, key '1' is constant",
+      "assumptions": [
+        "two identical machines, nonnegative jobs, each visited once, loads only increase",
+        "B = max(max job, ceil(total / 2)), B = 0 implies zero demand",
+        "B > 0: a, b, q are loads and current job divided by B; 0 <= t <= 1",
+        "z = min(a + k*q, b + k*q); k >= 1 implies actual load respects the cap",
+        "first placement sees empty machines",
+        "later q > t implies a previous job > t was promoted, rename its machine to a"
+      ],
+      "cases": [
+        {
+          "case": "first",
+          "premises": {
+            "nonnegative_a": {
+              "a": -1
+            },
+            "nonnegative_b": {
+              "b": -1
+            },
+            "nonnegative_job": {
+              "q": -1
+            },
+            "job_bound": {
+              "q": 1,
+              "1": -1
+            },
+            "workload": {
+              "a": 1,
+              "b": 1,
+              "q": 1,
+              "1": -2
+            },
+            "choose_0": {
+              "z": 1,
+              "a": -1,
+              "q": -1
+            },
+            "choose_1": {
+              "z": 1,
+              "b": -1,
+              "q": -1
+            },
+            "empty": {
+              "a": 1
+            }
+          },
+          "multipliers": {
+            "job_bound": "1",
+            "empty": "1",
+            "choose_0": "1"
+          },
+          "conclusion": {
+            "name": "first",
+            "intercept": "1",
+            "slope": "0"
+          }
+        },
+        {
+          "case": "small",
+          "premises": {
+            "nonnegative_a": {
+              "a": -1
+            },
+            "nonnegative_b": {
+              "b": -1
+            },
+            "nonnegative_job": {
+              "q": -1
+            },
+            "job_bound": {
+              "q": 1,
+              "1": -1
+            },
+            "workload": {
+              "a": 1,
+              "b": 1,
+              "q": 1,
+              "1": -2
+            },
+            "choose_0": {
+              "z": 1,
+              "a": -1,
+              "q": -1
+            },
+            "choose_1": {
+              "z": 1,
+              "b": -1,
+              "q": -1
+            },
+            "below_threshold": {
+              "q": 1,
+              "t": -1
+            }
+          },
+          "multipliers": {
+            "below_threshold": "1/2",
+            "workload": "1/2",
+            "choose_0": "1/2",
+            "choose_1": "1/2"
+          },
+          "conclusion": {
+            "name": "small",
+            "intercept": "1",
+            "slope": "1/2"
+          }
+        },
+        {
+          "case": "large",
+          "premises": {
+            "nonnegative_a": {
+              "a": -1
+            },
+            "nonnegative_b": {
+              "b": -1
+            },
+            "nonnegative_job": {
+              "q": -1
+            },
+            "job_bound": {
+              "q": 1,
+              "1": -1
+            },
+            "workload": {
+              "a": 1,
+              "b": 1,
+              "q": 1,
+              "1": -2
+            },
+            "choose_0": {
+              "z": 1,
+              "a": -1,
+              "q": -1
+            },
+            "choose_1": {
+              "z": 1,
+              "b": -1,
+              "q": -1
+            },
+            "anchor": {
+              "t": 1,
+              "a": -1
+            }
+          },
+          "multipliers": {
+            "workload": "1",
+            "anchor": "1",
+            "choose_1": "1"
+          },
+          "conclusion": {
+            "name": "large",
+            "intercept": "2",
+            "slope": "-1"
+          }
+        }
+      ]
+    }
+  }
+}

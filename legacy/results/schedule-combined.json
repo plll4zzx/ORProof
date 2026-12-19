@@ -1,0 +1,67 @@
+{
+  "schema": "orproof.evidence.v1",
+  "scope": {
+    "problem": "7afe6cd78138889920076a2018ffb905c1557b938fc0119f24e9a883011b8e89",
+    "instance": "c261f6216eba08b6402a134cec43b7b8653ec8daf4e06725bac222e430f1d55b",
+    "direction": "minimize",
+    "semantics": "integer-box.v1"
+  },
+  "steps": [
+    {
+      "kind": "tree",
+      "certificate": {
+        "point": {
+          "m[0]": 0,
+          "m[1]": 1,
+          "m[2]": 0,
+          "m[3]": 1,
+          "m[4]": 0
+        },
+        "tree": [
+          "m[0]",
+          [
+            [
+              "m[1]",
+              [
+                "open",
+                [
+                  "m[2]",
+                  [
+                    [
+                      "m[3]",
+                      [
+                        "cut",
+                        [
+                          "m[4]",
+                          [
+                            "point",
+                            "cut"
+                          ]
+                        ]
+                      ]
+                    ],
+                    "open"
+                  ]
+                ]
+              ]
+            ],
+            "open"
+          ]
+        ]
+      }
+    },
+    {
+      "kind": "workload"
+    },
+    {
+      "kind": "point",
+      "point": {
+        "m[0]": 0,
+        "m[1]": 0,
+        "m[2]": 1,
+        "m[3]": 1,
+        "m[4]": 1
+      }
+    }
+  ]
+}

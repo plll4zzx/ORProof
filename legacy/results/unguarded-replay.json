@@ -1,0 +1,15 @@
+{
+  "schema": "orproof.counterexample.v1",
+  "program": "94d1a4e5060ea5639ad7ea98d1240b85ac54a96859f60aed7fcd5c5e9770b809",
+  "scope": {
+    "problem": "7afe6cd78138889920076a2018ffb905c1557b938fc0119f24e9a883011b8e89",
+    "instance": "4d276105c52470127749e67eb7ae29e8c4058a4419e1717e1c084a92573f8ace",
+    "direction": "minimize",
+    "semantics": "integer-box.v1"
+  },
+  "actions": [
+    0,
+    0
+  ],
+  "goal": "loop.machine.0.preserve.cap"
+}

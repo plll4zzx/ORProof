@@ -1,0 +1,55 @@
+{
+ "point": {
+  "t[0]": 0,
+  "t[1]": 1,
+  "t[2]": 3,
+  "t[3]": 4,
+  "t[4]": 2
+ },
+ "tree": [
+  "t[0]",
+  [
+   [
+    "t[1]",
+    [
+     "open",
+     [
+      "t[2]",
+      [
+       "open",
+       "open",
+       "open",
+       [
+        "t[3]",
+        [
+         "open",
+         "open",
+         "open",
+         "open",
+         [
+          "t[4]",
+          [
+           "empty",
+           "empty",
+           "point",
+           "open",
+           "open"
+          ]
+         ]
+        ]
+       ],
+       "open"
+      ]
+     ],
+     "open",
+     "open",
+     "open"
+    ]
+   ],
+   "open",
+   "open",
+   "open",
+   "open"
+  ]
+ ]
+}

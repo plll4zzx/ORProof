@@ -1,0 +1,31 @@
+{
+  "schema": "orproof.algorithm.v1",
+  "name": "Place",
+  "facts": ["workload"],
+  "state": {"i": 0, "h": "[0, 0]", "plan": "fill(n, 0)"},
+  "while": "i < n",
+  "invariant": {
+    "cursor": "0 <= i and i <= n",
+    "assigned": "between(plan, 0, 1) and sum(plan) == prefix_sum(plan, i)",
+    "cap": "2 * max(h[0], h[1]) <= 3 * B",
+    "accounting": "h[1] == dot(p, plan) and sum(h) == prefix_sum(p, i)"
+  },
+  "decreases": "n - i",
+  "body": [
+    {"let": "job", "value": "p[i]"},
+    {"choose": "machine", "in": [0, 1],
+     "where": true,
+     "prefer": "h[machine]"},
+    {"update": {
+      "h": "put(h, machine, h[machine] + job)",
+      "plan": "put(plan, i, machine)",
+      "i": "i + 1"
+    }}
+  ],
+  "return": "plan",
+  "ensures": {
+    "complete": "i == n",
+    "cache": "cost == max(h[0], h[1])",
+    "quality": "2 * cost <= 3 * B"
+  }
+}

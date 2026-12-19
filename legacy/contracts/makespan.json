@@ -1,0 +1,4 @@
+{
+  "schema": "orproof.goal.v1",
+  "ensures": {"quality": "2 * cost <= 3 * B"}
+}

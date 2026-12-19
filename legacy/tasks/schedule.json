@@ -1,0 +1,20 @@
+{
+  "schema": "orproof.task.v1",
+  "family": "two_machines",
+  "contract": {
+    "scope": "family",
+    "reference": "workload",
+    "rho": "minimize",
+    "nonworse": false
+  },
+  "conditions": [
+    {"name": "small", "intercept": 1, "slope": "1/2"},
+    {"name": "large", "intercept": 2, "slope": -1}
+  ],
+  "axes": {"pivot": ["first", "largest"], "preference": ["light", "pack"]},
+  "evaluation": {
+    "values": [1, 2, 3, 4],
+    "training": [1, 2, 3, 4],
+    "held_out": [5, 6]
+  }
+}

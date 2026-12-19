@@ -1,0 +1,64 @@
+{
+  "schema": "orproof.algorithm.v1",
+  "name": "SynthesizedPlace",
+  "facts": [
+    "workload"
+  ],
+  "state": {
+    "i": 0,
+    "pivot": 0,
+    "h": "[0, 0]",
+    "plan": "fill(n, 0)"
+  },
+  "while": "i < 2 * n",
+  "invariant": {
+    "cursor": "0 <= i and i <= 2 * n",
+    "pivot_index": "n == 0 or (0 <= pivot and pivot < n)",
+    "cap": "3 * max(h[0], h[1]) <= 4 * B",
+    "assignment": "between(plan, 0, 1) and h[1] == dot(p, plan)"
+  },
+  "decreases": "2 * n - i",
+  "body": [
+    {
+      "if": "i < n",
+      "then": [
+        {
+          "update": {
+            "pivot": "i if 3 * p[i] > 2 * B and p[i] > p[pivot] else pivot",
+            "i": "i + 1"
+          }
+        }
+      ],
+      "else": [
+        {
+          "let": "k",
+          "value": "i - n"
+        },
+        {
+          "let": "j",
+          "value": "pivot if k == 0 else (k - 1 if k <= pivot else k)"
+        },
+        {
+          "choose": "machine",
+          "in": [
+            0,
+            1
+          ],
+          "where": "3 * (h[machine] + p[j]) <= 4 * B",
+          "prefer": "h[machine]"
+        },
+        {
+          "update": {
+            "h": "put(h, machine, h[machine] + p[j])",
+            "plan": "put(plan, j, machine)",
+            "i": "i + 1"
+          }
+        }
+      ]
+    }
+  ],
+  "return": "plan",
+  "ensures": {
+    "quality": "3 * cost <= 4 * B"
+  }
+}

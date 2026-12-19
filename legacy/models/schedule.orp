@@ -1,0 +1,4 @@
+param n = 5
+param p = [3, 3, 2, 2, 2]
+var m[n] in 0..1
+minimize max(sum(p[i]*m[i] for i in range(n)), sum(p[i]*(1-m[i]) for i in range(n)))

@@ -1,0 +1,8 @@
+{
+  "schema": "orproof.schedule.v1",
+  "rho": "4/3",
+  "threshold": "2/3",
+  "nonworse": false,
+  "pivot": "largest",
+  "preference": "light"
+}

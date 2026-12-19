@@ -1,0 +1,5 @@
+# Data: n is the number of jobs, p contains their durations.
+param n
+param p[n]
+var m[n] in 0..1
+minimize max(sum(p[i]*m[i] for i in range(n)), sum(p[i]*(1-m[i]) for i in range(n)))

@@ -1,0 +1,22 @@
+{
+  "schema": "orproof.algorithm.v1",
+  "name": "Pack",
+  "facts": [],
+  "state": {"i": 0, "used": 0, "plan": "fill(n, 0)"},
+  "while": "i < n",
+  "invariant": {
+    "cursor": "0 <= i and i <= n",
+    "assigned": "between(plan, 0, 1) and sum(plan) == prefix_sum(plan, i)",
+    "capacity": "used <= 10",
+    "accounting": "used == dot(w, plan)"
+  },
+  "decreases": "n - i",
+  "body": [
+    {"if": "used == 10", "then": [{"return": "plan"}], "else": []},
+    {"choose": "take", "in": [0, 1], "where": "used + w[i] * take <= 10",
+     "prefer": "-v[i] * take"},
+    {"update": {"used": "used + w[i] * take", "plan": "put(plan, i, take)", "i": "i + 1"}}
+  ],
+  "return": "plan",
+  "ensures": {"accounting": "cost == dot(v, result)", "nonnegative": "cost >= 0"}
+}

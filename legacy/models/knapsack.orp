@@ -1,0 +1,6 @@
+param n = 5
+param w = [2, 3, 4, 5, 9]
+param v = [3, 4, 5, 8, 10]
+var x[n] in 0..1
+require sum(w[i]*x[i] for i in range(n)) <= 10
+maximize sum(v[i]*x[i] for i in range(n))
