@@ -221,7 +221,11 @@ def validate_graph(graph, expected):
 
 
 def verify(program, task, saved=_UNSAVED):
-    graph, source = generate(program, task)
+    return check_generated(*generate(program, task), "ORProof.Loop", saved)
+
+
+def check_generated(graph, source, module, saved=_UNSAVED):
+    """Only callers generating fresh trusted source may use this internal backend."""
     if saved is not _UNSAVED:
         validate_graph(saved, graph)
     names = [g["name"] for g in graph["nodes"]]
@@ -230,7 +234,7 @@ def verify(program, task, saved=_UNSAVED):
                              complexity="open", membership="open", selector="all_allowed_actions"))
     try:
         version = build(ROOT)
-        built = lake(ROOT, "build", "ORProof.Loop")
+        built = lake(ROOT, "build", module)
         if built.returncode:
             raise RuntimeError(built.stdout)
         status, axioms, log = check_module(ROOT, source, names)

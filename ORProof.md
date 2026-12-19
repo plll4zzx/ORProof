@@ -101,6 +101,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [P3 通用循环规则](docs/loop-proofs.md)给出从实际标量程序生成 Lean 命题、核验任意容量下全动作最优性及重放目标图的方法。
 
+### 2.11 双机调度族上界
+
+[双机调度证明指南](docs/move-first.md)演示如何从首件移位程序和宿主契约生成 Lean 定理，核验任意规模、任意合法选择下的 $4/3$ 上界，并定位改写程序后失效的目标。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
