@@ -71,10 +71,15 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", action="store_true")
     mode.add_argument("--explore", action="store_true")
+    mode.add_argument("--exit-only", action="store_true", help="Emit only a checked exit for frontends.contract")
     mode.add_argument("--replay", help="Saved single execution JSON")
     spans = {}
     try:
-        result = command(parser.parse_args(), spans)
+        args = parser.parse_args()
+        result = command(args, spans)
+        if args.exit_only and result["status"] in ("execution_checked", "partial_checked"):
+            print(json.dumps(result["output"], ensure_ascii=True, indent=2))
+            return 0
     except Diagnostic as exc:
         result = dict(status="invalid", diagnostic=exc.record())
         if spans and exc.path.startswith(("/body", "/procedures")):
@@ -84,7 +89,7 @@ def main():
     except RecursionError:
         result = dict(status="invalid", diagnostic=dict(code="E_DEPTH", reason="nesting limit"))
     print(json.dumps(result, ensure_ascii=True, indent=2))
-    return int(result["status"] not in ("lowered", "execution_checked", "instance_checked"))
+    return int(result["status"] not in ("lowered", "execution_checked", "instance_checked", "partial_checked"))
 
 
 if __name__ == "__main__":

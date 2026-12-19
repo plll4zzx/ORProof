@@ -1,0 +1,74 @@
+{
+  "kind": "solution",
+  "point": {
+    "m": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "certificate": {
+    "schema": "orproof.box-cover.v1",
+    "instance": "27ed89ab9cc161a269c8c8ef450d284e0fbc7e058511a104905e5a2c97606a17",
+    "direction": "minimize",
+    "root": "2fb6e2fc68ecf804ff43f9d4c4ea12a0c2c782d5d138ca3296880b1833091f6c",
+    "events": [
+      {"region": "2fb6e2fc68ecf804ff43f9d4c4ea12a0c2c782d5d138ca3296880b1833091f6c", "op": "split", "axis": 0, "values": [0, 1], "children": ["2720d4a735a6fd5721656c1a2cd70a6c6e1448e7e480731c73358aa62e05e14f", "6c39f5cc27ed9765e577dfe48bb851c3546601b4ff5b68fbec1da74b487fc7e1"]},
+      {"region": "6c39f5cc27ed9765e577dfe48bb851c3546601b4ff5b68fbec1da74b487fc7e1", "op": "split", "axis": 1, "values": [0, 1], "children": ["56b4d2db69993b1b5962ce06965ddcf87fb62e3bd56e494472220c035d0bca27", "334115ae1e1815eec408886eeca10062b798c64170a751aa9ebaa3aa35f2df21"]},
+      {"region": "334115ae1e1815eec408886eeca10062b798c64170a751aa9ebaa3aa35f2df21", "op": "split", "axis": 2, "values": [0, 1], "children": ["67c23dde208cad9505297e1874927014e3727b4042154f0350f710dcc9a317f2", "c6d2c137bfd0924b2f25c747a1a772a142eee00201ded91de652033a6708e9aa"]},
+      {"region": "c6d2c137bfd0924b2f25c747a1a772a142eee00201ded91de652033a6708e9aa", "op": "split", "axis": 3, "values": [0, 1], "children": ["ca886be986056122ea5a76382c25d7659386f29f32493f7b14b1c53e5ff3bd6e", "0bfb63f5b267553fe7550e402808ff21e7ca5d907b31fa3b9ce5b6d859f57525"]},
+      {"region": "0bfb63f5b267553fe7550e402808ff21e7ca5d907b31fa3b9ce5b6d859f57525", "op": "split", "axis": 4, "values": [0, 1], "children": ["a9e05bc435287837f7973b5b07cb0d666556f3fa4c9fd020ac362548f4d014ad", "67c0be7db69c86f600f936410cbbd98d25b73b623733a207ff6f53e9d6d678f6"]},
+      {"region": "67c0be7db69c86f600f936410cbbd98d25b73b623733a207ff6f53e9d6d678f6", "op": "visit", "point": {"m": [1, 1, 1, 1, 1]}, "feasible": true, "objective": 12},
+      {"region": "a9e05bc435287837f7973b5b07cb0d666556f3fa4c9fd020ac362548f4d014ad", "op": "visit", "point": {"m": [1, 1, 1, 1, 0]}, "feasible": true, "objective": 10},
+      {"region": "ca886be986056122ea5a76382c25d7659386f29f32493f7b14b1c53e5ff3bd6e", "op": "split", "axis": 4, "values": [0, 1], "children": ["6cf20e87b14ca08b71ade1f80d94cd79835e27062b832eae00f29534e543073e", "87e8a8f30084e179bdffc8f903c8fdfa143ecc58e198f4350fb42422272a7931"]},
+      {"region": "87e8a8f30084e179bdffc8f903c8fdfa143ecc58e198f4350fb42422272a7931", "op": "prune", "dual": 10, "incumbent": 10},
+      {"region": "6cf20e87b14ca08b71ade1f80d94cd79835e27062b832eae00f29534e543073e", "op": "visit", "point": {"m": [1, 1, 1, 0, 0]}, "feasible": true, "objective": 8},
+      {"region": "67c23dde208cad9505297e1874927014e3727b4042154f0350f710dcc9a317f2", "op": "split", "axis": 3, "values": [0, 1], "children": ["fb40f7b87c6d4c5db8e0d9b88c43dc72467bf4dffb18d759de064901d2e2b8b6", "4eec960fd24aff56ab45da8aaadf43157988ee7edc5f845fa30365bedcf44438"]},
+      {"region": "4eec960fd24aff56ab45da8aaadf43157988ee7edc5f845fa30365bedcf44438", "op": "prune", "dual": 8, "incumbent": 8},
+      {"region": "fb40f7b87c6d4c5db8e0d9b88c43dc72467bf4dffb18d759de064901d2e2b8b6", "op": "split", "axis": 4, "values": [0, 1], "children": ["ebd43d7aaa666648f0a423376983620d742eb7538d842439f26b9aa73bf5155e", "a6a9b64d7991a408f76c5d74dc20132c844aab7e02ec5331aac70a675f997779"]},
+      {"region": "a6a9b64d7991a408f76c5d74dc20132c844aab7e02ec5331aac70a675f997779", "op": "prune", "dual": 8, "incumbent": 8},
+      {"region": "ebd43d7aaa666648f0a423376983620d742eb7538d842439f26b9aa73bf5155e", "op": "visit", "point": {"m": [1, 1, 0, 0, 0]}, "feasible": true, "objective": 6},
+      {"region": "56b4d2db69993b1b5962ce06965ddcf87fb62e3bd56e494472220c035d0bca27", "op": "split", "axis": 2, "values": [0, 1], "children": ["825c39f1e088ca6ee4233336b3ec1ee42f0e77aa00bb5f49a6ffffbf59711387", "a009eb88c9d7d360ddbdbd7764093d8776871f12167114cf6f93a6ba101ebca7"]},
+      {"region": "a009eb88c9d7d360ddbdbd7764093d8776871f12167114cf6f93a6ba101ebca7", "op": "split", "axis": 3, "values": [0, 1], "children": ["d5511eb66224cf3e24a354ef501b1fd1fa5cfd344746c3e1fd805140a1d72a70", "20c48a36029d89c4a90b58a6f53adfcbaccf0f59b58da913865e7c43ab6bf004"]},
+      {"region": "20c48a36029d89c4a90b58a6f53adfcbaccf0f59b58da913865e7c43ab6bf004", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "d5511eb66224cf3e24a354ef501b1fd1fa5cfd344746c3e1fd805140a1d72a70", "op": "split", "axis": 4, "values": [0, 1], "children": ["7386298d844a340c1f4244f499ee8c150d32486666c731047f25b28fee8ecb75", "2227e96e96fe408122a6695d5d2758439d5ef8ef81f67869e137ac606deed386"]},
+      {"region": "2227e96e96fe408122a6695d5d2758439d5ef8ef81f67869e137ac606deed386", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "7386298d844a340c1f4244f499ee8c150d32486666c731047f25b28fee8ecb75", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "825c39f1e088ca6ee4233336b3ec1ee42f0e77aa00bb5f49a6ffffbf59711387", "op": "split", "axis": 3, "values": [0, 1], "children": ["1eb6de3e8b7f9cf465d908e19ae15e250149043c4f1f45786557f71f5d3fdc93", "500afcb95855c9ad6858618b83e104c47f57a9321a1fb50182d69e93a54ee4a0"]},
+      {"region": "500afcb95855c9ad6858618b83e104c47f57a9321a1fb50182d69e93a54ee4a0", "op": "split", "axis": 4, "values": [0, 1], "children": ["33f13c639ad31c5553b651d17d0fc65f8fa68371251b56b0a97e905cc383b3a0", "a40ff3ef425d8d5ff2b730b403744aa71fde52f54c83e1db049c0d45102dfa31"]},
+      {"region": "a40ff3ef425d8d5ff2b730b403744aa71fde52f54c83e1db049c0d45102dfa31", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "33f13c639ad31c5553b651d17d0fc65f8fa68371251b56b0a97e905cc383b3a0", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "1eb6de3e8b7f9cf465d908e19ae15e250149043c4f1f45786557f71f5d3fdc93", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "2720d4a735a6fd5721656c1a2cd70a6c6e1448e7e480731c73358aa62e05e14f", "op": "split", "axis": 1, "values": [0, 1], "children": ["c53809a9aa4abd46308d16c6679f50057f4d607f7779a4a5a486131296a156b7", "979ebcebc50c14d9e651fb20d0fe0c89c017536fe88fc1b6d34f963de651cbef"]},
+      {"region": "979ebcebc50c14d9e651fb20d0fe0c89c017536fe88fc1b6d34f963de651cbef", "op": "split", "axis": 2, "values": [0, 1], "children": ["8a54b13685c934af585780976f49b97c3880500596b7acb96d1752dd193b5a2a", "7f81842026e772d51daaf5d758bcd94a17d5e2e76fcba27083ddce4b019e5b63"]},
+      {"region": "7f81842026e772d51daaf5d758bcd94a17d5e2e76fcba27083ddce4b019e5b63", "op": "split", "axis": 3, "values": [0, 1], "children": ["11a93175f836a829057922f13f1c3185968faaa5a1457fd8a850fb8a8fc84d45", "5c885f6e0a978203ce8ba2bc8e8a0becee139b739445ef24d7de76f0c958bff0"]},
+      {"region": "5c885f6e0a978203ce8ba2bc8e8a0becee139b739445ef24d7de76f0c958bff0", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "11a93175f836a829057922f13f1c3185968faaa5a1457fd8a850fb8a8fc84d45", "op": "split", "axis": 4, "values": [0, 1], "children": ["29e3d74fd17377e24c389d0545a1d8d0b18b462bf7b753c59cf0c68110460085", "83bccc8ce836da347c6b183491c218f9a2f677b91b17510876ea0489839a432f"]},
+      {"region": "83bccc8ce836da347c6b183491c218f9a2f677b91b17510876ea0489839a432f", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "29e3d74fd17377e24c389d0545a1d8d0b18b462bf7b753c59cf0c68110460085", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "8a54b13685c934af585780976f49b97c3880500596b7acb96d1752dd193b5a2a", "op": "split", "axis": 3, "values": [0, 1], "children": ["15b47ebdd298d07ef0b7b1556ca0833d730c4380c9af5c959a7241b74526e010", "160c4ce72e509bc80db31ed884b3de635af8f27d1de8c7e07958e7f91706ae45"]},
+      {"region": "160c4ce72e509bc80db31ed884b3de635af8f27d1de8c7e07958e7f91706ae45", "op": "split", "axis": 4, "values": [0, 1], "children": ["64a1d903fa2ef9872c469f45bd597f1b9fa9c87629c1f858923d22ff25599ac7", "29aa818a04611436fc2c3bcb5fcc4898469fddeaef3f716c0f9c286d9844948f"]},
+      {"region": "29aa818a04611436fc2c3bcb5fcc4898469fddeaef3f716c0f9c286d9844948f", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "64a1d903fa2ef9872c469f45bd597f1b9fa9c87629c1f858923d22ff25599ac7", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "15b47ebdd298d07ef0b7b1556ca0833d730c4380c9af5c959a7241b74526e010", "op": "prune", "dual": 7, "incumbent": 6},
+      {"region": "c53809a9aa4abd46308d16c6679f50057f4d607f7779a4a5a486131296a156b7", "op": "prune", "dual": 6, "incumbent": 6}
+    ],
+    "frontier": [],
+    "incumbent": {
+      "m": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "bounds": {
+      "lower": 6,
+      "upper": 6
+    },
+    "remaining_rank": 0
+  }
+}

@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 
 from core.contracts import check_exit, violation
 from core.math import Diagnostic, Vector, canonical, identity, scalar
+from .lower import SEARCH_OPS
+from .search import Frontier
 
 
 @dataclass
@@ -24,6 +26,7 @@ class _Machine:
     def __init__(self, program, task, instance, arrived, actions, explore, fuel):
         self.procs = {p.name: p for p in program.procedures}
         self.task = task
+        self.instance, self.frontier = instance, None
         self.inputs = dict(instance.parameters)
         self.arrived, self.trace, self.actions = {}, [], []
         self.plan, self.explore, self.fuel = actions, explore, fuel
@@ -161,8 +164,17 @@ class _Machine:
             event = dict(procedure=f.proc.name, block=pc, op=op, depth=len(self.stack))
             self.trace.append(event)
             self.charge("steps", b.path)
+            if self.frontier is not None and len(self.stack) == 1:
+                left = (self.limits.get("steps") or 0) - self.counts["steps"]
+                self.frontier.set_fields(env, left=max(0, left))
             f.pc = b.next
-            if op in ("let", "state"):
+            if op == "frontier":
+                self.frontier = Frontier(self, b, env)
+            elif op in SEARCH_OPS:
+                output = self.frontier.step(self, b, env, event)
+                if output is not None:
+                    return output
+            elif op in ("let", "state"):
                 slot, expr, size = args
                 n = self.evaluate(size, env) if size is not None else None
                 value = self.evaluate(expr, env)
@@ -225,6 +237,8 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit):
     try:
         output = m.execute(program.procedures[0])
         result["output"] = output
+        if "certificate" in output:
+            result["evidence"]["exit"] = "box_cover"
         checked = check_exit(task.contract, instance, output, limit=limit)
         result["exit"] = checked
         result["status"] = {"exit_checked": "execution_checked", "refuted": "counterexample"}.get(
@@ -249,6 +263,8 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit):
         status = {"E_FUEL": "unknown", "E_HOLE": "blocked", "E_UNMETERED": "blocked",
                   "E_BUDGET": "unknown"}.get(exc.code, "execution_error")
         result.update(status=status, diagnostic=exc.record())
+        if m.frontier is not None and "output" not in result:
+            result["interrupted_search"] = m.frontier.ledger.snapshot()
     if len(actions) > len(m.actions):
         raise Diagnostic("E_ACTION", "/actions", len(m.actions), len(actions))
     return result
@@ -281,7 +297,8 @@ def explore(program, task, instance, *, arrived=None, fuel=100000, limit=100000,
             leaves.append(result)
     statuses = {x["status"] for x in leaves}
     complete = not queue and not statuses.intersection({"unknown", "blocked", "execution_error"})
-    outcome = next((s for s in ("counterexample", "execution_error", "blocked", "unknown") if s in statuses),
+    outcome = next((s for s in ("counterexample", "execution_error", "blocked", "unknown", "partial_checked")
+                    if s in statuses),
                    "instance_checked" if complete else "unknown")
     return dict(schema="orproof.exploration.v1", status=outcome, instance=instance.id,
                 subject=program.bind(task).id, actions=task.contract.actions, coverage="complete" if complete else "open",

@@ -4,6 +4,10 @@ from dataclasses import dataclass, replace
 from core.math import Diagnostic, NUMERIC, SCALARS, Term, Vector, elaborate, fields, identity
 
 SCHEMA = "orproof.program.v1"
+SEARCH_OPS = ("frontier", "focus", "split", "visit", "prune", "exclude", "finish", "suspend")
+FRONTIER_FIELDS = (("", "Nat"), ("rank", "Nat"), ("bounded", "Bool"), ("left", "Nat"),
+                   ("closed", "Bool"), ("found", "Bool"), ("free", "Nat"), ("first", "Nat"),
+                   ("last", "Nat"), ("empty", "Bool"), ("prunable", "Bool"))
 
 
 def _name(value, path):
@@ -118,6 +122,12 @@ class Program:
             "if": ("guard", "branches"), "update": ("definedness", "disjoint_writes"),
             "call": ("arguments", "precondition", "frame", "postcondition", "termination"),
             "return": ("definedness", "exit_contract"), "assert": ("assertion",),
+            "frontier": ("root_coverage", "information", "rank_nonnegative"),
+            "focus": ("live_region",), "split": ("child_coverage", "rank_decrease"),
+            "visit": ("singleton", "feasibility", "valuation", "incumbent_monotone"),
+            "prune": ("region_bound", "incumbent_witness", "no_improvement"),
+            "exclude": ("region_empty",), "finish": ("global_closure", "exit_contract"),
+            "suspend": ("frontier_coverage", "root_bounds", "exit_contract"),
             "hole": ("fill",),
         }
         for p in self.procedures:
@@ -138,6 +148,7 @@ class _Compiler:
         if any(d.name == "result" for d in problem.params):
             raise Diagnostic("E_NAME", "/params/result", "reserved procedure result name", "result")
         self.layout, self.blocks = [], []
+        self.frontier = None
         self.env = {p.name: (p.name, p.kind, False) for p in problem.params}
 
     def bind(self, env, name, kind, path, mutable=False):
@@ -209,6 +220,8 @@ class _Compiler:
         return pending
 
     def statement(self, stmt, env, loc, pc):
+        if type(stmt) is list and stmt and stmt[0] in SEARCH_OPS:
+            return self.search_statement(stmt, env, loc, pc)
         sizes = {"state": 3, "let": 3, "update": 2, "if": 4, "while": 5, "call": 4,
                  "choose": 6, "assert": 2, "return": 2, "hole": 2}
         if not _list(stmt, loc) or type(stmt[0]) is not str or stmt[0] not in sizes:
@@ -288,6 +301,8 @@ class _Compiler:
         elif self.result is not None:
             args = (term(1, self.result),)
         else:
+            if self.frontier is not None:
+                raise Diagnostic("E_EXIT", loc, "finish or suspend the live frontier", "return")
             fields(stmt[1], loc + "/1", (d.name for d in self.problem.decisions))
             args = tuple((d.name, self.term(stmt[1][d.name], env, loc + "/1/" + d.name, d.kind))
                          for d in self.problem.decisions)
@@ -304,6 +319,32 @@ class _Compiler:
         if op == "choose" and stmt[5] is not None:
             pending += self.branch(stmt[5], env, loc + "/5", pc, "alternate")
         return pending
+
+    def search_statement(self, stmt, env, loc, pc):
+        op = stmt[0]
+        _list(stmt, loc, {"focus": 3, "split": 4}.get(op, 2))
+        name = _name(stmt[1], loc)
+        if op == "frontier":
+            if loc != "/body/0":
+                raise Diagnostic("E_FRONTIER", loc, "first statement of main algorithm", loc)
+            self.frontier = name
+            slots = tuple((key, self.bind(env, name + "_" + key if key else name, kind, loc))
+                          for key, kind in FRONTIER_FIELDS)
+            # Interval reasoning consumes a full snapshot, including objective and constraint data.
+            reads = tuple(self.term(p.name, env, loc) for p in self.problem.params)
+            args = (slots, reads)
+        elif name != self.frontier:
+            raise Diagnostic("E_FRONTIER", loc, "declared frontier", name)
+        elif op == "focus":
+            args = (self.term(stmt[2], env, loc + "/2", "Int"),)
+        elif op == "split":
+            values = None if stmt[3] is None else tuple(
+                self.term(v, env, f"{loc}/3/{i}", "Int") for i, v in enumerate(_list(stmt[3], loc + "/3")))
+            args = (self.term(stmt[2], env, loc + "/2", "Int"), values)
+        else:
+            args = ()
+        self.blocks[pc] = Block(op, args, -1, -1, loc)
+        return [] if op in ("finish", "suspend") else [(pc, "next")]
 
 
 def lower(problem, spec):

@@ -1,0 +1,22 @@
+program v1
+
+# Depth-first search. Focus does not remove a node.
+algorithm Boxes() implements host
+  frontier q
+  while 0 < q invariant 0 < q_rank or q == 0 decreases q_rank
+    if q_bounded and q_closed
+      finish q
+    if q_bounded and q_left < 10
+      suspend q
+    focus q at q - 1
+    if q_empty
+      exclude q
+    else
+      if q_prunable
+        prune q
+      else
+        if q_free == 0
+          visit q
+        else
+          split q on q_first
+  finish q

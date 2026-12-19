@@ -85,6 +85,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [P2 程序语言指南](docs/programs.md)介绍文本和 JSON 两种入口、控制流检查、合法动作枚举及反例重放。示例包括[原顺序调度](examples/program/greedy.orp)、[首件移位](examples/program/move_first.orp)和[递归背包](examples/program/knapsack.orp)。运行结果按实例报告。
 
+### 2.7 完整搜索与限额搜索
+
+[有限整数盒搜索](docs/box-search.md)演示同一份程序如何求解背包和双机调度、主动提交限额结果，以及脱离搜索程序重放五作业的覆盖证书。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
