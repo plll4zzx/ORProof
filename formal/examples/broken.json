@@ -1,0 +1,6 @@
+{
+  "schema": "orproof.f0.program.v1",
+  "while": "i < n",
+  "update": {"i": ["+", "i", 1], "acc": "acc"},
+  "return": "acc"
+}

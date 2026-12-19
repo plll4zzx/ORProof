@@ -1,0 +1,6 @@
+name = "ORProofF0"
+version = "0.1.0"
+defaultTargets = ["ORProof"]
+
+[[lean_lib]]
+name = "ORProof"

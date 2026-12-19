@@ -1,0 +1,145 @@
+{
+  "schema": "orproof.f0.report.v1",
+  "status": "open",
+  "axioms": {
+    "checked": [
+      "sorryAx"
+    ],
+    "checkedCorrect": [
+      "propext",
+      "sorryAx"
+    ],
+    "checkedSafe": [
+      "Quot.sound",
+      "propext",
+      "sorryAx"
+    ]
+  },
+  "log": "ORPROOF_RUN done:0,done:0,done:0,done:0,done:0,done:0,done:0\nReplay.lean:14:53: error: type mismatch\n  certifiedPrefix\nhas type\n  Certificate prefixProgram Contract.sum : Prop\nbut is expected to have type\n  Certificate submitted requested : Prop\nORPROOF_AXIOMS checked sorryAx\nReplay.lean:19:0: error: ORPROOF_FORBIDDEN sorryAx\nORPROOF_AXIOMS checkedCorrect propext,sorryAx\nReplay.lean:20:0: error: ORPROOF_FORBIDDEN sorryAx\nORPROOF_AXIOMS checkedSafe propext,Quot.sound,sorryAx\nReplay.lean:21:0: error: ORPROOF_FORBIDDEN sorryAx\n",
+  "diagnostic": {
+    "path": "/program/update/acc",
+    "goal": "prefix_sum",
+    "xs": [
+      1
+    ],
+    "i": 0,
+    "acc": 0,
+    "actual": 0,
+    "expected": 1
+  },
+  "program": {
+    "schema": "orproof.f0.program.v1",
+    "while": "i < n",
+    "update": {
+      "i": [
+        "+",
+        "i",
+        1
+      ],
+      "acc": "acc"
+    },
+    "return": "acc"
+  },
+  "contract": {
+    "schema": "orproof.f0.contract.v1",
+    "ensures": "sum"
+  },
+  "target": "Certificate (\u27e8.lt, (.add .cursor (.lit 1)), .acc, .acc\u27e9 : Program) .sum",
+  "target_source": "import ORProof\nopen ORProof\ndef submitted : Program := \u27e8.lt, (.add .cursor (.lit 1)), .acc, .acc\u27e9\ndef requested : Contract := .sum\n\ndef observe (xs : List Nat) : String :=\n  match run submitted xs (xs.length + 1) start with\n  | .done v => s!\"done:{v}\"\n  | .next s => s!\"next:{s.i}:{s.acc}\"\n  | .fault => \"fault\"\n\n#eval IO.println (\"ORPROOF_RUN \" ++ String.intercalate \",\" (([[], [0], [1], [3, 0], [2, 5, 1], [18446744073709551616, 1], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]] : List (List Nat)).map observe))\n\ntheorem checked : Certificate submitted requested := ORProof.certifiedPrefix\ntheorem checkedCorrect : Correct submitted requested := checked.correct\ntheorem checkedSafe {xs s} (r : Reach submitted xs s) :\n    invariant xs s \u2227 (submitted.guard.test s.i xs.length \u2192 s.i < xs.length) :=\n  checked.safe r\nrun_cmd audit `checked\nrun_cmd audit `checkedCorrect\nrun_cmd audit `checkedSafe\n",
+  "target_sha256": "c9eb701107bf67afb0768de822dd0c9299e3ca8eed732a6e6084a147f91aeaa6",
+  "toolchain": "Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)",
+  "sources": {
+    "ORProof.lean": "c198260203eeccfa34483db99e315740b27eb39c8fe443f7c193462a691bbbc3",
+    "ORProof/Core.lean": "d48c63c2cf90574a9a17fa913efe9a5ee4bd1c04f21cc093e8ef797e1ea0d31e",
+    "ORProof/Prefix.lean": "307e7398ec9208622fe2fb406821be8f14f813b8f60fef880dedb99d224cb878",
+    "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+    "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
+    "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "program.py": "6c9fb5258abcc0ed4c59ffdd50acaf443db547de2ae68ee3c86ca1841c3b6ddf",
+    "f0.py": "3d3bb1f362768632af58a89c726a3bd0b11651769801ca4e754e63faf1aacc92"
+  },
+  "scope": "Lean IR only",
+  "translation": {
+    "json_to_core": "trusted",
+    "core_to_lean": "trusted"
+  },
+  "python_refinement": "open",
+  "theorem": "checkedCorrect",
+  "replay": [
+    "python",
+    "-B",
+    "formal/f0.py",
+    "<program>",
+    "--contract",
+    "<contract>"
+  ],
+  "samples": [
+    {
+      "xs": [],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        0
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        1
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        3,
+        0
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        2,
+        5,
+        1
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        18446744073709551616,
+        1
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    },
+    {
+      "xs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "python": "done:0",
+      "lean": "done:0"
+    }
+  ]
+}
