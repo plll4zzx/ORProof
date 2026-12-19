@@ -1,0 +1,9 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {},
+  "decisions": {"x": {"type": "Nat", "domain": [0, 5]}},
+  "assumptions": [],
+  "constraints": [["==", ["*", 2, "x"], 5]],
+  "direction": "minimize",
+  "objective": "x"
+}

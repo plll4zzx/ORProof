@@ -2,6 +2,7 @@
 from core.math import Diagnostic, SEMANTICS, canonical, fields, scalar
 from core.problem.domain import decision_domain
 from core.search import verify_cover
+from core.search.proofs import SCHEMA as REGION_PROOF, replay as replay_regions
 from .spec import choice, point_key
 
 
@@ -107,6 +108,14 @@ def _partial(instance, output, feasible, best, sign):
                 quality="open")
 
 
+def _closed_solution(report, instance, contract, key, cost):
+    goals = [_quality(instance, key, cost, (), (key, cost), g, f"/contract/guarantees/{i}")
+             for i, g in enumerate(contract.guarantees)]
+    status = next((s for s in ("refuted", "blocked") if any(g["status"] == s for g in goals)), "exit_checked")
+    return dict(report, status=status, conclusion="optimal", point=_witness(key),
+                objective=canonical(cost), goals=goals)
+
+
 def check_exit(contract, instance, output, *, limit=100000):
     """An instance exit check never proves action coverage, termination or a family theorem."""
     contract.require_instance(instance)
@@ -120,7 +129,27 @@ def check_exit(contract, instance, output, *, limit=100000):
                   instance=instance.id, direction=instance.problem.direction, scope="instance_exit",
                   execution="open", actions=contract.actions, step_budget=contract.steps,
                   conclusion="unknown", checked_points=0, exit=kind)
-    if "certificate" in output:
+    cert = output.get("certificate")
+    if type(cert) is dict and cert.get("schema") == REGION_PROOF:
+        if kind == "partial":
+            raise Diagnostic("E_FRONTIER", "/exit", "resumable frontier required", kind)
+        fields(output, "/exit", ("kind", "certificate", "point") if kind == "solution" else ("kind", "certificate"))
+        proof = replay_regions(instance, cert)
+        expected = "optimal" if kind == "solution" else "infeasible"
+        if not proof["complete"] or proof["conclusion"] != expected:
+            raise Diagnostic("E_COVERAGE", "/exit/certificate", expected, proof["conclusion"])
+        report.update(coverage="region_proof", bounds=proof["bounds"], certificate=proof["certificate_id"],
+                      trust=proof["trust"], checked_points=sum(t["rule"] == "point" for t in proof["trace"]))
+        if kind == "infeasible":
+            return dict(report, status="exit_checked", conclusion="infeasible")
+        key = point_key(instance, output["point"], "/exit/point")
+        if key != point_key(instance, proof["point"], "/certificate/point"):
+            raise Diagnostic("E_EXIT", "/exit/point", proof["point"], output["point"])
+        cost = instance.evaluate(dict(key)).objective
+        if all(g.kind in ("optimal", "feasible", "nonworse", "additive") for g in contract.guarantees):
+            return _closed_solution(report, instance, contract, key, cost)
+        output = dict(kind="solution", point=proof["point"])
+    elif "certificate" in output:
         ledger = verify_cover(instance, output)
         report.update(coverage="box_cover", bounds=ledger.bounds(), frontier_size=len(ledger.pending),
                       transitions=len(ledger.events),
@@ -135,13 +164,7 @@ def check_exit(contract, instance, output, *, limit=100000):
         # about the entire feasible domain (e.g. nonnegative costs for a ratio).
         if all(g.kind in ("optimal", "feasible", "nonworse", "additive") for g in contract.guarantees):
             key = point_key(instance, ledger.point, "/exit/point")
-            best = (key, ledger.best)
-            goals = [_quality(instance, key, ledger.best, (), best, g, f"/contract/guarantees/{i}")
-                     for i, g in enumerate(contract.guarantees)]
-            status = next((s for s in ("refuted", "blocked") if any(g["status"] == s for g in goals)),
-                          "exit_checked")
-            return dict(report, status=status, conclusion="optimal", point=ledger.point,
-                        objective=canonical(ledger.best), goals=goals)
+            return _closed_solution(report, instance, contract, key, ledger.best)
         output = dict(kind="solution", point=ledger.point)
     if kind == "solution":
         fields(output, "/exit", ("kind", "point"))

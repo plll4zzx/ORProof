@@ -1,0 +1,56 @@
+{
+  "schema": "orproof.region-proof.v1",
+  "scope": {
+    "problem": "db42eef76f80aac1723769fefe42164da10552e2f9260595f5c1b72ecccdac96",
+    "instance": "ec9b9d35460c6e529e3dd60bf4b349e27239ff4d76b7d6745ab3475d6758ed22",
+    "semantics": "orproof.math.v1",
+    "direction": "minimize",
+    "goal": "all",
+    "normalization": "identity"
+  },
+  "steps": [
+    {
+      "rule": "point",
+      "point": {
+        "x": 0
+      }
+    },
+    {
+      "rule": "point",
+      "point": {
+        "x": 1
+      }
+    },
+    {
+      "rule": "interval",
+      "box": [
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "rule": "prune",
+      "bound": 2,
+      "incumbent": 0
+    },
+    {
+      "rule": "cover",
+      "box": [
+        [
+          0,
+          2
+        ]
+      ],
+      "axis": 0,
+      "children": [
+        0,
+        1,
+        3
+      ]
+    }
+  ],
+  "root": 4,
+  "close": true
+}

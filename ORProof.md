@@ -117,6 +117,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [双机性能分析与紧性核验](docs/performance.md)演示如何从同一程序的合法执行证明分支覆盖和目标支配，再接入独立的全指派下界，核验相对指定下界的 $4/3$ 紧性。
 
+### 2.15 搜索证书与区域推理
+
+[区域证书指南](docs/region-proofs.md)演示如何在不运行搜索器的情况下重放八份旧证书，合并五作业实例的工作量下界与启发式解，并检查枚举全部最优解时的剪枝条件。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
