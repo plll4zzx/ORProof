@@ -64,6 +64,15 @@ python -B -m frontends.contract examples/knapsack.json examples/contracts/decisi
 python -B -m frontends.structure examples/structures/distance.json examples/structures/shortcut.json --instance examples/structures/line.json
 ```
 
+### 2.4 排程模型对照和知识检索
+
+第一条命令比较整数分配、整数费用流和删除交期的松弛模型，定位仅补第二班时仍然缺失的首班产能。第二条根据额外产能下界目标检索引理，并用 Lean 核验三笔订单合计至少需要 2 件额外产能。合成场景、证书重放和知识条目状态见[多模型登记与知识检索](docs/formulations-and-knowledge.md)。
+
+```powershell
+python -B -m frontends.production examples/production/task.json --case late
+python -B -m frontends.knowledge --task examples/production/task.json --case repair2 --group H B C --verify
+```
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
