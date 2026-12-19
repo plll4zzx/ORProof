@@ -1,0 +1,7 @@
+{
+  "schema": "orproof.capacity.v1",
+  "requests": {"West": 7, "East": 4},
+  "regular": {"Depot": 4, "Station": 5},
+  "reserve": {"Partner": 6},
+  "eligible": {"West": ["Depot", "Partner"], "East": ["Station", "Partner"]}
+}

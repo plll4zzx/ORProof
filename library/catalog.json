@@ -1,0 +1,112 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "transshipment": ["Network"],
+    "balanced": ["Network"],
+    "nonnegative_costs": ["Network"],
+    "solve": ["Network", "Direction"],
+    "delivery": ["Allocation", "Group", "Nat"],
+    "regular_capacity": ["Allocation", "Group", "Nat"],
+    "complete_neighborhood": ["Allocation", "Group"],
+    "reserve_floor": ["Allocation", "Group"],
+    "triangle": ["Metric"],
+    "shortcut": ["Metric"]
+  },
+  "entries": [
+    {
+      "id": "residual_flow",
+      "version": "1",
+      "kind": "algorithm",
+      "binders": {
+        "$g": "Network"
+      },
+      "premises": [
+        ["transshipment", "$g"],
+        ["balanced", "$g"],
+        ["nonnegative_costs", "$g"]
+      ],
+      "conclusion": ["solve", "$g", "minimize"],
+      "generator": "library.flow.solve",
+      "theorem_ref": null,
+      "source": "library/flow.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unbalanced_supply"],
+      "dependencies": []
+    },
+    {
+      "id": "reserve_floor",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$p": "Allocation",
+        "$s": "Group",
+        "$d": "Nat",
+        "$c": "Nat"
+      },
+      "premises": [
+        ["delivery", "$p", "$s", "$d"],
+        ["regular_capacity", "$p", "$s", "$c"],
+        ["complete_neighborhood", "$p", "$s"]
+      ],
+      "conclusion": ["reserve_floor", "$p", "$s"],
+      "generator": "capacity.v1",
+      "theorem_ref": "reserveFloor",
+      "source": "formal/capacity.py",
+      "examples": ["production/repair2", "warehouse/West"],
+      "counterexamples": ["omitted_eligible_bucket"],
+      "dependencies": []
+    },
+    {
+      "id": "aggregate_capacity",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation", "$s": "Group", "$d": "Nat"},
+      "premises": [["delivery", "$p", "$s", "$d"], ["complete_neighborhood", "$p", "$s"]],
+      "conclusion": ["reserve_floor", "$p", "$s"],
+      "generator": "aggregate_capacity.v1",
+      "theorem_ref": null,
+      "source": "docs/detailed-design.md#9.3",
+      "examples": ["production/repair2", "warehouse/West"],
+      "counterexamples": ["incomplete_neighborhood"],
+      "dependencies": ["reserve_floor@1"]
+    },
+    {
+      "id": "historical_routes",
+      "version": "1",
+      "kind": "conjecture",
+      "binders": {
+        "$p": "Allocation",
+        "$s": "Group",
+        "$d": "Nat"
+      },
+      "premises": [
+        ["delivery", "$p", "$s", "$d"]
+      ],
+      "conclusion": ["reserve_floor", "$p", "$s"],
+      "generator": "unverified_historical_capacity",
+      "theorem_ref": null,
+      "source": "docs/detailed-design.md#9.3",
+      "examples": [],
+      "counterexamples": ["new_eligible_bucket"],
+      "dependencies": []
+    },
+    {
+      "id": "three_leg_shortcut",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$m": "Metric"
+      },
+      "premises": [
+        ["triangle", "$m"]
+      ],
+      "conclusion": ["shortcut", "$m"],
+      "generator": "structures.v1",
+      "theorem_ref": "examples/structures/shortcut.json",
+      "source": "examples/structures/shortcut.json",
+      "examples": ["line.json"],
+      "counterexamples": ["violating.json"],
+      "dependencies": []
+    }
+  ]
+}
