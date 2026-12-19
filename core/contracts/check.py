@@ -15,6 +15,18 @@ def _witness(key):
     return {k: canonical(v) for k, v in key}
 
 
+def violation(guarantee, direction, cost, benchmark):
+    """Signed excess in the original objective direction, with no division by a benchmark."""
+    lhs, rhs = (cost, benchmark) if direction == "minimize" else (benchmark, cost)
+    if guarantee.kind == "ratio":
+        return lhs - guarantee.amount * rhs
+    if guarantee.kind == "additive":
+        return lhs - rhs - guarantee.amount
+    if guarantee.kind in ("optimal", "nonworse"):
+        return lhs - rhs
+    raise Diagnostic("E_GUARANTEE", "/kind", "scalar quality comparison", guarantee.kind)
+
+
 def _quality(instance, key, cost, feasible, best, guarantee, path):
     kind = guarantee.kind
     minimize = instance.problem.direction == "minimize"
@@ -51,16 +63,13 @@ def _quality(instance, key, cost, feasible, best, guarantee, path):
             return dict(result, status="blocked", reason="invalid_bound", bound=canonical(base),
                         point=_witness(opt_point), objective=canonical(optimum))
     result["value"] = canonical(base)
-    if kind == "additive":
-        holds = sign * (cost - base) <= guarantee.amount
-    else:
+    if kind == "ratio":
         negative = next(((p, v) for p, v in feasible if v < 0), None)
         if negative or base < 0:
             point, value = negative or (opt_point, optimum)
             return dict(result, status="blocked", reason="nonnegative_domain_required",
                         point=_witness(point), objective=canonical(value))
-        holds = cost <= guarantee.amount * base if minimize else guarantee.amount * cost >= base
-    if not holds:
+    if violation(guarantee, instance.problem.direction, cost, base) > 0:
         return fail("quality", actual=canonical(cost), optimum=canonical(optimum))
     return result
 

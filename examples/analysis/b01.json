@@ -1,0 +1,18 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "family",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [
+    {
+      "kind": "ratio",
+      "amount": {"rat": [4, 3]},
+      "reference": "lower",
+      "bound": ["max",
+        ["maximum", "i", "n", ["at", "p", "i"], 0],
+        ["ceil_div", ["sum", "i", "n", ["at", "p", "i"]], 2]
+      ]
+    }
+  ]
+}

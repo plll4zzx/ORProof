@@ -45,11 +45,20 @@ class Term:
         if op == "sum":
             zero = scalar(self.kind, 0, self.path)
             return sum((args[1].evaluate(env, (i, *bound)) for i in range(a)), zero)
+        if op == "maximum":
+            # The explicit empty-domain value is not a lower bound on nonempty maxima.
+            value = (max(args[1].evaluate(env, (i, *bound)) for i in range(a))
+                     if a else args[2].evaluate(env, bound))
+            return scalar(self.kind, value, self.path)
         if op == "and" and not a:
             return False
         if op == "or" and a:
             return True
         b = args[1].evaluate(env, bound)
+        if op == "ceil_div":
+            if b == 0:
+                raise Diagnostic("E_ZERO", args[1].path, "positive divisor", b)
+            return (a + b - 1) // b
         if op == "at":
             if not 0 <= b < len(a):
                 raise Diagnostic("E_INDEX", args[1].path, f"0 <= index < {len(a)}", b)
@@ -84,16 +93,16 @@ def elaborate(node, symbols, path="/term", locals_=()):
     if type(node) is not list or not node or type(node[0]) is not str:
         raise Diagnostic("E_TERM", path, "literal, reference or application", type(node).__name__)
     op = node[0]
-    if op not in OPERATIONS and op not in ("sum", "at"):
+    if op not in OPERATIONS and op not in ("sum", "maximum", "ceil_div", "at"):
         raise Diagnostic("E_OPERATOR", path + "/0", "supported operator", op)
-    arity = 3 if op == "sum" else 2
+    arity = {"sum": 3, "maximum": 4}.get(op, 2)
     if len(node) != arity + 1:
         raise Diagnostic("E_ARITY", path, arity, len(node) - 1)
 
     def child(i, scope=locals_):
         return elaborate(node[i], symbols, f"{path}/{i}", scope)
 
-    if op == "sum":
+    if op in ("sum", "maximum"):
         name = node[1]
         if type(name) is not str or not name.isidentifier():
             raise Diagnostic("E_NAME", path + "/1", "identifier", name)
@@ -101,9 +110,18 @@ def elaborate(node, symbols, path="/term", locals_=()):
         require_kind(size, ("Nat",))
         body = child(3, (name, *locals_))
         require_kind(body, NUMERIC)
+        if op == "maximum":
+            fallback = child(4)
+            require_kind(fallback, NUMERIC)
+            kind = max(body.kind, fallback.kind, key=NUMERIC.index)
+            return Term(op, kind, (size, body, fallback), path=path)
         return Term(op, body.kind, (size, body), path=path)
     a, b = child(1), child(2)
-    if op == "at":
+    if op == "ceil_div":
+        require_kind(a, ("Nat",))
+        require_kind(b, ("Nat",))
+        kind = "Nat"
+    elif op == "at":
         if not isinstance(a.kind, Vector):
             raise Diagnostic("E_TYPE", a.path, "Vec", str(a.kind))
         require_kind(b, ("Nat", "Int"))
@@ -126,7 +144,7 @@ def substitute(term, name, replacement):
         if t.op == "local" and not 0 <= t.value < depth:
             raise Diagnostic("E_CAPTURE", t.path, "closed replacement", t.value)
         for i, arg in enumerate(t.args):
-            check_scope(arg, depth + int(t.op == "sum" and i == 1))
+            check_scope(arg, depth + int(t.op in ("sum", "maximum") and i == 1))
 
     def visit(t):
         if t.op == "global" and t.value == name:

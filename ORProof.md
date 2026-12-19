@@ -73,6 +73,14 @@ python -B -m frontends.production examples/production/task.json --case late
 python -B -m frontends.knowledge --task examples/production/task.json --case repair2 --group H B C --verify
 ```
 
+### 2.5 分析任务与系数下界
+
+[设计核对与 P1-10 验收](docs/analysis-check.md)列出 R38 至 R45 的实现范围和重放方法。下列命令检查双机调度实例的全部指派，给出相对 B01 下界的必要系数 $4/3$。程序族上界和紧性仍待证明。
+
+```powershell
+python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01.json examples/analysis/offline.json --data legacy/models/three_jobs.json --class-lower
+```
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。
