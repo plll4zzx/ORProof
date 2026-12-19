@@ -1,0 +1,20 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "affine": ["Goal"],
+    "sourced": ["Goal"],
+    "nonnegative": ["Goal"]
+  },
+  "entries": [
+    {
+      "id": "combine_rows", "version": "1", "kind": "method",
+      "binders": {"$g": "Goal"},
+      "premises": [["affine", "$g"], ["sourced", "$g"]],
+      "conclusion": ["nonnegative", "$g"],
+      "generator": "match_coefficients", "theorem_ref": null,
+      "source": "core/synthesis/methods.py",
+      "examples": ["two_machines", "allocation_prefix"],
+      "counterexamples": ["missing_origin"], "dependencies": []
+    }
+  ]
+}

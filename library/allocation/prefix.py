@@ -5,7 +5,7 @@ from core.search.relaxation import derive, verify_step
 from .model import original
 
 
-def prefix_bound(s, certificate=None):
+def _prefix(s):
     """Use the demand due by the first shift, then all demand. No release authority."""
     root = original(s)
     if (s.shifts != (1, 2, 1, 2) or s.purchase_limits[:2] != (0, 0)
@@ -28,8 +28,21 @@ def prefix_bound(s, certificate=None):
     goal = Row.make("cost", dict(e1=early-regular, e2=late-regular), fixed-bound,
                     dict(snapshot=s.id, clause=inputs["rules"][-1], fixed=fixed, lower=bound))
     branch = Branch("purchase", ("e1", "e2"), rows, goal)
+    return branch, scope, inputs, root, model
+
+
+def prefix_problem(s):
+    """Expose only the affine subgoal and its binding, without a proposed proof."""
+    branch, scope, *_ = _prefix(s)
+    return branch, scope
+
+
+def prefix_bound(s, certificate=None):
+    branch, scope, inputs, root, model = _prefix(s)
+    regular, _, early, late = s.price
+    fixed, bound = branch.goal.origin["fixed"], branch.goal.origin["lower"]
     if certificate is None:
-        certificate = branch.propose(scope, dict(due=w1, total=w2))
+        certificate = branch.propose(scope, dict(due=early-late, total=late-regular))
     checked = branch.check(scope, certificate)
     # Expand the same multipliers back onto demand equalities, regular capacities
     # and the forbidden second-shift cells of orders due in shift one.

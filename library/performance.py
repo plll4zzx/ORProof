@@ -240,8 +240,8 @@ def _link(task, instance, proof, floor, composition):
                 log="" if status == "accepted" else log)
 
 
-def verify(program, task, instance, saved=UNSAVED, *, limit=100000):
-    graph, source = generate(program, task)
+def verify(program, task, instance, saved=UNSAVED, *, limit=100000, linear=None):
+    graph, source = generate(program, task, linear=linear)
     task.contract.require_instance(instance)
     checked = task.contract.problem.bind({k: canonical(v) for k, v in instance.parameters})
     if checked.id != instance.id:

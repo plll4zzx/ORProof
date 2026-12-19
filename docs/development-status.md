@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-06 的[多算法协同与分级规模试验](portfolio.md)，下一项是 P5-07 的程序与抽象联合搜索、紧性和研究方法归因。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
+当前开发已推进到 P5-07 的[双机调度联合搜索与紧性证明](investigation.md)，下一项是 P6-01 的基版本补丁、节点权限、错误定位和撤销。P1 至 P5 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -93,11 +93,11 @@ Table 2-5-1. 分析模型、研究方法与对应关系的代表性证据。
 | --- | --- | --- | --- | --- | --- | --- |
 | R38 | 独立性能分析 | 部分 | [spec.py](../core/analysis/spec.py)、[schedule_model.py](../library/schedule_model.py) | [independent_identities](../tests/test_analysis.py)、[changed_source_threshold_basis_and_rule](../tests/test_analysis_bounds.py) | [transfer](../formal/ORProof/Analysis.lean) | 一般程序的抽象提取待扩展 |
 | R39 | 覆盖与细化 | 案例核验 | [performance.py](../library/performance.py)、[concretize.py](../library/concretize.py) | [valid_refinement_requires_parent_and_has_new_identity](../tests/test_analysis_bounds.py)、[kernel_refuses_missing_case_and_wrong_dominance](../tests/test_performance.py) | [domination](../formal/ORProof/Performance.lean) | 领域分支和覆盖引理仍由库提供 |
-| R40 | 紧性与类下界 | 案例核验 | [performance.py](../library/performance.py) | [kernel_checks_upper_lower_and_attainment](../tests/test_performance.py)、[original_locations_and_lean_recheck](../tests/test_schedule_rewrites.py)、[zero_cost_does_not_count_as_attainment](../tests/test_performance.py) | [coverage](../formal/ORProof/Performance.lean) | 仅证明双机离线任务相对指定下界的紧性 |
+| R40 | 紧性与类下界 | 案例核验 | [performance.py](../library/performance.py)、[investigation.py](../library/investigation.py) | [kernel_checks_upper_lower_and_attainment](../tests/test_performance.py)、[original_locations_and_lean_recheck](../tests/test_schedule_rewrites.py)、[zero_cost_does_not_count_as_attainment](../tests/test_performance.py)、[composed_tightness_uses_projected_rows](../tests/test_investigation.py)、[template_cannot_claim_class](../tests/test_investigation.py)、[scope_before_simulation](../tests/test_investigation.py) | [coverage](../formal/ORProof/Performance.lean) | 仅证明双机离线任务相对指定下界的紧性 |
 | R41 | 分析证书回传 | 案例核验 | [linear.py](../core/analysis/linear.py)、[linear.py](../formal/linear.py) | [reject_untrusted_rows_broken_weights_or_missing_path](../tests/test_analysis_bounds.py)、[invalid_elimination_origin_scope_or_conclusion](../tests/test_parameter_projection.py) | - | 证书限定在声明的模型及原始行 |
 | R42 | 观察权限与计费 | 部分 | [stream.py](../core/program/stream.py)、[oracles.py](../core/program/oracles.py) | [leaks_through_preprocessing_calls_or_fallback](../tests/test_stream.py)、[private_payload_and_no_free_precomputation](../tests/test_stream.py) | - | 前缀样例检查未覆盖任意历史的非预见性证明 |
-| R43 | 研究方法复用 | 部分 | [capacity.py](../library/capacity.py)、[knowledge.py](../core/knowledge.py) | [method_has_no_proof_authority](../tests/test_knowledge.py)、[cross_domain_kernel_check](../tests/test_knowledge.py) | - | 冻结后需在新任务上验证方法迁移 |
-| R44 | 发现来源与归因 | 部分 | [queue.py](../core/synthesis/queue.py) | [explicit_parameter_edit_and_derived_target_share_one_revision](../tests/test_synthesis.py) | - | 待补方法消融、未见任务和完整失败分母 |
+| R43 | 研究方法复用 | 案例核验 | [capacity.py](../library/capacity.py)、[knowledge.py](../core/knowledge.py)、[methods.py](../core/synthesis/methods.py) | [method_has_no_proof_authority](../tests/test_knowledge.py)、[cross_domain_kernel_check](../tests/test_knowledge.py)、[method_rebinds_to_allocation](../tests/test_investigation.py)、[method_blockers_and_authority](../tests/test_investigation.py) | - | 两个开发任务复用非负组合，冻结后仍需验证迁移 |
+| R44 | 发现来源与归因 | 部分 | [queue.py](../core/synthesis/queue.py)、[investigation.py](../library/investigation.py) | [explicit_parameter_edit_and_derived_target_share_one_revision](../tests/test_synthesis.py)、[existing_threshold_credits_proof_only](../tests/test_investigation.py)、[ablation_keeps_failed_attempts_and_projection_fallback](../tests/test_investigation.py) | - | 已记录编辑子集与细化失败，待补冻结后的未见任务对照与资源统计 |
 | R45 | 从意图到实现 | 部分 | [refinement.py](../formal/refinement.py)、[model.py](../core/transforms/model.py) | [same_cost_different_decision](../tests/test_production.py)、[reject_invalid_maps_bounds_and_relations](../tests/test_transform.py) | - | 需串联业务条款、模型与过期快照检查 |
 
 ## 3. 质量需求
