@@ -1,0 +1,160 @@
+{
+  "schema": "orproof.allocation.v1",
+  "revision": "b14-v1",
+  "rules": {
+    "BR01": {
+      "revision": "1",
+      "owner": "交付负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "每笔订单按需求件数完整交货",
+      "hardness": "hard",
+      "priority": 1,
+      "approval": "synthetic"
+    },
+    "BR02": {
+      "revision": "1",
+      "owner": "生产负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+      "hardness": "hard",
+      "priority": 1,
+      "approval": "synthetic"
+    },
+    "BR03": {
+      "revision": "1",
+      "owner": "交付负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "完成班次不得晚于订单交期",
+      "hardness": "hard",
+      "priority": 1,
+      "approval": "synthetic"
+    },
+    "BR04": {
+      "revision": "1",
+      "owner": "生产负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "每条锁定分配为下限，不另扣容量",
+      "hardness": "hard",
+      "priority": 1,
+      "approval": "synthetic"
+    },
+    "BR05": {
+      "revision": "1",
+      "owner": "采购负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+      "hardness": "hard",
+      "priority": 1,
+      "approval": "synthetic"
+    },
+    "BR06": {
+      "revision": "1",
+      "owner": "计划负责人",
+      "source": "docs/production-case.md#Table 1-1-1",
+      "interpretation": "先最小化费用，同价时最小化变动件数",
+      "hardness": "objective",
+      "priority": 2,
+      "approval": "synthetic"
+    }
+  },
+  "roles": {
+    "delivery": "BR01",
+    "capacity": "BR02",
+    "deadline": "BR03",
+    "lock": "BR04",
+    "procurement": "BR05",
+    "objective": "BR06"
+  },
+  "orders": [
+    "H",
+    "B",
+    "C"
+  ],
+  "buckets": [
+    "N1",
+    "N2",
+    "X1",
+    "X2"
+  ],
+  "shifts": [1, 2, 1, 2],
+  "deadlines": [1, 2, 2],
+  "demand": [2, 2, 2],
+  "baseline": [
+    [2, 0, 0, 0],
+    [1, 1, 0, 0],
+    [0, 2, 0, 0]
+  ],
+  "locked": [
+    [1, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0]
+  ],
+  "purchase_limits": [0, 0, 2, 2],
+  "units": {
+    "demand": "piece",
+    "capacity": "piece",
+    "baseline": "piece",
+    "locked": "piece",
+    "purchase_limits": "piece",
+    "price": "CNY/piece",
+    "shifts": "shift",
+    "deadlines": "shift"
+  },
+  "provenance": {
+    "kind": "synthetic",
+    "source": "docs/production-case.md#Table 2-1-1",
+    "observed_at": "2026-12-20T06:00:00+08:00",
+    "valid_until": "2026-12-20T08:00:00+08:00"
+  },
+  "scenarios": {
+    "base": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": null,
+      "authorization": "synthetic",
+      "capacity": [3, 3, 0, 0],
+      "price": [1, 1, 7, 3]
+    },
+    "loss1": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": null,
+      "authorization": "synthetic",
+      "capacity": [2, 3, 0, 0],
+      "price": [1, 1, 7, 3]
+    },
+    "repair1": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": "loss1",
+      "authorization": "pending",
+      "capacity": [2, 3, 2, 2],
+      "price": [1, 1, 7, 3]
+    },
+    "loss2": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": null,
+      "authorization": "synthetic",
+      "capacity": [1, 3, 0, 0],
+      "price": [1, 1, 7, 3]
+    },
+    "late": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": "loss2",
+      "authorization": "pending",
+      "capacity": [1, 3, 0, 2],
+      "price": [1, 1, 7, 3]
+    },
+    "repair2": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": "loss2",
+      "authorization": "pending",
+      "capacity": [1, 3, 2, 2],
+      "price": [1, 1, 7, 3]
+    },
+    "reprice": {
+      "as_of": "2026-12-20T06:30:00+08:00",
+      "parent": "loss2",
+      "authorization": "pending",
+      "capacity": [1, 3, 2, 2],
+      "price": [1, 1, 7, 8]
+    }
+  }
+}
