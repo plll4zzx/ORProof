@@ -71,7 +71,8 @@ Table 2-1-1. 可执行语句与检查位置。下表中 `e` 表达数学项，`b
 | 文本写法 | 结构化写法 | 约束 |
 | --- | --- | --- |
 | `let x = e` | `["let","x",e]` | 只读局部，先定义再使用 |
-| `state a = fill(n,0)` | `["state","a",["fill","n",0]]` | 可写存储，尺寸为输入或常数 |
+| `state a = fill(n,0)` | `["state","a",["fill","n",0]]` | 可写存储，尺寸为仅依赖问题输入的自然数表达式 |
+| `phase compute` | `["phase","compute"]` | 主程序切换计费阶段，见[程序计量](cost-and-dp.md) |
 | `update x = y, y = x` | `["update",[["x","y"],["y","x"]]]` | 所有地址与右值读取旧状态，重复写入失败 |
 | `if b` 后接缩进块 | `["if",b,yes,no]` | 可省略文本 `else`，结构化空分支用 `[]` |
 | `while b invariant J decreases r` | `["while",b,[J],r,body]` | 每次到达循环头检查不变量和非负整数度量 |

@@ -162,7 +162,7 @@ class _Parser:
 
     def stmt(self, line, path, main):
         op = line.take()
-        if op in ("frontier", "visit", "prune", "exclude", "finish", "suspend"):
+        if op in ("frontier", "visit", "prune", "exclude", "finish", "suspend", "phase"):
             return [op, line.name()]
         if op == "focus":
             name = line.name()

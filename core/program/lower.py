@@ -2,6 +2,7 @@
 from dataclasses import dataclass, replace
 
 from core.math import Diagnostic, NUMERIC, SCALARS, Term, Vector, elaborate, fields, identity
+from core.analysis.spec import PHASES
 
 SCHEMA = "orproof.program.v1"
 SEARCH_OPS = ("frontier", "focus", "split", "visit", "prune", "exclude", "finish", "suspend")
@@ -223,7 +224,7 @@ class _Compiler:
         if type(stmt) is list and stmt and stmt[0] in SEARCH_OPS:
             return self.search_statement(stmt, env, loc, pc)
         sizes = {"state": 3, "let": 3, "update": 2, "if": 4, "while": 5, "call": 4,
-                 "choose": 6, "assert": 2, "return": 2, "hole": 2}
+                 "choose": 6, "assert": 2, "return": 2, "hole": 2, "phase": 2}
         if not _list(stmt, loc) or type(stmt[0]) is not str or stmt[0] not in sizes:
             raise Diagnostic("E_STATEMENT", loc, list(sizes), stmt)
         op = stmt[0]
@@ -238,15 +239,20 @@ class _Compiler:
                 raise Diagnostic("E_WRITE", path, "mutable state", name)
             return env[name][:2]
 
-        if op in ("state", "let"):
+        if op == "phase":
+            if self.result is not None or stmt[1] not in PHASES:
+                raise Diagnostic("E_PHASE", loc, "main algorithm phase", stmt[1])
+            args = (stmt[1],)
+        elif op in ("state", "let"):
             init = stmt[2]
             if type(init) is list and init[:1] == ["fill"]:
                 _list(init, loc + "/2", 3)
-                size = self.term(init[1], env, loc + "/2/1", "Nat")
-                if size.op not in ("literal", "global") or str(size.value).startswith("@"):
-                    raise Diagnostic("E_DIMENSION", size.path, "literal or input size", init[1])
+                # Allocation shapes can depend on immutable problem inputs only.
+                inputs = {k: item for k, item in self.env.items() if not item[0].startswith("@")}
+                size = self.term(init[1], inputs, loc + "/2/1", "Nat")
+                extent = size.value if size.op in ("literal", "global") else "expr:" + size.id
                 value = self.term(init[2], env, loc + "/2/2")
-                kind = Vector(size.value, _scalar(value.kind, value.path))
+                kind = Vector(extent, _scalar(value.kind, value.path))
             else:
                 size, value = None, term(2)
                 kind = value.kind

@@ -1,10 +1,12 @@
 """Concrete small-step execution, prefix exploration and independent trace replay."""
 from dataclasses import dataclass, field
+from time import perf_counter_ns
 
 from core.contracts import check_exit, violation
 from core.math import Diagnostic, Vector, canonical, identity, scalar
 from .lower import SEARCH_OPS
 from .search import Frontier
+from .cost import Meter
 
 
 @dataclass
@@ -31,7 +33,8 @@ class _Machine:
         self.arrived, self.trace, self.actions = {}, [], []
         self.plan, self.explore, self.fuel = actions, explore, fuel
         self.stack = []
-        self.counts = dict(steps=0, reads=0, writes=0, comparisons=0)
+        self.meter = Meter()
+        self.counts = self.meter.totals
         if type(arrived) is not dict:
             raise Diagnostic("E_TYPE", "/arrived", "visible prefix lengths", arrived)
         fields = {o.field for o in task.computation.observations if o.when == "arrival"}
@@ -50,7 +53,7 @@ class _Machine:
             raise Diagnostic("E_FUEL", path, "more host work budget", "exhausted")
 
     def charge(self, unit, path, n=1):
-        self.counts[unit] += n
+        self.meter.add(unit, path, n)
         limit = self.limits.get(unit)
         if limit is not None and self.counts[unit] > limit:
             raise Diagnostic("E_RESOURCE", path, {unit: limit}, self.counts.copy())
@@ -93,10 +96,11 @@ class _Machine:
             if rank < 0 or prev is not None and rank >= prev:
                 raise Diagnostic("E_RANK", proc.decreases.path, ["natural below", prev], rank)
         self.stack.append(Frame(proc, env, proc.entry, target, rank=rank))
+        self.meter.calls[proc.name] += 1
 
     def update(self, b, env, event):
         # Both the address and the RHS see the old environment. Commit only after validation.
-        locations, vectors, writes = set(), {}, {}
+        locations, indexed, writes = set(), [], {}
         for slot, index, expr in b.args:
             pos = self.evaluate(index, env) if index is not None else None
             if pos is not None and not 0 <= pos < len(env[slot]):
@@ -106,15 +110,19 @@ class _Machine:
             locations.add((slot, pos))
             value = self.evaluate(expr, env)
             if pos is None:
+                if isinstance(value, (list, tuple)):
+                    self.spend(b.path, len(value))
+                    value = list(value)
                 writes[slot] = value
             else:
-                if slot not in vectors:
-                    self.spend(b.path, len(env[slot]))
-                    vectors[slot] = list(env[slot])
-                vectors[slot][pos] = value
+                self.charge("vector_updates", b.path)
+                indexed.append((slot, pos, value))
             event.setdefault("assignments", []).append([slot, pos, canonical(value)])
-            self.charge("writes", b.path, len(value) if isinstance(value, tuple) else 1)
-        writes.update((s, tuple(v)) for s, v in vectors.items())
+            self.charge("writes", b.path, len(value) if isinstance(value, list) else 1)
+        # Every local vector owns its storage. Full vector bindings and assignments
+        # copy values, so an indexed commit cannot mutate another slot or the inputs.
+        for slot, pos, value in indexed:
+            env[slot][pos] = value
         env.update(writes)
 
     def choose(self, b, frame, event):
@@ -163,12 +171,16 @@ class _Machine:
             self.spend(b.path)
             event = dict(procedure=f.proc.name, block=pc, op=op, depth=len(self.stack))
             self.trace.append(event)
+            if op == "phase":
+                self.meter.phase = args[0]
             self.charge("steps", b.path)
             if self.frontier is not None and len(self.stack) == 1:
                 left = (self.limits.get("steps") or 0) - self.counts["steps"]
                 self.frontier.set_fields(env, left=max(0, left))
             f.pc = b.next
-            if op == "frontier":
+            if op == "phase":
+                event["phase"] = self.meter.phase
+            elif op == "frontier":
                 self.frontier = Frontier(self, b, env)
             elif op in SEARCH_OPS:
                 output = self.frontier.step(self, b, env, event)
@@ -180,8 +192,13 @@ class _Machine:
                 value = self.evaluate(expr, env)
                 if n is not None:
                     self.spend(b.path, n)
-                    value = (value,) * n
-                self.charge("writes", b.path, len(value) if isinstance(value, tuple) else 1)
+                    value = [value] * n
+                elif isinstance(value, (list, tuple)):
+                    self.spend(b.path, len(value))
+                    value = list(value)
+                self.charge("writes", b.path, len(value) if isinstance(value, list) else 1)
+                if isinstance(value, list):
+                    self.meter.allocate(len(value) - len(env.get(slot, ())))
                 env[slot] = value
             elif op == "update":
                 self.update(b, env, event)
@@ -216,6 +233,8 @@ class _Machine:
                 result = scalar(f.proc.result, self.evaluate(args[0], env), b.path)
                 self.require(f.proc.ensures, dict(env, result=result), "E_POST")
                 self.stack.pop()
+                self.meter.allocate(-sum(len(v) for k, v in env.items()
+                                         if k.startswith("@") and isinstance(v, list)))
                 self.charge("writes", b.path)
                 self.stack[-1].env[f.target] = result
                 event["value"] = canonical(result)
@@ -223,23 +242,30 @@ class _Machine:
                 raise Diagnostic("E_STATEMENT", b.path, "known instruction", op)
 
 
-def _execution(program, task, instance, arrived, actions, fork, fuel, limit):
+def _execution(program, task, instance, arrived, actions, fork, fuel, limit, timing=None):
     task.contract.require_instance(instance)
     subject = program.bind(task)
     if type(fuel) is not int or fuel <= 0:
         raise Diagnostic("E_BUDGET", "/fuel", "positive host budget", fuel)
     m = _Machine(program, task, instance, {} if arrived is None else arrived, actions, fork, fuel)
-    result = dict(schema="orproof.execution.v1", instance=instance.id, subject=subject.id, program=program.id,
+    result = dict(schema="orproof.program-execution.v2", instance=instance.id, subject=subject.id, program=program.id,
                   task=task.id, selector=subject.selector, arrived=m.arrived, actions=m.actions,
                   trace=m.trace, counts=m.counts, scope="single_execution", family="open", coverage="open",
                   evidence=dict(execution="interpreter", exit="exact_finite", program_theorem="open",
-                                cost="instrumented_blocks.v1", membership="open"))
+                                cost="orproof.cost.v1", membership="open"))
+    if timing is not None:
+        start = perf_counter_ns()
     try:
         output = m.execute(program.procedures[0])
+        if timing is not None:
+            timing["execute"] = perf_counter_ns() - start
+            start = perf_counter_ns()
         result["output"] = output
         if "certificate" in output:
             result["evidence"]["exit"] = "box_cover"
         checked = check_exit(task.contract, instance, output, limit=limit)
+        if timing is not None:
+            timing["check_exit"] = perf_counter_ns() - start
         result["exit"] = checked
         result["status"] = {"exit_checked": "execution_checked", "refuted": "counterexample"}.get(
             checked["status"], checked["status"])
@@ -258,6 +284,8 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit):
     except _Fork as branch:
         return [tuple(m.actions) + (a,) for a in branch.actions]
     except Diagnostic as exc:
+        if timing is not None:
+            timing["check_exit" if "output" in result else "execute"] = perf_counter_ns() - start
         if exc.code == "E_ACTION":
             raise
         status = {"E_FUEL": "unknown", "E_HOLE": "blocked", "E_UNMETERED": "blocked",
@@ -267,6 +295,7 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit):
             result["interrupted_search"] = m.frontier.ledger.snapshot()
     if len(actions) > len(m.actions):
         raise Diagnostic("E_ACTION", "/actions", len(m.actions), len(actions))
+    result["cost"] = m.meter.report(instance, task.computation, m.trace)
     return result
 
 
@@ -274,10 +303,23 @@ def run(program, task, instance, *, arrived=None, fuel=100000, limit=100000):
     return _execution(program, task, instance, arrived, (), False, fuel, limit)
 
 
+def profile(program, task, instance, *, arrived=None, fuel=100000, limit=100000):
+    """Elapsed times are measurements only and never trusted as part of a trace."""
+    timing = {"execute": None, "check_exit": None}
+    record = _execution(program, task, instance, arrived, (), False, fuel, limit, timing)
+    return dict(schema="orproof.profile.v1", status=record["status"], wall_ns=timing, execution=record)
+
+
 def replay(program, task, instance, record, *, arrived=None, fuel=100000, limit=100000):
     if type(record) is not dict or type(record.get("actions")) is not list:
         raise Diagnostic("E_EVIDENCE", "/actions", "execution with action list", "missing")
     rebuilt = _execution(program, task, instance, arrived, record["actions"], False, fuel, limit)
+    if record.get("schema") == "orproof.execution.v1":
+        # Compare an old program receipt only at its original level of detail.
+        rebuilt.pop("cost")
+        rebuilt["schema"] = "orproof.execution.v1"
+        rebuilt["counts"] = {k: rebuilt["counts"][k] for k in ("steps", "reads", "writes", "comparisons")}
+        rebuilt["evidence"]["cost"] = "instrumented_blocks.v1"
     for key in sorted(set(record) | set(rebuilt)):
         if key not in record or key not in rebuilt or identity("trace", record[key]) != identity("trace", rebuilt[key]):
             raise Diagnostic("E_EVIDENCE", "/" + key, "reconstructed execution field", "mismatch")

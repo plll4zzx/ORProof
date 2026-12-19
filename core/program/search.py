@@ -11,7 +11,11 @@ class Frontier:
         self.slots = dict(slots)
         self.current = None
         self.path = block.path
-        self.ledger = Ledger(machine.instance, lambda n: machine.spend(self.path, n))
+        def meter(n):
+            machine.spend(self.path, n)
+            machine.charge("region_work", self.path, n)
+
+        self.ledger = Ledger(machine.instance, meter)
         self.set_fields(env, bounded=machine.task.contract.stop == "bounded")
         self.refresh(env)
 

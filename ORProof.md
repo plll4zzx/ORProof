@@ -89,6 +89,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 [有限整数盒搜索](docs/box-search.md)演示同一份程序如何求解背包和双机调度、主动提交限额结果，以及脱离搜索程序重放五作业的覆盖证书。
 
+### 2.8 计算成本与动态规划
+
+[程序计量与背包动态规划](docs/cost-and-dp.md)用同一契约比较三种程序，区分输入编码长度、表更新次数和实测耗时。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

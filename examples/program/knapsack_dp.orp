@@ -1,0 +1,33 @@
+program v1
+
+# D(i,c) occupies row i and column c. Values may be negative.
+algorithm TablePack() implements host
+  phase preprocess
+  let stride = capacity + 1
+  state table = fill((n + 1) * (capacity + 1), 0 - 0)
+  state i = 0
+  phase compute
+  while i < n invariant i <= n decreases n - i
+    state c = 0
+    while c <= capacity invariant c <= stride decreases stride - c
+      let previous = i * stride + c
+      state entry = table[previous]
+      if w[i] <= c
+        update entry = max(entry, table[previous - w[i]] + v[i])
+      update table[previous + stride] = entry, c = c + 1
+    update i = i + 1
+
+  phase postprocess
+  state chosen = fill(n, 0)
+  state j = n - 0
+  state used = 0
+  while 0 < j invariant 0 <= j invariant used <= capacity decreases j
+    let k = j - 1
+    let room = capacity - used
+    if table[k * stride + room] < table[j * stride + room]
+      update chosen[k] = 1, used = used + w[k]
+    update j = k
+  phase verify
+  assert used <= capacity
+  assert sum(h, n, chosen[h] * v[h]) == table[n * stride + capacity]
+  return x = chosen

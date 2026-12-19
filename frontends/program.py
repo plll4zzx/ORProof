@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from core.math import Diagnostic, load
-from core.program import SCHEMA, explore, lower, replay, run
+from core.program import SCHEMA, explore, lower, profile, replay, run
 from .analysis import inputs
 from .program_text import parse
 
@@ -51,7 +51,12 @@ def command(args, spans):
     options = dict(fuel=args.fuel, limit=args.limit,
                    arrived=load(args.arrived) if args.arrived is not None else {})
     if args.replay:
-        return replay(program, task, instance, load(args.replay), **options)
+        saved = load(args.replay)
+        if type(saved) is dict and saved.get("schema") == "orproof.profile.v1":
+            saved = saved.get("execution")
+        return replay(program, task, instance, saved, **options)
+    if args.profile:
+        return profile(program, task, instance, **options)
     if args.explore:
         return explore(program, task, instance, paths=args.paths, **options)
     return run(program, task, instance, **options)
@@ -71,6 +76,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", action="store_true")
     mode.add_argument("--explore", action="store_true")
+    mode.add_argument("--profile", action="store_true", help="Separate interpreter and exit check timings")
     mode.add_argument("--exit-only", action="store_true", help="Emit only a checked exit for frontends.contract")
     mode.add_argument("--replay", help="Saved single execution JSON")
     spans = {}
