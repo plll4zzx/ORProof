@@ -4,11 +4,12 @@ from .move_first import _shape, verify as verify
 
 
 def implementation(program, task):
-    blocks, _ = _shape(program, task)
-    x, y = (expr(arg, {"@1": "s.load"}, reads={("s.load", "0"), ("s.load", "1")})
-            for arg in blocks[19].args[2])
-    env = {"@1": "s.load", "@2": "s.i", "@3": "a", "@7": "(job f s.i)", "@8": f"(pick {x} {y})"}
-    weight = expr(blocks[20].args[3], env, reads={("s.load", "a")})
+    blocks, _, _ = _shape(program, task)
+    x, y = (expr(arg, {blocks.slot("load"): "s.load"}, reads={("s.load", "0"), ("s.load", "1")})
+            for arg in blocks["least"].args[2])
+    env = {blocks.slot("load"): "s.load", blocks.slot("cursor"): "s.i", blocks.slot("machine"): "a",
+           blocks.slot("position"): "(job f s.i)", blocks.slot("least"): f"(pick {x} {y})"}
+    weight = expr(blocks["choice"].args[3], env, reads={("s.load", "a")})
     return f"""open ORProof.Refinement
 
 def scanner (n : Nat) (p : Vec) : Driver (search n p) where

@@ -7,6 +7,7 @@ from core.analysis.projection import Problem, project, UNSAVED
 from core.math import Diagnostic, canonical, fields, identity, scalar
 from formal.kernel import ROOT, digest
 from .performance import analysis_model, generate
+from .schedule_flow import schedule_flow
 from .schedule_model import BOUND, threshold
 
 SCHEMA = "orproof.threshold-derivation.v1"
@@ -20,8 +21,11 @@ def _rat(x):
 def specialize(program, t):
     """Change only the two checked Nat literals. Keep both successors and every other instruction."""
     main, *others = program.procedures
-    block = main.blocks[10]
-    threshold(block)
+    flow = schedule_flow(program)
+    # Edit the executable block. Edges in the analysis view may have been redirected.
+    pc = flow.roles["compare"]
+    block = main.blocks[pc]
+    threshold(flow)
     t = _rat(t)
     if not 0 < t <= 1:
         raise Diagnostic("E_RANGE", block.path, "positive scan threshold at most one", canonical(t))
@@ -31,7 +35,7 @@ def specialize(program, t):
         literal, read = term.args
         factors.append(replace(term, args=(replace(literal, value=v), read)))
     new = replace(block, args=(replace(guard, args=tuple(factors)),))
-    blocks = (*main.blocks[:10], new, *main.blocks[11:])
+    blocks = (*main.blocks[:pc], new, *main.blocks[pc+1:])
     return replace(program, procedures=(replace(main, blocks=blocks), *others))
 
 
@@ -49,11 +53,11 @@ def _closure(nodes, roots):
     return {key: nodes[key]["id"] for key in sorted(needed)}
 
 
-def _selection(program):
+def _selection(program, flow):
     """Read which load comparisons follow from the actual choice guard and call contract."""
-    main, helper = program.procedures
-    dest, _, arguments, _ = main.blocks[19].args
-    machine, _, guard, _, _ = main.blocks[20].args
+    dest, name, arguments, _ = flow["least"].args
+    helper = next(p for p in program.procedures if p.name == name)
+    machine, _, guard, _, _ = flow["choice"].args
     conclusions = []
 
     def visit(term):
@@ -68,7 +72,7 @@ def _selection(program):
     if guard.op != "==":
         raise Diagnostic("E_PREMISE", guard.path, "selected load equals call result", guard.key())
     read, answer = guard.args
-    if (read.op != "at" or [arg.value for arg in read.args] != ["@1", machine]
+    if (read.op != "at" or [arg.value for arg in read.args] != [flow.slot("load"), machine]
             or answer.value != dest):
         raise Diagnostic("E_PREMISE", guard.path, "load[machine] == best", guard.key())
     axes = []
@@ -76,7 +80,7 @@ def _selection(program):
         if param in conclusions and arg.op == "at" and arg.args[0].value == read.args[0].value:
             axes.append(arg.args[1].value)
     if axes != [0, 1]:
-        raise Diagnostic("E_PREMISE", main.blocks[19].path, "bounds for both machines", axes)
+        raise Diagnostic("E_PREMISE", flow["least"].path, "bounds for both machines", axes)
     return dict(guard=guard.id, axes=axes, postconditions=[t.id for t in helper.ensures])
 
 
@@ -108,10 +112,11 @@ def _normalize(row, model, nodes, obligations):
 def premises(program, task, *, withdrawn=()):
     """Reconstruct each premise from a typed path and the variable's defining guard."""
     model = analysis_model(program, task)
-    value = program.procedures[0].blocks[6].args[1]
+    flow = schedule_flow(program)
+    value = flow["bound"].args[1]
     if value.id != task.guarantee.bound.id:
         raise Diagnostic("E_PREMISE", value.path, "host comparison bound", value.id)
-    selection = _selection(program)
+    selection = _selection(program, flow)
     graph, _ = generate(program, task)
     nodes = {n["name"]: n for n in graph["nodes"]}
     if any(type(k) is not str or k not in nodes for k in withdrawn):
@@ -138,7 +143,7 @@ def premises(program, task, *, withdrawn=()):
     files = ("../core/analysis/projection.py", "../library/threshold.py", "projection.py")
     sources = {f: digest((ROOT / f).read_text(encoding="utf8")) for f in files}
     scope = dict(model=model.id, program=program.id, task=task.id, analysis=program.bind(task).id,
-                 target=task.target, guard=model.subject["guard"], block=10,
+                 target=task.target, guard=model.subject["guard"], block=flow.roles["compare"],
                  normalization="divide_by_positive_base", zero_branches=list(ZERO),
                  paths=model.subject["paths"], sources=sources, selection=selection,
                  transfer=_closure(nodes, ["checkedPerformance"]), withdrawn=sorted(revoked), missing=missing)

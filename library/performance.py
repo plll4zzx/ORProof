@@ -28,20 +28,20 @@ def _paths(blocks, numerator=2, denominator=3):
     # Preserve both orientations of the last case, since the load coordinates are named.
     return [dict(branch=tag, guard=guard, origins=[blocks[i].path for i in indices], theorem=tag+"Bound")
             for tag, guard, indices in (
-                ("empty", "n = 0", (1, 2)),
-                ("zero", "0 < n and B = 0", (6, 22)),
-                ("first", "B > 0 and i = 0", (3, 15, 16, 20, 21)),
-                ("small", f"B > 0 and i > 0 and {denominator}*q <= {numerator}*B", (10, 19, 20, 21)),
+                ("empty", "n = 0", ("empty", "early")),
+                ("zero", "0 < n and B = 0", ("bound", "answer")),
+                ("first", "B > 0 and i = 0", ("load", "front", "promote", "choice", "place")),
+                ("small", f"B > 0 and i > 0 and {denominator}*q <= {numerator}*B", ("compare", "least", "choice", "place")),
                 ("largeLeft", f"B > 0 and i > 0 and {denominator}*q > {numerator}*B and "
-                 f"{denominator}*a > {numerator}*B", (10, 11, 16, 20, 21)),
+                 f"{denominator}*a > {numerator}*B", ("compare", "hit", "promote", "choice", "place")),
                 ("largeRight", f"B > 0 and i > 0 and {denominator}*q > {numerator}*B and "
-                 f"{denominator}*b > {numerator}*B", (10, 11, 16, 20, 21)),
+                 f"{denominator}*b > {numerator}*B", ("compare", "hit", "promote", "choice", "place")),
             )]
 
 
 def _definitions(blocks, ratio, paths):
-    early = expr(blocks[1].args[0], {"n": "n", "p": "p"})
-    answer = expr(blocks[2].args[0][1], {"@0": "(startState n p).plan"})
+    early = expr(blocks["empty"].args[0], {"n": "n", "p": "p"})
+    answer = expr(blocks["early"].args[0][1], {blocks.slot("plan"): "(startState n p).plan"})
     branches = ", ".join("." + row["branch"] for row in paths)
     return f"""open ORProof.Analysis ORProof.Performance
 def actual (n : Nat) (p : Vec) (r : Run) : Prop :=
@@ -66,9 +66,9 @@ def satisfiesRatio (A : Outputs) (num den : Int) :=
 
 def analysis_model(program, task, *, certificate=None):
     from .schedule_model import derive, threshold
-    blocks, _ = move_first._shape(program, task)
-    t = threshold(blocks[10])
-    model = derive(program, task, _paths(blocks, t.numerator, t.denominator))
+    blocks, _, _ = move_first._shape(program, task)
+    t = threshold(blocks)
+    model = derive(program, task, blocks, _paths(blocks, t.numerator, t.denominator))
     if certificate is not None:
         fields(certificate, "/certificate", ("schema", "model", "bounds", "refinements"))
         rows = certificate["refinements"]
@@ -83,7 +83,7 @@ def generate(program, task, *, linear=None):
     require(task.trust == "lean" and task.algorithm_class.membership == "total",
             "/analysis", "Lean, total offline solution class", task.id)
     baseline, source = move_first.generate(program, task)
-    blocks = program.procedures[0].blocks
+    blocks, _, _ = move_first._shape(program, task)
     ratio = task.guarantee.amount
     paths = _paths(blocks)
     if linear is not None:
@@ -131,7 +131,7 @@ def generate(program, task, *, linear=None):
     theorem("zeroOK", "∀ n p r, actual n p r → lowerBound n p = 0 → objective n p r.plan = 0",
             """intro n p r tr hz
   rw [executionOK] at tr
-  exact zeroCost (coverage n p r tr).1 hz""", blocks[2].path, ["executionOK", "postOK"])
+  exact zeroCost (coverage n p r tr).1 hz""", blocks["early"].path, ["executionOK", "postOK"])
     for i, path in enumerate(paths):
         proof = """intro x branch hx
   simp only [region, branch, common] at hx
@@ -151,7 +151,7 @@ def generate(program, task, *, linear=None):
             [row["theorem"] for row in paths])
     theorem("transferOK", "∀ n p r, actual n p r → violation n p r ≤ 0",
             "intro n p; exact transfer (coverageOK n p) (dominationOK n p) abstractUpper",
-            blocks[22].path, ["coverageOK", "dominationOK", "abstractUpper"])
+            blocks["answer"].path, ["coverageOK", "dominationOK", "abstractUpper"])
     theorem("memberOK", "totalSolutions allOutputs", """intro n p
   obtain ⟨r, tr⟩ := existsRun n p
   refine ⟨⟨r.plan, r, tr, rfl⟩, ?_⟩

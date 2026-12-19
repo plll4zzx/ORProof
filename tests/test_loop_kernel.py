@@ -26,6 +26,27 @@ def compile_program(source=TEXT, problem=P):
 
 
 class LoopKernel(TestCase):
+    def test_scalar_helper_and_unused_locals_keep_original_proof_subject(self):
+        raw, _ = parse(TEXT)
+        raw["procedures"].append(dict(name="Initial", params=[["v", "Nat"]], result="Nat",
+                                      requires=[], ensures=[["==", "result", "v"]], decreases=None,
+                                      body=[["return", "v"]]))
+        raw["body"][0][2] = "seed"
+        raw["body"].insert(0, ["call", "seed", "Initial", [0]])
+        raw["body"][3][4].insert(1, ["let", "unused", ["+", "delta", 1]])
+        modified = lower(P, raw)
+        result = verify(modified, HOST)
+        self.assertEqual(result["status"], "kernel_loop_checked", result.get("log"))
+        scope = result["graph"]["scope"]
+        self.assertEqual(scope["program"], modified.id)
+        self.assertEqual(scope["flow"]["original"], [1, 2, 3, 4, 6, 7])
+        self.assertEqual([r["rule"] for r in scope["flow"]["reductions"]], ["inline_scalar", "unused_scalar"])
+        with self.assertRaises(Diagnostic):
+            verify(compile_program(), HOST, result["graph"])
+        raw["body"][3][4][1][2] = ["ceil_div", 1, 0]
+        with self.assertRaisesRegex(Diagnostic, "E_ENCODING"):
+            generate(lower(P, raw), HOST)
+
     def test_universal_optimality_with_all_choices(self):
         program = compile_program()
         report = verify(program, HOST)

@@ -3,7 +3,8 @@ from .loops import _expr, _shape, verify as verify
 
 
 def implementation(program, task):
-    proc, head = _shape(program, task)
+    view, head = _shape(program, task)
+    proc = view.procedure
     body = proc.blocks[head+1:-1]
     env = {d.name: f"p.i{j}" for j, d in enumerate(task.contract.problem.params)}
     env.update({slot: f"s.v{j}" for j, (slot, _, _) in enumerate(proc.layout)})

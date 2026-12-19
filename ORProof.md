@@ -75,7 +75,7 @@ python -B -m frontends.knowledge --task examples/production/task.json --case rep
 
 ### 2.5 分析任务与系数下界
 
-[设计核对与 P1-10 验收](docs/analysis-check.md)列出 R38 至 R45 的实现范围和重放方法。下列命令检查双机调度实例的全部指派，给出相对 B01 下界的必要系数 $4/3$。程序族上界和紧性仍待证明。
+[设计核对与 P1-10 验收](docs/analysis-check.md)列出 R38 至 R45 的实现范围和重放方法。下列命令检查双机调度实例的全部指派，给出相对 B01 下界的必要系数 $4/3$。程序族上界和紧性由[独立的组合核验](docs/performance.md)给出。
 
 ```powershell
 python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01.json examples/analysis/offline.json --data legacy/models/three_jobs.json --class-lower

@@ -11,13 +11,14 @@ SCHEMA = "orproof.analysis-model.v1"
 BOUND = "orproof.schedule-bounds.v1"
 
 
-def threshold(block):
+def threshold(blocks):
+    block = blocks["compare"]
     guard = block.args[0]
     if guard.op == "<" and all(t.op == "*" for t in guard.args):
         (k, b), (d, q) = (t.args for t in guard.args)
         if (k.op == d.op == "literal" and k.value > 0 and d.value > 0
-                and b.op == "global" and b.value == "@4" and q.op == "at"
-                and [t.value for t in q.args] == ["p", "@6"]):
+                and b.op == "global" and b.value == blocks.slot("bound") and q.op == "at"
+                and [t.value for t in q.args] == ["p", blocks.slot("index")]):
             return Fraction(k.value, d.value)
     raise Diagnostic("E_ENCODING", block.path, "positive multiple of B compared with job duration", guard.key())
 
@@ -81,52 +82,51 @@ class Model:
         return {b.name: b.check(model, certificate["bounds"][b.name]) for b in self.branches}
 
 
-def derive(program, task, paths):
+def derive(program, task, blocks, paths):
     """Instantiate row schemas with typed block locations, scan guard and host ratio."""
     subject = program.bind(task)
-    blocks = program.procedures[0].blocks
-    t = threshold(blocks[10])
+    t = threshold(blocks)
     ratio = task.guarantee.amount
     goal = Row.make("quality", dict(base=ratio.numerator, z=-ratio.denominator), 0,
                     dict(guarantee=task.target, task=task.id, reference=task.reference_id))
 
     def row(name, terms, lemma, *indices, constant=0, parameter=None):
-        origins = [dict(block=i, path=blocks[i].path, op=blocks[i].op) for i in indices]
+        origins = [dict(block=blocks.roles[i], path=blocks[i].path, op=blocks[i].op) for i in indices]
         source = dict(lemma=lemma, origins=origins)
         if parameter is not None:
-            source["parameter"] = dict(axis="base", factor=parameter, guard=blocks[10].args[0].id)
+            source["parameter"] = dict(axis="base", factor=parameter, guard=blocks["compare"].args[0].id)
         return Row.make(name, terms, constant, source)
 
-    base = row("base", dict(base=1), "Nat", 6)
-    zero = (base, row("zeroB", dict(base=-1), "zeroOK", 6), row("zeroZ", dict(z=-1), "zeroOK", 2, 22))
-    common = (base, row("positive", dict(base=1), "coverageOK", 6, constant=-1),
-              row("peak", dict(base=1, q=-1), "referenceOK", 6, 14),
-              row("work", dict(base=2, a=-1, b=-1, q=-1), "workOK", 14, 21),
-              row("left", dict(a=1, q=1, z=-1), "choicesOK", 19, 20, 21),
-              row("right", dict(b=1, q=1, z=-1), "choicesOK", 19, 20, 21))
+    base = row("base", dict(base=1), "Nat", "bound")
+    zero = (base, row("zeroB", dict(base=-1), "zeroOK", "bound"), row("zeroZ", dict(z=-1), "zeroOK", "early", "answer"))
+    common = (base, row("positive", dict(base=1), "coverageOK", "bound", constant=-1),
+              row("peak", dict(base=1, q=-1), "referenceOK", "bound", "position"),
+              row("work", dict(base=2, a=-1, b=-1, q=-1), "workOK", "position", "place"),
+              row("left", dict(a=1, q=1, z=-1), "choicesOK", "least", "choice", "place"),
+              row("right", dict(b=1, q=1, z=-1), "choicesOK", "least", "choice", "place"))
     branches = []
     for path in paths:
         tag = path["branch"]
         if tag in ("empty", "zero"):
             rows = zero
         elif tag == "first":
-            rows = (*common, row("idleA", dict(a=-1), "initOK", 3),
-                    row("idleB", dict(b=-1), "initOK", 3))
+            rows = (*common, row("idleA", dict(a=-1), "initOK", "load"),
+                    row("idleB", dict(b=-1), "initOK", "load"))
         elif tag == "small":
-            rows = (*common, row("small", dict(base=t, q=-1), "scanOK", 10, parameter=1))
+            rows = (*common, row("small", dict(base=t, q=-1), "scanOK", "compare", parameter=1))
         else:
             side = "a" if tag == "largeLeft" else "b"
             rows = (*common,
-                    row("large", dict(q=t.denominator, base=-t.numerator), "scanOK", 10, constant=-1),
-                    row("carried", {side: 1, "base": -t}, "firstOK", 10, 11, 16, 21, parameter=-1))
+                    row("large", dict(q=t.denominator, base=-t.numerator), "scanOK", "compare", constant=-1),
+                    row("carried", {side: 1, "base": -t}, "firstOK", "compare", "hit", "promote", "place", parameter=-1))
         branches.append(Branch(tag, VARIABLES, rows, goal))
     files = ("ORProof/Performance.lean", "ORProof/Allocation.lean", "ORProof/Analysis.lean",
-             "../library/schedule_model.py", "../library/performance.py", "../core/analysis/linear.py",
-             "linear.py")
-    recorded = dict(analysis=subject.id, task=task.id, program=program.id, selector=subject.selector,
+             "../library/schedule_model.py", "../library/schedule_flow.py", "../core/analysis/flow.py",
+             "../library/performance.py", "../core/analysis/linear.py", "linear.py")
+    recorded = dict(flow=blocks.record(), analysis=subject.id, task=task.id, program=program.id, selector=subject.selector,
                     actions=task.contract.actions, computation=task.computation.id, reference=task.reference_id,
                     algorithm_class=task.algorithm_class.id, direction=task.contract.problem.direction,
-                    threshold=canonical(t), guard=blocks[10].args[0].id, domain="Nat", normalization="undivided",
+                    threshold=canonical(t), guard=blocks["compare"].args[0].id, domain="Nat", normalization="undivided",
                     violation=task.describe()["violation"], scale=ratio.denominator, paths=paths,
                     relation="ORProof.Performance.relation", coverage="coverageOK", domination="dominationOK",
                     transfer="transferOK", side_goals=subject.goals(),

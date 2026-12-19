@@ -12,6 +12,7 @@ from formal.projection import verify as check_envelope
 from frontends.analysis import inputs
 from frontends.bounds import verify as check_program
 from frontends.program_text import parse
+from library.schedule_flow import schedule_flow
 from library.threshold import UNSAVED, derive, premises, proof_task, specialize, threshold
 
 REPORT = "orproof.derivation-report.v1"
@@ -19,8 +20,9 @@ REPORT = "orproof.derivation-report.v1"
 
 def materialize(raw, task, program):
     """Write the structured program at the typed block's path and compile it back."""
-    block = program.procedures[0].blocks[10]
-    t = threshold(block)
+    flow = schedule_flow(program)
+    block = flow["compare"]
+    t = threshold(flow)
     source = deepcopy(raw)
     cursor = source
     for key in block.path.split("/")[1:]:
@@ -45,7 +47,7 @@ def verify(program, task, saved=UNSAVED, *, withdrawn=(), limit=100000, local_on
     condition = projection["result"]
     report = dict(schema=REPORT, status="projection_checked", scope="local", certificate=certificate,
                   task=task.id, requested=canonical(task.guarantee.amount),
-                  original=program.id, initial=canonical(threshold(program.procedures[0].blocks[10])),
+                  original=program.id, initial=canonical(threshold(schedule_flow(program))),
                   candidate=certificate["candidate"], condition=condition, candidate_rejected=False,
                   program_theorem="open", program_upper=None, tightness="open")
     if not local_only:

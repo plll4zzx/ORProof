@@ -7,26 +7,45 @@ from core.synthesis.patches import PATCH, Slot, Space
 from core.synthesis.queue import FRESH, Queue
 from .concretize import inspect_point
 from .performance import analysis_model
+from .schedule_flow import schedule_flow
 from .threshold import UNSAVED, derive, specialize
 
 
 def schedule_space(task, seed):
-    lower(task.contract.problem, seed)
-    body = seed["body"]
-    if (len(body) != 7 or body[5][0] != "while" or len(body[5][4]) != 4
-            or body[5][4][0] != ["let", "j", "i"] or body[5][4][2][0] != "choose"):
-        raise Diagnostic("E_SITE", "/body", "input-order assignment loop", "different skeleton")
+    flow = schedule_flow(lower(task.contract.problem, seed), seed=True)
     template = deepcopy(seed)
     code = template["body"]
-    loop = code[5][4]
+
+    def locate(role):
+        node = template
+        path = flow[role].path.split("/")[1:]
+        for key in path[:-1]:
+            node = node[int(key)] if isinstance(node, list) else node[key]
+        return node, int(path[-1])
+
+    def name(role):
+        body, index = locate(role)
+        return body[index][1]
+
+    cursor, job, load, machine = map(name, ("cursor", "position", "load", "machine"))
+    position, at = locate("position")
+    choices, choose = locate("choice")
+    parent, before = locate("pack")
+    if parent is not code or position is not choices:
+        raise Diagnostic("E_SITE", "/body", "top-level scheduling loop", "nested")
     statements = ("let", "state", "if", "while", "update", "call")
     template["procedures"].append(Slot("helpers", "procedures", [], ("n", "p"),
                                        (*statements, "return"), 48))
-    loop[0] = Slot("position", "statements", [loop[0]], ("n", "p", "i", "first"),
-                   statements, 24, "j", ("Nat", "Int"))
-    loop[2][4] = Slot("preference", "expression", loop[2][4], ("n", "p", "load", "i", "j", "machine"),
-                      (), 1)
-    code.insert(5, Slot("preprocess", "statements", [], ("n", "p"), statements, 48))
+    # A seed local named "first" must not inherit the preprocessing output permission.
+    reads = ("n", "p", cursor)
+    if not any(row[0] in ("let", "state", "call") and row[1] == "first"
+               for row in (*code[:before], *position[:at])):
+        reads += ("first",)
+    position[at] = Slot("position", "statements", [position[at]], reads,
+                        statements, 24, job, ("Nat", "Int"))
+    choices[choose][4] = Slot("preference", "expression", choices[choose][4],
+                              ("n", "p", load, cursor, job, machine), (), 1)
+    code.insert(before, Slot("preprocess", "statements", [], ("n", "p"), statements, 48))
     space = Space(task, template)
     if space.seed.source != seed:
         raise Diagnostic("E_SITE", "/template", "unchanged seed", "different source")
@@ -35,16 +54,9 @@ def schedule_space(task, seed):
 
 def parameter_patch(space, revision, value):
     expected = specialize(revision.program, value)
-    slot = deepcopy(revision.parts["preprocess"])
-    guard = revision.program.procedures[0].blocks[10]
-    path = guard.path.split("/")
-    index = int(path[2])-5
-    if not 0 <= index < len(slot):
-        raise Diagnostic("E_SITE", guard.path, "editable preprocessing guard", index)
-    statement = slot[index]
-    for key in path[3:]:
-        statement = statement[int(key)]
-    new = expected.procedures[0].blocks[10].args[0]
+    guard = schedule_flow(revision.program)["compare"]
+    slot, statement = space.edit_body(revision, "preprocess", guard.path)
+    new = schedule_flow(expected)["compare"].args[0]
     statement[1][1][1], statement[1][2][1] = (term.args[0].value for term in new.args)
     patch = dict(schema=PATCH, task=space.task.id, base=revision.id,
                  edits=[dict(op="fill", node="preprocess", body=slot)])

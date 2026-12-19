@@ -2,11 +2,12 @@
 import re
 import subprocess
 
+from core.analysis.flow import value_view
 from core.math import Diagnostic, fields, identity
 from .kernel import ROOT, build, check_module, digest, lake
 from .receipts import index
 
-RULE = "orproof.total-loop.v1"
+RULE = "orproof.total-loop.v2"
 _UNSAVED = object()
 
 
@@ -48,8 +49,11 @@ def _shape(program, task):
              "/decisions", "one integer decision", c.problem.decisions)
     _require(c.problem.params and all(x.kind in ("Int", "Nat") for x in c.problem.params),
              "/params", "integer parameters", c.problem.params)
-    _require(len(program.procedures) == 1, "/procedures", "single main procedure", len(program.procedures))
-    proc = program.procedures[0]
+    main, *helpers = program.procedures
+    view = value_view(main, helpers)
+    inlined = {r["procedure"] for r in view.reductions if "procedure" in r}
+    _require(inlined == {p.name for p in helpers}, "/procedures", "only total scalar helpers", sorted(inlined))
+    proc = view.procedure
     blocks = proc.blocks
     heads = [i for i, b in enumerate(blocks) if b.op == "while"]
     _require(len(heads) == 1, "/body", "one loop", heads)
@@ -67,11 +71,12 @@ def _shape(program, task):
     for j, b in enumerate(body):
         _require(b.next == (i if j == len(body)-1 else i+2) and b.alternate == -1,
                  b.path, "one back edge, no fallback", b.next)
-    return proc, i
+    return view, i
 
 
 def _definitions(program, task):
-    proc, idx = _shape(program, task)
+    view, idx = _shape(program, task)
+    proc = view.procedure
     problem = task.contract.problem
     head, body, exit_block = proc.blocks[idx], proc.blocks[idx+1:-1], proc.blocks[-1]
     guard, invariants, rank = head.args
@@ -136,12 +141,12 @@ def cost (p : Inputs) (x : Int) : Int := {obj}
 def post (p : Inputs) (x : Int) : Prop :=
   feasible p x ∧ ∀ y, feasible p y → {better}
 """
-    return source, size, head, body, exit_block
+    return source, size, head, body, exit_block, view
 
 
 def generate(program, task):
     subject = program.bind(task)
-    source, size, head, body, exit_block = _definitions(program, task)
+    source, size, head, body, exit_block, view = _definitions(program, task)
     arithmetic = "  simp only [machine, rank, rawRank, invariant, initial, validInput, feasible, cost] at * <;> omega"
     facts = "\n".join(f"  have h{i} : ¬ (machine p).allowed s {i} := fun ha => h ⟨{i}, ha⟩"
                       for i in range(size))
@@ -178,11 +183,12 @@ def generate(program, task):
     source += "".join(f"run_cmd ORProof.audit `{name}\n" for name in names)
     files = ("ORProof/Loop.lean", "ORProof/Audit.lean", "lean-toolchain", "lake-manifest.json",
              "lakefile.toml", "kernel.py", "loops.py", "receipts.py", "../core/program/lower.py",
-             "../core/math/terms.py", "../core/problem/__init__.py", "../core/contracts/spec.py")
+             "../core/math/terms.py", "../core/problem/__init__.py", "../core/contracts/spec.py",
+             "../core/analysis/flow.py")
     hashes = {f: digest((ROOT / f).read_text(encoding="utf8")) for f in files}
     scope = dict(rule=RULE, subject=subject.id, task=task.id, contract=task.contract.id, program=program.id,
                  problem=program.problem, domain="family", actions=task.contract.actions, trust=task.trust,
-                 computation=task.computation.id,
+                 computation=task.computation.id, flow=view.record(),
                  target_sha256=digest(source), sources=hashes)
     for node in nodes:
         node["id"] = identity("loop-goal.v1", [scope, node["name"], node["formula"], node["dependencies"]])

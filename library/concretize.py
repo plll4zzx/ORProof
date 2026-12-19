@@ -37,7 +37,7 @@ def _appears(program, task, model, instance, execution, point):
     main = program.procedures[0]
     i = 0
     for index, event in enumerate(execution["trace"]):
-        if event["procedure"] != main.name or event["block"] != 21:
+        if event["procedure"] != main.name or event["block"] != model.subject["flow"]["roles"]["place"]:
             continue
         (_, j, machine), (_, side, z), (_, _, tick) = event["assignments"]
         a, b = loads

@@ -157,6 +157,15 @@ class Space:
         return dict(schema=SPACE, id=self.id, task=self.task.id, base=self.seed.id,
                     program=self.seed.program.id, slots=[s.record() for s in self.slots.values()])
 
+    def edit_body(self, base, site, path):
+        """Return a copy of a statement slot and the node at an original source path."""
+        _, roots = _render(self._template, base.parts)
+        for index, root in enumerate(roots.get(site, ())):
+            if _inside(path, (root,)):
+                body = deepcopy(base.parts[site])
+                return body, _at(body[index], path[len(root):])
+        raise Diagnostic("E_SITE", path, site, "outside slot")
+
     def _compile(self, parts, parent, patch):
         raw, locations = _render(self._template, parts)
         program = lower(self.task.contract.problem, raw)
