@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-04 的[联合搜索](joint-search.md)，下一项是 P5-05 的分配模型检索与重构。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
+当前开发已推进到 P5-05 的[分配模型检索与重构](reformulation.md)，下一项是 P5-06 的多算法协同与分级规模试验。P1 至 P4 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -67,10 +67,10 @@ Table 2-3-1. 数学结构、建模与知识库的代表性证据。
 | R25 | 能力声明 | 部分 | [spec.py](../core/analysis/spec.py) | [invalid_reference_and_empty](../tests/test_analysis.py)、[existence_is_not_a_solver](../tests/test_structures.py) | - | 未取得最优值和 Pareto 声明仍缺完整验收 |
 | R26 | 业务条款追踪 | 部分 | [formulations.py](../core/formulations.py) | [registration](../tests/test_production.py)、[no_deadline_is_one_way](../tests/test_production.py) | - | 需核对责任人、解释和批准记录 |
 | R27 | 数据口径 | 部分 | [data.py](../library/allocation/data.py) | [shape_units_lock_and_permission](../tests/test_production.py) | - | 预测来源、未知和过期产能待验收 |
-| R28 | 多种建模形式 | 部分 | [model.py](../library/allocation/model.py) | [no_deadline_is_one_way](../tests/test_production.py)、[independent_encoding_all_feasible](../tests/test_production.py) | - | 补齐限制路线和多重恢复前提 |
-| R29 | 结构识别与重构 | 部分 | [formulations.py](../core/formulations.py)、[model.py](../library/allocation/model.py) | [registration](../tests/test_production.py)、[snapshot_scope_and_repricing](../tests/test_production.py) | - | 自动重构和成本对照待补 |
+| R28 | 多种建模形式 | 案例核验 | [model.py](../library/allocation/model.py)、[rewrite.py](../library/allocation/rewrite.py) | [no_deadline_is_one_way](../tests/test_production.py)、[independent_encoding_all_feasible](../tests/test_production.py)、[restriction_cannot_supply_lower_or_infeasible](../tests/test_reformulation.py)、[both_branches_required_and_integral](../tests/test_reformulation.py) | - | 已核验精确、松弛、限制路线及单个固定费用，多个相互关联的开班决策未覆盖 |
+| R29 | 结构识别与重构 | 案例核验 | [structure.py](../library/allocation/structure.py)、[discovery.py](../library/allocation/discovery.py)、[allocation.py](../formal/allocation.py) | [normalized_rows_and_untreated_coupling](../tests/test_reformulation.py)、[opening_invalidates_old_cost_proof](../tests/test_reformulation.py)、[opening_can_change_optimal_assignment](../tests/test_reformulation.py)、[lean_rejects_false_tie_break](../tests/test_reformulation.py)、[budget_and_profile_are_separate](../tests/test_reformulation.py) | - | 需要已知分配轴和目标形式，性能对照限合成样例 |
 | R30 | 领域知识检索 | 案例核验 | [knowledge.py](../core/knowledge.py) | [cross_domain_kernel_check](../tests/test_knowledge.py)、[stronger_claim_cannot_reuse_lemma](../tests/test_knowledge.py) | - | 检索结果必须按任务重验前提 |
-| R31 | 引理生命周期 | 部分 | [instances.py](../library/instances.py)、[derivation.py](../core/derivation.py) | [user_theorem_substitution_changed_rule_and_removal](../tests/test_instances.py)、[withdrawal_and_cycle](../tests/test_knowledge.py) | - | 新增建模形式的联合提议和复用待补 |
+| R31 | 引理生命周期 | 部分 | [instances.py](../library/instances.py)、[derivation.py](../core/derivation.py)、[discovery.py](../library/allocation/discovery.py) | [user_theorem_substitution_changed_rule_and_removal](../tests/test_instances.py)、[withdrawal_and_cycle](../tests/test_knowledge.py)、[relaxation_rechecks_original_lower](../tests/test_reformulation.py)、[reuse_network_requires_new_transfer](../tests/test_reformulation.py) | - | 重构提议限已有规则及可调整的禁用资源，尚未支持任意新形式的自动学习 |
 
 ### 2.4 后端、资源与业务决策
 

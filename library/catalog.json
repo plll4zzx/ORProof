@@ -10,7 +10,17 @@
     "complete_neighborhood": ["Allocation", "Group"],
     "reserve_floor": ["Allocation", "Group"],
     "triangle": ["Metric"],
-    "shortcut": ["Metric"]
+    "shortcut": ["Metric"],
+    "conservation": ["Allocation"],
+    "resource_caps": ["Allocation"],
+    "route_bounds": ["Allocation"],
+    "deviation_cost": ["Allocation"],
+    "separable_prices": ["Allocation"],
+    "linear_total": ["Allocation"],
+    "nonnegative_fee": ["Allocation"],
+    "activation": ["Allocation", "Nat", "Nat"],
+    "restrict_bucket": ["Allocation", "Nat"],
+    "reformulate": ["Allocation", "Direction", "Relation"]
   },
   "entries": [
     {
@@ -107,6 +117,113 @@
       "examples": ["line.json"],
       "counterexamples": ["violating.json"],
       "dependencies": []
+    },
+    {
+      "id": "unit_flow",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation"},
+      "premises": [
+        ["conservation", "$p"],
+        ["resource_caps", "$p"],
+        ["route_bounds", "$p"],
+        ["deviation_cost", "$p"],
+        ["separable_prices", "$p"],
+        ["linear_total", "$p"]
+      ],
+      "conclusion": ["reformulate", "$p", "minimize", "exact"],
+      "generator": "unit_flow.v1",
+      "theorem_ref": null,
+      "source": "library/allocation/rewrite.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unmatched_coupling"],
+      "dependencies": ["residual_flow@1"]
+    },
+    {
+      "id": "omit_deadlines",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation"},
+      "premises": [
+        ["conservation", "$p"],
+        ["resource_caps", "$p"],
+        ["route_bounds", "$p"],
+        ["deviation_cost", "$p"],
+        ["separable_prices", "$p"],
+        ["linear_total", "$p"]
+      ],
+      "conclusion": ["reformulate", "$p", "minimize", "relaxation"],
+      "generator": "omit_deadlines.v1",
+      "theorem_ref": null,
+      "source": "library/allocation/rewrite.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unmatched_coupling"],
+      "dependencies": ["residual_flow@1"]
+    },
+    {
+      "id": "split_activation",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation", "$j": "Nat", "$f": "Nat"},
+      "premises": [
+        ["conservation", "$p"],
+        ["resource_caps", "$p"],
+        ["route_bounds", "$p"],
+        ["deviation_cost", "$p"],
+        ["separable_prices", "$p"],
+        ["activation", "$p", "$j", "$f"]
+      ],
+      "conclusion": ["reformulate", "$p", "minimize", "exact"],
+      "generator": "split_activation.v1",
+      "theorem_ref": null,
+      "source": "library/allocation/rewrite.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unmatched_coupling"],
+      "dependencies": ["residual_flow@1"]
+    },
+    {
+      "id": "omit_activation",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation", "$j": "Nat", "$f": "Nat"},
+      "premises": [
+        ["conservation", "$p"],
+        ["resource_caps", "$p"],
+        ["route_bounds", "$p"],
+        ["deviation_cost", "$p"],
+        ["separable_prices", "$p"],
+        ["activation", "$p", "$j", "$f"],
+        ["nonnegative_fee", "$p"]
+      ],
+      "conclusion": ["reformulate", "$p", "minimize", "relaxation"],
+      "generator": "omit_activation.v1",
+      "theorem_ref": null,
+      "source": "library/allocation/rewrite.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unmatched_coupling"],
+      "dependencies": ["residual_flow@1"]
+    },
+    {
+      "id": "restrict_routes",
+      "version": "1",
+      "kind": "method",
+      "binders": {"$p": "Allocation", "$j": "Nat"},
+      "premises": [
+        ["conservation", "$p"],
+        ["resource_caps", "$p"],
+        ["route_bounds", "$p"],
+        ["deviation_cost", "$p"],
+        ["separable_prices", "$p"],
+        ["linear_total", "$p"],
+        ["restrict_bucket", "$p", "$j"]
+      ],
+      "conclusion": ["reformulate", "$p", "minimize", "restriction"],
+      "generator": "restrict_routes.v1",
+      "theorem_ref": null,
+      "source": "library/allocation/rewrite.py",
+      "examples": ["production/repair2"],
+      "counterexamples": ["unmatched_coupling"],
+      "dependencies": ["residual_flow@1"]
     }
   ]
 }

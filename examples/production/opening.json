@@ -1,0 +1,14 @@
+{
+  "bucket": "X1",
+  "amount": 5,
+  "unit": "CNY",
+  "rule": {
+    "revision": "1",
+    "owner": "计划负责人",
+    "source": "docs/detailed-design.md#9.2",
+    "interpretation": "第一班额外产能实际使用至少一件时加收一次开班费，金额使用本次合成试验参数",
+    "hardness": "objective",
+    "priority": 2,
+    "approval": "synthetic"
+  }
+}
