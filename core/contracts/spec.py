@@ -136,12 +136,15 @@ def declare_contract(problem, spec, instances=()):
     return Contract(problem, scope, instances, actions, stop, steps, guarantees)
 
 
-def check_preconditions(contract, requires):
+def check_preconditions(contract, requires, *, samples=()):
     """Check A => P. A finite sample can never discharge a family obligation."""
     if type(requires) is not list:
         raise Diagnostic("E_TYPE", "/requires", "predicate list", type(requires).__name__)
     symbols = {p.name: p.kind for p in contract.problem.params}
     assumptions = {t.id for t in contract.problem.assumptions}
+    samples = tuple(samples)
+    for instance in samples:
+        contract.require_instance(instance)
     goals = []
     for i, node in enumerate(requires):
         t = elaborate(node, symbols, f"/requires/{i}")
@@ -150,12 +153,11 @@ def check_preconditions(contract, requires):
         if contract.scope == "family":
             if t.id not in assumptions and not (t.op == "literal" and t.value is True):
                 goal["status"] = "open"
-        else:
-            for instance in contract.instances:
-                if not t.evaluate(dict(instance.parameters)):
-                    goal.update(status="refuted", instance=instance.id,
-                                data={k: canonical(v) for k, v in instance.parameters})
-                    break
+        for instance in contract.instances or samples:
+            if not t.evaluate(dict(instance.parameters)):
+                goal.update(status="refuted", instance=instance.id,
+                            data={k: canonical(v) for k, v in instance.parameters})
+                break
         goals.append(goal)
     status = next((s for s in ("refuted", "open") if any(g["status"] == s for g in goals)), "proved")
     return dict(contract=contract.id, implication="host_domain_implies_requires", status=status, goals=goals)

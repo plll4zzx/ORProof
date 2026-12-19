@@ -14,10 +14,10 @@ def inspect(problem, spec, inputs, exits, requires, limit=100000):
     contract = declare_contract(problem, spec, () if family else instances)
     if len(instances) != len(exits):
         raise Diagnostic("E_COVERAGE", "/exits", len(instances), len(exits))
-    pre = check_preconditions(contract, requires)
+    pre = check_preconditions(contract, requires, samples=instances if family else ())
     rows = [check_exit(contract, i, e, limit=limit) for i, e in zip(instances, exits)]
     states = {row["status"] for row in rows} | {pre["status"]}
-    status = next((s for s in ("refuted", "blocked", "unknown", "open") if s in states),
+    status = next((s for s in ("refuted", "blocked", "unknown", "open", "partial_checked") if s in states),
                   "examples_only" if family else "exits_checked")
     return dict(semantics=SEMANTICS, contract=contract.id, subject=problem.id, scope=contract.scope,
                 status=status, preconditions=pre, exits=rows, program_correctness="open")

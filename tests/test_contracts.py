@@ -90,6 +90,9 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(check_preconditions(c, [["<", 0, "n"]])["status"], "open")
         r = inspect(MODEL, family, [dict(THREE.parameters)], [OPT], [])
         self.assertEqual((r["status"], r["program_correctness"]), ("examples_only", "open"))
+        bad = inspect(MODEL, family, [dict(THREE.parameters)], [OPT], [["<", 3, "n"]])
+        self.assertEqual(bad["preconditions"]["status"], "refuted")
+        self.assertEqual(bad["preconditions"]["goals"][0]["instance"], THREE.id)
         with self.assertRaisesRegex(Diagnostic, "E_SCOPE"):
             declare_contract(MODEL, family, [THREE])
 
