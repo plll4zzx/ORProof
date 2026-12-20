@@ -102,6 +102,6 @@ try {
 }
 ```
 
-独立复核者从受信来源取得 `submitted.orp`，使用 UTF-8 无 BOM 和 LF，将它放在导出的证明旁边。Lean 直接读入这份文件，`FileCheck.same` 比较整份文本，`FileCheck.optimal` 核验由该文本解释出的数学程序。只替换源文中的回溯比较符后重跑最后的 Lean 命令，原证明应失败。重新生成报告时，使用 `--require-source-proof --replay` 并跟上原报告路径。
+独立复核者从受信来源取得 `submitted.orp`，使用 UTF-8 无 BOM 和 LF，将它放在导出的证明旁边。向 Lean 传递含目录的路径。例如在独立复核包的 `lean` 目录用 `lake env lean ./Check.lean`，省略 `./` 会使 `include_str` 无法定位父目录。Lean 直接读入这份文件，`FileCheck.same` 比较整份文本，`FileCheck.optimal` 核验由该文本解释出的数学程序。只替换源文中的回溯比较符后重跑最后的 Lean 命令，原证明应失败。重新生成报告时，使用 `--require-source-proof --replay` 并跟上原报告路径。
 
 [识别规则](../language/proofs.md#13-从源文核对数学语义)允许一致地重命名局部变量。识别时忽略空行和从第 1 列开始的整行注释。已导出的证明仍然绑定这些字符。使用不同缩进、额外括号或其他算法结构时，即使程序能运行，当前规则也可能无法识别。
