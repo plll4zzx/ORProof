@@ -102,9 +102,9 @@ Table 10-1-1. 新旧基线分别适用的对象。
 | 需求索引文件摘要 | `672bb19c082b14878cec1084ea928611d0113e54447caa3cc083ce3b02500925` | `f7ffede35249040567a70db5ef6332576b1904c579eb4944c0de92d8c946fc21` |
 | 380 个受保护文件的基线 | `5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d` | `8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3` |
 
-新运行使用右列的[冻结清单](../../checks/p7.lock.json)。旧报告沿用左列。只有需求索引在 380 项中改变。清单之外的 P7 重放程序同时调整了基线校验。[兼容记录](../../tests/p7/relocation.py)逐文件限定允许的新旧摘要对。作业车间重建原选题前的 401 项清单，并核对原始回执列明的扩展。选址重放只在旧版报告的其他字段完全匹配时恢复旧作用域。历史选型继续绑定旧的开发报告，不能将新生成的报告替换进去再沿用旧的选择身份。
+文档迁移版使用右列的[冻结清单](../../tests/p7/p7-docs.lock.json)。旧报告沿用左列。只有需求索引在 380 项中改变。清单之外的 P7 重放程序同时调整了基线校验。[兼容记录](../../tests/p7/relocation.py)逐文件限定允许的新旧摘要对。作业车间重建原选题前的 401 项清单，并核对原始回执列明的扩展。选址重放只在旧版报告的其他字段完全匹配时恢复旧作用域。历史选型继续绑定旧的开发报告，不能将新生成的报告替换进去再沿用旧的选择身份。
 
-在仓库根目录执行以下检查。第一条核对现行基线，第二条验证迁移范围及拒绝第三种摘要、错版本和预算改写的行为。重放原版本时使用该版的命令与输入。
+在仓库根目录执行以下检查。第一条在文档迁移版核对该版本基线，第二条验证迁移范围及拒绝第三种摘要、错版本和预算改写的行为。重放原版本时使用该版的命令与输入。
 
 ```powershell
 python -B -m checks.freeze --expect 8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3
@@ -112,3 +112,258 @@ python -B -m unittest tests.test_p7_relocation
 ```
 
 本次迁移的调度、选址和覆盖专项检查通过 37 项，最终副本的需求追踪、基线负例与调度归档检查通过 24 项。两组有重叠。选址原始评价结果与归档摘要一致，新调度冻结记录也已原样重放。这些检查不构成新版全量回归。
+
+## 11. 固定决策开发基线
+
+[原清单](../../tests/p7/p7-docs.lock.json)保留第 10 节右列的 380 个文件。新开发基线覆盖 389 个文件，未改动需求索引，旧验收结果仍限定于各自快照。
+
+Table 11-1-1. 受保护清单的逐项变化。
+
+| 范围 | 文件与原因 |
+| --- | --- |
+| 原有 3 项更新 | `.gitignore` 已由项目加入阅读器缓存目录，`examples/production/task.json` 与 `tests/test_production.py` 修正归档后七处来源并检查规则表 |
+| 新增 5 个实现 | `core/semantics.py`、`formal/semantics.py`、`formal/ORProof/Semantics.lean`、`frontends/semantics.py`、`library/allocation/fixed.py` |
+| 新增 4 个测试与数据 | `tests/test_semantics.py` 和 `examples/semantics` 中的 `production.json`、`expanded.json`、`knapsack.json` |
+| 清单外的重放支持 | `tests/p7/unweighted.py` 固定新摘要，`tests/p7/relocation.py` 与 `tests/test_p7_relocation.py` 核对两次迁移，`tests/p7/p7-docs.lock.json` 保存上一版 |
+
+以下命令适用于[固定决策首版](../../tests/p7/p7-fixed.lock.json)对应的干净副本。历史重放逐项检查新增文件与已改文件的摘要后才重建旧版身份，仍需核对原选题前的 401 项清单。未受许可的本地文件即使被 Git 忽略，仍会被冻结检查报告。
+
+```powershell
+python -B -m checks.freeze --expect 357aafea0ef978be1018db90b86544b0c54dbbfd67bda088fa649506e68c77e1
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 12. 情景增补与算法证明基线
+
+在第 11 节的 389 个受保护文件上新增 5 项。[情景增补清单](../../tests/p7/p7-separation.lock.json)保护 394 个文件。原有 389 项逐项未变，需求索引未变。新增项为 `core/synthesis/separation.py`、`formal/ORProof/Separation.lean`、`formal/separation.py`、`frontends/separation.py` 和 `tests/test_separation.py`。
+
+清单外的 `tests/p7/p7-fixed.lock.json` 保存上一版。`tests/p7/unweighted.py` 固定现行版本，`tests/p7/relocation.py` 与 `tests/test_p7_relocation.py` 逐项验证五个新增摘要、上版清单和历史重放。旧版结果只覆盖旧版。
+
+```powershell
+python -B -m checks.freeze --expect c13213786183c93941ae62f2fcfab0069a14505f0d0439f68cc17ada834b08a5
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 13. 仿射模型变换开发基线
+
+[仿射变换清单](../../tests/p7/p7-map.lock.json)在第 12 节 394 项的基础上增加 7 项，更新其中 2 个文件以重放历史协同求解实验，需求索引保持不变。本次保护的 401 项与历史选题前的 401 项属于不同版本，必须核对清单摘要。
+
+- `core/transforms/fixed.py`、`formal/ORProof/FixedMap.lean`、`formal/fixed_map.py` 和 `frontends/fixed_map.py` 实现生成、语义、核验及命令入口。
+- `examples/semantics/complement.json`、`examples/semantics/relax.json` 和 `tests/test_fixed_map.py` 保存变换声明与正反例。
+- `library/allocation/study.py` 和 `tests/test_portfolio.py` 修复第 11 节来源路径迁移导致的旧任务身份变化。仅对[原始报告](../../examples/portfolio/results.json)及已登记的模板版本重建旧来源，核对报告摘要、18 次任务、候选证据与汇总。新实验继续采用现行模板。
+- 清单外的 `tests/p7/p7-separation.lock.json` 保存上一版。`tests/p7/unweighted.py` 固定现行摘要。`tests/p7/relocation.py` 与 `tests/test_p7_relocation.py` 按新增项逐一核对来源并重建历次基线。
+
+```powershell
+python -B -m checks.freeze --expect 0ec1b908a0a13c5bc0f0075f1c7202091a2ed80d471e054fcde967d649f9ac0d
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 14. 程序路径义务开发基线
+
+[路径义务清单](../../tests/p7/p7-paths.lock.json)保护 413 项。相对第 13 节增加 12 项，修改 1 项。需求索引保持不变。
+
+- `core/program/draft.py`、`formal/ORProof/Paths.lean`、`formal/path_goals.py`、`formal/obligations.py` 和 `frontends/obligations.py` 实现草稿定型、路径语义、目标生成、重验与报告。
+- `examples/program/obligations/` 中的五个程序和一份输入、`tests/test_obligations.py` 用于验收。`frontends/program_text.py` 增加显式评分缺口的解析。常规执行入口继续拒绝未填的评分。
+- 清单外的 `tests/p7/p7-map.lock.json` 保留旧版。`tests/p7/relocation.py` 逐项确认新增文件和解析器的两版摘要，`tests/p7/unweighted.py` 固定新摘要。旧报告的作用域不变。
+
+```powershell
+python -B -m checks.freeze --expect a6d78cd48aff26761df02f914a90cc9a3235c0e696919a2ece6f20d531e6da31
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 15. 保证驱动的比例搜索开发基线
+
+[比例搜索清单](../../tests/p7/p7-gap.lock.json)保护 420 项。在第 14 节的基础上增加以下 7 项。413 项原有摘要和需求索引保持不变。
+
+- `core/synthesis/gap.py` 生成研究动作，`formal/ORProof/Gap.lean` 核验界回传、阈值、扫描与比例，`formal/gap.py` 构造声明，`frontends/gap.py` 提供命令入口。
+- `examples/gap/capacity.json`、`examples/gap/cover.json` 及 `tests/test_gap.py` 保存两类任务和正反例。
+- 清单外的 `tests/p7/p7-paths.lock.json` 保存旧版。`tests/p7/unweighted.py` 固定现行摘要。`tests/p7/relocation.py` 核对每个新增项的摘要后重建第 14 节清单。历史报告绑定各自的源码版本。
+
+```powershell
+python -B -m checks.freeze --expect 02e57b071311a116a2ee67d0d73659dcf9d510ec0983ef8664740b0ddfe6ca2c
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 16. 可恢复研究会话开发基线
+
+[研究会话清单](../../tests/p7/p7-session.lock.json)保护 425 项。新增 5 项，更新 3 个实现文件，其余 417 项摘要及需求索引不变。
+
+- `core/synthesis/progress.py` 复用按顺序核对过的规则尝试，`core/verified_journal.py` 核对事件及末尾检查点，`frontends/gap_session.py` 实现比例研究会话。
+- `examples/agent/gap.py` 是仅用 JSON Lines 的客户端。`tests/test_gap_session.py` 在两个问题上比较进程重启前后与连续运行的结果。
+- `frontends/agent.py` 增加宿主选项，`core/synthesis/gap.py` 共享补丁编译和规则重验入口，`formal/gap.py` 允许对宿主重建的搜索记录做独立核验。
+- 清单外的 `tests/p7/p7-gap.lock.json` 保留旧版。`tests/p7/unweighted.py` 固定新摘要。`tests/p7/relocation.py` 核对新增项和三组新旧摘要后重建第 15 节清单。历史报告仍使用原版本。
+
+```powershell
+python -B -m checks.freeze --expect 535400a7dc6024f9ad4553dfec3c591d31e1c2f8440bdd48f1c6e6e9b4a35b5c
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 17. 算法与证明对照实验开发基线
+
+[算法对照清单](../../tests/p7/p7-ablation.lock.json)保护 430 项。新增 5 项，更新 2 个实现文件，其余 423 项及需求索引不变。
+
+- `core/synthesis/ablation.py` 与 `library/gap_methods.json` 定义统一控制程序及可检索方法。`formal/gap_trial.py` 在独立进程核验，`frontends/gap_ablation.py` 配对和重放，`tests/test_gap_ablation.py` 核对开关、成本和证明声明。
+- `core/synthesis/gap.py` 支持逐路线重算和观测，`formal/gap.py` 区分生成声明和核验用时。
+- `tests/p7/relocation.py` 按新增项及两组修订摘要重建第 16 节清单，与原件逐项比对。旧报告的身份不变。
+
+```powershell
+python -B -m checks.freeze --expect 91f5a746014fd27e3288c03c2f942e6762aaa1d642ba2417c961ede12b746115
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 18. 自动重构对照开发基线
+
+[重构对照清单](../../tests/p7/p7-reformulation.lock.json)保护 433 项。新增 3 项，修改 6 个实现文件，其余 424 项摘要和需求索引不变。
+
+- `core/synthesis/reformulation.py` 生成收紧区间和可逆坐标变换。`formal/ORProof/Reformulation.lean` 证明受限问题的最优性回传。`tests/test_gap_reformulation.py` 核验两组对照、整数除法、无解及错误的费用和逆映射。
+- `core/synthesis/gap.py` 和 `formal/gap.py` 在原比例目标下使用重构证明。`core/transforms/fixed.py` 提供分段观测。`core/synthesis/ablation.py`、`formal/gap_trial.py`、`frontends/gap_ablation.py` 增加独立的开关、计量和配对。
+- `tests/p7/relocation.py` 按新增项和六组修订摘要恢复第 17 节清单。旧实验仍须在其原始实现下重放。
+
+```powershell
+python -B -m checks.freeze --expect cc0cff487461fd408ac9bb5904e13d8fb0e1d9800762582505d30805a1b9d76a
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 19. 合成决策事件开发基线
+
+[合成决策清单](../../tests/p7/p7-dispatch.lock.json)保护 440 项。新增 7 项，更新 1 个费用流实现文件，其他 432 项及需求索引不变。
+
+- `core/decision.py` 按可信输入前缀重放事件。`library/allocation/dispatch.py`、`frontends/dispatch.py` 和 `examples/production/events.json` 提供合成宿主、命令和事件。
+- `formal/ORProof/Dispatch.lean`、`formal/dispatch.py` 核验采用及回退条件。`tests/test_dispatch.py` 检查回放、权限、并发和错误采用。
+- `library/allocation/model.py` 将超出参考量的已执行部分锁在变动费用弧上。`tests/p7/relocation.py` 按新增项和修订摘要重建第 18 节清单。
+
+```powershell
+python -B -m checks.freeze --expect 624600662fe8eb57db74188d3212347497a3d56908afc9c3eec8e502c13ac000
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 20. 多种子规模实验开发基线
+
+[规模实验清单](../../tests/p7/p7-replication.lock.json)保护 444 项。新增 4 项，修订 3 项，其他 437 项及需求索引不变。
+
+- `library/allocation/replication.py`、`examples/portfolio/repeated.json` 和 `examples/portfolio/repeated-results.json` 保存分级实验实现、计划与原始记录。`tests/test_replication.py` 核对配对、计量和重放。
+- `frontends/cooperate.py` 新增计划核对与重放入口。`library/allocation/trial.py` 记录实际执行的操作。`library/allocation/portfolio.py` 绑定运行身份并在重验证据时复用当前模型。
+- `tests/p7/relocation.py` 按新增项和修订摘要重建第 19 节清单。此前的单次实验继续用原格式重放。
+
+```powershell
+python -B -m checks.freeze --expect f0d88b8dc63d0f74e853ed42d5b45e0fc9ad74bf90c3a0807f7a0688156ad0c3
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 21. 有界整数 MPS 输入基线
+
+[MPS 输入清单](../../tests/p7/p7-mps.lock.json)保护 450 项。新增 6 项，修订 1 项。此前的 443 项及需求索引保持不变。
+
+- `core/mps.py`、`formal/mps.py` 和 `formal/ORProof/Mps.lean` 实现双路输入核对、给定解核验与回执生成。`core/semantics.py` 共享带类型模型构造，并区分给定解与穷举的输入预算。
+- `frontends/mps.py`、`examples/miplib/p0033.json` 和 `tests/test_mps.py` 提供入口、外部实例登记和验收用例。原始数据从官方归档单独取得，重放时核对压缩前后两个摘要。
+- `tests/p7/relocation.py` 从现行清单恢复第 20 节清单，检查新增项与修改项的内容。
+
+```powershell
+python -B -m checks.freeze --expect 688a54337c010a943bbe8e0b008f2d913190fae36e3224c72d12a5d6bb08c71a
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 22. 非穷举仿射变换开发基线
+
+[仿射变换清单](../../tests/p7/p7-symbolic.lock.json)保护 456 项。新增 6 项，修订 1 项，其余 449 项及需求索引保持不变。
+
+- `core/transforms/fixed.py` 共享映射声明和目标重建。`core/transforms/symbolic.py` 检查坐标、区间、乘子和费用。
+- `formal/ORProof/SymbolicMap.lean`、`formal/symbolic_map.py` 核验变换和上下界。`frontends/symbolic_map.py` 提供证明与重放入口。
+- `examples/miplib/p0033-map.json` 保存未受信任的求解候选与乘子，`tests/test_symbolic_map.py` 覆盖给定点、仅有界、删行和绕过宿主检查的负例。`tests/p7/relocation.py` 检查增量并恢复第 21 节清单。
+
+```powershell
+python -B -m checks.freeze --expect c4a76a231ffb2791945d3416bb9d9b59b1eebff1b825198a9fc463b34f022fec
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 23. 保证驱动的整数分支基线
+
+[整数分支清单](../../tests/p7/p7-branch.lock.json)保护 463 项。新增 7 项，原有 456 项及需求索引不变。
+
+- `core/synthesis/branch_bound.py` 反推所需界，按分支动作生成子区间与待证目标。`formal/ORProof/BranchBound.lean` 和 `formal/branch_bound.py` 证明区间覆盖、界合成和原目标。
+- `frontends/branch_bound.py` 提供执行、重放与延续入口。`examples/miplib/p0033-branch.json` 和 `examples/miplib/p0033-tree.json` 保存动作请求与回执。原始文件仍按第 21 节独立获取。
+- `tests/test_branch_bound.py` 包含预算、覆盖与证据替换负例。`tests/p7/relocation.py` 检查新增项并恢复第 22 节清单。
+
+```powershell
+python -B -m checks.freeze --expect 2d102a9249691984e9f24f8e3bde115f866ce0a662e499d210d30d3b1a3fcd50
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 24. 分支增量核验开发基线
+
+[分支增量核验清单](../../tests/p7/p7-review.lock.json)保护 467 项。新增 4 项，修订 5 项。此前的 458 项及需求索引保持不变。
+
+- `formal/branch_cache.py`、`frontends/branch_review.py`、`examples/miplib/p0033-review.jsonl` 和 `tests/test_branch_review.py` 分别保存会话内证明复用、逐行审查入口、四次变更及重验测试。
+- `core/synthesis/branch_bound.py` 接受左右乘子候选。`formal/branch_bound.py` 和 `formal/symbolic_map.py` 登记声明组及依赖。`formal/kernel.py` 为临时模块设置独立导入目录。`frontends/branch_bound.py` 可按指定的叶节点规则完整重放。
+- `tests/p7/relocation.py` 按变更清单恢复第 23 节版本，旧版分支证明树继续按原始声明核对。
+
+```powershell
+python -B -m checks.freeze --expect 5deca7c9b8b549de0d5c1d98d878320468527ea5ab533b78140be9b40d457eab
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 25. 固定契约下的分支修复基线
+
+[固定契约修复清单](../../tests/p7/p7-agent.lock.json)保护 472 项。新增 5 项。此前的 467 项及需求索引保持不变。
+
+- `core/synthesis/branch_policy.py` 和 `frontends/branch_agent.py` 分别定义叶节点权限和持久化修订协议。
+- `examples/miplib/p0033-policy.json`、`examples/agent/branch.py` 和 `tests/test_branch_agent.py` 分别保存示例契约、独立客户端和修复与恢复测试。
+- `tests/p7/relocation.py` 逐项核对新增文件后恢复第 24 节的清单，旧回执仍使用原来的数学身份。
+
+```powershell
+python -B -m checks.freeze --expect d34989aefa74817b4504c03838465e061d748509d5e96a7b4053bd35f6b85cce
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 26. 自主分支搜索开发基线
+
+[自主分支搜索清单](../../tests/p7/p7-trial.lock.json)保护 479 项。新增 7 项，修订 1 项。此前的 471 项及需求索引保持不变。
+
+- `core/synthesis/branch_search.py`、`frontends/branch_trial.py` 和 `tests/test_branch_trial.py` 保存选择规则、登记与重放入口及对照验收。
+- `examples/agent/` 新增 `fork.mps`、`fork-proposal.json`、`fork-trial.json` 和 `p0033-trial.json`。两题从空树开始。
+- `core/backends/discrete.py` 增加局部的求解调用记录。`tests/p7/relocation.py` 核对新旧摘要，按变更清单还原第 25 节基线。
+
+```powershell
+python -B -m checks.freeze --expect eaea7079aa5fb7258d9ef5051e07e56eaa79a29d04519c4a3346e6e392d87920
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 27. 局部取等条件开发基线
+
+[局部取等条件清单](../../tests/p7/p7-face.lock.json)保护 484 项。新增 5 项。此前的 479 项及需求索引保持不变。
+
+- `core/synthesis/face.py` 推导并复核局部等式。`formal/ORProof/Face.lean` 和 `formal/face.py` 分别保存一般定理和按证据生成的条件命题。
+- `frontends/face_trial.py` 独立登记第三组策略，在重放时对照前两组。`tests/test_face.py` 覆盖列置换、反向费用、退化系统、过期证据和两种方向的搜索。
+- `tests/p7/relocation.py` 核对新增文件后还原第 26 节清单。原有两组对照的登记、选择器和证明保持原身份。
+
+```powershell
+python -B -m checks.freeze --expect 101f1d5cf4d420f69d3a715a9f3990bea7fb9ee0bc69c3f81185c70f32f14a58
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 28. 叶节点与坐标证明的对应基线
+
+[现行版本](../../checks/p7.lock.json)保护 488 项。新增 4 项。此前的 484 项及需求索引保持不变。
+
+- `formal/ORProof/FaceLink.lean` 定义有理松弛、分支路径、乘子和费用取等。`formal/face_link.py` 在已有两个模块的基础上构造一致性声明。
+- `frontends/face_link.py` 重放已有研究记录，另行签发对应回执。`tests/test_face_link.py` 验收根节点、修复后的子节点和绕过宿主检查的错误输入。
+- `tests/p7/relocation.py` 核对新增文件后恢复第 27 节清单。此前三组实验的输入、代码和登记不变。
+
+```powershell
+python -B -m checks.freeze --expect 3a51e75a1a09975a7a4a3d6082e60d0bab26e96470a951b7a244c9cd2d768760
+python -B -m unittest tests.test_p7_relocation
+```
+
+## 29. 分支方法复用基线
+
+[现行版本](../../checks/p7.lock.json)保护 493 项。新增 5 项，保留[上一版 488 项的清单](../../tests/p7/p7-face-link.lock.json)。前一版清单内所有文件的摘要不变。
+
+- `core/method_runs.py` 合并类型化目录，记录实例依赖和变更影响。
+- `library/branch_methods.json` 分别登记研究方法、定理和算法。`core/synthesis/branch_methods.py` 检索并生成待证子目标。
+- `frontends/branch_methods.py` 接入实时选择与历史研究重放。`tests/test_branch_methods.py` 检查前提、权限、撤销、历史重放和失败记录。
+- `tests/p7/relocation.py` 核对新增项后还原上版。原行组合目录、切分规则与既有三组实验登记保持不变。
+
+```powershell
+python -B -m checks.freeze --expect 95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15
+python -B -m unittest tests.test_p7_relocation
+```

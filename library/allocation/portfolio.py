@@ -23,7 +23,13 @@ CATALOG = Path(__file__).resolve().parents[1] / "catalog.json"
 
 
 def validate(request):
-    fields(request, "", ("data", "case", "mode", "quality", "budget", "enumeration_cap"))
+    keys = ("data", "case", "mode", "quality", "budget", "enumeration_cap")
+    if type(request) is dict and "trial_tag" in request:
+        keys += ("trial_tag",)
+        tag = request["trial_tag"]
+        if type(tag) is not str or len(tag) != 64 or any(c not in "0123456789abcdef" for c in tag):
+            raise Diagnostic("E_STUDY", "/trial_tag", "scheduled trial identity", tag)
+    fields(request, "", keys)
     if type(request["mode"]) is not str or request["mode"] not in MODES:
         raise Diagnostic("E_MODE", "/mode", list(MODES), request["mode"])
     scalar("Nat", request["enumeration_cap"], "/enumeration_cap")
@@ -94,9 +100,13 @@ class Allocation:
         self.checkers = dict(greedy=self.check_point, prices=lambda data: price_bound(s, data),
                              enumeration=self.check_exhaustion, network=self.check_network)
         self.queue = MODES[self.mode]
-        task = dict(study=identity("allocation.trial.v1", request), root=root.id, snapshot=s.id,
-                    objectives=[term.id for term in root.objectives], score="cost*(total+1)+moved")
-        self.ledger = Portfolio(task, request["quality"], self.budget, {k: self.checkers[k] for k in self.queue})
+        self.task = dict(study=identity("allocation.trial.v1", request), root=root.id, snapshot=s.id,
+                         objectives=[term.id for term in root.objectives], score="cost*(total+1)+moved")
+        self.ledger = self._new_ledger()
+
+    def _new_ledger(self):
+        return Portfolio(self.task, self.request["quality"], self.budget,
+                         {k: self.checkers[k] for k in self.queue})
 
     def check_point(self, point):
         result = self.root.evaluate(point)
@@ -172,9 +182,13 @@ class Allocation:
         """Ablation: recheck earlier proofs before each hand-off, without using cached facts."""
         if self.mode == "no_reuse" and self.ledger.events:
             old = self.ledger.report()
-            other = Allocation(self.request, self.s, self.root)
-            replay(other.ledger, old)
-            self.ledger = other.ledger
+            # Keep the checkers bound to the worker that prepares the next
+            # model. A second worker here would build the same network again.
+            fresh = self._new_ledger()
+            replay(fresh, old)
+            self.ledger = fresh
+            return len(old["events"])
+        return 0
 
     def summarize(self):
         ledger = self.ledger

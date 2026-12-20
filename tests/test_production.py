@@ -20,6 +20,15 @@ class AllocationTests(unittest.TestCase):
     def setUp(self):
         self.spec = load(TASK)
 
+    def test_archived_sources(self):
+        for name, entry in {**self.spec["rules"], "data": self.spec["provenance"]}.items():
+            path, caption = entry["source"].split("#")
+            document = (TASK.parents[2] / path).read_text(encoding="utf8")
+            self.assertIn("\n"+caption+". ", document)
+            if name != "data":
+                table = document.split(caption+". ", 1)[1].split("\n\n", 2)[1]
+                self.assertIn("| "+name+" ", table)
+
     def test_all_cases(self):
         expected = dict(base=(6, 0), loss1=None, repair1=(8, 1), loss2=None, late=None,
                         repair2=(14, 2), reprice=(18, 2))
@@ -44,7 +53,7 @@ class AllocationTests(unittest.TestCase):
         self.assertEqual(relaxed["recovery"]["failed_rules"], ["BR03"])
         trace = report["formulations"]["no_deadline"]["rules"]["BR03"]
         self.assertEqual(trace["treatment"], "relaxed")
-        self.assertEqual(trace["rule"]["source"], "docs/production-case.md#Table 1-1-1")
+        self.assertEqual(trace["rule"]["source"], "docs/legacy/p5/production-case.md#Table 1-1-1")
 
     def test_snapshot_scope_and_repricing(self):
         report = analyze(self.spec, "repair2", limit=1)

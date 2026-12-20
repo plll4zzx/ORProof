@@ -1,0 +1,20 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "bounded_constructor": ["Goal"],
+    "editable_selection": ["Goal"],
+    "cost_target": ["Goal"]
+  },
+  "entries": [
+    {
+      "id": "project_and_scan", "version": "1", "kind": "method",
+      "binders": {"$g": "Goal"},
+      "premises": [["bounded_constructor", "$g"], ["editable_selection", "$g"]],
+      "conclusion": ["cost_target", "$g"],
+      "generator": "project_cost_and_scan", "theorem_ref": null,
+      "source": "core/synthesis/gap.py",
+      "examples": ["capacity", "cover"],
+      "counterexamples": ["missing_global_lower"], "dependencies": []
+    }
+  ]
+}

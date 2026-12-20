@@ -1,0 +1,32 @@
+{
+  "schema": "orproof.branch-policy.v1",
+  "rule": "bound.v1",
+  "attempts": 7,
+  "permissions": {
+    "split": [
+      "",
+      "L",
+      "R"
+    ],
+    "weights": [
+      "L",
+      "R",
+      "LL",
+      "LR",
+      "RL",
+      "RR"
+    ]
+  },
+  "request": {
+    "schema": "orproof.branch-request.v1",
+    "goal": {
+      "kind": "lower",
+      "value": 2600
+    },
+    "budget": {
+      "splits": 2,
+      "dual_ms": 5000
+    },
+    "actions": []
+  }
+}

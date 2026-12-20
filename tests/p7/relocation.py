@@ -1,4 +1,4 @@
-"""Exact source pairs for replaying the public studies before the docs split.
+"""Exact source pairs for replaying the public studies before the docs split and fixed-decision development.
 
 Live checks always use the new freeze. Only historical receipt comparison
 uses these pairs. A third revision must never inherit either identity.
@@ -6,7 +6,26 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3"
+CURRENT = "95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15"
+LINK_PIN = "3a51e75a1a09975a7a4a3d6082e60d0bab26e96470a951b7a244c9cd2d768760"
+FACE_PIN = "101f1d5cf4d420f69d3a715a9f3990bea7fb9ee0bc69c3f81185c70f32f14a58"
+TRIAL_PIN = "eaea7079aa5fb7258d9ef5051e07e56eaa79a29d04519c4a3346e6e392d87920"
+AGENT_PIN = "d34989aefa74817b4504c03838465e061d748509d5e96a7b4053bd35f6b85cce"
+REVIEW_PIN = "5deca7c9b8b549de0d5c1d98d878320468527ea5ab533b78140be9b40d457eab"
+BRANCH_PIN = "2d102a9249691984e9f24f8e3bde115f866ce0a662e499d210d30d3b1a3fcd50"
+SYMBOLIC_PIN = "c4a76a231ffb2791945d3416bb9d9b59b1eebff1b825198a9fc463b34f022fec"
+MPS_PIN = "688a54337c010a943bbe8e0b008f2d913190fae36e3224c72d12a5d6bb08c71a"
+REPLICATION_PIN = "f0d88b8dc63d0f74e853ed42d5b45e0fc9ad74bf90c3a0807f7a0688156ad0c3"
+DISPATCH_PIN = "624600662fe8eb57db74188d3212347497a3d56908afc9c3eec8e502c13ac000"
+REFORMULATION_PIN = "cc0cff487461fd408ac9bb5904e13d8fb0e1d9800762582505d30805a1b9d76a"
+ABLATION_PIN = "91f5a746014fd27e3288c03c2f942e6762aaa1d642ba2417c961ede12b746115"
+SESSION_PIN = "535400a7dc6024f9ad4553dfec3c591d31e1c2f8440bdd48f1c6e6e9b4a35b5c"
+GAP_PIN = "02e57b071311a116a2ee67d0d73659dcf9d510ec0983ef8664740b0ddfe6ca2c"
+PATHS_PIN = "a6d78cd48aff26761df02f914a90cc9a3235c0e696919a2ece6f20d531e6da31"
+MAP_PIN = "0ec1b908a0a13c5bc0f0075f1c7202091a2ed80d471e054fcde967d649f9ac0d"
+SEPARATION_PIN = "c13213786183c93941ae62f2fcfab0069a14505f0d0439f68cc17ada834b08a5"
+FIXED = "357aafea0ef978be1018db90b86544b0c54dbbfd67bda088fa649506e68c77e1"
+DOCS = "8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3"
 PAIRS = {
     "checks/requirements.lock.json": (
         "672bb19c082b14878cec1084ea928611d0113e54447caa3cc083ce3b02500925",
@@ -43,7 +62,548 @@ PAIRS = {
 }
 
 
+DEVELOPMENT = {
+  ".gitignore": [
+    "55bab47c89e3d766894bc7bfbdcf537f6e802cfffd0e9a2441e145fd5bdc8a65",
+    "dbd6d57037ba846c90e3bb8279d4f082589f5a9b1f57d7e282f1b1be26d6d004"
+  ],
+  "examples/production/task.json": [
+    "010fa9edd36c895b0268e35ae2a30e40e2d91118f3cc3f548f7e0bafe7af3ab4",
+    "dfa090bd8c35056bf67dc9f6096aae5dd7df491c802747b1a2cafa7b3d287621"
+  ],
+  "tests/p7/unweighted.py": [
+    "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
+    "625191e6ff7e3b0f5380663eeb2427fe8c8120b9dee5d60c822a278b86807137"
+  ],
+  "tests/test_production.py": [
+    "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
+    "8b2a8ea4055b137d7b33f8bcac307931e5867a0bfe140d0dc462f2f4ef142c41"
+  ]
+}
+ADDED = {
+  "core/semantics.py": "b6de0871b8c7dd874a0ab4d4ba6dc0b1145ea068f2f91750e17934735ee65da4",
+  "examples/semantics/expanded.json": "870bd33f676c307547da4825a2ee3649f3f5f05ab35eda7191a85eafaeda5440",
+  "examples/semantics/knapsack.json": "bc7902a829bed5a8862b487da01d996950546ea8d12f649bccb7ce076e7dfc4c",
+  "examples/semantics/production.json": "2689fa3cd09d98a7f33895dda7a4de6a9fd156394fe99281c2a5baeb3789bd27",
+  "formal/ORProof/Semantics.lean": "7113e0282382df3e7022f105a73320630fa034042390bd136a765ba755fd12bc",
+  "formal/semantics.py": "4e32ea5511d1257fb7725c9ba1373de11b7dd5bf4d69df11ed290f1d1508ef69",
+  "frontends/semantics.py": "0735e1c1836cf1d67c7d5d86116f2b94f9fd203e65cadb31d25e5176b9da4135",
+  "library/allocation/fixed.py": "c8dc1ea54a30c002b340818331d609a40d9eaee1c263f79f05aad10517cc6cfc",
+  "tests/test_semantics.py": "c52abfcf1681b85956783c55a9e5f21fa8b5c3431d8a0fe7930798f3fdcd9ea0"
+}
+
+
+SEPARATION = {
+  "core/synthesis/separation.py": "a9392da9c4d591f99e1a3431ce3d2dc3a03e2e954ef839ef66fb707edb918d1a",
+  "formal/ORProof/Separation.lean": "82e489a8899964278a6ecf528e9ad72d7aa71304b9828f6c3296503d881f1bbe",
+  "formal/separation.py": "1c572180dad0e70de591fa2cae897dcef117c121f7489561650afd318b3d0ded",
+  "frontends/separation.py": "26149f7255711699e30c439892089eee4d50e589dea07f42a2b247a17487d100",
+  "tests/test_separation.py": "5077aa7b6cd57dd35590e8b794c2d1218357185c64d740d5c1f4b86ae9cb1c55"
+}
+
+
+FIXED_MAP = {
+  "core/transforms/fixed.py": "f6999694cafda8dbb33b953571490f87b0baba62d5fdec5ade7fb3bd71f75c49",
+  "examples/semantics/complement.json": "17d2b90dd6fad678bd71d7bffe12b21bc597cc7a46992f38d641823d8afcc131",
+  "examples/semantics/relax.json": "1815e660cf05c7d0af200af261d3259234f58f47feac7bad7c90202229f75bf2",
+  "formal/ORProof/FixedMap.lean": "d0b23ab0888dd3f179782bc3866a4276b85366637baa0e92ac584601f62db626",
+  "formal/fixed_map.py": "64b5f9d4ad1af366092744c0fa270aae5b2674194ade69f24ebc770b7c42fcf8",
+  "frontends/fixed_map.py": "58d898ca211f9fbf0512aae372c7f0fbc52b82fd3130648f25fbdd274b128745",
+  "tests/test_fixed_map.py": "aaab1373cbdf24dc3c2624533919e857e2303e7b0ca22aad087bd2165f6a8f22"
+}
+
+
+STUDY_REPLAY = {
+  "library/allocation/study.py": [
+    "89623775fd2b5fe9171dd659dbaf77f895e40687e50e871e3e8e05c6c822df72",
+    "ad5f448871971b41e10ba9d0cf3a7530cd8dbef5d4d84f507b008440e5a9c9e5"
+  ],
+  "tests/test_portfolio.py": [
+    "5556e69daf5f95dc038496a5f6933ea971096400b027432a3a307d30a816cf26",
+    "aa807b2909538163e3e6a556d0119c1ee5a0ff87bccc513e1e1b50bd2eaaa84b"
+  ]
+}
+
+
+PATHS = {
+  "core/program/draft.py": "a0b59a70b48f6eb7fa2070bf8f1edba54fd7b6f663b4115c916c851e8f6d4228",
+  "examples/program/obligations/base.orp": "a99c3e49a179222f71e0d7a3b861f0b91c71c8f1305e873e95c9773a88a95870",
+  "examples/program/obligations/guard.orp": "03b59ef8ce032d465626a28983624b394991ae5a59e61793bb1350366844a435",
+  "examples/program/obligations/inputs.json": "b6280c849f943d9ddbccaf3942bd4e31f9e74a7f2d544e3134f0bfce68e690e5",
+  "examples/program/obligations/missing.orp": "072b9883bb771b7035c4943e502c705eb5d8a9f858468b670b351704f0fe1021",
+  "examples/program/obligations/prefer_two.orp": "882a84753be0bf31235b1027f1faad95f20c280a5889c320a17d235152edf60a",
+  "examples/program/obligations/unfilled.orp": "dca443980d93a92e6ff25cc94214c25bdb415bd796e07467120e5ec039a07b7c",
+  "formal/ORProof/Paths.lean": "c561bc52565916ed722f20e5b68b16d5c06e1c21cc46aebcc31dc9890f294f2c",
+  "formal/obligations.py": "4e77d658c1ad74a8372a663580f1e4866943729a296688b4d12084644cae4b24",
+  "formal/path_goals.py": "169e47a5442694ef19502bfda85de77b0bcd887881199c185ce392ba8b0ae462",
+  "frontends/obligations.py": "3514ad5a942c3908d2d21741acb2629bd9f4d111e2e5b3eef69fc5ec8c76a63c",
+  "tests/test_obligations.py": "4680ccf6e351ebbbe599840e66f0c1b2d85102c370bc175789681161263d3455"
+}
+
+
+PARSER = {
+  "frontends/program_text.py": [
+    "87e506e45fb3eaa8b50e26f2df844ad58dd3a8277d2a8de2042970f70e008353",
+    "c97ec6f974fa245ca86840f78b5c134b6926f2057f50d2a37be14e478a5f81ef"
+  ]
+}
+
+
+RATIO_SEARCH = {
+  "core/synthesis/gap.py": "5979aa94928f258dbecd7deb551912098e4359229131cc0a69b21cfa73416dda",
+  "examples/gap/capacity.json": "c5c8ce5a588873855c9036b0ee3cd37870d87d23e0fbd1a8170e1b6d322cd4b6",
+  "examples/gap/cover.json": "310daebab9982841ae05ad18b74c9fb2cb1a2a082c1775e208ad824c212fc75c",
+  "formal/ORProof/Gap.lean": "daf6293e2f8bed01bee7b4f49e9189a8594fb8f6a2b002f0da0f6a23f44c779f",
+  "formal/gap.py": "3c96b6e2ff04fd5cfc5aada547ed46088ee00c2a7207d41a5b207d6917b4c541",
+  "frontends/gap.py": "1b962e01809252135c52133e9d2fbc67a82ac0c34a26c32829fd5fe3b6f96949",
+  "tests/test_gap.py": "53580ba141bfcc4112568038896b908960886041526eb272bf4ffe9771ac6b79"
+}
+
+
+SESSION = {
+  "core/synthesis/progress.py": "6a16d6fb881b27d76be0a9855308846d0cab028eaf877474006583ae1022f6f8",
+  "core/verified_journal.py": "a721fffbc933039785353f94531ddc6cf4df4f8527dcf297235b043b4cfe7d78",
+  "examples/agent/gap.py": "530d4e89749c6b50bd25768cc0fdee1c85665f27efef17e21d1755f646f2f250",
+  "frontends/gap_session.py": "ada84b30aecfe5f4f26137cade8da8472e2ec1d3ff06904256d535472b5fbad3",
+  "tests/test_gap_session.py": "89d2c01c895060c56ba2a3896d9eaa7b5ee773aaa6ea55eebc4c12d5a837dc29"
+}
+
+
+SESSION_EDITS = {
+  "core/synthesis/gap.py": [
+    "5979aa94928f258dbecd7deb551912098e4359229131cc0a69b21cfa73416dda",
+    "c033d647961b8eb96a345b7b0421d1f3dbd067f7316e04905cb10a0a8d0f5fd9"
+  ],
+  "formal/gap.py": [
+    "3c96b6e2ff04fd5cfc5aada547ed46088ee00c2a7207d41a5b207d6917b4c541",
+    "3f8e556ee0be9eded6fd34061fc6453f1f2669bd2007d31664c8218fbf351181"
+  ],
+  "frontends/agent.py": [
+    "be76bfb5f9128238c3081836014170be4b97f4685ce3a847bbc1fcd148944464",
+    "8d9fb1caef4fbd59b79b0851b4e510fc271ba7cd664b8ea2bed082c131247676"
+  ]
+}
+
+
+ABLATION = {
+  "core/synthesis/ablation.py": "265bb4686e332118ddb39dcf1611c62235cd81c449925e1d14e1bdada5007b97",
+  "formal/gap_trial.py": "a3eea7c974fd6a754b67d757b6a9757f2f5030af63a91b9e2b928e7e0b2e636e",
+  "frontends/gap_ablation.py": "7a7277ca2a07dd8b9dda64c42abbf3ac2a6e444a061a940f1725efa93b56d484",
+  "library/gap_methods.json": "0a8fe390e330bd3b81cff10de745aa4db59f3fa7919f62334f51532e679aab20",
+  "tests/test_gap_ablation.py": "c1ef52620af60f3ff32150eb0470ca3526e993b90aa4def3a16353ad7b939882"
+}
+
+
+ABLATION_EDITS = {
+  "core/synthesis/gap.py": [
+    "c033d647961b8eb96a345b7b0421d1f3dbd067f7316e04905cb10a0a8d0f5fd9",
+    "93b224473bd42f8efe3c392824bf9bf6fc75bf606d0ebd888e65c0da50814ac4"
+  ],
+  "formal/gap.py": [
+    "3f8e556ee0be9eded6fd34061fc6453f1f2669bd2007d31664c8218fbf351181",
+    "e57c096dc62261c054f2573dbfa93325ade4548288898d6c29494f5061778e78"
+  ]
+}
+
+
+REFORMULATION = {
+  "core/synthesis/reformulation.py": "3eb429b3a7e3d2294fa5ea52749bf74c000505edcc63483a6a0a718bc6828027",
+  "formal/ORProof/Reformulation.lean": "1435c1c59f0b7e497cb1a02b9835f6a4791e052b703bf3a30150a3ad9d53f1ad",
+  "tests/test_gap_reformulation.py": "c29ae40e4b4fcc43795f52112894951fc995c847ed3ac043557e3f7f4ece7a0f"
+}
+
+
+REFORMULATION_EDITS = {
+  "core/synthesis/ablation.py": [
+    "265bb4686e332118ddb39dcf1611c62235cd81c449925e1d14e1bdada5007b97",
+    "dcac565342c681a0914d19913ecff4c02705ae206af46d4ddd026eccd21d4693"
+  ],
+  "core/synthesis/gap.py": [
+    "93b224473bd42f8efe3c392824bf9bf6fc75bf606d0ebd888e65c0da50814ac4",
+    "bc729d7a920ce3355322bbef67f6fe3ec2dbf516b5747c138fddf9c2ed7cbb70"
+  ],
+  "core/transforms/fixed.py": [
+    "f6999694cafda8dbb33b953571490f87b0baba62d5fdec5ade7fb3bd71f75c49",
+    "a34eb3b806906e5ae1be3a30f7fb36e0d5713eeea8bacb0cd904bb65afbd2c72"
+  ],
+  "formal/gap.py": [
+    "e57c096dc62261c054f2573dbfa93325ade4548288898d6c29494f5061778e78",
+    "56b9ec47cadb8a42c29fbeea2ef24eae54483a33b23422681f1f441fed0d5615"
+  ],
+  "formal/gap_trial.py": [
+    "a3eea7c974fd6a754b67d757b6a9757f2f5030af63a91b9e2b928e7e0b2e636e",
+    "e684c7eb2deaf66354059b4829ceb45c90b15f1bcef0a7a99a08fb6ed95863af"
+  ],
+  "frontends/gap_ablation.py": [
+    "7a7277ca2a07dd8b9dda64c42abbf3ac2a6e444a061a940f1725efa93b56d484",
+    "786195a5ea7ad60b3d0e54f2a3e452deb2869eb0e1006a4bee51a63d3ddd5a71"
+  ]
+}
+
+
+DISPATCH = {
+  "core/decision.py": "af70443270739260f82845394e8a6a418156928a9a77089fa327b650c29d22e8",
+  "examples/production/events.json": "0ee9a7bc98090ffde058f8297fe2e2f213d0d81ecf1397f7757fe299cabbcd84",
+  "formal/ORProof/Dispatch.lean": "230ef64a4d908c4a41ea21b358a3775b2deb23854c2a00471b2ed4884e1807bc",
+  "formal/dispatch.py": "a962049c4f78331e4e62a7bf4487e6b77257236bd2dafee64e0bfbf5ea916eb8",
+  "frontends/dispatch.py": "e398fec8fd5eba5f444419b685b66efe9581f72c16172d3468488f2eb3bbcde9",
+  "library/allocation/dispatch.py": "8b832e575d5ab75a35bc1fa831a68b3cdd55623c3dc896ce4079b6dcb0f780f4",
+  "tests/test_dispatch.py": "1b4ecca5c24b126bf29fab9aeab3cd3bab77f79fc097cd10931178fefe1f6d61"
+}
+
+
+DISPATCH_EDITS = {
+  "library/allocation/model.py": [
+    "730d614a4945064d7fc556d3f86c336c5a33947fd1bacd3f9b9910fd0d5f267e",
+    "98398ea80e24ee386c1477946d5d1fb5117de07ab021cc89b4316a64a649b49d"
+  ]
+}
+
+
+REPLICATION = {
+  "examples/portfolio/repeated-results.json": "7cc85f879494d955b96732fbcf0615cb5fff0ead851d91a16009e15bf3481de0",
+  "examples/portfolio/repeated.json": "4fd71f83c017f7c5e182bd71a6cc17416c3a45a77205bb7e45e2cc733fdc6e57",
+  "library/allocation/replication.py": "e93b618edea1cc4dc2dad7f8481c271b80645bdba8fcd37bfdf96923d26820d2",
+  "tests/test_replication.py": "5a17eccbc3a4d54a0ef8d06a3fc94215583664b6f4f83f156a6873eaca60c858"
+}
+
+
+REPLICATION_EDITS = {
+  "frontends/cooperate.py": [
+    "562e164dcc280a716d22a213bd6a2ec95397dafbd02d21cf6febcef732df3843",
+    "4d2435d2224dfa672a798cf4f358d2029322701ea00ce1fd17506f6081cb169c"
+  ],
+  "library/allocation/portfolio.py": [
+    "1a1e4931c2f8ce7dbedc49ab98b5fae7680ef4e25c7075d40fba4926e1e90e8b",
+    "5aeb61ae341f3feb2bd03a1b996fbd0dc9cffab93beda638088597a8177e5564"
+  ],
+  "library/allocation/trial.py": [
+    "a738e2c3612869d2be10740db41a67791765d1cf59dae07657f6f98221e53fbc",
+    "6f4bde8810c4754e41e61893444c4df70487de3b8f9dec749652ed1f4160ea27"
+  ]
+}
+
+
+MPS_INPUT = {
+  "core/mps.py": "7d42d56e28bf059529ccf9f561e88512c23f1c93cf1141bf9b61a6563e6e9292",
+  "examples/miplib/p0033.json": "2fcb2e8f8b148e66a3eabeb3eb9a7b4d5897c2169e74012280c24aef18450f52",
+  "formal/ORProof/Mps.lean": "a8b3d5f35f5cae05a2f306f4c69a70fce3945febaba2af83c5c6d00849d632b4",
+  "formal/mps.py": "6e12e004db26c4684e11b532c5c6163bccd55cfc0bdb64e34c790dd75bf7714d",
+  "frontends/mps.py": "45f85ebf834b0fb022a92b7114cc2546e80a30d557d9049cf42af9747558f3f6",
+  "tests/test_mps.py": "ac40ac7d46892f77cbc1a6da2d09edac7de0f05a0ce39f0f05ed94443b969edd"
+}
+
+
+MPS_INPUT_EDITS = {
+  "core/semantics.py": [
+    "b6de0871b8c7dd874a0ab4d4ba6dc0b1145ea068f2f91750e17934735ee65da4",
+    "df82217195b368803a4a382f0782cb4ff931e6ae7fb466877878fb630204145e"
+  ]
+}
+
+
+SYMBOLIC_MAP = {
+  "core/transforms/symbolic.py": "da394663bc23caa4101632b2b15f9e0283785b8c1c86db46a263de36f89d794b",
+  "examples/miplib/p0033-map.json": "e7d2fdd9e1f853f66a1ca0aa2d7d4d0964cca2bda9c07004e2d9a1f3c382e1d9",
+  "formal/ORProof/SymbolicMap.lean": "59dd6d9876efaeaee6e507a47eef4244a4971898b7b05a8023837067bc87555a",
+  "formal/symbolic_map.py": "30bbc54dcdd348a533401fd4629b50780f606604b56ceddf74aa10d9d9e09189",
+  "frontends/symbolic_map.py": "00e1ed1eeeefe8b6aaab4a39eb1843ac8686238078d3ff61b4246918ded6bd79",
+  "tests/test_symbolic_map.py": "6c67b16301c4650f2a598e9fddbf437e8f57b5d7345f469c792c0ffc9df5e059"
+}
+
+
+SYMBOLIC_MAP_EDITS = {
+  "core/transforms/fixed.py": [
+    "a34eb3b806906e5ae1be3a30f7fb36e0d5713eeea8bacb0cd904bb65afbd2c72",
+    "7cc3506b86b043a9b0b4ed8644b11311cd541fdbba05988dbcfbfb21ec3d5827"
+  ]
+}
+
+
+BRANCH_BOUND = {
+  "core/synthesis/branch_bound.py": "a884df172de529a6923f1d469dd573e7df7ac9b0cc7ad6acde34ab25d53810f5",
+  "examples/miplib/p0033-branch.json": "840b531cba26fcc513e164981f584c8ffa7c8bdcb2b32e36d6cf5bf0691788bc",
+  "examples/miplib/p0033-tree.json": "2db30ced9febdcfdcb815b1c9d0c1048f56762ec71e647bc686be5a68b9c3ade",
+  "formal/ORProof/BranchBound.lean": "e8d574b8ece6170cabea1e1a97a3dc53bbfd98caa94f9220b3adb3a548bfa78d",
+  "formal/branch_bound.py": "b16132fc7fd164743958b400c696fbf1e37f5f3b1068dc36396cb27c519da9e7",
+  "frontends/branch_bound.py": "cd1306f7e60ad3f5089165b293c1af1a856aec9b5debc9c18f55cd9de0da9ba6",
+  "tests/test_branch_bound.py": "182d6af00913b75f10a62d22fc9d7e4c9bfbc6518489f04d93145a1d396d9801"
+}
+
+
+BRANCH_REVIEW = {
+  "examples/miplib/p0033-review.jsonl": "055a9d029c3c2c4c5b29e8867e498f05a71d4a937d5eba3656ed76a8b4cd4a2b",
+  "formal/branch_cache.py": "e10fa778833026f2dfa68f35b9d30943d6b8885f6174f2cc6cfffbff56a738d5",
+  "frontends/branch_review.py": "7f2acfb2bf834d2b35d978c273b2bb648b42ebbd3441e9c8498221b0b0834b6d",
+  "tests/test_branch_review.py": "818daefe63478381af9acc91c9a54f59f7caf848128eb130524eec75a3fb1f5b"
+}
+
+
+BRANCH_REVIEW_EDITS = {
+  "core/synthesis/branch_bound.py": [
+    "a884df172de529a6923f1d469dd573e7df7ac9b0cc7ad6acde34ab25d53810f5",
+    "bed4688d1224f74d9a90955e62ddf2cba13e5542b85015b339e89d28ec0acb1f"
+  ],
+  "formal/branch_bound.py": [
+    "b16132fc7fd164743958b400c696fbf1e37f5f3b1068dc36396cb27c519da9e7",
+    "65cf9ab3d4ec8a01452b0accff0d0cc5fdce861360c948ba44d1a69d39a4e5d7"
+  ],
+  "formal/kernel.py": [
+    "8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9",
+    "8fd4f5c3b062e011bd3b95ee22af583e6b900652cf18704664d552474e4313f7"
+  ],
+  "formal/symbolic_map.py": [
+    "30bbc54dcdd348a533401fd4629b50780f606604b56ceddf74aa10d9d9e09189",
+    "cbdbdac7c89cdd2cde148a2139de0c734ac2ac89f281fd79c9ea7ce6a8a699c6"
+  ],
+  "frontends/branch_bound.py": [
+    "cd1306f7e60ad3f5089165b293c1af1a856aec9b5debc9c18f55cd9de0da9ba6",
+    "74f11803e7f6ec770937f47caa8512a5b7f68d5b22f6f975fe31c480842ef880"
+  ]
+}
+
+
+BRANCH_AGENT = {
+  "core/synthesis/branch_policy.py": "35adfa38ffed48b2fec48c1f8835dd5c99e600d7e0718a4817a37b9bfb50530c",
+  "examples/agent/branch.py": "0bb8fa0046e5210d5332d9ed8e6ca51d313ed5619494b1df570bbbe7e34ce4f8",
+  "examples/miplib/p0033-policy.json": "6c752bb1df048c55afcf949f14b85deecb75fc7184ec4bef8ad70c8859ce6df5",
+  "frontends/branch_agent.py": "ba3220d9b147d1ce7488fa08dd0724bf122134af67e9a7cec8905a24e156a104",
+  "tests/test_branch_agent.py": "2f3951c9ebcfabd7ba1e718152f997285d66a81fceac462767bdf8a6f457508a"
+}
+
+
+BRANCH_TRIAL = {
+  "core/synthesis/branch_search.py": "18ff610b30a1e70c3ce1b8ea9803d424dfb4c43db504860be651980ffeab0588",
+  "examples/agent/fork-proposal.json": "663acf29debc8aee96b963f5bdce4798cadd8304e718d4687865ea8d78ff581e",
+  "examples/agent/fork-trial.json": "2850d55ff5398065a65626408743c240005b31913226a0683508495e568b234a",
+  "examples/agent/fork.mps": "f49d1c47d7cfc5692a1d0a30bff3ae9d502b86e56d32f69939876836c835af02",
+  "examples/agent/p0033-trial.json": "a624c81c224f51c27d49916426f3f76508fc08b8628a8095149299f4f4c937a2",
+  "frontends/branch_trial.py": "a11a09fa1a49124e22884d27766bb03ac2fa5436a7ae637571bc07605c45b52e",
+  "tests/test_branch_trial.py": "412a12621f1639d6b875fdfb794749524429581443d9ea885dda2963a1f119a9"
+}
+
+
+BRANCH_TRIAL_EDITS = {
+  "core/backends/discrete.py": [
+    "4ad82ad6e4c693040ed777d4ecec31e4789d140afeff519d23f9fcfd7b221504",
+    "e577ed16f51fae4218b47b4243d4791a6f138e188071fd49e73c184ae5dbe54a"
+  ]
+}
+
+
+FACE_TRIAL = {
+  "core/synthesis/face.py": "5263d5a40c7e528848fa2df6cc4b78e468531de57055e5b7286cb4d08a925e7a",
+  "formal/ORProof/Face.lean": "635e0c3dcf742768359a50ad171d8ced23aad05b50e4d2bc1d2b7b9dd868614b",
+  "formal/face.py": "963b52f034ff0727536037aef890ab0e73c496ad4eeea75c4ba9e7cfb80083d0",
+  "frontends/face_trial.py": "23f463935a3474c41b0f815b07f8a278b4d68cc43f92a8e89063c6818c8a4f9b",
+  "tests/test_face.py": "9f6ee4c58e5d973ff59b3320c0fd679d7d4999680cfda56c0aa140175c56b76e"
+}
+
+
+FACE_LINK = {
+  "formal/ORProof/FaceLink.lean": "700f2357c114133e1b32f7aa0abd147b9f9237496ae7809a3b9bb5b681bb59c1",
+  "formal/face_link.py": "d7e96c4e136874c583183129d7cdbf2bd7fa06ea2a3eaae4e36355d796835652",
+  "frontends/face_link.py": "f4b6cc1e9bb42fd11af6c26789c247c0b48727636da6f1341cefddae3931bf56",
+  "tests/test_face_link.py": "12317a5ccb7d16efa88888168211063b1c4fc28f8b65f7e71fec867afe150f37"
+}
+
+
+BRANCH_METHODS = {
+  "core/method_runs.py": "e570495896155d1f277f583f3abda6d62345ed122e9c3f434706aff4bb3aeedc",
+  "core/synthesis/branch_methods.py": "79f278ad8eb7927860cffe67e3fb9111ab1416dffe6d03da1ed11941b5ddc838",
+  "frontends/branch_methods.py": "e91a2b7a3a44668aeb01e038c36d705eea22216e17dc49959055039e654c8f3a",
+  "library/branch_methods.json": "55699762e09b304247b6b064a1cbd28e580ce033b0b8a90483c478b9f21de3bb",
+  "tests/test_branch_methods.py": "d7a14d93f358d7ef633df0e0b0b24989c588972fa5b549f8553df810f749afd5"
+}
+
+
+def link_inventory(files):
+    for name, digest in BRANCH_METHODS.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed branch methods source")
+    return {name: digest for name, digest in files.items() if name not in BRANCH_METHODS}
+
+
+def face_inventory(files):
+    files = link_inventory(files)
+    for name, digest in FACE_LINK.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed face link source")
+    return {name: digest for name, digest in files.items() if name not in FACE_LINK}
+
+
+def trial_inventory(files):
+    files = face_inventory(files)
+    for name, digest in FACE_TRIAL.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed face trial source")
+    return {name: digest for name, digest in files.items() if name not in FACE_TRIAL}
+
+
+def agent_inventory(files):
+    files = trial_inventory(files)
+    for name, digest in BRANCH_TRIAL.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed branch trial source")
+    previous = {name: digest for name, digest in files.items() if name not in BRANCH_TRIAL}
+    for name, (old, current) in BRANCH_TRIAL_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed branch trial change")
+        previous[name] = old
+    return previous
+
+
+def review_inventory(files):
+    files = agent_inventory(files)
+    for name, digest in BRANCH_AGENT.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed branch agent source")
+    return {name: digest for name, digest in files.items() if name not in BRANCH_AGENT}
+
+
+def branch_inventory(files):
+    files = review_inventory(files)
+    for name, digest in BRANCH_REVIEW.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed branch review source")
+    previous = {name: digest for name, digest in files.items() if name not in BRANCH_REVIEW}
+    for name, (old, current) in BRANCH_REVIEW_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed branch review change")
+        previous[name] = old
+    return previous
+
+
+def symbolic_inventory(files):
+    files = branch_inventory(files)
+    for name, digest in BRANCH_BOUND.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed branch-bound source")
+    return {name: digest for name, digest in files.items() if name not in BRANCH_BOUND}
+
+
+def mps_inventory(files):
+    files = symbolic_inventory(files)
+    for name, digest in SYMBOLIC_MAP.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed symbolic map source")
+    previous = {name: digest for name, digest in files.items() if name not in SYMBOLIC_MAP}
+    for name, (old, current) in SYMBOLIC_MAP_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed symbolic map change")
+        previous[name] = old
+    return previous
+
+
+def replication_inventory(files):
+    files = mps_inventory(files)
+    for name, digest in MPS_INPUT.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed mps_input source")
+    previous = {name: digest for name, digest in files.items() if name not in MPS_INPUT}
+    for name, (old, current) in MPS_INPUT_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed mps_input change")
+        previous[name] = old
+    return previous
+
+
+def dispatch_inventory(files):
+    files = replication_inventory(files)
+    for name, digest in REPLICATION.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed replication source")
+    previous = {name: digest for name, digest in files.items() if name not in REPLICATION}
+    for name, (old, current) in REPLICATION_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed replication change")
+        previous[name] = old
+    return previous
+
+
+def reformulation_inventory(files):
+    files = dispatch_inventory(files)
+    for name, digest in DISPATCH.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed dispatch source")
+    previous = {name: digest for name, digest in files.items() if name not in DISPATCH}
+    for name, (old, current) in DISPATCH_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed dispatch change")
+        previous[name] = old
+    return previous
+
+
+def ablation_inventory(files):
+    files = reformulation_inventory(files)
+    for name, digest in REFORMULATION.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed reformulation source")
+    previous = {name: digest for name, digest in files.items() if name not in REFORMULATION}
+    for name, (old, current) in REFORMULATION_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed reformulation change")
+        previous[name] = old
+    return previous
+
+
+def session_inventory(files):
+    files = ablation_inventory(files)
+    for name, digest in ABLATION.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed ablation source")
+    previous = {name: digest for name, digest in files.items() if name not in ABLATION}
+    for name, (old, current) in ABLATION_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed ablation change")
+        previous[name] = old
+    return previous
+
+
+def gap_inventory(files):
+    files = session_inventory(files)
+    for name, digest in SESSION.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed session source")
+    previous = {name: digest for name, digest in files.items() if name not in SESSION}
+    for name, (old, current) in SESSION_EDITS.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed session change")
+        previous[name] = old
+    return previous
+
+
+def paths_inventory(files):
+    files = gap_inventory(files)
+    for name, digest in RATIO_SEARCH.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed ratio search source")
+    return {name: digest for name, digest in files.items() if name not in RATIO_SEARCH}
+
+
+def map_inventory(files):
+    files = paths_inventory(files)
+    for name, digest in PATHS.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed obligation source")
+    previous = {name: digest for name, digest in files.items() if name not in PATHS}
+    for name, (old, current) in PARSER.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed parser change")
+        previous[name] = old
+    return previous
+
+
+def separation_inventory(files):
+    files = map_inventory(files)
+    for name, digest in FIXED_MAP.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed transfer source")
+    previous = {name: digest for name, digest in files.items() if name not in FIXED_MAP}
+    for name, (old, current) in STUDY_REPLAY.items():
+        require(previous.get(name) == current, "/source/"+name, "unreviewed study replay change")
+        previous[name] = old
+    return previous
+
+
+def fixed_inventory(files):
+    files = separation_inventory(files)
+    for name, digest in SEPARATION.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed separation source")
+    return {name: digest for name, digest in files.items() if name not in SEPARATION}
+
+
+def _docs(name, digest):
+    if name not in DEVELOPMENT:
+        return digest
+    old, new = DEVELOPMENT[name]
+    require(digest == new, "/source/"+name, "unreviewed development change")
+    return old
+
+
+def docs_inventory(files):
+    """Reverse only the recorded development delta, without changing live checks."""
+    files = fixed_inventory(files)
+    for name, digest in ADDED.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed source")
+    return {name: _docs(name, digest) for name, digest in files.items() if name not in ADDED}
+
+
 def _previous(name, digest):
+    digest = _docs(name, digest)
     if name not in PAIRS:
         return digest
     old, new = PAIRS[name]
@@ -53,7 +613,12 @@ def _previous(name, digest):
 
 def predecessor(files):
     """Rebuild the inventory to check against the original 401-file digest."""
-    return {name: _previous(name, digest) for name, digest in files.items()}
+    previous = docs_inventory(files)
+    for name, (old, new) in PAIRS.items():
+        if name in previous:
+            require(previous[name] == new, "/source/"+name, "unreviewed source change")
+            previous[name] = old
+    return previous
 
 
 def check_extension(current, name, recorded, baseline, path):

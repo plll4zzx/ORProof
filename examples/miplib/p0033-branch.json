@@ -1,0 +1,25 @@
+{
+  "schema": "orproof.branch-request.v1",
+  "goal": {
+    "kind": "lower",
+    "value": 2600
+  },
+  "budget": {
+    "splits": 2,
+    "dual_ms": 5000
+  },
+  "actions": [
+    {
+      "path": "",
+      "variable": "y22",
+      "cut": 0,
+      "method": "dual"
+    },
+    {
+      "path": "L",
+      "variable": "y1",
+      "cut": 0,
+      "method": "dual"
+    }
+  ]
+}

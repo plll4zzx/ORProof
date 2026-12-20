@@ -188,9 +188,11 @@ def flow_model(s, root, *, relax_deadlines=False):
                 continue
             cost = (s.total + 1) * s.price[j]
             cells.append((i, j, len(arcs)))
-            # The capacity includes locked units. A lower bound accounts for them once.
-            arcs.extend([Arc(i, m + j, s.locked[i][j], s.baseline[i][j], cost),
-                         Arc(i, m + j, 0, s.demand[i], cost + 1)])
+            # Late execution feedback can exceed the reference quantity. Lock
+            # the excess on the surcharge arc without moving the reference.
+            locked, reference = s.locked[i][j], s.baseline[i][j]
+            arcs.extend([Arc(i, m + j, min(locked, reference), reference, cost),
+                         Arc(i, m + j, max(0, locked-reference), s.demand[i], cost + 1)])
     network = Network((*s.demand, *((0,) * n), -s.total), tuple(arcs))
     deadline_rows = tuple(f"forbid/{i}/{j}" for i in range(m) for j in range(n) if not s.allowed(i, j))
     rows = [tuple(f"supply/{i}" for i in range(m)), tuple(f"arc/{j}/upper" for j in range(n)),

@@ -1,0 +1,41 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "integer_box": ["LeafGoal"], "row_prices": ["LeafGoal"],
+    "split_allowed": ["LeafGoal"], "search_budget": ["LeafGoal"],
+    "improve_integer_bound": ["LeafGoal", "Direction"],
+    "objective_direction": ["LeafGoal", "Direction"],
+    "fraction_between": ["LeafGoal", "Nat"], "conditional_coordinate": ["LeafGoal", "Nat"],
+    "exclude_contact": ["LeafGoal", "Nat"], "split_at_floor": ["LeafGoal", "Nat"]
+  },
+  "entries": [
+    {
+      "id": "integer_exclusion", "version": "1", "kind": "lemma",
+      "binders": {"$g": "LeafGoal", "$j": "Nat"},
+      "premises": [["conditional_coordinate", "$g", "$j"], ["fraction_between", "$g", "$j"]],
+      "conclusion": ["exclude_contact", "$g", "$j"],
+      "generator": "face_link", "theorem_ref": "ORProof.FaceLink.integer_exclusion",
+      "source": "formal/ORProof/FaceLink.lean",
+      "examples": ["fractional_coordinate"], "counterexamples": ["rounded_bound"], "dependencies": []
+    },
+    {
+      "id": "integer_split", "version": "1", "kind": "algorithm",
+      "binders": {"$g": "LeafGoal", "$j": "Nat"},
+      "premises": [["split_allowed", "$g"], ["fraction_between", "$g", "$j"]],
+      "conclusion": ["split_at_floor", "$g", "$j"],
+      "generator": "split_at_floor", "theorem_ref": null, "source": "core/synthesis/branch_search.py",
+      "examples": ["integer_box"], "counterexamples": ["fixed_column"], "dependencies": []
+    },
+    {
+      "id": "forced_coordinate", "version": "1", "kind": "method",
+      "binders": {"$g": "LeafGoal", "$d": "Direction"},
+      "premises": [["integer_box", "$g"], ["objective_direction", "$g", "$d"],
+                   ["row_prices", "$g"], ["split_allowed", "$g"], ["search_budget", "$g"]],
+      "conclusion": ["improve_integer_bound", "$g", "$d"],
+      "generator": "forced_distance", "theorem_ref": null, "source": "core/synthesis/face.py",
+      "examples": ["partial_equalities", "unique_contact"],
+      "counterexamples": ["no_fixed_fraction", "inconsistent_equalities"],
+      "dependencies": ["integer_exclusion@1", "integer_split@1"]
+    }
+  ]
+}

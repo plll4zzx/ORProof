@@ -1,0 +1,12 @@
+program v1
+
+algorithm Increase() implements host
+  state count = 0
+  state delta = 0
+  while count < 7 and 2 * (count + 1) <= capacity invariant count <= 7 invariant 2 * count <= capacity decreases 7 - count
+    choose delta in range(3) where 1 <= delta and count + delta <= 7 and 2 * (count + delta) <= capacity prefer ?order
+    if delta == 1
+      update count = count + 1
+    else
+      update count = count + delta
+  return x = count

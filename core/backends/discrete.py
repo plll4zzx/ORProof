@@ -1,4 +1,6 @@
 """Optional Z3 optimization adapter. Its answers have no proof authority."""
+from contextlib import contextmanager
+from contextvars import ContextVar
 from fractions import Fraction
 from time import perf_counter_ns
 
@@ -9,6 +11,19 @@ from .numeric import RAW, scope
 CAPABILITIES = dict(name="z3-optimize", variables="bounded_integer", constraints="static_affine",
                     precision="exact", incremental=False, cancellation="solver_timeout",
                     evidence=["integer_candidate", "rational_lp_dual"])
+
+_observer = ContextVar("discrete_observer", default=None)
+
+
+@contextmanager
+def observe_solves():
+    """Isolate measured backend work from the mathematical receipt and other callers."""
+    rows = []
+    token = _observer.set(rows)
+    try:
+        yield rows
+    finally:
+        _observer.reset(token)
 
 
 def _rational(z3, value):
@@ -48,6 +63,9 @@ def _build(z3, lp, dual):
 def _run(z3, model, dual, deadline):
     start = perf_counter_ns()
     info = dict(status="budget_exhausted", calls=0, build_ns=0, solve_ns=0)
+    rows = _observer.get()
+    if rows is not None:
+        rows.append(info)
     if start >= deadline:
         return info, None
     try:

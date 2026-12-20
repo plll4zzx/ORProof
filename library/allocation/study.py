@@ -93,6 +93,33 @@ def trial(request, *, cancelled=None, saved=None):
     return dict(task=task, worker=worker, summary=summary, digest=identity("trial.v1", [task, worker]))
 
 
+# Only this archived experiment predates the move of production-case.md.
+ARCHIVED_STUDY = "dbdb19dde3f385b84925839736b7eb14fedc9b225850dde4d357a487506387dd"
+ARCHIVED_TEMPLATE = "c7d222ad7b9dc3d7f24f7bd4ec0ba5ece5fc97659bc731935ddf1d1bfc7c9b67"
+
+
+def _study_template(saved):
+    template = load(TEMPLATE)
+    if saved is None or saved["digest"] != ARCHIVED_STUDY:
+        return template
+    payload = {k:v for k,v in saved.items() if k != "digest"}
+    if identity("allocation.study.v1", payload) != ARCHIVED_STUDY:
+        raise Diagnostic("E_REPLAY", "/study", "original archived study", "modified observations")
+    # Recover exactly the historical source labels before rebuilding trial keys.
+    # All other fields, including approvals, are part of the template pin.
+    relocated = "69e6d80714461c1141485876d850d86cb6867cff01fdded61c7910b2d88610c4"
+    if identity("template", template) not in (ARCHIVED_TEMPLATE, relocated):
+        raise Diagnostic("E_SCOPE", "/template", "known source revision", identity("template", template))
+    historical = deepcopy(template)
+    for row in [*historical["rules"].values(), historical["provenance"]]:
+        source = row["source"]
+        if source.startswith("docs/legacy/p5/production-case.md#"):
+            row["source"] = source.replace("docs/legacy/p5/", "docs/", 1)
+    if identity("template", historical) != ARCHIVED_TEMPLATE:
+        raise Diagnostic("E_SCOPE", "/template", ARCHIVED_TEMPLATE, identity("template", historical))
+    return historical
+
+
 def study(plan, saved=None):
     fields(plan, "/study", ("schema", "generator", "seed", "tiers", "quality", "budget", "enumeration_cap"))
     if (plan["schema"] != "orproof.allocation-study.v1" or plan["generator"] != "deadline-prefix.v1"
@@ -105,7 +132,7 @@ def study(plan, saved=None):
                 len(saved["runs"]) != len(plan["tiers"])*len(MODES)):
             raise Diagnostic("E_SCOPE", "/study", "same plan and all trials", "mismatch")
     env = environment() if saved is None else saved["environment"]
-    template = load(TEMPLATE)
+    template = _study_template(saved)
     runs, scores = [], []
     previous = 0
     for tier in plan["tiers"]:

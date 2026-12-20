@@ -75,4 +75,114 @@ python -B examples/agent/research.py
 
 使用 `analyze` 取得分析上界，`class_lower` 计算独立下界，核对比较基准和算法类后用 `check_tightness` 组合。通过 `research_report` 查看证据引用。`requires_kernel` 仍要求内核核验。具体前提见[紧性理论](../theory/algorithm-analysis.md)及[原请求和证据记录](../legacy/p6/agent.md#6-用协议推导并核验性能界)。
 
+## 7. 选择比例搜索动作
+
+用[查询命令](commands.md#244-从比例保证反推程序和证明)读取 `parent`、`baseline` 和 `allowed`。每个动作引用相同的原始版本，按数组顺序比较相互独立的方案。`change_program` 使用初始下界，`provide_proof` 的 `add` 指向一个原有情景，`joint` 使用加强后的界重新推导费用阈值。宿主固定 `allow`、`fuel`、模型和比例。Agent 不能自行提交下界值、局部范围或替代契约。
+
+未提供 `body` 时，程序改动由库生成。也可以为包含程序改动的动作附上语句数组。可读 `index`，只能写入新建的局部状态，须产生自然数 `picked`。固定出口再次检查取值范围与守卫，随后检查原模型上的可行性和费用。下面给出容量例中可放入 `body` 的条件更新。数字 20 来自初始费用上限 100 除以单位费用 5。
+
+```json
+[
+  ["state", "picked", "index"],
+  ["if", ["<", 100, ["*", 5, "index"]], [["update", [["picked", 20]]]], []]
+]
+```
+
+`routes` 保存每条路线的动作、程序、界和比较。`graph.proposals` 区分 Agent 提交的代码和库生成的代码。`graph.nodes` 中 `apply/` 加规则名可查新增语句、实际执行、失败位置和费用。`saved_cost` 与 `raised_lower` 以原始方案为参照。未改进的方案会保留。单次搜索可用 `--replay` 重建整份报告。要继续前一轮尚未执行的规则，使用第 8 节的会话入口。
+
+## 8. 中断恢复与累计预算
+
+`python -B -m frontends.agent --gap examples/gap/capacity.json --state agent-run.sqlite --gap-budget 13` 启动一个比例研究会话。每条请求带 `schema` 值 `orproof.agent.v1`。每次写操作都要传最新回复中的 `cursor`。重启后先发 `inspect` 取得新游标。完整客户端见[分段运行示例](commands.md#245-中断和恢复比例研究会话)。
+
+Table 8-1-1. 比例会话的主要操作及请求字段。
+
+| 操作 | 需要提交的字段 | 返回内容 |
+| --- | --- | --- |
+| `inspect` | 可选 `revision` | 冻结模型、初始程序、可写位置、可选动作、当前计划与待用票据 |
+| `apply` | `cursor`、`patch` | 按顺序追加备选路线，建立不可变的计划修订 |
+| `undo` | `cursor`、`task`、`base` | 移动到父计划，保留已用预算和历史检查 |
+| `check` | `cursor`、当前 `revision`，可选 `limits.rules` | 核验已执行部分，返回成本、可复用步数、完整报告与票据 |
+| `resume` | `cursor`、`ticket`，可选 `limits.rules` | 从已核对的前缀继续，票据只可用一次 |
+| `compare` | `base`、`revision` | 比较两个计划的最近结果、各路线费用、全域界和入选方案 |
+| `history`、`report` | 前者无附加字段，后者传 `index` | 历史、预算和恢复开销，或指定检查报告 |
+| `explain` | `index`、`goal` | 返回该次报告中指定图节点及其前提，如 `apply/route001` |
+| `replay` | `cursor`、`index`、`digest` | 空缓存重算并比对，扣除该报告全部规则尝试数 |
+
+`patch.schema` 为 `orproof.gap-patch.v1`，`task` 和 `base` 分别取回复的 `task` 和 `head`，`edits` 从 `result.allowed` 按优先顺序选取。可附第 7 节的 `body`。计划内的各条路线都以冻结的原程序为对照。一次编辑中的任一动作越权会拒绝整次编辑。`--writable` 不跟名称时锁定程序位置，证明改动仍须有宿主授权。
+
+`--gap-budget` 控制累计规则尝试数，`--checks` 限制检查次数。`limits.rules` 只能分配剩余预算。`cost` 是本次新增工作，`report.work` 是该计划截至本轮的逻辑工作量。`history.recovery` 单列启动重建的开销。每轮 Lean 都重新核验已产生的目标。票据的 `pending` 为 `verification` 时，直接用 `resume` 重试证明，不填新增规则额度。即使规则余额为零也可以重试，但仍需剩余检查次数。协议回复 `ok` 表示请求已处理，只有 `report.status` 为 `proved` 且有相应 Lean 证据时才可报告数学保证成立。
+
+恢复时宿主核对 `--gap-policy` 指定的策略版本、权限、预算、源码及任务身份。传入 `--expect-state` 可将日志和外部保存的检查点比对。未保存外部检查点时，内部一致性检查无法区分一份整体回滚的旧数据库与其当时的真实状态。
+
+## 9. 对照实验的归因
+
+使用[对照入口](commands.md#246-比较算法和证明成本)读取相同宿主的各组结果。`original` 保留原程序并尝试加强证明，`parameter` 额外允许单参数截断，`structure` 还能修改控制流。检索返回的 `proposal_only` 只允许尝试动作。按 `evidence.cells` 核对任务、配置与通过核验的结论，逐条检查 `result.rows` 中的 `saved_cost` 与 `raised_lower`，再按程序修订去重。一个解可以有多条证明。
+
+报告程序改进时要同时列出新增达标、失去达标、共同达标三类样本，以及全部搜索工作和入选程序的执行步数。只在共同达标题上报告费用差。失败和超时保留在分母。独立实验的规则预算按组从头计费，不沿用第 8 节的会话检查点。
+
+使用[重构对照](commands.md#247-比较自动重构与直接求界)时，`full` 表示启用精确仿射重构，`no_reformulation` 表示直接求界。两组冻结同一份程序计划。按 `trace.routes` 的 `bound` 找到 `trace.graph.nodes` 中对应的 `apply/` 节点。其 `evidence.reformulation.candidate` 保存收紧依据和变换，`report.terminal` 是目标模型的解，`report.transfer` 才包含原单位的下界。即使原费用比较合格，仍要核对 Lean 的 `ratio` 声明。不要把子问题的恢复点直接交给业务方。
+
 完成开发时按[维护清单](../implementation-plan.md#51-交付时如何维护文档)更新现有规范、指南、案例和状态，不为普通修订单独创建阶段文档。
+
+## 10. 固定契约下的分支修订
+
+按[运行示例](commands.md#254-按权限修复分支证明)启动宿主。每行消息都使用 `orproof.agent.v1`。先发 `inspect`，从回复读取任务 `task`、当前证明回执 `head` 和写入游标 `cursor`。每次写入都将最新的 `head` 作为 `base`，原样带上 `task` 与 `cursor`。拒绝也可能消耗预算。撤销即使回到相同的 `head`，仍须更新游标。
+
+Table 10-1-1. 固定分支会话的操作与计费。
+
+| 操作 | 附加输入 | 结果和成本 |
+| --- | --- | --- |
+| `inspect` | 无 | 返回宿主策略、目标模型、条款、根候选和当前请求，不计费 |
+| `apply` | 三个写入字段及 `patch` | 授权后扣一次尝试，申请切分还扣一次切分。重建数学证据，核验通过且全局界未退化才接纳新版本 |
+| `check` | 三个写入字段 | 扣一次尝试，在空缓存中重建完整证明并比对当前回执 |
+| `undo` | 三个写入字段 | 返回父版本，不返还尝试和切分，不可撤销初始树 |
+| `report` | 无 | 返回可独立重验的当前 `receipt`，不计费 |
+
+`obligations` 列出每个待证叶节点的 `path`、节点身份、乘子位置 `source`、祖先路径、目标模型已有界 `current`、所需界 `missing` 和当前可选动作 `allowed`。以下是[两变量示例](../language/modeling.md#64-固定契约和叶节点权限)的一次 `patch`。`source` 指向 `inspect` 的 `result` 内部，诊断路径指向对应请求字段。
+
+```json
+{"kind":"weights","path":"L","method":"provided","weights":[0,1]}
+```
+
+`weights` 动作也可以用 `dual`，此时省略乘子。`split` 动作另传 `variable` 与整数 `cut`，取值必须在返回区间内。使用 `provided` 时提交 `left` 与 `right`，使用 `reuse` 时沿用父乘子，使用 `dual` 时分别请求两侧证据。后端没有给出候选时沿用父乘子，`result.proof.fallback` 列出回退位置。未发生任何改变会返回 `E_UNCHANGED`。
+
+`status` 是请求结果，`met` 是当前原保证是否成立。`remaining` 给出累计余额。越权、过期或非法切点在计费前拒绝。通过权限检查后，错误乘子、较弱的全局界或核验中断仍消耗已登记额度。此时 `pending` 保存未提交为新证明的请求，可在有余额时修改后重试。新尝试会替换它。额度耗尽仍能读取所有未证目标，`allowed` 为空。
+
+重新启动后先读 `inspect`。宿主重建已提交证明，未完成请求不会自动执行。重启前的游标失效。多个进程竞争同一日志时，写入冲突返回 `E_STALE`。旧进程应重新加载日志再发起修订。日志与外部检查点的保管边界见[详细设计](../detailed-design.md#841-整数分支的受限修订)。
+
+## 11. 自主选择分支与证明动作
+
+按[对照命令](commands.md#255-比较自主分支搜索)先登记再运行。两组都使用第 10 节的 `inspect`、`apply` 和 `check`。选择器可以看到目标模型的方向、费用系数、约束系数和右端项，当前叶的乘子、区间、列号、可用编辑、已有界和所需界，以及剩余尝试次数。宿主不把实例名、当前可行解、可行费用、旧分支树或已知最优值传给选择器。两组的[选择规则](../detailed-design.md#682-从行乘子选择下一次切分)与预算在登记后固定。
+
+读取报告时按 `traces` 中的 `arm` 区分策略，按 `history` 的顺序检查每个动作。`choice.reason` 给出差距、松弛点和选取依据，`choice.edit.column` 是从零开始的列号。`evidence` 为空值表示只有计费登记。空对象表示动作已完成且没有额外求解器证据。`after` 中的 `shortfall` 是原单位里到目标界还差多少，`gap` 是与当前可行值的距离，`open` 保存待证叶节点。
+
+`stop` 为 `paused` 时可继续。`met` 表示保证成立并已复验，`reserve_check` 表示最后一次尝试用于复验，`no_candidate` 表示规则无法再提出新动作。`check_incomplete` 表示复验中断。后面三种均不能据此断言数学目标不可达。两组完整核验后，`comparison.original_gain` 为第二组相对第一组在原单位中的改善量，正数表示界更强，只有达标者进入 `qualified`。
+
+`observations` 单独记录启动恢复、决策、后端调用、Lean 核验和诊断。`calls` 汇总实际进入求解检查的次数。`lean_ns` 合计各尝试返回的 Lean 时间，不含启动和重建成本。若进程在记录前退出，`missing` 标出没有观测的尝试，汇总只涵盖已记录部分。
+
+## 12. 从部分确定的坐标选择切点
+
+[扩展实验](commands.md#256-从局部取等条件选择分支)增加 `forced` 策略。原有两组选择器及其登记保持不变。执行端使用第 11 节相同的匿名反馈和权限。选择理由为 `forced_distance` 时，从 `trace.history` 读取 `choice.reason` 的[条件证据](../language/proofs.md#6-局部取等条件证据)。以 `choice.edit.column` 查找主元行，再按 `terms` 的序号查 `origins` 和 `equality.atoms`。
+
+比较时 `against.ordered` 和 `against.fractional` 分别以旧组为第一项、新组为第二项。`original_gain` 为正表示新组改善了原单位的界。若 `qualified` 为空，两组均未满足原保证。`observations.conditional_checks` 另列本进程条件核验的耗时。`restored` 为真时，该次核验发生在重建阶段。其余条件核验计入控制器时间，不能再次加到总时间中。切分后核验全局界的时间仍记在 `lean_ns`。
+
+需要判断分支理由是否符合当前叶节点时，按[独立核验命令](commands.md#257-核验叶节点与坐标证明)重放。先核对 `links` 中编辑前的分支回执、路径和乘子，再读 `coordinates`。`checked` 只说明该叶在未取整费用取等时必有这些坐标，且所选分数值排除了整数点取等。判断原保证是否满足仍须查看原报告的 `met` 和对照中的 `qualified`。例如 p0033 的两次理由都成立，但原保证仍未达到。
+
+## 13. 方法实例与撤销
+
+[研究宿主](../../frontends/branch_methods.py)在执行和重放时都先用匿名反馈检索候选，再和原选择器独立产生的动作比较。命令行入口用于重放。Python 宿主可通过 `ResearchHost.advance()` 在执行下一步前检查建议。当前适配器以原有选择规则为对照，不能从报告向选择器注入新策略。
+
+[现有适配器](../../core/synthesis/branch_methods.py)指定 `forced_coordinate@1`，同时核对前向与反向检索的绑定。`forward` 为真说明两次检索在这个方法上得到一致结果。不能由此推断 Agent 已经比较过所有可用方法。自动选择替代路线的拟议行为见 [M3 设计](../detailed-design.md#933-从目标选择多种研究方法)。
+
+Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
+
+| 字段 | 核对要点 |
+| --- | --- |
+| `registration`、`report`、`reference`、`versions` | 核对原登记、第三组报告、原两组报告和本次使用的研究代码 |
+| `decisions[].queries` | 按路径读取目标、正向匹配结果、缺失前提和撤销原因。修复乘子或保留复验预算时可以没有方法实例 |
+| `proposal` | 查看建议切分、两个新子目标和定理尚待证明的坐标前提。建议自身一直是 `proposal_only` |
+| `instance`、`links` | 通过 `instance.link` 查找实际核验的 Lean 回执。只证明本叶整数点不能达到未取整界。局部界和原目标的达标情况另查 |
+| `arms`、`against` | 按三组分别统计全部尝试。`finished` 为假时只完成计费登记。`fallback` 列出沿用旧乘子的项。超时等后端观测保留在 `observation`，不参与证明。`feasible_gain` 为空表示未搜索新可行解 |
+| `dependencies` | 键名标识具体来源或记录。沿 `requires` 追溯引用，`revision` 标识该版本 |
+
+[重放命令](commands.md#258-检索研究方法与追踪撤销影响)返回的 `impact` 与原回执分开。`withdrawn` 接受条目版本列表。`replace` 把来源键映射到替代内容，值为 `null` 可模拟移除非空来源。若只改一片叶的乘子，使用该实例的 `price` 键。`invalidated` 列出需要重做的实例，`retained` 列出本次变更未触及的实例，`causes` 逐项列出变更源。修改适用范围或提交新的任务时仍需重新核验。

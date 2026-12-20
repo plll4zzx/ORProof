@@ -32,11 +32,16 @@ def execute(request, now, checkpoint):
         emit()
         try:
             start = now()
-            trial.refresh()
+            rechecked = trial.refresh()
             row["recheck_ns"] = now()-start
+            if "trial_tag" in request:
+                row["replayed_events"] = rechecked
             start = now()
             trial.prepare(name)
             row["build_ns"] = now()-start
+            if "trial_tag" in request:
+                row["network_built"] = trial.network is not None
+                row["matched_method"] = trial.obligations.get("method")
             if now() >= budget.submit:
                 trial.ledger.interrupt("timeout", now())
                 row["status"] = "timeout"

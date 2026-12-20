@@ -6,7 +6,13 @@
 
 ## 1. 从哪一份文档开始
 
-**当前优先核对原始输入、数学表示和 Lean 证明目标是否一致。** 首次运行见[项目首页](../ORProof.md)。首次开发先读[当前交付范围](implementation-plan.md#61-首批交付的最小范围)与[已实现的能力](development-status.md)。研究某个功能时，按需求编号找到对应设计、实现和负例，再确定允许修改的对象。
+**当前开发主线是 M1 统一语言核心。** 先看[里程碑进度](development-status.md#11-里程碑进度)，再看[五个里程碑的通过条件](implementation-plan.md#11-怎样阅读计划)。近期任务是收尾严格整数界实验，用双机调度和背包验证[完整研究任务的装配](detailed-design.md#27-完整研究任务的装配与核对)。首次运行见[项目首页](../ORProof.md)。
+
+M1 至 M5 表示用户能力的交付顺序。R、Q 和 S 分别追踪功能、质量和安全需求，P、F0 和 I1 用于定位工作包，B 用于定位验收问题。旧工作包的案例可复用，里程碑按独立退出条件判定。
+
+**交付时**，用[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和[五份验收清单](implementation-plan.md#53-五个里程碑的必交成果)逐项核对。每层最低目标为 80%，单项缺证据不能靠平均分补足。另按[安全需求](requirements.md#8-安全需求)和[安全验收条件](implementation-plan.md#55-安全验收与阻断条件)逐项核对[安全台账](development-status.md#5-安全需求台账)，适用安全项须 100% 通过。
+
+了解非线性、凸、随机、在线、多目标优化、动态规划与大规模分解，先查[目前支持到哪一步](development-status.md#13-七类扩展的现状)，再查[各自的验收任务](implementation-plan.md#67-七类扩展怎样进入路线)。
 
 Table 1-1-1. 根目录的六份长期文档。
 
@@ -23,7 +29,7 @@ Table 1-1-1. 根目录的六份长期文档。
 
 ### 2.1 理论与语言
 
-[算法分析](theory/algorithm-analysis.md)解释比较对象与紧性。[研究方法](theory/research-methods.md)解释如何选择推导路径。[相关工作](theory/related-work.md)记录外部研究依据。
+[算法分析](theory/algorithm-analysis.md)解释比较对象与紧性。[研究方法](theory/research-methods.md)解释如何选择推导路径。[决策安全](theory/decision-safety.md)用两个案例区分情景覆盖、证据失效与采用条件。[相关工作](theory/related-work.md)记录外部研究依据。
 
 按[数学项与类型](language/mathematics.md)、[问题与变换](language/modeling.md)、[程序与动作](language/algorithms.md)、[契约与保证](language/guarantees.md)、[证明义务](language/proofs.md)查规则。构造算法时可以从契约出发，先找未解目标，再查看哪些建模或程序操作可以生成所需证据。
 
@@ -56,4 +62,4 @@ Table 2-2-1. 选一个案例贯通建模、算法和核验。
 - 优先修改已有的对应规范、使用指南或案例，同时更新开发状态中的证据和剩余缺口。没有语义或接口变化时无需重复抄写设计。
 - 根目录固定六份文件。普通任务不按日期、工作包或实验轮次新建 Markdown。新的长期主题只有在现有章节无法承载时才单独建页，并从本页建立入口。
 - 保留一次原始证据，在其他文档用相对链接引用。旧设计被替换或阶段结束时再归档，记录适用版本、失效原因和现行入口。不要覆盖历史报告来取得新版本通过。
-- 按[维护与核验清单](implementation-plan.md#51-交付时如何维护文档)检查映射、测试、相对链接和锚点。变更验收摘要需逐条审阅。
+- 按[维护与核验清单](implementation-plan.md#51-交付时如何维护文档)检查映射、测试、相对链接和锚点。变更验收摘要需逐条审阅。原有追踪命令覆盖 R、Q，另运行[安全台账核对](development-status.md#52-核对安全台账)。

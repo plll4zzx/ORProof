@@ -1,0 +1,52 @@
+{
+  "schema": "orproof.fixed-map.v1",
+  "variables": [
+    {
+      "name": "u",
+      "lo": 0,
+      "hi": 10
+    },
+    {
+      "name": "v",
+      "lo": 0,
+      "hi": 10
+    }
+  ],
+  "encode": [
+    {
+      "coefficients": [
+        0,
+        1
+      ],
+      "offset": 0
+    },
+    {
+      "coefficients": [
+        -1,
+        0
+      ],
+      "offset": 10
+    }
+  ],
+  "decode": [
+    {
+      "coefficients": [
+        0,
+        -1
+      ],
+      "offset": 10
+    },
+    {
+      "coefficients": [
+        1,
+        0
+      ],
+      "offset": 0
+    }
+  ],
+  "dropped": [],
+  "direction": "maximize",
+  "unit": "CNY",
+  "scale": 1,
+  "offset": 30
+}

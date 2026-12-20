@@ -1,0 +1,55 @@
+{
+  "schema": "orproof.fixed.v1",
+  "unit": "CNY",
+  "quantifier": "fixed_all",
+  "coverage": "complete",
+  "guarantee": "optimal",
+  "variables": [
+    {
+      "name": "x",
+      "lo": 0,
+      "hi": 10
+    },
+    {
+      "name": "y",
+      "lo": 0,
+      "hi": 10
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "d10",
+      "rows": [
+        {
+          "rule": "demand",
+          "coefficients": [
+            2,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 10
+        }
+      ]
+    },
+    {
+      "name": "d12",
+      "rows": [
+        {
+          "rule": "demand",
+          "coefficients": [
+            2,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 12
+        }
+      ]
+    }
+  ],
+  "direction": "minimize",
+  "objective": [
+    3,
+    5
+  ],
+  "constant": 0
+}

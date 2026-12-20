@@ -211,7 +211,9 @@ class _Parser:
             line.take(")")
             line.take("where")
             guard = line.expr()
-            score = line.expr() if line.accept("prefer") else 0
+            score = 0
+            if line.accept("prefer"):
+                score = ["hole", line.name()] if line.accept("?") else line.expr()
             line.end()
             return [op, name, size, guard, score, self.otherwise(line, path + "/5", main, None)]
         if op == "return" and main:

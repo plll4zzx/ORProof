@@ -1,0 +1,62 @@
+{
+  "schema": "orproof.fixed.v1",
+  "unit": "CNY",
+  "quantifier": "fixed_all",
+  "coverage": "complete",
+  "guarantee": "optimal",
+  "variables": [
+    {
+      "name": "x0",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "x1",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "x2",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "x3",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "x4",
+      "lo": 0,
+      "hi": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "base",
+      "rows": [
+        {
+          "rule": "capacity",
+          "coefficients": [
+            2,
+            3,
+            4,
+            5,
+            9
+          ],
+          "sense": "le",
+          "rhs": 10
+        }
+      ]
+    }
+  ],
+  "direction": "maximize",
+  "objective": [
+    3,
+    4,
+    5,
+    8,
+    10
+  ],
+  "constant": 0
+}

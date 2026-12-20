@@ -13,17 +13,17 @@ Table 1-1-1. 按要执行的任务选择入口。
 | 要执行的任务 | 完整步骤 | 命令索引 |
 | --- | --- | --- |
 | 核对第一个可行点和最优性 | [背包](../examples/knapsack.md) | 2.1 至 2.3、2.7、2.8、2.16 |
-| 检查程序及数学保证 | [调度](../examples/scheduling.md)、[契约](../language/guarantees.md) | 2.5、2.6、2.9 至 2.15 |
-| 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27 |
+| 检查程序及数学保证 | [调度](../examples/scheduling.md)、[契约](../language/guarantees.md) | 2.5、2.6、2.9 至 2.15、2.43 |
+| 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27、2.48、2.49 |
 | 评价邻域、修改算法和组合证明 | [局部搜索](../examples/local-search.md)、[顶点覆盖](../examples/vertex-cover.md) | 2.18、2.21 至 2.25、2.28 |
-| 接入 Agent | [机器协议](agent.md) | 2.29 至 2.32 |
+| 接入 Agent | [机器协议](agent.md) | 2.29 至 2.32、2.44 至 2.47 |
 | 重放已冻结研究 | [归档版本](../legacy/README.md#10-文档路径与验收基线迁移)、[选址](../examples/facility-location.md) | 2.33 至 2.39 |
 
 当前源码在干净副本中用下列命令核对。历史命令中带有旧摘要时须使用对应版本。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3
+python -B -m checks.freeze --expect 95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15
 ```
 
 ## 2. 当前开发入口
@@ -178,7 +178,7 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 ### 2.27 共享预算与协同求解
 
-运行 `python -B -m frontends.cooperate --case repair1` 可查看启发式解与独立下界如何满足质量要求。用 `python -B -m frontends.cooperate --study --replay examples/portfolio/results.json` 重放三档规模试验。参见[协同求解与分级试验](../legacy/p5/portfolio.md)。
+运行 `python -B -m frontends.cooperate --case repair1` 可查看启发式解与独立下界如何满足质量要求。用 `python -B -m frontends.cooperate --study --replay examples/portfolio/results.json` 重放三档规模试验。只有原始报告与登记过的任务模板可使用[历史来源绑定](../legacy/README.md#13-仿射模型变换开发基线)，新的实验使用当前规则来源。参见[协同求解与分级试验](../legacy/p5/portfolio.md)。
 
 ### 2.28 从反例到紧性证明
 
@@ -227,6 +227,522 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.39 固定预算选型与费用变化的评价
 
 按[固定预算对照说明](../legacy/p7-public/facility-selection.md#4-如何重放)准备输入和已冻结的选型回执。运行 `python -B -m tests.p7.facility_results .tools` 对比完整试验证据与归档摘要。该命令只使用已保存的流报告。运行 `python -B -m unittest tests.test_p7_facility_holdout` 可离线复查预算、前缀和失败记录。
+
+### 2.40 固定决策与语义对应
+
+在仓库根目录使用已安装 Lean 工具链的 Python 环境。下列命令分别检查最小化、情景扩展、最大化与共同排程。每条命令重建 Lean 模块，输出 JSON。
+
+```powershell
+python -B -m frontends.semantics examples/semantics/production.json
+python -B -m frontends.semantics examples/semantics/expanded.json --prior examples/semantics/production.json
+python -B -m frontends.semantics examples/semantics/knapsack.json
+python -B -m frontends.semantics --allocation A B
+python -B -m frontends.semantics --allocation B C
+```
+
+原需求的最优值为 15，扩展后为 18。`transfer` 中旧下界有效、旧点失败，仍需更紧的界。背包的最大值为 15。A 与 B 不能共用排程，B 与 C 有一个共同排程。排程输出的 `projection` 保存原模型上的检查，`receipt` 仅证明简化任务。
+
+```powershell
+python -B -m frontends.semantics examples/semantics/expanded.json --candidate examples/semantics/production.json
+python -B -m frontends.semantics examples/semantics/production.json --require-proved-translation
+python -B -m unittest tests.test_semantics
+```
+
+前两条预期退出码为 1。`E_WITNESS` 会指出旧点在 `d12` 的供给 10 小于 12。`E_PROVENANCE` 表示数值对照未发现差异但缺少一致的规则来源。`E_TRUST` 表示输入翻译仍有待证环节。内核拒绝产生 `E_KERNEL`。文件或工具链不可用、超时等返回 2。成功返回 0，包括已证不可行。
+
+把成功输出保存为 UTF-8 JSON，原命令追加 `--replay 文件路径` 即可重建并逐字段比对。重放时仍须给出相同的原输入与 `--prior` 参数。
+
+```powershell
+$receipt = Join-Path $env:TEMP "orproof-fixed.json"
+python -B -m frontends.semantics examples/semantics/production.json | Set-Content -Encoding ascii -Path $receipt
+python -B -m frontends.semantics examples/semantics/production.json --replay $receipt
+```
+
+### 2.41 按反例增补情景
+
+宿主输入保留全部情景。默认启用第一个情景，每轮加入首个违规情景。`--seed` 可指定其他非空初始子集，`--budget` 限制最多增加几个情景，`--max-cost` 为最小化最优任务增加不可变的费用上限。
+
+```powershell
+python -B -m frontends.separation examples/semantics/expanded.json --seed d10
+python -B -m frontends.separation examples/semantics/expanded.json --max-cost 15
+python -B -m frontends.separation --allocation A B
+python -B -m frontends.separation --allocation B C
+python -B -m unittest tests.test_separation
+```
+
+第一条先给出费用 15 的点，发现其违反 `d12`，修订后得到费用 18 的原任务最优点。第二条返回 `conflict` 及 `limitConflict` 的公理依赖。第三条判定不可行，第四条给出可行点。排程输出的 `trace` 针对简化模型，`projection` 保留原模型的 Python 对照。
+
+Agent 可先查询未解义务，再把一条合法动作交给宿主重建。以下首条命令的预期退出码为 2。`--actions` 接受 JSON 数组，按顺序消费动作，剩余预算按默认规则执行。要让 Agent 每次只走一步，可将预算设为累计动作数。
+
+```powershell
+$task = "examples/semantics/expanded.json"
+$frontier = python -B -m frontends.separation $task --budget 0 | ConvertFrom-Json
+$actions = Join-Path $env:TEMP "orproof-actions.json"
+$trace = Join-Path $env:TEMP "orproof-trace.json"
+ConvertTo-Json -InputObject @($frontier.steps[0].allowed[0]) -Depth 8 | Set-Content -Encoding ascii -Path $actions
+python -B -m frontends.separation $task --budget 1 --actions $actions | Set-Content -Encoding ascii -Path $trace
+python -B -m frontends.separation $task --budget 1 --actions $actions --replay $trace
+```
+
+退出码 0 代表已核验的终局，包含费用冲突和不可行。1 表示拒绝，2 表示仍开放。`open` 时不运行全展开对照。`steps` 保存受限候选和界，供后续修订使用。只有 `answer` 能作为当前宿主的返回决策，采用仍须授权。`work` 记录搜索的目标求值、约束行判定、候选核验和修订次数。`reference` 是全展开对照，`proof.checked_solves` 另记 Lean 逐轮检查次数。以上计数不能直接推断运行时间。
+
+### 2.42 仿射重构与单向松弛
+
+使用含需求 10 和 12 的[整数例](../../examples/semantics/expanded.json)。默认后端为有限枚举，`--backend z3` 使用项目环境内的外部求解器提供候选。下面的命令保存并重放含原始求解记录的回执。
+
+```powershell
+$task = "examples/semantics/expanded.json"
+$exact = "examples/semantics/complement.json"
+$weak = "examples/semantics/relax.json"
+$receipt = Join-Path $env:TEMP "orproof-map.json"
+python -B -m frontends.fixed_map $task $exact --backend z3 --goal optimal | Set-Content -Encoding ascii -Path $receipt
+python -B -m frontends.fixed_map $task $exact --backend z3 --goal optimal --replay $receipt
+python -B -m frontends.fixed_map $task $weak --goal lower
+python -B -m frontends.fixed_map $task $weak --goal optimal
+```
+
+最后一条预期退出码为 1，返回 `E_TRANSFER`。前一条允许传回下界 15。`refused` 保存解码点 $(5,0)$ 在需求 12 下的违反记录。精确路线用 $u=y$、$v=10-x$，目标改为最大化 $3v-5u$。目标解 $(0,4)$ 的收益为 12，原费用为 $30-12=18$，原解为 $(6,0)$。
+
+- `--project` 接收按原变量命名的 JSON 对象。先验证其满足全部原规则，再将指定决策和编码写入 `reference.projection`。未指定时取原问题独立枚举的一个最优点作对照。
+- `--candidate` 接收待核对的目标任务文件。与宿主重建结果有任何字段差异时返回 `E_TRANSLATION`。`--goal` 的可选值为 `inspect`、`lower`、`upper`、`feasible`、`optimal` 和 `infeasible`。
+- `transfer` 保存可传回的结论，`proof.host_claims` 列出原问题声明。`observation` 保留后端记录。回放使用相同的宿主参数，重新检查证据。退出码 0 为核验通过，1 为拒绝，2 为求解、工具或预算问题仍开放。
+
+```powershell
+python -B -m unittest tests.test_fixed_map tests.test_transform tests.test_backend tests.test_reformulation
+```
+
+### 2.43 程序草稿与路径证明
+
+固定[容量任务](../../examples/step_capacity.json)，依次检查同一个程序的五个版本。`--data` 给出运行回归输入。族定理量化全部合法容量。第二条命令从原始参数重建报告并与第一条的文件核对。
+
+```powershell
+$d = "examples/program/obligations"
+$paths = @("$d/base.orp", "$d/unfilled.orp", "$d/prefer_two.orp", "$d/guard.orp", "$d/missing.orp")
+$task = @("examples/step_capacity.json", "--contract", "examples/contracts/family_optimal.json",
+          "--analysis", "examples/analysis/increments.json", "--data", "$d/inputs.json")
+$save = Join-Path $env:TEMP "orproof-paths.json"
+python -B -m frontends.obligations @task --program @paths --audit | Set-Content -Encoding ascii -Path $save
+python -B -m frontends.obligations @task --program @paths --audit --replay $save
+```
+
+Table 2-43-1. 以首个程序为基准的检查结果。
+
+| 程序 | 预期状态 | 可核对的结果 |
+| --- | --- | --- |
+| `base.orp` | `proved` | 10 个路径和选择器目标通过，容量 4 时默认动作序列为 1、1 |
+| `unfilled.orp` | `blocked` | 评分 `?order` 未填，全路径定理保留，跳过执行 |
+| `prefer_two.orp` | `proved` | 9 个目标保留，只重验选择器，容量 4 时默认动作变为 2 |
+| `guard.orp` | `open` | 保留初始化、度量非负及两个出口目标，容量 2 时出现 `E_NO_ACTION` |
+| `missing.orp` | `open` | 缺少 `else`，容量 4 时默认执行通过，但动作 2 导致 `E_RANK` |
+
+`--fuel` 控制每条具体执行的宿主工作预算，默认 1000。每个输入最多探索 64 条执行，出口检查使用 1000 的枚举限制。运行预算耗尽时查看 `cases` 中的 `unknown` 及见证。族定理仍单独报告，不能据此声称具体执行已完成。
+
+报告中的 `revisions` 按参数顺序排列。[字段含义](../language/proofs.md#5-分开核验路径与选择器)区分数学声明、证据复用和具体执行。这里只要一个版本尚未完成，整组就返回 2，所以两条命令均预期返回 2。仅传入 `base.orp` 和 `prefer_two.orp` 时预期返回 0。报告不匹配时返回 1 和 `E_REPLAY`。
+
+```powershell
+python -B -m unittest tests.test_obligations
+```
+
+### 2.44 从比例保证反推程序和证明
+
+[容量例](../../examples/gap/capacity.json)的原算法选取 24 个单位，每个单位费用为 5。三条需求分别至少为 10、11、12。原点可行，初始下界只使用需求 10。[加权覆盖例](../../examples/gap/cover.json)有两条相邻边，初始程序选择两个端点。下面两条命令对每项任务运行全部默认路线。
+
+```powershell
+python -B -m frontends.gap examples/gap/capacity.json
+python -B -m frontends.gap examples/gap/cover.json
+```
+
+下面先用 3 次规则尝试查询基线。第一条 Python 命令预期退出码为 2。取容量例的第四个动作，同时加强下界并修改程序。保存和重放预期退出码均为 0，原始费用 120 降到 110，下界由 50 升到 55。
+
+```powershell
+$model = "examples/gap/capacity.json"
+$inspect = python -B -m frontends.gap $model --budget 3 | ConvertFrom-Json
+$actions = Join-Path $env:TEMP "orproof-gap-actions.json"
+$receipt = Join-Path $env:TEMP "orproof-gap-result.json"
+ConvertTo-Json -InputObject @($inspect.allowed[3]) -Depth 12 | Set-Content -Encoding ascii -Path $actions
+python -B -m frontends.gap $model --actions $actions | Set-Content -Encoding ascii -Path $receipt
+python -B -m frontends.gap $model --actions $actions --replay $receipt
+```
+
+- `--actions` 接收按优先顺序排列的数组，空数组只检查原方案。`--withdraw initial` 撤销初始界证据，仍能用增加需求 12 的独立证据核验原程序。详见[补丁格式和权限](agent.md#7-选择比例搜索动作)。
+- `--budget` 默认允许 64 次研究规则尝试。`work` 单列程序执行、补丁、语句步数、松弛模型枚举点、约束行判定和比较次数。`graph.frontier` 保留预算不足时尚可执行的规则。`--replay` 从原输入重新构建并核对完整报告。
+- 退出码 0 表示至少一条路线的原保证通过 Lean 核验。1 表示输入、授权、重放或核验被拒。2 表示仍开放。`proof.comparisons` 区分已证比例与当前证据不足。`scan_checks` 单列自动扫描的结果与定理。默认选择首个达标方案，所有比较结果仍可查看。
+
+```powershell
+python -B -m unittest tests.test_gap tests.test_research
+```
+
+### 2.45 中断和恢复比例研究会话
+
+[示例客户端](../../examples/agent/gap.py)通过 `frontends.agent --gap` 收发 JSON Lines。以下两次调用使用不同进程。第一次检查基线、提交候选列表并执行一步，第二次带上第一次输出的检查点恢复，继续到队列耗尽。
+
+```powershell
+$db = Join-Path $env:TEMP ("orproof-gap-" + [guid]::NewGuid().ToString() + ".sqlite")
+$task = "examples/gap/capacity.json"
+$first = python -B examples/agent/gap.py $task --state $db --budget 13 --pause | ConvertFrom-Json
+$last = python -B examples/agent/gap.py $task --state $db --budget 13 --resume $first.checkpoint | ConvertFrom-Json
+$last.routes | Select-Object name, status, saved_cost, raised_lower
+```
+
+`$first.spent` 应为 4，`$last.spent` 应为 13，`$last.remaining.rules` 应为 0。换成 `examples/gap/cover.json` 时新建状态库，并将两条命令中的预算都改成 9。两例均应得到 `proved`。完整报告的 `digest` 可用于与另一份连续运行结果比较。`checkpoint` 绑定命令历史，分段方式不同时可以不同。
+
+手动接入时使用[协议指南](agent.md#8-中断恢复与累计预算)。恢复需要原数据库和相同的宿主设置。检查点应和数据库分开保存。重复提交旧游标、已消费票据或跨任务日志都会被拒绝。
+
+```powershell
+python -B -m unittest tests.test_gap_session
+```
+
+### 2.46 比较算法和证明成本
+
+使用相同输入运行三组算法。每组分别运行完整配置、关闭知识检索、关闭跨路线证明复用、关闭情景增补四种配置。两道题共 24 次独立核验。报告需要新文件名，建议保存在仓库之外。默认每次最多 64 次规则尝试、120 秒、每进程 4 GiB。可通过 `--rules`、`--wall-ms`、`--memory-bytes` 统一调整。
+
+```powershell
+$report = Join-Path $env:TEMP ("orproof-ablation-" + [guid]::NewGuid().ToString() + ".json")
+$tasks = @("examples/gap/capacity.json", "examples/gap/cover.json")
+python -B -m frontends.gap_ablation @tasks --output $report
+$r = Get-Content -LiteralPath $report -Raw -Encoding utf8 | ConvertFrom-Json
+$r.evidence.summary.arms
+$r.evidence.summary.contrasts.'parameter/full -> structure/full'
+python -B -m frontends.gap_ablation @tasks --replay $report --output "$report.replay.json"
+python -B -m unittest tests.test_gap_ablation
+```
+
+`evidence.cells` 与 `observations` 按下标对应。先读 `status` 和 `evidence.result.best`，再从 `rows` 对照每条路线的节约费用、下界增量和执行步数。`trace.graph` 保存失败位置和工作记录，`plan.lookups` 保存实际检索。运行中断可能只有部分记录。`times.curve` 是搜索时的可行费用，`certified_ns` 是整组通过证明的时刻。各计时单位为纳秒。
+
+配对差值按箭头右侧减左侧，费用差为负表示更便宜。没有共同达标题时 `deltas` 为 `null`。退出码 0 表示所有实验完成，允许有未达标的题。退出码 1 表示输入或重放被拒绝，2 表示中断或读写失败。参见[实验定义](../detailed-design.md#85-比例保证下的受控实验)。
+
+### 2.47 比较自动重构与直接求界
+
+使用 `--reformulation` 运行独立对照。每题对原程序、仅调参数、允许结构编辑三组分别开启和关闭自动重构。其他研究动作相同。下例共 12 次独立核验。重放需要再次提供两道原题、相同预算和同一开关。
+
+```powershell
+$report = Join-Path $env:TEMP ("orproof-map-" + [guid]::NewGuid().ToString() + ".json")
+$tasks = @("examples/gap/capacity.json", "examples/gap/cover.json")
+python -B -m frontends.gap_ablation @tasks --reformulation --output $report
+$r = Get-Content -LiteralPath $report -Raw -Encoding utf8 | ConvertFrom-Json
+$r.evidence.summary.reformulation | Format-Table mode, agreement, target_points, direct_points, extra_declarations
+$r.observations[0].times.reformulation_ns
+python -B -m frontends.gap_ablation @tasks --reformulation --replay $report --output "$report.replay.json"
+python -B -m unittest tests.test_gap_reformulation
+```
+
+`agreement` 核对同一题每条路线的结论，双方都未达标时也可能一致。中断时该值为 `null`。发现差异或中断时命令以退出码 2 结束。报告中的 `target_points` 只计目标模型的枚举点，`overhead` 另列映射往返、回传检查和原题复算。`reformulation_ns` 是 `generation_ns` 中的分段耗时，不能再次加到总耗时。详细证明范围见[自动重构设计](../detailed-design.md#86-自动重构与原费用下界)。
+
+### 2.48 重放生产决策事件
+
+[42 条合成事件](../../examples/production/events.json)覆盖正常采用、承诺与反馈、产能变化、修复、撤销、时限和重复提交。先连续执行，再在第 17 条后停止，用外部检查点恢复。最后一次命令会将完整重算结果与第一份报告逐项比较。
+
+```powershell
+$files = @("examples/production/task.json", "examples/production/events.json")
+$prefix = Join-Path $env:TEMP ("orproof-dispatch-" + [guid]::NewGuid().ToString())
+python -B -m frontends.dispatch @files --output "$prefix-cold.json"
+$first = python -B -m frontends.dispatch @files --state "$prefix.sqlite" --stop 17 --output "$prefix-first.json" | ConvertFrom-Json
+python -B -m frontends.dispatch @files --state "$prefix.sqlite" --expect-state $first.checkpoint --replay "$prefix-cold.json" --output "$prefix-resume.json"
+$r = Get-Content -LiteralPath "$prefix-resume.json" -Raw -Encoding utf8 | ConvertFrom-Json
+$r.results | Select-Object id, at, @{Name="status";Expression={$_.outcome.status}}
+python -B -m unittest tests.test_dispatch
+```
+
+`--stop` 给出累计消费条数。`--state` 保存逐条提交的 SQLite 日志。`--expect-state` 绑定上次外部保存的检查点。`--output` 只写新文件。输入或回放不符时退出码为 1，文件或工具链失败时为 2。退出码 0 表示本次重放通过核验。`release` 始终为 `withheld`。收到 `manual` 或 `withheld` 时，读取 `outcome.reasons` 及 `audit.failed_rules`。合成数据及审批均不能用于真实发布。各项结论见[生产示例](../examples/production.md#4-按事件重放一次产能变化)。
+
+### 2.49 多种子分级规模实验
+
+[预先登记的计划](../../examples/portfolio/repeated.json)包含三档规模、三个种子、三次重复和六种配置。先查看计划摘要，再重放[完整报告](../../examples/portfolio/repeated-results.json)。重放在本机重新核验证据，不启动原求解进程。
+
+```powershell
+$plan = "examples/portfolio/repeated.json"
+$archive = "examples/portfolio/repeated-results.json"
+$schedule = python -B -m frontends.cooperate --study --plan $plan --schedule | ConvertFrom-Json
+python -B -m frontends.cooperate --study --plan $plan --expect-schedule $schedule.id --replay $archive
+$r = Get-Content -LiteralPath $archive -Raw -Encoding utf8 | ConvertFrom-Json
+$r.summary.tiers[1].contrasts.'flow -> cooperative'
+$r.summary.tiers[2].arms.cooperative.within
+python -B -m unittest tests.test_replication
+```
+
+重新测量时指定新路径。`--schedule --full` 可列出全部运行位置。`--expect-schedule` 要求计划摘要仍与预览一致。每次最多 2500 毫秒，其中 300 毫秒预留给核验。工作进程上限为 128 MiB。每次独立启动，完整执行需要数分钟。
+
+```powershell
+$output = Join-Path $env:TEMP ("orproof-scale-" + [guid]::NewGuid().ToString() + ".json")
+python -B -m frontends.cooperate --study --plan $plan --expect-schedule $schedule.id --save $output
+```
+
+`calibrated` 表示小档穷举与费用流的最优值配对校准是否通过。`admitted` 表示时限内达标或最优的次数，`feasible` 包括超时前得到的可行解。配对差值为箭头右侧减左侧，`worse` 表示共同达标中的字典序退化。`first_feasible_ns`、`elapsed_ns` 等以纳秒计。参见[计费与配对规则](../detailed-design.md#119-分级规模实验与重复测量)。
+
+### 2.50 核对有界整数 MPS 输入
+
+首次验收采用 MIPLIB 3.0 的 `p0033`。从[登记文件](../../examples/miplib/p0033.json)读取[官方归档](https://miplib2010.zib.de/miplib3/miplib3.html)所列文件的地址。选择时要求纯二元、整数系数、至多 64 列和 64 条约束。归档索引未列明实例的再分发许可，仓库只提供获取说明、摘要和本地求出的见证。
+
+```powershell
+$entry = Get-Content -LiteralPath examples/miplib/p0033.json -Raw -Encoding utf8 | ConvertFrom-Json
+$dir = Join-Path $env:TEMP ("orproof-mps-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+$env:ORPROOF_P0033 = Join-Path $dir "p0033.mps.gz"
+$receipt = Join-Path $dir "receipt.json"
+curl.exe --fail --location --output $env:ORPROOF_P0033 $entry.url
+if ($LASTEXITCODE) { throw "MIPLIB download failed" }
+python -B -m frontends.mps --p0033 $env:ORPROOF_P0033 --save $receipt
+python -B -m frontends.mps --p0033 $env:ORPROOF_P0033 --replay $receipt
+python -B -m unittest tests.test_mps
+```
+
+预期结果为 `feasible_cost`，给定解的费用为 3089。最优性仍为 `open`。没有设置 `ORPROOF_P0033` 时，测试仅跳过需要外部数据的用例。其余测试使用自建文本，覆盖负下界、目标常数、最大化和错误翻译。
+
+自备[整数 MPS 文件](../language/modeling.md#6-有界整数-mps-输入)时，执行 `python -B -m frontends.mps model.mps` 可只检查模型。`--candidate projected.json` 指定要核对的 `orproof.fixed.v1` 投影。`--witness point.json` 读取形如 `{"point":[2,0],"value":15}` 的给定解，坐标按 MPS 中的列顺序排列。`--require-proved-translation` 要求解码器与项提取都已证明，目前会被拒绝。
+
+### 2.51 在 MPS 模型间传递界并恢复原解
+
+先按[第 2.50 节](#250-核对有界整数-mps-输入)取得原始文件并设置 `ORPROOF_P0033`。下面的命令直接使用[给定点和有理乘子](../../examples/miplib/p0033-map.json)，只运行核验器和 Lean。省略 `--proposal` 和 `--replay` 时会调用 Z3 生成候选。
+
+```powershell
+$mapReceipt = Join-Path $env:TEMP ("orproof-map-" + [guid]::NewGuid().ToString() + ".json")
+python -B -m frontends.symbolic_map --p0033 $env:ORPROOF_P0033 --goal recover --proposal examples/miplib/p0033-map.json --save $mapReceipt
+python -B -m frontends.symbolic_map --p0033 $env:ORPROOF_P0033 --goal recover --replay $mapReceipt
+python -B -m unittest tests.test_symbolic_map
+```
+
+两次输出的 `id` 应相同。`p0033` 的目标可行值为 4187，目标上界为 4755。映射回原问题时用 7276 分别减去这两个值，得到原可行费用 3089 和原下界 2521。`absolute_gap` 为 568。使用同一份乘子并将 `--goal` 改为 `optimal` 会得到 `E_GAP`。要重放不同的目标、输入或映射，需为对应任务另行生成回执。
+
+自备未压缩文件时用 `model.mps` 替换 `--p0033 $env:ORPROOF_P0033`。`--plan` 可传入仿射映射，`--candidate` 可提供待比较的目标投影。只需要界时可在 `--proposal` 文件中只保留 `weights`，使用 `--goal bound`。具体格式见[变换与界证据](../language/modeling.md#61-变换与界证据)。
+
+### 2.52 按原目标选择整数分支
+
+先按[第 2.50 节](#250-核对有界整数-mps-输入)取得 p0033。以下命令用原始输入、根节点证据和[请求](../../examples/miplib/p0033-branch.json)核对[整棵证明树](../../examples/miplib/p0033-tree.json)，不启动求解器。
+
+```powershell
+$full = "examples/miplib/p0033-branch.json"
+$proposal = "examples/miplib/p0033-map.json"
+$history = "examples/miplib/p0033-tree.json"
+python -B -m frontends.branch_bound --p0033 $env:ORPROOF_P0033 --proposal $proposal --request $full --replay $history
+python -B -m unittest tests.test_branch_bound
+```
+
+预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
+
+若已安装 Z3，可先执行第一个动作，再以新进程延续。沿用上段的三个文件变量。`--resume` 重验证据并执行新增动作，`--save` 只创建新文件。若求解器超时或返回了不同的乘子，新记录可能有不同的摘要。
+
+```powershell
+$job = Join-Path $env:TEMP ("orproof-branch-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $job | Out-Null
+$first = Join-Path $job "first.json"
+$prefix = Join-Path $job "prefix.json"
+$last = Join-Path $job "last.json"
+$r = Get-Content -LiteralPath $full -Raw -Encoding utf8 | ConvertFrom-Json
+$r.actions = @($r.actions[0])
+[IO.File]::WriteAllText($first, ($r | ConvertTo-Json -Depth 8), [Text.UTF8Encoding]::new($false))
+python -B -m frontends.branch_bound --p0033 $env:ORPROOF_P0033 --proposal $proposal --request $first --save $prefix
+python -B -m frontends.branch_bound --p0033 $env:ORPROOF_P0033 --proposal $proposal --request $full --resume $prefix --save $last
+```
+
+要让 Agent 从头选择，把请求的 `actions` 改为空数组。查看 `frontier` 中每个未完成叶节点的 `path`、`current`、`required` 与 `cuts`。向请求末尾追加动作，以前次 `--save` 保存的回执作为 `--resume` 输入。每次最多使用 `remaining_splits` 个动作。新证据不足时保留原有全域界。详见[请求字段与停止条件](../language/modeling.md#62-整数分支请求)。
+
+### 2.53 增量核验整数分支
+
+按[第 2.50 节](#250-核对有界整数-mps-输入)设置 `ORPROOF_P0033`。下面的[四条修订](../../examples/miplib/p0033-review.jsonl)来自相同的两层分支树，依次构建基线、清零右侧乘子、修改原费用要求、加强子界取整规则。每行都提供完整乘子，无需 Z3。
+
+```powershell
+$proposal = "examples/miplib/p0033-map.json"
+$edits = "examples/miplib/p0033-review.jsonl"
+$answers = Get-Content -LiteralPath $edits -Encoding utf8 |
+    python -B -m frontends.branch_review --p0033 $env:ORPROOF_P0033 --proposal $proposal --compare --full |
+    ForEach-Object { $_ | ConvertFrom-Json }
+if ($LASTEXITCODE) { throw "branch review failed" }
+$answers | ForEach-Object {
+    [pscustomobject]@{
+        Revision = $_.revision
+        Lower = $_.result.original_bound.value
+        Checked = $_.proof.checked_declarations
+        Total = $_.proof.total_declarations
+        Same = $_.proof.cold_match
+    }
+}
+python -B -m unittest tests.test_branch_review
+```
+
+四次 `Same` 应均为真。重验的声明数依次为 70、12、5、23。第二次的下界低于第一次，表示旧证据已失效。目标是否达到要检查 `result.met`。`--compare` 对每个候选再做一次完整核验。省略该选项可只使用会话路径，此时 `cold_match` 为空。
+
+要单独重放最后一条结果，导出完整回执和请求。新进程只读取数学候选与记录，重新生成证明。
+
+```powershell
+$dir = Join-Path $env:TEMP ("orproof-review-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+$proof = Join-Path $dir "receipt.json"
+$req = Join-Path $dir "request.json"
+$last = $answers[-1].receipt
+$utf8 = [Text.UTF8Encoding]::new($false)
+[IO.File]::WriteAllText($proof, ($last | ConvertTo-Json -Depth 40), $utf8)
+[IO.File]::WriteAllText($req, ($last.request | ConvertTo-Json -Depth 40), $utf8)
+python -B -m frontends.branch_bound --p0033 $env:ORPROOF_P0033 --proposal $proposal --request $req --rule ceiling.v2 --replay $proof
+```
+
+[请求与返回字段](../language/modeling.md#63-整数分支证据的逐次修订)说明版本和预算。[证明依赖](../detailed-design.md#541-整数分支证明的增量核验)说明移除、失效与复用范围。
+
+### 2.54 按权限修复分支证明
+
+按[第 2.50 节](#250-核对有界整数-mps-输入)设置 `ORPROOF_P0033`。运行[示例客户端](../../examples/agent/branch.py)前选一个全新的日志路径。它通过 JSON Lines 与宿主交互，最后在另一个进程中恢复同一份日志。
+
+```powershell
+$state = Join-Path $env:TEMP ("orproof-branch-" + [guid]::NewGuid().ToString() + ".sqlite")
+python -B -m examples.agent.branch --p0033 $env:ORPROOF_P0033 --state $state
+if ($LASTEXITCODE) { throw "branch repair failed" }
+python -B -m unittest tests.test_branch_agent
+```
+
+[宿主契约](../../examples/miplib/p0033-policy.json)固定下界目标 2600，允许修改 `R` 的行乘子。两次切分已在初始树中用完。客户端故意提交空数组，按诊断中的维数补入[第一条已知候选](../../examples/miplib/p0033-review.jsonl)的右侧乘子，再完整复验和撤销。六次输出的下界依次为 2521、2521、2551、2551、2521、2521。所有 `met` 均为假。最后两次的 `checkpoint` 相同。
+
+自建客户端可用下面的命令读回当前结果。实际部署应由宿主在数据库外保管最近确认的 `checkpoint`，恢复时加上 `--expect-state` 和该值。修改契约不能续用原日志。
+
+```powershell
+$proposal = "examples/miplib/p0033-map.json"
+$policy = "examples/miplib/p0033-policy.json"
+'{"schema":"orproof.agent.v1","op":"inspect"}' |
+    python -B -m frontends.branch_agent --p0033 $env:ORPROOF_P0033 --proposal $proposal --policy $policy --state $state
+```
+
+[宿主配置](../language/modeling.md#64-固定契约和叶节点权限)规定任务范围。[分支修订协议](agent.md#10-固定契约下的分支修订)说明如何读取待证目标、修改乘子、申请切分、核对预算和导出回执。
+
+### 2.55 比较自主分支搜索
+
+需要 Lean 和 Z3。使用[两变量整数模型](../../examples/agent/fork.mps)、[根证据](../../examples/agent/fork-proposal.json)和[固定策略](../../examples/agent/fork-trial.json)演示两组在一次切分后中断，再恢复并脱离原数据库重放。运行时保管登记摘要和各份报告摘要。输出文件必须是新路径。
+
+```powershell
+function Invoke-BranchTrial {
+    $reply = python -B -m frontends.branch_trial @args
+    if ($LASTEXITCODE) { throw ($reply -join " ") }
+    $reply | ConvertFrom-Json
+}
+$dir = Join-Path $env:TEMP ("orproof-trial-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+$base = @("--source", "examples/agent/fork.mps", "--registration", "$dir/plan.json")
+$plan = Invoke-BranchTrial register @base --policy examples/agent/fork-trial.json --proposal examples/agent/fork-proposal.json
+$base += @("--pin", $plan.pin)
+$first = Invoke-BranchTrial run @base --state "$dir/state" --steps 1 --report "$dir/first.json"
+$done = Invoke-BranchTrial run @base --state "$dir/state" --resume "$dir/first.json" --expect-report $first.digest --report "$dir/done.json"
+$done.comparison
+Invoke-BranchTrial replay @base --report "$dir/done.json" --expect-report $done.digest
+```
+
+预期 `first` 的比较状态为 `incomplete`，恢复后只有 `fractional` 达标，`original_gain` 为 6。`replay` 使用全新的临时日志，返回 `solver_calls` 为 0，性能观测单列为 `not_verified`。若非计划中断导致没有最新报告，在确认两组原始数据库都由宿主保管时，可用 `run` 的 `--recover` 代替 `--resume` 和 `--expect-report`。此方式无法识别整库回滚。日志不全时不要创建同名空库续跑。
+
+按[第 2.50 节](#250-核对有界整数-mps-输入)准备 p0033。复用上面的函数与目录，用[另一份契约](../../examples/agent/p0033-trial.json)从空树开始。该例验证未改善和重复乘子被拒绝时的行为。
+
+```powershell
+$base = @("--p0033", $env:ORPROOF_P0033, "--registration", "$dir/min-plan.json")
+$plan = Invoke-BranchTrial register @base --policy examples/agent/p0033-trial.json --proposal examples/miplib/p0033-map.json
+$base += @("--pin", $plan.pin)
+$done = Invoke-BranchTrial run @base --state "$dir/min-state" --report "$dir/min.json"
+$done.comparison
+Invoke-BranchTrial replay @base --report "$dir/min.json" --expect-report $done.digest
+python -B -m unittest tests.test_branch_trial
+```
+
+两组的规则、预算和停止原因见[选择与报告字段](agent.md#11-自主选择分支与证明动作)。仅在两组都独立核验后解释差异。超时和后端版本可能影响新一轮候选。复核旧报告时使用登记的代码版本和原始输入。
+
+### 2.56 从局部取等条件选择分支
+
+先按[第 2.55 节](#255-比较自主分支搜索)运行原对照。这里复用它的 `$dir`、两份原登记及两份完成报告。登记和报告的摘要应由宿主在生成时分别保管。下例从刚运行的可信本地文件取回摘要，不能用于判断外部文件是否被替换。
+
+```powershell
+function Invoke-FaceTrial {
+    $reply = python -B -m frontends.face_trial @args
+    if ($LASTEXITCODE) { throw ($reply -join " ") }
+    $reply | ConvertFrom-Json
+}
+function Get-StudyDigest($kind, $path) {
+    python -B -c "import sys; from core.math import identity,load; print(identity(sys.argv[1],load(sys.argv[2])))" $kind $path
+}
+foreach ($case in "fork", "p0033") {
+    if ($case -eq "fork") {
+        $source = @("--source", "examples/agent/fork.mps")
+        $parent = "$dir/plan.json"
+        $old = "$dir/done.json"
+    } else {
+        $source = @("--p0033", $env:ORPROOF_P0033)
+        $parent = "$dir/min-plan.json"
+        $old = "$dir/min.json"
+    }
+    $parentPin = Get-StudyDigest "orproof.branch-trial.v1" $parent
+    $base = $source + @("--registration", "$dir/$case-face.json")
+    $reg = Invoke-FaceTrial register @base --parent $parent --parent-pin $parentPin
+    $base += @("--pin", $reg.pin)
+    $report = "$dir/$case-forced.json"
+    $new = Invoke-FaceTrial run @base --state "$dir/$case.sqlite" --report $report
+    $oldPin = Get-StudyDigest "orproof.branch-comparison.v1" $old
+    $check = Invoke-FaceTrial replay @base --report $report --expect-report $new.digest --reference $old --reference-pin $oldPin
+    $check.against
+}
+python -B -m unittest tests.test_face
+```
+
+`register` 固定原任务和新增代码，不读取旧结果。`run` 为新组单独建立数据库。若需要分段，在首次运行加 `--steps 1`。随后使用同一登记和数据库，传 `--resume`、上次报告路径、`--expect-report` 和上次返回的摘要，另用 `--report` 指向新文件。`replay` 省略 `--reference` 与 `--reference-pin` 时只重放第三组，加上两项时再重放原两组并比较。
+
+按[理由字段](agent.md#12-从部分确定的坐标选择切点)查看取等证据。以 p0033 为例，首个 `choice.edit.column` 为 22，`choice.reason.analysis.rank` 为 20。核对结果时要区分“得到更强的界”和“达到所需保证”。两组对比见 `against` 中的 `original_gain` 与 `qualified`。
+
+### 2.57 核验叶节点与坐标证明
+
+沿用[第 2.56 节](#256-从局部取等条件选择分支)的 `$dir`、`Get-StudyDigest` 和两份本地可信报告。以下命令用原始输入重建编辑前的叶节点，保存[独立回执](../language/proofs.md#7-叶节点与坐标证明的对应)，再从头重放一次。保存时使用尚不存在的文件。自定义仿射方案须在两次调用中都传入原 `--plan` 文件。
+
+```powershell
+foreach ($case in "fork", "p0033") {
+    if ($case -eq "fork") {
+        $source = @("--source", "examples/agent/fork.mps")
+    } else {
+        $source = @("--p0033", $env:ORPROOF_P0033)
+    }
+    $reg = "$dir/$case-face.json"
+    $report = "$dir/$case-forced.json"
+    $receipt = "$dir/$case-link.json"
+    $pin = Get-StudyDigest "orproof.face-trial.v1" $reg
+    $digest = Get-StudyDigest "orproof.face-report.v1" $report
+    $base = $source + @("--registration", $reg, "--pin", $pin,
+        "--report", $report, "--expect-report", $digest)
+    python -B -m frontends.face_link @base --save $receipt
+    if ($LASTEXITCODE) { throw "生成回执失败" }
+    python -B -m frontends.face_link @base --replay $receipt
+    if ($LASTEXITCODE) { throw "重放回执失败" }
+}
+python -B -m unittest tests.test_face_link
+```
+
+若使用已解包的重放包，可直接运行 `--replay`。登记和报告分别在 `forced/<case>-reg.json` 和 `forced/<case>-result.json`，回执在 `links/<case>.json`。使用宿主保管的登记与报告摘要核对 `forced/<case>-pin.txt` 和 `forced/<case>-digest.txt`。仅从待查文件重算摘要不能确认来源。包内不含原始 MPS 输入，仍需提供与实验一致的原文。
+
+预期 `status` 为 `checked`，`solver_calls` 为零。两变量例的根节点有 2 个坐标结论。p0033 的根节点与修复后的左子节点各有 13 个。命令只输出摘要，完整证明依赖见保存的 JSON。若历史中没有条件切分，返回 `E_EMPTY`。遇到 `open` 时保留未完成状态，不能把核验中断解释为反例。
+
+### 2.58 检索研究方法与追踪撤销影响
+
+沿用[第 2.56 节](#256-从局部取等条件选择分支)在本机生成的登记、报告、`$dir` 和 `Get-StudyDigest`。下面先保存方法实例，再用撤销定理的清单重放。输出文件须使用新路径。自定义仿射方案须提供原 `--plan`。核验外来文件时使用独立保管的摘要。
+
+```powershell
+$changes = "$dir/withdraw-rule.json"
+'{"withdrawn":["integer_exclusion@1"],"replace":{}}' | Out-File -LiteralPath $changes -Encoding ascii -NoClobber
+foreach ($case in "fork", "p0033") {
+    if ($case -eq "fork") {
+        $source = @("--source", "examples/agent/fork.mps")
+        $reference = "$dir/done.json"
+    } else {
+        $source = @("--p0033", $env:ORPROOF_P0033)
+        $reference = "$dir/min.json"
+    }
+    $reg = "$dir/$case-face.json"
+    $report = "$dir/$case-forced.json"
+    $saved = "$dir/$case-methods.json"
+    $pin = Get-StudyDigest "orproof.face-trial.v1" $reg
+    $digest = Get-StudyDigest "orproof.face-report.v1" $report
+    $refPin = Get-StudyDigest "orproof.branch-comparison.v1" $reference
+    $base = $source + @("--registration", $reg, "--pin", $pin,
+        "--report", $report, "--expect-report", $digest,
+        "--reference", $reference, "--reference-pin", $refPin)
+    python -B -m frontends.branch_methods @base --save $saved
+    if ($LASTEXITCODE) { throw "方法核验失败" }
+    python -B -m frontends.branch_methods @base --replay $saved --changes $changes
+    if ($LASTEXITCODE) { throw "撤销核验失败" }
+}
+python -B -m unittest tests.test_branch_methods
+```
+
+两次命令均在新会话重放三组历史行为，要求 `solver_calls` 为零。`--changes` 只计算当前清单对旧实例的影响。`--replay` 同时要求保存的完整回执与重新生成的内容一致。撤销 `integer_exclusion@1` 会使两变量例的一个实例和 p0033 的两个实例失去依据。原报告仍可重放。字段解释见[方法实例与撤销](agent.md#13-方法实例与撤销)。
+
+若使用已解包的重放包，沿用[第 2.57 节](#257-核验叶节点与坐标证明)的登记和报告。原两组报告使用 `baseline/<case>-result.json` 及对应的 `-digest.txt`。直接用 `--replay methods/<case>.json` 和 `--changes methods/<case>-changes.json` 检查包内的两项变更。两变量例移除第一行，p0033 以根乘子替换左侧乘子。原始 MPS 输入仍需另行提供。
 
 ## 3. 历史原型
 

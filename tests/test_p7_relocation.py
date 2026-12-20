@@ -14,12 +14,106 @@ class DocumentationMigration(TestCase):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         self.assertEqual(PIN, moved.CURRENT)
         self.assertEqual(freeze._stamp(lock["files"]), moved.CURRENT)
+        link = moved.link_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(link), moved.LINK_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-face-link.lock.json").read_bytes()),
+                         dict(lock, files=link, id=moved.LINK_PIN))
+        face = moved.face_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(face), moved.FACE_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-face.lock.json").read_bytes()),
+                         dict(lock, files=face, id=moved.FACE_PIN))
+        trial = moved.trial_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(trial), moved.TRIAL_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-trial.lock.json").read_bytes()),
+                         dict(lock, files=trial, id=moved.TRIAL_PIN))
+        agent = moved.agent_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(agent), moved.AGENT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-agent.lock.json").read_bytes()),
+                         dict(lock, files=agent, id=moved.AGENT_PIN))
+        review = moved.review_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(review), moved.REVIEW_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-review.lock.json").read_bytes()),
+                         dict(lock, files=review, id=moved.REVIEW_PIN))
+        branch = moved.branch_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(branch), moved.BRANCH_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-branch.lock.json").read_bytes()),
+                         dict(lock, files=branch, id=moved.BRANCH_PIN))
+        symbolic = moved.symbolic_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(symbolic), moved.SYMBOLIC_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-symbolic.lock.json").read_bytes()),
+                         dict(lock, files=symbolic, id=moved.SYMBOLIC_PIN))
+        mps = moved.mps_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(mps), moved.MPS_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-mps.lock.json").read_bytes()),
+                         dict(lock, files=mps, id=moved.MPS_PIN))
+        replication = moved.replication_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(replication), moved.REPLICATION_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-replication.lock.json").read_bytes()),
+                         dict(lock, files=replication, id=moved.REPLICATION_PIN))
+        dispatch = moved.dispatch_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(dispatch), moved.DISPATCH_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-dispatch.lock.json").read_bytes()),
+                         dict(lock, files=dispatch, id=moved.DISPATCH_PIN))
+        reformulation = moved.reformulation_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(reformulation), moved.REFORMULATION_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-reformulation.lock.json").read_bytes()),
+                         dict(lock, files=reformulation, id=moved.REFORMULATION_PIN))
+        ablation = moved.ablation_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(ablation), moved.ABLATION_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-ablation.lock.json").read_bytes()),
+                         dict(lock, files=ablation, id=moved.ABLATION_PIN))
+        session = moved.session_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(session), moved.SESSION_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-session.lock.json").read_bytes()),
+                         dict(lock, files=session, id=moved.SESSION_PIN))
+        gap = moved.gap_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(gap), moved.GAP_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-gap.lock.json").read_bytes()),
+                         dict(lock, files=gap, id=moved.GAP_PIN))
+        paths = moved.paths_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(paths), moved.PATHS_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-paths.lock.json").read_bytes()),
+                         dict(lock, files=paths, id=moved.PATHS_PIN))
+        mapped = moved.map_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(mapped), moved.MAP_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-map.lock.json").read_bytes()),
+                         dict(lock, files=mapped, id=moved.MAP_PIN))
+        separated = moved.separation_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(separated), moved.SEPARATION_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-separation.lock.json").read_bytes()),
+                         dict(lock, files=separated, id=moved.SEPARATION_PIN))
+        fixed = moved.fixed_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(fixed), moved.FIXED)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-fixed.lock.json").read_bytes()),
+                         dict(lock, files=fixed, id=moved.FIXED))
+        archived = json.loads((ROOT/"tests/p7/p7-docs.lock.json").read_bytes())
+        docs = moved.docs_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(docs), moved.DOCS)
+        self.assertEqual(archived, dict(lock, files=docs, id=moved.DOCS))
         original = moved.predecessor(lock["files"])
         self.assertEqual(freeze._stamp(original), moved.PREVIOUS)
-        self.assertEqual([k for k in original if original[k] != lock["files"][k]], [trace.LOCK])
+        self.assertEqual([k for k in original if original[k] != docs[k]], [trace.LOCK])
         inventory, _ = freeze.inventory(ROOT)
+        inventory = moved.docs_inventory(inventory)
         for name, (_, expected) in moved.PAIRS.items():
             self.assertEqual(inventory[name], expected, name)
+
+    def test_unreviewed_development_edits(self):
+        inventory, _ = freeze.inventory(ROOT)
+        for name in [*moved.BRANCH_METHODS, *moved.FACE_LINK, *moved.FACE_TRIAL, *moved.BRANCH_TRIAL,
+                     *moved.BRANCH_TRIAL_EDITS, *moved.BRANCH_AGENT,
+                     *moved.BRANCH_REVIEW, *moved.BRANCH_REVIEW_EDITS, *moved.BRANCH_BOUND,
+                     *moved.SYMBOLIC_MAP, *moved.SYMBOLIC_MAP_EDITS,
+                     *moved.MPS_INPUT, *moved.MPS_INPUT_EDITS,
+                     *moved.REPLICATION, *moved.REPLICATION_EDITS,
+                     *moved.DISPATCH, *moved.DISPATCH_EDITS,
+                     *moved.REFORMULATION, *moved.REFORMULATION_EDITS,
+                     *moved.ABLATION, *moved.ABLATION_EDITS, *moved.SESSION, *moved.SESSION_EDITS,
+                     *moved.RATIO_SEARCH,
+                     *moved.PATHS, *moved.PARSER, *moved.STUDY_REPLAY, *moved.FIXED_MAP,
+                      *moved.SEPARATION, *moved.ADDED, *moved.DEVELOPMENT]:
+            with self.subTest(name=name), self.assertRaises(Mismatch):
+                moved.predecessor({**inventory, name:"0"*64})
 
     def test_only_six_theory_references_moved(self):
         archive = ROOT / "docs/legacy/p7-public"
@@ -33,7 +127,7 @@ class DocumentationMigration(TestCase):
 
     def test_replay_rejects_third_digests_and_cross_version_substitution(self):
         name = "tests/p7/unweighted.py"
-        old, new = moved.PAIRS[name]
+        old, new = moved.PAIRS[name][0], moved.DEVELOPMENT[name][1]
         saved = dict(kind="test", digest=old)
         live = dict(baseline=PIN, additions={name:dict(kind="test", digest=new)})
         moved.check_extension(live, name, saved, moved.PREVIOUS, "/history/")

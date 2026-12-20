@@ -196,6 +196,22 @@ class AllocationPortfolio(TestCase):
         with self.assertRaisesRegex(Diagnostic, "E_SHAPE"):
             generate(DATA, dict(orders=2, buckets=3, eligible=7), 0)
 
+    def test_historical_binding_is_archive_only(self):
+        from library.allocation.study import _study_template
+        saved = load(PLAN.parent/"results.json")
+        self.assertEqual(_study_template(None), DATA)
+        self.assertEqual(_study_template(dict(saved,digest="0"*64)), DATA)
+        self.assertEqual(_study_template(saved)["rules"]["BR03"]["source"],
+                         "docs/production-case.md#Table 1-1-1")
+        changed = deepcopy(DATA)
+        changed["rules"]["BR03"]["revision"] = "2"
+        with patch("library.allocation.study.load", return_value=changed):
+            with self.assertRaisesRegex(Diagnostic,"E_SCOPE"):
+                study(PLAN_SPEC,saved)
+        saved["runs"][0]["summary"]["upper"] = -1
+        with self.assertRaisesRegex(Diagnostic,"E_REPLAY"):
+            study(PLAN_SPEC,saved)
+
     def test_study_retains_failures_and_replays_all_modes(self):
         saved = load(PLAN.parent/"results.json")
         with patch("library.allocation.study.run", side_effect=AssertionError):

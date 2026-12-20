@@ -5,7 +5,7 @@
     "BR01": {
       "revision": "1",
       "owner": "交付负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "每笔订单按需求件数完整交货",
       "hardness": "hard",
       "priority": 1,
@@ -14,7 +14,7 @@
     "BR02": {
       "revision": "1",
       "owner": "生产负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
       "hardness": "hard",
       "priority": 1,
@@ -23,7 +23,7 @@
     "BR03": {
       "revision": "1",
       "owner": "交付负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "完成班次不得晚于订单交期",
       "hardness": "hard",
       "priority": 1,
@@ -32,7 +32,7 @@
     "BR04": {
       "revision": "1",
       "owner": "生产负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "每条锁定分配为下限，不另扣容量",
       "hardness": "hard",
       "priority": 1,
@@ -41,7 +41,7 @@
     "BR05": {
       "revision": "1",
       "owner": "采购负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "额外桶各最多申请两件，待批场景只作测算",
       "hardness": "hard",
       "priority": 1,
@@ -50,7 +50,7 @@
     "BR06": {
       "revision": "1",
       "owner": "计划负责人",
-      "source": "docs/production-case.md#Table 1-1-1",
+      "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
       "interpretation": "先最小化费用，同价时最小化变动件数",
       "hardness": "objective",
       "priority": 2,
@@ -102,7 +102,7 @@
   },
   "provenance": {
     "kind": "synthetic",
-    "source": "docs/production-case.md#Table 2-1-1",
+    "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
     "observed_at": "2026-12-20T06:00:00+08:00",
     "valid_until": "2026-12-20T08:00:00+08:00"
   },

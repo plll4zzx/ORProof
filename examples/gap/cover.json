@@ -1,0 +1,93 @@
+{
+  "schema": "orproof.gap.v1",
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "CNY",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "variables": [
+      {
+        "name": "a",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "b",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "c",
+        "lo": 0,
+        "hi": 1
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "ab",
+        "rows": [
+          {
+            "rule": "required",
+            "coefficients": [
+              1,
+              1,
+              0
+            ],
+            "sense": "ge",
+            "rhs": 1
+          }
+        ]
+      },
+      {
+        "name": "bc",
+        "rows": [
+          {
+            "rule": "required",
+            "coefficients": [
+              0,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          }
+        ]
+      }
+    ],
+    "direction": "minimize",
+    "objective": [
+      6,
+      5,
+      6
+    ],
+    "constant": 0
+  },
+  "ratio": 2,
+  "seed": [
+    "ab"
+  ],
+  "constructor": {
+    "extent": 2,
+    "guard": true,
+    "score": "index",
+    "return": {
+      "a": [
+        "-",
+        1,
+        "picked"
+      ],
+      "b": "picked",
+      "c": [
+        "-",
+        1,
+        "picked"
+      ]
+    }
+  },
+  "allow": [
+    "change_program",
+    "provide_proof"
+  ],
+  "fuel": 10000
+}

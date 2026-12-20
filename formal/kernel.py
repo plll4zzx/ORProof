@@ -14,8 +14,10 @@ def digest(data):
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def lake(root, *args):
+def lake(root, *args, module_dir=None):
     env = os.environ.copy()
+    if module_dir is not None:
+        env["LEAN_PATH"] = str(module_dir)
     if os.name == "nt" and PORTABLE.is_dir():
         env["PATH"] = str(PORTABLE) + os.pathsep + env["PATH"]
         binary = str(PORTABLE / "lake.exe")
