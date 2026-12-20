@@ -9,6 +9,8 @@ from dataclasses import dataclass
 
 from core.math import Diagnostic, Vector
 from formal.loops import _and, _require
+from core.program.lower import SEARCH_OPS
+from formal import frontier
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,8 @@ class Context:
         self.loops = ()
         self.heads = {}
         self.proc_rank = None
+        self.region = {}
+        self.focused = False
 
     def fresh(self, kind, size=None):
         base = kind.element if isinstance(kind, Vector) else kind
@@ -62,6 +66,8 @@ class Context:
             return str(t.value) if type(t.value) is bool else integer(t.value)
         if op == "global":
             _require(t.value in env, t.path, "bound slot", t.value)
+            if self.region and t.value in (self.region["first"],self.region["last"]):
+                self.checks.append(f"0 < {self.env[self.region['free']]}")
             return env[t.value]
         if op == "local":
             _require(0 <= t.value < len(bound), t.path, "bound sum index", t.value)
@@ -121,6 +127,8 @@ class Generator:
         self.all_actions = current.analysis.contract.actions == "all"
         self.procs = {p.name:p for p in self.program.procedures}
         self.nodes = []
+        self.bounded = current.analysis.contract.stop == 'bounded'
+        self.region_rules = []
         self.contexts = {}
         self.visits = 0
         self.links = {}
@@ -185,10 +193,13 @@ class Generator:
         frame = b.path+"#frame"
         head.uses.add(frame)
         for slot in self.graph["sites"][frame]["writes"]:
-            if slot in head.env:
+            if slot in head.env and slot not in head.region.values():
                 old_value = head.env[slot]
                 size = old_value.length if isinstance(old_value, Array) else None
                 head.env[slot] = head.fresh(self.layout[slot], size)
+        if head.region:
+            frontier.cut(head)
+            frontier.tick(head)
         # Bind a semantic cut to entry symbols before the first body update.
         head.heads[pc] = head.env.copy()
         conditions = [head.expr(t) for t in inv]
@@ -285,6 +296,13 @@ class Generator:
             b = self.proc.blocks[pc]
             ctx.uses.add(b.path+"#step")
             op = b.op
+            frontier.tick(ctx)
+            if op in SEARCH_OPS:
+                frontier.search(self, b, ctx)
+                if op in ("finish","suspend"):
+                    return
+                pc = b.next
+                continue
             if op == "while":
                 return self.loop(pc, b, ctx)
             if op == "choose":

@@ -118,7 +118,7 @@ def evaluate(snapshot, warm, cold):
                            local=loc["status"], reused=len(reused), rechecked=len(sites-reused),
                            steps=leaf["cost"]["total"]["steps"])
         expected_status = {"empty":"failed","any":"refuted","delete":"refuted"}.get(key,"proved")
-        local_status = {"empty":"open","boxes":"unsupported"}.get(key,"local_only")
+        local_status = {"empty":"open"}.get(key,"local_only")
         check(row["verdict"]==expected_status and loc["status"]==local_status and row["family"]=="open"
               and row["cost_theorem"]=="open", "/cases/"+key,"expected scope and verdict")
 
@@ -153,10 +153,26 @@ def evaluate(snapshot, warm, cold):
           {(0,):"refuted",(1,):"proved"}, "/actions","default success cannot discharge all actions")
 
     # Check the global cover and the DP source/trace separately from the finite exit theorem.
-    box = choice(rows["boxes"])["execution"]["exit"]
+    search = choice(rows["boxes"])
+    box = search["execution"]["exit"]
+    regions = search["proof"]["regions"]
+    local = rows["boxes"]["local"]
+    rules = local["frontier"]
+    check(rules["status"]=="conditional" and rules["coverage"]=="open"
+          and {b["op"] for b in rules["bindings"]}==
+          {"frontier","visit","split","exclude","prune","finish","suspend"}
+          and all(b["obligation"] in rows["boxes"]["compiled"]["goal_refs"]
+                  and b["theorem"] in rules["axioms"] for b in rules["bindings"])
+          and len(rules["axioms"])==15 and local["proved"]==21 and not local["pending"]
+          and "ORProof.Frontier.total" in rules["axioms"] and rules["refinement"]=="open"
+          and regions["status"]=="proved" and regions["scope"]=="instance_region_premises"
+          and regions["subject"]==rows["boxes"]["compiled"]["subject_ref"]
+          and regions["events"]==identity("box-events.v1",search["execution"]["output"]["certificate"]["events"])
+          and regions["counts"]==dict(split=24,exclude=12,prune=11,visit=2)
+          and len(regions["axioms"])==len(regions["goals"])==49,
+          "/boxes/premises","local checks and independent numerical facts for every rule")
     check(box["coverage"]=="box_cover" and box["bounds"]=={"lower":15,"upper":15}
-          and box["frontier_size"]==0 and box["conclusion"]=="optimal"
-          and rows["boxes"]["local"]["diagnostic"]["actual"]=="frontier", "/boxes","closed global cover")
+          and box["frontier_size"]==0 and box["conclusion"]=="optimal", "/boxes","closed global cover")
     trace = rows["table"]["trace_proof"]
     check(trace["status"]=="proved" and trace["guarantee"]=="optimal" and trace["event_count"]==370
           and trace["subject"]==rows["table"]["compiled"]["subject_ref"]
@@ -189,7 +205,7 @@ def combine(version,warm,cold):
     summary = evaluate(snapshot,warm["work"],cold["work"])
     return dict(schema=SCHEMA, version=version, status="matched", acceptance="open", summary=summary,
                 evidence=snapshot, warm=warm["work"], cold=cold["work"],
-                remaining=["frontier_local_translation","general_runtime_refinement","cost_theorems",
+                remaining=["frontier_runtime_refinement","general_runtime_refinement","cost_theorems",
                            "other_algorithm_classes","independent_safety_review"])
 
 

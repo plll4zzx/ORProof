@@ -163,6 +163,9 @@ def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
                 raise Diagnostic("E_KERNEL", "/proof", "instance declarations and audit", log[-1500:])
             if session is not None and result["status"] == "proved":
                 session[key] = deepcopy(axioms)
+        if any(b.op=="frontier" for p in current.revision.program.procedures for b in p.blocks):
+            from formal.box_trace import check as check_regions
+            result["regions"] = check_regions(current,execution,result["unit"])
         if trace_text is not None:
             from library.pack_trace import check
             result["structured_trace"] = check(current, execution, trace_text)

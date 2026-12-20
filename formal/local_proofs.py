@@ -4,7 +4,7 @@ from copy import deepcopy
 from core.dependencies import program_graph
 from core.math import Diagnostic, identity
 from core.program.implementation import interpreter
-from formal import cutpoints, kernel
+from formal import cutpoints, kernel, frontier
 from formal.local_goals import Generator
 from formal.obligations import _batch
 
@@ -51,6 +51,11 @@ class LocalSession:
 
     def check(self, current, env):
         graph = program_graph(current)
+        search = any(b.op=="frontier" for p in current.revision.program.procedures for b in p.blocks)
+        if search:
+            env = deepcopy(env)
+            env["frontier"] = {n:kernel.digest((kernel.ROOT/n).read_text(encoding="utf8"))
+                               for n in frontier.SOURCES}
         scope = identity("local-context.v1", [graph["scope"], env, HEADER, TACTIC])
         report = dict(schema="orproof.local-lemmas.v1", scope=scope, environment=env,
                       subject=current.revision.program.bind(current.analysis).id,
@@ -78,6 +83,8 @@ class LocalSession:
             else:
                 pending[name] = f"theorem {name} {node['proposition']} := {proof}\n"
         attempts = []
+        if generator.region_rules:
+            report["frontier"] = frontier.audit(generator, attempts)
         if pending:
             # On tactic failure, _batch rechecks the independent leaves in a
             # clean module. Never retain declarations from a failed invocation.

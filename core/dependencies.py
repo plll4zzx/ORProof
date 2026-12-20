@@ -6,17 +6,23 @@ def loop_writes(procedure, header):
     """Overapproximate writes on the true edge up to, but not past, this back edge.
 
     The lowerer emits structured control flow and assigns a fresh slot to every
-    declaration and call result. Only update and choose overwrite existing slots.
+    declaration and call result. Search instructions also overwrite implicit fields.
     Follow both successors of an inner loop, choice or conditional, including
     paths that may return early. No source location is used to infer control flow.
     """
     seen, pending, slots = {header}, [procedure.blocks[header].next], set()
+    root = procedure.blocks[procedure.entry]
+    fields = dict(root.args[0]) if root.op=="frontier" else {}
+    if fields:
+        slots.add(fields["left"])
     while pending:
         pc = pending.pop()
         if pc < 0 or pc in seen:
             continue
         seen.add(pc)
         block = procedure.blocks[pc]
+        if fields and block.op in ("split","visit","exclude","prune","focus"):
+            slots.update(slot for key,slot in fields.items() if key!="bounded")
         if block.op == "update":
             slots.update(slot for slot, _, _ in block.args)
         elif block.op == "choose":

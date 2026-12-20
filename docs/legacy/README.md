@@ -545,9 +545,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_monitor tests.test_loo
 
 ## 46. 三类算法修改的核验对照
 
-[当前清单](../../checks/p7.lock.json)保护 601 项。在[执行清单](../../tests/p7/p7-monitor.lock.json)上增加[对照入口](../../checks/m2.py)、[路径与复用检查](../../formal/changes.py)、[测试](../../tests/test_m2.py)和 11 份程序、任务与配置。调整实例核验器，允许对每条路径分别检查决策，同一修订的局部命题只核验一次。旧报告不包含完整修改对照。
+[修改对照清单](../../tests/p7/p7-changes.lock.json)保护 601 项。在[执行清单](../../tests/p7/p7-monitor.lock.json)上增加[对照入口](../../checks/m2.py)、[路径与复用检查](../../formal/changes.py)、[测试](../../tests/test_m2.py)和 11 份程序、任务与配置。调整实例核验器，允许对每条路径分别检查决策，同一修订的局部命题只核验一次。旧报告不包含完整修改对照。
 
 ```powershell
 python -B -m checks.freeze --expect 13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd
 python -B -m unittest tests.test_p7_relocation tests.test_m2
+```
+
+## 47. 搜索前沿的局部义务与区域核验
+
+[当前清单](../../checks/p7.lock.json)保护 605 项。在[修改对照清单](../../tests/p7/p7-changes.lock.json)上增加[Lean 搜索规则](../../formal/ORProof/Frontier.lean)、[前沿局部义务](../../formal/frontier.py)、[区域核验](../../formal/box_trace.py)和[正反例](../../tests/test_frontier.py)。更新循环写集合、局部生成与核验、实例核验和 M2 对照。`b1be759` 的对照报告在原清单下独立重放一致，摘要为 `290d089ba4b9c5af89779e6536e332c96c7f18efc00331a35028ae76919a6c59`。该版本未生成前沿局部证明。
+
+```powershell
+python -B -m checks.freeze --expect cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162
+python -B -m unittest tests.test_p7_relocation tests.test_frontier tests.test_box_search
 ```

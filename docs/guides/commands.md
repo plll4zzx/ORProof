@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd
+python -B -m checks.freeze --expect cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162
 ```
 
 ## 2. 当前开发入口
@@ -969,6 +969,18 @@ python -B -X utf8 -m checks.m2 replay --expect $env:ORPROOF_BASELINE --report .t
 ```
 
 重放会重新执行两组核验。预期 `replayed` 且 `acceptance` 仍为 `open`。检查[删除动作的反例](../examples/knapsack.md#9-删去最优动作之后)、调度评分、读取未来信息、三种精确程序的目标差异，以及先做共同决策与逐情景决策的区别。`summary` 内的步数只对应默认路径。`evidence.records` 保存全部已查路径。
+
+查看分支搜索时，分别读取[控制路径条件和实例命题](../language/proofs.md#15-搜索前沿与区域证明)。在第 2.65 节报告生成后执行以下命令。
+
+```powershell
+$boxes = (Get-Content -Raw -Encoding UTF8 .tools/m2.json | ConvertFrom-Json).evidence.records.boxes
+$boxes.local.proved
+$boxes.local.frontier.status
+$boxes.paths[$boxes.selected].proof.regions.counts
+python -B -X utf8 -m unittest tests.test_frontier tests.test_box_search
+```
+
+预期局部条件通过 21 条，规则状态为 `conditional`。实例共有 49 条区域记录。对照中的非搜索程序不产生 `regions` 字段。
 
 ## 3. 历史原型
 

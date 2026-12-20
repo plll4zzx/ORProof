@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
+CURRENT = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
+CHANGE_PIN = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
 MONITOR_PIN = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
 CUT_PIN = "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
 SURFACE_PIN = "50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a"
@@ -110,7 +111,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "524db6289e556afac6992467238338a7a3d614af460e2606c73cb5f59a35045b"
+    "a126595f94e56c0db6ff8c5987202f1c6a4c5a66756de3e6572b96883c27ebf1"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -878,7 +879,48 @@ CHANGE_EDITS = {
 }
 
 
+FRONTIER_SOURCES = {
+    "formal/ORProof/Frontier.lean": "f2d14050b3af197ce5a3a190fecabde652edb2649509417b1cb43211903b3887",
+    "formal/box_trace.py": "5d08120649def458dc99bbc220b813a3c2c3c3037a3658d564ea7346365c7006",
+    "formal/frontier.py": "1a206b37ce1c3d5abe984b8ed8400f50bbbc93f78f8074b9f769223ddd70f2f1",
+    "tests/test_frontier.py": "58af25a4721777fc7eabcb2076f4fc7424ca7beee506df93c1d57f1b4ef18479"
+}
+FRONTIER_EDITS = {
+    "checks/m2.py": [
+        "a068b7644984534f1101a6f2a788e89fe7e15dfd5ddc5606dff9aacfcc192c03",
+        "74aa764bf649db51ab87985c1d62ef9d68c1bb08fea94247e5c2b7e7bb3f3efb"
+    ],
+    "core/dependencies.py": [
+        "a026ea6632f915ede0a018a29154c554a7d3bee9c34a4185e7795e1055c3cfc3",
+        "ec2ec28ad82df35c36cb1bcdce83a1049f7264b2e66e3842c41e36fe7b7cb6cf"
+    ],
+    "formal/local_goals.py": [
+        "67c3672f8b470d8d2b5836023399309d4fb18ceb5d13b4bfeb9719c1e02ab68b",
+        "ef0815c8773fe83712dafdb19651754928e084ab457b2a2290ea485af9b48f73"
+    ],
+    "formal/local_proofs.py": [
+        "11f14560c2cc218192e16200a5e5a8e70112bed4c314f11bc60751224c651191",
+        "91923a89e4151bf3820dd543b545efdbae993aa9f3779730857649feb97578be"
+    ],
+    "formal/revision.py": [
+        "1ca439589f13eb080124dafda118f6d5d834fe70f0d066921b6ccfac56c1fd72",
+        "32b679eb4f3b8a7ab128e6f7f2e88fa998759a6975aa74565d62b83ec555c0e5"
+    ]
+}
+
+
+def change_inventory(files):
+    previous = dict(files)
+    for name, digest in FRONTIER_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/frontier/"+name, "missing or changed frontier source")
+    for name, (old, new) in FRONTIER_EDITS.items():
+        require(previous.get(name) == new, "/frontier/"+name, "missing or changed frontier binding")
+        previous[name] = old
+    return previous
+
+
 def monitor_inventory(files):
+    files = change_inventory(files)
     previous = dict(files)
     for name, digest in CHANGE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/changes/"+name, "missing or changed comparison source")
