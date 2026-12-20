@@ -1,0 +1,17 @@
+program v1
+
+algorithm MinimumCover() implements host
+  frontier q
+  while 0 < q invariant q <= q_rank decreases q_rank
+    focus q at q - 1
+    if q_empty
+      exclude q
+    else
+      if q_prunable
+        prune q
+      else
+        if q_free == 0
+          visit q
+        else
+          split q on q_last
+  finish q

@@ -1,0 +1,9 @@
+program v1
+
+algorithm MatchCover() implements host
+  state selected = fill(n, 0)
+  state edge = 0
+  while 0 < maximum(e, m, 1 - (selected[left[e]] + selected[right[e]]), 0) invariant sum(v, n, selected[v]) <= n decreases n - sum(v, n, selected[v])
+    choose edge in range(m) where selected[left[edge]] + selected[right[edge]] == 0 prefer edge
+    update selected[left[edge]] = 1, selected[right[edge]] = 1
+  return x = selected

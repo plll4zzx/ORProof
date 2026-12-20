@@ -1,0 +1,29 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat",
+    "m": "Nat",
+    "left": ["Vec", "m", "Nat"],
+    "right": ["Vec", "m", "Nat"]
+  },
+  "decisions": {"x": {"type": ["Vec", "n", "Nat"], "domain": [0, 1]}},
+  "assumptions": [
+    ["<=", ["maximum", "e", "m", ["+", 1, ["at", "right", "e"]], 0], "n"],
+    ["<=", ["maximum", "e", "m",
+      ["-", ["+", 1, ["at", "left", "e"]], ["at", "right", "e"]], 0], 0],
+    ["<=", ["maximum", "i", "m", ["sum", "j", "m",
+      ["max", 0, ["-", 1, ["max",
+        ["max", ["-", ["at", "left", "i"], ["at", "left", "j"]],
+                ["-", ["at", "left", "j"], ["at", "left", "i"]]],
+        ["max", ["-", ["at", "right", "i"], ["at", "right", "j"]],
+                ["-", ["at", "right", "j"], ["at", "right", "i"]]]
+      ]]]], 0], 1]
+  ],
+  "constraints": [
+    ["<=", ["maximum", "e", "m", ["-", 1, ["+",
+      ["at", "x", ["at", "left", "e"]], ["at", "x", ["at", "right", "e"]]
+    ]], 0], 0]
+  ],
+  "objective": ["sum", "v", "n", ["at", "x", "v"]],
+  "direction": "minimize"
+}
