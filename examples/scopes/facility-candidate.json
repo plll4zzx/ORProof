@@ -1,0 +1,24 @@
+{
+  "claim": "feasible",
+  "open": {
+    "east": 1,
+    "west": 1
+  },
+  "parts": {
+    "A": {
+      "status": "feasible",
+      "flow": {
+        "east": 2,
+        "west": 0
+      }
+    },
+    "B": {
+      "status": "feasible",
+      "flow": {
+        "east": 0,
+        "west": 2
+      }
+    }
+  },
+  "value": 10
+}

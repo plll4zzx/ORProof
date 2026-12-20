@@ -6,7 +6,10 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15"
+CURRENT = "aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201"
+TASK_PIN = "0ac3d621d052eb391fb7476f02612755b5b3d63d70f8253a104959f3f6852403"
+STRICT_PIN = "33e575d8f4ae272d63da72946fc21dfea0afc03eee70b020043185443fee24ef"
+METHODS_PIN = "95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15"
 LINK_PIN = "3a51e75a1a09975a7a4a3d6082e60d0bab26e96470a951b7a244c9cd2d768760"
 FACE_PIN = "101f1d5cf4d420f69d3a715a9f3990bea7fb9ee0bc69c3f81185c70f32f14a58"
 TRIAL_PIN = "eaea7079aa5fb7258d9ef5051e07e56eaa79a29d04519c4a3346e6e392d87920"
@@ -73,7 +76,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "625191e6ff7e3b0f5380663eeb2427fe8c8120b9dee5d60c822a278b86807137"
+    "76b7af018a4c83a19b9536d1b6fa58766dbf7002846eecede18b62013aced1ae"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -417,7 +420,100 @@ BRANCH_METHODS = {
 }
 
 
+STRICT_BOUND = {
+  "core/synthesis/strict_bound.py": "db09cb07a09f44ffad19a2e1715b28c6ca279c4774b57eefbfe94135a5d0d5ef",
+  "formal/ORProof/StrictBound.lean": "73e16de7248d54b19f5ec08683e8647c821a4b60fa75fd8a23521486e78702bb",
+  "formal/strict_bound.py": "2414514640ae2077c8b8083b25e9762b719028f2aa34e6decc0530db658deeb7",
+  "frontends/strict_bound.py": "1e28ea370dcd63e588a36d7367021f370b36c696f19e10ce04080e3c1f6709c9",
+  "tests/test_strict_bound.py": "60460a665ab65648be197b5b45b016bf06b3e24f11d8875cf89d00fd97f32072"
+}
+
+
+TASK_REVISIONS = {
+  "core/revision.py": "de75b0ca7ca57af67b27de9e2c65b4d80c85e35f50db901a6c54c75f3731e07e",
+  "core/transforms/permutation.py": "38468a2b3928451e45c302c28d612929ada2ac5d279d69fce086072b72c0955d",
+  "examples/tasks/columns.json": "f64d63f7474d5f6f49e1eaac632ea7412ef34be4d119756faae934ce1bbbe09b",
+  "examples/tasks/longest.json": "8f6d3626ed23b9ea3df176ab58535437e6310fc4719c0bb74e5753234afc7084",
+  "examples/tasks/pack-changes.json": "7ea8b1600e989638f7565a86fccf6bab82746f277b23c36b571b79d5e035b250",
+  "examples/tasks/pack-swapped.json": "bb4fac1716dd83b04aefaf7b5b62762d71e9e99db3c4a80b9a46e30f85121650",
+  "examples/tasks/pack.json": "5ee5b834d1a167705be5c1bb0cf4ee2c37f0b50d78250235230061aa4056935c",
+  "examples/tasks/schedule-changes.json": "e28f6203853477dcfd9b410e36e8dc452e7aa96382a3ac003dd348ad20b5b19d",
+  "examples/tasks/schedule-longest.json": "d4167c631854bde5b4f86b349a08fa12905f9991210125443894e1800dede5a5",
+  "examples/tasks/schedule.json": "43dfb5e6118aba335a34b4e7b804412a24808badae0fb4e2e05f1c62654c9319",
+  "examples/tasks/swapped.json": "fcac1bec3d6b71492c27340996708d400996dc1f02b8ebcfc2816bc56a605848",
+  "examples/tasks/three.json": "240c1cd19f82f3a93c364c267d13cc30077b260c1965ca1a896e0d7a09552006",
+  "formal/revision.py": "8f0dcc02d3c197ccd6eeb8b36a521048ee477112eee4b5ba64b9d14c8e748289",
+  "frontends/task.py": "85b8323c8d7e99c900504279864488e6ba069ff9c890b12141266ef56633f382",
+  "library/instance_lemmas.json": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e",
+  "tests/test_revision.py": "4b238ac07af54f3c5b9cf463d85d81ec5d4bde22031e944dda3367858aa33839"
+}
+
+
+SCOPE_SOURCES = {
+  "core/analysis/scopes.py": "2d1d62ead1200785071163ad811c01c9f18e8fa1969be4c3dc0f7fca29564695",
+  "core/fixed_binding.py": "72645133b628e5faf73f2d08bb79c92aad7c0a0688940a10216e048873194557",
+  "examples/scopes/expected-candidate.json": "413ccb2c637c478722fb4d7502bc6db4a6cea8a1eb7d228ca99739f5ff0b00a1",
+  "examples/scopes/expected.json": "b5703edee0f704f04ace5146849d823063a8c063e9936a03d4dc1d0fe897fbd9",
+  "examples/scopes/facility-candidate.json": "835c8aef0f7c38fe95fd1e3a559ca08550dc6e210ea24263f2e4ddea3f8fb177",
+  "examples/scopes/facility.json": "4ada9464e111463ad7db7b6abc1f86662378d771d8f5686732a8c7a5ab7e505a",
+  "examples/scopes/inventory-candidate.json": "413ccb2c637c478722fb4d7502bc6db4a6cea8a1eb7d228ca99739f5ff0b00a1",
+  "examples/scopes/inventory.json": "6af223a6f6597b12b800b832e09ba790b27046e93f7a82910ec199edd0f7df56",
+  "examples/scopes/online-candidate.json": "0304521fa1cf38affc169eb2a7102b84625a6f8a39adaf2d2d1a097224894b0c",
+  "examples/scopes/online.json": "4f34a565b26ea253e68574831049bd4997948a24cec04353022befb44cbe49f5",
+  "examples/scopes/quadratic-candidate.json": "82c8fa85e5d6bc6fbc200ae032f48e77af795e18225c9ff7908e2171c3a772ad",
+  "examples/scopes/quadratic.json": "cd8eaf878c6f37d48e5ac4bff8ac81bd39c9bc09613cf9bc18d45739e014f74e",
+  "examples/scopes/quartic-candidate.json": "159724a8bb7145e9393c4cfc29153996c0ebba8acefb3d9a9a512c806d91bdd0",
+  "examples/scopes/quartic.json": "338b3be55610056d995d74fe90f8116a1cdd22d6ea96bffc5e0056b6b0f5133a",
+  "examples/scopes/single-item-candidate.json": "261bab047a1b5c28401efe8c3f6d3e2728dbcd744fffd79696411763140a6d4b",
+  "examples/scopes/single-item.json": "e35ce3dee1e1763df73ae86e7c167999d33308a6791dc937664c8b1e89a1ad5a",
+  "examples/tasks/box-analysis.json": "d187cb50236b05cf2cb63bcb34110b8463a0e2cfa19d75d2ed18d773df20d872",
+  "examples/tasks/periods-ab-model.json": "606f3a0ba0783aae9452cd2f2313323d3366a68000f53e09687455a5e21c1063",
+  "examples/tasks/periods-ab.json": "12bac613034c69baf2b8536f455935a89ff749dacd10619c0cf02df181812700",
+  "examples/tasks/periods-bc-model.json": "3f44c16f725581d123d82caa340a5f522a5210b49e4c5b81d4b777c011239233",
+  "examples/tasks/periods-bc.json": "ea82ef54663955e8ca393b7cbe248c21e3f1dd66cec1cc651ae6c9f4a299c0e8",
+  "formal/fixed_binding.py": "64ef2daab1a6fed965dbc5c8d3ac869c8dc180017a58a231456ec21b0c483550",
+  "library/allocation/projection.py": "cb5363532065511de1e1fa83a202e79dbb6af92b9209e03d7dea0b3c33aab5f5",
+  "tests/test_fixed_binding.py": "2f0b1eeb8ffcd4e3f92de478d113a4305ed92af9e009e7e3ce4f4171b7b09be9",
+  "tests/test_scopes.py": "71292e1e38bf956eb1283d8f62250489764d84023685f613944bb77d6c31532a"
+}
+SCOPE_EDITS = {
+    "core/revision.py": [
+        "de75b0ca7ca57af67b27de9e2c65b4d80c85e35f50db901a6c54c75f3731e07e",
+        "4dccde3470e4f319e56c53a3d3951d4694ada58ac5ce54cf60e13f1d3271573a"
+    ],
+    "frontends/task.py": [
+        "85b8323c8d7e99c900504279864488e6ba069ff9c890b12141266ef56633f382",
+        "143c4494af947cbcac7788eba6140b7009b066a05876d31f922bbc240ac4a9e3"
+    ]
+}
+
+
+def task_inventory(files):
+    for name, digest in SCOPE_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed scope source")
+    previous = {name: digest for name, digest in files.items() if name not in SCOPE_SOURCES}
+    for name, (old, new) in SCOPE_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed adapter integration")
+        previous[name] = old
+    return previous
+
+
+def strict_inventory(files):
+    files = task_inventory(files)
+    for name, digest in TASK_REVISIONS.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed task revision source")
+    return {name: digest for name, digest in files.items() if name not in TASK_REVISIONS}
+
+
+def methods_inventory(files):
+    files = strict_inventory(files)
+    for name, digest in STRICT_BOUND.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed strict bound source")
+    return {name: digest for name, digest in files.items() if name not in STRICT_BOUND}
+
+
 def link_inventory(files):
+    files = methods_inventory(files)
     for name, digest in BRANCH_METHODS.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed branch methods source")
     return {name: digest for name, digest in files.items() if name not in BRANCH_METHODS}

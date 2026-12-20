@@ -1,0 +1,142 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "8f1f38e502725c22b2f3a0b63ce6b3755a9ee8c9241e282ef7d48ded5b802bec",
+    "base": "66b53b4abd4c4a1b4434ce41766c1e797fd9130cf1927676f717ef050551f011",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "value_function",
+        "body": [
+          {
+            "name": "Best",
+            "params": [
+              [
+                "i",
+                "Nat"
+              ],
+              [
+                "room",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [
+              [
+                "and",
+                [
+                  "<=",
+                  "i",
+                  "n"
+                ],
+                [
+                  "<=",
+                  0,
+                  "room"
+                ]
+              ]
+            ],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ]
+            ],
+            "decreases": [
+              "-",
+              "n",
+              "i"
+            ],
+            "body": [
+              [
+                "if",
+                [
+                  "==",
+                  "i",
+                  "n"
+                ],
+                [
+                  [
+                    "return",
+                    0
+                  ]
+                ],
+                []
+              ],
+              [
+                "call",
+                "skip",
+                "Best",
+                [
+                  [
+                    "+",
+                    "i",
+                    1
+                  ],
+                  "room"
+                ]
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "at",
+                    "w",
+                    "i"
+                  ],
+                  "room"
+                ],
+                [
+                  [
+                    "call",
+                    "take",
+                    "Best",
+                    [
+                      [
+                        "+",
+                        "i",
+                        1
+                      ],
+                      [
+                        "-",
+                        "room",
+                        [
+                          "at",
+                          "w",
+                          "i"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "return",
+                    [
+                      "max",
+                      [
+                        "+",
+                        [
+                          "at",
+                          "v",
+                          "i"
+                        ],
+                        "take"
+                      ],
+                      "skip"
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "skip"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

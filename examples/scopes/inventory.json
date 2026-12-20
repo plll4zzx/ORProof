@@ -1,0 +1,74 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "histories",
+    "observations": {
+      "D": 1
+    },
+    "decisions": {
+      "q": {
+        "stage": 0,
+        "values": [
+          0,
+          1,
+          2
+        ],
+        "irrevocable": true
+      }
+    },
+    "histories": [
+      {
+        "values": {
+          "D": 0
+        },
+        "probability": {
+          "rat": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "values": {
+          "D": 2
+        },
+        "probability": {
+          "rat": [
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "objectives": [
+      {
+        "direction": "minimize",
+        "term": [
+          "max",
+          [
+            "-",
+            "q",
+            "D"
+          ],
+          0
+        ]
+      },
+      {
+        "direction": "minimize",
+        "term": [
+          "max",
+          [
+            "-",
+            "D",
+            "q"
+          ],
+          0
+        ]
+      }
+    ],
+    "request": "complete_front",
+    "order": "pareto",
+    "aggregation": "expectation",
+    "adversary": "none"
+  }
+}

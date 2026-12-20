@@ -1,0 +1,29 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "polynomial",
+    "variable": "x",
+    "direction": "minimize",
+    "claim": "global",
+    "convexity": "required",
+    "interval": [
+      1,
+      null
+    ],
+    "coefficients": [
+      0,
+      0,
+      1
+    ],
+    "stop": {
+      "metric": "residual",
+      "tolerance": {
+        "rat": [
+          1,
+          1000
+        ]
+      },
+      "iterations": 100
+    }
+  }
+}

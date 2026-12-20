@@ -1,0 +1,159 @@
+"""Instance-only Lean evidence. The interpreter and the input translation remain trusted."""
+from fractions import Fraction
+from math import lcm
+
+from core.analysis import compare
+from core.math import Diagnostic, canonical, identity
+from core.problem.domain import decision_domain
+from core.revision import require
+from formal import kernel
+from formal.analysis import Encoder, _literal
+
+
+def apply_lemma(current, encoder, optimum, lines, names):
+    """Take only reviewed adapter names, never Lean text from the catalog."""
+    goal = current.analysis.guarantee
+    minimize = current.instance.problem.direction == "minimize"
+    if goal.kind == "optimal":
+        rule, theorem = "close", "ORProof.Optimization.close"
+        premises, conclusion = ("extremum", "returned_feasible", "attains"), "optimal"
+    elif minimize:
+        rule, theorem = "ratio_of_lower", "ORProof.ratio_of_lower"
+        premises, conclusion = ("lower_bound", "local_ratio"), "minimum_ratio"
+    else:
+        rule, theorem = "ratio_of_upper", "ORProof.ratio_of_upper"
+        premises, conclusion = ("upper_bound", "local_ratio"), "maximum_ratio"
+    ref = current.id
+    match = current.catalog.bind_lemma(rule+"@1", "finite_exit", theorem, [[p, ref] for p in premises],
+                                       [conclusion, ref], {"$g": ref})
+    if goal.kind == "optimal":
+        # Encode the complete Cartesian box, including a zero-dimensional decision.
+        domain, point = "Unit", "()"
+        for binder, witness in reversed(list(zip(encoder.binders, encoder.witness))):
+            domain = binder.split(" : ", 1)[1][:-1]+" × "+domain
+            point = f"({witness}, {point})"
+        args = " ".join("x"+".2"*i+".1" for i in range(len(encoder.binders)))
+        order = "a ≤ b" if minimize else "b ≤ a"
+        lines.extend([
+            f"def model : ORProof.Optimization Unit ({domain}) Int :=",
+            f"  ⟨fun _ => True, fun _ x => feasible {args} = true, fun _ x => cost {args}, fun a b => {order}⟩",
+            f"theorem liftedExit : model.Optimal () {point} := by",
+            f"  apply {theorem} model (b := ({optimum} : Int))",
+            f"  · exact fun x h => extremum {args} h",
+            "  · exact returnedPoint.1",
+            "  · exact verifiedExit"])
+    else:
+        num, den = goal.amount.numerator, goal.amount.denominator
+        cost = "(cost "+" ".join(encoder.witness)+").toNat"
+        lhs, rhs = (cost, str(optimum)) if minimize else (str(optimum), cost)
+        side = "lower" if minimize else "upper"
+        lines.extend([
+            f"theorem liftedExit : {den} * {lhs} ≤ {num} * {rhs} := by",
+            f"  apply {theorem} ({side} := benchmark.toNat)",
+            "  all_goals decide +kernel"])
+    names.extend([theorem, "liftedExit"])
+    return dict(entry=match["entry"], revision=match["revision"], theorem=theorem)
+
+
+def render(current, execution):
+    task, instance = current.analysis, current.instance
+    model, goal = instance.problem, task.guarantee
+    require(len(task.contract.guarantees) == 1 and goal.kind in ("ratio", "optimal"),
+            "E_CAPABILITY", "/contract", "one ratio or optimal goal", goal.kind)
+    require(execution.get("status") in ("execution_checked", "counterexample") and
+            execution.get("output", {}).get("kind") == "solution",
+            "E_EVIDENCE", "/execution", "complete solution", execution.get("status"))
+    point = execution["output"]["point"]
+    ev = instance.evaluate(point)
+    comparison = compare(task, instance, limit=256)
+    require(ev.feasible and comparison.status == "instance_checked", "E_SCOPE", "/decision",
+            "feasible point and valid finite benchmark (at most 256 assignments)", comparison.status)
+    encoder = Encoder(instance, point)
+    checks = [encoder.emit(t) for t in (*model.assumptions, *model.constraints)]
+    obj = encoder.emit(model.objective)
+    base = encoder.emit(goal.bound) if goal.bound is not None else _literal(comparison.optimum)
+    optimum, benchmark, value = map(Fraction, (comparison.optimum, comparison.benchmark, ev.objective))
+    unit = lcm(base.denominator, obj.denominator, optimum.denominator, benchmark.denominator, value.denominator)
+    best, ref, claimed = (int(x * unit) for x in (optimum, benchmark, value))
+    minimize = model.direction == "minimize"
+    binders = " ".join(encoder.binders)
+    args = " ".join(f"x{i}" for i in range(len(encoder.binders)))
+    witness = " ".join(encoder.witness)
+    universal = f"∀ {binders}, " if binders else ""
+    cost = f"(cost {args})"
+    dominates = f"({best}) ≤ {cost}" if minimize else f"{cost} ≤ ({best})"
+    reference = f"({ref} : Int) ≤ ({best})" if minimize else f"({best} : Int) ≤ ({ref})"
+    lines = ["import ORProof.Optimization", "import Std", "set_option maxHeartbeats 4000000",
+             f"def feasible {binders} : Bool := " + (" && ".join(checks) or "true"),
+             f"def cost {binders} : Int := {obj.scaled(unit)}",
+             f"def benchmark : Int := {base.scaled(unit)}"]
+    names = []
+
+    def prove(name, statement):
+        names.append(name)
+        lines.append(f"theorem {name} : {statement} := by decide +kernel")
+
+    # The denotation is independently evaluated on the host for each point.
+    # Do not infer agreement merely from equal optimum values.
+    _, points = decision_domain(instance, 256)
+    for i, candidate in enumerate(points):
+        result = instance.evaluate(candidate)
+        terms = " ".join(Encoder(instance, candidate).witness)
+        expected = Fraction(result.objective) * unit
+        require(expected.denominator == 1, "E_EXACT", "/objective", "integer after scaling", str(expected))
+        prove(f"point{i}", f"feasible {terms} = {str(result.feasible).lower()} ∧ cost {terms} = ({int(expected)})")
+
+    optimum_point = " ".join(Encoder(instance, dict(comparison.witness)).witness)
+    prove("attained", f"feasible {optimum_point} = true ∧ cost {optimum_point} = ({best})")
+    prove("extremum", f"{universal}feasible {args} = true → {dominates}")
+    prove("referenceValid", f"benchmark = ({ref}) ∧ {reference}")
+    prove("returnedPoint", f"feasible {witness} = true ∧ cost {witness} = ({claimed})")
+    actual = f"(cost {witness})"
+    if goal.kind == "optimal":
+        statement = f"{actual} = ({best})"
+        met = claimed == best
+    else:
+        prove("nonnegative", f"{universal}feasible {args} = true → 0 ≤ {cost}")
+        prove("nonnegativeReference", "0 ≤ benchmark")
+        left, right = (actual, "benchmark") if minimize else ("benchmark", actual)
+        a, b = (claimed, ref) if minimize else (ref, claimed)
+        met = a <= goal.amount * b
+        statement = f"{goal.amount.denominator} * {left} ≤ {goal.amount.numerator} * {right}"
+    require(met == (execution["status"] == "execution_checked"), "E_EVIDENCE", "/exit",
+            "contract and independent comparison agree", "different")
+    prove("verifiedExit" if met else "violatedExit", statement if met else f"¬ ({statement})")
+    lemma = apply_lemma(current, encoder, best, lines, names) if met else None
+    lines.extend("run_cmd ORProof.audit \u0060"+name for name in names)
+    return "\n".join(lines)+"\n", names, dict(
+        status="proved" if met else "refuted", scope="instance_decision", direction=model.direction,
+        objective=canonical(value), optimum=canonical(optimum), benchmark=canonical(benchmark),
+        point=point, checked_points=comparison.total, unit=unit, lemma=lemma)
+
+
+def verifier(*, cold=False):
+    """Only certificates produced in this verification pass can be reused."""
+    session = None if cold else {}
+
+    def verify(current, execution):
+        try:
+            code, names, result = render(current, execution)
+        except (IndexError, KeyError, AttributeError, TypeError, NotImplementedError) as exc:
+            raise Diagnostic("E_CAPABILITY", "/proof", "supported finite terms", type(exc).__name__) from exc
+        # Ephemeral, producer-local cache. No imported report can populate this.
+        key = (current.task_ref, current.instance.id, current.analysis.id, code, tuple(names))
+        if session is not None and key in session:
+            version, axioms = session[key]
+        else:
+            version = kernel.build(kernel.ROOT)
+            status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+            if status != "accepted":
+                raise Diagnostic("E_KERNEL", "/proof", "instance declarations and audit", log[-1500:])
+            if session is not None:
+                session[key] = version, axioms
+        result.update(task=current.task_ref, revision=current.id, contract=current.analysis.contract.id,
+                      instance=current.instance.id, subject=current.revision.program.bind(current.analysis).id,
+                      reference=current.analysis.reference_id, module=kernel.digest(code), toolchain=version,
+                      axioms=axioms, family="open", execution="trusted_interpreter", translation="trusted")
+        return dict(result, id=identity("orproof.instance-exit.v1", result))
+
+    return verify

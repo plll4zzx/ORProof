@@ -1,0 +1,75 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "recurrence",
+    "states": [
+      "c0",
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ],
+    "initial": "c4",
+    "stages": [
+      [
+        {
+          "state": "c0",
+          "action": "skip",
+          "next": "c0",
+          "reward": 0
+        },
+        {
+          "state": "c1",
+          "action": "skip",
+          "next": "c1",
+          "reward": 0
+        },
+        {
+          "state": "c2",
+          "action": "skip",
+          "next": "c2",
+          "reward": 0
+        },
+        {
+          "state": "c3",
+          "action": "skip",
+          "next": "c3",
+          "reward": 0
+        },
+        {
+          "state": "c4",
+          "action": "skip",
+          "next": "c4",
+          "reward": 0
+        },
+        {
+          "state": "c2",
+          "action": "take",
+          "next": "c0",
+          "reward": 3
+        },
+        {
+          "state": "c3",
+          "action": "take",
+          "next": "c1",
+          "reward": 3
+        },
+        {
+          "state": "c4",
+          "action": "take",
+          "next": "c2",
+          "reward": 3
+        }
+      ]
+    ],
+    "terminal": {
+      "c0": 0,
+      "c1": 0,
+      "c2": 0,
+      "c3": 0,
+      "c4": 0
+    },
+    "direction": "maximize",
+    "recovery": "actions"
+  }
+}

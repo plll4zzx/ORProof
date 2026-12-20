@@ -1,0 +1,95 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/tasks/periods-bc-model.json",
+      "sha256": "3f44c16f725581d123d82caa340a5f522a5210b49e4c5b81d4b777c011239233"
+    },
+    "instance": {
+      "path": "examples/production/task.json",
+      "sha256": "dfa090bd8c35056bf67dc9f6096aae5dd7df491c802747b1a2cafa7b3d287621"
+    },
+    "contract": {
+      "path": "examples/contracts/decision.json",
+      "sha256": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942"
+    },
+    "analysis": {
+      "path": "examples/tasks/box-analysis.json",
+      "sha256": "d187cb50236b05cf2cb63bcb34110b8463a0e2cfa19d75d2ed18d773df20d872"
+    },
+    "program": {
+      "path": "examples/program/boxes.orp",
+      "sha256": "4fbd48763d503cec2345c959bb66451068b0a5a7ca7890520e74281ae8d239a7"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {},
+    "decisions": {
+      "H": "piece",
+      "B": "piece",
+      "C": "piece"
+    },
+    "objective": "piece"
+  },
+  "editable": [],
+  "transforms": [
+    {
+      "schema": "orproof.allocation.two-periods.v1",
+      "purpose": "common_feasibility",
+      "base": "base",
+      "revision": "b14-v1",
+      "rules": {
+        "delivery": {
+          "key": "BR01",
+          "revision": "1",
+          "digest": "2a0c0eefe4a5ad686233ffa4c9512a7d61eae890013a414b9ad9e915c51a04dd"
+        },
+        "capacity": {
+          "key": "BR02",
+          "revision": "1",
+          "digest": "30cf2e9ad8ff4a4938eebaf2246603b96c11aa62fa626b0f0a08306b603b3779"
+        },
+        "deadline": {
+          "key": "BR03",
+          "revision": "1",
+          "digest": "a090f53debeaa2a598c16509bbe3b87ce06aa283f43e237b3ada932e727c532c"
+        },
+        "lock": {
+          "key": "BR04",
+          "revision": "1",
+          "digest": "c1c5cfae72992e81f16c7e2da4027c377ac5691fa802d876f26d2e62b7e4c1ff"
+        },
+        "procurement": {
+          "key": "BR05",
+          "revision": "1",
+          "digest": "ce82d079aaf4c8d7ab57262204c7d9245bde23ef081bc1569d47d64468b3c3fa"
+        },
+        "objective": {
+          "key": "BR06",
+          "revision": "1",
+          "digest": "d60850199d7dfa08696a812ca4458605381e58f2d9c7524518c452bf60adcadf"
+        }
+      },
+      "scenarios": [
+        {
+          "name": "B",
+          "capacity": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "C",
+          "capacity": [
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

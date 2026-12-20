@@ -12,6 +12,9 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 | 要执行的任务 | 完整步骤 | 命令索引 |
 | --- | --- | --- |
+| 同一声明装配程序、契约与证明 | [统一任务](#260-编译修订和重放统一任务) | 2.60 |
+| 区分共同决策与逐情景换解 | [共同排程](#261-核对共同排程) | 2.61 |
+| 检查模型保留的语义和能力缺口 | [七类扩展](#262-检查七类扩展的语义) | 2.62 |
 | 核对第一个可行点和最优性 | [背包](../examples/knapsack.md) | 2.1 至 2.3、2.7、2.8、2.16 |
 | 检查程序及数学保证 | [调度](../examples/scheduling.md)、[契约](../language/guarantees.md) | 2.5、2.6、2.9 至 2.15、2.43 |
 | 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27、2.48、2.49 |
@@ -23,7 +26,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15
+python -B -m checks.freeze --expect aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201
 ```
 
 ## 2. 当前开发入口
@@ -743,6 +746,110 @@ python -B -m unittest tests.test_branch_methods
 两次命令均在新会话重放三组历史行为，要求 `solver_calls` 为零。`--changes` 只计算当前清单对旧实例的影响。`--replay` 同时要求保存的完整回执与重新生成的内容一致。撤销 `integer_exclusion@1` 会使两变量例的一个实例和 p0033 的两个实例失去依据。原报告仍可重放。字段解释见[方法实例与撤销](agent.md#13-方法实例与撤销)。
 
 若使用已解包的重放包，沿用[第 2.57 节](#257-核验叶节点与坐标证明)的登记和报告。原两组报告使用 `baseline/<case>-result.json` 及对应的 `-digest.txt`。直接用 `--replay methods/<case>.json` 和 `--changes methods/<case>-changes.json` 检查包内的两项变更。两变量例移除第一行，p0033 以根乘子替换左侧乘子。原始 MPS 输入仍需另行提供。
+
+### 2.59 在切分前核验严格整数界
+
+沿用[第 2.56 节](#256-从局部取等条件选择分支)的 `$dir`、`Get-StudyDigest`、两份登记和第三组完成报告。新组单独登记，原目录中的既有文件不变。只从本地已确认的原始文件取摘要，外部报告需要独立保管的摘要。
+
+```powershell
+function Invoke-StrictStudy {
+    $result = python -B -m frontends.strict_bound @args
+    if ($LASTEXITCODE) { throw ($result -join " ") }
+    $result | ConvertFrom-Json
+}
+foreach ($case in "fork", "p0033") {
+    $source = if ($case -eq "fork") {
+        @("--source", "examples/agent/fork.mps")
+    } else {
+        @("--p0033", $env:ORPROOF_P0033)
+    }
+    $parent = "$dir/$case-face.json"
+    $reference = "$dir/$case-forced.json"
+    $parentPin = Get-StudyDigest "orproof.face-trial.v1" $parent
+    $refPin = Get-StudyDigest "orproof.face-report.v1" $reference
+    $base = $source + @("--registration", "$dir/$case-strict-plan.json")
+    $reg = Invoke-StrictStudy register @base --parent $parent --parent-pin $parentPin
+    $base += @("--pin", $reg.pin, "--report", "$dir/$case-strict.json")
+    $done = Invoke-StrictStudy run @base --state "$dir/$case-strict.sqlite"
+    $done.conclusion
+    $check = Invoke-StrictStudy replay @base --expect-report $done.digest --reference $reference --reference-pin $refPin
+    $check.against
+    $check.strict
+}
+python -B -m unittest -v tests.test_strict_bound
+```
+
+可以先用 `--steps 1` 暂停。在同一登记和数据库上用 `--resume` 及 `--expect-report` 指定前次报告与摘要，另选新的 `--report` 路径。独立重放不需要原数据库。两变量例应在根节点得到上界 13。p0033 两次排除取等都不能把旧整数界再次提高。核对[回执字段](../language/proofs.md#8-严格整数界回执)时分别查看数学结论、求解调用和严格界核验时间。未设置 `ORPROOF_P0033` 或缺少 Z3 时，测试会跳过公开实例，不能据此确认完整对照。
+
+### 2.60 编译修订和重放统一任务
+
+[调度声明](../../examples/tasks/schedule.json)与[背包声明](../../examples/tasks/pack.json)使用相同入口。从项目根目录运行，使用 `--root` 可显式指定宿主允许的导入根。`compile` 只读声明。`run` 以新文件保存回执。`replay` 在独立进程中重建原始任务、每次修订及最终结果。保管运行返回的摘要，避免从待验证的报告反推可信摘要。
+
+```powershell
+$dir = Join-Path ".tools" ("tasks-" + [Guid]::NewGuid())
+New-Item -ItemType Directory -Path $dir | Out-Null
+foreach ($name in "schedule", "pack", "schedule-longest", "pack-swapped") {
+    $task = "examples/tasks/$name.json"
+    $edits = @()
+    if ($name -in "schedule", "pack") {
+        $edits = @("--changes", "examples/tasks/$name-changes.json")
+    }
+    $index = python -B -m frontends.task compile $task | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "装配失败" }
+    $index.goal_refs.Count
+    $report = "$dir/$name.json"
+    $run = python -B -m frontends.task run $task @edits --prove --report $report | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "运行失败" }
+    $run.digest | Set-Content -Encoding ascii "$dir/$name.digest"
+    $cold = python -B -m frontends.task replay $task --prove --report $report --expect $run.digest | ConvertFrom-Json
+    if ($LASTEXITCODE -or $cold.digest -ne $run.digest) { throw "重放失败" }
+    $cold | Select-Object status, execution, output
+    $cold.proof | Select-Object status, scope, objective, benchmark, checked_points, family
+}
+python -B -m frontends.task transfer examples/tasks/pack.json --target examples/tasks/pack-swapped.json --map examples/tasks/columns.json
+python -B -m unittest -v tests.test_revision
+```
+
+首两项分别修改评分与递归过程。后两项更换参照和数据。`schedule-longest` 应返回 `refuted`，此处重放成功表明原违例得到复核。`transfer` 核对新的决策顺序并报告 `unchanged_feasible=false`。`--prove` 核验单个实例的决定，省略后只运行解释器及其出口检查。完整的程序族结论仍待证明。详见[编辑接口](agent.md#14-用任务声明提交修订)与[核验范围](../detailed-design.md#271-现行任务装配接口)。
+
+### 2.61 核对共同排程
+
+[情景 A、B](../../examples/tasks/periods-ab.json)和[情景 B、C](../../examples/tasks/periods-bc.json)引用同一份订单。两组都要求先作决定，再观察产能。运行前按本指南配置 Lean。
+
+```powershell
+$dir = ".tools/projection-$([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())"
+New-Item -ItemType Directory -Path $dir | Out-Null
+foreach ($name in "periods-ab","periods-bc") {
+    $task = "examples/tasks/$name.json"
+    $report = "$dir/$name.json"
+    $run = python -B -m frontends.task run $task --prove --report $report | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "核验失败 $name" }
+    $run.digest | Set-Content -Encoding ascii "$dir/$name.digest"
+    $check = python -B -m frontends.task replay $task --prove --report $report --expect $run.digest | ConvertFrom-Json
+    if ($LASTEXITCODE -or $check.digest -ne $run.digest) { throw "重放失败 $name" }
+    $check.proof | Select-Object status, scope, source_relation
+    $check.projection | Select-Object status, decision, observed_scores, publication
+}
+```
+
+两组的 `proof.status` 均应为 `proved`。前者的 `projection.status` 为 `no_common_decision`，表示投影后无共同解。后者为 `common_witness`，表示同一份排程通过两种产能的检查。原业务输入到投影的对应仍依赖 Python。详见[推导与计数](../theory/decision-safety.md#32-在-b14-上区分事前承诺和事后重排)和[核验范围](../detailed-design.md#272-从原分配核对共同决策)。
+
+### 2.62 检查七类扩展的语义
+
+分别读取[问题和候选](../../examples/scopes/)。改变候选时保留原任务，可以检验信息泄漏、前沿不全、重复使用物品或跨子问题超出总容量等错误。
+
+```powershell
+foreach ($name in "quartic","quadratic","expected","online","inventory","single-item","facility") {
+    $model = "examples/scopes/$name.json"
+    $candidate = "examples/scopes/$name-candidate.json"
+    $record = python -B -m frontends.task inspect $model --candidate $candidate | ConvertFrom-Json
+    if ($LASTEXITCODE -or $record.status -ne "inspected") { throw "语义检查失败 $name" }
+    $record | ConvertTo-Json -Depth 12
+}
+python -B -m unittest tests.test_scopes
+```
+
+对照[最小验收例](../detailed-design.md#74-跨领域的最小验收例)阅读输出。四次函数在零点导数为零，比较点 1 的目标更好。库存例的三个固定决策期望损失相同，向量目标却互不支配。查看 `gaps` 判断哪些结论仍然开放。`inspect` 不接受 `--prove`。
 
 ## 3. 历史原型
 

@@ -343,7 +343,7 @@ python -B -m unittest tests.test_p7_relocation
 
 ## 28. 叶节点与坐标证明的对应基线
 
-[现行版本](../../checks/p7.lock.json)保护 488 项。新增 4 项。此前的 484 项及需求索引保持不变。
+[坐标证明版本](../../tests/p7/p7-face-link.lock.json)保护 488 项。新增 4 项。此前的 484 项及需求索引保持不变。
 
 - `formal/ORProof/FaceLink.lean` 定义有理松弛、分支路径、乘子和费用取等。`formal/face_link.py` 在已有两个模块的基础上构造一致性声明。
 - `frontends/face_link.py` 重放已有研究记录，另行签发对应回执。`tests/test_face_link.py` 验收根节点、修复后的子节点和绕过宿主检查的错误输入。
@@ -356,7 +356,7 @@ python -B -m unittest tests.test_p7_relocation
 
 ## 29. 分支方法复用基线
 
-[现行版本](../../checks/p7.lock.json)保护 493 项。新增 5 项，保留[上一版 488 项的清单](../../tests/p7/p7-face-link.lock.json)。前一版清单内所有文件的摘要不变。
+[分支方法版本](../../tests/p7/p7-methods.lock.json)保护 493 项。新增 5 项，保留[上一版 488 项的清单](../../tests/p7/p7-face-link.lock.json)。前一版清单内所有文件的摘要不变。
 
 - `core/method_runs.py` 合并类型化目录，记录实例依赖和变更影响。
 - `library/branch_methods.json` 分别登记研究方法、定理和算法。`core/synthesis/branch_methods.py` 检索并生成待证子目标。
@@ -367,3 +367,49 @@ python -B -m unittest tests.test_p7_relocation
 python -B -m checks.freeze --expect 95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15
 python -B -m unittest tests.test_p7_relocation
 ```
+
+## 30. 严格整数界基线
+
+[严格整数界清单](../../tests/p7/p7-strict.lock.json)保护 498 项。[此前 493 项](../../tests/p7/p7-methods.lock.json)的摘要保持不变。增加 [Lean 推论](../../formal/ORProof/StrictBound.lean)、[整数界计算](../../core/synthesis/strict_bound.py)、[合成证明](../../formal/strict_bound.py)、[研究入口](../../frontends/strict_bound.py)和[正反例](../../tests/test_strict_bound.py)。[迁移检查](../../tests/test_p7_relocation.py)先核对新增路径和摘要，再还原旧清单。下列命令在同版干净副本中运行。
+
+```powershell
+python -B -m checks.freeze --expect 33e575d8f4ae272d63da72946fc21dfea0afc03eee70b020043185443fee24ef
+python -B -m unittest tests.test_p7_relocation
+```
+
+两份开发输入在原有第三组登记上增加独立的第四组。[运行说明](../guides/commands.md#259-在切分前核验严格整数界)从本地输入重新登记、运行和比较。[结果台账](../development-status.md#12-已有案例与适用范围)保留失败和未改善结论。
+
+Table 30-1-1. 本轮第四组的逻辑标识。摘要按各自的登记与报告模式计算，包含计时的报告在新运行中会变化。
+
+| 输入 | 对象 | 标识 |
+| --- | --- | --- |
+| 两变量 | 登记 | `e53892f3a7c31039082a32d92100a7600233b54f85918c9949d2d656171b6143` |
+| 两变量 | 报告 | `c4c9799cffc9733cd3eaa673b8d4f0621cd527b5dc8b7fe6f19b5c8cbeeeb838` |
+| p0033 | 登记 | `aa56ef8e41239eccdb7fa22acc5593b3f0fd97e12982603140c48ee9f92d0a09` |
+| p0033 | 报告 | `f22e0097828e492176f6823bd1f2056e09b05228ac4eba5727b4e48c5caae3b7` |
+
+本地重放包 `strict-replay.zip` 的 SHA-256 为 `f004a5b926352de24700148d1da141f5383bb343985d5fc2023755cc8f327934`。包内 `forced` 和 `strict` 分别存放第三、四组的登记、报告和标识。使用 `replay` 时分别取 `strict/<case>-reg.json`、`strict/<case>-result.json` 和 `forced/<case>-result.json`。对应标识分别取第四组的 `-pin.txt`、`-digest.txt` 和第三组的 `-digest.txt`。原始 MPS 输入由调用方另行提供。包不随源码分发。
+
+## 31. 统一任务入口基线
+
+[统一任务清单](../../tests/p7/p7-tasks.lock.json)保护 514 项。[此前 498 项](../../tests/p7/p7-strict.lock.json)的摘要保持不变。新增 16 项，包括统一装配、任务命令、有限列置换、Lean 实例核验、引理目录、测试和[十份输入](../../examples/tasks/)。可在同一干净版本逐级恢复严格整数界与分支方法清单。每个新增项缺失或摘要变化时，历史还原均须拒绝。
+
+```powershell
+python -B -m checks.freeze --expect 0ac3d621d052eb391fb7476f02612755b5b3d63d70f8253a104959f3f6852403
+python -B -m unittest tests.test_p7_relocation tests.test_revision
+```
+
+这是开发源码基线。[两题报告](../guides/commands.md#260-编译修订和重放统一任务)重复使用开发样本，不能替代 M1 全部验收、P7-04 未见题或业务审批。
+
+本地重放包 `task-replay.zip` 的 SHA-256 为 `80a427515d34928263492076d1905dbc65da6fbc46c367f90d16f3d020b3506e`。包中同名 `.json` 与 `.digest` 分别为报告与独立保存的标识，`transfer.json` 为列置换核对结果。报告需配合上述源码版本的任务声明和工具链重放。核对从外部取得的包时先用此处登记的摘要检查整包，不能只比对包内的文件。
+
+## 32. 共同排程与扩展语义基线
+
+[当前清单](../../checks/p7.lock.json)保护 539 项。在[统一任务清单](../../tests/p7/p7-tasks.lock.json)上新增 25 项，修改任务编译器和命令入口。还原时先核对所有新增项和两处修改的摘要，再恢复前一版摘要。任何缺件或未登记的改动都使还原失败。
+
+```powershell
+python -B -m checks.freeze --expect aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201
+python -B -m unittest tests.test_p7_relocation tests.test_fixed_binding tests.test_scopes
+```
+
+该清单记录开发版本。共同排程只核验合成情景，七类扩展只检查指定语义，均不代表通过里程碑验收。

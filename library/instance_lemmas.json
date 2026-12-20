@@ -1,0 +1,134 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "extremum": [
+      "InstanceGoal"
+    ],
+    "returned_feasible": [
+      "InstanceGoal"
+    ],
+    "attains": [
+      "InstanceGoal"
+    ],
+    "optimal": [
+      "InstanceGoal"
+    ],
+    "lower_bound": [
+      "InstanceGoal"
+    ],
+    "local_ratio": [
+      "InstanceGoal"
+    ],
+    "minimum_ratio": [
+      "InstanceGoal"
+    ],
+    "upper_bound": [
+      "InstanceGoal"
+    ],
+    "maximum_ratio": [
+      "InstanceGoal"
+    ]
+  },
+  "entries": [
+    {
+      "id": "close",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$g": "InstanceGoal"
+      },
+      "premises": [
+        [
+          "extremum",
+          "$g"
+        ],
+        [
+          "returned_feasible",
+          "$g"
+        ],
+        [
+          "attains",
+          "$g"
+        ]
+      ],
+      "conclusion": [
+        "optimal",
+        "$g"
+      ],
+      "generator": "finite_exit",
+      "theorem_ref": "ORProof.Optimization.close",
+      "source": "formal/ORProof/Optimization.lean",
+      "examples": [
+        "optimal"
+      ],
+      "counterexamples": [
+        "changed_reference"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "ratio_of_lower",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$g": "InstanceGoal"
+      },
+      "premises": [
+        [
+          "lower_bound",
+          "$g"
+        ],
+        [
+          "local_ratio",
+          "$g"
+        ]
+      ],
+      "conclusion": [
+        "minimum_ratio",
+        "$g"
+      ],
+      "generator": "finite_exit",
+      "theorem_ref": "ORProof.ratio_of_lower",
+      "source": "formal/ORProof/Optimization.lean",
+      "examples": [
+        "lower"
+      ],
+      "counterexamples": [
+        "changed_reference"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "ratio_of_upper",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$g": "InstanceGoal"
+      },
+      "premises": [
+        [
+          "upper_bound",
+          "$g"
+        ],
+        [
+          "local_ratio",
+          "$g"
+        ]
+      ],
+      "conclusion": [
+        "maximum_ratio",
+        "$g"
+      ],
+      "generator": "finite_exit",
+      "theorem_ref": "ORProof.ratio_of_upper",
+      "source": "formal/ORProof/Optimization.lean",
+      "examples": [
+        "upper"
+      ],
+      "counterexamples": [
+        "changed_reference"
+      ],
+      "dependencies": []
+    }
+  ]
+}

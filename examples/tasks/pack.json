@@ -1,0 +1,60 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/knapsack.json",
+      "sha256": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4"
+    },
+    "instance": {
+      "path": "examples/items.json",
+      "sha256": "571ce9cc2db0b31497bf7e0aacc5e9e5ad78835efd29115a068242956a506ea2"
+    },
+    "contract": {
+      "path": "examples/contracts/decision.json",
+      "sha256": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942"
+    },
+    "analysis": {
+      "path": "examples/program/pack_analysis.json",
+      "sha256": "7ab0bd8ad94d26dc818300fa8364596d850db3b51e92a07527bd4020984f0256"
+    },
+    "program": {
+      "path": "examples/program/knapsack.orp",
+      "sha256": "c38a10ec2d9a13ac91576fe69a423473512d14c0944d6d22aa630e866cb9d30d"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "n": "count",
+      "capacity": "mass",
+      "w": "mass",
+      "v": "value"
+    },
+    "decisions": {
+      "x": "binary"
+    },
+    "objective": "value"
+  },
+  "editable": [
+    {
+      "name": "value_function",
+      "kind": "procedures",
+      "path": "/procedures/0",
+      "reads": [
+        "n",
+        "w",
+        "v"
+      ],
+      "operations": [
+        "if",
+        "return",
+        "call"
+      ],
+      "limit": 16
+    }
+  ],
+  "transforms": []
+}

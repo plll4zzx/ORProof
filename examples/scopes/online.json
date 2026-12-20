@@ -1,0 +1,62 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "histories",
+    "observations": {
+      "D": 1
+    },
+    "decisions": {
+      "q": {
+        "stage": 0,
+        "values": [
+          0,
+          1,
+          2
+        ],
+        "irrevocable": true
+      }
+    },
+    "histories": [
+      {
+        "values": {
+          "D": 0
+        }
+      },
+      {
+        "values": {
+          "D": 2
+        }
+      }
+    ],
+    "objectives": [
+      {
+        "direction": "minimize",
+        "term": [
+          "+",
+          [
+            "max",
+            [
+              "-",
+              "q",
+              "D"
+            ],
+            0
+          ],
+          [
+            "max",
+            [
+              "-",
+              "D",
+              "q"
+            ],
+            0
+          ]
+        ]
+      }
+    ],
+    "request": "optimum",
+    "order": "scalar",
+    "aggregation": "worst_case",
+    "adversary": "listed_histories"
+  }
+}

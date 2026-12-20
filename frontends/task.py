@@ -1,0 +1,199 @@
+"""Compile a frozen task, apply authorized changes, execute and cold-replay the revision."""
+import argparse
+import json
+from pathlib import Path, PurePosixPath
+import re
+from subprocess import TimeoutExpired
+
+from core.math import Diagnostic, fields, identity, load, loads
+from core.program import run
+from core.revision import SCHEMA, assemble, require
+from formal import kernel
+from frontends.program_text import parse
+
+REPORT = "orproof.task-report.v1"
+ROLES = ("problem", "instance", "contract", "analysis", "program", "library")
+
+
+def source(root, role, ref):
+    loc = "/imports/"+role
+    fields(ref, loc, ("path", "sha256"))
+    name = ref["path"]
+    require(type(name) is str and re.fullmatch(r"[A-Za-z0-9_./-]+", name) and
+            not PurePosixPath(name).is_absolute() and all(x not in ("", ".", "..") for x in name.split("/")),
+            "E_SCOPE", loc+"/path", "relative module inside source root", name)
+    path = root.joinpath(*name.split("/")).resolve()
+    require(path.is_relative_to(root) and path.is_file(), "E_SCOPE", loc, "regular local file", name)
+    with path.open("rb") as stream:
+        raw = stream.read(1_048_577)
+    require(len(raw) <= 1_048_576, "E_BUDGET", loc, "at most 1 MiB", len(raw))
+    text = raw.decode("utf8").replace("\r\n", "\n")
+    require(kernel.digest(text) == ref["sha256"], "E_VERSION", loc+"/sha256", ref["sha256"], "different")
+    return text
+
+
+def compile_task(root, manifest):
+    fields(manifest, "", ("schema", "imports", "editable", "units", "transforms"))
+    require(manifest["schema"] == SCHEMA, "E_SCHEMA", "/schema", SCHEMA, manifest["schema"])
+    fields(manifest["imports"], "/imports", ROLES)
+    sources = {role: source(Path(root).resolve(), role, manifest["imports"][role]) for role in ROLES}
+    modules, spans = {}, {}
+    for role, text in sources.items():
+        try:
+            if role == "program" and not text.lstrip().startswith("{"):
+                modules[role], spans = parse(text)
+            else:
+                modules[role] = loads(text)
+        except Diagnostic as exc:
+            raise Diagnostic(exc.code, "/imports/"+role+exc.path, exc.expected, exc.actual) from exc
+    projection = None
+    chain = manifest["transforms"]
+    if chain != []:
+        from core.fixed_binding import bind
+        from library.allocation import projection as two_periods
+        adapters = {two_periods.SCHEMA: two_periods}
+        require(type(chain) is list and len(chain) == 1 and type(chain[0]) is dict
+                and type(chain[0].get("schema")) is str and chain[0]["schema"] in adapters,
+                "E_CAPABILITY", "/transforms", "registered projection", "unverified chain")
+        projection = bind(manifest, modules, sources["problem"], adapters[chain[0]["schema"]])
+    return assemble(manifest, modules, spans, projection=projection)
+
+
+def match(expected, actual, path):
+    if identity(REPORT, expected) != identity(REPORT, actual):
+        raise Diagnostic("E_EVIDENCE", path, "independently reconstructed", "different")
+
+
+def execute(root, manifest, changes, *, saved=None, prove=False):
+    require(type(changes) is list and len(changes) <= 32, "E_BUDGET", "/changes", "up to 32 edits", "invalid")
+    current = compile_task(root, manifest)
+    if saved is not None:
+        fields(saved, "/report", ("schema", "compiled", "changes", "history", "execution", "proof"))
+        match(REPORT, saved["schema"], "/schema")
+        match(current.task_ref, saved["compiled"].get("task_ref") if type(saved["compiled"]) is dict else None,
+              "/compiled/task_ref")
+    history, revisions = [], [current]
+    for change in changes:
+        prev = current.index()
+        current = current.revise(change)
+        revisions.append(current)
+        following = current.index()
+        before, after = set(prev["goal_refs"]), set(following["goal_refs"])
+        history.append(dict(parent=prev["revision_ref"], revision=current.id,
+                            invalidated=sorted(before-after), introduced=sorted(after-before),
+                            unchanged=sorted(before & after)))
+    compiled = current.index()
+    if saved is not None:
+        match(compiled, saved["compiled"], "/compiled")
+    task = current.analysis
+    require(not task.computation.oracles, "E_CAPABILITY", "/analysis/oracles", "local computation", "external")
+    # Re-execute the selector from the source. Actions in the report are not hints.
+    if prove:
+        from formal.revision import verifier
+        verify = verifier(cold=saved is not None)
+    prior = None
+    for i, step in enumerate(revisions):
+        execution = run(step.revision.program, task, step.instance)
+        if step.projection:
+            execution["projection"] = step.projection.validate(execution)
+        proof = None
+        if prove:
+            if step.projection:
+                from formal.fixed_binding import certify
+                proof = certify(step, execution, verify)
+            else:
+                proof = verify(step, execution)
+        if i:
+            history[i-1].update(prior_exit=prior, same_instance_claim=bool(
+                proof and prior and proof["module"] == prior["module"] and proof["point"] == prior["point"]))
+        prior = proof
+    if saved is not None:
+        match(history, saved["history"], "/history")
+        match(execution, saved["execution"], "/execution")
+    report = dict(schema=REPORT, compiled=compiled, changes=changes, history=history,
+                  execution=execution, proof=proof)
+    if saved is not None:
+        match(proof, saved["proof"], "/proof")
+        match(report, saved, "/report")
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("op", choices=("compile", "run", "replay", "transfer", "inspect"))
+    parser.add_argument("task", type=Path, help="host-supplied declaration")
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="host-supplied import directory")
+    parser.add_argument("--changes", type=Path, help="ordered, parent-bound changes")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--expect", help="independently retained report digest for replay")
+    parser.add_argument("--prove", action="store_true", help="require a Lean instance proof")
+    parser.add_argument("--target", type=Path, help="target declaration for finite transfer")
+    parser.add_argument("--map", type=Path, help="column permutation for finite transfer")
+    parser.add_argument("--candidate", type=Path, help="finite witness for semantic inspection")
+    args = parser.parse_args(argv)
+    try:
+        manifest = load(args.task)
+        if args.op == "inspect":
+            from core.analysis.scopes import inspect_scope
+            require(not (args.changes or args.report or args.expect or args.prove or args.map or args.target),
+                    "E_CAPABILITY", "/inspect", "semantic inspection only", "execution or proof requested")
+            candidate = load(args.candidate) if args.candidate else None
+            require(not args.candidate or type(candidate) is dict, "E_TYPE", "/candidate", "object", "invalid")
+            print(json.dumps(inspect_scope(manifest, candidate)))
+            return 0
+        require(not args.candidate, "E_SCOPE", "/candidate", "inspect only", args.op)
+        if args.op != "transfer":
+            require(not (args.map or args.target), "E_SCOPE", "/map", "transfer command", args.op)
+        if args.op == "transfer":
+            from core.transforms.permutation import check
+            require(args.map and args.target and not (args.changes or args.report or args.expect or args.prove),
+                    "E_SCOPE", "/transfer", "source, target and mapping", "invalid arguments")
+            before = compile_task(args.root, manifest)
+            after = compile_task(args.root, load(args.target))
+            require(not (before.projection or after.projection), "E_CAPABILITY", "/transfer",
+                    "direct models only", "projection")
+            row = execute(args.root, manifest, [])["execution"]
+            require(row.get("output", {}).get("kind") == "solution", "E_EVIDENCE",
+                    "/transfer", "source solution", row["status"])
+            result = check(before, after, load(args.map), row["output"]["point"])
+        elif args.op == "compile":
+            require(not (args.changes or args.report or args.expect or args.prove), "E_SCOPE", "/compile",
+                    "task only", "unexpected option")
+            result = compile_task(args.root, manifest).index()
+        else:
+            saved = None
+            if args.op == "replay":
+                require(args.report and args.expect and not args.changes,
+                        "E_SCOPE", "/replay", "report and independent digest", "invalid arguments")
+                saved = load(args.report)
+                require(type(saved) is dict and identity(REPORT, saved) == args.expect,
+                        "E_EVIDENCE", "/report", "pinned report", "different")
+                changes = saved.get("changes")
+            else:
+                require(args.expect is None, "E_SCOPE", "/run", "no prior digest", "unexpected")
+                changes = load(args.changes) if args.changes else []
+            report = execute(args.root, manifest, changes, saved=saved,
+                             prove=args.prove or saved is not None and saved.get("proof") is not None)
+            if saved is None and args.report:
+                with args.report.open("x", encoding="utf8", newline="\n") as handle:
+                    json.dump(report, handle, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                    handle.write("\n")
+            row = report["execution"]
+            result = dict(status="replayed" if saved else "recorded", digest=identity(REPORT, report),
+                          task=report["compiled"]["task_ref"], revision=report["compiled"]["revision_ref"],
+                          execution=row["status"], output=row.get("output"), exit=row.get("exit"),
+                          proof=report["proof"], family="open")
+            if "projection" in row:
+                result["projection"] = row["projection"]
+    except Diagnostic as exc:
+        print(json.dumps(dict(status="rejected", diagnostic=exc.record())))
+        return 1
+    except (OSError, ValueError, RuntimeError, TimeoutExpired, RecursionError) as exc:
+        print(json.dumps(dict(status="open", error=str(exc))))
+        return 1
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

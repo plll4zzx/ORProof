@@ -1,0 +1,123 @@
+{
+  "schema": "orproof.fixed.v1",
+  "unit": "piece",
+  "quantifier": "fixed_all",
+  "coverage": "complete",
+  "guarantee": "optimal",
+  "variables": [
+    {
+      "name": "H",
+      "lo": 0,
+      "hi": 2
+    },
+    {
+      "name": "B",
+      "lo": 0,
+      "hi": 2
+    },
+    {
+      "name": "C",
+      "lo": 0,
+      "hi": 2
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "B",
+      "rows": [
+        {
+          "rule": "capacity_first",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 2
+        },
+        {
+          "rule": "capacity_second",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "deadline_0_1",
+          "coefficients": [
+            1,
+            0,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "lock_0_0",
+          "coefficients": [
+            1,
+            0,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 1
+        }
+      ]
+    },
+    {
+      "name": "C",
+      "rows": [
+        {
+          "rule": "capacity_first",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 3
+        },
+        {
+          "rule": "capacity_second",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "deadline_0_1",
+          "coefficients": [
+            1,
+            0,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "lock_0_0",
+          "coefficients": [
+            1,
+            0,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 1
+        }
+      ]
+    }
+  ],
+  "direction": "minimize",
+  "objective": [
+    0,
+    0,
+    0
+  ],
+  "constant": 0
+}

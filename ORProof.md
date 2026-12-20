@@ -8,7 +8,7 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在修�
 
 ## 1. 当前能做什么
 
-当前支持有限离散优化的部分模型、程序与证明。**下一步统一研究任务的表示。** 同一任务要能引用模型、算法、保证和证明，换问题时还能沿用编译与核验入口。[里程碑进度](docs/development-status.md#11-里程碑进度)列出已验证范围、正在开发的功能与剩余缺口。
+当前支持有限离散优化的部分模型、程序与证明。**双机调度和背包已共用[统一任务入口](docs/guides/commands.md#260-编译修订和重放统一任务)。** 同一声明绑定模型、实例、算法、保证、引理库和可编辑位置，支持授权修订与 Lean 实例证明重放。程序族保证仍需单独证明。另可[核验共同排程](docs/guides/commands.md#261-核对共同排程)，或[检查七类扩展的语义](docs/guides/commands.md#262-检查七类扩展的语义)。[里程碑进度](docs/development-status.md#11-里程碑进度)列出已验证范围、正在开发的功能与剩余缺口。
 
 - [双机调度](docs/examples/scheduling.md)从反例出发搜索程序和阈值，核验相对于指定下界的 $4/3$ 保证与紧性。
 - [顶点覆盖](docs/legacy/p7-public/p7.md)已有无权匹配、加权原始对偶两个构造程序的抽象机器族定理。[LP 舍入](docs/legacy/p7-public/p7.md#7-从-lp-证书到参数化舍入程序)在证书前提成立时也已核验参数化程序的两倍界。精确搜索仍限于有限对照。
@@ -51,7 +51,7 @@ Table 3-1-1. 已有实验与操作指南。
 | 算法对照与生产决策 | [算法与证明对照](docs/guides/commands.md#246-比较算法和证明成本)、[重构对照](docs/guides/commands.md#247-比较自动重构与直接求界)、[合成决策重放](docs/guides/commands.md#248-重放生产决策事件)、[分级实验](docs/guides/commands.md#249-多种子分级规模实验) |
 | 模型和整数界 | [MIPLIB 输入核验](docs/guides/commands.md#250-核对有界整数-mps-输入)、[仿射变换与界传递](docs/guides/commands.md#251-在-mps-模型间传递界并恢复原解)、[整数分支证明](docs/guides/commands.md#252-按原目标选择整数分支) |
 | 分支证明与搜索 | [分支增量核验](docs/guides/commands.md#253-增量核验整数分支)、[分支修复](docs/guides/commands.md#254-按权限修复分支证明)、[自主分支对照](docs/guides/commands.md#255-比较自主分支搜索) |
-| 坐标条件与方法复用 | [局部取等条件](docs/guides/commands.md#256-从局部取等条件选择分支)、[叶节点核验](docs/guides/commands.md#257-核验叶节点与坐标证明)、[研究方法复用](docs/guides/commands.md#258-检索研究方法与追踪撤销影响) |
+| 坐标条件与方法复用 | [局部取等条件](docs/guides/commands.md#256-从局部取等条件选择分支)、[叶节点核验](docs/guides/commands.md#257-核验叶节点与坐标证明)、[研究方法复用](docs/guides/commands.md#258-检索研究方法与追踪撤销影响)、[严格整数界](docs/guides/commands.md#259-在切分前核验严格整数界) |
 
 [公开基准阶段档案](docs/legacy/p7-public/README.md)保存旧设计以及实验结论。
 

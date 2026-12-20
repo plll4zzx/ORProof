@@ -1,0 +1,18 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "031a1ce1be53ca84cf56ce36f4944aee2d0c0be340c41e30009855faab6230c8",
+    "base": "872050d94beb416626048bc3625062a4ebf056f4ba1cc896e638777c306c01c7",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "preference",
+        "expression": [
+          "-",
+          1,
+          "machine"
+        ]
+      }
+    ]
+  }
+]

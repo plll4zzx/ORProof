@@ -186,3 +186,13 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 | `dependencies` | 键名标识具体来源或记录。沿 `requires` 追溯引用，`revision` 标识该版本 |
 
 [重放命令](commands.md#258-检索研究方法与追踪撤销影响)返回的 `impact` 与原回执分开。`withdrawn` 接受条目版本列表。`replace` 把来源键映射到替代内容，值为 `null` 可模拟移除非空来源。若只改一片叶的乘子，使用该实例的 `price` 键。`invalidated` 列出需要重做的实例，`retained` 列出本次变更未触及的实例，`causes` 逐项列出变更源。修改适用范围或提交新的任务时仍需重新核验。
+
+## 14. 用任务声明提交修订
+
+先按[统一任务命令](commands.md#260-编译修订和重放统一任务)读取 `task_ref`、`revision_ref`、`editable_nodes`、`goal_refs` 和 `origin_map`。宿主提供任务声明和准许导入的目录，Agent 只能提交修订。此入口面向本地受控研究，不提供操作系统级沙箱或身份认证。
+
+[调度修改](../../examples/tasks/schedule-changes.json)用 `expression` 替换指定评分。原有的可选机器和契约不变。[背包修改](../../examples/tasks/pack-changes.json)用 `body` 替换授权的递归过程，调换最大值的两个参数。过程数量和签名保持不变。不能把评分修改伪装成契约更新。
+
+`orproof.revise.v1` 的 `task` 和 `base` 分别取当前任务和父修订标识。`edits` 是同次提交的操作列表，每个位置最多修改一次。批次最多 32 次修订。重用旧父版本、越权位置或未经核对的引用都会使整次调用失败。若宿主需要改变契约或输入，重新装配任务，再从新任务的根修订开始。
+
+读报告时先看 `history` 中失效、新增和保留的目标。`same_instance_claim` 只表示相邻修订的证明模块和决策相同。`proof.lemma` 指向本次实际使用的引理版本。检查 `execution.status` 和 `proof.status` 区分执行、证明与反例，不能仅凭 `replayed` 将未解目标标为通过。

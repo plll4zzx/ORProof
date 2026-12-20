@@ -79,3 +79,19 @@ Table 7-1-1. 独立核验回执的范围。
 | `id` | 每条记录按 `face-link.v1` 计算，外层按 `orproof.face-link.v1` 计算。各层计算时排除本层标识 |
 
 `checked` 表示[叶节点条件](../detailed-design.md#684-从叶节点核验坐标条件)已通过核验。即使所有固定坐标都通过，也不允许把它们作为原模型的无条件等式。重放要求逐项匹配完整回执。摘要本身不能证明文件来自可信发布者。
+
+## 8. 严格整数界回执
+
+`orproof.strict-trial.v1` 引用已登记的第三组任务。它固定原模型、初始证据、目标、允许操作、预算和证明模块版本。[独立重放](../guides/commands.md#259-在切分前核验严格整数界)重新生成每次选择并从原输入复核数学轨迹。保留失败和中断记录。输入解码、程序翻译、宿主计费及性能观测仍需分别审查。
+
+Table 8-1-1. `orproof.strict-report.v1` 的证据与观测。
+
+| 字段 | 核对方法 |
+| --- | --- |
+| `trace.links` 与 `trace.proofs` | 用 `branch` 和 `link` 对应到编辑前的回执与取等证明。检查同一路径、乘子和原残数 |
+| `result.previous`、`strict`、`joins` | 对照[整数推论](../detailed-design.md#685-切分前加强严格整数界)核对旧界、叶界和每层合成 |
+| `result.gain`、`gap` | 分别表示本次加强相对当前树的原单位改善、加强后与已知可行值的差距 |
+| `trace.final` 与 `trace.conclusion` | 前者保留已有分支树状态，后者在独立证明和树界中择强。以 `conclusion` 读取最终界。未完成终检不得声称达标或最优 |
+| `observations.strict_checks` | 新核验与恢复时的重验分别计时。原始观测不能由数学重放认证 |
+
+`replay` 的 `against.original_gain` 比较新旧策略的最终界，正值表示新策略更强。`fewer_splits` 与 `observed_calls_saved` 用旧组减新组。缺少观测时不填调用节省数。`solver_calls` 只表示重放期间的调用数。`strict_ns` 只统计新增严格界证明的生成与核验，不能代表端到端耗时。
