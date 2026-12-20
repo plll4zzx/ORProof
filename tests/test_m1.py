@@ -32,11 +32,11 @@ class Review(TestCase):
         self.version = {"baseline":"current","inventory":"same","docs":"same"}
 
     def test_coverage_and_criteria_are_bound(self):
-        self.assertEqual(len(self.names),93)
+        self.assertEqual(len(self.names),98)
         self.assertEqual(len(m1.select(self.names,"linux")),9)
         for index,old,new in ((0,"从原输入重建预期命题","核验摘要"),(1,"| R08、R21、R22、Q01 |","| R08 |"),
-                              (1,"包含 93 个不同的测试","包含 65 个不同的测试"),
-                              (1,"其中 54 个列在 M1","其中 26 个列在 M1"),
+                              (1,"包含 98 个不同的测试","包含 65 个不同的测试"),
+                              (1,"其中 59 个列在 M1","其中 26 个列在 M1"),
                               (1,"[test_domain_and_cost]","[test_other]"),(1,"| S01 |","| S02 |"),
                               (2,"| S07 |","| S99 |")):
             docs = list(self.docs)

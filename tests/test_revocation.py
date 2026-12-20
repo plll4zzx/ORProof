@@ -19,6 +19,8 @@ from formal.incremental import Modules
 from formal.instances import Session
 from formal.receipts import index
 from frontends import proofs
+from frontends import obligations
+from tests import test_obligations as paths
 from tests.test_agent import message
 from tests.test_recheck import EX, SPEC, check, scalar
 
@@ -231,3 +233,74 @@ class DependenciesAndReplay(TestCase):
             self.assertEqual(result["status"], "conflict")
             self.assertEqual(result["replay"]["rebuilt_status"], "proved")
             self.assertEqual(result["replay"]["changed"], ["/revisions/0/nodes"])
+
+
+class PathEvidence(TestCase):
+    def setUp(self):
+        self.task, _ = paths.bind(paths.SPEC)
+        self.program = paths.compile_draft(self.task.contract.problem, paths.parse(paths.BASE)[0])
+
+    def test_false_success_cannot_publish_leaf_or_composition(self):
+        for fault in ("missing", "forbidden", "no_log", "disagreement", "duplicate"):
+            def false_success(root, source, names):
+                keys = names[1:] if fault == "missing" else names
+                axioms = {k: [] for k in keys}
+                if fault == "forbidden":
+                    axioms[keys[0]] = ["sorryAx"]
+                log = "".join(f"ORPROOF_AXIOMS {k} {','.join(v)}\n" for k, v in axioms.items())
+                if fault == "disagreement":
+                    axioms[keys[0]] = ["propext"]
+                if fault == "duplicate":
+                    log += log
+                return "accepted", axioms, "" if fault == "no_log" else log
+
+            prover = paths.Prover()
+            with self.subTest(fault=fault), patch("formal.obligations.environment", return_value={}), \
+                    patch.object(paths.kernel, "check_module", side_effect=false_success):
+                with self.assertRaisesRegex(Diagnostic, "invalid_evidence"):
+                    prover.check(self.program, self.task)
+                self.assertFalse(prover._accepted)
+
+    def test_inconsistent_composition_keeps_no_new_entries(self):
+        prover = paths.Prover()
+        def incomplete(header, statements, attempts, dependencies):
+            return {name: [] for name in statements if name != "checkedPaths"}
+
+        with patch("formal.obligations.environment", return_value={}), \
+                patch("formal.obligations._batch", side_effect=incomplete):
+            with self.assertRaisesRegex(Diagnostic, "/composition"):
+                prover.check(self.program, self.task)
+        self.assertFalse(prover._accepted)
+
+    def test_interrupted_path_audit_requires_fresh_module(self):
+        prover = paths.Prover()
+        self.assertEqual(prover.check(self.program, self.task)["status"], "proved")
+        self.assertTrue(prover.check(self.program, self.task)["work"]["root_hit"])
+        with patch.object(paths.kernel, "check_module", side_effect=subprocess.TimeoutExpired("lean", 1)):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                prover.check(self.program, self.task, cold=True)
+        result = prover.check(self.program, self.task)
+        self.assertEqual(result["status"], "proved")
+        self.assertFalse(result["work"]["root_hit"])
+        self.assertEqual(result["work"]["hits"], [])
+        self.assertEqual(result["work"]["calls"], 1)
+
+    def test_path_cli_reports_backend_failure_without_claim(self):
+        args = [str(EX/"step_capacity.json"), "--contract", str(EX/"contracts/family_optimal.json"),
+                "--analysis", str(EX/"analysis/increments.json"), "--data", str(paths.FOLDER/"inputs.json"),
+                "--program", str(paths.FOLDER/"base.orp"), "--audit"]
+        for error, reason in [(subprocess.TimeoutExpired("lean", 1), "backend_timeout"),
+                              (RuntimeError("private paths"), "review_unavailable")]:
+            with patch("formal.obligations.environment", side_effect=error), redirect_stdout(StringIO()) as stream:
+                self.assertEqual(obligations.main(args), 2)
+            self.assertEqual(json.loads(stream.getvalue()), dict(status="unknown", reason=reason))
+
+    def test_local_lemmas_use_the_same_audit(self):
+        from tests.test_local_proofs import LocalSession, ROOT, compile_task, example
+        current = compile_task(ROOT, example("schedule"))
+        prover = LocalSession()
+        with patch.object(paths.kernel, "check_module",
+                          side_effect=lambda root, source, names: ("accepted", {k: [] for k in names}, "")):
+            with self.assertRaisesRegex(Diagnostic, "invalid_evidence"):
+                prover.check(current, {})
+        self.assertFalse(prover.cache)

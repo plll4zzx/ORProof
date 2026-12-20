@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd
+python -B -m checks.freeze --expect 918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7
 ```
 
 ## 2. 当前开发入口
@@ -317,6 +317,8 @@ python -B -m unittest tests.test_fixed_map tests.test_transform tests.test_backe
 ```
 
 ### 2.43 程序草稿与路径证明
+
+核验时逐项比对声明名、公理表和审计输出。若报告自称成功但证据不一致，命令返回 `rejected` 和 `E_KERNEL`，退出码为 1。若后端超时，命令返回 `unknown` 和 `backend_timeout`，退出码为 2。文件、环境或其他运行错误导致无法核验时，原因为 `review_unavailable`。处理错误后可用相同参数重新核验。
 
 固定[容量任务](../../examples/step_capacity.json)，依次检查同一个程序的五个版本。`--data` 给出运行回归输入。族定理量化全部合法容量。第二条命令从原始参数重建报告并与第一条的文件核对。
 
@@ -932,7 +934,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 84 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 89 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null

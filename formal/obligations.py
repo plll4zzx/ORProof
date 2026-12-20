@@ -4,6 +4,7 @@ from copy import deepcopy
 from core.math import Diagnostic, identity
 from . import kernel
 from .path_goals import Generator
+from .receipts import checked_result
 
 
 def environment():
@@ -12,7 +13,7 @@ def environment():
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
     files = ("ORProof/Paths.lean","ORProof/Audit.lean","lean-toolchain","lakefile.toml",
-             "lake-manifest.json","kernel.py","loops.py","path_goals.py","obligations.py",
+             "lake-manifest.json","kernel.py","loops.py","path_goals.py","obligations.py","receipts.py",
              "../core/program/lower.py","../core/program/draft.py","../core/math/terms.py",
              "../core/contracts/spec.py","../core/problem/__init__.py","../core/analysis/spec.py",
              "../frontends/program_text.py","../core/program/runtime.py","../core/math/data.py",
@@ -29,15 +30,20 @@ def _batch(header, statements, attempts, dependencies):
     """Never use a theorem from a module with errors, even if its own audit ran."""
     code = header + "".join(statements.values())
     code += "".join(f"run_cmd ORProof.audit `{name}\n" for name in statements)
-    status, axioms, log = kernel.check_module(kernel.ROOT,code,list(statements))
-    attempts.append(dict(module=kernel.digest(code),declarations=list(statements),status=status))
+    names = tuple(statements)
+    result = kernel.check_module(kernel.ROOT, code, names)
+    status, axioms, log = checked_result(result, names)
+    attempts.append(dict(module=kernel.digest(code),declarations=list(names),status=status))
+    if status == "unknown":
+        raise Diagnostic("E_KERNEL", "/paths", "complete and consistent Lean audit", "invalid_evidence")
     if status=="accepted":
         return axioms
     if status not in ("open","forbidden_axiom") or not axioms:
         raise Diagnostic("E_KERNEL","/paths","auditable Lean obligations",log[-1600:])
     # Audit output is only a hint about which declarations to retry. An error
     # in a tactic can produce a sorryAx placeholder in Lean's error recovery.
-    retry = {k:v for k,v in statements.items() if k in axioms and "sorryAx" not in axioms[k]}
+    retry = {k:v for k,v in statements.items()
+             if type(axioms.get(k)) is list and "sorryAx" not in axioms[k]}
     if not dependencies.keys() <= retry.keys():
         retry.pop("checkedPaths",None)
     if not retry:
@@ -57,12 +63,13 @@ class Prover:
         self._accepted = {}
 
     def check(self, program, task, *, cold=False):
+        previous, self._accepted = self._accepted, {}
         subject = program.bind(task)
         header,nodes,definitions,target,proof = Generator(program,task).generate()
         env = environment()
         scope = identity("paths.scope.v1",[env,task.id,task.contract.id,program.problem,
                                            task.computation.id,task.trust])
-        prior = {} if cold else self._accepted
+        prior = {} if cold else previous
         declarations, keys, body = {}, {}, {}
         pending = []
         for node in nodes:
@@ -98,12 +105,6 @@ class Prover:
             if "checkedPaths" not in rebuilt:
                 raise Diagnostic("E_KERNEL","/composition","closed paths",list(rebuilt))
             ax.update(rebuilt)
-        if not cold:
-            for name,data in proved.items():
-                if name in keys:
-                    self._accepted[keys[name]] = deepcopy(data)
-            if "checkedPaths" in ax:
-                self._accepted[root] = deepcopy(ax["checkedPaths"])
         for node in nodes:
             if "status" in node:
                 continue
@@ -114,6 +115,13 @@ class Prover:
         paths_ok = "checkedPaths" in ax
         if paths_ok != all(k in ax for k in body):
             raise Diagnostic("E_KERNEL","/composition","all path premises and root",sorted(ax))
+        # Publish only the checked dependency closure of this revision. A cold
+        # pass may retain matching evidence but cannot seed an incremental run.
+        active = {keys[name]: data for name, data in ax.items() if name in keys}
+        if paths_ok:
+            active[root] = ax["checkedPaths"]
+        self._accepted = {key: deepcopy(data) for key, data in active.items()
+                          if not cold or previous.get(key) == data}
         # Fixed selectors receive a fresh binding even when the stronger
         # universal theorem can be reused.
         status = ("proved" if paths_ok and not pending else

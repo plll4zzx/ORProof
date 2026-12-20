@@ -617,9 +617,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_audit tests.test_m1 te
 
 ## 54. 依赖撤销和独立重验失败
 
-[当前清单](../../checks/p7.lock.json)保护 633 项。在[公理清单](../../tests/p7/p7-audit.lock.json)上增加[撤销与失败测试](../../tests/test_revocation.py)，同步核对依赖图、循环与实例核验、Agent 增量重验、历史报告比较和 M1 复核清单。旧回执只能按对应版本比较，不能授权新修订。
+[撤销清单](../../tests/p7/p7-revocation.lock.json)保护 633 项。在[公理清单](../../tests/p7/p7-audit.lock.json)上增加[撤销与失败测试](../../tests/test_revocation.py)，同步核对依赖图、循环与实例核验、Agent 增量重验、历史报告比较和 M1 复核清单。旧回执只能按对应版本比较，不能授权新修订。
 
 ```powershell
 python -B -m checks.freeze --expect 5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd
 python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_m1
+```
+
+## 55. 路径证明与局部引理的审计比对
+
+[当前清单](../../checks/p7.lock.json)保护 633 项。在[撤销清单](../../tests/p7/p7-revocation.lock.json)上更新路径证明、局部引理、命令状态和 M1 测试。旧版的数值结果不授予当前路径证明。
+
+```powershell
+python -B -m checks.freeze --expect 918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7
+python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_obligations tests.test_local_proofs
 ```

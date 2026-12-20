@@ -35,7 +35,7 @@ def tactic(node):
 
 def environment(version):
     files = ("lean-toolchain", "lakefile.toml", "lake-manifest.json", "ORProof/Audit.lean",
-             "kernel.py", "local_proofs.py", "local_goals.py", "obligations.py", "loops.py",
+             "kernel.py", "local_proofs.py", "local_goals.py", "obligations.py", "loops.py", "receipts.py",
              "revision.py", "analysis.py", "vector_task.py", "../core/revision.py",
              "../core/dependencies.py", "../core/synthesis/patches.py", "../frontends/task.py",
              "../frontends/program_text.py")

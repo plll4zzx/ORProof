@@ -127,8 +127,11 @@ def main(argv=None):
     except Diagnostic as exc:
         print(json.dumps(dict(status="rejected", diagnostic=exc.record())))
         return 1
-    except (OSError, ValueError, RuntimeError, TimeoutExpired) as exc:
-        print(json.dumps(dict(status="open", error=str(exc))))
+    except TimeoutExpired:
+        print(json.dumps(dict(status="unknown", reason="backend_timeout")))
+        return 2
+    except (OSError, ValueError, RuntimeError):
+        print(json.dumps(dict(status="unknown", reason="review_unavailable")))
         return 2
     print(json.dumps(report, sort_keys=True))
     return 0 if report["status"] == "proved" else 2

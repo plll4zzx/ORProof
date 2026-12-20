@@ -32,6 +32,8 @@
 
 **撤销与核验失败。** [专项用例](../tests/test_revocation.py)用真实 Lean 建立初始证明，再模拟独立重验超时。原版本下一次请求仍可在零预算下复用 7 个目标。修订后应返回 `unknown`，重新成功核验后才恢复复用。跨任务检查采用两个依赖共同方法的测试目标和一条独立备用路径，另用[工厂与仓库案例](../tests/test_instances.py)核对实际应用。仍需独立复核其他后端和跨进程行为。
 
+**路径证明复核。** 在 [S05 专项](../tests/test_revocation.py)中模拟内核适配器返回成功却丢失声明、引入未批准公理、缺少或重复审计输出，以及输出与公理表不符。路径证明和局部引理共用审查入口。复合结论与路径前提不一致时不发布新缓存。故障由测试注入，正常 Lean 审计仍须独立通过。
+
 **按新标准，正式通过 0/5。** 下表列出最关键的缺口，完整验收须逐条核对[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和各项必交成果。没有完成整列复核前保留待验收状态。
 
 Table 1-1-1. 五个里程碑的验收记录。
@@ -452,7 +454,7 @@ Table 5-1-1. 数学与证明安全。
 | S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean)、[test_transitive_axiom_policy](../tests/test_m1.py)、[test_kernel_policy](../tests/test_audit.py)、[test_exact_declarations_and_dependencies](../tests/test_audit.py)、[test_same_policy_for_transport_and_shipping](../tests/test_audit.py)、[test_invalid_audit_does_not_enter_cache](../tests/test_audit.py)、[test_only_matching_exit_can_authorize_result](../tests/test_audit.py)、[test_guarded_result_requires_bound_audit](../tests/test_audit.py) | 独立复核工具链、各签发入口的实际目标与生成器信任 | 待验收 |
 | S03 | 结论范围 | M2 | [test_runtime_coverage_is_not_a_family_proof](../tests/test_obligations.py) | 覆盖递归、嵌套程序和多出口 | 待验收 |
 | S04 | 失效传播 | M1 | [test_withdrawn_rule_blocks_generator_not_other_algorithms](../tests/test_branch_methods.py)、[test_cycle_and_callers_lose_implementation_even_when_interface_survives](../tests/test_local_proofs.py)、[test_policy_changes_break_continuity](../tests/test_revocation.py)、[test_host_withdrawal_survives_empty_request_and_diamond](../tests/test_revocation.py)、[test_cross_task_withdrawal_and_independent_backup](../tests/test_revocation.py)、[test_revocation_survives_aborted_revision](../tests/test_revocation.py) | 复核其他缓存的撤销传播、跨进程版本切换和独立路径保留 | 待验收 |
-| S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py)、[test_interruption_scope_and_report_mutation](../tests/test_local_proofs.py)、[test_backend_timeout_disables_agent_reuse_until_reproved](../tests/test_revocation.py)、[test_forged_backend_report_never_authorizes_reuse](../tests/test_revocation.py)、[test_cold_failure_and_damaged_live_receipt](../tests/test_revocation.py)、[test_success_without_transcript_fails_cold_audit](../tests/test_revocation.py)、[test_batch_rejects_incomplete_audit_and_backend_failures](../tests/test_revocation.py)、[test_unavailable_sources_and_backend_have_explicit_reasons](../tests/test_revocation.py)、[test_history_mismatch_is_top_level_conflict](../tests/test_revocation.py) | 复核其余签发入口的失败分支、重放分歧与恢复权限 | 待验收 |
+| S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py)、[test_interruption_scope_and_report_mutation](../tests/test_local_proofs.py)、[test_backend_timeout_disables_agent_reuse_until_reproved](../tests/test_revocation.py)、[test_forged_backend_report_never_authorizes_reuse](../tests/test_revocation.py)、[test_cold_failure_and_damaged_live_receipt](../tests/test_revocation.py)、[test_success_without_transcript_fails_cold_audit](../tests/test_revocation.py)、[test_batch_rejects_incomplete_audit_and_backend_failures](../tests/test_revocation.py)、[test_unavailable_sources_and_backend_have_explicit_reasons](../tests/test_revocation.py)、[test_history_mismatch_is_top_level_conflict](../tests/test_revocation.py)、[test_false_success_cannot_publish_leaf_or_composition](../tests/test_revocation.py)、[test_inconsistent_composition_keeps_no_new_entries](../tests/test_revocation.py)、[test_interrupted_path_audit_requires_fresh_module](../tests/test_revocation.py)、[test_path_cli_reports_backend_failure_without_claim](../tests/test_revocation.py)、[test_local_lemmas_use_the_same_audit](../tests/test_revocation.py) | 复核其余签发入口的失败分支、重放分歧与恢复权限 | 待验收 |
 
 Table 5-1-2. 建模与语义安全。
 
@@ -575,7 +577,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 93 个不同的测试，其中 54 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 98 个不同的测试，其中 59 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

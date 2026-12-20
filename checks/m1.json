@@ -257,7 +257,12 @@
       "tests.test_revocation.AgentEvidence.test_success_without_transcript_fails_cold_audit",
       "tests.test_revocation.DependenciesAndReplay.test_batch_rejects_incomplete_audit_and_backend_failures",
       "tests.test_revocation.DependenciesAndReplay.test_unavailable_sources_and_backend_have_explicit_reasons",
-      "tests.test_revocation.DependenciesAndReplay.test_history_mismatch_is_top_level_conflict"
+      "tests.test_revocation.DependenciesAndReplay.test_history_mismatch_is_top_level_conflict",
+      "tests.test_revocation.PathEvidence.test_false_success_cannot_publish_leaf_or_composition",
+      "tests.test_revocation.PathEvidence.test_inconsistent_composition_keeps_no_new_entries",
+      "tests.test_revocation.PathEvidence.test_interrupted_path_audit_requires_fresh_module",
+      "tests.test_revocation.PathEvidence.test_path_cli_reports_backend_failure_without_claim",
+      "tests.test_revocation.PathEvidence.test_local_lemmas_use_the_same_audit"
     ],
     "S06": [
       "tests.test_semantics.TranslationTests.test_omissions",
