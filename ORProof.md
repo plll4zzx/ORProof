@@ -192,7 +192,7 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 ### 2.33 冻结核心后的无权顶点覆盖
 
-运行 `python -B -m checks.freeze` 查看受保护文件和新增内容，运行 `python -B -m tests.p7.unweighted` 对照 1,100 张图并检查独立 Lean 定理。参见[冻结依据、两种程序及证明边界](docs/p7.md)。
+运行 `python -B -m checks.freeze` 查看第二轮冻结的文件和新增内容。运行 `python -B -m tests.p7.unweighted` 对照 1,100 张图并核验匹配程序族的两倍界。运行 `python -B -m tests.p7.preferences` 比较四种评分规则，分别查看程序证明、覆盖大小和读写开销。参见[两轮冻结及证明边界](docs/p7.md)。
 
 ## 3. 历史原型
 

@@ -1,0 +1,5 @@
+{
+  "reverse": "0 - edge",
+  "center": "(2 * edge + 1 - m) * (2 * edge + 1 - m)",
+  "adjacent": "0 - sum(j, m, max(0, 1 - (selected[left[j]] + selected[right[j]])) * (max(0, 1 - max(left[j] - left[edge], left[edge] - left[j])) + max(0, 1 - max(left[j] - right[edge], right[edge] - left[j])) + max(0, 1 - max(right[j] - left[edge], left[edge] - right[j])) + max(0, 1 - max(right[j] - right[edge], right[edge] - right[j]))))"
+}

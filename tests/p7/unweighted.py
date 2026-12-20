@@ -9,13 +9,14 @@ from core.contracts import declare_contract
 from core.math import Diagnostic, identity, load
 from core.problem import declare
 from core.program import explore, lower, replay, run
-from formal import kernel, loops
+from formal import kernel, loops, vector
 from frontends.program_text import parse
 from tests.cover_oracle import covers, graphs, matching
 
 PIN = "a8414b541931337c08df3a3c7cfd84ad3e7a200a941a927a08adb37c697ac3b2"
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/"examples/p7/cover"
+LIB = [ROOT/"library"/"p7"/name for name in ("Matching.lean", "Link.lean")]
 MODEL = declare(load(D/"model.json"))
 OFFLINE = load(D/"offline.json")
 EXACT = declare_analysis(declare_contract(MODEL, load(ROOT/"examples/contracts/family_optimal.json")), OFFLINE)
@@ -80,8 +81,8 @@ def compare(n, edges):
 
 
 def theorem():
-    """Check an independent mathematical statement. Do not mint a program receipt."""
-    source = (ROOT/"library/p7/Matching.lean").read_text(encoding="utf8")
+    """Audit the standalone theorem and separately check the program-specific goals."""
+    source = LIB[0].read_text(encoding="utf8")
     names = ["Matching."+x for x in ("gain", "keep", "enabled", "rules", "allChoices")]
     toolchain = kernel.build(kernel.ROOT)
     status, axioms, log = kernel.check_module(kernel.ROOT, source, names)
@@ -94,11 +95,15 @@ def theorem():
             raise
         blocked = exc.record()
     else:
-        raise AssertionError("revisit the open translation obligation")
+        raise AssertionError("revisit the scalar adapter restriction")
+    program = vector.verify(MATCH, TWICE, LIB)
+    if program["program_theorem"] != "proved":
+        raise AssertionError(program.get("log", program["status"]))
     return dict(status=status, subject="Matching.machine", result="Matching.guarantee",
                 theorem="Matching.allChoices", toolchain=toolchain, axioms=axioms,
-                source=source, digest=kernel.digest(source), program_translation="open",
-                implementation_refinement="open", diagnostic=blocked)
+                source=source, digest=kernel.digest(source), scalar_diagnostic=blocked, program=program,
+                program_translation=program["trust"]["translation"],
+                implementation_refinement=program["trust"]["implementation_refinement"])
 
 
 def sweep():
@@ -116,13 +121,14 @@ def sweep():
     proof = theorem()
     if verify(expect=PIN)["current"] != before["current"]:
         raise ValueError("source changed during sweep")
-    return dict(schema="orproof.p7-unweighted.v1", scope="all_labelled_simple_graphs_through_five",
+    return dict(schema="orproof.p7-unweighted.v2", scope="all_labelled_simple_graphs_through_five",
                 frozen=before, model=MODEL.id, search=SEARCH.bind(EXACT).id, matching=MATCH.bind(TWICE).id,
                 programs={p.name: sha256(p.read_bytes()).hexdigest() for p in D.glob("*.orp")},
                 graphs=len(rows), assignments=sum(row["assignments"] for row in rows),
                 paths=sum(len(row["paths"]) for row in rows),
                 strategy_sensitive=sum(len({p["size"] for p in row["paths"]}) > 1 for row in rows),
-                cases=rows, replays=runs, mathematics=proof, family="open")
+                cases=rows, replays=runs, mathematics=proof,
+                family=dict(matching=proof["program"]["program_theorem"], exact="open"))
 
 
 if __name__ == "__main__":
