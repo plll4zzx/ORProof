@@ -9,6 +9,7 @@ import platform
 import re
 import subprocess
 import sys
+from tempfile import NamedTemporaryFile
 
 from . import freeze, packages
 from .trace import ROOT, audit
@@ -42,7 +43,7 @@ def check_links(root):
 def validate_suite(result, minimum, required=()):
     passed = set(result["passed"])
     errors = []
-    if result["ran"] < minimum or result["ran"] != len(passed) or any(
+    if result["ran"] < minimum or result["ran"] != len(passed) or len(result["passed"]) != len(passed) or any(
             result[k] for k in ("skipped", "errors", "unexpected", "expected_failures")):
         errors.append(f'expected at least {minimum} distinct successes, ran {result["ran"]}, passed {len(passed)}')
     errors.extend(f"missing passing test {test}" for test in sorted(set(required)-passed))
@@ -61,7 +62,56 @@ def invoke(folder, *argv, timeout=1800):
     return proc.returncode, json.loads(proc.stdout)
 
 
-def run(report, require_current, expected=None):
+def save(path, report):
+    if path is None:
+        return
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        draft = Path(temp.name)
+    try:
+        draft.write_text(json.dumps(report, ensure_ascii=True, indent=2)+"\n", encoding="utf8")
+        draft.replace(path)
+    finally:
+        draft.unlink(missing_ok=True)
+
+
+def run_modules(report, output, folder, pattern):
+    """Keep completed modules visible even if a later process times out."""
+    args = (".", str(ROOT/"checks/suite.py"), folder, pattern)
+    code, modules = invoke(*args, "--inventory")
+    if code or not isinstance(modules, dict) or not modules:
+        raise ValueError("main suite discovery failed")
+    names = []
+    for module, cases in modules.items():
+        if (not re.fullmatch(r"tests(?:\.[a-zA-Z_]\w*)+", module) or
+                not isinstance(cases, list) or not cases or
+                not all(isinstance(t, str) and t.startswith(module+".") for t in cases)):
+            raise ValueError("invalid module inventory: "+module)
+        names.extend(cases)
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate test in main suite discovery")
+    report["discovered"] = modules
+    total = report["suites"]["main"] = dict(ran=0, passed=[], skipped=[], errors=[],
+                                            unexpected=[], expected_failures=[])
+    for module, cases in modules.items():
+        report["running_module"] = module
+        save(output, report)
+        print("Running "+module, file=sys.stderr, flush=True)
+        code, row = invoke(*args, "--module", module)
+        if code:
+            raise ValueError(f"{module} process exited {code}")
+        issues = validate_suite(row, len(cases), cases)
+        if set(row["passed"])-set(cases):
+            issues.append("unexpected passing test outside discovery")
+        report["errors"].extend(module+": "+issue for issue in issues)
+        total["ran"] += row["ran"]
+        for key in total.keys()-{"ran"}:
+            total[key].extend(row[key])
+    del report["running_module"]
+    save(output, report)
+    return 0, total
+
+
+def run(report, require_current, expected=None, *, by_module=False, output=None):
     errors = report["errors"]
     initial = report["freeze"] = freeze.verify(expect=expected)
     if initial["status"] != "unchanged":
@@ -87,7 +137,10 @@ def run(report, require_current, expected=None):
     report["sources"] = sources(ROOT)
     for name, cwd, folder, pattern, minimum in SUITES:
         print(f"Running {name}", file=sys.stderr, flush=True)
-        code, result = invoke(cwd, str(ROOT/"checks/suite.py"), folder, pattern)
+        if name == "main" and by_module:
+            code, result = run_modules(report, output, folder, pattern)
+        else:
+            code, result = invoke(cwd, str(ROOT/"checks/suite.py"), folder, pattern)
         report["suites"][name] = result
         if code:
             errors.append(f"{name} process exited {code}")
@@ -113,18 +166,19 @@ def main():
     sys.stdout.reconfigure(encoding="utf8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-current", action="store_true")
+    parser.add_argument("--by-module", action="store_true",
+                        help="discover all main tests, then run each module with its own 1800s timeout")
     parser.add_argument("--expect", help="independent P7 baseline digest")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     report = dict(schema="orproof.regression.v1", python=sys.version, platform=platform.platform(),
-                  suites={}, reports={}, errors=[])
+                  suites={}, reports={}, errors=[], status="running")
     try:
-        run(report, args.require_current, args.expect)
+        run(report, args.require_current, args.expect, by_module=args.by_module, output=args.output)
     except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
         report["errors"].append(str(exc))
     report["status"] = "failed" if report["errors"] else "passed"
-    if args.output:
-        args.output.write_text(json.dumps(report, ensure_ascii=True, indent=2)+"\n", encoding="utf8")
+    save(args.output, report)
     summary = {k: report[k] for k in ("status", "errors", "trace") if k in report}
     if "freeze" in report:
         summary["freeze"] = {k: report["freeze"][k] for k in ("baseline", "status", "protected")}

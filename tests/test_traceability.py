@@ -1,12 +1,72 @@
 """The ledger is an evidence index, not an attestation that a requirement passed."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import shutil
+import subprocess
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
-from checks.regression import compare_report, validate_suite
+from checks.regression import compare_report, run_modules, validate_suite
 from checks.trace import ROOT, LEDGER, LOCK, IDS, EARLIER, Invalid, audit, design, fingerprints, table
+
+
+class ModuleRegression(TestCase):
+    def setUp(self):
+        self.report = dict(suites={}, errors=[], status="running")
+        self.inventory = {"tests.one": ["tests.one.A.x"], "tests.two": ["tests.two.B.y"]}
+        self.rows = [dict(ran=1, passed=list(group), skipped=[], errors=[], unexpected=[],
+                          expected_failures=[]) for group in self.inventory.values()]
+
+    def collect(self, output=None):
+        return run_modules(self.report, output, "tests", "test*.py")
+
+    def test_real_discovery_and_isolated_execution_match(self):
+        code, row = run_modules(self.report, None, "tests", "test_math.py")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.report["errors"], [])
+        self.assertEqual(row["passed"], self.report["discovered"]["tests.test_math"])
+        self.assertNotIn("running_module", self.report)
+
+    def test_module_cannot_report_missing_extra_duplicate_or_skipped_cases(self):
+        for change in (dict(passed=[]), dict(passed=["tests.two.B.y"]),
+                       dict(passed=["tests.one.A.x"]*2), dict(skipped=[["tests.one.A.x","skip"]]),
+                       dict(passed=["tests.one.A.x","extra"],ran=2)):
+            self.report["errors"].clear()
+            calls = [(0,self.inventory), (0,dict(self.rows[0], **change)), (0,self.rows[1])]
+            with self.subTest(change=change), patch("checks.regression.invoke", side_effect=calls):
+                self.collect()
+                self.assertTrue(self.report["errors"])
+
+    def test_archived_f0_replays_differ_only_in_the_reviewed_kernel(self):
+        from hashlib import sha256
+        kernel = (ROOT/"formal/kernel.py").read_text(encoding="utf8")
+        for name in ("prefix.json", "broken.json"):
+            prior = json.loads((ROOT/"legacy/f0/5d2ff44"/name).read_bytes())
+            current = json.loads((ROOT/"formal/reports"/name).read_bytes())
+            self.assertEqual(prior["sources"]["kernel.py"],
+                             "8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9")
+            prior["sources"]["kernel.py"] = sha256(kernel.encode()).hexdigest()
+            self.assertEqual(compare_report(current, prior), [])
+
+    def test_module_inventory_is_mandatory_and_distinct(self):
+        for inventory in ({}, {"tests.a":[]}, {"tests.a":["tests.b.X.y"]},
+                          {"tests.a":["tests.a.X.y"]*2}):
+            with self.subTest(inventory=inventory), patch("checks.regression.invoke", return_value=(0,inventory)):
+                with self.assertRaises(ValueError):
+                    self.collect()
+
+    def test_timeout_retains_completed_cases_without_issuing_success(self):
+        calls = [(0,self.inventory), (0,self.rows[0]), subprocess.TimeoutExpired("tests.two",1800)]
+        with TemporaryDirectory() as root, patch("checks.regression.invoke", side_effect=calls):
+            output = Path(root)/"checkpoint.json"
+            with self.assertRaises(subprocess.TimeoutExpired):
+                self.collect(output)
+            record = json.loads(output.read_bytes())
+            self.assertEqual(record["status"], "running")
+            self.assertEqual(record["running_module"], "tests.two")
+            self.assertEqual(record["suites"]["main"]["passed"], ["tests.one.A.x"])
 
 
 class Traceability(TestCase):

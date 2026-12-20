@@ -12,6 +12,8 @@
 
 [安全台账](#5-安全需求台账)另列 35 条安全要求，正式通过 0 项。适用项必须 100% 通过，不能折算成九层评分。
 
+**候选版本记录。** 提交 `f64db8a` 的两组 M1 测试共 65 项，另核对 52 个补充测试，去重后共 110 项。六份任务报告已分别重放，含保持决策不变而改变参照后被反驳的调度保证。旧 F0 回执与当前核验器存在版本差异，完整回归未通过。后续版本须重新采集证据，不沿用这些测试结果签收。
+
 **按新标准，正式通过 0/5。** 下表列出最关键的缺口，完整验收须逐条核对[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和各项必交成果。没有完成整列复核前保留待验收状态。
 
 Table 1-1-1. 五个里程碑的验收记录。
@@ -376,13 +378,15 @@ Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过�
 
 [完整回归](../checks/regression.py)使用当前检出目录。需安装 [Z3 固定版本](../requirements-backend.txt)和 [Lean 固定工具链](../formal/lean-toolchain)。报告包含实际运行的测试、工具版本、源文件摘要、归档报告差异与失败原因。重放不接受跳过测试或空测试集。成功仅表示该次检查通过。正式发布还要核对上表的剩余验收和适用域。
 
-在 Windows 上可以使用本地虚拟环境执行完整回归并保存报告。
+在 Windows 上先按[有界整数输入](guides/commands.md#250-核对有界整数-mps-输入)准备 `ORPROOF_P0033`。使用干净的检出目录，报告保存在源目录外。
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m checks.regression --require-current --output "$env:TEMP\orproof-regression.json"
+.\.venv\Scripts\python.exe -B -m checks.regression --require-current --by-module --output "$env:TEMP\orproof-regression.json"
 ```
 
-[自动回归配置](../.github/workflows/regression.yml)在 Windows 上检查推送和合并请求。手动启动时默认要求完整的 52 条映射。F0 归档包含 Windows 工具链标识，跨平台差异会逐项报告。
+`--by-module` 先独立发现全部主测试，再按模块启动进程。每个模块限时 1800 秒，启动前原子保存已完成的记录和当前模块。回执中的 `running` 表示未结束，`failed` 表示核验失败。缺失、额外、重复、失败和跳过均阻止通过。中间报告只供定位，不用于续跑或签发。省略该参数仍用单进程执行主测试，整个主测试集共用 1800 秒。
+
+[自动回归配置](../.github/workflows/regression.yml)在 Windows 上检查推送和合并请求。任务总时限为 180 分钟。下载登记的 MIPLIB 输入后核对压缩包摘要，再按模块运行。手动启动时默认要求完整的 52 条映射。F0 归档包含 Windows 工具链标识，跨平台差异会逐项报告。原始回执和当前回执见[版本迁移记录](legacy/README.md#37-f0-回执与分模块回归)。
 
 [原整数模型版本的回归](legacy/README.md#7-原整数模型和证据合并的回归)通过 512 项。该数字只对应归档版本，不覆盖随后新增的跨网络实验及本轮设计调整。
 

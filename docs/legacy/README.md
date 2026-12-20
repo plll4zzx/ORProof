@@ -449,7 +449,7 @@ Windows 仅运行可移植检查。复核两个 Linux 子进程和脱敏回执�
 
 ## 36. 量纲检查与 M1 核验清单
 
-[当前清单](../../checks/p7.lock.json)保护 560 项。从[受限核验清单](../../tests/p7/p7-guard.lock.json)增加量纲推导、M1 复核命令、用例登记和两组回归，更新统一任务、向量模型与证明生成器。归档回执不含新增的单位检查，不能作为当前版本的证明。
+[量纲检查清单](../../tests/p7/p7-dimensions.lock.json)保护 560 项。从[受限核验清单](../../tests/p7/p7-guard.lock.json)增加量纲推导、M1 复核命令、用例登记和两组回归，更新统一任务、向量模型与证明生成器。归档回执不含新增的单位检查，不能作为当前版本的证明。
 
 ```powershell
 python -B -m checks.freeze --expect 4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1
@@ -457,3 +457,14 @@ python -B -m unittest tests.test_p7_relocation tests.test_dimensions tests.test_
 ```
 
 [复核命令](../guides/commands.md#264-汇总-m1-核验记录)同时绑定候选源码、附加文件和文档版本。两组测试回执必须属于同一版本。
+
+## 37. F0 回执与分模块回归
+
+[当前清单](../../checks/p7.lock.json)保护 562 项。提交 `5d2ff44` 的 [F0 正例](../../legacy/f0/5d2ff44/prefix.json)和[反例](../../legacy/f0/5d2ff44/broken.json)在历史源码上均可原样重放。后来 `kernel.py` 增加模块加载路径和隔离执行接口。提交 `f64db8a` 在 Windows 上重放两例时，只有 `sources.kernel.py` 摘要不同。旧版的 52 个原型测试和 6 个 F0 测试均通过，回执比对失败。该结果保留在旧版本。
+
+当前[正例](../../formal/reports/prefix.json)和[反例](../../formal/reports/broken.json)由现行工具链重新生成。回归仍比较所有字段，核对[迁移记录](../../tests/test_p7_relocation.py)时检查旧清单可完整还原。运行方法见[开发状态](../development-status.md)。
+
+```powershell
+python -B -m checks.freeze --expect 32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6
+python -B -m unittest tests.test_p7_relocation tests.test_traceability
+```

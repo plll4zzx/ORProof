@@ -58,7 +58,7 @@
     "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
     "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
     "program.py": "6c9fb5258abcc0ed4c59ffdd50acaf443db547de2ae68ee3c86ca1841c3b6ddf",
-    "kernel.py": "8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9",
+    "kernel.py": "069bbaa5df7608fd91cb0671f8c89df125aca7550bf9452db0d92cc30ca31dc2",
     "f0.py": "abda30dca4538977cbd7aa0298f534e3b9449ba39a3a67b8640603f725f22980"
   },
   "scope": "Lean IR only",

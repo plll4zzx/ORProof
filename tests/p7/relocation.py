@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
+CURRENT = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
+DIMENSIONS_PIN = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
 GUARD_PIN = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
 LOCAL_PIN = "49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529"
 INPUT_PIN = "eb05ffd63bf07e9b2ff551999afc0cc6fea098c23a027f5a4eeb65882a5f74a0"
@@ -80,7 +81,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "6f331e203322c538da2ad8c86dd3d816c8434fa3562beef6188bd76460980da7"
+    "4c24c8ef1d2dab40ca882532d6a6173a65479fad128367f02832887ac1cb3682"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -605,7 +606,50 @@ DIMENSIONS_EDITS = {
 }
 
 
+REGRESSION_SOURCES = {
+  "legacy/f0/5d2ff44/broken.json": "85036e9b3d3486a9d663dd435eafc009242eeacb4f39297393d8be6a32a98b54",
+  "legacy/f0/5d2ff44/prefix.json": "17f78a7c253351d40073ded8c29959b6271908b65a1f18b9515eadc654cf9871"
+}
+REGRESSION_EDITS = {
+    ".github/workflows/regression.yml": [
+        "dcb3f117e5b9322dba5d4b9e13f961e52deaf7943476b595345e2ab1a1dbd4b3",
+        "0769a29861217391129c55217a13920212c93c330fc70680e8342965f4720e5f"
+    ],
+    "checks/regression.py": [
+        "c387988682b79e55d371bdcc5694867a2d8f010dc8c49fc549ed796c810233e4",
+        "49acdec1f916f1e5700d8429107be364309299eec9aa3042f2580091a7d3c83c"
+    ],
+    "checks/suite.py": [
+        "d682f2bc6e20cae4d3fb341d3a5ac47ea2c40e3520904a1783ed9fc767cf9163",
+        "8922e23f7a84a569f57ba4ce419f7cb34981ce4a1144ebe188bc650fcaf3e29d"
+    ],
+    "formal/reports/broken.json": [
+        "85036e9b3d3486a9d663dd435eafc009242eeacb4f39297393d8be6a32a98b54",
+        "1b3f2f187f63c3e1c3f5344e5a7140a7269566756805162864948997e02dab60"
+    ],
+    "formal/reports/prefix.json": [
+        "17f78a7c253351d40073ded8c29959b6271908b65a1f18b9515eadc654cf9871",
+        "3497395ff2878b882841ec719b48163d65337988804f59e7b33cc1f5653177ca"
+    ],
+    "tests/test_traceability.py": [
+        "e9909836ff270bcf44348d1e3a363ab1719ec4a0c72396368af23fe222c27f7a",
+        "2fb202ddfe9af61adaf521e1d1315d344102ef468a5aa24ab4d82007ee269f06"
+    ]
+}
+
+
+def dimensions_inventory(files):
+    for name, digest in REGRESSION_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed F0 archive")
+    previous = {name: digest for name, digest in files.items() if name not in REGRESSION_SOURCES}
+    for name, (old, new) in REGRESSION_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed regression source")
+        previous[name] = old
+    return previous
+
+
 def guard_inventory(files):
+    files = dimensions_inventory(files)
     for name, digest in DIMENSIONS_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed dimensional or M1 review source")
     previous = {name: digest for name, digest in files.items() if name not in DIMENSIONS_SOURCES}
