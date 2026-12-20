@@ -500,9 +500,18 @@ python -B -m unittest tests.test_m1 tests.test_p7_relocation tests.test_p7_jsp_r
 
 ## 41. 表格循环与逐次写入
 
-[当前清单](../../checks/p7.lock.json)保护 567 项。从 [M1 复核清单](../../tests/p7/p7-m1-review.lock.json)增加[逐行更新语义](../../formal/ORProof/TableLoop.lean)和[背包循环证明](../../formal/ORProof/KnapsackLoop.lean)，更新[核验器](../../library/knapsack.py)与[测试](../../tests/test_knapsack_proof.py)。[回溯检查](../../tests/test_p7_relocation.py)逐项验证新增文件和修改后的摘要，再恢复原清单。两版测试报告须分别核验。
+[表格循环清单](../../tests/p7/p7-table.lock.json)保护 567 项。从 [M1 复核清单](../../tests/p7/p7-m1-review.lock.json)增加[逐行更新语义](../../formal/ORProof/TableLoop.lean)和[背包循环证明](../../formal/ORProof/KnapsackLoop.lean)，更新[核验器](../../library/knapsack.py)与[测试](../../tests/test_knapsack_proof.py)。[回溯检查](../../tests/test_p7_relocation.py)逐项验证新增文件和修改后的摘要，再恢复原清单。两版测试报告须分别核验。
 
 ```powershell
 python -B -m checks.freeze --expect e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241
+python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
+```
+
+## 42. 结构化程序的全输入证明
+
+[当前清单](../../checks/p7.lock.json)保护 572 项。在[表格循环清单](../../tests/p7/p7-table.lock.json)基础上增加[结构化语义](../../formal/ORProof/Structured.lean)、[程序定义](../../formal/ORProof/TableProgram.lean)、[证明](../../formal/ORProof/TableCorrect.lean)、[控制流提取](../../formal/structured.py)和[程序核验](../../library/table_program.py)，另修改[比较入口](../../library/knapsack.py)与[回归测试](../../tests/test_knapsack_proof.py)。[迁移测试](../../tests/test_p7_relocation.py)检查五项新增与两项修改，恢复前一版并逐项核对。旧实例证书不含相同的程序证明依赖。
+
+```powershell
+python -B -m checks.freeze --expect ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3
 python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
 ```

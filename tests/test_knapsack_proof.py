@@ -1,5 +1,6 @@
 """Same finite contract, independent upper and lower reasoning for binary selection."""
 from copy import deepcopy
+from dataclasses import replace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -8,6 +9,7 @@ from core.contracts import declare_contract
 from core.math import Diagnostic, load
 from core.problem import declare
 from formal.kernel import ROOT, check_module
+from library import table_program
 from library.knapsack import NAMES, _render, compare, verify_table
 from tests.test_box_search import EX, MODEL, PACK, TEXT, brute, program
 from tests.test_cost import DP, TABLE
@@ -56,6 +58,75 @@ class KnapsackProof(TestCase):
         self.assertEqual(r["cost"]["table_cells"], 66)
         with patch("core.contracts.check.decision_domain", return_value=None):
             self.assertEqual(compare(TABLE, self.branch, self.host, PACK, r["certificate"]), r)
+
+    def test_structured_program_is_proved_separately_from_the_local_obligations(self):
+        result = self.result
+        receipt = result["structured_program"]
+        self.assertEqual(receipt["status"], "proved", receipt.get("log"))
+        self.assertEqual(receipt["scope"], "structured_semantics")
+        self.assertEqual(receipt["blocks"], len(TABLE.procedures[0].blocks))
+        self.assertEqual(receipt["program"], TABLE.id)
+        self.assertEqual(receipt["extraction"], "trusted_python")
+        self.assertEqual(receipt["runtime_refinement"], "open")
+        self.assertEqual(result["trust"]["program_family"], "open")
+        self.assertEqual(set(receipt["axioms"]), set(table_program.NAMES))
+        self.assertNotIn("sorryAx", str(receipt["axioms"]))
+        self.assertIn("theorem agreement", receipt["target_source"])
+        renamed = program(PACK, DP.replace("TablePack", "Another").replace("previous", "base"))
+        self.assertNotEqual(TABLE.id, renamed.id)
+        self.assertEqual(table_program.structured(TABLE), table_program.structured(renamed))
+        self.assertEqual(table_program.check_translation(renamed)["status"], "proved")
+        with patch("library.table_program.lake", side_effect=RuntimeError("unavailable")):
+            missing = table_program.check_translation(TABLE)
+        self.assertEqual(missing["status"], "open")
+        self.assertNotIn("theorem", missing)
+
+    def test_structured_code_rejects_changed_control_data_and_specification(self):
+        for old, new in (("previous - w[i]", "previous + stride - w[i]"),
+                         ("used = used + w[k]", "used = used"),
+                         ("chosen[k] = 1", "chosen[k] = 0"),
+                         ("while c <= capacity", "while c < capacity"),
+                         ("decreases n - i", "decreases n - 0"),
+                         ("invariant used <= capacity", "invariant used <= capacity + 1"),
+                         ("== table[n * stride + capacity]", "== table[n * stride + 0]")):
+            with self.subTest(edit=old):
+                changed = program(PACK, DP.replace(old,new))
+                trial = table_program.check_translation(changed)
+                self.assertEqual(trial["status"], "open")
+                self.assertEqual(trial["reason"], "unproved")
+                self.assertIn("rfl", trial["log"])
+                self.assertNotIn("theorem", trial)
+
+    def test_same_point_does_not_upgrade_the_program_theorem(self):
+        instance = pack([1],[2],1)
+        # Strict improvement is true in this instance. On ties, <= is incorrect.
+        altered = program(instance, DP.replace("room] < table", "room] <= table"))
+        r = compare(altered, program(instance), task(instance), instance)
+        self.assertEqual(r["status"], "optima_checked")
+        self.assertEqual(r["table_exit"]["point"]["x"], [1])
+        self.assertEqual(r["structured_program"]["status"], "open")
+        self.assertNotIn("theorem", r["structured_program"])
+        self.assertEqual(r["trust"]["program_family"], "open")
+
+    def test_replaying_a_full_report_rechecks_the_claimed_scope(self):
+        tampered = deepcopy(self.result)
+        tampered["structured_program"]["runtime_refinement"] = "proved"
+        with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
+            compare(TABLE, self.branch, self.host, PACK, tampered)
+        self.assertEqual(compare(TABLE, self.branch, self.host, PACK, self.result), self.result)
+
+    def test_unstructured_edges_and_missing_blocks_fail_closed(self):
+        p, = TABLE.procedures
+        for i, delta in ((5,dict(alternate=6)), (7,dict(next=7)), (8,dict(next=10)),
+                         (10,dict(alternate=-1)), (12,dict(next=5)), (18,dict(alternate=27)),
+                         (22,dict(alternate=24)), (23,dict(next=-1)), (27,dict(next=0))):
+            with self.subTest(pc=i):
+                blocks = list(p.blocks)
+                blocks[i] = replace(blocks[i], **delta)
+                broken = replace(TABLE, procedures=(replace(p, blocks=tuple(blocks)),))
+                with self.assertRaisesRegex(Diagnostic, "E_REFINEMENT"):
+                    table_program.structured(broken)
+        self.assertEqual(table_program.check_translation(self.branch)["reason"], "unsupported")
 
     def test_write_order_is_checked_even_for_equal_values(self):
         instance = pack([2], [3], 1)
@@ -172,7 +243,7 @@ run_cmd ORProof.audit `concrete
             saved["scope"][key] = "unrelated"
             with self.assertRaisesRegex(Diagnostic, "E_SCOPE"):
                 compare(TABLE, self.branch, self.host, PACK, saved)
-        for path in ("ORProof/TableLoop.lean", "ORProof/KnapsackLoop.lean"):
+        for path in ("ORProof/TableLoop.lean", "ORProof/KnapsackLoop.lean", *table_program.SOURCES):
             saved = deepcopy(self.result["certificate"])
             self.assertIn(path, saved["scope"]["sources"])
             saved["scope"]["sources"][path] = "0"*64

@@ -11,6 +11,7 @@ from formal.indexed import require
 from formal.kernel import ROOT, build, check_module, digest, lake
 from frontends.analysis import inputs
 from frontends.program_text import parse
+from library import table_program
 
 SCHEMA = "orproof.knapsack-comparison.v1"
 REPORT = "orproof.knapsack-report.v1"
@@ -240,12 +241,22 @@ def verify_table(instance, table, chosen, *, used=None, writes=None):
 
 
 def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
+    """Check a certificate from scratch, and bind all claims if replaying a full report."""
+    full = type(saved) is dict and saved.get("schema") == REPORT
+    certificate = saved.get("certificate") if full else saved
+    result = _compare(dp, search, task, instance, certificate, fuel=fuel)
+    if full and identity(REPORT, saved) != identity(REPORT, result):
+        raise Diagnostic("E_EVIDENCE", "/report", identity(REPORT, result), identity(REPORT, saved))
+    return result
+
+
+def _compare(dp, search, task, instance, saved, *, fuel):
     data = _model(instance)
     contract = task.contract
     contract.require_instance(instance)
     require(contract.stop == "decision" and [g.kind for g in contract.guarantees] == ["optimal"]
             and task.trust == "exact_finite", "/contract", "finite optimal decision", contract.id)
-    files = ("ORProof/KnapsackLoop.lean", "ORProof/TableLoop.lean", "ORProof/Knapsack.lean",
+    files = table_program.SOURCES + ("ORProof/KnapsackLoop.lean", "ORProof/TableLoop.lean", "ORProof/Knapsack.lean",
              "ORProof/Indexed.lean", "ORProof/Loop.lean", "ORProof/Audit.lean", "lean-toolchain",
              "../library/knapsack.py", "../core/contracts/check.py", "../core/search/boxes.py",
              "../core/search/intervals.py", "kernel.py")
@@ -294,6 +305,7 @@ def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
                           capacity=data["capacity"], table_cells=len(values),
                           search_transitions=search_exit.get("transitions"))
     if proof["status"] == "kernel_table_checked":
+        result["structured_program"] = table_program.check_translation(dp)
         result["table_exit"] = dict(contract=contract.id, instance=instance.id, status="exit_checked",
                                     conclusion="optimal", point=proof["point"], objective=proof["objective"],
                                     coverage="table_recurrence", proof=proof["target_sha256"])
@@ -323,8 +335,6 @@ def main():
             return lower(instance.problem, parse(Path(path).read_text(encoding="utf8"))[0])
 
         saved = load(args.replay) if args.replay else UNSAVED
-        if type(saved) is dict and saved.get("schema") == REPORT:
-            saved = saved.get("certificate")
         result = compare(program(args.table), program(args.search), task, instance, saved, fuel=args.fuel)
     except Diagnostic as exc:
         result = dict(status="invalid", diagnostic=exc.record())

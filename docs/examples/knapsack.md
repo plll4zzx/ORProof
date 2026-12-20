@@ -58,3 +58,22 @@ python -B -X utf8 -m unittest tests.test_knapsack_proof
 本例应显示 `cells=66`、`updates=55`、`choices=5`、`accumulators=6`。`loopAgreement` 将表项、选择和累计重量逐项与循环结果核对。`writesOK` 核对每次写入的地址与值，即使两次写入的值相同，交换地址也会失败。还可查看[反例与第二种递推](../../tests/test_knapsack_proof.py)。
 
 `writes_source` 和 `usage_source` 各自记录核验输入的来源。`supplied` 表示显式传入，独立比较命令从重放的执行记录提取。直接调用 `verify_table` 而未提供相应记录时，核验器按表或决策推算，标为 `derived`，不能据此证明真实执行顺序。`scope=lean_definition` 只涵盖 Lean 中的循环。`program_refinement=open` 保留原程序到该定义的翻译与执行对应问题，第 3 节的两个局部目标仍开放。
+
+## 5. 核对从程序提取的全输入定理
+
+执行第 4 节的命令后，继续检查程序证明。命令退出码只反映当前实例的两种算法是否都完成核验。
+
+```powershell
+$proof = $result.structured_program
+if ($proof.status -ne "proved" -or $proof.scope -ne "structured_semantics") {
+    throw "Missing proof for the extracted program"
+}
+$proof | Select-Object blocks,theorem,extraction,runtime_refinement
+$proof.target_source
+```
+
+本例从带类型的控制流提取 28 个块，保留三处循环中的检查和赋值。`Extracted.agreement` 证明生成的程序与[参考程序](../../formal/ORProof/TableProgram.lean)定义相等。`Extracted.optimal` 复用[全输入定理](../../formal/ORProof/TableCorrect.lean)，对任意物品数、容量、非负整数重量和整数价值，证明该结构化程序从初态正常返回、选取满足容量、累计重量正确、价值等于表尾且全局最优。
+
+[平局反例](../../tests/test_knapsack_proof.py)只将回溯的严格小于改成小于等于。在一件重量为 1、价值为 2、容量为 1 的实例上，程序仍选中该物品，两种算法都能证明最优值 2。若换成重量为 2、容量为 1，错误分支会在两行价值同为零时尝试装入超重物品。前一个实例的 `status=optima_checked` 仍然有效，`structured_program.status=open` 不允许沿用原来的全输入定理。
+
+`extraction=trusted_python` 保留控制流提取的信任假设，`runtime_refinement=open` 表示尚未证明实际解释器的每次运行都实现此语义。阶段计费和资源限制另审。第 3 节的局部检查仍有两条开放，结构化证明利用了额外的递推和后缀不变量。完整报告重放还比较所有声明，单独传入证书时重新构造报告。

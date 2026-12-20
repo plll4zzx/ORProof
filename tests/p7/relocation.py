@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
+CURRENT = "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
+TABLE_PIN = "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
 M1_REVIEW_PIN = "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
 FRAMES_PIN = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
 STOP_PIN = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
@@ -105,7 +106,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "c59c5320edfcb13dda2a4684c425a4c1dfaf3b19042eeb92f507cf87502da68d"
+    "e7fb1775c9043cb351581e069a3282fa8c60ef4dcd2007f20b15347a7bb24ac6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -757,7 +758,37 @@ TABLE_EDITS = {
 }
 
 
+STRUCTURED_SOURCES = {
+    "formal/ORProof/Structured.lean": "6d324c674710079484731a75dfe5584575bed0b8234f2ffd8f5df8c752467b19",
+    "formal/ORProof/TableCorrect.lean": "a9faf6340a60992bc8f12382888b398f23cdc59f476ac7e2c35a2dcd4f5c714c",
+    "formal/ORProof/TableProgram.lean": "d0067fffc313c004e62f80bb4e5c2f3d189b5899775f3ea47f214a6dbc7b7cad",
+    "formal/structured.py": "529b829656bece4ac1dc01534876bb95909dc19491b0ee2533e7690455ad201c",
+    "library/table_program.py": "d01b27a12d9a7df77c6eea3af5a20f1d2f402f5d13cd3766e15513ca3edc2446"
+}
+STRUCTURED_EDITS = {
+    "library/knapsack.py": [
+        "fae6102e714e90f1970f25ee41fd9a6a9952f82bd9e067379b892969eed0141e",
+        "52864a142a297b6b1a044f09f16710b7e46ced8d5ca946bfba71185451d5ca85"
+    ],
+    "tests/test_knapsack_proof.py": [
+        "2cd4ad292c78c93322d51a489e6e5ab416f19defdf1c2010d080585ecfe3d1bb",
+        "1bde56be0496afb3e2c0663c1c0032be3ae0b9fdf848c989d0c1cff01a9feb1d"
+    ]
+}
+
+
+def table_inventory(files):
+    previous = dict(files)
+    for name, digest in STRUCTURED_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/source/"+name, "missing or changed structured semantics")
+    for name, (old, new) in STRUCTURED_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed program verification")
+        previous[name] = old
+    return previous
+
+
 def m1_review_inventory(files):
+    files = table_inventory(files)
     previous = dict(files)
     for name, digest in TABLE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/source/"+name, "missing or changed table semantics")
