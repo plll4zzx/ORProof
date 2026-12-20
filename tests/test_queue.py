@@ -75,6 +75,16 @@ class QueueChecks(TestCase):
         self.assertTrue(
             {"checkedRun", "charged", "safe", "globalBound", "mapped", "checkedPause"} <= set(q["axioms"])
         )
+        self.assertEqual(
+            q["preservation"],
+            dict(scope="all_successful_queue_runs_with_valid_annotations", transitions=12, initial_rank=243,
+                 annotations=15, labels="finite_instance", totality="open"),
+        )
+        self.assertTrue(
+            {"checkedLabels", "labelPrices", "leafWitnesses", "preservation", "progressCount",
+             "annotationCount", "rootRank", "domainCheck"} <= set(q["axioms"])
+        )
+        self.assertEqual(q["family"], "open")
         self.assertEqual(q["counts"], dict(split=7, exclude=3, visit=2, pending=3))
         self.assertEqual(proof["local"]["proved"], 21)
         self.assertEqual(
@@ -131,15 +141,28 @@ class QueueChecks(TestCase):
         c = bounded(500, "schedule")
         q = queue_proof.certify(c, observe(c))
         self.assertEqual((q["bounds"], q["conclusion"]), ({"lower": 2, "upper": 2}, "optimal"))
-        self.assertIn("completed", q["axioms"])
+        self.assertTrue({"completed", "closedByRun", "preservation"} <= set(q["axioms"]))
         self.assertNotIn("checkedPause", q["axioms"])
         self.assertGreater(q["frontier"], 0)
+
+    def test_breadth_first_signed_flow_with_rational_prices(self):
+        m = load(ROOT / "examples/tasks/net-flow.json")
+        report = execute(ROOT, m, [], prove=True, trace=True)
+        q = report["proof"]["queue"]
+        self.assertEqual(q["incumbent"], dict(flow=-1, buy=0))
+        self.assertEqual(q["bounds"], dict(lower={"rat": [-1, 2]}, upper={"rat": [-1, 2]}))
+        self.assertEqual((q["steps"], q["unit"], q["frontier"]), (81, 2, 11))
+        self.assertEqual(q["counts"], dict(split=6, visit=2, exclude=1, prune=1, finish=11))
+        self.assertEqual(q["preservation"]["initial_rank"], 24)
+        self.assertEqual(q["preservation"]["annotations"], 21)
+        self.assertTrue({"preservation", "closedByRun", "completed"} <= set(q["axioms"]))
+        self.assertEqual(execute(ROOT, m, [], saved=report, prove=True, cold=True), report)
 
     def test_empty_problem_has_no_incumbent_or_bound(self):
         c = bounded(500, impossible=True)
         q = queue_proof.certify(c, observe(c))
         self.assertEqual((q["bounds"], q["conclusion"]), ({"lower": None, "upper": None}, "infeasible"))
-        self.assertTrue({"noSolution", "closedEmpty"} <= set(q["axioms"]))
+        self.assertTrue({"noSolution", "closedEmpty", "emptyByRun", "preservation"} <= set(q["axioms"]))
         self.assertEqual((q["frontier"], q["incumbent"]), (0, None))
 
     def test_altered_host_evidence_and_source(self):
@@ -214,3 +237,24 @@ class QueueChecks(TestCase):
         self.assertIn(
             "sorryAx", next(line for line in log.splitlines() if line.startswith("ORPROOF_AXIOMS coverAll "))
         )
+
+    def test_invalid_intermediate_price_rejected_despite_valid_final_bounds(self):
+        # A short-lived internal node has upper bound 14 despite containing a
+        # value-15 point. It is split before a solution is found, so neither
+        # the branch decisions nor the final queue change.
+        self.check_label_failure("-30, false⟩] 2 162", "-14, false⟩] 2 162", "labelPrices", "leafWitnesses")
+
+    def test_optimistic_leaf_price_needs_a_real_witness(self):
+        # An upper bound of 13 is legal on a leaf worth 12 but cannot be
+        # used as an incumbent. A later visit still gives the same optimum.
+        self.check_label_failure("-12, false⟩", "-13, false⟩", "leafWitnesses", "labelPrices")
+
+    def check_label_failure(self, old, new, failed, unaffected):
+        code, names, _ = queue_proof.generate(self.current, self.execution)
+        self.assertEqual(code.count(old), 1)
+        status, axs, log = kernel.check_module(kernel.ROOT, code.replace(old, new), names)
+        self.assertNotEqual(status, "accepted", log)
+        for name in (failed, "checkedLabels", "preservation", "globalBound", "checkedPause"):
+            self.assertIn("sorryAx", axs[name], log)
+        for name in ("checkedRun", "charged", "coverAll", "prices", "witnessed", "reportedBound", unaffected):
+            self.assertNotIn("sorryAx", axs[name], log)

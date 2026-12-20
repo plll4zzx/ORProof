@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
+CURRENT = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
+QUEUE_PIN = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
 FRONTIER_PIN = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
 CHANGE_PIN = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
 MONITOR_PIN = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
@@ -112,7 +113,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "96066a7e6725fe79f388eb4e3563fd50f1841fcb6a9720cadd78e34d96cdc5e0"
+    "338dbebda79d2705a349e22f2452a77d5bf09688ca2e0ede10739b82eafa97a6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -933,7 +934,38 @@ QUEUE_EDITS = {
 }
 
 
+SOUND_SOURCES = {
+    "examples/net-fee.json": "000b0967a222bec3d3ca0d5c07e29be3b7f971e9ff9edc180f6ec1de7d1888cb",
+    "examples/net-flow.json": "209675008030025ece6a8070121a931f89be710ca8a9076c0b8bdff98cf08c95",
+    "examples/program/breadth.orp": "7ed66ff34a7503225e7bd81dd61fc33f340479eac48f58aeed454dfec19de56a",
+    "examples/program/net-analysis.json": "1826a2510846b798501b2d7ae157c816bd5612d97b4caf30950f42b7814452ce",
+    "examples/tasks/net-flow.json": "3d77945650e717f1fdc16efacd6883629c2c73e7e53c8f90bf4467bcab0ebdab",
+    "formal/ORProof/QueueSound.lean": "f779eb278029fc6f9697594cef07ae01fec7368c1c272686709efa7931ad4244"
+}
+SOUND_EDITS = {
+    "formal/queue_proof.py": [
+        "0b846eb04cf00c1696fcb095835cbd15c029c1d68ef408d04a5577c29d36d3a8",
+        "17cc9f8d811534185ef005d5d486556c38fd1b8b35f3d08727d2c1928dbec286"
+    ],
+    "tests/test_queue.py": [
+        "7c04cb176683415099c7ad71994a0dd2c364d1624fbfaf2489b9d1a96cad28bc",
+        "d3db843a9fadaba5a14b73c4a33b88f411e08454ae696586bb6e6a41feecaec9"
+    ]
+}
+
+
+def queue_inventory(files):
+    previous = dict(files)
+    for name, digest in SOUND_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/queue-sound/"+name, "missing or changed queue soundness source")
+    for name, (old, new) in SOUND_EDITS.items():
+        require(previous.get(name) == new, "/queue-sound/"+name, "missing or changed queue soundness binding")
+        previous[name] = old
+    return previous
+
+
 def frontier_inventory(files):
+    files = queue_inventory(files)
     previous = dict(files)
     for name, digest in QUEUE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/queue/"+name, "missing or changed queue source")

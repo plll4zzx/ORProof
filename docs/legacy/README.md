@@ -563,9 +563,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_frontier tests.test_bo
 
 ## 48. 限额队列与暂停界
 
-[当前清单](../../checks/p7.lock.json)保护 610 项。在[前沿清单](../../tests/p7/p7-frontier.lock.json)上增加[队列语义](../../formal/ORProof/Queue.lean)、[实例证明](../../formal/queue_proof.py)、[限额契约](../../examples/contracts/search-100.json)、[任务](../../examples/tasks/pack-pause.json)和[反例](../../tests/test_queue.py)。更新区域核验、修订核验与任务重放。`7678a57` 的三类修改对照摘要为 `862fb618eb2300af262908c976b796876ba0b3789b08666da6065b42e548d633`。旧版对照只核对完整解的区域前提，没有限额执行定理。
+[限额队列清单](../../tests/p7/p7-queue.lock.json)保护 610 项。在[前沿清单](../../tests/p7/p7-frontier.lock.json)上增加[队列语义](../../formal/ORProof/Queue.lean)、[实例证明](../../formal/queue_proof.py)、[限额契约](../../examples/contracts/search-100.json)、[任务](../../examples/tasks/pack-pause.json)和[反例](../../tests/test_queue.py)。更新区域核验、修订核验与任务重放。`7678a57` 的三类修改对照摘要为 `862fb618eb2300af262908c976b796876ba0b3789b08666da6065b42e548d633`。旧版对照只核对完整解的区域前提，没有限额执行定理。
 
 ```powershell
 python -B -m checks.freeze --expect 47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8
+python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
+```
+
+## 49. 队列保持定理与中间区域核验
+
+[当前清单](../../checks/p7.lock.json)保护 616 项。在[限额队列清单](../../tests/p7/p7-queue.lock.json)上增加[队列保持定理](../../formal/ORProof/QueueSound.lean)和[净流量任务](../../examples/tasks/net-flow.json)的五份输入。更新[证明生成器](../../formal/queue_proof.py)和[中间标注反例](../../tests/test_queue.py)。`750eee3` 的背包暂停报告摘要为 `5c4569b55cf94ff037aff3b90d711c9f26e4d6aba6af8b0095f78ca6267fc154`。当时仅从终态枚举核对覆盖，旧报告不包含跨步保持证明。
+
+```powershell
+python -B -m checks.freeze --expect 5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40
 python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
 ```

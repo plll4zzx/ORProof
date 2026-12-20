@@ -193,7 +193,8 @@ def encode(current, execution):
         "set_option maxRecDepth 8192",
         "set_option maxHeartbeats 12000000",
         f"def program : List Op := {code}",
-        f"def startState : State := initial {region(ledger.root)} {proc.entry}",
+        f"def seed : Region := {region(ledger.root)}",
+        f"def startState : State := initial seed {proc.entry}",
         f"def steps : Trace := {timed}",
         f"def target : State := {final}",
         f"def limit : Nat := {budget}",
@@ -246,19 +247,67 @@ def statements(lines, names, info, layout, witness, ledger):
     inc = "none" if witness is None else "some " + witness
     prior = f" ∨ objective {witness} ≤ objective {inst}" if witness else ""
     destruct = "  rcases x with ⟨" + ", ".join([*indices, "_"]) + "⟩" if size else "  cases x"
-    if info["exit"] == "infeasible":
-        lines += [
-            "theorem closedEmpty : target.queue = [] ∧ target.best = none ∧ target.stopped = some false := by decide +kernel",
-            f"theorem noSolution : {forall}feasible {places} = false := by decide +kernel",
-        ]
-        names += ["closedEmpty", "noSolution"]
-        return
+    # Recover a leaf directly from its coordinates. Modulo only constructs a
+    # total Fin value. Equality to the original coordinates is checked below.
+    candidate = tuple_of(
+        f"⟨(((r.box[{i}]?.getD (0,0)).1 - ({lo} : Int)).toNat % {hi-lo+1}), Nat.mod_lt _ (by decide)⟩"
+        for i, (lo, hi) in enumerate(root)
+    )
+    candidate_args = " ".join("(candidate r)" + name[1:] for name in names_expr)
     lines += [
         f"abbrev Point := {point_type}",
         f"def valid (p : Point) : Prop := feasible {params} = true",
         f"def objective (p : Point) : Int := {price}",
         f"def coords (p : Point) : List Int := {coords}",
         f"def best : Option Point := {inc}",
+        "def batch := seed :: Queue.introduced steps",
+        f"theorem domainCheck : {forall}feasible {places} = true → "
+        f"Queue.contains seed.box (coords {inst}) = true := by decide +kernel",
+        f"theorem labelPrices : {forall}feasible {places} = true → batch.all (fun r => decide (",
+        f"    Queue.contains r.box (coords {inst}) = true → r.empty = false ∧ r.dual ≤ objective {inst})) = true :=",
+        "  by decide +kernel",
+        f"def candidate (r : Region) : Point := {candidate}",
+        "theorem leafWitnesses : batch.all (fun r => decide (",
+        f"    free r.box = [] → r.empty = false → feasible {candidate_args} = true ∧",
+        "    coords (candidate r) = r.box.map Prod.fst ∧ objective (candidate r) = r.dual)) = true := by decide +kernel",
+        "theorem checkedLabels : ∀ r ∈ batch, Annotated objective valid coords r := by",
+        "  intro r hr",
+        "  constructor",
+        "  · intro x hx",
+        "  " + destruct,
+        f"    exact of_decide_eq_true (List.all_eq_true.mp (labelPrices {places} hx) r hr)",
+        "  · intro fixed available",
+        "    exact ⟨candidate r, of_decide_eq_true (List.all_eq_true.mp leafWitnesses r hr) fixed available⟩",
+        "theorem preservation : Invariant objective valid coords target.queue target.best ∧",
+        "    rank target.queue + transitions steps ≤ rank startState.queue := by",
+        "  apply Queue.fromRoot _ checkedLabels checkedRun",
+        "  intro x hx",
+        destruct,
+        f"  exact domainCheck {places} hx",
+        f"theorem annotationCount : batch.length = {ledger.nodes} := by decide +kernel",
+        f"theorem rootRank : rank startState.queue = {ledger.root.rank} := by decide +kernel",
+        f"theorem progressCount : transitions steps = {len(ledger.events)} := by decide +kernel",
+    ]
+    names += ["domainCheck", "labelPrices", "leafWitnesses", "checkedLabels", "preservation",
+              "annotationCount", "rootRank", "progressCount"]
+    info["preservation"] = dict(
+        scope="all_successful_queue_runs_with_valid_annotations",
+        transitions=len(ledger.events),
+        initial_rank=ledger.root.rank,
+        annotations=ledger.nodes,
+        labels="finite_instance",
+        totality="open",
+    )
+    if info["exit"] == "infeasible":
+        lines += [
+            "theorem closedEmpty : target.queue = [] ∧ target.best = none ∧ target.stopped = some false := by decide +kernel",
+            f"theorem noSolution : {forall}feasible {places} = false := by decide +kernel",
+            "theorem emptyByRun : Regions.Empty valid :=",
+            "  preservation.1.empty closedEmpty.1 closedEmpty.2.1",
+        ]
+        names += ["closedEmpty", "noSolution", "emptyByRun"]
+        return
+    lines += [
         f"def rootBound : Int := ({info['normalized_lower']})",
         "def active := Queue.Active valid coords target",
         "theorem mapped : target.best = best.map (fun p => (coords p, objective p)) := by decide +kernel",
@@ -274,20 +323,8 @@ def statements(lines, names, info, layout, witness, ledger):
     if witness:
         lines += ["  unfold valid", "  decide +kernel"]
     lines += [
-        "theorem safe : Frontier.Safe objective valid active best := by",
-        "  refine ⟨witnessed, ?_⟩",
-        "  intro x hx",
-        destruct,
-    ]
-    if witness:
-        lines += [
-            f"  rcases coverAll {places} hx with inside | le",
-            "  · exact Or.inl ⟨hx, inside⟩",
-            f"  · exact Or.inr ⟨{witness}, rfl, le⟩",
-        ]
-    else:
-        lines += [f"  exact Or.inl ⟨hx, coverAll {places} hx⟩"]
-    lines += [
+        "theorem safe : Frontier.Safe objective valid active best :=",
+        "  Queue.Invariant.safe preservation.1 mapped witnessed",
         "theorem remaining : ∀ x, valid x → Queue.live target.queue (coords x) = true → rootBound ≤ objective x := by",
         "  intro x",
         destruct,
@@ -301,7 +338,7 @@ def statements(lines, names, info, layout, witness, ledger):
         lines += ["  decide +kernel"]
     lines += [
         "theorem globalBound : Regions.Bound objective valid rootBound :=",
-        "  Frontier.suspend safe (fun p h => remaining p h.1 h.2) known",
+        "  preservation.1.bound reportedBound",
     ]
     names += ["mapped", "coverAll", "prices", "witnessed", "safe", "remaining", "known", "globalBound"]
     if info["exit"] == "partial":
@@ -310,7 +347,7 @@ def statements(lines, names, info, layout, witness, ledger):
             "    target.best = best.map (fun p => (coords p,objective p)) ∧",
             "    Queue.lower target.queue target.best = some rootBound ∧",
             "    Frontier.Correct objective valid True (.partialBound best active rootBound) :=",
-            "  Queue.pause (by decide +kernel) (by decide +kernel) mapped reportedBound safe remaining known",
+            "  Queue.Invariant.paused preservation.1 (by decide +kernel) (by decide +kernel) mapped reportedBound witnessed",
         ]
         lines += [
             "theorem checkedPause : ∃ t, Queue.run program limit startState steps = some t ∧",
@@ -323,12 +360,18 @@ def statements(lines, names, info, layout, witness, ledger):
         names += ["paused", "checkedPause"]
     else:
         lines += [
+            "theorem closedByRun : ∃ p, valid p ∧ target.best = some (coords p, objective p) ∧",
+            "    Regions.Bound objective valid (objective p) := by",
+            "  have h := Queue.Invariant.closed (s := target) (lim := limit) preservation.1 (by decide +kernel)",
+            "  rw [mapped] at h",
+            "  obtain ⟨p,hp,hx,hc,le⟩ := h",
+            "  exact ⟨p,hp,by rw [mapped,hx,hc]; rfl, hc.symm ▸ le⟩",
             f"theorem completed : target.stopped = some false ∧ valid {witness} ∧",
             f"    Regions.Bound objective valid (objective {witness}) := by",
             f"  have eq : objective {witness} = rootBound := by decide +kernel",
             f"  exact ⟨by decide +kernel, witnessed {witness} rfl, eq.symm ▸ globalBound⟩",
         ]
-        names += ["completed"]
+        names += ["closedByRun", "completed"]
 
 
 def generate(current, execution):
@@ -336,7 +379,7 @@ def generate(current, execution):
     region_src, region_names, goals = box_trace.generate(current, execution, info["unit"])
     statements(lines, names, info, layout, witness, ledger)
     audits = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
-    code = "import ORProof.Queue\n" + region_src + "\n".join(lines) + "\n" + audits
+    code = "import ORProof.QueueSound\n" + region_src + "\n".join(lines) + "\n" + audits
     info["counts"] = dict(Counter(g["op"] for g in goals))
     info["goals"] = goals
     return code, region_names + names, info
@@ -365,7 +408,7 @@ def certify(current, execution, text=None):
             "mismatch",
         )
     code, names, info = generate(current, execution)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.Queue")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.QueueSound")
     require(not built.returncode, "E_KERNEL", "/queue", "compiled queue semantics", built.stdout[-600:])
     status, axs, log = kernel.check_module(kernel.ROOT, code, names)
     require(
@@ -376,6 +419,7 @@ def certify(current, execution, text=None):
         [status, log[-800:]],
     )
     files = (
+        "ORProof/QueueSound.lean",
         "ORProof/Queue.lean",
         "ORProof/Frontier.lean",
         "ORProof/Loop.lean",

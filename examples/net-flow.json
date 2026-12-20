@@ -1,0 +1,48 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "fee": "Rat"
+  },
+  "assumptions": [],
+  "decisions": {
+    "flow": {
+      "type": "Int",
+      "domain": [
+        -2,
+        2
+      ]
+    },
+    "buy": {
+      "type": "Nat",
+      "domain": [
+        0,
+        2
+      ]
+    }
+  },
+  "constraints": [
+    [
+      "<=",
+      -1,
+      [
+        "+",
+        "flow",
+        "buy"
+      ]
+    ]
+  ],
+  "direction": "minimize",
+  "objective": [
+    "*",
+    "fee",
+    [
+      "+",
+      "flow",
+      [
+        "*",
+        2,
+        "buy"
+      ]
+    ]
+  ]
+}

@@ -14,6 +14,10 @@ class DocumentationMigration(TestCase):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         self.assertEqual(PIN, moved.CURRENT)
         self.assertEqual(freeze._stamp(lock["files"]), moved.CURRENT)
+        queue = moved.queue_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(queue), moved.QUEUE_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-queue.lock.json").read_bytes()),
+                         dict(lock, files=queue, id=moved.QUEUE_PIN))
         frontier = moved.frontier_inventory(lock["files"])
         self.assertEqual(freeze._stamp(frontier), moved.FRONTIER_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-frontier.lock.json").read_bytes()),
@@ -176,7 +180,7 @@ class DocumentationMigration(TestCase):
 
     def test_unreviewed_development_edits(self):
         inventory, _ = freeze.inventory(ROOT)
-        for name in [*moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
+        for name in [*moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
                      *moved.STOP_SOURCES, *moved.STOP_EDITS,
                      *moved.REGRESSION_SOURCES, *moved.REGRESSION_EDITS,
                      *moved.DIMENSIONS_SOURCES, *moved.DIMENSIONS_EDITS, *moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND, *moved.BRANCH_METHODS, *moved.FACE_LINK, *moved.FACE_TRIAL, *moved.BRANCH_TRIAL,
@@ -196,7 +200,7 @@ class DocumentationMigration(TestCase):
 
     def test_recent_sources_cannot_be_omitted_in_historical_reconstruction(self):
         files = json.loads((ROOT / freeze.LOCK).read_bytes())["files"]
-        for name in (*moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
+        for name in (*moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
                      *moved.STOP_SOURCES, *moved.STOP_EDITS,
                      *moved.REGRESSION_SOURCES, *moved.REGRESSION_EDITS,
                      *moved.DIMENSIONS_SOURCES, *moved.DIMENSIONS_EDITS, *moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND):

@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8
+python -B -m checks.freeze --expect 5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40
 ```
 
 ## 2. 当前开发入口
@@ -1000,6 +1000,22 @@ python -B -X utf8 -m unittest tests.test_queue
 ```
 
 预期第 95 步暂停，剩余 5 步，待处理区域 3 个，秩为 111，原界为 $[15,27]$。本次证明的范围见[暂停界](../language/proofs.md#16-限额执行与暂停界)。`--prove` 可核对暂停结论。对已正常返回的解，若还需检查队列执行，应使用 `--require-trace-proof`。
+
+### 2.67 核对净流量与队列保持定理
+
+[净流量问题](../../examples/net-flow.json)允许净进口量 $x$ 为负，本地采购量 $y$ 为非负整数。约束 $x+y\ge -1$，最小化 $(x+2y)/2$。[广度优先程序](../../examples/program/breadth.orp)每次选队首并切分最后一个自由坐标。
+
+```powershell
+$task = "examples/tasks/net-flow.json"
+$file = ".tools/net-flow.json"
+$run = python -B -X utf8 -m frontends.task run $task --require-trace-proof --report $file | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Queue proof failed" }
+$run.proof.queue | Select-Object steps,frontier,unit,incumbent,bounds,preservation
+$again = python -B -X utf8 -m frontends.task replay $task --report $file --expect $run.digest | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay failed" }
+```
+
+应得到 $x=-1$、$y=0$，净成本 $-1/2$。共执行 81 步，10 次改变队列，核验 21 个区域标注。剩余 11 个区域均不能改进当前解。见[定理范围](../language/proofs.md#161-任意成功轨迹的保持定理)。
 
 ## 3. 历史原型
 

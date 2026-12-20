@@ -1,0 +1,41 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/net-flow.json",
+      "sha256": "209675008030025ece6a8070121a931f89be710ca8a9076c0b8bdff98cf08c95"
+    },
+    "instance": {
+      "path": "examples/net-fee.json",
+      "sha256": "000b0967a222bec3d3ca0d5c07e29be3b7f971e9ff9edc180f6ec1de7d1888cb"
+    },
+    "contract": {
+      "path": "examples/contracts/search-100.json",
+      "sha256": "e1d4cb59101a69ec3ae90106f3b0520bf3e1e0cc70fa63de1a35bebc0ee62f9d"
+    },
+    "analysis": {
+      "path": "examples/program/net-analysis.json",
+      "sha256": "1826a2510846b798501b2d7ae157c816bd5612d97b4caf30950f42b7814452ce"
+    },
+    "program": {
+      "path": "examples/program/breadth.orp",
+      "sha256": "7ed66ff34a7503225e7bd81dd61fc33f340479eac48f58aeed454dfec19de56a"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "fee": "cost/unit"
+    },
+    "decisions": {
+      "flow": "unit",
+      "buy": "unit"
+    },
+    "objective": "cost"
+  },
+  "editable": [],
+  "transforms": []
+}
