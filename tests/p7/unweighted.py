@@ -13,7 +13,7 @@ from formal import kernel, loops
 from frontends.program_text import parse
 from tests.cover_oracle import covers, graphs, matching
 
-PIN = "e989361bf9e0b8742677028e7e21cf055b511342fc535db4c875935931509af7"
+PIN = "a8414b541931337c08df3a3c7cfd84ad3e7a200a941a927a08adb37c697ac3b2"
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/"examples/p7/cover"
 MODEL = declare(load(D/"model.json"))
