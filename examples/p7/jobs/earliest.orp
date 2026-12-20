@@ -1,0 +1,23 @@
+program v1
+
+algorithm Dispatch() implements host
+  state start = fill(count, 0)
+  state free = fill(machines, 0)
+  state ready = fill(jobs, 0)
+  state pos = fill(jobs, 0)
+  state work = fill(jobs, 0)
+  state done = fill(jobs, 0)
+  let scale = 1 + sum(i, count, duration[i])
+  state i = 0
+  while i < jobs invariant i <= jobs decreases jobs - i
+    update work[i] = sum(k, machines, duration[i * machines + k]), i = i + 1
+  state t = 0
+  state j = 0
+  while t < count invariant t <= count decreases count - t
+    choose j in range(jobs) where pos[j] < machines prefer max(ready[j], free[device[j * machines + pos[j]]]) * scale + done[j] - work[j]
+    let op = j * machines + pos[j]
+    let m = device[op]
+    let begin = max(ready[j], free[m])
+    let finish = begin + duration[op]
+    update start[op] = begin, ready[j] = finish, free[m] = finish, done[j] = done[j] + duration[op], pos[j] = pos[j] + 1, t = t + 1
+  return x = start

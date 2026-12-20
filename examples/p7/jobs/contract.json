@@ -1,0 +1,13 @@
+{
+  "schema":"orproof.contract.v1",
+  "scope":"family",
+  "actions":"fixed",
+  "stop":"solution",
+  "steps":null,
+  "guarantees":[{
+    "kind":"ratio","reference":"lower","amount":2,
+    "bound":["max",
+      ["maximum","j","jobs",["sum","k","machines",["at","duration",["+",["*","j","machines"],"k"]]],0],
+      ["maximum","m","machines",["sum","j","jobs",["at","duration",["at","slot",["+",["*","m","jobs"],"j"]]]],0]]
+  }]
+}

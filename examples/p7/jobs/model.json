@@ -1,0 +1,40 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "jobs": "Nat", "machines": "Nat", "count": "Nat", "links": "Nat",
+    "duration": ["Vec", "count", "Nat"],
+    "device": ["Vec", "count", "Nat"],
+    "slot": ["Vec", "count", "Nat"]
+  },
+  "decisions": {"x": {"type":["Vec","count","Nat"], "domain":[0,2000000]}},
+  "assumptions": [
+    ["<",0,"jobs"],
+    ["==","machines",["+",1,"links"]],
+    ["==","count",["*","jobs","machines"]],
+    ["<=",["sum","i","count",["at","duration","i"]],2000000],
+    ["<=",["maximum","i","count",["-",1,["at","duration","i"]],0],0],
+    ["<=",["maximum","m","machines",["maximum","j","jobs",
+      ["-",["*","j","machines"],["at","slot",["+",["*","m","jobs"],"j"]]],0],0],0],
+    ["<=",["maximum","m","machines",["maximum","j","jobs",
+      ["-",["+",1,["at","slot",["+",["*","m","jobs"],"j"]]],["*",["+","j",1],"machines"]],0],0],0],
+    ["<=",["maximum","m","machines",["maximum","j","jobs",
+      ["max",["-","m",["at","device",["at","slot",["+",["*","m","jobs"],"j"]]]],
+             ["-",["at","device",["at","slot",["+",["*","m","jobs"],"j"]]],"m"]],0],0],0]
+  ],
+  "constraints": [
+    ["<=",["maximum","j","jobs",["maximum","k","links",
+      ["-",["+",["at","x",["+",["*","j","machines"],"k"]],["at","duration",["+",["*","j","machines"],"k"]]],
+           ["at","x",["+",["+",["*","j","machines"],"k"],1]]],0],0],0],
+    ["<=",["maximum","m","machines",["maximum","j","jobs",["maximum","k","j",
+      ["min",
+        ["-",["+",["at","x",["at","slot",["+",["*","m","jobs"],"j"]]],
+                   ["at","duration",["at","slot",["+",["*","m","jobs"],"j"]]]],
+             ["at","x",["at","slot",["+",["*","m","jobs"],"k"]]]],
+        ["-",["+",["at","x",["at","slot",["+",["*","m","jobs"],"k"]]],
+                   ["at","duration",["at","slot",["+",["*","m","jobs"],"k"]]]],
+             ["at","x",["at","slot",["+",["*","m","jobs"],"j"]]]]
+      ],0],0],0],0]
+  ],
+  "objective": ["maximum","i","count",["+",["at","x","i"],["at","duration","i"]],0],
+  "direction":"minimize"
+}

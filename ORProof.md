@@ -198,6 +198,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 运行 `python -B -m tests.p7.weighted` 可核验原始对偶程序族、条件舍入定理及小图穷举。第三轮基线与单独重放命令见[加权覆盖](docs/p7.md#6-第三轮冻结与加权覆盖)。
 
+### 2.35 公开作业车间基准与跨问题方法迁移
+
+运行 `python -B -m tests.p7.jobs` 重放两种调度程序、窗口下界、B03 证书检索与消融。参见[公开题目、验收门槛和失败记录](docs/benchmarks.md)。
+
 ## 3. 历史原型
 
 0.1 至 0.4 的 Python 原型、测试、示例、证书和旧文档已统一归入 [legacy](legacy/ORProof.md)。使用 Python 3.9 或更高版本，从项目根目录执行以下命令可复核一份局部证书并运行原型测试。

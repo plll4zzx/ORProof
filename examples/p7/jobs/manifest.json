@@ -1,0 +1,69 @@
+{
+  "schema": "orproof.benchmark.jsp.v1",
+  "repository": "https://github.com/SchedulingLab/jsp-instances",
+  "revision": "729a14c47a1cbe6aacbd2d75bdee069e566cbd95",
+  "license": "MIT License\n\nCopyright (c) 2022 SchedulingLab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+  "prior_source": "4a205cbd549373a87f9714cee0d2cc0e3ae444cefd427da2a3073dbc25607f01",
+  "selection": "Taillard 01/41/71 and bottleneck DMU 41/61/76, no outcome filtering",
+  "algorithms": [
+    "cyclic",
+    "earliest"
+  ],
+  "fuel": 2000000,
+  "ratio": 2,
+  "instances": [
+    {
+      "id": "ta01",
+      "path": "ta/ta01.txt",
+      "blob": "cbb92232b3298b2cc4c333faee462dbea116d98b"
+    },
+    {
+      "id": "ta41",
+      "path": "ta/ta41.txt",
+      "blob": "285723fccf40b08f4ae7b67263254491ca42c721"
+    },
+    {
+      "id": "ta71",
+      "path": "ta/ta71.txt",
+      "blob": "4e0877c201b5732977e3a135782ba6b9161dca60"
+    },
+    {
+      "id": "dmu41",
+      "path": "dmu/dmu41.txt",
+      "blob": "4a742a7b7d944783db432bcc2ebd30f435de5d2c"
+    },
+    {
+      "id": "dmu61",
+      "path": "dmu/dmu61.txt",
+      "blob": "7c1d931b83f5a81a7be425fc622b2a7b651a4a78"
+    },
+    {
+      "id": "dmu76",
+      "path": "dmu/dmu76.txt",
+      "blob": "5984828900f30cea3cbd717a440c62008c27ec89"
+    }
+  ],
+  "preexisting_extensions": [
+    "examples/p7/cover/exact.orp",
+    "examples/p7/cover/matching.orp",
+    "examples/p7/cover/model.json",
+    "examples/p7/cover/offline.json",
+    "examples/p7/cover/path.json",
+    "examples/p7/cover/scores.json",
+    "examples/p7/cover/twice.json",
+    "examples/p7/weighted/dual.orp",
+    "examples/p7/weighted/model.json",
+    "examples/p7/weighted/offline.json",
+    "examples/p7/weighted/single.json",
+    "library/p7/Link.lean",
+    "library/p7/Matching.lean",
+    "library/p7/Raise.lean",
+    "library/p7/Round.lean",
+    "library/p7/Weighted.lean",
+    "tests/p7/preferences.py",
+    "tests/p7/unweighted.py",
+    "tests/p7/weighted.py",
+    "tests/test_p7_unweighted.py",
+    "tests/test_p7_weighted.py"
+  ]
+}

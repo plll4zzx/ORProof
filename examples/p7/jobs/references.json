@@ -1,0 +1,60 @@
+[
+  {
+    "name": "ta01",
+    "jobs": 15,
+    "machines": 15,
+    "optimum": 1231,
+    "path": "ta/ta01.txt"
+  },
+  {
+    "name": "ta41",
+    "jobs": 30,
+    "machines": 20,
+    "optimum": null,
+    "bounds": {
+      "upper": 2005,
+      "lower": 1926
+    },
+    "path": "ta/ta41.txt"
+  },
+  {
+    "name": "ta71",
+    "jobs": 100,
+    "machines": 20,
+    "optimum": 5464,
+    "path": "ta/ta71.txt"
+  },
+  {
+    "name": "dmu41",
+    "jobs": 20,
+    "machines": 15,
+    "optimum": null,
+    "bounds": {
+      "upper": 3248,
+      "lower": 3176
+    },
+    "path": "dmu/dmu41.txt"
+  },
+  {
+    "name": "dmu61",
+    "jobs": 40,
+    "machines": 15,
+    "optimum": null,
+    "bounds": {
+      "upper": 5166,
+      "lower": 5038
+    },
+    "path": "dmu/dmu61.txt"
+  },
+  {
+    "name": "dmu76",
+    "jobs": 50,
+    "machines": 20,
+    "optimum": null,
+    "bounds": {
+      "upper": 6708,
+      "lower": 6479
+    },
+    "path": "dmu/dmu76.txt"
+  }
+]
