@@ -105,10 +105,16 @@ class StructureTests(unittest.TestCase):
         source = """import ORProof.Optimization
 open ORProof
 def wrong (p : Optimization Nat Nat Nat) (i : Nat) (h : p.HasOptimum i) : Nat := h
+run_cmd ORProof.audit `wrong
 """
-        status, _, log = check_module(ROOT, source, [])
+        # Empty audit lists are rejected before Lean can check either example.
+        self.assertEqual(check_module(ROOT, source, [])[0], "incomplete_audit")
+        status, _, log = check_module(ROOT, source, ["wrong"])
         self.assertEqual(status, "open", log)
         self.assertIn("type mismatch", log)
-        status, _, log = check_module(ROOT, source.replace(":= h", ":= Classical.choose h"), [])
+        status, _, log = check_module(ROOT, source.replace(":= h", ":= Classical.choose h"), ["wrong"])
         self.assertNotEqual(status, "accepted")
         self.assertIn("noncomputable", log)
+        solver = source.replace("p.HasOptimum i", "p.Solver").replace(":= h", ":= h.choose i")
+        status, _, log = check_module(ROOT, solver.replace("wrong", "chooseFromSolver"), ["chooseFromSolver"])
+        self.assertEqual(status, "accepted", log)

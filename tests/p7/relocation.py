@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
+CURRENT = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
+INFORMATION_PIN = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
 GATE_PIN = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
 PATH_AUDIT_PIN = "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
 REVOCATION_PIN = "5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd"
@@ -121,7 +122,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "8006d9dc16aa57232a07d66025a8bfb2d03b6b51d3495bcf89471dc33e4c93c8"
+    "650e7eb25b07abeb144312b2eb8e2c5bb71e2c6f2aaaf4e4018fda1ddd9a513c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1381,7 +1382,65 @@ INFORMATION_EDITS = {
 }
 
 
+RECOURSE_SOURCES = {
+    "core/recourse.py": "dd4c4a4030b74c7685b2102de540fc44f684e0404202983e0865551235166908",
+    "formal/ORProof/Information.lean": "b3393b9d0ae5a1fc3a02e602df47b0f5146ae22d53baddf29bd54354863eab5d",
+    "examples/semantics/inventory-commitments.json": "09cc6d6609caeaf5372018790687ec47d7e70ab82bb941d604237c2899349ac1",
+    "examples/semantics/inventory-model.json": "949437575c9d30c8b8c11421ec082f0b71519dd82580847143730b544170b806",
+    "examples/semantics/inventory-selector.json": "ed907207789aee20a74158c3d8ed1652fe219aeb04eeb0bd74598f41c314063d",
+    "examples/semantics/inventory-signals.json": "efcf9ccb25a34ef4f086df1cc3386b45ee8c598dec67a78c0e41e4603c15eb91",
+    "formal/ORProof/Recourse.lean": "dac581ad6f19691c6b4a48f4f0ae5ab6bec17952920b8e16457b587ec757e185",
+    "formal/recourse.py": "f4224d9f01f369d7f42c3f7c9ec4792b25f357b5506afb60ca060501916f168b",
+    "tests/test_recourse.py": "e20ff0989b7b6373e9eb05c8c9b56021ca3db6d49c16b671d6b4ae15a0bcf69b"
+}
+RECOURSE_EDITS = {
+    "checks/m1.json": [
+        "c2f4c4ce0c65bbc114abbdc23ea10d8f5efcad5d772d22a63ea85e8e4ec026cd",
+        "e5dfba4b3ab1eb13a6da26951336ddb6f1e8c38ffdd8544131e840dd053c32ff"
+    ],
+    "core/information.py": [
+        "e9f4b12f7e32d503177ad555d0e020d1ba4a5862ac9dd0869bf451ef9c3836fb",
+        "b7f567bab71d97070b1d064adbc6faf382a47ef64f34d2dac82fa5981a8abe81"
+    ],
+    "formal/ORProof/Semantics.lean": [
+        "75ee111564c82248b437e62e932db578ba72dcc081b8da6f06dad505e4375084",
+        "7113e0282382df3e7022f105a73320630fa034042390bd136a765ba755fd12bc"
+    ],
+    "formal/isolated.py": [
+        "7221ff4a06a941497c95ea84575492562653ce10c6ba8009592a6ee1ff24b0b5",
+        "ae8d228aa306513037baf2c0f6dc7364678101782c59f2deea0d4a4ef7df871a"
+    ],
+    "formal/semantics.py": [
+        "a221bc744ed884e54c2914d970ba475bdd2953008433619236c573c0dcb27e81",
+        "701cdf6c93ad1beb33cde874b17e431fedd6daa7c3f06de6e5730d68dadcec57"
+    ],
+    "frontends/semantics.py": [
+        "ee1368d55f79d1237c1e7e12b3dda9a668ec697787ee114a157b4e812b8180e2",
+        "62fe0bec24e5bb20b6f4096ec150c47a18e0a31bef54781e66ea3912425d0f82"
+    ],
+    "tests/test_m1.py": [
+        "98db8d144cb8a88f11290334f576dd478a88dec08c7496286471f0533f63f9af",
+        "bb6a478af4d1619c9d5fa9ec19317e89626b5bfba5f69a6608c32c38657765de"
+    ],
+    "tests/test_structures.py": [
+        "589ddf617cedd654a6baa621ffc2e67a358c0a9e7a5d30b7bfb8955eddc3bbf1",
+        "1d6706857e160e31f7d2c2504d303e8289754107f276b9256d23111c5a7f8761"
+    ]
+}
+
+
+def information_inventory(files):
+    previous = dict(files)
+    for name, digest in RECOURSE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/recourse/"+name, "missing or changed recourse source")
+    for name, (old, new) in RECOURSE_EDITS.items():
+        require(previous.get(name) == new, "/recourse/"+name, "missing or changed recourse binding")
+        previous[name] = old
+    return previous
+
+
 def gate_inventory(files):
+    files = information_inventory(files)
     previous = dict(files)
     for name, digest in INFORMATION_SOURCES.items():
         require(previous.pop(name, None) == digest, "/information/"+name, "missing or changed information source")

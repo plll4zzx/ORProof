@@ -1,0 +1,59 @@
+{
+  "decision_stage": 0,
+  "scenarios": [
+    {
+      "history": [
+        "low",
+        "normal"
+      ],
+      "name": "low_normal",
+      "rules": [
+        "day1_ge",
+        "day1_le",
+        "day2_ge",
+        "day2_le"
+      ]
+    },
+    {
+      "history": [
+        "low",
+        "rush"
+      ],
+      "name": "low_rush",
+      "rules": [
+        "day1_ge",
+        "day1_le",
+        "day2_ge",
+        "day2_le"
+      ]
+    },
+    {
+      "history": [
+        "high",
+        "normal"
+      ],
+      "name": "high_normal",
+      "rules": [
+        "day1_ge",
+        "day1_le",
+        "day2_ge",
+        "day2_le"
+      ]
+    },
+    {
+      "history": [
+        "high",
+        "rush"
+      ],
+      "name": "high_rush",
+      "rules": [
+        "day1_ge",
+        "day1_le",
+        "day2_ge",
+        "day2_le"
+      ]
+    }
+  ],
+  "schema": "orproof.information.v1",
+  "source_sha256": "949437575c9d30c8b8c11421ec082f0b71519dd82580847143730b544170b806"
+}

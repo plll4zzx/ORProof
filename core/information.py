@@ -72,15 +72,20 @@ def _check_policy(raw, rows, stage, feasible):
     return actions
 
 
-def analyze(raw, information, policy=None):
-    task = read(raw)
-    rows, stage, horizon = _contract(task, raw, information)
+def feasible_sets(task, rows):
     domains = [range(v["lo"], v["hi"]+1) for v in task["variables"]]
     feasible = {r["name"]: set() for r in rows}
     for p in product(*domains):
         failed = {v["scenario"] for v in source_value(task, p)[0]}
         for name in feasible.keys() - failed:
             feasible[name].add(p)
+    return feasible
+
+
+def analyze(raw, information, policy=None):
+    task = read(raw)
+    rows, stage, horizon = _contract(task, raw, information)
+    feasible = feasible_sets(task, rows)
 
     def synthesize(k):
         choices = {}

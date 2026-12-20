@@ -229,7 +229,8 @@
   "safety": {
     "S01": [
       "tests.test_semantics.KernelCorrespondence.test_independent_kernel",
-      "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation"
+      "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation",
+      "tests.test_structures.StructureTests.test_existence_is_not_a_solver"
     ],
     "S02": [
       "tests.test_m1.Review.test_transitive_axiom_policy",
@@ -290,13 +291,22 @@
       "tests.test_information.InformationTests.test_last_signal_and_exact_replay",
       "tests.test_information.InformationTests.test_never_distinguished",
       "tests.test_information.InformationTests.test_stage_zero_with_common_decision",
-      "tests.test_information.InformationTests.test_lean_rejects_future_and_false_cutoff"
+      "tests.test_information.InformationTests.test_lean_rejects_future_and_false_cutoff",
+      "tests.test_recourse.RecourseTests.test_inventory_synthesis_and_cli_submission",
+      "tests.test_recourse.RecourseTests.test_early_commitment_rules_out_every_policy",
+      "tests.test_recourse.RecourseTests.test_reject_future_even_when_unused_or_output_unchanged",
+      "tests.test_recourse.RecourseTests.test_invalid_capabilities_and_unbound_programs",
+      "tests.test_recourse.RecourseTests.test_lean_rejects_hidden_future_read",
+      "tests.test_recourse.RecourseTests.test_lean_rechecks_trace_and_infeasibility",
+      "tests.test_recourse.RecourseTests.test_against_exhaustive_binary_policies"
     ],
     "S11": [
       "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic"
     ],
     "S12": [
-      "tests.test_branch_agent.Protocol.test_locked_contract_stale_and_interruption"
+      "tests.test_branch_agent.Protocol.test_locked_contract_stale_and_interruption",
+      "tests.test_recourse.RecourseTests.test_authority_and_budget_not_chosen_by_program",
+      "tests.test_recourse.RecourseTests.test_replay_binds_schedule_even_with_same_actions"
     ],
     "S13": [
       "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof"
@@ -333,7 +343,8 @@
       "tests.test_information.InformationTests.test_cli_masks_runtime_paths_and_arguments"
     ],
     "S34": [
-      "tests.test_gap.RatioSearch.test_replay_rejects_changed_archive_even_if_success_unchanged"
+      "tests.test_gap.RatioSearch.test_replay_rejects_changed_archive_even_if_success_unchanged",
+      "tests.test_recourse.RecourseTests.test_fixed_dependency_of_archived_mip_is_stable"
     ],
     "S35": [
       "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining"

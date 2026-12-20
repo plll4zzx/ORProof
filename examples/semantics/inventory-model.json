@@ -1,0 +1,213 @@
+{
+  "schema": "orproof.fixed.v1",
+  "unit": "piece",
+  "quantifier": "fixed_all",
+  "coverage": "complete",
+  "guarantee": "feasible",
+  "variables": [
+    {
+      "name": "stock",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "order",
+      "lo": 0,
+      "hi": 1
+    },
+    {
+      "name": "expedite",
+      "lo": 0,
+      "hi": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "low_normal",
+      "rows": [
+        {
+          "rule": "day1_ge",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 1
+        },
+        {
+          "rule": "day1_le",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "le",
+          "rhs": 1
+        },
+        {
+          "rule": "day2_ge",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 1
+        },
+        {
+          "rule": "day2_le",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 1
+        }
+      ]
+    },
+    {
+      "name": "low_rush",
+      "rows": [
+        {
+          "rule": "day1_ge",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 1
+        },
+        {
+          "rule": "day1_le",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "le",
+          "rhs": 1
+        },
+        {
+          "rule": "day2_ge",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "day2_le",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 2
+        }
+      ]
+    },
+    {
+      "name": "high_normal",
+      "rows": [
+        {
+          "rule": "day1_ge",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "day1_le",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "le",
+          "rhs": 2
+        },
+        {
+          "rule": "day2_ge",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "day2_le",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 2
+        }
+      ]
+    },
+    {
+      "name": "high_rush",
+      "rows": [
+        {
+          "rule": "day1_ge",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "ge",
+          "rhs": 2
+        },
+        {
+          "rule": "day1_le",
+          "coefficients": [
+            1,
+            1,
+            0
+          ],
+          "sense": "le",
+          "rhs": 2
+        },
+        {
+          "rule": "day2_ge",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "ge",
+          "rhs": 3
+        },
+        {
+          "rule": "day2_le",
+          "coefficients": [
+            1,
+            1,
+            1
+          ],
+          "sense": "le",
+          "rhs": 3
+        }
+      ]
+    }
+  ],
+  "direction": "minimize",
+  "objective": [
+    0,
+    0,
+    0
+  ],
+  "constant": 0
+}

@@ -3,9 +3,10 @@ from hashlib import sha256
 import json
 
 from core.information import analyze
+from core.recourse import plan
 from core.math import Diagnostic, identity
 from core.semantics import inspect, lower, read, reify, require, source_value
-from formal import kernel
+from formal import kernel, recourse
 
 BASE = ["coverage", "bound", "certify", "reuseLower", "runOptimal", "correspondence"]
 
@@ -136,7 +137,7 @@ theorem decisionNow : {verdict} {args} signals.decision_stage := by
     return body, names
 
 
-def generate(raw, ir, best, previous=None, *, timing=None):
+def generate(raw, ir, best, previous=None, *, timing=None, staged=None):
     body, target = _declarations("Now", raw, ir, best)
     names = ["ORProof.Semantics."+n for n in BASE] + ["agreesNow","meaningNow","proposalNow","sameNow","originalNow","requestedNow"]
     if previous is not None:
@@ -164,6 +165,13 @@ open ORProof ORProof.Semantics
 set_option maxHeartbeats 12000000
 set_option maxRecDepth 12000
 """
+    if timing is not None:
+        header = "import ORProof.Information\n"+header
+    if staged is not None:
+        proof, declarations = recourse.declarations(timing[0], *staged)
+        body += proof
+        names.extend(declarations)
+        header = "import ORProof.Recourse\n"+header
     audit = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
     return header+body+audit, names, target
 
@@ -183,8 +191,13 @@ def _transfer(raw, prior, best):
                                       lower=old_best["value"], closes=old_best["value"]==best["value"])
 
 
-def certify(raw, *, candidate=None, prior=None, replay=None, information=None, policy=None):
+def certify(raw, *, candidate=None, prior=None, replay=None, information=None, policy=None,
+            commitments=None, program=None):
+    require(program is None or commitments is not None, "/program", "host commitments", "missing")
+    require(commitments is None or (information is not None and policy is None),
+            "/commitments", "signals without a single-stage action table", "invalid")
     require(policy is None or information is not None, "/policy", "information contract", "missing")
+    schedule = None if commitments is None else plan(raw, information, commitments, program)
     analysis = None if information is None else analyze(raw, information, policy)
     ir = lower(raw if candidate is None else candidate)
     summary = inspect(raw, ir)
@@ -194,9 +207,11 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
                 "/previous","optimal witness required","no optimality claim")
     prev, transfer = (None, None) if prior is None else _transfer(raw, prior, best)
     timing = None if analysis is None else (information, policy, analysis)
-    source, names, target = generate(raw, ir, best, prev, timing=timing)
+    staged = None if schedule is None else (commitments, program, schedule)
+    source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged)
     version = kernel.build(kernel.ROOT)
-    built = kernel.lake(kernel.ROOT,"build","ORProof.Semantics")
+    library = "Semantics" if timing is None else "Information" if staged is None else "Recourse"
+    built = kernel.lake(kernel.ROOT,"build","ORProof."+library)
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
@@ -220,8 +235,13 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
                    trust=dict(source="host_bytes_and_lean_json_decoder", typed_ir="python_reification",
                               kernel="lean", runtime="open", intent="external", release="withheld"))
     if analysis is not None:
+        libs["Information"] = kernel.digest((kernel.ROOT/"ORProof/Information.lean").read_text(encoding="utf8"))
         receipt["information"] = analysis
         receipt["trust"]["signals"] = "host_declared_public_histories"
+    if schedule is not None:
+        libs["Recourse"] = kernel.digest((kernel.ROOT/"ORProof/Recourse.lean").read_text(encoding="utf8"))
+        receipt["recourse"] = schedule
+        receipt["trust"]["commitments"] = "host_schedule_and_signal_origin"
     receipt["id"] = identity("fixed-receipt",receipt)
     if replay is not None:
         require(identity("replay", replay)==identity("replay", receipt),

@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5
+python -B -m checks.freeze --expect f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd
 ```
 
 ## 2. 当前开发入口
@@ -886,6 +886,26 @@ python -B -m frontends.semantics @argsList --replay $saved.FullName
 
 此入口的拒绝信息只报告代码和受限位置。读取失败和运行时故障仅报告异常类型。成功回执含动作和可能阻止提前决策的信号前缀，应按输入的授权范围保管。
 
+#### 2.61.2 按不同时间承诺库存决策
+
+[两天库存](../../examples/semantics/inventory-model.json)要求每天累计供应恰好等于当时的累计需求。初始库存、第一天补货和第二天加急量各为 0 或 1。第一天需求为 1 或 2，第二天新增 0 或 1。[信号清单](../../examples/semantics/inventory-signals.json)列出四条历史。[宿主时点表](../../examples/semantics/inventory-commitments.json)把三个承诺分别锁在阶段 0、1、2，整条执行最多读两次信号。
+
+```powershell
+$base = "examples/semantics/inventory"
+$inputs = @("$base-model.json", "--information", "$base-signals.json", "--commitments", "$base-commitments.json")
+$result = python -B -m frontends.semantics @inputs
+if ($LASTEXITCODE) { throw "库存策略构造失败" }
+($result | ConvertFrom-Json).recourse
+$saved = New-TemporaryFile
+$result | Set-Content -Encoding ascii $saved.FullName
+python -B -m frontends.semantics @inputs --replay $saved.FullName
+python -B -m frontends.semantics @inputs --program "$base-selector.json"
+```
+
+省略 `--program` 时系统搜索每个变量可在承诺时点确定的策略。指定[选择器](../../examples/semantics/inventory-selector.json)时独立验证所交程序。两次的来源标识不同。提前一次定完三个数量无解，统一等待的最早可行阶段为 2。分阶段时 `recourse.status` 为 `feasible`。初始备货 1 件，第一天只在高需求时补货，第二天只在加急时补货。
+
+将时点表副本中 `order` 的阶段改为 0，省略程序时应得到 `recourse.status=infeasible`。仍提交旧程序时应得到 `E_FUTURE`。只把原表的 `max_reads` 改为 1 时，两种调用均报告 `E_BUDGET`，不能据此宣称不存在更节省读取的策略。成功回执含程序和读记录，按原任务授权范围保管。见[证明与信任范围](../language/proofs.md#18-分阶段承诺与读取权限)。
+
 ### 2.62 检查七类扩展的语义
 
 分别读取[问题和候选](../../examples/scopes/)。改变候选时保留原任务，可以检验信息泄漏、前沿不全、重复使用物品或跨子问题超出总容量等错误。
@@ -957,7 +977,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 107 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 118 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null

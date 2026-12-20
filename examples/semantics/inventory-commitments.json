@@ -1,0 +1,19 @@
+{
+  "schema": "orproof.commitments.v1",
+  "information_sha256": "efcf9ccb25a34ef4f086df1cc3386b45ee8c598dec67a78c0e41e4603c15eb91",
+  "variables": [
+    {
+      "name": "stock",
+      "stage": 0
+    },
+    {
+      "name": "order",
+      "stage": 1
+    },
+    {
+      "name": "expedite",
+      "stage": 2
+    }
+  ],
+  "max_reads": 2
+}

@@ -644,9 +644,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_backend_gate tests.tes
 
 ## 57. 观测历史与最早决策时点
 
-[当前清单](../../checks/p7.lock.json)保护 638 项。在[模块清单](../../tests/p7/p7-gate.lock.json)上增加[时点分析](../../core/information.py)、[信号清单](../../examples/semantics/signals.json)、[动作表](../../examples/semantics/actions.json)和[独立反例](../../tests/test_information.py)。七项改动涉及原模型语义、回执、共同排程、命令诊断脱敏与验收清单。按旧版本核对既有证明，不能从旧回执推断新时点结论。
+[时点清单](../../tests/p7/p7-information.lock.json)保护 638 项。在[模块清单](../../tests/p7/p7-gate.lock.json)上增加[时点分析](../../core/information.py)、[信号清单](../../examples/semantics/signals.json)、[动作表](../../examples/semantics/actions.json)和[独立反例](../../tests/test_information.py)。七项改动涉及原模型语义、回执、共同排程、命令诊断脱敏与验收清单。按旧版本核对既有证明，不能从旧回执推断新时点结论。
 
 ```powershell
 python -B -m checks.freeze --expect 30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5
 python -B -m unittest tests.test_p7_relocation tests.test_information tests.test_fixed_binding tests.test_m1
+```
+
+## 58. 分阶段策略与读取记录
+
+[当前清单](../../checks/p7.lock.json)保护 647 项。在[单次决策清单](../../tests/p7/p7-information.lock.json)上增加[时点模块](../../formal/ORProof/Information.lean)、[合成器](../../core/recourse.py)、[Lean 语义](../../formal/ORProof/Recourse.lean)、[核验适配器](../../formal/recourse.py)、[回归测试](../../tests/test_recourse.py)和[库存案例的四份输入](../guides/commands.md#2612-按不同时间承诺库存决策)。八项改动涉及共用可行集、公共语义恢复、受限宿主、证明入口、命令接口、存在性反例和验收清单。原整数规划树绑定公共语义的旧摘要，时点定理分离后保留旧树及其重放判据。原时点回执没有分阶段读取记录，按原版本复核。
+
+```powershell
+python -B -m checks.freeze --expect f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd
+python -B -m unittest tests.test_p7_relocation tests.test_recourse tests.test_information tests.test_m1
 ```

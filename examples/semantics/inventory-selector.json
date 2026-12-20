@@ -1,0 +1,44 @@
+{
+  "schema": "orproof.selector.v1",
+  "probes": [
+    {
+      "signal": 1,
+      "equals": "high"
+    },
+    {
+      "signal": 2,
+      "equals": "rush"
+    }
+  ],
+  "selectors": [
+    {
+      "name": "stock",
+      "branches": [],
+      "fallback": 1
+    },
+    {
+      "name": "order",
+      "branches": [
+        {
+          "guards": [
+            0
+          ],
+          "value": 1
+        }
+      ],
+      "fallback": 0
+    },
+    {
+      "name": "expedite",
+      "branches": [
+        {
+          "guards": [
+            1
+          ],
+          "value": 1
+        }
+      ],
+      "fallback": 0
+    }
+  ]
+}
