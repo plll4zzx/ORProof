@@ -1,0 +1,33 @@
+{
+  "decision_stage": 2,
+  "scenarios": [
+    {
+      "history": [
+        "normal",
+        "A"
+      ],
+      "name": "A",
+      "rules": [
+        "capacity_first",
+        "capacity_second",
+        "deadline_0_1",
+        "lock_0_0"
+      ]
+    },
+    {
+      "history": [
+        "normal",
+        "B"
+      ],
+      "name": "B",
+      "rules": [
+        "capacity_first",
+        "capacity_second",
+        "deadline_0_1",
+        "lock_0_0"
+      ]
+    }
+  ],
+  "schema": "orproof.information.v1",
+  "source_sha256": "606f3a0ba0783aae9452cd2f2313323d3366a68000f53e09687455a5e21c1063"
+}

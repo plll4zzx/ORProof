@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114
+python -B -m checks.freeze --expect 30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5
 ```
 
 ## 2. 当前开发入口
@@ -863,6 +863,29 @@ foreach ($name in "periods-ab","periods-bc") {
 
 两组的 `proof.status` 均应为 `proved`。前者的 `projection.status` 为 `no_common_decision`，表示投影后无共同解。后者为 `common_witness`，表示同一份排程通过两种产能的检查。两份报告均应返回 `lean_exact_projection`。`originalExit` 对应原排程。费用和变更量仍由 Python 计算，发布保持关闭。详见[推导与计数](../theory/decision-safety.md#32-在-b14-上区分事前承诺和事后重排)和[核验范围](../detailed-design.md#272-从原分配核对共同决策)。
 
+#### 2.61.1 核对决策时点
+
+上述两份报告的 `proof.correspondence.information` 固定在第 0 阶段承诺。另假设一个信号会揭示情景名，A、B 最早可在阶段 1 分别选解，B、C 最早可在阶段 0 选共同解。该假设只用于比较。
+
+下面换用[两次观测](../../examples/semantics/signals.json)和[逐情景动作](../../examples/semantics/actions.json)。删除 `--policy` 参数及其路径可让系统自行构造最早可行策略。
+
+```powershell
+$task = "examples/tasks/periods-ab-model.json"
+$signals = "examples/semantics/signals.json"
+$actions = "examples/semantics/actions.json"
+$argsList = @($task, "--information", $signals, "--policy", $actions)
+$receipt = python -B -m frontends.semantics @argsList
+if ($LASTEXITCODE) { throw "时点核验失败" }
+($receipt | ConvertFrom-Json).information
+$saved = New-TemporaryFile
+$receipt | Set-Content -Encoding ascii $saved.FullName
+python -B -m frontends.semantics @argsList --replay $saved.FullName
+```
+
+原任务仍为 `instance_infeasible`，附加检查的 `earliest` 为 2、`feasible` 为真。只看见 `normal` 时不能同时满足 A、B。将信号文件副本中的 `decision_stage` 改为 1 后仍提交相同动作，应得到 `E_FUTURE`。保留新时点并去掉动作，核验器会证明该时点不可行。详见[信号与策略契约](../language/proofs.md#17-一次决策的最早可行时点)。
+
+此入口的拒绝信息只报告代码和受限位置。读取失败和运行时故障仅报告异常类型。成功回执含动作和可能阻止提前决策的信号前缀，应按输入的授权范围保管。
+
 ### 2.62 检查七类扩展的语义
 
 分别读取[问题和候选](../../examples/scopes/)。改变候选时保留原任务，可以检验信息泄漏、前沿不全、重复使用物品或跨子问题超出总容量等错误。
@@ -934,7 +957,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 96 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 107 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null

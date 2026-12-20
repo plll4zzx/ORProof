@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
+CURRENT = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
+GATE_PIN = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
 PATH_AUDIT_PIN = "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
 REVOCATION_PIN = "5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd"
 AUDIT_PIN = "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
@@ -120,7 +121,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a49f898ffce42849727e87bcb363632adbbe0d42be0d3b2fffdee761ff5a1a30"
+    "8006d9dc16aa57232a07d66025a8bfb2d03b6b51d3495bcf89471dc33e4c93c8"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1342,7 +1343,56 @@ GATE_EDITS = {
 }
 
 
+INFORMATION_SOURCES = {
+    "core/information.py": "e9f4b12f7e32d503177ad555d0e020d1ba4a5862ac9dd0869bf451ef9c3836fb",
+    "examples/semantics/actions.json": "b55834bea8857e99da3777e0b157dd9afead46dbfde42bffab17967f5596e084",
+    "examples/semantics/signals.json": "0aeb2d1c05a5572b66383733f952f87be4b736526d837eb857317b67fbfc0554",
+    "tests/test_information.py": "95026486826ed13346799767f7a0b6b7721222393e7ea493f2dbbd0e0a717880"
+}
+INFORMATION_EDITS = {
+    "checks/m1.json": [
+        "ba794abe6d22af324881323f818dcf5e8fad45f7176c265a8c04509a5ffbc865",
+        "c2f4c4ce0c65bbc114abbdc23ea10d8f5efcad5d772d22a63ea85e8e4ec026cd"
+    ],
+    "formal/ORProof/Semantics.lean": [
+        "7113e0282382df3e7022f105a73320630fa034042390bd136a765ba755fd12bc",
+        "75ee111564c82248b437e62e932db578ba72dcc081b8da6f06dad505e4375084"
+    ],
+    "formal/fixed_binding.py": [
+        "1b7ead73e4bdde1c9fc6b620ab042e62009bfabd34de2ab12a5e38add79428b2",
+        "a12bfebc499969bb63c0fad52be196db166d813d4d818de2b950e04217314fd3"
+    ],
+    "formal/semantics.py": [
+        "35ea45b6607bcbf58a0ce08977ab6eb5c84fcc455032211248ee475a5e5ace83",
+        "a221bc744ed884e54c2914d970ba475bdd2953008433619236c573c0dcb27e81"
+    ],
+    "frontends/semantics.py": [
+        "0735e1c1836cf1d67c7d5d86116f2b94f9fd203e65cadb31d25e5176b9da4135",
+        "ee1368d55f79d1237c1e7e12b3dda9a668ec697787ee114a157b4e812b8180e2"
+    ],
+    "tests/test_fixed_binding.py": [
+        "aa7c27d72ff32f178ddb0dd63f28e388cb04e01ab810c589d01f94c61474e6ec",
+        "91afab849e639ef16573f81d1b0516df8cb40aa8d88828c6dd107228e9d235d7"
+    ],
+    "tests/test_m1.py": [
+        "9a46cf269d486fa8d1549c73d467cc128ddc7269f9c11d3bafcff7ca9b880bff",
+        "98db8d144cb8a88f11290334f576dd478a88dec08c7496286471f0533f63f9af"
+    ]
+}
+
+
+def gate_inventory(files):
+    previous = dict(files)
+    for name, digest in INFORMATION_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/information/"+name, "missing or changed information source")
+    for name, (old, new) in INFORMATION_EDITS.items():
+        require(previous.get(name) == new, "/information/"+name, "missing or changed information binding")
+        previous[name] = old
+    return previous
+
+
 def path_audit_inventory(files):
+    files = gate_inventory(files)
     previous = dict(files)
     for name, digest in GATE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/gate/"+name, "missing or changed module audit source")

@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 
+from core.information import analyze
 from core.math import Diagnostic, identity
 from core.semantics import inspect, lower, read, reify, require, source_value
 from formal import kernel
@@ -71,7 +72,71 @@ def _positive(tag, ir, best):
             "certify _ _ _" + " (by decide +kernel)"*5)
 
 
-def generate(raw, ir, best, previous=None):
+def _timing(raw, information, policy, report):
+    """Prove a sharp threshold with one feasible table and one excluded prefix length."""
+    horizon, first = report["horizon"], report["earliest"]
+    args = "sourceNow.variables observations"
+    names = ["ORProof.Semantics."+n for n in
+             ("canDecide_iff", "blocked", "works_mono", "beforeObservation", "checkActions")]
+    body = f"""
+def signals : Information := readInformation {_literal(information.decode("ascii"))}
+def observations := casesOf sourceNow signals
+theorem linkedNow : linked sourceNow signals "{sha256(raw).hexdigest()}" {horizon} = true :=
+  by decide +kernel
+theorem stageNow : signals.decision_stage = {report['decision_stage']} := by decide +kernel
+theorem zeroNow : Works {args} 0 ↔ ∃ p, (problem sourceNow).feasible () p :=
+  beforeObservation _ _ (by decide +kernel) (by decide +kernel)
+"""
+    names.extend(["linkedNow", "stageNow", "zeroNow"])
+
+    def table(tag, data, stage):
+        names.append(tag+"Now")
+        return f"""
+def {tag}Table := readActions {_literal(data)}
+theorem {tag}Now : ∃ π, Admissible {args} {stage} π ∧
+    outputs observations {stage} π = {tag}Table :=
+  checkActions _ _ _ _ (by decide +kernel) (by decide +kernel)
+"""
+
+    if policy is not None:
+        body += table("submitted", policy.decode("ascii"), "signals.decision_stage")
+        body += f"theorem actionsNow : submittedTable = readActions {_literal(json.dumps(report['actions']))} := by decide +kernel\n"
+        names.append("actionsNow")
+    if first is not None:
+        body += table("earliest", json.dumps(report["witness"]), first)
+        body += f"""
+theorem attainableNow : Works {args} {first} := by
+  obtain ⟨π, ok, _⟩ := earliestNow
+  exact ⟨π, ok⟩
+"""
+        names.append("attainableNow")
+    cutoff = horizon+1 if first is None else first
+    if cutoff:
+        prefix = "[" + ", ".join(_literal(u) for u in report["blocked_prefix"]) + "]"
+        body += f"""
+theorem excludedNow : ¬ Works {args} {cutoff-1} :=
+  blocked _ _ _ {prefix} (by decide +kernel) (by decide +kernel)
+"""
+        names.append("excludedNow")
+        lower = "intro h; exact Nat.le_of_not_gt fun lt => excludedNow (works_mono (by omega) h)"
+    else:
+        lower = "intro _; exact Nat.zero_le _"
+    upper = "intro h; omega" if first is None else "intro h; exact works_mono h attainableNow"
+    verdict = "Works" if report["feasible"] else "¬ Works"
+    body += f"""
+theorem thresholdNow (k : Nat) (hk : k ≤ {horizon}) : Works {args} k ↔ {cutoff} ≤ k := by
+  constructor
+  · {lower}
+  · {upper}
+theorem decisionNow : {verdict} {args} signals.decision_stage := by
+  rw [thresholdNow _ (by decide +kernel)]
+  decide +kernel
+"""
+    names.extend(["thresholdNow", "decisionNow"])
+    return body, names
+
+
+def generate(raw, ir, best, previous=None, *, timing=None):
     body, target = _declarations("Now", raw, ir, best)
     names = ["ORProof.Semantics."+n for n in BASE] + ["agreesNow","meaningNow","proposalNow","sameNow","originalNow","requestedNow"]
     if previous is not None:
@@ -90,6 +155,10 @@ theorem retained : Transform.Bound (minimum sourceNow) ({amount} : Int) := by
   simpa [minimum, better, sourceOld] using h
 """
         names.extend(["agreesOld","meaningOld","proposalOld","sameOld","originalOld","requestedOld","retained"])
+    if timing is not None:
+        proof, declarations = _timing(raw, *timing)
+        body += proof
+        names.extend(declarations)
     header = """import ORProof.Semantics
 open ORProof ORProof.Semantics
 set_option maxHeartbeats 12000000
@@ -114,7 +183,9 @@ def _transfer(raw, prior, best):
                                       lower=old_best["value"], closes=old_best["value"]==best["value"])
 
 
-def certify(raw, *, candidate=None, prior=None, replay=None):
+def certify(raw, *, candidate=None, prior=None, replay=None, information=None, policy=None):
+    require(policy is None or information is not None, "/policy", "information contract", "missing")
+    analysis = None if information is None else analyze(raw, information, policy)
     ir = lower(raw if candidate is None else candidate)
     summary = inspect(raw, ir)
     best = summary["best"]
@@ -122,7 +193,8 @@ def certify(raw, *, candidate=None, prior=None, replay=None):
         require(best is not None and ir.contract.guarantees[0].kind=="optimal",
                 "/previous","optimal witness required","no optimality claim")
     prev, transfer = (None, None) if prior is None else _transfer(raw, prior, best)
-    source, names, target = generate(raw, ir, best, prev)
+    timing = None if analysis is None else (information, policy, analysis)
+    source, names, target = generate(raw, ir, best, prev, timing=timing)
     version = kernel.build(kernel.ROOT)
     built = kernel.lake(kernel.ROOT,"build","ORProof.Semantics")
     if built.returncode:
@@ -147,6 +219,9 @@ def certify(raw, *, candidate=None, prior=None, replay=None):
                            "instance_"+ir.contract.guarantees[0].kind),
                    trust=dict(source="host_bytes_and_lean_json_decoder", typed_ir="python_reification",
                               kernel="lean", runtime="open", intent="external", release="withheld"))
+    if analysis is not None:
+        receipt["information"] = analysis
+        receipt["trust"]["signals"] = "host_declared_public_histories"
     receipt["id"] = identity("fixed-receipt",receipt)
     if replay is not None:
         require(identity("replay", replay)==identity("replay", receipt),

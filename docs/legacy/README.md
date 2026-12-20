@@ -635,9 +635,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_
 
 ## 56. 模块返回值与审计输出的一致性
 
-[当前清单](../../checks/p7.lock.json)保护 634 项。在[路径清单](../../tests/p7/p7-path-audit.lock.json)上增加[后端返回值测试](../../tests/test_backend_gate.py)，核对各领域模块入口、实例缓存和 M1 复核清单。两份 F0 报告重新执行后，仅核验器和适配器源码摘要变化。首次回归仍按单文件变化检查而失败。[历史重放测试](../../tests/test_traceability.py)现固定两个文件的新旧摘要，并逐字段比较其余内容。
+[模块清单](../../tests/p7/p7-gate.lock.json)保护 634 项。在[路径清单](../../tests/p7/p7-path-audit.lock.json)上增加[后端返回值测试](../../tests/test_backend_gate.py)，核对各领域模块入口、实例缓存和 M1 复核清单。两份 F0 报告重新执行后，仅核验器和适配器源码摘要变化。首次回归仍按单文件变化检查而失败。[历史重放测试](../../tests/test_traceability.py)现固定两个文件的新旧摘要，并逐字段比较其余内容。
 
 ```powershell
 python -B -m checks.freeze --expect 1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114
 python -B -m unittest tests.test_p7_relocation tests.test_backend_gate tests.test_audit tests.test_m1
+```
+
+## 57. 观测历史与最早决策时点
+
+[当前清单](../../checks/p7.lock.json)保护 638 项。在[模块清单](../../tests/p7/p7-gate.lock.json)上增加[时点分析](../../core/information.py)、[信号清单](../../examples/semantics/signals.json)、[动作表](../../examples/semantics/actions.json)和[独立反例](../../tests/test_information.py)。七项改动涉及原模型语义、回执、共同排程、命令诊断脱敏与验收清单。按旧版本核对既有证明，不能从旧回执推断新时点结论。
+
+```powershell
+python -B -m checks.freeze --expect 30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5
+python -B -m unittest tests.test_p7_relocation tests.test_information tests.test_fixed_binding tests.test_m1
 ```

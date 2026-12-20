@@ -38,6 +38,14 @@
 
 **模块返回值检查。** [专项用例](../tests/test_backend_gate.py)静态检查 35 个文件中的 37 处模块核验调用，另用容量下界、F0 和性能定理组合测试七种异常返回。受限宿主和分支缓存另核对原始日志。实例证明延迟到所需的区域、轨迹和局部检查均返回后才写入缓存。静态调用检查不能代替逐个入口的真实故障实验和独立复核。
 
+**策略版本 `3ada085` 完整回归。** 主测试 766 项、兼容测试 52 项、F0 测试 6 项全部通过，无跳过。两份回执重放均无差异。完整回归文件 SHA-256 为 `50b3bd5d17a871d1c963a991a5228e54f17df24371b3219eeca4adf8e7a2f2b5`。本轮未覆盖后续输入、审计及撤销改动。
+
+**模块审计版本 `f03da5f`。** 96 项通用用例与 9 项 Linux 用例通过。合并回执对象摘要为 `6a9d9ae96fe737b39da6e9327b0abb0080a096d54f6ccc479ca4d90f096d0a96`。三个适配器各注入七种错误，21 次均返回 `unknown`。该版本尚未核验下面的决策时点。
+
+**[决策时点](language/proofs.md#17-一次决策的最早可行时点)。** 在[两轮信号](../examples/semantics/signals.json)下，A、B 第一次观测相同，第二次才可区分。最早可行时点为 2。若历史始终相同则全程无解。B、C 无需信号即可共同排程。[反例](../tests/test_information.py)检查漏行、提前换解和伪造阻断前缀。结论只适用于已声明的可见历史和一次决策，原共同决策的保证与发布权限不变。
+
+**固定决策入口的拒绝信息。** 开发中对九次无效输入插入合成标记，五次从信号、动作或字段值回显。修订后[入口](../frontends/semantics.py)仅保留诊断码和受限位置，另测参数解析、未知键、文件路径和后端日志。此范围不含成功回执、其他接口或独立日志保管。
+
 **按新标准，正式通过 0/5。** 下表列出最关键的缺口，完整验收须逐条核对[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和各项必交成果。没有完成整列复核前保留待验收状态。
 
 Table 1-1-1. 五个里程碑的验收记录。
@@ -464,9 +472,9 @@ Table 5-1-2. 建模与语义安全。
 
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| S06 | 硬规则完整性 | M1 | [test_omissions](../tests/test_semantics.py)、[test_lean_checks_original_even_when_both_projection_copies_agree](../tests/test_fixed_binding.py) | 扩展到其他变换，复核合法冗余消去 | 待验收 |
+| S06 | 硬规则完整性 | M1 | [test_omissions](../tests/test_semantics.py)、[test_lean_checks_original_even_when_both_projection_copies_agree](../tests/test_fixed_binding.py)、[test_rule_inventory_survives_joint_omission](../tests/test_information.py)、[test_lean_rejects_missing_inventory](../tests/test_information.py) | 扩展到其他变换，独立核对原始清单的来源与合法冗余消去 | 待验收 |
 | S07 | 类型与数值 | M1 | [test_domain_and_cost](../tests/test_semantics.py)、[test_mixed_capacity_and_changed_unit_receipt](../tests/test_dimensions.py)、[test_lean_independently_rechecks_units](../tests/test_dimensions.py) | 复核外部单位语义、显式换算与舍入误差界 | 待验收 |
-| S08 | 量词与信息 | M1 | [test_shared_decision](../tests/test_semantics.py) | 联合测试时点、量词与情景变更 | 待验收 |
+| S08 | 量词与信息 | M1 | [test_shared_decision](../tests/test_semantics.py)、[test_exact_scenarios_and_quantifier](../tests/test_information.py)、[test_closed_schema_and_limits](../tests/test_information.py)、[test_reject_future_and_invalid_points](../tests/test_information.py)、[test_last_signal_and_exact_replay](../tests/test_information.py)、[test_never_distinguished](../tests/test_information.py)、[test_stage_zero_with_common_decision](../tests/test_information.py)、[test_lean_rejects_future_and_false_cutoff](../tests/test_information.py) | 核实实际信号来源与时钟，覆盖多阶段补救与策略执行 | 待验收 |
 | S09 | 变换方向 | M2 | [test_relaxation_never_implies_recovery](../tests/test_symbolic_map.py) | 检查组合变换和近似损失 | 待验收 |
 | S10 | 实现对应 | M2 | [test_equal_cost_does_not_hide_a_different_decision](../tests/test_refinement.py) | 覆盖多后端与非确定选择 | 待验收 |
 
@@ -497,7 +505,7 @@ Table 5-1-5. 数据安全与隐私。
 | S21 | 数据准入 | M1 | [test_grant_scope_and_dates](../tests/test_guarded.py)、[test_data_links_drift_and_extra_fields](../tests/guarded_linux.py) | 复核独立授权来源、字段必要性和动态撤权 | 待验收 |
 | S22 | 数据隔离 | M3 | 待补 | 用两组隔离身份核对共享存储 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
-| S24 | 日志最小化 | M1 | [test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py) | 复核宿主日志保管和其他导出通道的原文残留 | 待验收 |
+| S24 | 日志最小化 | M1 | [test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | 复核宿主日志保管和其他导出通道的原文残留 | 待验收 |
 | S25 | 保留与删除 | M5 | 待补 | 核对删除、备份恢复和证据失效 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
@@ -581,7 +589,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 105 个不同的测试，其中 66 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 116 个不同的测试，其中 77 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

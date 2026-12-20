@@ -47,6 +47,11 @@ class FixedBindingTests(TestCase):
             self.assertIn("meaningNow", r["proof"]["correspondence"]["axioms"])
             self.assertIn("requestedNow", r["proof"]["correspondence"]["axioms"])
             self.assertEqual(r["proof"]["scope"], "original_common_feasibility")
+            timing = r["proof"]["correspondence"]["information"]
+            self.assertEqual((timing["decision_stage"], timing["earliest"], timing["feasible"]),
+                             (0, 0 if common else 1, bool(common)))
+            self.assertEqual(r["proof"]["contrast"], "hypothetical_full_revelation")
+            self.assertEqual(timing["release"], "withheld")
             original = r["proof"]["original"]
             self.assertEqual(original["allocation"], manifest["imports"]["instance"]["sha256"])
             self.assertEqual(original["submitted"], manifest["imports"]["problem"]["sha256"])

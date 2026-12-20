@@ -255,3 +255,30 @@ Table 10-1-1. 修订前后可核对的依赖与证据。
 `policyMatches` 检查指令表，`policyThreshold` 量化阈值。安全策略另有 `policyComplete`、`policyMinimum` 和 `policyRun`，把全输入定理与当前轨迹连接。`policySteps` 和 `policySufficient` 记录本次初始秩对应的界。不安全阈值由 `policyStranded` 和 `policyRefuted` 反驳，成功实例仍可保留自己的结论。未匹配控制流时 `queue.policy.status=open`。
 
 `queue.policy` 只对 Lean 指令表和区间模型给出族级结论。宿主从原文和带类型程序到指令表的翻译、运行时资源限制及其他计算模型仍需分别核验。`family`、`interpreter_family` 和 `resource_cost` 不随策略定理自动提升。
+
+## 17. 一次决策的最早可行时点
+
+[固定任务](modeling.md#4-有界整数与固定决策)仍要求在观察之前选定一个点。可选的 [信息清单](../../examples/semantics/signals.json) 描述另一项可行性问题。如果可以等待，至少要观察几次才能作出一次满足全部硬规则的决定？
+
+### 17.1 信号与动作
+
+清单采用 `orproof.information.v1`。`source_sha256` 绑定原始任务文件的全部字节。`scenarios` 中的情景名和规则名须与原任务逐项同序，冗余行也须列出。每条 `history` 含相同数量 $H$ 的公开信号，$0\le H\le16$。每个信号为 1 至 48 个英文字母、数字或下划线。整数 `decision_stage` 介于 0 和 $H$ 之间。阶段 0 看不到任何信号。情景名称只作索引，作为信号明确列出后才能用于决策。
+
+[可选动作表](../../examples/semantics/actions.json)按原顺序列出每个情景和一个完整整数点。报告把它与最早可行阶段的系统见证分开。提交者可选择不同于系统见证的点，但必须在指定时点满足约束。同一可见前缀给出不同动作时返回 `E_FUTURE`。修改信号、时点或动作后应重新核验。原任务、信号和动作文件各自限 64 KiB，使用 ASCII JSON。原任务的域和行数限制继续适用。
+
+### 17.2 证明对象
+
+设 $F_s$ 为情景 $s$ 在原整数盒内的可行集，$h_s^k$ 为前 $k$ 个信号。`Works` 要求存在一个仅以可见前缀为参数的确定性函数 $\pi$。在 [Lean 语义](../../formal/ORProof/Semantics.lean) 中有
+
+$$
+\exists \pi,\ \forall s,\ \pi(h_s^k)\in F_s
+\quad\Longleftrightarrow\quad
+\forall u\in\{h_s^k:s\in S\},\ \bigcap_{s:h_s^k=u}F_s\ne\varnothing.
+$$
+
+1. `linkedNow` 和 `stageNow` 核对任务、规则、等长历史和承诺时点。`zeroNow` 把阶段 0 的策略存在性与原任务存在共同解联系起来。
+2. `checkActions` 仅按信号前缀查表，核对实际输出的情景次序、点、变量域和全部硬约束。提供动作时 `submittedNow` 证明其可由同一个函数实现。
+3. 若最早可行阶段为 $m$，`earliestNow` 证明见证在该阶段有效。若 $m>0$，`excludedNow` 用 $m-1$ 时确实出现的前缀排除该组所有共同点。若始终无解，则在阶段 $H$ 证明阻断，报告中最早时点与见证均为空。
+4. `works_mono` 表明较晚阶段可以忽略新增信息。`thresholdNow` 因而刻画 $0\le k\le H$ 的全部可行时点，`decisionNow` 给出清单指定时点的结论。
+
+该结论只保证一次决策的可行性。它不证明补救决策、策略费用最优性、程序内部从未读取未来数据或业务现场的实际公开时间。原文摘要计算、信号来源及 Lean JSON 解码仍需信任。即使晚决策可行，原任务的事前量词和业务发布权限也保持不变。见[运行与重放](../guides/commands.md#2611-核对决策时点)。
