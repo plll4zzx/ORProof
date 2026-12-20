@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
+CURRENT = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
+FRONTIER_PIN = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
 CHANGE_PIN = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
 MONITOR_PIN = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
 CUT_PIN = "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
@@ -111,7 +112,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a126595f94e56c0db6ff8c5987202f1c6a4c5a66756de3e6572b96883c27ebf1"
+    "96066a7e6725fe79f388eb4e3563fd50f1841fcb6a9720cadd78e34d96cdc5e0"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -909,7 +910,41 @@ FRONTIER_EDITS = {
 }
 
 
+QUEUE_SOURCES = {
+    "examples/contracts/search-100.json": "e1d4cb59101a69ec3ae90106f3b0520bf3e1e0cc70fa63de1a35bebc0ee62f9d",
+    "examples/tasks/pack-pause.json": "97502328a9fc3f2296754ef95dd0f4ae6fed2c0c0baf77a9ef2a3c7f3c0af822",
+    "formal/ORProof/Queue.lean": "37eaf0867b204b5d31ea2df93c8d1b341f603bf18253b26a7f4ed7673bd399b9",
+    "formal/queue_proof.py": "0b846eb04cf00c1696fcb095835cbd15c029c1d68ef408d04a5577c29d36d3a8",
+    "tests/test_queue.py": "7c04cb176683415099c7ad71994a0dd2c364d1624fbfaf2489b9d1a96cad28bc"
+}
+QUEUE_EDITS = {
+    "formal/box_trace.py": [
+        "5d08120649def458dc99bbc220b813a3c2c3c3037a3658d564ea7346365c7006",
+        "a7b7eebcdbee64f69271cc13b535a46d4adc64610e69ebd4a2fe51c311d0861e"
+    ],
+    "formal/revision.py": [
+        "32b679eb4f3b8a7ab128e6f7f2e88fa998759a6975aa74565d62b83ec555c0e5",
+        "fa8cd7fbcda0504f8021df09c423dcb82314d1caa683b966d84ab16e985889e4"
+    ],
+    "frontends/task.py": [
+        "364c322543c1ef77a5b032735e004c37fe5a835d362874babe8d89cdcde13467",
+        "870bdcf6b51272c55d7dc857bf749bdd41e364aa6475fd25e6c7a18cedb55f6e"
+    ]
+}
+
+
+def frontier_inventory(files):
+    previous = dict(files)
+    for name, digest in QUEUE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/queue/"+name, "missing or changed queue source")
+    for name, (old, new) in QUEUE_EDITS.items():
+        require(previous.get(name) == new, "/queue/"+name, "missing or changed queue binding")
+        previous[name] = old
+    return previous
+
+
 def change_inventory(files):
+    files = frontier_inventory(files)
     previous = dict(files)
     for name, digest in FRONTIER_SOURCES.items():
         require(previous.pop(name, None) == digest, "/frontier/"+name, "missing or changed frontier source")

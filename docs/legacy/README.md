@@ -554,9 +554,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_m2
 
 ## 47. 搜索前沿的局部义务与区域核验
 
-[当前清单](../../checks/p7.lock.json)保护 605 项。在[修改对照清单](../../tests/p7/p7-changes.lock.json)上增加[Lean 搜索规则](../../formal/ORProof/Frontier.lean)、[前沿局部义务](../../formal/frontier.py)、[区域核验](../../formal/box_trace.py)和[正反例](../../tests/test_frontier.py)。更新循环写集合、局部生成与核验、实例核验和 M2 对照。`b1be759` 的对照报告在原清单下独立重放一致，摘要为 `290d089ba4b9c5af89779e6536e332c96c7f18efc00331a35028ae76919a6c59`。该版本未生成前沿局部证明。
+[前沿清单](../../tests/p7/p7-frontier.lock.json)保护 605 项。在[修改对照清单](../../tests/p7/p7-changes.lock.json)上增加[Lean 搜索规则](../../formal/ORProof/Frontier.lean)、[前沿局部义务](../../formal/frontier.py)、[区域核验](../../formal/box_trace.py)和[正反例](../../tests/test_frontier.py)。更新循环写集合、局部生成与核验、实例核验和 M2 对照。`b1be759` 的对照报告在原清单下独立重放一致，摘要为 `290d089ba4b9c5af89779e6536e332c96c7f18efc00331a35028ae76919a6c59`。该版本未生成前沿局部证明。
 
 ```powershell
 python -B -m checks.freeze --expect cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162
 python -B -m unittest tests.test_p7_relocation tests.test_frontier tests.test_box_search
+```
+
+## 48. 限额队列与暂停界
+
+[当前清单](../../checks/p7.lock.json)保护 610 项。在[前沿清单](../../tests/p7/p7-frontier.lock.json)上增加[队列语义](../../formal/ORProof/Queue.lean)、[实例证明](../../formal/queue_proof.py)、[限额契约](../../examples/contracts/search-100.json)、[任务](../../examples/tasks/pack-pause.json)和[反例](../../tests/test_queue.py)。更新区域核验、修订核验与任务重放。`7678a57` 的三类修改对照摘要为 `862fb618eb2300af262908c976b796876ba0b3789b08666da6065b42e548d633`。旧版对照只核对完整解的区域前提，没有限额执行定理。
+
+```powershell
+python -B -m checks.freeze --expect 47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8
+python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
 ```

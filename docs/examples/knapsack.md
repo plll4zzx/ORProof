@@ -148,3 +148,9 @@ foreach ($name in @("pack-table", "pack-scan")) {
 [两件物品](../../examples/tasks/pick-items.json)都重 1，价值分别为 1 和 2，容量为 1。[原程序](../../examples/program/pack_pick.orp)优先选择价值高的物品。[固定选择器](../../examples/tasks/pick-fixed.json)返回价值 2。[改为检查所有合法动作](../../examples/tasks/pick-all.json)后，第一件物品也是合法选择，价值只有 1。默认执行成功无法证明所有路径都最优。
 
 [永久删除第二件](../../examples/tasks/pick-delete.json)后，程序仍能返回可行解，但原问题的最优值仍为 2，最优性被反驳。[删除全部动作](../../examples/tasks/pick-empty.json)后出现 `E_NO_ACTION`，没有输出点，动作存在性仍待证明。按[对照命令](../guides/commands.md#265-重放三类算法修改)查看 `both`、`any`、`delete` 和 `empty` 四组证据。
+
+## 10. 预算不足时能保证什么
+
+[限额任务](../../examples/tasks/pack-pause.json)使用原来的五件物品和分支程序，允许在 100 步内主动暂停。第 95 步已经选出第 1、2、4 件，总重 10，价值 15。三个剩余区域的上界为 27、26、17。取这些界和当前价值的最大值，得到原问题的上界 27。因此本次可签发 $15\leq\mathrm{OPT}\leq27$。即使完整求解曾得到 15，也不把那次最优性证明带入这里。
+
+[边界测试](../../tests/test_queue.py)还把预算降到 5 步。尚未产生解，原区域还在队列中，只得到 $\mathrm{OPT}\leq30$。若再减一步，程序连暂停指令都未能执行，核验器拒绝签发证明。按[核对命令](../guides/commands.md#266-核对限额搜索)可以重放这组测试。

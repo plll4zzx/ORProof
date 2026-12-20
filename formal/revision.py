@@ -142,6 +142,27 @@ def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
     session = None if cold else {}
 
     def verify(current, execution):
+        # Keep the usual decision theorem for complete solutions unless a
+        # trace was requested. A pause has no such theorem to fall back to.
+        if (current.analysis.contract.stop=="bounded" and not current.projection and
+                (trace_text is not None or execution.get("output",{}).get("kind")!="solution") and
+                any(b.op=="frontier" for p in current.revision.program.procedures for b in p.blocks)):
+            from formal.queue_proof import certify
+            version = kernel.build(kernel.ROOT)
+            queue = certify(current,execution,trace_text)
+            result = dict(status="proved", scope="instance_search_exit", family="open",
+                          task=current.task_ref, revision=current.id, contract=current.analysis.contract.id,
+                          instance=current.instance.id, subject=queue["subject"],
+                          reference=current.analysis.reference_id, direction=queue["direction"],
+                          toolchain=version, module=queue["module"], execution="bounded_queue_replay",
+                          translation="trusted_cfg_and_regions", point=queue["incumbent"],
+                          objective=queue["objective"], conclusion=queue["conclusion"], bounds=queue["bounds"],
+                          optimality="proved" if queue["exit"]=="solution" else "open",
+                          publication="withheld", queue=queue)
+            if include_local:
+                result["local"] = paths.check(current,environment(version))
+            return dict(result,id=identity("orproof.instance-exit.v1", result))
+
         try:
             code, names, result = render(current, execution)
         except (IndexError, KeyError, AttributeError, TypeError, NotImplementedError) as exc:

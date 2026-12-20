@@ -1,0 +1,12 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "instance",
+  "actions": "all",
+  "stop": "bounded",
+  "steps": 100,
+  "guarantees": [
+    {
+      "kind": "optimal"
+    }
+  ]
+}

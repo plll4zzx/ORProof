@@ -74,8 +74,10 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
         match(REPORT, saved["schema"], "/schema")
         match(current.task_ref, saved["compiled"].get("task_ref") if type(saved["compiled"]) is dict else None,
               "/compiled/task_ref")
-    if saved is not None and type(saved["proof"]) is dict and "structured_trace" in saved["proof"]:
-        trace = True
+    if saved is not None and type(saved["proof"]) is dict:
+        proof = saved["proof"]
+        if "structured_trace" in proof or ("queue" in proof and not changes):
+            trace = True
     trace_text = None
     if trace:
         require(not changes and not current.projection, "E_CAPABILITY", "/trace",

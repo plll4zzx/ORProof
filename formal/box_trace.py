@@ -4,6 +4,7 @@ from fractions import Fraction
 
 from core.math import identity
 from core.program import replay
+from core.problem.domain import decision_domain
 from core.revision import require
 from core.search import Ledger
 from formal import kernel
@@ -23,7 +24,16 @@ def generate(current, execution, unit):
                 "E_EVIDENCE","/projection","recomputed original decision","mismatch")
     output = execution["output"]
     ledger = Ledger(instance)
-    enc = Encoder(instance, output["point"])
+    partial = output["kind"]=="partial"
+    if partial or output["kind"]=="infeasible":
+        require(current.analysis.contract.stop=="bounded" and execution["status"]==("partial_checked" if partial else "execution_checked"),
+                "E_SCOPE","/queue","bounded search with checked exit",execution["status"])
+        domain = decision_domain(instance,256)
+        require(domain is not None,"E_BUDGET","/domain","at most 256 assignments","too large")
+        # A dummy binder layout provides no feasibility or incumbent evidence.
+        enc = Encoder(instance,next(domain[1]))
+    else:
+        enc = Encoder(instance,output["point"])
     feasible = [enc.emit(t) for t in (*instance.problem.assumptions, *instance.problem.constraints)]
     cost = enc.emit(instance.problem.objective)
     binders = " ".join(enc.binders)
@@ -97,8 +107,14 @@ def generate(current, execution, unit):
         claim += f" ∧ ({ledger.rank} : Nat) < {before}"
         prove(op,r,claim)
     for r in ledger.pending.values():
-        prove("finish",r,bound(r))
-    require(identity("exit",ledger.output("finish"))==identity("exit",output),
+        if partial:
+            v = Fraction(r.dual)*unit
+            term = f"({v.denominator} * (cost {args}))"
+            cut = f"({v.numerator} : Int)"
+            prove("pending",r,every(r,f"{cut} ≤ {term}" if minimize else f"{term} ≤ {cut}"))
+        else:
+            prove("finish",r,bound(r))
+    require(identity("exit",ledger.output("suspend" if partial else "finish"))==identity("exit",output),
             "E_EVIDENCE","/output","matching frontier and witness","mismatch")
     lines.extend("run_cmd ORProof.audit `"+name for name in names)
     return "\n".join(lines)+"\n", names, goals

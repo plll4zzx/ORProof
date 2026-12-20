@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162
+python -B -m checks.freeze --expect 47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8
 ```
 
 ## 2. 当前开发入口
@@ -981,6 +981,25 @@ python -B -X utf8 -m unittest tests.test_frontier tests.test_box_search
 ```
 
 预期局部条件通过 21 条，规则状态为 `conditional`。实例共有 49 条区域记录。对照中的非搜索程序不产生 `regions` 字段。
+
+### 2.66 核对限额搜索
+
+在具备固定 Lean 工具链的可信副本里运行[限额任务](../../examples/tasks/pack-pause.json)。报告路径须空闲。将首次输出的摘要独立保存，再用于重放。
+
+```powershell
+New-Item -ItemType Directory -Force -Path .tools | Out-Null
+$task = "examples/tasks/pack-pause.json"
+$file = ".tools/pack-pause.json"
+$run = python -B -X utf8 -m frontends.task run $task --require-trace-proof --report $file | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Queue proof failed" }
+$run.digest
+$run.proof.queue | Select-Object limit,steps,left,frontier,remaining,exit,conclusion,bounds
+$again = python -B -X utf8 -m frontends.task replay $task --report $file --expect $run.digest | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay failed" }
+python -B -X utf8 -m unittest tests.test_queue
+```
+
+预期第 95 步暂停，剩余 5 步，待处理区域 3 个，秩为 111，原界为 $[15,27]$。本次证明的范围见[暂停界](../language/proofs.md#16-限额执行与暂停界)。`--prove` 可核对暂停结论。对已正常返回的解，若还需检查队列执行，应使用 `--require-trace-proof`。
 
 ## 3. 历史原型
 
