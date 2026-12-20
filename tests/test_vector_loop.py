@@ -1,4 +1,4 @@
-"""Domain-independent vector proof gate, before the second extension trial."""
+"""Domain-independent vector proof gates."""
 from copy import deepcopy
 from dataclasses import replace
 import json
@@ -22,6 +22,9 @@ PATHS = [EX/"initialize.json", EX/"contracts/family_optimal.json",
 TASK, _ = inputs(*PATHS[:3], [])
 TEXT = PATHS[-1].read_text(encoding="utf8")
 LIB = [ROOT/"library/Initialize.lean"]
+CREDIT, _ = inputs(EX/"credit.json", PATHS[1], EX/"analysis/credit.json", [])
+TRANSFER = (EX/"program/credit.orp").read_text(encoding="utf8")
+CREDIT_LIB = [ROOT/"library/Credit.lean"]
 
 
 def program(text=TEXT):
@@ -29,6 +32,35 @@ def program(text=TEXT):
 
 
 class VectorProof(TestCase):
+    def test_rational_parallel_writes_and_conditional_readback(self):
+        p = lower(CREDIT.contract.problem, parse(TRANSFER)[0])
+        report = vector.verify(p, CREDIT, CREDIT_LIB)
+        self.assertEqual(report["program_theorem"], "proved", report.get("log"))
+        self.assertIn("0 < p.scale", report["target_source"])
+        self.assertIn("(p.scale : Int)", report["target_source"])
+        for values in ([{"rat": [2, 3]}, {"rat": [3, 7]}], [0], [1]):
+            record = run(p, CREDIT, CREDIT.contract.problem.bind(dict(n=len(values), w=values)))
+            self.assertEqual(record["status"], "execution_checked")
+            self.assertEqual(record["output"]["point"]["x"], [1]+[0]*(len(values)-1))
+        broken = lower(CREDIT.contract.problem, parse(TRANSFER.replace("paid[a] = balance[a]",
+                                                                     "paid[a] = rat(0, 1)"))[0])
+        self.assertEqual(vector.verify(broken, CREDIT, CREDIT_LIB)["program_theorem"], "open")
+        trace = run(broken, CREDIT, CREDIT.contract.problem.bind(dict(n=1, w=[{"rat": [2, 3]}])))
+        self.assertEqual(trace["diagnostic"]["code"], "E_RANK")
+
+    def test_unsafe_scaling_and_conditional_writes(self):
+        for expr in ("balance[a] * balance[a]", "rat(1, 2)"):
+            text = TRANSFER.replace("prefer balance[a]", "prefer "+expr)
+            with self.assertRaisesRegex(Diagnostic, "E_ENCODING"):
+                vector.definitions(lower(CREDIT.contract.problem, parse(text)[0]), CREDIT)
+        raw = TRANSFER.replace("update marked[a]", "update marked[n]")
+        bad = lower(CREDIT.contract.problem, parse(raw)[0])
+        self.assertIn("p.i0 < p.i0", vector.definitions(bad, CREDIT))
+        self.assertEqual(vector.verify(bad, CREDIT, CREDIT_LIB)["program_theorem"], "open")
+        extra = TRANSFER.replace("update marked[a] = 1", "update marked[a] = 1\n    else\n      update marked[a] = 0")
+        with self.assertRaisesRegex(Diagnostic, "E_ENCODING"):
+            vector.definitions(lower(CREDIT.contract.problem, parse(extra)[0]), CREDIT)
+
     def test_renaming_and_total_unused_bindings_preserve_goals(self):
         shifted = TEXT.replace("slots", "cells").replace("  state cells", "  let k = n + 1\n  state cells")
         shifted = shifted.replace("    choose", "    let unused = n\n    choose")

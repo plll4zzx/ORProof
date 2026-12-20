@@ -76,6 +76,7 @@
     "examples/agent/stalled.orp": "6150208c1b411106836b617ec03d8752434604ee4df4f645c5c088e596abbf28",
     "examples/analysis/b01.json": "d3405ccbc4ddbf7316270173a107216becedc35bf6dd7ec69b5396598b1daa8e",
     "examples/analysis/bad_order.json": "7e53e5a6530d12f3b301daf5ffc7bbecdf25a3e6b6bafd1c715adffdab84fdb1",
+    "examples/analysis/credit.json": "7fe07df6488675d1e3aca28126aaf70f828d1410a27d7ecdc1d2bcb306ade2bd",
     "examples/analysis/empty.json": "f37dc02bf95978c377c8d41dd1c25cdcfa9e0f69952361c0f4ab16e201af88e2",
     "examples/analysis/half.json": "514a8fb452653e4033de8a284282e5ce61eb746c4635e473bef73718a293758e",
     "examples/analysis/increments.json": "7f89925478b04c2ba64b1b33852125be0bdbd97555424922c5edb24070d3ef76",
@@ -98,6 +99,7 @@
     "examples/contracts/pack.exit.json": "ffdcb1d97c6803432bd0f03b85ea2e7ff2e9f79c7b165e2dd970a571005045c4",
     "examples/contracts/three.exit.json": "861baefabc1e9a663154ecdcd9bb6698bbdd88c96f92f5a588c64e1ad04392f3",
     "examples/contracts/workload.json": "57866fe732558f1e92f5606d0b152b698a071277bc82b6e97250785252310fee",
+    "examples/credit.json": "7a1ae443728600748d854eb7d8648d158e74714bf35be8441a345599ec1d09b9",
     "examples/initialize.json": "954194932343821c95693de71dd13a32b5ad21929220e159f68961457ef0f2a3",
     "examples/items.json": "571ce9cc2db0b31497bf7e0aacc5e9e5ad78835efd29115a068242956a506ea2",
     "examples/knapsack.json": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4",
@@ -111,6 +113,7 @@
     "examples/production/opening.json": "ca86fa7bad78a0ab98fa3658c5edafff7199379009eecce3bd0f4d16b3da82e7",
     "examples/production/task.json": "010fa9edd36c895b0268e35ae2a30e40e2d91118f3cc3f548f7e0bafe7af3ab4",
     "examples/program/boxes.orp": "4fbd48763d503cec2345c959bb66451068b0a5a7ca7890520e74281ae8d239a7",
+    "examples/program/credit.orp": "9565403f3cbd97371ab12576f338364683bb6b8a06534b7a4787b013c93599f3",
     "examples/program/five_jobs.exit.json": "1538deb82fc7299f9e541ab8a95e12e7d54e1f4cfb26f4b02988d13b47a937d0",
     "examples/program/greedy.json": "e14f5f4efcfc8eb50ad0bab5b691135a8bd5b44b2f35a99f1e744d87a97b903c",
     "examples/program/greedy.orp": "c1b469eac7a07f29159c57eab3e9eaad4a38f0d6587783bd4cadff4fc5286acf",
@@ -203,7 +206,7 @@
     "formal/structures.py": "f323503e9af72b9e4e6c815a5e2201e34192731ca0ca58defaaab0e8c72a0c2d",
     "formal/test_f0.py": "768b288e90b4b7989e3f81df2d6e746b33a844d8299a5818fb2ecad2bb4bbb45",
     "formal/transform.py": "168ef7662812b9dddc0dc919eaf049e335b57320ebb5e9f34894c25e4c6f7e60",
-    "formal/vector.py": "b6fb5eef0dc202890a20d3a8171497e0fb9c8323d4c7dc31f694691347e76efa",
+    "formal/vector.py": "22513b6b47cfbb2597166e61be3fb231f1e433c2e4252e8bc6e6f76e52c6bbe0",
     "frontends/__init__.py": "2458ae1fdf4f44d2a87cec102d1aecb327c64bbdbc781ec3635eac0aeb3e0aa6",
     "frontends/__main__.py": "5dc9cfff894eeb0f5fd3d9baccd5504fa78b254fb3db72e1c843cdf169e46b5e",
     "frontends/agent.py": "be76bfb5f9128238c3081836014170be4b97f4685ce3a847bbc1fcd148944464",
@@ -296,6 +299,7 @@
     "legacy/test_v02.py": "f1ec36801849e1eeb36ad62a59a41948f6cc5cb6d4f2b525246ff1e7189340bf",
     "legacy/test_v03.py": "4d6818ced0168714208e9db81bdb5ef54a176fad61f825fac394a8a7716485c4",
     "legacy/test_v04.py": "ed2b126792bd8fc7903720ddb9c17645bd1683da22b5401ce406ab40af328040",
+    "library/Credit.lean": "91bbd9325e684f73daea8378ce4a2dce39e1278598dae0fda9590292c69554b2",
     "library/Initialize.lean": "4c5b657d46ad917b745df7460e27c943d037d13f18147007c60cd1391b100e35",
     "library/__init__.py": "e3483cb367cdfb53a442dfb0174ee549dbedff0059c924e12fc9838b6ff2c803",
     "library/allocation/__init__.py": "549da77fc01df2cf1ca5396853b0b5f0bdbf9cb4e1100813fdcf5d2d199de360",
@@ -375,8 +379,8 @@
     "tests/test_traceability.py": "e9909836ff270bcf44348d1e3a363ab1719ec4a0c72396368af23fe222c27f7a",
     "tests/test_transform.py": "eee117ec399f97d860f7012efafb206bff9250f5a91c139eae31e30b6baba308",
     "tests/test_two_opt.py": "46fcb7d1e05984a2c2db2b76eb09bdc93d546f21b7efc1860c202a774a7357df",
-    "tests/test_vector_loop.py": "1ad2ffa6094fd8619efd43c5385bcea0e2da3bed44f0ab72dba6c1f852169d55"
+    "tests/test_vector_loop.py": "5d978e986e879b520044970bd40a04b8ca40a77327f674473dd8a0c3ab44d59a"
   },
-  "id": "a8414b541931337c08df3a3c7cfd84ad3e7a200a941a927a08adb37c697ac3b2",
+  "id": "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d",
   "schema": "orproof.freeze.v1"
 }

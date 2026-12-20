@@ -31,6 +31,9 @@ class Weighted(TestCase):
         with self.assertRaisesRegex(Diagnostic, "E_ASSUMPTION"):
             MODEL.bind(dict(load(W/"single.json"), w=[-1, 1]))
 
-    def test_round_two_cannot_translate_rational_objective(self):
-        with self.assertRaisesRegex(Diagnostic, "E_ENCODING"):
-            vector.definitions(DUAL, TASK)
+    def test_rational_objective_and_auxiliary_state(self):
+        source = vector.definitions(DUAL, TASK)
+        self.assertIn("0 < p.scale", source)
+        self.assertIn("v2 : Nat → Int", source)
+        self.assertIn("0 ≤ cost p y ∧", source)
+        self.assertIn("2 * cost p y", source)

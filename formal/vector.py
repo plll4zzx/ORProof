@@ -1,4 +1,5 @@
-"""Lower single-vector choice loops to Lean obligations. No problem-specific rules."""
+"""Lower indexed choice loops with parallel writes to Lean obligations."""
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
@@ -6,7 +7,7 @@ from core.math import Diagnostic, Vector, identity
 from .kernel import ROOT, digest
 from .loops import check_generated, _UNSAVED
 
-RULE = "orproof.vector-choice.v1"
+RULE = "orproof.vector-choice.v2"
 
 
 def require(ok, path, expected, value):
@@ -20,6 +21,15 @@ def conj(xs):
 
 def cast(value):
     return f"({value} : Int)"
+
+
+def numerator(arg, value):
+    """All rational coordinates share an arbitrary positive denominator."""
+    if arg.kind == "Rat":
+        return value
+    if arg.op == "literal" and arg.value == 0:
+        return "(0 : Int)"
+    return f"({cast(value)} * (p.scale : Int))"
 
 
 class Encoder:
@@ -49,6 +59,9 @@ class Encoder:
         if op == "literal":
             if type(t.value) is bool:
                 return "True" if t.value else "False"
+            if t.kind == "Rat":
+                require(t.value == 0, t.path, "zero rational literal", t.value)
+                return "(0 : Int)"
             require(type(t.value) is int, t.path, "integer constant", t.value)
             return f"({t.value} : {t.kind})"
         if op == "at":
@@ -77,6 +90,8 @@ class Encoder:
             bound = self.expr(threshold, scope)
             if term.kind == "Int":
                 bound = cast(bound)
+            if term.kind == "Rat":
+                bound = numerator(threshold, bound)
             if upper:
                 return f"(∀ {k} : Nat, {k} < {n} → {value} ≤ {bound})"
             return f"(∃ {k} : Nat, {k} < {n} ∧ {bound} < {value})"
@@ -84,11 +99,28 @@ class Encoder:
                  "+": "+", "-": "-", "*": "*"}
         require(op in signs or op in ("min", "max"), t.path, "total arithmetic or comparison", op)
         x, y = (self.expr(arg, scope) for arg in args)
-        if t.kind == "Int" or any(a.kind == "Int" for a in args):
+        if any(a.kind == "Rat" for a in args):
+            if op == "*":
+                require(not all(a.kind == "Rat" for a in args), t.path, "one integral factor", op)
+                x, y = (cast(v) if a.kind == "Nat" else v for a, v in zip(args, (x, y)))
+            else:
+                x, y = (numerator(a, v) for a, v in zip(args, (x, y)))
+        elif t.kind == "Int" or any(a.kind == "Int" for a in args):
             x, y = (cast(v) if a.kind == "Nat" else v for a, v in zip(args, (x, y)))
         if op in ("min", "max"):
             return f"({op} {x} {y})"
         return f"({x} {signs[op]} {y})"
+
+
+@dataclass(frozen=True)
+class Loop:
+    vectors: tuple
+    action: object
+    head: object
+    choice: object
+    body: tuple
+    exit: object
+    result: str
 
 
 def _shape(program, task):
@@ -102,12 +134,13 @@ def _shape(program, task):
             "/analysis", "offline, whole input, no budgets", m.id)
     require(len(c.guarantees) == 1 and task.guarantee.kind in ("optimal", "ratio")
             and (task.guarantee.kind == "optimal" or task.guarantee.reference == "optimum")
-            and p.direction == "minimize" and p.objective.kind == "Nat",
-            "/contract/guarantees", "natural minimum relative to optimum", c.id)
+            and p.direction == "minimize" and p.objective.kind in ("Nat", "Rat"),
+            "/contract/guarantees", "natural or rational minimum relative to optimum", c.id)
     require(len(p.decisions) == 1 and isinstance(p.decisions[0].kind, Vector)
             and p.decisions[0].kind.element == "Nat", "/decisions", "one natural vector", p.id)
     require(p.params and all(x.kind == "Nat" or isinstance(x.kind, Vector)
-            and x.kind.element == "Nat" for x in p.params), "/params", "natural scalars and vectors", p.id)
+            and x.kind.element in ("Nat", "Rat") for x in p.params),
+            "/params", "natural scalars and natural or rational vectors", p.id)
     main = program.procedures[0]
     require(len(program.procedures) == 1 and not main.params and not main.requires
             and not main.ensures and main.decreases is None, "/body", "single main procedure", program.id)
@@ -115,13 +148,13 @@ def _shape(program, task):
     # read total scalar input arithmetic. Its slot stays out of all environments,
     # so any later use is rejected by Encoder.expr.
     seen = set()
-    def take(pc, expected):
+    def take(pc, expected, *, skip=True):
         while True:
             require(0 <= pc < len(main.blocks) and pc not in seen, "/body", expected, pc)
             seen.add(pc)
             block = main.blocks[pc]
-            if block.op != "let":
-                require(block.op == expected, block.path, expected, block.op)
+            if block.op != "let" or not skip:
+                require(block.op in expected, block.path, expected, block.op)
                 return block
             _, expr, size = block.args
             require(size is None and expr.kind in ("Nat", "Int"), block.path, "scalar let", expr.kind)
@@ -130,25 +163,86 @@ def _shape(program, task):
             require(not check.checks, block.path, "total expression", check.checks)
             pc = block.next
 
-    first = take(main.entry, "state")
-    second = take(first.next, "state")
-    head = take(second.next, "while")
-    choice = take(head.next, "choose")
-    update = take(choice.next, "update")
-    exit_ = take(head.alternate, "return")
-    require(update.next >= 0 and main.blocks[update.next] is head and exit_.next == -1
+    layout = {slot: kind for slot, kind, _ in main.layout}
+    vectors = []
+    pc = main.entry
+    while True:
+        state = take(pc, ("state",))
+        slot, value, size = state.args
+        kind = layout[slot]
+        pc = state.next
+        if not isinstance(kind, Vector):
+            require(kind == "Nat" and size is None and vectors, state.path, "natural action slot", slot)
+            break
+        require(kind.element in ("Nat", "Rat") and (size is None or size.op in ("global", "literal")),
+                state.path, "input vector or fill of fixed input length", slot)
+        vectors.append((state, kind))
+    head = take(pc, ("while",))
+    choice = take(head.next, ("choose",))
+    require(choice.args[0] == slot and not choice.args[-1], choice.path, "action without fallback", slot)
+    body = []
+    pc = choice.next
+    while pc >= 0 and main.blocks[pc] is not head:
+        block = take(pc, ("let", "update", "if"), skip=False)
+        condition = None
+        if block.op == "if":
+            condition, = block.args
+            branch = take(block.next, ("update",), skip=False)
+            require(branch.next == block.alternate, block.path, "one guarded update", block.alternate)
+            block = branch
+        body.append((condition, block))
+        pc = block.next
+    exit_ = take(head.alternate, ("return",))
+    require(pc >= 0 and any(b.op == "update" for _, b in body) and exit_.next == -1
             and len(seen) == len(main.blocks), "/body", "single loop back edge and exit", program.id)
-    b = (first, second, head, choice, update, exit_)
-    state, value, size = b[0].args
-    slot, seed, length = b[1].args
+    output, = exit_.args
     decision = p.decisions[0]
-    require(size is not None and size.op in ("global", "literal") and size.value == decision.kind.size
-            and value.kind == "Nat" and b[3].args[0] == slot and not b[3].args[-1]
-            and seed.kind == "Nat" and length is None, "/body", "matching vector and choice declarations", state)
-    output, = b[5].args
-    require(output[0] == decision.name and output[1].op == "global" and output[1].value == state,
-            b[5].path, "return the state vector", output[0])
-    return b
+    require(output[0] == decision.name and output[1].op == "global"
+            and any(b.args[0] == output[1].value and k == decision.kind for b, k in vectors),
+            exit_.path, "return a state vector", output[0])
+    return Loop(tuple(vectors), state, head, choice, tuple(body), exit_, output[1].value)
+
+
+def _type(kind):
+    if isinstance(kind, Vector):
+        return "Vec" if kind.element == "Nat" else "Nat → Int"
+    return "Nat"
+
+
+def _pack(values):
+    return values[0] if len(values) == 1 else "⟨" + ", ".join(values) + "⟩"
+
+
+def _step(loop, encoder, kinds):
+    """Symbolically execute a single transition. One update has one pre-state."""
+    for condition, block in loop.body:
+        if block.op == "let":
+            name, term, size = block.args
+            require(size is None and term.kind in ("Nat", "Int", "Rat"), block.path, "scalar let", name)
+            encoder.symbols[name] = encoder.expr(term)
+            require(len(encoder.symbols[name]) <= 100000, block.path, "bounded expanded let", name)
+            continue
+        guard = encoder.expr(condition) if condition is not None else None
+        writes, positions = {}, {}
+        for target, index, rhs in block.args:
+            require(target in kinds and index is not None and index.kind == "Nat",
+                    block.path, "indexed vector write", target)
+            kind = kinds[target]
+            require(rhs.kind == kind.element, block.path, kind.element, rhs.kind)
+            i = encoder.expr(index)
+            encoder.index(i, encoder.size(kind.size), ())
+            previous = positions.setdefault(target, [])
+            encoder.checks.extend(f"({old} ≠ {i})" for old in previous)
+            previous.append(i)
+            put = "put" if kind.element == "Nat" else "putI"
+            prior = writes.get(target, encoder.symbols[target])
+            writes[target] = f"({put} {prior} {i} {encoder.expr(rhs)})"
+        for target, updated in writes.items():
+            if guard:
+                updated = f"(if {guard} then {updated} else {encoder.symbols[target]})"
+            require(len(updated) <= 100000, block.path, "bounded expanded transition", target)
+            encoder.symbols[target] = updated
+    return _pack([encoder.symbols[k] for k in kinds])
 
 
 def definitions(program, task):
@@ -156,27 +250,50 @@ def definitions(program, task):
     return _definitions(task, _shape(program, task))
 
 
-def _definitions(task, blocks):
+def _definitions(task, loop):
     model = task.contract.problem
     decision = model.decisions[0]
-    state, value, _ = blocks[0].args
-    guard, invariants, rank = blocks[2].args
-    slot, extent, eligible, score, _ = blocks[3].args
+    guard, invariants, rank = loop.head.args
+    slot, extent, eligible, score, _ = loop.choice.args
     names = {d.name: f"p.i{i}" for i, d in enumerate(model.params)}
     inputs = Encoder(names)
-    fields = "\n".join(f"  i{i} : {'Nat' if d.kind == 'Nat' else 'Vec'}" for i, d in enumerate(model.params))
+    fields = "\n".join(f"  i{i} : {_type(d.kind)}" for i, d in enumerate(model.params))
     length = inputs.size(decision.kind.size)
-    domain = conj([inputs.expr(t) for t in model.assumptions])
+    assumptions = [inputs.expr(t) for t in model.assumptions]
     require(not inputs.checks, "/assumptions", "statically in-range input reads", inputs.checks)
-    initial = inputs.expr(value)
-    inputs.expr(blocks[1].args[1])  # Even a dead initializer must be defined.
+    kinds = {b.args[0]: kind for b, kind in loop.vectors}
+    rational = any(isinstance(k, Vector) and k.element == "Rat"
+                   for k in [*(d.kind for d in model.params), *kinds.values()])
+    if rational:
+        fields += "\n  scale : Nat"
+        assumptions.insert(0, "0 < p.scale")
+    domain = conj(assumptions)
+    values = []
+    for block, kind in loop.vectors:
+        name, term, size = block.args
+        value = inputs.expr(term)
+        values.append(f"(fun _ => {value})" if size else value)
+    initial = _pack(values)
+    inputs.expr(loop.action.args[1])
+    state_type = "abbrev State := Vec"
+    symbols = {loop.result: "s"}
+    answer = "id"
+    if len(kinds) > 1:
+        state_type = "structure State where\n" + "\n".join(
+            f"  v{i} : {_type(k)}" for i, k in enumerate(kinds.values()))
+        symbols = {name: f"s.v{i}" for i, name in enumerate(kinds)}
+        answer = "fun s => " + symbols[loop.result]
     semantics = Encoder({**names, decision.name: "x"})
     lo, hi = decision.domain
     feasible = conj([f"(∀ i : Nat, i < {length} → {lo} ≤ x i ∧ x i ≤ {hi})",
                      *(semantics.expr(t) for t in model.constraints)])
     cost = semantics.expr(model.objective)
     factor = task.guarantee.amount if task.guarantee.kind == "ratio" else 1
-    head = Encoder({**names, state: "s"})
+    # The contract requires nonnegative costs at every feasible comparison
+    # point even when the requested ratio is one. Nat supplies this by type.
+    nonnegative = ("0 ≤ cost p y ∧ " if task.guarantee.kind == "ratio"
+                   and model.objective.kind == "Rat" else "")
+    head = Encoder({**names, **symbols})
     invariant = [head.expr(t) for t in invariants]
     raw = head.expr(rank)
     test = head.expr(guard)
@@ -184,16 +301,7 @@ def _definitions(task, blocks):
     body = Encoder({**head.symbols, slot: "a"}, extent)
     allowed = body.expr(eligible)
     body.expr(score)  # Universal choice erases only the ordering, never partial reads.
-    step = "s"
-    positions = []
-    for target, index, rhs in blocks[4].args:
-        require(target == state and index is not None and index.kind == rhs.kind == "Nat",
-                blocks[4].path, "natural element updates", target)
-        i = body.expr(index)
-        body.index(i, length, ())
-        body.checks.extend(f"({old} ≠ {i})" for old in positions)
-        positions.append(i)
-        step = f"(put {step} {i} {body.expr(rhs)})"
+    step = _step(loop, body, kinds)
     safety = conj([*invariant, "0 ≤ rawRank p s", *head.checks,
                    f"(∀ a : Nat, a < {extent} → {conj(body.checks)})"])
     return f"""import ORProof.Indexed
@@ -203,26 +311,28 @@ namespace VectorGoal
 def sumI : Nat → (Nat → Int) → Int
   | 0, _ => 0
   | n+1, f => sumI n f + f n
+def putI (v : Nat → Int) (i : Nat) (x : Int) : Nat → Int := fun j => if j = i then x else v j
+{state_type}
 structure Inputs where
 {fields}
 def validInput (p : Inputs) : Prop := {domain}
 def dataSafe (p : Inputs) : Prop := ({conj(inputs.checks)}) ∧ (∀ x : Vec, {conj(semantics.checks)})
-def initial (p : Inputs) : Vec := fun _ => {initial}
-def cost (p : Inputs) (x : Vec) : Nat := {cost}
+def initial (p : Inputs) : State := {initial}
+def cost (p : Inputs) (x : Vec) : {'Int' if model.objective.kind == 'Rat' else 'Nat'} := {cost}
 def feasible (p : Inputs) (x : Vec) : Prop := {feasible}
 def post (p : Inputs) (x : Vec) : Prop :=
-  feasible p x ∧ ∀ y, feasible p y → {factor.denominator} * cost p x ≤ {factor.numerator} * cost p y
-def rawRank (p : Inputs) (s : Vec) : Int := {raw}
-def rank (p : Inputs) (s : Vec) := (rawRank p s).toNat
-def machine (p : Inputs) : Machine Vec Nat Vec where
+  feasible p x ∧ ∀ y, feasible p y → {nonnegative}{factor.denominator} * cost p x ≤ {factor.numerator} * cost p y
+def rawRank (p : Inputs) (s : State) : Int := {raw}
+def rank (p : Inputs) (s : State) := (rawRank p s).toNat
+def machine (p : Inputs) : Machine State Nat Vec where
   safe := fun s => {safety}
   guard := fun s => {test}
   allowed := fun s a => a < {extent} ∧ {allowed}
   step := fun s a => {step}
-  answer := id
+  answer := {answer}
 structure Evidence (p : Inputs) where
   data : dataSafe p
-  inv : Vec → Prop
+  inv : State → Prop
   start : inv (initial p)
   rules : Obligations (machine p) (post p) inv (rank p)
 end VectorGoal
@@ -266,7 +376,8 @@ def generate(program, task, paths):
 def boundEvidence (p : VectorGoal.Inputs) (h : VectorGoal.validInput p) :
     VectorGoal.Evidence p := vectorEvidence p h
 """
-    head, choice, update, exit_ = blocks[2:]
+    head, choice, exit_ = blocks.head, blocks.choice, blocks.exit
+    update = next(b for _, b in blocks.body if b.op == "update")
     inv = "(boundEvidence p h).inv"
     nodes = []
 
