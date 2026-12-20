@@ -142,3 +142,9 @@ foreach ($name in @("pack-table", "pack-scan")) {
 ```
 
 [扫描定理](../../formal/ORProof/Scan.lean)证明每次到达循环头时，已处理的前缀取值为 0 或 1，后缀全零，累计重量正好等于前缀重量且不超过容量。循环每次前进一件。该证明允许零重量和负收益，没有给出近似比。扫描程序的原文解析仍由 Python 负责。详见[执行证明范围](../language/proofs.md#14-执行事件与求解保证)。
+
+## 9. 删去最优动作之后
+
+[两件物品](../../examples/tasks/pick-items.json)都重 1，价值分别为 1 和 2，容量为 1。[原程序](../../examples/program/pack_pick.orp)优先选择价值高的物品。[固定选择器](../../examples/tasks/pick-fixed.json)返回价值 2。[改为检查所有合法动作](../../examples/tasks/pick-all.json)后，第一件物品也是合法选择，价值只有 1。默认执行成功无法证明所有路径都最优。
+
+[永久删除第二件](../../examples/tasks/pick-delete.json)后，程序仍能返回可行解，但原问题的最优值仍为 2，最优性被反驳。[删除全部动作](../../examples/tasks/pick-empty.json)后出现 `E_NO_ACTION`，没有输出点，动作存在性仍待证明。按[对照命令](../guides/commands.md#265-重放三类算法修改)查看 `both`、`any`、`delete` 和 `empty` 四组证据。

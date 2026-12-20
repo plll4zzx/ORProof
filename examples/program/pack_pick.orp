@@ -1,0 +1,10 @@
+program v1
+
+algorithm Pick() implements host
+  state chosen = fill(n, 0)
+  state j = 0
+  if n == 2
+    if w[0] <= capacity
+      choose j in range(2) where w[j] <= capacity prefer 0 - v[j]
+      update chosen[j] = 1
+  return x = chosen

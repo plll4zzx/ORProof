@@ -536,9 +536,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_loop_frames tests.test
 
 ## 45. 单次执行的事件与数学结果
 
-[当前清单](../../checks/p7.lock.json)保护 587 项。在[循环头清单](../../tests/p7/p7-cut.lock.json)上增加[执行语义](../../formal/ORProof/Monitor.lean)、[扫描定理](../../formal/ORProof/Scan.lean)、[事件编码](../../formal/monitored.py)、[证明适配器](../../library/pack_trace.py)、[扫描程序](../../examples/program/pack_scan.orp)、[任务](../../examples/tasks/pack-scan.json)和[正反例测试](../../tests/test_monitor.py)。更新结构化提取器、统一任务和实例核验器。早期报告未核对完整事件序列，不能追授执行证明。
+[执行清单](../../tests/p7/p7-monitor.lock.json)保护 587 项。在[循环头清单](../../tests/p7/p7-cut.lock.json)上增加[执行语义](../../formal/ORProof/Monitor.lean)、[扫描定理](../../formal/ORProof/Scan.lean)、[事件编码](../../formal/monitored.py)、[证明适配器](../../library/pack_trace.py)、[扫描程序](../../examples/program/pack_scan.orp)、[任务](../../examples/tasks/pack-scan.json)和[正反例测试](../../tests/test_monitor.py)。更新结构化提取器、统一任务和实例核验器。早期报告未核对完整事件序列，不能追授执行证明。
 
 ```powershell
 python -B -m checks.freeze --expect c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11
 python -B -m unittest tests.test_p7_relocation tests.test_monitor tests.test_loop_frames
+```
+
+## 46. 三类算法修改的核验对照
+
+[当前清单](../../checks/p7.lock.json)保护 601 项。在[执行清单](../../tests/p7/p7-monitor.lock.json)上增加[对照入口](../../checks/m2.py)、[路径与复用检查](../../formal/changes.py)、[测试](../../tests/test_m2.py)和 11 份程序、任务与配置。调整实例核验器，允许对每条路径分别检查决策，同一修订的局部命题只核验一次。旧报告不包含完整修改对照。
+
+```powershell
+python -B -m checks.freeze --expect 13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd
+python -B -m unittest tests.test_p7_relocation tests.test_m2
 ```

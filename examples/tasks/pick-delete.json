@@ -1,0 +1,30 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "3008b1c650f9982dcadfdc6ea27624b90648bce2916fddc36dc5152f7df85624",
+    "base": "2221d675fa4f8cb64bbae9383d2bac3a58319723ac08867ce545252c9d82240a",
+    "edits": [
+      {
+        "node": "eligibility",
+        "op": "fill",
+        "expression": [
+          "and",
+          [
+            "<=",
+            [
+              "at",
+              "w",
+              "j"
+            ],
+            "capacity"
+          ],
+          [
+            "==",
+            "j",
+            0
+          ]
+        ]
+      }
+    ]
+  }
+]

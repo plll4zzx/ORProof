@@ -1,0 +1,54 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/two_machines.json",
+      "sha256": "30aaf8039bfe5db7707a0a952fdcb1fe8c3f7189ec13d9c7d16f0cc42a300778"
+    },
+    "instance": {
+      "path": "examples/tasks/three.json",
+      "sha256": "240c1cd19f82f3a93c364c267d13cc30077b260c1965ca1a896e0d7a09552006"
+    },
+    "contract": {
+      "path": "examples/analysis/b01.json",
+      "sha256": "d3405ccbc4ddbf7316270173a107216becedc35bf6dd7ec69b5396598b1daa8e"
+    },
+    "analysis": {
+      "path": "examples/analysis/stream-local.json",
+      "sha256": "d5180ae48b149f06e96f3623c200ea8e8ba763375648d4b2cf2c7bef6e829a7c"
+    },
+    "program": {
+      "path": "examples/program/online.orp",
+      "sha256": "9c484c13a0456581e970caf785ed0c6de3b269d4155844338b52877d0cf7e8ac"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "n": "count",
+      "p": "time"
+    },
+    "decisions": {
+      "m": "machine_index"
+    },
+    "objective": "time"
+  },
+  "editable": [
+    {
+      "name": "preference",
+      "kind": "expression",
+      "path": "/body/4/4/1/4",
+      "reads": [
+        "machine",
+        "p",
+        "i"
+      ],
+      "operations": [],
+      "limit": 1
+    }
+  ],
+  "transforms": []
+}

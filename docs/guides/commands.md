@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11
+python -B -m checks.freeze --expect 13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd
 ```
 
 ## 2. 当前开发入口
@@ -955,6 +955,20 @@ python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable
 ```
 
 核验器从当前源码重新发现主测试、历史原型和 F0 测试，逐个比对测试标识，复查 Z3 与 Lean 的版本记录、需求与工作包映射及两份 F0 回执。版本不符、遗漏测试、报告未结束或有失败时拒绝合并。通过后仅从 `remaining` 移除 `full_regression`，保留 `requirements_and_packages` 等复核项。`regression.scope` 为 `record_consistency_only`，核对记录不等于重跑测试。两份专项回执若有失败，合并结果仍为失败。
+
+### 2.65 重放三类算法修改
+
+在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
+
+```powershell
+New-Item -ItemType Directory -Force -Path .tools | Out-Null
+$result = python -B -X utf8 -m checks.m2 run --expect $env:ORPROOF_BASELINE --report .tools/m2.json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw $result.reason }
+$result.digest
+python -B -X utf8 -m checks.m2 replay --expect $env:ORPROOF_BASELINE --report .tools/m2.json --digest $result.digest
+```
+
+重放会重新执行两组核验。预期 `replayed` 且 `acceptance` 仍为 `open`。检查[删除动作的反例](../examples/knapsack.md#9-删去最优动作之后)、调度评分、读取未来信息、三种精确程序的目标差异，以及先做共同决策与逐情景决策的区别。`summary` 内的步数只对应默认路径。`evidence.records` 保存全部已查路径。
 
 ## 3. 历史原型
 

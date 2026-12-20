@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
+CURRENT = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
+MONITOR_PIN = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
 CUT_PIN = "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
 SURFACE_PIN = "50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a"
 STRUCTURED_PIN = "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
@@ -109,7 +110,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "8307453ecdeb2a1350e9541c1b8d2e2dbd6d6f9fa88495dae52bebb11e490c5d"
+    "524db6289e556afac6992467238338a7a3d614af460e2606c73cb5f59a35045b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -853,7 +854,42 @@ MONITOR_EDITS = {
 }
 
 
+CHANGE_SOURCES = {
+    "checks/m2.py": "a068b7644984534f1101a6f2a788e89fe7e15dfd5ddc5606dff9aacfcc192c03",
+    "examples/analysis/stream-local.json": "d5180ae48b149f06e96f3623c200ea8e8ba763375648d4b2cf2c7bef6e829a7c",
+    "examples/contracts/pick-fixed.json": "9eafe94e670d207b063e2909c7c4ce29fa5696dcf389d5f31b1482a9cb978eb8",
+    "examples/program/pack_pick.orp": "d8c24927f3dcb47a12c0086f46d877018c6fe530d826af1b251cdfc2dc1c879c",
+    "examples/tasks/pack-boxes.json": "a0ad11cf1fb5d7392ed57bddb5284214697b2d07b0caa52b799b75173cb7f92e",
+    "examples/tasks/pick-all.json": "1f2af1fecb542c317aa1167f2b883780e2d62a636ce590d2c78417920ddae1c3",
+    "examples/tasks/pick-delete.json": "39f62055e5e90237d23158df0b626cfba7087f9418ad7988978384a7cdbce7e3",
+    "examples/tasks/pick-empty.json": "598dfbdb35d9e083bf3027b6f54cd14007ade997f072f44a996efbad0fa05e18",
+    "examples/tasks/pick-fixed.json": "1304a1d8dd07c711690c3929a9cc2695eef225c2b9c075fb2c5dcbcbf17ff53d",
+    "examples/tasks/pick-items.json": "816482518ec27dc413c368aab32ffc6f449b9a9637816882935b9ad39fc16dce",
+    "examples/tasks/schedule-lookahead.json": "f015a56e964e12c382fa8940f275e77667b8437f9cb0e2b3709ef0653ce0d69a",
+    "examples/tasks/schedule-stream.json": "ff8e8dc8cbe5c12215c24f14df4c7657f7a509e08ef5f2d22b59b9bb8cd7bb37",
+    "formal/changes.py": "97c2a00b2021637612027025d497974cbc7075c0fd9996820ba539b92b961f13",
+    "tests/test_m2.py": "3e98b359ecc9ff443f584367050450f5a6da7f0cc925bcd50af0cb48f7bf54b3"
+}
+CHANGE_EDITS = {
+    "formal/revision.py": [
+        "448f7410e1d401c2f5fde7aca057049f9fe964985ba135b6eb7c4fe8e248cf8f",
+        "1ca439589f13eb080124dafda118f6d5d834fe70f0d066921b6ccfac56c1fd72"
+    ]
+}
+
+
+def monitor_inventory(files):
+    previous = dict(files)
+    for name, digest in CHANGE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/changes/"+name, "missing or changed comparison source")
+    for name, (old, new) in CHANGE_EDITS.items():
+        require(previous.get(name) == new, "/changes/"+name, "missing or changed revision binding")
+        previous[name] = old
+    return previous
+
+
 def cut_inventory(files):
+    files = monitor_inventory(files)
     previous = dict(files)
     for name, digest in MONITOR_SOURCES.items():
         require(previous.pop(name, None) == digest, "/monitor/"+name, "missing or changed monitored execution source")

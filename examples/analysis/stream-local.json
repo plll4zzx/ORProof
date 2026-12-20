@@ -1,0 +1,50 @@
+{
+  "schema": "orproof.analysis.v1",
+  "target": 0,
+  "trust": "exact_finite",
+  "algorithm_class": {
+    "schema": "orproof.algorithm-class.v1",
+    "membership": "total",
+    "revision": "1"
+  },
+  "computation": {
+    "schema": "orproof.computation.v2",
+    "commit_each": "m",
+    "observations": {
+      "n": {
+        "when": "start",
+        "granularity": "whole",
+        "provenance": "input"
+      },
+      "p": {
+        "when": "arrival",
+        "granularity": "prefix",
+        "provenance": "input"
+      }
+    },
+    "oracles": {},
+    "cost_units": [
+      "steps",
+      "reads",
+      "writes",
+      "comparisons",
+      "solver_calls"
+    ],
+    "charged_phases": [
+      "preprocess",
+      "train",
+      "query",
+      "compute",
+      "postprocess",
+      "verify"
+    ],
+    "limits": {
+      "steps": null,
+      "reads": null,
+      "writes": null,
+      "comparisons": null,
+      "solver_calls": 100
+    },
+    "encoding": "binary"
+  }
+}
