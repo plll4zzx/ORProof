@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
+CURRENT = "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
+CUT_PIN = "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
 SURFACE_PIN = "50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a"
 STRUCTURED_PIN = "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
 TABLE_PIN = "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
@@ -108,7 +109,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "dd2989c7e1acce44e7fc6de9aa2bd1837516114c88439958e052eecd5a95a5b1"
+    "8307453ecdeb2a1350e9541c1b8d2e2dbd6d6f9fa88495dae52bebb11e490c5d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -827,7 +828,43 @@ CUT_EDITS = {
 }
 
 
+MONITOR_SOURCES = {
+    "examples/program/pack_scan.orp": "998cb2ba1c9691c1ca9d67b615e6b00960002e39a8417e3cdc3162f43ddd4269",
+    "examples/tasks/pack-scan.json": "0c81f5ae30392f98e97b483fc1cfa338d6e1e2bd7c2334932c478a58e961e4ca",
+    "formal/ORProof/Monitor.lean": "5fb47b52f064d6ce15d99fc15768f45de349067ff856db347cd495d9d01482e8",
+    "formal/ORProof/Scan.lean": "68b094081277b5e08f994e70259caccf3f454f27a470f8213023ced0e3c832e8",
+    "formal/monitored.py": "ac235b8c6de0db900c84abe56577eed84592af4d9db838a399d85d2275162586",
+    "library/pack_trace.py": "fb5e89f16d762200574fc08e5ddbce314cd1461dbd1dda5b2e114633e32771ec",
+    "tests/test_monitor.py": "2071e7607aeceaaa6880f110dd1415e700f83e42eefe10bb64f27b06e8f0a629"
+}
+MONITOR_EDITS = {
+    "formal/revision.py": [
+        "6438970cd895d5c3ff8e0af9d316b3c66435a868fe275749d832da1d4a10136f",
+        "448f7410e1d401c2f5fde7aca057049f9fe964985ba135b6eb7c4fe8e248cf8f"
+    ],
+    "formal/structured.py": [
+        "529b829656bece4ac1dc01534876bb95909dc19491b0ee2533e7690455ad201c",
+        "cc863a58a45789e5f46a9170e42d4c8c0cf1a1dcf8d3bc1cdddc2a521ea5c481"
+    ],
+    "frontends/task.py": [
+        "e8b776b09e51986cf62ac8a59d0ca87d367d1cee8f057b804131d5b02c45cf2d",
+        "364c322543c1ef77a5b032735e004c37fe5a835d362874babe8d89cdcde13467"
+    ]
+}
+
+
+def cut_inventory(files):
+    previous = dict(files)
+    for name, digest in MONITOR_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/monitor/"+name, "missing or changed monitored execution source")
+    for name, (old, new) in MONITOR_EDITS.items():
+        require(previous.get(name) == new, "/monitor/"+name, "missing or changed execution proof binding")
+        previous[name] = old
+    return previous
+
+
 def surface_inventory(files):
+    files = cut_inventory(files)
     previous = dict(files)
     for name, digest in CUT_SOURCES.items():
         require(previous.pop(name, None) == digest, "/cut/"+name, "missing or changed loop proof")

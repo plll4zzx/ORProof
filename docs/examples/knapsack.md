@@ -1,8 +1,8 @@
-# 背包的两种精确算法
+# 背包的精确算法与贪心扫描
 
 > 写作日期：2026-12-21
 >
-> 范围：从候选点核价到动态规划和完整搜索的最优性核验。
+> 范围：比较动态规划、完整搜索与贪心扫描，分别核验执行、可行性和最优性。
 
 以下命令从仓库根目录运行。环境和工具链见[命令指南](../guides/commands.md)。
 
@@ -116,3 +116,29 @@ try {
 检查第 3 节的报告时，`proof.local.without_cuts` 应显示 24 条已证、2 条未证。`proof.local.goals` 中带 `cut` 的两条命题增加了 `Reached` 前提，`without_cut` 保存原命题和原状态。`proof.local.cutpoints[0]` 提供程序绑定、模块源文、摘要和公理审查结果。`local_only` 只覆盖列出的条件命题。
 
 [反例测试](../../tests/test_loop_frames.py)将填表时增加物品价值改为减去价值。回溯处的两条原命题没有改变，旧程序的证明仍须失效。撤回引理、伪造定理名或漏审循环头对应声明也不能通过。
+
+## 8. 执行正确的程序也可能给出次优解
+
+[贪心扫描](../../examples/program/pack_scan.orp)按输入顺序装入能放下的物品。前 3 件的重量合计 9，价值为 12。容量为 10，剩余空间放不下第 4 件。选择第 1、2、4 件可以得到 15。两份任务使用相同的最优契约。
+
+Table 8-1-1. 同一实例的执行与保证。
+
+| 任务 | 事件 | 执行证明 | 算法保证 | 实例最优契约 |
+| --- | --- | --- | --- | --- |
+| [表格](../../examples/tasks/pack-table.json) | 370 | 通过 | 全局最优 | 成立，价值 15 |
+| [扫描](../../examples/tasks/pack-scan.json) | 24 | 通过 | 可行且重量一致 | 被反驳，价值 12 |
+
+```powershell
+foreach ($name in @("pack-table", "pack-scan")) {
+    $task = "examples/tasks/$name.json"
+    $file = Join-Path $env:TEMP ("orp-run-" + [guid]::NewGuid().ToString() + ".json")
+    $r = python -B -X utf8 -m frontends.task run $task --require-trace-proof --report $file | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "Execution proof failed" }
+    $r.proof | Select-Object status,objective,optimum
+    $r.proof.structured_trace | Select-Object status,event_count,guarantee,source_binding
+    $again = python -B -X utf8 -m frontends.task replay $task --report $file --expect $r.digest | ConvertFrom-Json
+    if ($LASTEXITCODE -or $again.digest -ne $r.digest) { throw "Replay failed" }
+}
+```
+
+[扫描定理](../../formal/ORProof/Scan.lean)证明每次到达循环头时，已处理的前缀取值为 0 或 1，后缀全零，累计重量正好等于前缀重量且不超过容量。循环每次前进一件。该证明允许零重量和负收益，没有给出近似比。扫描程序的原文解析仍由 Python 负责。详见[执行证明范围](../language/proofs.md#14-执行事件与求解保证)。

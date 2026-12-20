@@ -1,0 +1,12 @@
+program v1
+
+algorithm Scan() implements host
+  state chosen = fill(n, 0)
+  state i = 0
+  state used = 0
+  while i < n invariant i <= n invariant used <= capacity decreases n - i
+    if used + w[i] <= capacity
+      update chosen[i] = 1, used = used + w[i]
+    update i = i + 1
+  assert used <= capacity
+  return x = chosen

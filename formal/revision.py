@@ -135,7 +135,7 @@ def render(current, execution):
         point=point, checked_points=comparison.total, unit=unit, lemma=lemma, source_check=source_check)
 
 
-def verifier(*, cold=False, work=None):
+def verifier(*, cold=False, work=None, trace_text=None):
     """Only certificates produced in this verification pass can be reused."""
     from formal.local_proofs import LocalSession, environment
     paths = LocalSession(cold=cold, work=work)
@@ -163,6 +163,9 @@ def verifier(*, cold=False, work=None):
                 raise Diagnostic("E_KERNEL", "/proof", "instance declarations and audit", log[-1500:])
             if session is not None and result["status"] == "proved":
                 session[key] = deepcopy(axioms)
+        if trace_text is not None:
+            from library.pack_trace import check
+            result["structured_trace"] = check(current, execution, trace_text)
         if not current.projection:
             result["local"] = paths.check(current, env)
         result.update(task=current.task_ref, revision=current.id, contract=current.analysis.contract.id,

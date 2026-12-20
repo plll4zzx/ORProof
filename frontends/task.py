@@ -66,7 +66,7 @@ def match(expected, actual, path):
         raise Diagnostic("E_EVIDENCE", path, "independently reconstructed", "different")
 
 
-def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False):
+def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False):
     require(type(changes) is list and len(changes) <= 32, "E_BUDGET", "/changes", "up to 32 edits", "invalid")
     current = compile_task(root, manifest)
     if saved is not None:
@@ -74,6 +74,14 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
         match(REPORT, saved["schema"], "/schema")
         match(current.task_ref, saved["compiled"].get("task_ref") if type(saved["compiled"]) is dict else None,
               "/compiled/task_ref")
+    if saved is not None and type(saved["proof"]) is dict and "structured_trace" in saved["proof"]:
+        trace = True
+    trace_text = None
+    if trace:
+        require(not changes and not current.projection, "E_CAPABILITY", "/trace",
+                "unmodified direct program", "revision or projection")
+        trace_text = source(Path(root).resolve(), "program", manifest["imports"]["program"])
+        prove = True
     history, revisions = [], [current]
     for change in changes:
         prev = current.index()
@@ -93,7 +101,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
     # Re-execute the selector from the source. Actions in the report are not hints.
     if prove:
         from formal.revision import verifier
-        verify = verifier(cold=cold or saved is not None, work=work)
+        verify = verifier(cold=cold or saved is not None, work=work, trace_text=trace_text)
     prior = None
     for i, step in enumerate(revisions):
         execution = run(step.revision.program, task, step.instance)
@@ -132,11 +140,15 @@ def main(argv=None):
     parser.add_argument("--report", type=Path)
     parser.add_argument("--expect", help="independently retained report digest for replay")
     parser.add_argument("--prove", action="store_true", help="require a Lean instance proof")
+    parser.add_argument("--require-trace-proof", action="store_true",
+                        help="require Lean replay of a supported program's events and answer")
     parser.add_argument("--target", type=Path, help="target declaration for finite transfer")
     parser.add_argument("--map", type=Path, help="column permutation for finite transfer")
     parser.add_argument("--candidate", type=Path, help="finite witness for semantic inspection")
     args = parser.parse_args(argv)
     try:
+        require(not args.require_trace_proof or args.op in ("run","replay"),
+                "E_SCOPE", "/trace", "run or replay", args.op)
         manifest = load(args.task)
         if args.op == "inspect":
             from core.analysis.scopes import inspect_scope
@@ -178,7 +190,7 @@ def main(argv=None):
                 require(args.expect is None, "E_SCOPE", "/run", "no prior digest", "unexpected")
                 changes = load(args.changes) if args.changes else []
             work = []
-            report = execute(args.root, manifest, changes, saved=saved, work=work,
+            report = execute(args.root, manifest, changes, saved=saved, work=work, trace=args.require_trace_proof,
                              prove=args.prove or saved is not None and saved.get("proof") is not None)
             if saved is None and args.report:
                 with args.report.open("x", encoding="utf8", newline="\n") as handle:

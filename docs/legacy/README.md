@@ -527,9 +527,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_source_program tests.t
 
 ## 44. 局部引理的可达状态前提
 
-[当前清单](../../checks/p7.lock.json)保护 580 项。在[源文清单](../../tests/p7/p7-surface.lock.json)上增加[循环头语义](../../formal/ORProof/Head.lean)、[回溯投影](../../formal/ORProof/TableCut.lean)、[整组核验](../../formal/cutpoints.py)、[表格适配器](../../library/table_cuts.py)和[引理登记](../../library/table_lemmas.json)。更新表格任务、回溯循环体、局部生成与核验及反例测试。原命题和新增前提的命题分开记录。旧回执按其原版本重放。
+[循环头清单](../../tests/p7/p7-cut.lock.json)保护 580 项。在[源文清单](../../tests/p7/p7-surface.lock.json)上增加[循环头语义](../../formal/ORProof/Head.lean)、[回溯投影](../../formal/ORProof/TableCut.lean)、[整组核验](../../formal/cutpoints.py)、[表格适配器](../../library/table_cuts.py)和[引理登记](../../library/table_lemmas.json)。更新表格任务、回溯循环体、局部生成与核验及反例测试。原命题和新增前提的命题分开记录。旧回执按其原版本重放。
 
 ```powershell
 python -B -m checks.freeze --expect 234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9
 python -B -m unittest tests.test_p7_relocation tests.test_loop_frames tests.test_local_proofs
+```
+
+## 45. 单次执行的事件与数学结果
+
+[当前清单](../../checks/p7.lock.json)保护 587 项。在[循环头清单](../../tests/p7/p7-cut.lock.json)上增加[执行语义](../../formal/ORProof/Monitor.lean)、[扫描定理](../../formal/ORProof/Scan.lean)、[事件编码](../../formal/monitored.py)、[证明适配器](../../library/pack_trace.py)、[扫描程序](../../examples/program/pack_scan.orp)、[任务](../../examples/tasks/pack-scan.json)和[正反例测试](../../tests/test_monitor.py)。更新结构化提取器、统一任务和实例核验器。早期报告未核对完整事件序列，不能追授执行证明。
+
+```powershell
+python -B -m checks.freeze --expect c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11
+python -B -m unittest tests.test_p7_relocation tests.test_monitor tests.test_loop_frames
 ```

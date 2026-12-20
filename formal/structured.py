@@ -11,7 +11,7 @@ def need(ok, location, expected):
         raise Diagnostic("E_REFINEMENT", location, expected, "outside structured fragment")
 
 
-def emit(procedure, inputs, layout, result):
+def emit(procedure, inputs, layout, result, *, monitored=False):
     """Backend ABI values (field names, Lean parameters) are library constants."""
     p = procedure
     need(not (p.params or p.result or p.requires or p.ensures or p.decreases)
@@ -73,6 +73,68 @@ def emit(procedure, inputs, layout, result):
         symbol = {"<=":"≤","==":"="}.get(op, op)
         return f"({x} {symbol} {y})"
 
+    def observations(term, depth=0):
+        """Input reads in evaluation order, including reads made in index terms."""
+        if term is None:
+            return []
+        if term.op == "global" and term.value in inputs:
+            need(not isinstance(term.kind, Vector), term.path, "scalar input")
+            return [f"[{list(inputs).index(term.value)}, -1]"]
+        if term.op == "at":
+            vector, pos = term.args
+            reads = observations(pos, depth)
+            if vector.value in inputs:
+                reads.append(f"[{list(inputs).index(vector.value)}, {expr(pos, [], depth, True)}]")
+            return reads
+        if term.op == "sum":
+            size, item = term.args
+            reads = observations(size, depth)
+            nested = observations(item, depth+1)
+            if nested:
+                reads.append(f"((List.range {expr(size, [], depth)}).flatMap "
+                             f"(fun h{depth} => {' ++ '.join(nested)}))")
+            return reads
+        return [item for child in term.args for item in observations(child, depth)]
+
+    def event(pc, op, args):
+        fields = [str(pc)]
+        variables = "s t"
+        if op in ("while", "if"):
+            variables = "s taken"
+            fields.append("(if taken then 1 else 0)")
+            if op == "while":
+                variables += " measure"
+                fields.append("measure")
+                terms = [*args[1], args[2], args[0]]
+            else:
+                terms = [args[0]]
+        elif op in ("let", "state"):
+            terms = [args[2], args[1]]
+        elif op == "update":
+            terms = []
+            for slot, pos, term in args:
+                terms.extend((pos, term))
+                # Indices use the pre-state. Observe the actual post-state field
+                # instead of evaluating a duplicate of the RHS as a log value.
+                field, _, size = env[slot]
+                recorded = "t."+field[2:]
+                if pos is not None:
+                    recorded = f"({recorded} {index(pos, [], size)})"
+                if term.kind == "Nat":
+                    recorded = f"(Int.ofNat {recorded})"
+                fields.extend((slot[1:], expr(pos, [], signed=True) if pos else "-1", recorded))
+        elif op == "assert":
+            terms = args
+        elif op == "return":
+            terms = [args[0][1]]
+        else:
+            terms = []
+        reads = [r for t in terms for r in observations(t)]
+        return "(fun "+variables+" => "+" ++ ".join(["["+", ".join(fields)+"]", *reads])+")"
+
+    def predicate(text):
+        return text + (" (fun _ => inferInstance)" if monitored else "")
+
     nodes, seen = {}, set()
 
     def sequence(start, end, top=False):
@@ -87,22 +149,24 @@ def emit(procedure, inputs, layout, result):
             after = b.next
 
             def guard():
-                return "(fun s => " + (" ∧ ".join(checks) or "True") + ")"
+                return predicate("(fun s => " + (" ∧ ".join(checks) or "True") + ")")
 
             if op in ("if", "while"):
                 need(0 <= b.alternate < len(p.blocks) and pc != b.alternate, b.path, "exit edge")
-                test = expr(args[0], checks)
+                test = predicate("(fun s => " + expr(args[0], checks) + ")")
                 after = b.alternate
                 if op == "if":
                     # No else arm. The false successor must be the join.
                     arm = sequence(b.next, after)
-                    rhs = f"branch {guard()} (fun s => {test})\n    ({arm}) some"
+                    rhs = (f"Monitor.branch {guard()} {test} {event(pc,op,args)}\n    ({arm}) Monitor.skip"
+                           if monitored else f"branch {guard()} {test}\n    ({arm}) some")
                 else:
                     for pred in args[1]:
                         checks.append(expr(pred, checks))
                     rank = expr(args[2], checks, signed=True)
                     body = sequence(b.next, pc)
-                    rhs = f"loop {guard()} (fun s => {test}) (fun s => {rank})\n    ({body})"
+                    rhs = (f"Monitor.loop {guard()} {test} (fun s => {rank}) {event(pc,op,args)}\n    ({body})"
+                           if monitored else f"loop {guard()} {test} (fun s => {rank})\n    ({body})")
             else:
                 need(b.alternate == -1, b.path, "no hidden alternative")
                 if op in ("let", "state"):
@@ -141,15 +205,17 @@ def emit(procedure, inputs, layout, result):
                          ("postprocess",),("verify",)), b.path, "pure block")
                 update = ", ".join(f"{k} := {v}" for k,v in writes.items())
                 action = "(fun s => { s with " + update + " })" if update else "id"
-                rhs = f"step {guard()} {action}"
+                rhs = (f"Monitor.atom {guard()} {action} {event(pc,op,args)}"
+                       if monitored else f"step {guard()} {action}")
             nodes[pc] = rhs
             terms.append(f"pc{pc} n W w v")
             pc = after
-        return " ;;ₛ ".join(terms) or "some"
+        return " ;;ₛ ".join(terms) or ("Monitor.skip" if monitored else "some")
 
     body = sequence(0, -1, True)
     need(len(seen) == len(p.blocks) and p.blocks[-1].op == "return", "/blocks", "complete control flow")
     # Dependencies occur before their parent loop regardless of the physical block order.
-    params = "(n W : Nat) (w : Vec) (v : Values) : Code Frame :="
+    target = "Monitor.Program Frame (List Int)" if monitored else "Code Frame"
+    params = "(n W : Nat) (w : Vec) (v : Values) : "+target+" :="
     return "\n\n".join([f"def pc{i} {params}\n  {rhs}" for i,rhs in nodes.items()] +
                         [f"def program {params}\n  {body}"])

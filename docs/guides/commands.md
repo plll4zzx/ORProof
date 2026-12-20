@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9
+python -B -m checks.freeze --expect c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11
 ```
 
 ## 2. 当前开发入口
@@ -823,6 +823,8 @@ python -B -m unittest -v tests.test_revision tests.test_local_proofs
 首两项分别修改评分与递归过程。后两项更换参照和数据。`schedule-longest` 应返回 `refuted`，此处重放成功表明原违例得到复核。`transfer` 核对新的决策顺序并报告 `unchanged_feasible=false`。`--prove` 核验单个实例的决定，省略后只运行解释器及其出口检查。四份声明都应返回 `lean_vector_instance`。检查[源输入回执](../language/proofs.md#9-统一任务的源输入回执)中的输入摘要及 `sourceExit`。完整的程序族结论仍待证明。详见[编辑接口](agent.md#14-用任务声明提交修订)与[核验范围](../detailed-design.md#271-现行任务装配接口)。
 
 **核对实际复用。** 调度的第二次运行应复用 14 条引理，重验 1 条。背包应复用 24 条，重验 2 条。冷重放每次分别重验 15 条和 26 条。检查保存的 `history[0].local.changed` 可定位变化的路径和所依赖的源码。`proof.local.status=local_only` 只覆盖[列明的局部命题](../language/proofs.md#10-局部引理与失效范围)。
+
+**重算执行事件。** 对表格和贪心扫描任务使用 [`--require-trace-proof`](../examples/knapsack.md#8-执行正确的程序也可能给出次优解)。该选项包含 `--prove`。必须同时查看 `proof.structured_trace.guarantee` 与 `proof.status`。扫描示例的执行证明通过，最优契约被反驳。超出[支持范围](../language/proofs.md#14-执行事件与求解保证)或漏审声明时命令失败。
 
 ### 2.61 核对共同排程
 
