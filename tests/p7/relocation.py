@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
+CURRENT = "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
+FRAMES_PIN = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
 STOP_PIN = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
 REGRESSION_PIN = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
 DIMENSIONS_PIN = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
@@ -73,6 +74,26 @@ PAIRS = {
 
 
 DEVELOPMENT = {
+  "tests/p7/jsp_replay.py": [
+    "965d6a6da2f8d5a33233b5410ef914a1d8ed34c988a90da4a455f196783c028e",
+    "f5d8491b8c931d10c63e3b404c97980e504e01bdfa444bcc9512714280254abd"
+  ],
+  "tests/p7/dispatch_search.py": [
+    "fa0102bd8ac57b97c1af8ed8f7cf90b11daa4e660b396eac736014b15ea34713",
+    "f14f9ccb3d972f3e438b3906f310334059db11bf1cc861a864066d68ea09978e"
+  ],
+  "tests/p7/jsp_holdout.py": [
+    "12c358a246dad61aa951a29a2948e9d10fbe0a24d6079860a11d4c173fa82706",
+    "a0725aaeb885d50dd94f4696e019c0681370fadecbdcb6390a94b24aa556df54"
+  ],
+  "tests/p7/jsp_audit.py": [
+    "734f31b769de7b3ca2ea81dadebced278a8c2519bcf9a361181b74eff4f986cf",
+    "00b51a5f04322d6dfae317da0e7b7a41c6bc1fa012a6e16fc072480d3d6b4055"
+  ],
+  "tests/test_p7_jsp_replay.py": [
+    "d8c4fb6226f06d6bc27ee8ff661e1e87c72922b7728028f064a8e3421e3e944b",
+    "364c198bd7fac77b8b35ab1c8bcff73764a72c1cfe76287912ceb8b2fc6f13b6"
+  ],
   ".gitignore": [
     "55bab47c89e3d766894bc7bfbdcf537f6e802cfffd0e9a2441e145fd5bdc8a65",
     "dbd6d57037ba846c90e3bb8279d4f082589f5a9b1f57d7e282f1b1be26d6d004"
@@ -83,7 +104,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "1c6f73bc5059c720835f69f4e39a377dc316a908bb2fcceb0345905135b78dec"
+    "be17b3836be86aacb77730b451d67118df7c78cb59105df65296c0f98caf9183"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -707,7 +728,28 @@ FRAME_EDITS = {
 }
 
 
+REVIEW_EDITS = {
+    "checks/m1.py": [
+        "63950abd29abf51e756141a52cfe13bbf400be33243543c592c302dbc1121214",
+        "6c1921e672245f29253c8b5ec7c8e3b53deb34b1c06776d43236ee21d57677f0"
+    ],
+    "tests/test_m1.py": [
+        "ebdb8c823d07311d98fe6f8c75a5e471487790a2d24e9c77dcdd39d075065bf9",
+        "9d972e8de794a6b6664ef16ee93bfe81d75d7b716272ba253b3bac530cfc8ebe"
+    ]
+}
+
+
+def frames_inventory(files):
+    previous = dict(files)
+    for name, (old, new) in REVIEW_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed regression review")
+        previous[name] = old
+    return previous
+
+
 def stop_inventory(files):
+    files = frames_inventory(files)
     for name, digest in FRAME_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed table example or loop tests")
     previous = {name: digest for name, digest in files.items() if name not in FRAME_SOURCES}

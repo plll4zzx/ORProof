@@ -89,8 +89,8 @@ def bound_proof(data, retrieve):
                 generator="combine_rows@1" if retrieve else "direct_multiplier")
 
 
-def measure(data, program, proof):
-    result = execute(data, program)
+def measure(data, program, proof, *, mapping=None):
+    result = execute(data, program, mapping=mapping)
     require(result["instance"] == proof["instance"], "/instance", "stale workload proof")
     if result["status"] != "incomplete":
         require(result["lower"] == proof["bound"] and
@@ -115,7 +115,7 @@ def choose(trials):
     return ranked[0][2] if ranked else None
 
 
-def search(group, fixtures):
+def search(group, fixtures, *, mapping=None):
     started = perf_counter()
     space = program_space()
     require(group in GROUPS and list(fixtures) == POLICY["development"], "/group", "unregistered split")
@@ -131,7 +131,7 @@ def search(group, fixtures):
             else:
                 reused += 1
             proof_time += perf_counter()-before
-            attempts[name] = measure(data, rev.program, proofs[name])
+            attempts[name] = measure(data, rev.program, proofs[name], mapping=mapping)
         trials.append(dict(parameters=pair, revision=rev.record(), attempts=attempts, score=score(attempts)))
         elapsed = perf_counter()-started
         curve.append(dict(seconds=elapsed, incumbent=choose(trials)))

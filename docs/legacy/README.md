@@ -480,9 +480,20 @@ python -B -m unittest tests.test_p7_relocation tests.test_guarded tests.test_m1
 
 ## 39. 嵌套循环与回溯证明
 
-[当前清单](../../checks/p7.lock.json)保护 565 项。相对[异常停机清单](../../tests/p7/p7-stop.lock.json)增加[表格任务](../../examples/tasks/pack-table.json)和[循环测试](../../tests/test_loop_frames.py)。更新依赖图、局部证明生成器及核验器、动态规划程序、背包定理、表格核验器和反例。旧版报告保留原有局部引理键。新版需要重新生成报告和独立核验摘要，详见[背包案例](../examples/knapsack.md#3-核对嵌套循环与回溯记录)。
+[嵌套循环清单](../../tests/p7/p7-frames.lock.json)保护 565 项。相对[异常停机清单](../../tests/p7/p7-stop.lock.json)增加[表格任务](../../examples/tasks/pack-table.json)和[循环测试](../../tests/test_loop_frames.py)。更新依赖图、局部证明生成器及核验器、动态规划程序、背包定理、表格核验器和反例。旧版报告保留原有局部引理键。新版需要重新生成报告和独立核验摘要，详见[背包案例](../examples/knapsack.md#3-核对嵌套循环与回溯记录)。
 
 ```powershell
 python -B -m checks.freeze --expect 52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0
 python -B -m unittest tests.test_p7_relocation tests.test_loop_frames tests.test_local_proofs tests.test_knapsack_proof tests.test_cost
+```
+
+## 40. M1 完整回归对照与历史调度轨迹
+
+[当前清单](../../checks/p7.lock.json)与[嵌套循环清单](../../tests/p7/p7-frames.lock.json)都保护 565 项。变更仅涉及受保护的 [M1 核验器](../../checks/m1.py)与[核验测试](../../tests/test_m1.py)。[汇总命令](../guides/commands.md#264-汇总-m1-核验记录)可独立验证回归文件摘要并核对三组用例。
+
+[历史调度重放](../../tests/p7/jsp_replay.py)另登记五个测试扩展的版本变化。解释器清单包含新加入的 `program/draft.py` 与 `analysis/scopes.py`。对初始试验、修订、[选型与留出评价](../../tests/p7/jsp_audit.py)的四份历史报告，逐项核对新增文件及原解释器摘要，使用新运行的完整轨迹重算旧绑定、轨迹摘要和选路记录。三角形控制组另核验取整与对偶程序的绑定。当前记录和历史记录分开保留，`trace_binding` 给出对应关系。解释器版本不同或第三处源码变化均拒绝投影。历史选择和事后重测仍属公开样本。
+
+```powershell
+python -B -m checks.freeze --expect 68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665
+python -B -m unittest tests.test_m1 tests.test_p7_relocation tests.test_p7_jsp_replay
 ```

@@ -8,11 +8,12 @@ import os
 from pathlib import Path
 import platform
 import re
+import subprocess
 import sys
 import unittest
 
-from checks import freeze, packages, trace
-from core.math import identity, load
+from checks import freeze, packages, regression, trace
+from core.math import identity, load, loads
 
 ROOT = trace.ROOT
 REGISTRY = "checks/m1.json"
@@ -99,6 +100,9 @@ def validate(registry, plan, ledger, requirements):
                 links.split("、") == expected, "unreviewed safety tests "+key)
         need.update(safety[key])
     require(seen == set(controls) == DUE, "safety coverage")
+    counts = re.findall(r"复核清单\]\(\.\./checks/m1\.json\)包含 (\d+) 个不同的测试，其中 (\d+) 个列在 M1 安全台账中", ledger)
+    require(counts == [(str(len(need)), str(len({t for group in safety.values() for t in group})))],
+            "M1 ledger test counts")
     require(all(re.fullmatch(r"tests\.(?:\w+\.)+\w+\.test_\w+", name) for name in need),
             "invalid test identifier")
     return sorted(need)
@@ -224,11 +228,56 @@ def combine(version, registry, names, receipts):
                            "safety_acceptance","requirements_and_packages"])
 
 
+def check_regression(version, raw, digest):
+    """Check independent file binding, source identity and exact suite membership."""
+    require(sha256(raw).hexdigest() == digest, "regression file digest")
+    report = loads(raw.decode("utf8"))
+    require(report["schema"] == "orproof.regression.v1" and report["status"] == "passed"
+            and report["errors"] == [] and "running_module" not in report, "incomplete regression")
+    snapshot = freeze.verify(expect=version["baseline"])
+    require(snapshot["status"] == "unchanged" and snapshot["current"] == version["inventory"]
+            and identity("m1.docs",snapshot["documentation"]) == version["docs"]
+            and identity("freeze",snapshot) == identity("freeze",report["freeze"])
+            and report["sources"] == regression.sources(ROOT), "regression source mismatch")
+    require(report["lean_pin"] == version["toolchain"] and "z3-solver=="+report["z3"] ==
+            (ROOT/"requirements-backend.txt").read_text().strip(), "regression toolchain")
+    mapping = trace.audit(require_current=True)
+    required = {k:v["tests"] for k,v in mapping.pop("items").items()}
+    require(report["trace"] == mapping and report["required_tests"] == required, "regression mapping")
+    require(set(report["suites"]) == {s[0] for s in regression.SUITES}, "regression suites")
+    counts = {}
+    for key, cwd, folder, pattern, minimum in regression.SUITES:
+        code, inventory = regression.invoke(cwd, str(ROOT/"checks/suite.py"), folder, pattern, "--inventory")
+        require(code == 0 and inventory, "cannot rediscover "+key)
+        if key == "main" and "discovered" in report:
+            require(report["discovered"] == inventory, "regression module inventory")
+        cases = [name for group in inventory.values() for name in group]
+        found = report["suites"][key]
+        require(len(cases) == len(set(cases)) and type(found["passed"]) is list
+                and type(found["ran"]) is int and found["ran"] == len(cases)
+                and all(found[k] == [] for k in ("errors","skipped","unexpected","expected_failures"))
+                and not regression.validate_suite(found,minimum,cases), "regression suite "+key)
+        counts[key] = len(cases)
+    passed = report["suites"]["main"]["passed"]
+    require(all(set(ids) <= set(passed) for ids in required.values()), "missing requirement tests")
+    work = packages.check(passed, True)
+    require(report["packages"] == work and not work["missing"] and not work["absent"],
+            "regression work packages")
+    require(set(report["reports"]) == {"prefix","broken"}, "F0 scope")
+    for name, exit_code in (("prefix",0),("broken",1)):
+        expected = dict(exit_code=exit_code, differences=[], replay=load(ROOT/f"formal/reports/{name}.json"))
+        require(not regression.compare_report(report["reports"][name],expected), "F0 replay "+name)
+    return dict(sha256=digest, counts=counts, requirements=required, packages=work["evidence"],
+                reports=sorted(report["reports"]), scope="record_consistency_only")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("op", choices=("portable","linux","combine"))
     parser.add_argument("--expect", required=True, help="externally retained freeze baseline")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--regression", nargs=2, metavar=("FILE","SHA256"),
+                        help="cross-check a full regression from the same checkout during combine")
     for suite in ("portable","linux"):
         parser.add_argument("--"+suite, nargs=2, metavar=("FILE","DIGEST"))
     args = parser.parse_args(argv)
@@ -239,8 +288,12 @@ def main(argv=None):
             pairs = {k:(load(Path(p)),d) for k,(p,d) in
                      (("portable",args.portable), ("linux",args.linux))}
             data = combine(version, registry, names, pairs)
+            if args.regression:
+                path, expected = args.regression
+                data["regression"] = check_regression(version, Path(path).read_bytes(), expected)
+                data["remaining"].remove("full_regression")
         else:
-            require(not args.portable and not args.linux, "unexpected prior receipt")
+            require(not args.portable and not args.linux and not args.regression, "unexpected prior receipt")
             data = collect(version,names,args.op)
         require(prepare(args.expect)[0] == version, "inventory changed during review")
         digest = identity(data["schema"],data)
@@ -250,7 +303,8 @@ def main(argv=None):
         print(json.dumps(dict(status=data["status"], acceptance="open",
                               tests=Counter(data["tests"].values()), digest=digest)))
         return int(data["status"] != "observed")
-    except (ValueError, TypeError, OSError, KeyError, IndexError, AttributeError, RecursionError) as exc:
+    except (ValueError, TypeError, OSError, KeyError, IndexError, AttributeError, RecursionError,
+            subprocess.SubprocessError) as exc:
         print(json.dumps(dict(status="rejected",reason=str(exc) if isinstance(exc,trace.Invalid)
                               else type(exc).__name__,acceptance="open")))
         return 1

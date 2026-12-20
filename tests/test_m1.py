@@ -1,6 +1,9 @@
 """Candidate evidence must remain distinct from milestone acceptance."""
 from copy import deepcopy
+from hashlib import sha256
+import json
 from unittest import TestCase, skip
+from unittest.mock import patch
 
 from checks import m1
 from core.math import identity, load
@@ -32,6 +35,8 @@ class Review(TestCase):
         self.assertEqual(len(self.names),69)
         self.assertEqual(len(m1.select(self.names,"linux")),9)
         for index,old,new in ((0,"从原输入重建预期命题","核验摘要"),(1,"| R08、R21、R22、Q01 |","| R08 |"),
+                              (1,"包含 69 个不同的测试","包含 65 个不同的测试"),
+                              (1,"其中 30 个列在 M1","其中 26 个列在 M1"),
                               (1,"[test_domain_and_cost]","[test_other]"),(1,"| S01 |","| S02 |"),
                               (2,"| S07 |","| S99 |")):
             docs = list(self.docs)
@@ -43,6 +48,54 @@ class Review(TestCase):
         next(iter(plan["layers"].values()))["negative"] = []
         with self.assertRaises(m1.trace.Invalid):
             m1.validate(plan,*self.docs)
+
+    def test_full_regression_requires_matching_inventory_and_receipts(self):
+        # Small synthetic inventories keep failure injection independent of test discovery.
+        version = dict(self.version, docs=identity("m1.docs",{}), toolchain="test")
+        snapshot = dict(current="same", documentation={}, status="unchanged", external_pin=True)
+        work = dict(evidence={"P1-01":{}}, missing=[], absent=[])
+        inventories = {key:{"suite":[f"{key}.case{i}" for i in range(n+1)]}
+                       for key,_,_,_,n in m1.regression.SUITES}
+        rows = {key:dict(passed=list(ids["suite"]), ran=len(ids["suite"]), errors=[], skipped=[],
+                         unexpected=[], expected_failures=[]) for key,ids in inventories.items()}
+        reports = {name:dict(exit_code=code, differences=[],
+                             replay=load(m1.ROOT/f"formal/reports/{name}.json"))
+                   for name,code in (("prefix",0),("broken",1))}
+        z3 = (m1.ROOT/"requirements-backend.txt").read_text().strip().split("==")[1]
+        row = dict(schema="orproof.regression.v1",status="passed",errors=[],freeze=snapshot,
+                   sources={"a":"digest"},lean_pin="test",z3=z3,trace={},required_tests={"R01":["main.case0"]},
+                   suites=rows,packages=work,reports=reports,discovered=inventories["main"])
+        def verify(data, digest=None):
+            raw = json.dumps(data).encode()
+            with patch.object(m1.freeze,"verify",return_value=snapshot), \
+                 patch.object(m1.regression,"sources",return_value=row["sources"]), \
+                 patch.object(m1.trace,"audit",return_value={"items":{"R01":{"tests":["main.case0"]}}}), \
+                 patch.object(m1.packages,"check",return_value=work), \
+                 patch.object(m1.regression,"invoke",side_effect=[(0,i) for i in inventories.values()]):
+                return m1.check_regression(version,raw,digest or sha256(raw).hexdigest())
+        checked = verify(row)
+        self.assertEqual(checked["counts"],{k:r["ran"] for k,r in rows.items()})
+        self.assertEqual(checked["scope"],"record_consistency_only")
+        with self.assertRaisesRegex(m1.trace.Invalid,"file digest"):
+            verify(row,"0"*64)
+        for change in (dict(running_module="tests.other"),dict(errors=["error"]),dict(status="running"),
+                       dict(freeze=dict(snapshot,current="old")),dict(sources={}),dict(discovered={}),
+                       dict(required_tests={}),dict(z3="other"),dict(lean_pin="old"),dict(packages={}),
+                       dict(reports=dict(reports,broken=dict(reports["broken"],exit_code=0))),
+                       dict(reports=dict(reports,prefix=dict(reports["prefix"],replay={})))):
+            with self.subTest(change=list(change)), self.assertRaises(m1.trace.Invalid):
+                verify(dict(row,**change))
+        for key in rows:
+            bad = deepcopy(row)
+            entry = bad["suites"][key]
+            entry["ran"] -= 1
+            entry["passed"].pop()
+            with self.subTest(missing=key), self.assertRaises(m1.trace.Invalid):
+                verify(bad)
+            entry["ran"] += 1
+            entry["passed"].append("foreign")
+            with self.subTest(replaced=key), self.assertRaises(m1.trace.Invalid):
+                verify(bad)
 
     def sample(self, suite):
         observed = dict.fromkeys(m1.select(self.names,suite),"passed")

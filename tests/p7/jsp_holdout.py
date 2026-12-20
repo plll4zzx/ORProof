@@ -104,7 +104,7 @@ class Holdout:
     def inputs(self, manifest):
         return open_cases(manifest)
 
-    def _evaluate(self, frozen, programs, cases):
+    def _evaluate(self, frozen, programs, cases, *, mapping=None):
         start_source = verify(expect=PIN)["current"]
         winners = [g for g in GROUPS if g in programs]
         runs = {}
@@ -113,7 +113,7 @@ class Holdout:
             rows = {}
             for name, _, data in cases:
                 proof = bound_proof(data, True)
-                record = measure(data, program, proof)
+                record = measure(data, program, proof, mapping=mapping)
                 rows[name] = dict(record, certificate=proof["checked"]["certificate"])
             runs[label] = rows
             self.elapsed[label] = perf_counter()-start

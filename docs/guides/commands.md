@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0
+python -B -m checks.freeze --expect 68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665
 ```
 
 ## 2. 当前开发入口
@@ -215,7 +215,7 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 
 ### 2.35 公开作业车间基准与跨问题方法迁移
 
-运行 `python -B -m tests.p7.jobs` 重放两种调度程序、窗口下界、B03 证书检索与消融。运行 `python -B -m tests.p7.dispatch_repair` 可重现失败后的 32 组参数搜索与分开记录的重测。运行 `python -B -m tests.p7.jsp_replay` 可从归档的两份报告独立复算 52 次执行。运行 `python -B -m tests.p7.jsp_audit` 可重算四组选型和公开留出评价。参见[公开题目、验收门槛和失败记录](../legacy/p7-public/benchmarks.md)。
+运行 `python -B -m tests.p7.jobs` 重放两种调度程序、窗口下界、B03 证书检索与消融。运行 `python -B -m tests.p7.dispatch_repair` 可重现失败后的 32 组参数搜索与分开记录的重测。运行 `python -B -m tests.p7.jsp_replay` 可从归档的两份报告独立复算 52 次执行。运行 `python -B -m tests.p7.jsp_audit` 可重算四组选型和公开留出评价。历史轨迹核对要求与原报告相同的解释器版本及基础模块，`trace_binding` 列出[当前和历史轨迹的对应关系](../legacy/README.md#40-m1-完整回归对照与历史调度轨迹)。参见[公开题目、验收门槛和失败记录](../legacy/p7-public/benchmarks.md)。
 
 ### 2.36 OR-Library 容量选址
 
@@ -939,6 +939,20 @@ python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable
 每个套件只运行一次相同标识的测试。每次启动和结束时都检查冻结清单与文档。合并时须核对回执摘要、版本、用例集合、状态和运行数量。`observed` 表示所选测试按预期完成。`failed` 保留失败、异常、跳过或未运行的记录。`rejected` 表示输入不满足核对条件。合并只核验已有记录的内容与绑定，独立复现需要重新运行两个套件。
 
 `layers` 单列九格的用例和缺口，`safety` 单列 17 项的用例和缺口。所有分数保持 `null`，验收保持 `open`。报告不能替代[验收要求](../implementation-plan.md#54-交付与复核)中的完整回归、独立评估和适用性复核。
+
+**附完整回归。** 在与合并时文件字节一致的干净副本中运行。需要第 1 节的 Python、Z3 和 Lean 环境。使用新的回归输出路径，运行中的文件只用于查看进度。在可信运行端确认退出成功，并将输出文件的 SHA-256 单独保存，复核时通过 `ORPROOF_REGRESSION_SHA256` 提供该值。
+
+```powershell
+python -B -X utf8 -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --output .tools/regression.json
+if ($LASTEXITCODE) { throw "Regression failed" }
+(Get-FileHash -Algorithm SHA256 -LiteralPath .tools/regression.json).Hash.ToLowerInvariant()
+```
+
+```powershell
+python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable .tools/m1-portable.json $env:ORPROOF_PORTABLE_DIGEST --linux .tools/m1-linux.json $env:ORPROOF_LINUX_DIGEST --regression .tools/regression.json $env:ORPROOF_REGRESSION_SHA256 --output .tools/m1-with-regression.json
+```
+
+核验器从当前源码重新发现主测试、历史原型和 F0 测试，逐个比对测试标识，复查 Z3 与 Lean 的版本记录、需求与工作包映射及两份 F0 回执。版本不符、遗漏测试、报告未结束或有失败时拒绝合并。通过后仅从 `remaining` 移除 `full_regression`，保留 `requirements_and_packages` 等复核项。`regression.scope` 为 `record_consistency_only`，核对记录不等于重跑测试。两份专项回执若有失败，合并结果仍为失败。
 
 ## 3. 历史原型
 

@@ -1,5 +1,6 @@
 """Independent replay of both public JSP receipts. No commands, proof text or code from JSON."""
 import argparse
+from copy import deepcopy
 from itertools import product
 import json
 from pathlib import Path
@@ -8,7 +9,8 @@ import sys
 from checks.freeze import verify
 from core.math import identity, load
 from core.program import run
-from tests.p7 import dispatch_repair, jobs, transfer
+from core.program.implementation import binding, interpreter
+from tests.p7 import dispatch_repair, jobs, transfer, weighted
 from tests.p7 import relocation
 from tests.p7.evidence import (ELAPSED, ENVIRONMENT, Mismatch, access_status, compare,
                                read_report, require)
@@ -25,6 +27,52 @@ BARRIERS = {"primary": ["primary_closed", "extensions_closed", "proofs_closed"],
 BUDGET = 2_000_000
 EXTRA = 12_000_000
 GRID = tuple(product((1, 2, 4, 8, 16, 32, 64, 128), (0, 1, 2, -1)))
+ARCHIVE_RUNTIME = "8f26cd062808b0100cba132e6ffeb2e7f6a8d65c7a235268f74a787a304da42e"
+
+
+def archive_binding(program, task, trace):
+    """Re-encode a fresh run for the exact original JSP interpreter inventory."""
+    current = interpreter()
+    compare(trace["implementation"], binding(program,task), "/implementation")
+    sources = dict(current["sources"])
+    for path, changes in (("program/draft.py", relocation.PATHS),
+                          ("analysis/scopes.py", relocation.SCOPE_SOURCES)):
+        require(sources.pop(path,None) == changes["core/"+path], "/runtime/"+path, "unreviewed source")
+    manifest = dict(engine=current["engine"], version=current["version"], sources=sources)
+    require(identity("python-interpreter.v1",manifest) == ARCHIVE_RUNTIME,
+            "/runtime", "not the archived runtime after the two reviewed additions")
+    scope = dict(trace["implementation"], runtime=ARCHIVE_RUNTIME)
+    del scope["id"]
+    return dict(scope, id=identity("execution-binding.v1",scope))
+
+
+def archive_trace(program, trace):
+    historical = archive_binding(program,TASK,trace)
+    return identity("execution",dict(trace,implementation=historical))
+
+
+def archived(role, expected, mapping):
+    """Project only reconstructed runs and the dependent selection identity."""
+    result = deepcopy(expected, {id(x):x for x in (ELAPSED,ENVIRONMENT)})
+    if role == "primary":
+        for control in result["b03"]["controls"]:
+            if "transfer" in control:
+                proof = control["transfer"]
+                primal = [weighted.rational(x) for x in proof["witness"]["primal"]]
+                for key, prog in (("round_run",weighted.specialize(primal)),("dual_run",weighted.DUAL)):
+                    row = proof[key]
+                    row["implementation"] = archive_binding(prog,weighted.TASK,row)
+        runs = [run_ for job in result["jobs"] for phase in ("primary","extended")
+                for run_ in job[phase].values()]
+    else:
+        runs = [trial["run"] for trial in result["trials"]] + list(result["retest"].values())
+        decision = result["decision"]
+        decision["traces"] = [mapping[key] for key in decision["traces"]]
+        del decision["id"]
+        decision["id"] = identity("post-selection.v1",decision)
+    for row in runs:
+        row["trace"] = mapping[row["trace"]]
+    return result
 
 
 def check_inventory(frozen, current, role):
@@ -76,13 +124,15 @@ def intervals(data, starts):
     return finish, max(job_work), max(machine_work)
 
 
-def execute(data, program, fuel=BUDGET, window=None):
+def execute(data, program, fuel=BUDGET, window=None, *, mapping=None):
     """Derive the fixed action sequence without consulting recorded actions or a winner."""
     instance = MODEL.bind(data)
     trace = run(program, TASK, instance, fuel=fuel, limit=1)
     result = dict(instance=instance.id, program=program.id, fuel=fuel, counts=trace["counts"],
                   trace=identity("execution", trace), seconds=ELAPSED, total_seconds=ELAPSED,
                   replayed=True)
+    if mapping is not None:
+        mapping[result["trace"]] = archive_trace(program, trace)
     if "output" not in trace:
         diagnostic = trace.get("diagnostic", {})
         require(diagnostic.get("code") == "E_FUEL", "/diagnostic", "unexpected execution failure")
@@ -102,7 +152,7 @@ def execute(data, program, fuel=BUDGET, window=None):
                 interpreter_exit=checked, family="open")
 
 
-def reconstruct_primary(fixtures):
+def reconstruct_primary(fixtures, mapping):
     records, lemmas = [], []
     for name, data in fixtures.items():
         instance = MODEL.bind(data)
@@ -120,10 +170,10 @@ def reconstruct_primary(fixtures):
                 lemmas.append((data, w))
             controls.append(control)
         lower = controls[0]["window"]["lower"]
-        main = {k: execute(data, p, BUDGET, lower) for k, p in PROGRAMS.items()}
+        main = {k: execute(data, p, BUDGET, lower, mapping=mapping) for k, p in PROGRAMS.items()}
         extra = {}
         if any(v["status"] == "incomplete" for v in main.values()):
-            extra = {k: execute(data, p, EXTRA, lower) for k, p in PROGRAMS.items()}
+            extra = {k: execute(data, p, EXTRA, lower, mapping=mapping) for k, p in PROGRAMS.items()}
         records.append(dict(id=name, instance=instance.id, operations=data["count"],
                             primary=main, extended=extra, controls=controls))
     # Generate fresh Lean declarations from local data. Supplied proof text is compared as data.
@@ -140,10 +190,10 @@ def reconstruct_primary(fixtures):
                                 data="SchedulingLab", capacity_lemma="agent", verification="lean_kernel"))
 
 
-def reconstruct_repair(fixtures):
+def reconstruct_repair(fixtures, mapping):
     trials = []
     for a, b, rev in dispatch_repair.candidates():
-        attempt = execute(fixtures["dmu41"], rev.program)
+        attempt = execute(fixtures["dmu41"], rev.program, mapping=mapping)
         trials.append(dict(a=a, b=b, revision=rev.record(), run=attempt))
     require(tuple((r["a"], r["b"]) for r in trials) == GRID and
             len({r["run"]["program"] for r in trials}) == len(GRID),
@@ -159,38 +209,47 @@ def reconstruct_repair(fixtures):
                     metrics=["makespan", "reads", "a", "b"], selected=winner["run"]["program"],
                     traces=[r["run"]["trace"] for r in trials], budget=BUDGET)
     decision["id"] = identity("post-selection.v1", decision)
-    retest = {name: execute(data, dispatch_repair.WINNER) for name, data in fixtures.items()}
+    retest = {name: execute(data, dispatch_repair.WINNER, mapping=mapping) for name, data in fixtures.items()}
     return dict(schema="orproof.jsp-repair.v1", primary="2e3fe0a", trials=trials, decision=decision,
                 coefficients=[winner["a"], winner["b"]], retest=retest, scope="post_hoc_retest",
                 held_out=False, family="open",
                 authorship=dict(dispatch_skeleton="agent", grid="agent", choice="finite_search"))
 
 
-def reconstruct():
+def reconstruct(*, historical=True):
     frozen = verify(expect=PIN)
     require(frozen["status"] == "unchanged", "/frozen", "core drift")
     jobs.check_predecessor(frozen)
     data = {row["id"]: jobs.read_fixture(row) for row in MANIFEST["instances"]}
-    primary = reconstruct_primary(data)
-    repair = reconstruct_repair(data)
+    mapping = {} if historical else None
+    primary = reconstruct_primary(data, mapping)
+    repair = reconstruct_repair(data, mapping)
     # No numerical references are supplied to either search or the interpreter.
     references = load(J/"references.json")
     for row in primary["jobs"]:
         row["reference_only"], = (ref for ref in references if ref["name"] == row["id"])
     require(verify(expect=PIN) == frozen, "/frozen", "source changed during replay")
-    return frozen, primary, repair
+    return frozen, primary, repair, mapping
 
 
 def reconcile(rebuilt, primary, repair, access=None):
-    frozen, main, tuned = rebuilt
+    frozen, main, tuned, mapping = rebuilt
     isolation = {}
+    historical = []
     if access is not None:
         require(type(access) is dict and set(access) <= set(BARRIERS), "/access", "unknown phase")
     for role, raw, expected in (("primary", primary, main), ("repair", repair, tuned)):
         isolation[role] = access_status((access or {}).get(role), BARRIERS[role])
         check_inventory(raw.get("frozen"), frozen, role)
+        if identity("jsp.freeze",raw["frozen"]) == HISTORY[role]:
+            require(mapping is not None, "/"+role+"/frozen", "missing historical projection")
+            expected = archived(role,expected,mapping)
+            historical.append(role)
         compare({k: v for k,v in raw.items() if k != "frozen"}, expected, "/"+role)
-    return summarize(main, tuned, isolation, frozen)
+    result = summarize(main, tuned, isolation, frozen)
+    result["trace_binding"] = dict(current=interpreter()["id"], archived=ARCHIVE_RUNTIME,
+                                   projected=historical, current_to_archived=mapping or {})
+    return result
 
 
 def summarize(main, tuned, isolation, frozen):
@@ -237,7 +296,9 @@ def main():
         repair, r = read_report(args.repair)
         access, log = read_report(args.access_log) if args.access_log else (None, None)
         preflight(primary, repair, access)
-        result = reconcile(reconstruct(), primary, repair, access)
+        historical = any(identity("jsp.freeze",row["frozen"]) == HISTORY[role]
+                         for role,row in (("primary",primary),("repair",repair)))
+        result = reconcile(reconstruct(historical=historical), primary, repair, access)
         result["receipts"] = dict(primary=p, repair=r, access_log=log)
     except (ValueError, OSError, RecursionError, RuntimeError, AssertionError) as exc:
         print(json.dumps(dict(status="rejected", path=getattr(exc, "path", "/"), reason=str(exc))))

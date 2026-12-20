@@ -3,12 +3,32 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
+from core.program.implementation import interpreter
+from tests.p7 import jsp_replay as jsp
 from tests.p7.evidence import Mismatch, read_report
 from tests.p7.jsp_replay import (BARRIERS, RECEIPTS, intervals, reconcile, reconstruct)
 
 
 class ReportInput(TestCase):
+    def test_project_only_reviewed_interpreter_sources(self):
+        program = jsp.PROGRAMS["cyclic"]
+        data = jsp.jobs.read_fixture(jsp.MANIFEST["instances"][0])
+        trace = jsp.run(program,jsp.TASK,jsp.MODEL.bind(data),fuel=jsp.BUDGET,limit=1)
+        original = deepcopy(trace["implementation"])
+        projected = jsp.archive_trace(program,trace)
+        self.assertEqual(trace["implementation"],original)
+        self.assertNotEqual(projected,jsp.identity("execution",trace))
+        host = interpreter()
+        for name in ("program/draft.py","analysis/scopes.py","program/runtime.py","program/new.py"):
+            changed = dict(host,sources={**host["sources"],name:"0"*64})
+            with patch.object(jsp,"interpreter",return_value=changed), self.assertRaises(Mismatch):
+                jsp.archive_trace(program,trace)
+        trace["implementation"]["runtime"] = jsp.ARCHIVE_RUNTIME
+        with self.assertRaisesRegex(Mismatch,"implementation"):
+            jsp.archive_trace(program,trace)
+
     def test_only_strict_finite_bounded_json(self):
         with TemporaryDirectory() as d:
             path = Path(d)/"report.json"
@@ -41,6 +61,11 @@ class JSPReplay(TestCase):
     def test_real_receipts_from_distinct_revisions(self):
         self.assertNotEqual(self.primary["frozen"]["current"], self.repair["frozen"]["current"])
         result = self.check()
+        link = result["trace_binding"]
+        self.assertEqual(link["projected"],["primary","repair"])
+        self.assertNotEqual(link["current"],link["archived"])
+        self.assertEqual([link["current_to_archived"][k] for k in result["decision"]["traces"]],
+                         self.repair["decision"]["traces"])
         self.assertEqual(result["access"], dict(primary="unverified", repair="unverified"))
         self.assertEqual(result["primary"]["cyclic"], dict(passed=2, total=6, incomplete=1))
         self.assertEqual(result["primary"]["earliest"], dict(passed=4, total=6, incomplete=1))
@@ -75,6 +100,10 @@ class JSPReplay(TestCase):
 
     def test_tampering_with_receipts_or_proofs(self):
         changes = [
+            ("primary", "jobs/0/primary/cyclic/trace", self.rebuilt[1]["jobs"][0]["primary"]["cyclic"]["trace"]),
+            ("repair", "decision/id", self.rebuilt[2]["decision"]["id"]),
+            ("primary", "b03/controls/0/transfer/round_run/implementation/id", "other"),
+            ("primary", "b03/controls/0/transfer/dual_run/implementation/runtime", "other"),
             ("primary", "jobs/3/primary/earliest/lower", 2839),
             ("primary", "jobs/2/extended/cyclic/fuel", 2000000),
             ("primary", "jobs/0/primary/cyclic/actions/0", False),
@@ -132,8 +161,8 @@ class JSPReplay(TestCase):
                     dict(self.primary, frozen=dict(self.primary["frozen"], current="changed"))):
             with self.assertRaises(Mismatch):
                 self.check(primary=raw)
-        frozen, main, repair = self.rebuilt
+        frozen, main, repair, mapping = self.rebuilt
         changed = deepcopy(frozen)
         del changed["additions"]["examples/p7/jobs/budgeted.orp"]
         with self.assertRaisesRegex(Mismatch, "budgeted.orp"):
-            reconcile((changed, main, repair), self.primary, self.repair)
+            reconcile((changed, main, repair, mapping), self.primary, self.repair)
