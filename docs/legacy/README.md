@@ -509,9 +509,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
 
 ## 42. 结构化程序的全输入证明
 
-[当前清单](../../checks/p7.lock.json)保护 572 项。在[表格循环清单](../../tests/p7/p7-table.lock.json)基础上增加[结构化语义](../../formal/ORProof/Structured.lean)、[程序定义](../../formal/ORProof/TableProgram.lean)、[证明](../../formal/ORProof/TableCorrect.lean)、[控制流提取](../../formal/structured.py)和[程序核验](../../library/table_program.py)，另修改[比较入口](../../library/knapsack.py)与[回归测试](../../tests/test_knapsack_proof.py)。[迁移测试](../../tests/test_p7_relocation.py)检查五项新增与两项修改，恢复前一版并逐项核对。旧实例证书不含相同的程序证明依赖。
+[结构化程序清单](../../tests/p7/p7-structured.lock.json)保护 572 项。在[表格循环清单](../../tests/p7/p7-table.lock.json)基础上增加[结构化语义](../../formal/ORProof/Structured.lean)、[程序定义](../../formal/ORProof/TableProgram.lean)、[证明](../../formal/ORProof/TableCorrect.lean)、[控制流提取](../../formal/structured.py)和[程序核验](../../library/table_program.py)，另修改[比较入口](../../library/knapsack.py)与[回归测试](../../tests/test_knapsack_proof.py)。[迁移测试](../../tests/test_p7_relocation.py)检查五项新增与两项修改，恢复前一版并逐项核对。旧实例证书不含相同的程序证明依赖。
 
 ```powershell
 python -B -m checks.freeze --expect ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3
 python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
+```
+
+## 43. 源文与结构化程序的核对
+
+[当前清单](../../checks/p7.lock.json)保护 575 项。在[结构化程序清单](../../tests/p7/p7-structured.lock.json)上增加[源文识别](../../formal/ORProof/SourceWitness.lean)、[带类型的表格语法](../../formal/ORProof/TableSource.lean)及[原文和歧义测试](../../tests/test_source_program.py)，修改[比较入口](../../library/knapsack.py)和[证明生成与导出](../../library/table_program.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项恢复上一版清单。旧证书不包含源文核验的依赖。
+
+```powershell
+python -B -m checks.freeze --expect 50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a
+python -B -m unittest tests.test_p7_relocation tests.test_source_program tests.test_knapsack_proof
 ```

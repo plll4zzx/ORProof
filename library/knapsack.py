@@ -240,17 +240,17 @@ def verify_table(instance, table, chosen, *, used=None, writes=None):
                 toolchain=version, axioms=axioms, log="" if status == "accepted" else log)
 
 
-def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
+def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000, source_text=None):
     """Check a certificate from scratch, and bind all claims if replaying a full report."""
     full = type(saved) is dict and saved.get("schema") == REPORT
     certificate = saved.get("certificate") if full else saved
-    result = _compare(dp, search, task, instance, certificate, fuel=fuel)
+    result = _compare(dp, search, task, instance, certificate, fuel=fuel, source_text=source_text)
     if full and identity(REPORT, saved) != identity(REPORT, result):
         raise Diagnostic("E_EVIDENCE", "/report", identity(REPORT, result), identity(REPORT, saved))
     return result
 
 
-def _compare(dp, search, task, instance, saved, *, fuel):
+def _compare(dp, search, task, instance, saved, *, fuel, source_text):
     data = _model(instance)
     contract = task.contract
     contract.require_instance(instance)
@@ -263,6 +263,10 @@ def _compare(dp, search, task, instance, saved, *, fuel):
     scope = dict(instance=instance.id, problem=instance.problem.id, contract=contract.id, task=task.id,
                  table=dp.bind(task).id, search=search.bind(task).id, fuel=fuel,
                  sources={f: digest((ROOT / f).read_text(encoding="utf8")) for f in files})
+    if source_text is not None:
+        scope["table_source"] = digest(source_text)
+        if lower(instance.problem, parse(source_text)[0]).id != dp.id:
+            raise Diagnostic("E_SCOPE", "/table_source", dp.id, "different lowered program")
     if saved is not UNSAVED:
         fields(saved, "/certificate", ("schema", "scope", "table", "search"))
         if saved["schema"] != SCHEMA or identity(SCHEMA, saved["scope"]) != identity(SCHEMA, scope):
@@ -305,7 +309,7 @@ def _compare(dp, search, task, instance, saved, *, fuel):
                           capacity=data["capacity"], table_cells=len(values),
                           search_transitions=search_exit.get("transitions"))
     if proof["status"] == "kernel_table_checked":
-        result["structured_program"] = table_program.check_translation(dp)
+        result["structured_program"] = table_program.check_translation(dp, source_text=source_text)
         result["table_exit"] = dict(contract=contract.id, instance=instance.id, status="exit_checked",
                                     conclusion="optimal", point=proof["point"], objective=proof["objective"],
                                     coverage="table_recurrence", proof=proof["target_sha256"])
@@ -327,21 +331,33 @@ def main():
     parser.add_argument("--search", default="examples/program/boxes.orp")
     parser.add_argument("--fuel", type=int, default=100000)
     parser.add_argument("--replay")
+    parser.add_argument("--require-source-proof", action="store_true",
+                        help="include the table source in a kernel-checked theorem and require it to pass")
+    parser.add_argument("--export-source-proof", type=Path, metavar="NEW.lean",
+                        help="require a source proof and export it for comparison with submitted.orp")
     args = parser.parse_args()
+    args.require_source_proof = args.require_source_proof or args.export_source_proof is not None
     try:
         task, (instance,) = inputs(args.problem, args.contract, args.analysis, [args.data])
 
-        def program(path):
-            return lower(instance.problem, parse(Path(path).read_text(encoding="utf8"))[0])
+        def program(text):
+            return lower(instance.problem, parse(text)[0])
 
+        table = Path(args.table).read_bytes().decode("utf8").replace("\r\n", "\n")
+        search = Path(args.search).read_text(encoding="utf8")
         saved = load(args.replay) if args.replay else UNSAVED
-        result = compare(program(args.table), program(args.search), task, instance, saved, fuel=args.fuel)
+        result = compare(program(table), program(search), task, instance, saved, fuel=args.fuel,
+                         source_text=table if args.require_source_proof else None)
+        if args.export_source_proof is not None:
+            table_program.export_source_proof(args.export_source_proof, result)
     except Diagnostic as exc:
         result = dict(status="invalid", diagnostic=exc.record())
     except (OSError, UnicodeError, RecursionError) as exc:
         result = dict(status="invalid", diagnostic=dict(code="E_INPUT", reason=str(exc)))
     print(json.dumps(result, ensure_ascii=True, indent=2))
-    return int(result["status"] != "optima_checked")
+    source = result.get("structured_program", {}).get("source_check", {})
+    return int(result["status"] != "optima_checked" or
+               (args.require_source_proof and source.get("status") != "proved"))
 
 
 if __name__ == "__main__":

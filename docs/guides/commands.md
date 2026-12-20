@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3
+python -B -m checks.freeze --expect 50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a
 ```
 
 ## 2. 当前开发入口

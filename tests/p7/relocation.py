@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
+CURRENT = "50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a"
+STRUCTURED_PIN = "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
 TABLE_PIN = "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
 M1_REVIEW_PIN = "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
 FRAMES_PIN = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
@@ -106,7 +107,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "e7fb1775c9043cb351581e069a3282fa8c60ef4dcd2007f20b15347a7bb24ac6"
+    "d1b968fd972630d3790deb20766ca7c04d60cc2818fd8820cf98b4366385f85f"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -777,7 +778,35 @@ STRUCTURED_EDITS = {
 }
 
 
+SURFACE_SOURCES = {
+    "formal/ORProof/SourceWitness.lean": "71753efef71ec91c5f5d2383c059deb98831c1f07ae75039f5f197f219a41992",
+    "formal/ORProof/TableSource.lean": "9baad88c74d49dd930f567ce9f5b7333e45acb7602d898794fb4a56a9f64125d",
+    "tests/test_source_program.py": "9c55386028081ceb89aca84cb191963b61f6629642b6882d0d6426b027be4c34"
+}
+SURFACE_EDITS = {
+    "library/knapsack.py": [
+        "52864a142a297b6b1a044f09f16710b7e46ced8d5ca946bfba71185451d5ca85",
+        "4a698ba00f7c89db93a140e7a1bd916a9913f3a629cf003f0f72da423bb2a679"
+    ],
+    "library/table_program.py": [
+        "d01b27a12d9a7df77c6eea3af5a20f1d2f402f5d13cd3766e15513ca3edc2446",
+        "4eb83507252c3d9185f9dfcdd0a7a8598847b5ef8647c30a524ec288c0daef48"
+    ]
+}
+
+
+def structured_inventory(files):
+    previous = dict(files)
+    for name, digest in SURFACE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/source/"+name, "missing or changed source semantics")
+    for name, (old, new) in SURFACE_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed source binding")
+        previous[name] = old
+    return previous
+
+
 def table_inventory(files):
+    files = structured_inventory(files)
     previous = dict(files)
     for name, digest in STRUCTURED_SOURCES.items():
         require(previous.pop(name, None) == digest, "/source/"+name, "missing or changed structured semantics")

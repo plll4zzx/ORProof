@@ -77,3 +77,31 @@ $proof.target_source
 [平局反例](../../tests/test_knapsack_proof.py)只将回溯的严格小于改成小于等于。在一件重量为 1、价值为 2、容量为 1 的实例上，程序仍选中该物品，两种算法都能证明最优值 2。若换成重量为 2、容量为 1，错误分支会在两行价值同为零时尝试装入超重物品。前一个实例的 `status=optima_checked` 仍然有效，`structured_program.status=open` 不允许沿用原来的全输入定理。
 
 `extraction=trusted_python` 保留控制流提取的信任假设，`runtime_refinement=open` 表示尚未证明实际解释器的每次运行都实现此语义。阶段计费和资源限制另审。第 3 节的局部检查仍有两条开放，结构化证明利用了额外的递推和后缀不变量。完整报告重放还比较所有声明，单独传入证书时重新构造报告。
+
+## 6. 从提交的源文独立核对定理
+
+`--require-source-proof` 开启源文核验。`--export-source-proof` 同时要求该核验通过，并将证明写入一个尚不存在的 `.lean` 文件。报告和导出文件会包含完整表格程序和注释，限于允许保留原文的输入。下例在仓库根目录运行，使用固定工具链和公开示例。
+
+```powershell
+$work = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+$proof = Join-Path $work.FullName "Check.lean"
+$inputPath = (Resolve-Path "examples/program/knapsack_dp.orp").Path
+$raw = [IO.File]::ReadAllText($inputPath).Replace("`r`n","`n")
+[IO.File]::WriteAllText((Join-Path $work.FullName "submitted.orp"), $raw, [Text.UTF8Encoding]::new($false))
+$report = python -B -X utf8 -m library.knapsack --table $inputPath --export-source-proof $proof | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "Source proof failed" }
+$report.structured_program.source_check | Select-Object status,scope,theorem,runtime_refinement
+Push-Location formal
+try {
+    lake build ORProof.TableSource ORProof.TableCorrect ORProof.Audit
+    if ($LASTEXITCODE) { throw "Build failed" }
+    lake env lean $proof
+    if ($LASTEXITCODE) { throw "Independent check failed" }
+} finally {
+    Pop-Location
+}
+```
+
+独立复核者从受信来源取得 `submitted.orp`，使用 UTF-8 无 BOM 和 LF，将它放在导出的证明旁边。Lean 直接读入这份文件，`FileCheck.same` 比较整份文本，`FileCheck.optimal` 核验由该文本解释出的数学程序。只替换源文中的回溯比较符后重跑最后的 Lean 命令，原证明应失败。重新生成报告时，使用 `--require-source-proof --replay` 并跟上原报告路径。
+
+[识别规则](../language/proofs.md#13-从源文核对数学语义)允许一致地重命名局部变量。识别时忽略空行和从第 1 列开始的整行注释。已导出的证明仍然绑定这些字符。使用不同缩进、额外括号或其他算法结构时，即使程序能运行，当前规则也可能无法识别。
