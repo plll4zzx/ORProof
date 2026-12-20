@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
+CURRENT = "5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd"
+AUDIT_PIN = "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
 WIRE_PIN = "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
 POLICY_PIN = "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
 ENCLOSURE_PIN = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
@@ -117,7 +118,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "aec5e91eaf683fd5edfc1ce8cdcfdf8c82247421b72f307c8760fe360daa73a6"
+    "fb2e6f486e0289053cf23ab766731ca6a826311f90dd927a6ccf54e044b9b346"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1081,7 +1082,65 @@ AUDIT_EDITS = {
 }
 
 
+REVOCATION_SOURCES = {
+    "tests/test_revocation.py": "cb16d3795515621ca8236388d6f6fb4d61ff653df3d0df1a981b31b9a8f98277"
+}
+REVOCATION_EDITS = {
+    "checks/m1.json": [
+        "ca530c01cc4cc6ec3ab0a099600cfe61532a7627bd31750824b26a3465e7e7b4",
+        "213060d2b638d2f4820b8c437eaf554d4befa024d891ed442dc7aace7fd1132b"
+    ],
+    "core/derivation.py": [
+        "392ebf7554d6eb16dfe5829722c1b26a530c709b242212fe1cbcdc37b7d84fee",
+        "329e44ee2614d53c318af1e599e4a49a1382604eca85f62ff390410b22dbf665"
+    ],
+    "core/method_runs.py": [
+        "e570495896155d1f277f583f3abda6d62345ed122e9c3f434706aff4bb3aeedc",
+        "f714d98ebd6ff0ecab82ae4adb15c8cf54d14ef2e57ad288d8e098f5a9818b0e"
+    ],
+    "core/recheck.py": [
+        "55b713e0bea4fb3603042a898fdea121b4bb1cfc3f1026d22ecca774b6ebf4a1",
+        "01132689ff7e875d4a3ac6e2cf5c2f46b1fc3284f5407e59020282bdf6942b53"
+    ],
+    "formal/incremental.py": [
+        "f598ff905eb637c32eaed8ad7ba8b83701d4854c153172f31687b9b31a06224a",
+        "98514d415a5c3c37daca6dc3f4246cf224259e77f67a60059cc2b98407885eea"
+    ],
+    "formal/instances.py": [
+        "38b4cec7a29a2c16b0f2423acf716aa26ccd025354ed153f0ebcd2053bea1a40",
+        "d9d06f6210846ec574a9641d1f5c0a6af7915ddfaf109518aeaf45200b2c6428"
+    ],
+    "formal/loops.py": [
+        "155f8ac949922f2f95dd1cd257e981b9334fe982d6f988c56ea7bd3b506a885d",
+        "7884d8d0407adf6d0266921f4eaaa8ed3cf230fef66c55224212b9dfcac23003"
+    ],
+    "formal/receipts.py": [
+        "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5",
+        "d7b74ed55d803400107b7e0d830aa6e23820bc1b2af521a8cf15f4f6336c2146"
+    ],
+    "frontends/proofs.py": [
+        "09077e1ecfa5745f4ac10dd7953f41b2e8676907c6ce40252342dedac17e562d",
+        "ebc66498817cd0dfa0df352ce69987c18d9ffa7983beb97990574194801b7f63"
+    ],
+    "tests/test_m1.py": [
+        "4b2dc31b65ded6ea9712f5909eaf194b9f7b9e6f7950475f8f2e40244355cac2",
+        "940161ae0b55570b69be8c09e4d3075762abfbb6088afe74b14eeaf39a9d5ea1"
+    ]
+}
+
+
+def audit_inventory(files):
+    previous = dict(files)
+    for name, digest in REVOCATION_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/revocation/"+name, "missing or changed revocation source")
+    for name, (old, new) in REVOCATION_EDITS.items():
+        require(previous.get(name) == new, "/revocation/"+name, "missing or changed revocation binding")
+        previous[name] = old
+    return previous
+
+
 def wire_inventory(files):
+    files = audit_inventory(files)
     previous = dict(files)
     for name, digest in AUDIT_SOURCES.items():
         require(previous.pop(name, None) == digest, "/audit/"+name, "missing or changed audit source")

@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0
+python -B -m checks.freeze --expect 5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd
 ```
 
 ## 2. 当前开发入口
@@ -932,7 +932,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 73 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位和公理审查。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 84 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null

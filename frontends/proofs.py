@@ -62,6 +62,9 @@ def main():
         report = history([load(p) for p in args.plan], data, cold=args.cold, checks=args.checks)
         if args.replay:
             report["replay"] = compare(report, load(args.replay))
+            if report["replay"]["status"] != "matched":
+                report["replay"]["rebuilt_status"] = report["status"]
+                report["status"] = "conflict"
     except Diagnostic as exc:
         report = dict(status="invalid", diagnostic=exc.record())
     except (OSError, UnicodeError) as exc:

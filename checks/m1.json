@@ -242,11 +242,22 @@
     ],
     "S04": [
       "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms",
-      "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives"
+      "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives",
+      "tests.test_revocation.AgentEvidence.test_policy_changes_break_continuity",
+      "tests.test_revocation.DependenciesAndReplay.test_host_withdrawal_survives_empty_request_and_diamond",
+      "tests.test_revocation.DependenciesAndReplay.test_cross_task_withdrawal_and_independent_backup",
+      "tests.test_revocation.DependenciesAndReplay.test_revocation_survives_aborted_revision"
     ],
     "S05": [
       "tests.test_refinement.Refinement.test_timeout_and_forged_receipt",
-      "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation"
+      "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation",
+      "tests.test_revocation.AgentEvidence.test_backend_timeout_disables_agent_reuse_until_reproved",
+      "tests.test_revocation.AgentEvidence.test_forged_backend_report_never_authorizes_reuse",
+      "tests.test_revocation.AgentEvidence.test_cold_failure_and_damaged_live_receipt",
+      "tests.test_revocation.AgentEvidence.test_success_without_transcript_fails_cold_audit",
+      "tests.test_revocation.DependenciesAndReplay.test_batch_rejects_incomplete_audit_and_backend_failures",
+      "tests.test_revocation.DependenciesAndReplay.test_unavailable_sources_and_backend_have_explicit_reasons",
+      "tests.test_revocation.DependenciesAndReplay.test_history_mismatch_is_top_level_conflict"
     ],
     "S06": [
       "tests.test_semantics.TranslationTests.test_omissions",

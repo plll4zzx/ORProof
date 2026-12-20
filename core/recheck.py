@@ -130,6 +130,8 @@ class Review:
             if differences or uncertain:
                 run["status"] = "incomplete" if uncertain else "conflict"
                 run["pending"].append(dict(kind="audit", reason=run["audit"]["status"]))
+                if cold["proof"]["calls"] or cold["status"] == "conflict":
+                    self.prover.clear()
         if run["status"] == "conflict":
             self.prover.clear()
         current = {row["name"]: row["id"] for row in run["proof"]["goals"]}

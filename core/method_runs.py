@@ -41,6 +41,7 @@ class Dependencies:
     def __init__(self, catalog):
         self._nodes = {}
         self._inputs = {}
+        self._withdrawn = frozenset(catalog.withdrawn)
 
         def visit(ref):
             if ref in self._nodes:
@@ -79,7 +80,7 @@ class Dependencies:
                 or not all(type(s) is str for s in removed) or len(removed) != len(set(removed))):
             raise Diagnostic("E_TYPE", "/changes", "unique refs and source replacements", changes)
         causes = {}
-        for ref in removed:
+        for ref in sorted(self._withdrawn.union(removed)):
             if ref not in self._nodes or self._nodes[ref]["kind"] != "entry":
                 raise Diagnostic("E_ENTRY", "/withdrawn", "registered version", ref)
             causes[ref] = [ref]

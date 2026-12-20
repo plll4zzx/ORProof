@@ -608,9 +608,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_wire tests.test_agent 
 
 ## 53. 统一公理审查与退出结论绑定
 
-[当前清单](../../checks/p7.lock.json)保护 632 项。在[输入限额清单](../../tests/p7/p7-wire.lock.json)上增加[公理审查测试](../../tests/test_audit.py)，同步核验内核、分支缓存、受限宿主、工作进程和 M1 用例清单。两份 F0 报告只更新了核验器源码摘要。运输案例使用相同的审计函数，仍按 P7 附加用例管理。
+[公理清单](../../tests/p7/p7-audit.lock.json)保护 632 项。在[输入限额清单](../../tests/p7/p7-wire.lock.json)上增加[公理审查测试](../../tests/test_audit.py)，同步核验内核、分支缓存、受限宿主、工作进程和 M1 用例清单。两份 F0 报告只更新了核验器源码摘要。运输案例使用相同的审计函数，仍按 P7 附加用例管理。
 
 ```powershell
 python -B -m checks.freeze --expect 062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0
 python -B -m unittest tests.test_p7_relocation tests.test_audit tests.test_m1 tests.test_guarded
+```
+
+## 54. 依赖撤销和独立重验失败
+
+[当前清单](../../checks/p7.lock.json)保护 633 项。在[公理清单](../../tests/p7/p7-audit.lock.json)上增加[撤销与失败测试](../../tests/test_revocation.py)，同步核对依赖图、循环与实例核验、Agent 增量重验、历史报告比较和 M1 复核清单。旧回执只能按对应版本比较，不能授权新修订。
+
+```powershell
+python -B -m checks.freeze --expect 5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd
+python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_m1
 ```

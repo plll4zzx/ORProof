@@ -5,7 +5,7 @@ import subprocess
 from core.analysis.flow import value_view
 from core.math import Diagnostic, fields, identity
 from .kernel import ROOT, build, check_module, digest, lake
-from .receipts import index
+from .receipts import checked_result, index
 
 RULE = "orproof.total-loop.v2"
 _UNSAVED = object()
@@ -251,7 +251,9 @@ def _check(graph, source, module):
         built = lake(ROOT, "build", module)
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = checked_result(check_module(ROOT, source, tuple(names)), names)
+        if status == "unknown":
+            return dict(report, status=status, reason="invalid_evidence", program_theorem="open")
     except subprocess.TimeoutExpired:
         return dict(report, status="unknown", reason="backend_timeout", program_theorem="open")
     except (OSError, RuntimeError) as exc:

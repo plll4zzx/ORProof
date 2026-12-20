@@ -1,6 +1,26 @@
 """Audit indexes. A saved receipt never authorizes execution or replaces proof replay."""
 from core.math import SEMANTICS, identity
-from .kernel import ROOT, digest
+from .kernel import APPROVED_AXIOMS, ROOT, audit_result, digest, valid_declarations
+
+
+def valid_audit(names, axioms):
+    """Only complete canonical audits of the current declaration list may be cached."""
+    return (valid_declarations(names) and type(axioms) is dict and set(axioms) == set(names)
+            and all(type(deps) is list and all(type(d) is str and d in APPROVED_AXIOMS for d in deps)
+                    and deps == sorted(set(deps)) for deps in axioms.values()))
+
+
+def checked_result(result, names):
+    """Check the backend's success claim against the declaration transcript."""
+    if type(result) is tuple and len(result) == 3:
+        status, axioms, log = result
+        if type(status) is str and type(axioms) is dict and type(log) is str:
+            if status in ("open", "lean_error", "incomplete_audit", "forbidden_axiom"):
+                return result
+            if (status == "accepted" and valid_audit(names, axioms)
+                    and audit_result(0, log, names) == (status, axioms)):
+                return result
+    return "unknown", {}, ""
 
 
 def statement(source, name):

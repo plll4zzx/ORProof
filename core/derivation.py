@@ -21,6 +21,7 @@ class Derivation:
     def add(self, name, kind, statement, status, parents=(), **details):
         if name in self.nodes:
             raise Diagnostic("E_DUPLICATE", "/nodes", "unique node name", name)
+        parents = tuple(parents)
         key = self.key(kind, statement, parents)
         # Failed attempts cannot have the same evidence identity as accepted ones.
         self.nodes[name] = dict(kind=kind, statement=deepcopy(statement), parents=list(parents), status=status,
@@ -45,6 +46,7 @@ class Derivation:
 
     def resolve(self, name, claim, alternatives):
         """Each proof must target exactly the host goal. Keep unused alternatives visible."""
+        alternatives = tuple(alternatives)
         if not alternatives:
             raise Diagnostic("E_COVERAGE", "/goals/" + name, "at least one proof path", [])
         selected = None
