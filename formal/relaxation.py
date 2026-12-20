@@ -6,7 +6,7 @@ from core.math import Diagnostic, canonical
 from core.search.boxes import Ledger
 from core.search.relaxation import verify_step
 from .analysis import Encoder, Number
-from .kernel import ROOT, build, check_module, digest, lake
+from .kernel import ROOT, audited_module, build, check_module, digest, lake
 
 
 def _scaled(value, scale):
@@ -198,7 +198,7 @@ def _audit(transfer, source, names, scale, scope, success):
         built = lake(ROOT, "build", "ORProof.Dual")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(evidence, status="unknown", reason="backend_unavailable", detail=str(exc))
     return dict(evidence, status=success if status == "accepted" else status,

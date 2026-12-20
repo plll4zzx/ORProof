@@ -48,7 +48,7 @@ def certify(raw, *, candidate=None, witness=None, replay=None):
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Mps")
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, module, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, module, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/declaration", "accepted", log[-1600:])
     view = reify(ir)

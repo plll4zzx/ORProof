@@ -5,7 +5,7 @@ from math import lcm
 
 from core.analysis import replay_class_lower
 from core.math import Diagnostic, Vector, scalar
-from .kernel import ROOT, build, check_module, digest
+from .kernel import ROOT, audited_module, build, check_module, digest
 
 
 @dataclass(frozen=True)
@@ -170,7 +170,7 @@ def verify_floor(task, instance, certificate, *, limit=100000):
         return result
     source, names, scale = render(task, instance, result["certificate"])
     version = build(ROOT)
-    status, axioms, log = check_module(ROOT, source, names)
+    status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     return dict(result, status="kernel_lower_checked" if status == "accepted" else status,
                 kernel=dict(target_source=source, target_sha256=digest(source), toolchain=version,
                             axioms=axioms, scale=scale, encoding="trusted", implementation="open",

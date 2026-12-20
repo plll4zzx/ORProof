@@ -10,7 +10,7 @@ from core.math import Diagnostic, canonical, fields, identity, load
 from core.program import lower
 from formal.analysis import verify_floor
 from formal.indexed import expr, require
-from formal.kernel import ROOT, check_module, digest
+from formal.kernel import ROOT, audited_module, check_module, digest
 from formal.loops import check_generated, validate_graph
 from frontends.analysis import inputs
 from frontends.program_text import parse
@@ -233,7 +233,7 @@ def _link(task, instance, proof, floor, composition):
                     declarations=names, toolchain=proof["toolchain"])
     try:
         expected = [node["name"] for node in proof["graph"]["nodes"]] + names
-        status, axioms, log = check_module(ROOT, module, expected)
+        status, axioms, log = audited_module(ROOT, module, expected, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(evidence, status="unknown", reason="backend_unavailable", detail=str(exc))
     return dict(evidence, status="proved" if status == "accepted" else status, axioms=axioms,

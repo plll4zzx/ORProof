@@ -94,7 +94,7 @@ def prove(raw, *, replay=None, **options):
     built = kernel.lake(kernel.ROOT,"build","ORProof.Separation")
     if built.returncode:
         raise RuntimeError(built.stdout[-1400:])
-    status, axioms, log = kernel.check_module(kernel.ROOT,module,names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT,module,names)
     if status!="accepted":
         raise Diagnostic("E_KERNEL","/trace","checked Lean derivation",log[-1700:])
     libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))

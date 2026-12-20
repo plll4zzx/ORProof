@@ -177,7 +177,7 @@ def _certify(spec, report, *, emitted=None):
     built = kernel.lake(kernel.ROOT,"build","ORProof.Reformulation" if mapped else "ORProof.Gap")
     if built.returncode:
         raise RuntimeError(built.stdout[-1500:])
-    status,axioms,log = kernel.check_module(kernel.ROOT,module,names)
+    status,axioms,log = kernel.audited_module(kernel.ROOT,module,names)
     if status!="accepted":
         raise Diagnostic("E_KERNEL","/gap","accepted and audited Lean module",log[-1700:])
     require(("selectedRatio" in axioms)==(report["status"]=="awaiting_lean"),"/status","root theorem",report["status"])

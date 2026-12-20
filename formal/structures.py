@@ -1,6 +1,6 @@
 """Lower a typed user rule to an abstract Lean theorem and a checked application."""
 from core.math import Diagnostic
-from .kernel import ROOT, build, check_module, digest
+from .kernel import ROOT, audited_module, build, check_module, digest
 
 
 def _variables(n):
@@ -98,7 +98,7 @@ def check_rule(rule, instance=None):
                 return dict(report, status="refuted_law", diagnostic=dict(
                     code="E_LAW", path=f"/laws/{name}", counterexample=example))
     version = build(ROOT)
-    status, axioms, log = check_module(ROOT, source, declarations)
+    status, axioms, log = audited_module(ROOT, source, declarations, backend=check_module)
     if status == "accepted":
         report["capabilities"]["kernel_checked"] = True
         status = "instantiated" if instance else "conditional"

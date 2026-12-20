@@ -131,7 +131,7 @@ def check(current, execution, text):
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Audit", "ORProof.Monitor", *modules)
     if built.returncode:
         raise Diagnostic("E_KERNEL", "/trace", "trace dependencies", "build failed")
-    status, axioms, _ = kernel.check_module(kernel.ROOT, source, names)
+    status, axioms, _ = kernel.audited_module(kernel.ROOT, source, names)
     if status!="accepted" or set(axioms)!=set(names):
         raise Diagnostic("E_KERNEL", "/trace", "complete execution proof", status)
     return dict(status="proved", theorem="Observed.checked", scope="single_execution",

@@ -14,6 +14,10 @@ class DocumentationMigration(TestCase):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         self.assertEqual(PIN, moved.CURRENT)
         self.assertEqual(freeze._stamp(lock["files"]), moved.CURRENT)
+        path_audit = moved.path_audit_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(path_audit), moved.PATH_AUDIT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-path-audit.lock.json").read_bytes()),
+                         dict(lock, files=path_audit, id=moved.PATH_AUDIT_PIN))
         revocation = moved.revocation_inventory(lock["files"])
         self.assertEqual(freeze._stamp(revocation), moved.REVOCATION_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-revocation.lock.json").read_bytes()),
@@ -204,7 +208,7 @@ class DocumentationMigration(TestCase):
 
     def test_unreviewed_development_edits(self):
         inventory, _ = freeze.inventory(ROOT)
-        for name in [*moved.PATH_AUDIT_EDITS, *moved.REVOCATION_SOURCES, *moved.REVOCATION_EDITS, *moved.AUDIT_SOURCES, *moved.AUDIT_EDITS, *moved.WIRE_SOURCES, *moved.WIRE_EDITS, *moved.POLICY_SOURCES, *moved.POLICY_EDITS, *moved.ENCLOSURE_SOURCES, *moved.ENCLOSURE_EDITS, *moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
+        for name in [*moved.GATE_SOURCES, *moved.GATE_EDITS, *moved.PATH_AUDIT_EDITS, *moved.REVOCATION_SOURCES, *moved.REVOCATION_EDITS, *moved.AUDIT_SOURCES, *moved.AUDIT_EDITS, *moved.WIRE_SOURCES, *moved.WIRE_EDITS, *moved.POLICY_SOURCES, *moved.POLICY_EDITS, *moved.ENCLOSURE_SOURCES, *moved.ENCLOSURE_EDITS, *moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
                      *moved.STOP_SOURCES, *moved.STOP_EDITS,
                      *moved.REGRESSION_SOURCES, *moved.REGRESSION_EDITS,
                      *moved.DIMENSIONS_SOURCES, *moved.DIMENSIONS_EDITS, *moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND, *moved.BRANCH_METHODS, *moved.FACE_LINK, *moved.FACE_TRIAL, *moved.BRANCH_TRIAL,
@@ -224,7 +228,7 @@ class DocumentationMigration(TestCase):
 
     def test_recent_sources_cannot_be_omitted_in_historical_reconstruction(self):
         files = json.loads((ROOT / freeze.LOCK).read_bytes())["files"]
-        for name in (*moved.PATH_AUDIT_EDITS, *moved.REVOCATION_SOURCES, *moved.REVOCATION_EDITS, *moved.AUDIT_SOURCES, *moved.AUDIT_EDITS, *moved.WIRE_SOURCES, *moved.WIRE_EDITS, *moved.POLICY_SOURCES, *moved.POLICY_EDITS, *moved.ENCLOSURE_SOURCES, *moved.ENCLOSURE_EDITS, *moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
+        for name in (*moved.GATE_SOURCES, *moved.GATE_EDITS, *moved.PATH_AUDIT_EDITS, *moved.REVOCATION_SOURCES, *moved.REVOCATION_EDITS, *moved.AUDIT_SOURCES, *moved.AUDIT_EDITS, *moved.WIRE_SOURCES, *moved.WIRE_EDITS, *moved.POLICY_SOURCES, *moved.POLICY_EDITS, *moved.ENCLOSURE_SOURCES, *moved.ENCLOSURE_EDITS, *moved.SOUND_SOURCES, *moved.SOUND_EDITS, *moved.QUEUE_SOURCES, *moved.QUEUE_EDITS, *moved.FRONTIER_SOURCES, *moved.FRONTIER_EDITS, *moved.CHANGE_SOURCES, *moved.CHANGE_EDITS, *moved.MONITOR_SOURCES, *moved.MONITOR_EDITS, *moved.CUT_SOURCES, *moved.CUT_EDITS, *moved.SURFACE_SOURCES, *moved.SURFACE_EDITS, *moved.STRUCTURED_SOURCES, *moved.STRUCTURED_EDITS, *moved.TABLE_SOURCES, *moved.TABLE_EDITS, *moved.REVIEW_EDITS, *moved.FRAME_SOURCES, *moved.FRAME_EDITS,
                      *moved.STOP_SOURCES, *moved.STOP_EDITS,
                      *moved.REGRESSION_SOURCES, *moved.REGRESSION_EDITS,
                      *moved.DIMENSIONS_SOURCES, *moved.DIMENSIONS_EDITS, *moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND):

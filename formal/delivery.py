@@ -68,7 +68,7 @@ def certify(binding, point, decision):
     build = kernel.lake(kernel.ROOT, "build", "ORProof.Delivery")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, source, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/delivery", "source equivalence and original exit", log[-1800:])
     libs = {k: kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))

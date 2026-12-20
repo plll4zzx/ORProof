@@ -29,7 +29,7 @@ def audit(generator, attempts):
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Frontier")
     if built.returncode:
         raise Diagnostic("E_KERNEL", "/frontier", "compiled frontier semantics", built.stdout[-600:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, source, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
     if status != "accepted" or set(axioms) != set(names):
         raise Diagnostic("E_KERNEL", "/frontier", "audited conditional rules", [status,log[-600:]])
     attempts.append(dict(module=kernel.digest(source), declarations=names, status=status))

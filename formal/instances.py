@@ -4,8 +4,7 @@ import subprocess
 
 from core.derivation import Derivation
 from core.math import Diagnostic, SEMANTICS, identity
-from .kernel import ROOT, build, check_module, digest, valid_declarations
-from .receipts import checked_result, valid_audit
+from .kernel import ROOT, audited_module, build, check_module, digest, valid_audit, valid_declarations
 
 COMMON = ("formal/ORProof/Audit.lean", "formal/lean-toolchain", "formal/lakefile.toml",
           "formal/lake-manifest.json", "formal/kernel.py", "formal/instances.py", "formal/receipts.py",
@@ -77,12 +76,11 @@ class Batch:
         if len(self.work["checked"]) >= self.checks:
             return finish("unknown", "deferred", reason="check_budget")
         try:
-            result = check_module(ROOT, source, tuple(declarations))
+            status, axioms, log = audited_module(ROOT, source, declarations, backend=check_module)
         except subprocess.TimeoutExpired:
             return finish("unknown", "checked", reason="backend_timeout")
         except (OSError, RuntimeError):
             return finish("unknown", "checked", reason="backend_error")
-        status, axioms, log = checked_result(result, declarations)
         if status == "unknown":
             return finish("unknown", "checked", reason="invalid_evidence")
         if status != "accepted":

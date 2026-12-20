@@ -127,7 +127,7 @@ def certify(raw, *, candidate=None, prior=None, replay=None):
     built = kernel.lake(kernel.ROOT,"build","ORProof.Semantics")
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, source, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
     if status!="accepted":
         raise Diagnostic("E_KERNEL","/declaration","accepted",log[-1600:])
     scope = dict(input=sha256(raw).hexdigest(), ir=ir.id, problem=ir.instance.problem.id,

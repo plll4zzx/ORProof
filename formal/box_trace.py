@@ -137,7 +137,7 @@ def generate(current, execution, unit):
 
 def check(current,execution,unit):
     code, names, goals = generate(current,execution,unit)
-    status, axioms, log = kernel.check_module(kernel.ROOT,code,names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT,code,names)
     require(status=="accepted" and set(axioms)==set(names), "E_KERNEL","/frontier",
             "verified instance region premises", [status,log[-800:]])
     return dict(status="proved", scope="instance_region_premises", family="open", unit=unit,

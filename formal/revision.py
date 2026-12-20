@@ -172,18 +172,16 @@ def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
         env = environment(version)
         key = (current.task_ref, current.instance.id, current.analysis.id, code, tuple(names),
                identity("verification-environment.v1", [env, result["source_check"]]))
-        if session is not None and key in session:
+        if session is not None and key in session and kernel.valid_audit(names, session[key]):
             axioms = deepcopy(session[key])
         else:
             if result["source_check"]:
                 build = kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask")
                 if build.returncode:
                     raise RuntimeError(build.stdout[-1200:])
-            status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+            status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
             if status != "accepted":
                 raise Diagnostic("E_KERNEL", "/proof", "instance declarations and audit", log[-1500:])
-            if session is not None and result["status"] == "proved":
-                session[key] = deepcopy(axioms)
         if any(b.op=="frontier" for p in current.revision.program.procedures for b in p.blocks):
             from formal.box_trace import check as check_regions
             result["regions"] = check_regions(current,execution,result["unit"])
@@ -197,6 +195,10 @@ def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
                       reference=current.analysis.reference_id, module=kernel.digest(code), toolchain=version,
                       axioms=axioms, family="open", execution="trusted_interpreter",
                       translation="lean_vector_instance" if result["source_check"] else "trusted")
-        return dict(result, id=identity("orproof.instance-exit.v1", result))
+        receipt = dict(result, id=identity("orproof.instance-exit.v1", result))
+        # A failed region, trace or local check must not seed the next revision.
+        if session is not None and result["status"] == "proved":
+            session[key] = deepcopy(axioms)
+        return receipt
 
     return verify

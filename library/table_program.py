@@ -3,7 +3,7 @@ import json
 import subprocess
 
 from core.math import Diagnostic, Vector, elaborate
-from formal.kernel import ROOT, check_module, digest, lake
+from formal.kernel import ROOT, audited_module, check_module, digest, lake
 from formal.structured import emit, need
 
 INPUTS = {"n": ("n", "Nat", None), "capacity": ("W", "Nat", None),
@@ -67,7 +67,7 @@ def check_translation(program, *, source_text=None):
         built = lake(ROOT, "build", "ORProof.TableCorrect")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, NAMES)
+        status, axioms, log = audited_module(ROOT, source, NAMES, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(result, reason="backend_unavailable", detail=str(exc))
     if status != "accepted":
@@ -154,7 +154,7 @@ def _check_source(code, text):
         built = lake(ROOT, "build", "ORProof.TableSource")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, _ = check_module(ROOT, source, NAMES + SOURCE_NAMES)
+        status, axioms, _ = audited_module(ROOT, source, NAMES + SOURCE_NAMES, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired):
         return dict(record, reason="backend_unavailable")
     if status != "accepted":

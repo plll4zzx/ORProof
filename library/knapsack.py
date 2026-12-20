@@ -8,7 +8,7 @@ import sys
 from core.math import Diagnostic, Vector, canonical, elaborate, fields, identity, load
 from core.program import lower, replay, run
 from formal.indexed import require
-from formal.kernel import ROOT, build, check_module, digest, lake
+from formal.kernel import ROOT, audited_module, build, check_module, digest, lake
 from frontends.analysis import inputs
 from frontends.program_text import parse
 from library import table_program
@@ -224,7 +224,7 @@ def verify_table(instance, table, chosen, *, used=None, writes=None):
         built = lake(ROOT, "build", "ORProof.KnapsackLoop")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, NAMES)
+        status, axioms, log = audited_module(ROOT, source, NAMES, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(result, status="unknown", reason="backend_unavailable", detail=str(exc))
     if status == "accepted":

@@ -3,7 +3,7 @@ from math import lcm
 import subprocess
 
 from core.math import scalar
-from .kernel import ROOT, build, check_module, digest
+from .kernel import ROOT, audited_module, build, check_module, digest
 
 
 def _rat(x):
@@ -76,7 +76,7 @@ def verify(checked):
                   translation="trusted")
     try:
         version = build(ROOT)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(result, status="unknown", detail=str(exc))
     return dict(result, status="kernel_envelope_checked" if status == "accepted" else status,

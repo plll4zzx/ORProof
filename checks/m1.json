@@ -238,7 +238,9 @@
       "tests.test_audit.Audit.test_same_policy_for_transport_and_shipping",
       "tests.test_audit.Audit.test_invalid_audit_does_not_enter_cache",
       "tests.test_audit.Audit.test_only_matching_exit_can_authorize_result",
-      "tests.test_audit.Audit.test_guarded_result_requires_bound_audit"
+      "tests.test_audit.Audit.test_guarded_result_requires_bound_audit",
+      "tests.test_backend_gate.ModuleGate.test_exact_names_and_trusted_status_vocabulary",
+      "tests.test_backend_gate.ModuleGate.test_kernel_positive_and_open_remain_distinct"
     ],
     "S04": [
       "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms",
@@ -246,7 +248,8 @@
       "tests.test_revocation.AgentEvidence.test_policy_changes_break_continuity",
       "tests.test_revocation.DependenciesAndReplay.test_host_withdrawal_survives_empty_request_and_diamond",
       "tests.test_revocation.DependenciesAndReplay.test_cross_task_withdrawal_and_independent_backup",
-      "tests.test_revocation.DependenciesAndReplay.test_revocation_survives_aborted_revision"
+      "tests.test_revocation.DependenciesAndReplay.test_revocation_survives_aborted_revision",
+      "tests.test_backend_gate.ModuleGate.test_failed_followup_cannot_seed_instance_cache"
     ],
     "S05": [
       "tests.test_refinement.Refinement.test_timeout_and_forged_receipt",
@@ -262,7 +265,11 @@
       "tests.test_revocation.PathEvidence.test_inconsistent_composition_keeps_no_new_entries",
       "tests.test_revocation.PathEvidence.test_interrupted_path_audit_requires_fresh_module",
       "tests.test_revocation.PathEvidence.test_path_cli_reports_backend_failure_without_claim",
-      "tests.test_revocation.PathEvidence.test_local_lemmas_use_the_same_audit"
+      "tests.test_revocation.PathEvidence.test_local_lemmas_use_the_same_audit",
+      "tests.test_backend_gate.ModuleGate.test_adapter_inventory_has_no_unchecked_runner_calls",
+      "tests.test_backend_gate.ModuleGate.test_exit_status_and_transport_failure",
+      "tests.test_backend_gate.ModuleGate.test_unreadable_output_on_direct_audit_paths",
+      "tests.test_backend_gate.ModuleGate.test_invalid_backend_cannot_close_domain_results"
     ],
     "S06": [
       "tests.test_semantics.TranslationTests.test_omissions",

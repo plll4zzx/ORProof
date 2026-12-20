@@ -152,7 +152,7 @@ def certify(raw, proposal, request, *, recipe=None, replay=None, resume=None, ti
         raise RuntimeError(built.stdout[-1200:])
     checking = perf_counter_ns()
     if session is None:
-        status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+        status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
         if status != "accepted":
             raise Diagnostic("E_KERNEL", "/branch", "audited goal and global bounds", log[-1800:])
     else:

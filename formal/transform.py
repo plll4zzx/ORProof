@@ -6,7 +6,7 @@ from core.math import Diagnostic, Vector, scalar
 from core.transforms import Affine, bind
 from core.transforms.lift import lift
 from .analysis import Encoder, Number
-from .kernel import ROOT, build, check_module, digest, lake
+from .kernel import ROOT, audited_module, build, check_module, digest, lake
 
 GENERIC = ["ORProof.Transform." + s for s in ("forwardTrans", "recoveryTrans", "liftBound", "liftEmpty")]
 
@@ -244,7 +244,7 @@ def verify(instance, plan, evidence, *, goal="inspect", unit="cost", box=None, l
         built = lake(ROOT, "build", "ORProof.Transform")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(report, status="unknown", reason="backend_unavailable", detail=str(exc))
     return dict(report, status="kernel_transform_checked" if status == "accepted" else status,

@@ -2,7 +2,7 @@
 import subprocess
 
 from core.math import Diagnostic
-from .kernel import ROOT, build, check_module, digest, lake
+from .kernel import ROOT, audited_module, build, check_module, digest, lake
 
 
 def render(distances, routes, actions, costs, symmetric, complete):
@@ -80,7 +80,7 @@ def verify(distances, routes, actions, costs, symmetric, complete):
         built = lake(ROOT, "build", "ORProof.Reversal")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(evidence, status="unknown", reason="backend_unavailable", detail=str(exc))
     return dict(evidence, status="kernel_checked" if status == "accepted" else status,

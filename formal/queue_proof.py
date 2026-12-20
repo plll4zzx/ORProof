@@ -544,7 +544,7 @@ def certify(current, execution, text=None):
     code, names, info = generate(current, execution)
     built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold")
     require(not built.returncode, "E_KERNEL", "/queue", "compiled queue semantics", built.stdout[-600:])
-    status, axs, log = kernel.check_module(kernel.ROOT, code, names)
+    status, axs, log = kernel.audited_module(kernel.ROOT, code, names)
     require(
         status == "accepted" and set(axs) == set(names),
         "E_KERNEL",

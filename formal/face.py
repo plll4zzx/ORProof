@@ -50,7 +50,7 @@ def certify(model, leaf, proof):
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Face", "ORProof.Audit")
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/face", "conditional coordinate equalities", log[-1800:])
     return dict(module=kernel.digest(code), axioms=axioms, evidence=identity("face.proof", proof),

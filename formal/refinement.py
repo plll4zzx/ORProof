@@ -7,7 +7,7 @@ from core.math import Diagnostic, canonical, identity, loads
 from core.problem import Instance
 from core.program import run
 from core.program.implementation import binding, interpreter
-from .kernel import ROOT, check_module, digest, lake
+from .kernel import ROOT, audited_module, check_module, digest, lake
 from .receipts import statement
 
 SCHEMA = "orproof.refinement.v1"
@@ -41,7 +41,7 @@ def _artifact(adapter, program, task, proof, supplied):
         built = lake(ROOT, "build", "ORProof.Refinement")
         if built.returncode:
             raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, declarations)
+        status, axioms, log = audited_module(ROOT, source, declarations, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(export, refinement="unknown", reason="backend_unavailable", detail=str(exc))
     if status != "accepted":
@@ -84,7 +84,7 @@ def _sample(adapter, program, task, instance, export, fuel, limit):
     call = adapter.observe(task, checked)
     command = f'#eval IO.println ("ORPROOF_SAMPLE " ++ (Lean.toJson ({call})).compress)\n'
     try:
-        status, _, log = check_module(ROOT, export["source"] + command, list(export["axioms"]))
+        status, _, log = audited_module(ROOT, export["source"] + command, list(export["axioms"]), backend=check_module)
         lines = [s[len("ORPROOF_SAMPLE "):] for s in log.splitlines() if s.startswith("ORPROOF_SAMPLE ")]
         if status != "accepted" or len(lines) != 1:
             return dict(row, reason="evaluation_failed", log=log)

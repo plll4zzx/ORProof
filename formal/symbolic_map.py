@@ -104,7 +104,7 @@ def certify(raw, recipe=None, *, candidate=None, proposal=None, replay=None, goa
     build = kernel.lake(kernel.ROOT, "build", "ORProof.Mps", "ORProof.SymbolicMap")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/map", "accepted map and bound", log[-2400:])
     libs = {n: kernel.digest((kernel.ROOT/"ORProof"/(n+".lean")).read_text(encoding="utf8"))

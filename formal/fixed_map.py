@@ -96,7 +96,7 @@ def certify(raw, recipe, *, goal="inspect", backend="finite", candidate=None, re
     built = kernel.lake(kernel.ROOT,"build","ORProof.FixedMap")
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT,code,names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT,code,names)
     if status!="accepted":
         raise Diagnostic("E_KERNEL","/map","audited map and original conclusion",log[-2000:])
     libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))

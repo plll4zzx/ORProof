@@ -4,7 +4,6 @@ from copy import deepcopy
 from core.math import Diagnostic, identity
 from . import kernel
 from .path_goals import Generator
-from .receipts import checked_result
 
 
 def environment():
@@ -31,8 +30,7 @@ def _batch(header, statements, attempts, dependencies):
     code = header + "".join(statements.values())
     code += "".join(f"run_cmd ORProof.audit `{name}\n" for name in statements)
     names = tuple(statements)
-    result = kernel.check_module(kernel.ROOT, code, names)
-    status, axioms, log = checked_result(result, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
     attempts.append(dict(module=kernel.digest(code),declarations=list(names),status=status))
     if status == "unknown":
         raise Diagnostic("E_KERNEL", "/paths", "complete and consistent Lean audit", "invalid_evidence")

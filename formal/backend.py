@@ -6,7 +6,7 @@ from core.backends import replay
 from core.backends.numeric import _value
 from core.math import Diagnostic, scalar
 from core.search.relaxation import derive, verify_step
-from .kernel import ROOT, build, check_module, digest, lake
+from .kernel import ROOT, audited_module, build, check_module, digest, lake
 from .relaxation import _coordinates, _original, _scaled, _source
 
 
@@ -98,7 +98,7 @@ def verify(instance, certificate, *, unit="cost"):
             built = lake(ROOT, "build", "ORProof.Dual")
             if built.returncode:
                 raise RuntimeError(built.stdout)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(proof, status="unknown", reason="kernel_unavailable", detail=str(exc))
     return dict(proof, status="kernel_evidence_checked" if status == "accepted" else status,

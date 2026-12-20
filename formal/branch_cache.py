@@ -37,9 +37,11 @@ def _compile(module, source, imports, expected):
         inp.write_bytes(source.encode("utf8"))
         run = kernel.lake(kernel.ROOT, "env", "lean", "-R", str(work), "-o", str(out), str(inp),
                           module_dir=work)
-        status, axioms = kernel.audit_result(run.returncode, run.stdout, expected)
+        output = getattr(run, "stdout", None)
+        status, axioms = kernel.audit_result(getattr(run, "returncode", None), output, expected)
         if status != "accepted" or not out.is_file():
-            log = "\n".join(line for line in run.stdout.splitlines() if not line.startswith("ORPROOF_AXIOMS "))
+            lines = output.splitlines() if type(output) is str else []
+            log = "\n".join(line for line in lines if not line.startswith(kernel.MARKER))
             reason = "missing compiled module" if status == "accepted" else status
             raise Diagnostic("E_KERNEL", "/revision", "accepted Lean module", reason+" "+log[:1800])
         return out.read_bytes(), {expected[n]: deps for n, deps in axioms.items()}

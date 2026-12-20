@@ -6,8 +6,8 @@ import subprocess
 from core.math import Diagnostic, identity
 from core.program.implementation import interpreter
 from . import loops
-from .kernel import ROOT, digest, lake
-from .receipts import index, valid_audit
+from .kernel import ROOT, digest, lake, valid_audit
+from .receipts import index
 
 
 def _projection(program, scalar):

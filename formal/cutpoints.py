@@ -83,8 +83,8 @@ def verify(adapter, current, generator, report, attempts, cache):
         built = kernel.lake(kernel.ROOT, "build", adapter.MODULE)
         if built.returncode:
             return dict(record, reason="build_failed")
-        status, axioms, _ = kernel.check_module(kernel.ROOT, source, names)
-    if status == "accepted" and set(axioms) != set(names):
+        status, axioms, _ = kernel.audited_module(kernel.ROOT, source, names)
+    if status == "unknown" or (status == "accepted" and not kernel.valid_audit(names, axioms)):
         status = "incomplete_audit"
     attempts.append(dict(module=module, declarations=names, status="reused" if reused else status))
     if status != "accepted":

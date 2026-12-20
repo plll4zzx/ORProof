@@ -1,6 +1,6 @@
 """Prove a reserve lower bound for every allocation of the selected requests."""
 from core.math import Diagnostic, scalar
-from .kernel import ROOT, build, check_module, digest
+from .kernel import ROOT, audited_module, build, check_module, digest
 
 
 def render(selection, *, direct=False):
@@ -53,7 +53,7 @@ def render(selection, *, direct=False):
 def verify(selection):
     source, edges = render(selection)
     version = build(ROOT)
-    status, axioms, log = check_module(ROOT, source, ("reserveFloor", "checkedReserve"))
+    status, axioms, log = audited_module(ROOT, source, ("reserveFloor", "checkedReserve"), backend=check_module)
     return dict(status="kernel_checked" if status == "accepted" else status,
                 subject=selection.context.subject, selection=selection.id, group=selection.group,
                 resources=selection.neighbors, demand=selection.demand, regular=selection.regular,

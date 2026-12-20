@@ -134,7 +134,7 @@ def certify(raw, recipe, receipt, choice, reply):
     build = kernel.lake(kernel.ROOT, "build", "ORProof.FaceLink", "ORProof.Mps", "ORProof.Audit")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/face-link", "task-linked coordinates", log[-1800:])
     link = dict(branch=receipt["id"], binding=reason["binding"], path=proposed["path"],

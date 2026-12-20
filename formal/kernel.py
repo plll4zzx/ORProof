@@ -55,6 +55,8 @@ def valid_declarations(names):
 
 def audit_result(code, log, declarations):
     """Validate the whole transcript, keeping failed rows only as diagnostic hints."""
+    if type(log) is not str:
+        return "lean_error", {}
     names = () if isinstance(declarations, str) else tuple(declarations)
     axioms = {}
     malformed = not valid_declarations(names)
@@ -86,7 +88,42 @@ def audit_result(code, log, declarations):
     return status, axioms
 
 
+def valid_audit(names, axioms):
+    """Only complete canonical audits of the current declaration list may be cached."""
+    return (valid_declarations(names) and type(axioms) is dict and set(axioms) == set(names)
+            and all(type(deps) is list and all(type(d) is str and d in APPROVED_AXIOMS for d in deps)
+                    and deps == sorted(set(deps)) for deps in axioms.values()))
+
+
+def _checked_result(result, names):
+    """Check the backend's success claim against the declaration transcript."""
+    if type(result) is tuple and len(result) == 3:
+        status, axioms, log = result
+        if type(status) is str and type(axioms) is dict and type(log) is str:
+            if status in ("open", "lean_error", "incomplete_audit", "forbidden_axiom"):
+                return result
+            if (status == "accepted" and valid_audit(names, axioms)
+                    and audit_result(0, log, names) == (status, axioms)):
+                return result
+    return "unknown", {}, "invalid_evidence"
+
+
+def audited_module(root, source, declarations, *, backend=None):
+    """Authorize a result only after comparing the complete audit with the requested names.
+
+    The runner owns process exit and timeout handling. A transport error is
+    not a mathematical failure. Propagate it to the calling policy, and never
+    pass arbitrary backend verdicts through to domain-level status fields.
+    """
+    names = () if isinstance(declarations, str) else tuple(declarations)
+    if not valid_declarations(names):
+        return "incomplete_audit", {}, "Expected nonempty, distinct Lean declaration names"
+    run = check_module if backend is None else backend
+    return _checked_result(run(root, source, names), names)
+
+
 def check_module(root, source, declarations):
+    """Raw process adapter. Domain code consumes audited_module, never this tuple directly."""
     declarations = () if isinstance(declarations, str) else tuple(declarations)
     if not valid_declarations(declarations):
         return "incomplete_audit", {}, "Expected nonempty, distinct Lean declaration names"
@@ -94,12 +131,16 @@ def check_module(root, source, declarations):
         if root != ROOT:
             raise RuntimeError("unsupported isolated module")
         result = transport.get()(("check", *declarations), source)
-        log = result.stdout
+        path = None
     else:
         with tempfile.TemporaryDirectory(dir=root / ".lake") as work:
             path = Path(work) / "Replay.lean"
             path.write_bytes(source.encode("utf-8"))
             result = lake(root, "env", "lean", str(path.relative_to(root)))
-            log = result.stdout.replace(str(path.relative_to(root)), "Replay.lean")
-    status, axioms = audit_result(result.returncode, log, declarations)
+    log = getattr(result, "stdout", None)
+    if type(log) is not str:
+        return "lean_error", {}, "Missing Lean output"
+    if path is not None:
+        log = log.replace(str(path.relative_to(root)), "Replay.lean")
+    status, axioms = audit_result(getattr(result, "returncode", None), log, declarations)
     return status, axioms, log

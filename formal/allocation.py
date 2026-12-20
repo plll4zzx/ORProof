@@ -4,7 +4,7 @@ import subprocess
 
 from core.math import Diagnostic
 from core.search.boxes import Ledger
-from .kernel import ROOT, build, check_module, digest
+from .kernel import ROOT, audited_module, build, check_module, digest
 from .relaxation import _coordinates, _original
 
 
@@ -95,7 +95,7 @@ def verify(root, lower=None, answer=None):
                     translation="trusted", scope="instance")
     try:
         version = build(ROOT)
-        status, axioms, log = check_module(ROOT, source, names)
+        status, axioms, log = audited_module(ROOT, source, names, backend=check_module)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(evidence, status="unknown", detail=str(exc))
     return dict(evidence, status=status, toolchain=version, axioms=axioms, log="" if status == "accepted" else log)

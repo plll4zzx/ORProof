@@ -91,7 +91,7 @@ def certify(raw, recipe, receipt, choice, reply, link):
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
     ready = perf_counter_ns()
-    status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/strict", "leaf, tree and transfer", log[-2000:])
     done = perf_counter_ns()

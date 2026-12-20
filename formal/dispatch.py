@@ -32,7 +32,7 @@ def certify(report):
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Dispatch")
     if built.returncode:
         raise RuntimeError(built.stdout[-1400:])
-    status, axioms, log = kernel.check_module(kernel.ROOT, module, names)
+    status, axioms, log = kernel.audited_module(kernel.ROOT, module, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/dispatch", "audited synthetic admission trace", log[-1300:])
     sources = ["ORProof/Dispatch.lean", "ORProof/Audit.lean", "dispatch.py", "../core/decision.py",

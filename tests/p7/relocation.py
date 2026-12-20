@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
+CURRENT = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
+PATH_AUDIT_PIN = "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
 REVOCATION_PIN = "5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd"
 AUDIT_PIN = "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
 WIRE_PIN = "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
@@ -119,7 +120,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ce68acc7a91ed5ac5c4baf82c19e98f242a96c12ccf914b0a75fb77940edb5e1"
+    "a49f898ffce42849727e87bcb363632adbbe0d42be0d3b2fffdee761ff5a1a30"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1158,7 +1159,201 @@ PATH_AUDIT_EDITS = {
 }
 
 
+GATE_SOURCES = {
+    "tests/test_backend_gate.py": "07ba9032438e2fc1397eff2792c0a8185b53da52897bbcb7fe751e89f349d260"
+}
+GATE_EDITS = {
+    "checks/m1.json": [
+        "67c8474004830add12219e318195ba1957178fd1a5d18ad5415a7d4b90cb77b3",
+        "ba794abe6d22af324881323f818dcf5e8fad45f7176c265a8c04509a5ffbc865"
+    ],
+    "formal/allocation.py": [
+        "111a445799d6bd790f7a196d4a3fe8f58cd79d35dc1f9a55f6e8334c80429cae",
+        "e5b89ae2d1d1860c9fdca826ba3de266f515b0322543854fae17c0470ae12ab3"
+    ],
+    "formal/analysis.py": [
+        "cf9119314d305e1af16dce46c48e1ab4e03e8423ab273d737d065cbc32dec8ff",
+        "cd9a21176df29b885fc15738249944c74f381e219d6671027d993efe573fb09d"
+    ],
+    "formal/backend.py": [
+        "9393721d113b0d8c0e737b2286d8b1095d71b8ff3ec4526ca3e2936e5edfe40a",
+        "3bdafc1445f280255aab1497a3a1265c83720212ae017b8488b03be231d53302"
+    ],
+    "formal/box_trace.py": [
+        "2d8526b237d7293d464c2fe21774c48811cb36e77976a63962872d14d191c6e2",
+        "3cd8b84ef9fe11a2b49b73fffb87e293129f4ab9c592042c1c799ce94b99ca91"
+    ],
+    "formal/branch_bound.py": [
+        "65cf9ab3d4ec8a01452b0accff0d0cc5fdce861360c948ba44d1a69d39a4e5d7",
+        "7d53fb93b08a0bb33fb47d80ee1eaaa8e0fbe7c0bb27a3eb18587a9338f65826"
+    ],
+    "formal/branch_cache.py": [
+        "cd8707f97b3cf7389099c4298726d687074576bf2e591739fbd7f52b1711b517",
+        "f2581bf99efa96a22e5b8faca603e4e7679e3dcc9536d1e316ab247cfc455722"
+    ],
+    "formal/capacity.py": [
+        "40eb129648402fe10aa6e3c357745c308b5f97c0cb11088a32f038b21a5a223f",
+        "e492ff1b880a40395fa6b3a0ca1e3dc20c64d40e88a12a12402d8314f6a34a99"
+    ],
+    "formal/cutpoints.py": [
+        "924ea4ca41ef6980593f14266cd94a1027b4923d04cf64a6987fc20e46fe36ba",
+        "0f6ca686e0bf7c5a2b4e44af55ac3c41dd67d797c16f3f3caeaa48b915067647"
+    ],
+    "formal/delivery.py": [
+        "34194b33c1f5718780ad85f2d8af8d516f5a175b297bd4f0c49d9c3b842af1a7",
+        "fc53df3f799f5a8b5982259a4c077fc639a0788f0383dea8475dcbc963454c7e"
+    ],
+    "formal/dispatch.py": [
+        "a962049c4f78331e4e62a7bf4487e6b77257236bd2dafee64e0bfbf5ea916eb8",
+        "964a0cd0052b8954bec924ef23cb10de0c07fc6531b26547c7ef8e9f06bb897c"
+    ],
+    "formal/f0.py": [
+        "abda30dca4538977cbd7aa0298f534e3b9449ba39a3a67b8640603f725f22980",
+        "4094732e0ca9d09e561be465db7728113c3e3c11ad848feaa956f94c8dd9245e"
+    ],
+    "formal/face.py": [
+        "963b52f034ff0727536037aef890ab0e73c496ad4eeea75c4ba9e7cfb80083d0",
+        "7a393d282931e2520412efcdb850ebec8ed1818a8a78784e25826738ed2264af"
+    ],
+    "formal/face_link.py": [
+        "d7e96c4e136874c583183129d7cdbf2bd7fa06ea2a3eaae4e36355d796835652",
+        "109d25063d9952fadc8d75c51a381d533c20e97ead590b24cf0650b67db435bf"
+    ],
+    "formal/fixed_map.py": [
+        "64b5f9d4ad1af366092744c0fa270aae5b2674194ade69f24ebc770b7c42fcf8",
+        "993f1259a66601a6ed151f1bc07c7c23808518bbee59c55e3db3713a1ff8f624"
+    ],
+    "formal/frontier.py": [
+        "1a206b37ce1c3d5abe984b8ed8400f50bbbc93f78f8074b9f769223ddd70f2f1",
+        "ff85ee3c07a0fe852cae377eb3265ee9197cc2f7d007c861e3f3b1824ad34efa"
+    ],
+    "formal/gap.py": [
+        "56b9ec47cadb8a42c29fbeea2ef24eae54483a33b23422681f1f441fed0d5615",
+        "9cd381b56a8045771716d9cb249ad0a7e71625e346ef628293aa969e20f81945"
+    ],
+    "formal/incremental.py": [
+        "98514d415a5c3c37daca6dc3f4246cf224259e77f67a60059cc2b98407885eea",
+        "d5960f685889546a340f3bf3160b9fcb97f4c564c834fdd907a018567d257a84"
+    ],
+    "formal/instances.py": [
+        "d9d06f6210846ec574a9641d1f5c0a6af7915ddfaf109518aeaf45200b2c6428",
+        "fac83ead5a81ae9043466a6576609c845fa1090f5336af27b59f834f06a9dc3d"
+    ],
+    "formal/kernel.py": [
+        "16c564fec06951b6f9a60513361a81107267faaf4f524285b91012769a77882e",
+        "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3"
+    ],
+    "formal/loops.py": [
+        "7884d8d0407adf6d0266921f4eaaa8ed3cf230fef66c55224212b9dfcac23003",
+        "ae03eb30b88cd77983b1d282c022ad59004cb5cc3ff82225b13a71a9324a5ea1"
+    ],
+    "formal/mps.py": [
+        "6e12e004db26c4684e11b532c5c6163bccd55cfc0bdb64e34c790dd75bf7714d",
+        "8ce5eb9fba099ba40f43f3e564ab9017581fe9954797a10fe9f54aaac1807826"
+    ],
+    "formal/obligations.py": [
+        "c8c29d3e3d33c9116789910df710e569e33bb14c653a9d87789ae9fd6e3de698",
+        "fd67bc997b073ac046bf3336bcc8c4346d842c45bc0effb52266ac06934a6972"
+    ],
+    "formal/projection.py": [
+        "3c4277416bfe8f79d6e872a1557ab6e6a84f432e4b90d5b9b7e10248a578f398",
+        "c96264c7fd50c707cb36a18996733affd8ea687e4a6ef6e1465ff88ff4e16b5f"
+    ],
+    "formal/queue_proof.py": [
+        "28ac4f4dc4c191e274ac23e32ee9915d96fa37c9fe2aa3bd81759dca24790b43",
+        "b066ddf890cf608d897e7c5a62c5594830d3033863f4883dd6d7f67e1c773ae8"
+    ],
+    "formal/receipts.py": [
+        "d7b74ed55d803400107b7e0d830aa6e23820bc1b2af521a8cf15f4f6336c2146",
+        "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5"
+    ],
+    "formal/refinement.py": [
+        "639985be80b27d8f5aa1b608fcb25d5b569b053a92121574447866975331440c",
+        "2fc7a5a5ed15cfd28b3c759aeb182ac0422e9c23ff1d983125a3e249518d7bc5"
+    ],
+    "formal/relaxation.py": [
+        "4ff334038c241095a929b65acf4fcb39ccb64facaf6552f62a52186fd5b6d6b1",
+        "93352268ff85ef472e9a9d9894cba72d7d3239ac9dc635cf6b5802cb3e250df0"
+    ],
+    "formal/reports/broken.json": [
+        "4ab250556fdd1d7fcea6af98bf3e677c18131d238c1905a664843669fb3d2431",
+        "c15e6b23378e3d4ec43d9c24c05e6fef6e26b5c7760de229743ffbd61feb1689"
+    ],
+    "formal/reports/prefix.json": [
+        "f2430eb14694f8a0f3e4f3a5c765e47a8215400bb1edcec651a32039b51165cd",
+        "acf665825797978e9649ff3235ecde62dea242c507d7ca9822ded0c7150ce9c6"
+    ],
+    "formal/reversal.py": [
+        "d6e1197eb24c875ef184f7b86a8e1a617a609063268587c9aa46edf7d905d569",
+        "663f6ef7d35ac6605073871691efa7f8d176e67f9f643ee43cba06873f5b7b29"
+    ],
+    "formal/revision.py": [
+        "fa8cd7fbcda0504f8021df09c423dcb82314d1caa683b966d84ab16e985889e4",
+        "8e9d11c00f13e248812c596d913e8399b239b60b7c57fb42049a60d100264cea"
+    ],
+    "formal/semantics.py": [
+        "4e32ea5511d1257fb7725c9ba1373de11b7dd5bf4d69df11ed290f1d1508ef69",
+        "35ea45b6607bcbf58a0ce08977ab6eb5c84fcc455032211248ee475a5e5ace83"
+    ],
+    "formal/separation.py": [
+        "1c572180dad0e70de591fa2cae897dcef117c121f7489561650afd318b3d0ded",
+        "dc0a83eb075288f472713f5b1e53bbe1d8c1083372c05017f4ee3499340afa33"
+    ],
+    "formal/strict_bound.py": [
+        "2414514640ae2077c8b8083b25e9762b719028f2aa34e6decc0530db658deeb7",
+        "b32595183a496a8115643afd8b14b03def9c3ff2e91d096f5c7a6132783abc47"
+    ],
+    "formal/structures.py": [
+        "f323503e9af72b9e4e6c815a5e2201e34192731ca0ca58defaaab0e8c72a0c2d",
+        "c08ff535d7ab5b67acb89e85d8e99ba178011dffba3f8f16322fcec221b68364"
+    ],
+    "formal/symbolic_map.py": [
+        "cbdbdac7c89cdd2cde148a2139de0c734ac2ac89f281fd79c9ea7ce6a8a699c6",
+        "5dc95cba93d232c03f12dc91fb1bf069104269536a2e8c291f3decc87d47a55b"
+    ],
+    "formal/transform.py": [
+        "168ef7662812b9dddc0dc919eaf049e335b57320ebb5e9f34894c25e4c6f7e60",
+        "96b483237d02e64c23505ff631b17ba4a3f4030e542a3a0f5adf185512e0a4fd"
+    ],
+    "library/knapsack.py": [
+        "4a698ba00f7c89db93a140e7a1bd916a9913f3a629cf003f0f72da423bb2a679",
+        "99e4b26a41c6203396f8a89063fe5d71b93704e8c882bcd8e1793517baa81154"
+    ],
+    "library/pack_trace.py": [
+        "fb5e89f16d762200574fc08e5ddbce314cd1461dbd1dda5b2e114633e32771ec",
+        "6f6ef010bae51b0a06db457ba3e0abeb4b31893420b50c4c5c08290e05aeb6ec"
+    ],
+    "library/performance.py": [
+        "ac60d574c85fbca3905a9b5e63b4efb21e3fa4f60af4ca58733c7d1d22ca291d",
+        "be12ebe385d395b4bfe10eef4774a4c287d75944d31dc7991ebffdecb27e7766"
+    ],
+    "library/table_program.py": [
+        "4eb83507252c3d9185f9dfcdd0a7a8598847b5ef8647c30a524ec288c0daef48",
+        "52ea6490437d904e6d6bbe926e70c6b0e65682df9f1b0c5c7f7f54afbb438aac"
+    ],
+    "tests/test_m1.py": [
+        "edc2436160c7d28e081252d105f125cb96bbcdf4d4cdc322c795c6b7b8428508",
+        "9a46cf269d486fa8d1549c73d467cc128ddc7269f9c11d3bafcff7ca9b880bff"
+    ],
+    "tests/test_traceability.py": [
+        "2fb202ddfe9af61adaf521e1d1315d344102ef468a5aa24ab4d82007ee269f06",
+        "a5365db23ccbea004ed3b381df46693f44a850facf311eef55593b628f9e183f"
+    ]
+}
+
+
+def path_audit_inventory(files):
+    previous = dict(files)
+    for name, digest in GATE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/gate/"+name, "missing or changed module audit source")
+    for name, (old, new) in GATE_EDITS.items():
+        require(previous.get(name) == new, "/gate/"+name, "missing or changed module audit binding")
+        previous[name] = old
+    return previous
+
+
 def revocation_inventory(files):
+    files = path_audit_inventory(files)
     previous = dict(files)
     for name, (old, new) in PATH_AUDIT_EDITS.items():
         require(previous.get(name) == new, "/path_audit/"+name, "missing or changed path audit binding")

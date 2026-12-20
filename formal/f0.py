@@ -7,10 +7,10 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .kernel import ROOT, build, check_module, digest
+    from .kernel import ROOT, audited_module, build, check_module, digest
     from .program import INPUTS, Invalid, execute, read, translate
 else:
-    from kernel import ROOT, build, check_module, digest
+    from kernel import ROOT, audited_module, build, check_module, digest
     from program import INPUTS, Invalid, execute, read, translate
 
 EXAMPLES = ROOT / "examples"
@@ -43,7 +43,7 @@ run_cmd audit `checkedSafe
 
 
 def verify(root, source):
-    status, axioms, log = check_module(root, source, DECLS)
+    status, axioms, log = audited_module(root, source, DECLS, backend=check_module)
     runs = re.findall(r"^ORPROOF_RUN (.*)$", log, re.M)
     if status == "accepted" and len(runs) != 1:
         status = "incomplete_audit"

@@ -626,9 +626,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_
 
 ## 55. 路径证明与局部引理的审计比对
 
-[当前清单](../../checks/p7.lock.json)保护 633 项。在[撤销清单](../../tests/p7/p7-revocation.lock.json)上更新路径证明、局部引理、命令状态和 M1 测试。旧版的数值结果不授予当前路径证明。
+[路径清单](../../tests/p7/p7-path-audit.lock.json)保护 633 项。在[撤销清单](../../tests/p7/p7-revocation.lock.json)上更新路径证明、局部引理、命令状态和 M1 测试。旧版的数值结果不授予当前路径证明。
 
 ```powershell
 python -B -m checks.freeze --expect 918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7
 python -B -m unittest tests.test_p7_relocation tests.test_revocation tests.test_obligations tests.test_local_proofs
+```
+
+## 56. 模块返回值与审计输出的一致性
+
+[当前清单](../../checks/p7.lock.json)保护 634 项。在[路径清单](../../tests/p7/p7-path-audit.lock.json)上增加[后端返回值测试](../../tests/test_backend_gate.py)，核对各领域模块入口、实例缓存和 M1 复核清单。两份 F0 报告重新执行后，仅核验器和适配器源码摘要变化。首次回归仍按单文件变化检查而失败。[历史重放测试](../../tests/test_traceability.py)现固定两个文件的新旧摘要，并逐字段比较其余内容。
+
+```powershell
+python -B -m checks.freeze --expect 1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114
+python -B -m unittest tests.test_p7_relocation tests.test_backend_gate tests.test_audit tests.test_m1
 ```

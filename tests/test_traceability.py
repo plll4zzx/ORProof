@@ -39,15 +39,23 @@ class ModuleRegression(TestCase):
                 self.collect()
                 self.assertTrue(self.report["errors"])
 
-    def test_archived_f0_replays_differ_only_in_the_reviewed_kernel(self):
+    def test_archived_f0_replays_differ_only_in_reviewed_sources(self):
         from hashlib import sha256
-        kernel = (ROOT/"formal/kernel.py").read_text(encoding="utf8")
+        changes = {
+            "kernel.py": ("8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9",
+                          "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3"),
+            "f0.py": ("abda30dca4538977cbd7aa0298f534e3b9449ba39a3a67b8640603f725f22980",
+                      "4094732e0ca9d09e561be465db7728113c3e3c11ad848feaa956f94c8dd9245e"),
+        }
         for name in ("prefix.json", "broken.json"):
             prior = json.loads((ROOT/"legacy/f0/5d2ff44"/name).read_bytes())
             current = json.loads((ROOT/"formal/reports"/name).read_bytes())
-            self.assertEqual(prior["sources"]["kernel.py"],
-                             "8e20208c9e779b2a6672eb25efa6f47b4e9bf8e58bfcd4e194533340a70bc5f9")
-            prior["sources"]["kernel.py"] = sha256(kernel.encode()).hexdigest()
+            for file, (before, after) in changes.items():
+                self.assertEqual(prior["sources"][file], before)
+                actual = (ROOT/"formal"/file).read_text(encoding="utf8")
+                self.assertEqual(sha256(actual.encode()).hexdigest(), after)
+                prior["sources"][file] = after
+            self.assertEqual(current, prior)
             self.assertEqual(compare_report(current, prior), [])
 
     def test_module_inventory_is_mandatory_and_distinct(self):
