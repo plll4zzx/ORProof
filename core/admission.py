@@ -7,10 +7,10 @@ import os
 import re
 import stat
 
-from core.math import loads
+from core.wire import MODULE, REPORT
 
 ROLES = ("problem", "instance", "contract", "analysis", "program", "library")
-LIMIT = 1_048_576
+LIMIT = MODULE.size
 HEX = re.compile("[0-9a-f]{64}")
 LABEL = re.compile("[a-zA-Z0-9_-]{1,64}")
 
@@ -36,7 +36,8 @@ def tagged(key, kind, value):
 def decode(raw, limit, code):
     need(type(raw) is bytes and 0 < len(raw) <= limit, code)
     try:
-        return loads(raw.decode("utf8"))
+        bounds = MODULE if limit <= LIMIT else REPORT
+        return bounds.parse(bounds.text(raw, "/"), "/")
     except (ValueError, OverflowError, RecursionError):
         raise Denied(code) from None
 

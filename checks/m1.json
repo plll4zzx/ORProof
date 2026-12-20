@@ -267,7 +267,14 @@
       "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply"
     ],
     "S16": [
-      "tests.test_agent.Agent.test_bad_frames_do_not_pollute_stream"
+      "tests.test_agent.Agent.test_bad_frames_do_not_pollute_stream",
+      "tests.test_wire.Boundary.test_exact_limits_and_escaped_strings",
+      "tests.test_wire.Boundary.test_file_roles_before_dispatch",
+      "tests.test_wire.Boundary.test_bound_model_and_program_imports",
+      "tests.test_wire.Boundary.test_agent_rejects_large_startup_before_workspace",
+      "tests.test_wire.Boundary.test_report_limit_and_cold_replay",
+      "tests.test_wire.Boundary.test_embedded_edits_and_object_inputs",
+      "tests.test_wire.Boundary.test_stream_and_guard_recover"
     ],
     "S18": [
       "tests.guarded_linux.LinuxGuard.test_isolated_interpreter",

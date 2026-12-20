@@ -3,18 +3,20 @@ import re
 
 from core.math import Diagnostic
 from core.program import SCHEMA
+from core.wire import INTEGER_DIGITS, MODULE, limit
 
 TOKEN = re.compile(r"[^\W\d]\w*|[0-9]+|==|<=|->|[()=+*,:?\[\]<\-]")
 POWER = {"or": 1, "and": 2, "<": 3, "<=": 3, "==": 3, "+": 4, "-": 4, "*": 5}
 
 
 class _Line:
-    def __init__(self, text, number):
+    def __init__(self, text, number, prior):
         self.number = number
         self.indent = len(text) - len(text.lstrip(" "))
         self.tokens, self.columns = [], []
         self.index = 0
         pos = self.indent
+        nesting = 0
         while pos < len(text):
             if text[pos] == " ":
                 pos += 1
@@ -22,7 +24,17 @@ class _Line:
             token = TOKEN.match(text, pos)
             if not token:
                 raise Diagnostic("E_SYNTAX", f"/line/{number}/{pos + 1}", "language token", text[pos])
-            self.tokens.append(token.group())
+            value = token.group()
+            loc = f"/line/{number}/{pos + 1}"
+            limit(loc, "tokens", MODULE.nodes, prior+len(self.tokens)+1)
+            if value in ("(", "["):
+                nesting += 1
+                limit(loc, "depth", MODULE.depth, nesting)
+            elif value in (")", "]"):
+                nesting -= 1
+            elif value.isdecimal():
+                limit(loc, "number_characters", INTEGER_DIGITS, len(value))
+            self.tokens.append(value)
             self.columns.append(pos + 1)
             pos = token.end()
         self.columns.append(len(text) + 1)
@@ -112,10 +124,13 @@ class _Parser:
     def __init__(self, text):
         self.lines = []
         self.spans = {}
+        count = 0
         for n, line in enumerate(text.splitlines(), 1):
             line = line.partition("#")[0].rstrip()
             if line:
-                self.lines.append(_Line(line, n))
+                item = _Line(line, n, count)
+                count += len(item.tokens)
+                self.lines.append(item)
         self.i = 0
 
     def peek(self):
@@ -137,6 +152,7 @@ class _Parser:
         return line.indent
 
     def body(self, indent, path, main):
+        limit(path, "depth", MODULE.depth, path.count("/"))
         body = []
         while self.peek() and self.peek().indent >= indent:
             line = self.read(indent)
@@ -291,6 +307,9 @@ class _Parser:
 def parse(text):
     """Return the same structured source accepted by lower, plus diagnostic positions."""
     try:
-        return _Parser(text).parse()
+        limit("/source", "bytes", MODULE.size, len(text.encode("utf8")))
+        spec, spans = _Parser(text).parse()
+        MODULE.check(spec, "/source")
+        return spec, spans
     except RecursionError as exc:
         raise Diagnostic("E_DEPTH", "/source", "shallower syntax", "nesting limit") from exc

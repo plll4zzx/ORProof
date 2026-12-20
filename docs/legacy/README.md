@@ -590,9 +590,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_front
 
 ## 51. 队列策略与最小安全阈值
 
-[当前清单](../../checks/p7.lock.json)保护 629 项。在[区间清单](../../tests/p7/p7-enclosure.lock.json)上增加[区域形状](../../formal/ORProof/BoxPolicy.lean)、[策略执行](../../formal/ORProof/Policy.lean)、[前缀唯一性](../../formal/ORProof/PolicyTotal.lean)、[阈值证明](../../formal/ORProof/PolicyThreshold.lean)和[同预算对照](../examples/knapsack.md#12-同一预算下调整暂停阈值)的四份输入。更新队列证明生成与测试。`fb7f912` 的二十件物品任务报告摘要为 `9bb613654f75a102ca9b671b1c2f34cf7ff3c29befcc87dba2d3ce6a95c5c09a`，当时尚无策略族的退出定理。
+[策略清单](../../tests/p7/p7-policy.lock.json)保护 629 项。在[区间清单](../../tests/p7/p7-enclosure.lock.json)上增加[区域形状](../../formal/ORProof/BoxPolicy.lean)、[策略执行](../../formal/ORProof/Policy.lean)、[前缀唯一性](../../formal/ORProof/PolicyTotal.lean)、[阈值证明](../../formal/ORProof/PolicyThreshold.lean)和[同预算对照](../examples/knapsack.md#12-同一预算下调整暂停阈值)的四份输入。更新队列证明生成与测试。`fb7f912` 的二十件物品任务报告摘要为 `9bb613654f75a102ca9b671b1c2f34cf7ff3c29befcc87dba2d3ce6a95c5c09a`，当时尚无策略族的退出定理。
 
 ```powershell
 python -B -m checks.freeze --expect a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653
 python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
+```
+
+## 52. 统一任务和 Agent 的输入限额
+
+[当前清单](../../checks/p7.lock.json)保护 631 项。在[策略清单](../../tests/p7/p7-policy.lock.json)上增加[输入检查](../../core/wire.py)与[边界测试](../../tests/test_wire.py)。同步调整 Agent、受限准入、任务装配、程序解析及 M1 复核清单。策略版本 `3ada085` 的 81 项专项测试与三份任务重放仅对应上一版。完整回归和独立复核须按版本另行确认。
+
+```powershell
+python -B -m checks.freeze --expect 420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5
+python -B -m unittest tests.test_p7_relocation tests.test_wire tests.test_agent tests.test_guarded tests.test_m1
 ```

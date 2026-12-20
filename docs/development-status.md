@@ -430,6 +430,8 @@ Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过�
 
 [外部查询测试](../tests/test_stream.py)检查求解接口收到的字段，可作为 S23 的前期参考。它没有核对数据分级、外发目的地与授权，仍列为待补。
 
+**S16 输入边界。** 统一任务和 Agent 使用[同一组限额](guides/commands.md#260-编译修订和重放统一任务)。[边界用例](../tests/test_wire.py)核对超限模型、程序文本与 JSON、重放证书、嵌入修订以及错误隔离。检查不进入装配、不创建报告或状态库、下一帧保留原游标和剩余额度。此处约束输入规模，尚未覆盖小输入展开后的计算量和所有独立工具。
+
 ### 5.1 逐项证据与缺口
 
 每行对应[一项安全要求](requirements.md#8-安全需求)。首验指[最迟首次核验的里程碑](implementation-plan.md#55-安全验收与阻断条件)。责任边界与复核凭据见[核验设计](detailed-design.md#99-安全核验与处置)。正式判定后，在缺口栏链接该版复核记录，保留原始失败、失效或排除依据。不适用只对指定范围有效。S26 至 S30 当前均为合成场景。
@@ -468,7 +470,7 @@ Table 5-1-4. 运行时与扩展安全。
 
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| S16 | 输入边界 | M1 | [test_bad_frames_do_not_pollute_stream](../tests/test_agent.py) | 覆盖超限模型、深层表达式与证书 | 待验收 |
+| S16 | 输入边界 | M1 | [test_bad_frames_do_not_pollute_stream](../tests/test_agent.py)、[test_exact_limits_and_escaped_strings](../tests/test_wire.py)、[test_file_roles_before_dispatch](../tests/test_wire.py)、[test_bound_model_and_program_imports](../tests/test_wire.py)、[test_agent_rejects_large_startup_before_workspace](../tests/test_wire.py)、[test_report_limit_and_cold_replay](../tests/test_wire.py)、[test_embedded_edits_and_object_inputs](../tests/test_wire.py)、[test_stream_and_guard_recover](../tests/test_wire.py) | 复核其他导入后端、展开后的模型规模与宿主资源隔离 | 待验收 |
 | S17 | 资源预算 | M2 | [test_failed_attempt_cannot_refund_split](../tests/test_branch_agent.py) | 加入进程树限额与清理测试 | 待验收 |
 | S18 | 执行隔离 | M1 | [test_isolated_interpreter](../tests/guarded_linux.py)、[test_isolated_lean](../tests/guarded_linux.py)、[test_abnormal_lean_stops_new_requests](../tests/guarded_linux.py)、[test_guard_failure_classification](../tests/guarded_linux.py)、[test_host_interruption_and_exclusion](../tests/guarded_linux.py)、[test_guard_state_is_private_and_fail_closed](../tests/guarded_linux.py) | 独立宿主复核权限、资源总量、停机和恢复记录 | 待验收 |
 | S19 | 扩展来源 | M2 | [test_no_hidden_executable_in_an_extension](../tests/test_preflight.py) | 覆盖依赖链、加载前复查与撤回 | 待验收 |
@@ -565,7 +567,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 69 个不同的测试，其中 30 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 76 个不同的测试，其中 37 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

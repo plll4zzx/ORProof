@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
+CURRENT = "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
+POLICY_PIN = "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
 ENCLOSURE_PIN = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
 SOUND_PIN = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
 QUEUE_PIN = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
@@ -115,7 +116,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "aa0ab76fb1b1d4b3ecd7628db10ced25a33ee7f0abd3d378a5b464c71e77ed0f"
+    "5bc64b358e75178efa2c2d20219ed5a5933d1a32bacbc4fe46d94cfbeb69a228"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1001,7 +1002,53 @@ POLICY_EDITS = {
 }
 
 
+WIRE_SOURCES = {
+    "core/wire.py": "68fae3bf00bbed6a3acdc1dcdaa6e2e8c2ce34513f1a551f174a4c0d0e83ae67",
+    "tests/test_wire.py": "9520c38d22cd09fa2aa810045ab43563e83b0b776b0b55d9ef1dd15027ef835a"
+}
+WIRE_EDITS = {
+    "checks/m1.json": [
+        "d82caa924a8bc80f8f4abd3f8be6e020f1339bd7a5bb0b1a9cc1b3328586cc3f",
+        "142f8930944eb499e8d8b9098845dbc3a96b2ed06294a0a4fdb65f5451dbbc15"
+    ],
+    "core/admission.py": [
+        "9f76f8b7b454a04e67bfe048f0c5afeb6c32bc51cd7ba04143d9f3db420526b0",
+        "1fc2a5287c82ae65ed51a734ef9a2e5537190867c340f4648bf63b691e815116"
+    ],
+    "core/agent.py": [
+        "0b769ef25c9d6e379a2ec2e098f1f00a1f6cd9201ffe74cb0d183e71e3c374c5",
+        "4c95bb28e766d748192f66a893d298d901cbe91d6ee5d6ec32db4548bbf0742f"
+    ],
+    "frontends/agent.py": [
+        "8d9fb1caef4fbd59b79b0851b4e510fc271ba7cd664b8ea2bed082c131247676",
+        "89243d77a67ad9f8b8174b0bd77b69adc977e7e76cbc7eaa1e5d8cf9b2c543d7"
+    ],
+    "frontends/program_text.py": [
+        "c97ec6f974fa245ca86840f78b5c134b6926f2057f50d2a37be14e478a5f81ef",
+        "a3784d7dcbd5836771f4f2ac8422075d75a53ebb6015629503bcb64d53c19889"
+    ],
+    "frontends/task.py": [
+        "870bdcf6b51272c55d7dc857bf749bdd41e364aa6475fd25e6c7a18cedb55f6e",
+        "d40cf4d3622a26dba76d72adce607ca3f08e3674de42a06e9f5355bfbb38cf36"
+    ],
+    "tests/test_m1.py": [
+        "9d972e8de794a6b6664ef16ee93bfe81d75d7b716272ba253b3bac530cfc8ebe",
+        "7a6b8bcbd51cd5d05f72cc944981cf447e413742056b68529f590fe04b54bc83"
+    ]
+}
+
+def policy_inventory(files):
+    previous = dict(files)
+    for name, digest in WIRE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/wire/"+name, "missing or changed input limit source")
+    for name, (old, new) in WIRE_EDITS.items():
+        require(previous.get(name) == new, "/wire/"+name, "missing or changed input limit binding")
+        previous[name] = old
+    return previous
+
+
 def enclosure_inventory(files):
+    files = policy_inventory(files)
     previous = dict(files)
     for name, digest in POLICY_SOURCES.items():
         require(previous.pop(name, None) == digest, "/policy/"+name, "missing or changed policy source")

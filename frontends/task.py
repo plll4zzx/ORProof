@@ -6,7 +6,8 @@ import re
 from subprocess import TimeoutExpired
 
 from core.dependencies import compare_graphs, compare_local
-from core.math import Diagnostic, fields, identity, load, loads
+from core.math import Diagnostic, fields, identity
+from core.wire import MODULE, REPORT as REPORT_LIMITS
 from core.program import run
 from core.revision import SCHEMA, assemble, require
 from formal import kernel
@@ -25,28 +26,26 @@ def source(root, role, ref):
             "E_SCOPE", loc+"/path", "relative module inside source root", name)
     path = root.joinpath(*name.split("/")).resolve()
     require(path.is_relative_to(root) and path.is_file(), "E_SCOPE", loc, "regular local file", name)
-    with path.open("rb") as stream:
-        raw = stream.read(1_048_577)
-    require(len(raw) <= 1_048_576, "E_BUDGET", loc, "at most 1 MiB", len(raw))
-    text = raw.decode("utf8").replace("\r\n", "\n")
+    text = MODULE.read(path, loc).replace("\r\n", "\n")
     require(kernel.digest(text) == ref["sha256"], "E_VERSION", loc+"/sha256", ref["sha256"], "different")
     return text
 
 
 def compile_task(root, manifest):
+    MODULE.encode(manifest, "/task")
     fields(manifest, "", ("schema", "imports", "editable", "units", "transforms"))
     require(manifest["schema"] == SCHEMA, "E_SCHEMA", "/schema", SCHEMA, manifest["schema"])
     fields(manifest["imports"], "/imports", ROLES)
     sources = {role: source(Path(root).resolve(), role, manifest["imports"][role]) for role in ROLES}
     modules, spans = {}, {}
     for role, text in sources.items():
-        try:
-            if role == "program" and not text.lstrip().startswith("{"):
+        if role == "program" and not text.lstrip().startswith("{"):
+            try:
                 modules[role], spans = parse(text)
-            else:
-                modules[role] = loads(text)
-        except Diagnostic as exc:
-            raise Diagnostic(exc.code, "/imports/"+role+exc.path, exc.expected, exc.actual) from exc
+            except Diagnostic as exc:
+                raise Diagnostic(exc.code, "/imports/"+role+exc.path, exc.expected, exc.actual) from exc
+        else:
+            modules[role] = MODULE.parse(text, "/imports/"+role)
     projection = None
     chain = manifest["transforms"]
     if chain != []:
@@ -68,6 +67,10 @@ def match(expected, actual, path):
 
 def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False):
     require(type(changes) is list and len(changes) <= 32, "E_BUDGET", "/changes", "up to 32 edits", "invalid")
+    # Embedded edits must pass the same budget as a standalone changes file.
+    MODULE.encode(changes, "/changes")
+    if saved is not None:
+        REPORT_LIMITS.encode(saved, "/report")
     current = compile_task(root, manifest)
     if saved is not None:
         fields(saved, "/report", ("schema", "compiled", "changes", "history", "execution", "proof"))
@@ -151,12 +154,12 @@ def main(argv=None):
     try:
         require(not args.require_trace_proof or args.op in ("run","replay"),
                 "E_SCOPE", "/trace", "run or replay", args.op)
-        manifest = load(args.task)
+        manifest = MODULE.load(args.task, "/task")
         if args.op == "inspect":
             from core.analysis.scopes import inspect_scope
             require(not (args.changes or args.report or args.expect or args.prove or args.map or args.target),
                     "E_CAPABILITY", "/inspect", "semantic inspection only", "execution or proof requested")
-            candidate = load(args.candidate) if args.candidate else None
+            candidate = MODULE.load(args.candidate, "/candidate") if args.candidate else None
             require(not args.candidate or type(candidate) is dict, "E_TYPE", "/candidate", "object", "invalid")
             print(json.dumps(inspect_scope(manifest, candidate)))
             return 0
@@ -167,14 +170,16 @@ def main(argv=None):
             from core.transforms.permutation import check
             require(args.map and args.target and not (args.changes or args.report or args.expect or args.prove),
                     "E_SCOPE", "/transfer", "source, target and mapping", "invalid arguments")
+            mapping = MODULE.load(args.map, "/map")
+            target = MODULE.load(args.target, "/target")
             before = compile_task(args.root, manifest)
-            after = compile_task(args.root, load(args.target))
+            after = compile_task(args.root, target)
             require(not (before.projection or after.projection), "E_CAPABILITY", "/transfer",
                     "direct models only", "projection")
             row = execute(args.root, manifest, [])["execution"]
             require(row.get("output", {}).get("kind") == "solution", "E_EVIDENCE",
                     "/transfer", "source solution", row["status"])
-            result = check(before, after, load(args.map), row["output"]["point"])
+            result = check(before, after, mapping, row["output"]["point"])
         elif args.op == "compile":
             require(not (args.changes or args.report or args.expect or args.prove), "E_SCOPE", "/compile",
                     "task only", "unexpected option")
@@ -184,20 +189,20 @@ def main(argv=None):
             if args.op == "replay":
                 require(args.report and args.expect and not args.changes,
                         "E_SCOPE", "/replay", "report and independent digest", "invalid arguments")
-                saved = load(args.report)
+                saved = REPORT_LIMITS.load(args.report, "/report")
                 require(type(saved) is dict and identity(REPORT, saved) == args.expect,
                         "E_EVIDENCE", "/report", "pinned report", "different")
                 changes = saved.get("changes")
             else:
                 require(args.expect is None, "E_SCOPE", "/run", "no prior digest", "unexpected")
-                changes = load(args.changes) if args.changes else []
+                changes = MODULE.load(args.changes, "/changes") if args.changes else []
             work = []
             report = execute(args.root, manifest, changes, saved=saved, work=work, trace=args.require_trace_proof,
                              prove=args.prove or saved is not None and saved.get("proof") is not None)
             if saved is None and args.report:
-                with args.report.open("x", encoding="utf8", newline="\n") as handle:
-                    json.dump(report, handle, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-                    handle.write("\n")
+                payload = REPORT_LIMITS.encode(report, "/report", newline=True)
+                with args.report.open("xb") as handle:
+                    handle.write(payload)
             row = report["execution"]
             result = dict(status="replayed" if saved else "recorded", digest=identity(REPORT, report),
                           task=report["compiled"]["task_ref"], revision=report["compiled"]["revision_ref"],

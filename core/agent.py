@@ -7,16 +7,15 @@ from secrets import token_hex
 from threading import Lock
 
 from core import research
-from core.math import Diagnostic, fields, identity, loads
+from core.math import Diagnostic, fields, identity
+from core.wire import FRAME
 from core.feedback import compare_checks, diagnostics, interrupted, ticket, trust_manifest
 from core.journal import Journal
 from core.program.implementation import interpreter
 from core.synthesis.inspection import compare, goals, inspect_sites, signatures
 
 SCHEMA = "orproof.agent.v1"
-MAX_BYTES = 65536
-MAX_DEPTH = 64
-MAX_NODES = 8192
+MAX_BYTES, MAX_DEPTH, MAX_NODES = FRAME.size, FRAME.depth, FRAME.nodes
 DIAGNOSTICS = 64
 REQUESTS = {
     **research.REQUESTS,
@@ -35,23 +34,7 @@ REQUESTS = {
 
 
 def _decode(line):
-    if len(line) > MAX_BYTES:
-        raise Diagnostic("E_BUDGET", "/", MAX_BYTES, len(line))
-    try:
-        data = loads(line.decode("utf8"))
-    except UnicodeDecodeError as exc:
-        raise Diagnostic("E_ENCODING", "/", "UTF-8", exc.start) from exc
-    todo = [(data, 1)]
-    count = 0
-    while todo:
-        value, depth = todo.pop()
-        count += 1
-        if depth > MAX_DEPTH or count > MAX_NODES:
-            raise Diagnostic("E_BUDGET", "/", [MAX_DEPTH, MAX_NODES], [depth, count])
-        if type(value) in (dict, list):
-            children = value.values() if type(value) is dict else value
-            todo.extend((child, depth+1) for child in children)
-    return data
+    return FRAME.parse(FRAME.text(line, "/"), "/")
 
 
 class Workspace:
