@@ -232,7 +232,13 @@
       "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation"
     ],
     "S02": [
-      "tests.test_m1.Review.test_transitive_axiom_policy"
+      "tests.test_m1.Review.test_transitive_axiom_policy",
+      "tests.test_audit.Audit.test_kernel_policy",
+      "tests.test_audit.Audit.test_exact_declarations_and_dependencies",
+      "tests.test_audit.Audit.test_same_policy_for_transport_and_shipping",
+      "tests.test_audit.Audit.test_invalid_audit_does_not_enter_cache",
+      "tests.test_audit.Audit.test_only_matching_exit_can_authorize_result",
+      "tests.test_audit.Audit.test_guarded_result_requires_bound_audit"
     ],
     "S04": [
       "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms",

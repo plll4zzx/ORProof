@@ -26,6 +26,8 @@
 
 **前沿核验版本 `7678a57`。** 主测试 745 项、兼容测试 52 项和 F0 测试 6 项全部通过，无跳过。两份 F0 回执重放无差异。完整回归 SHA-256 为 `e9b26ff7436f81b918ad5c81e567b28e5be88bbdbe45fbeb5fb399a84e161ec7`。这份记录不覆盖后续限额队列、保持、区间与策略定理。
 
+**输入边界版本 `afea64f`。** 67 项通用用例和 9 项 Linux 用例全部通过。合并回执对象摘要为 `8a52321ffb69529052f4de405a080caa3909316eb35db623d39550f84876262c`。另做 64 项专项回归，去重后共 122 项。调度、背包和两份共同排程任务在两个系统中的非证明执行结果一致。运行时版本不同，八次交换报告均在执行绑定处被拒绝。该记录不包含后续公理审查改动，不作独立签收。
+
 **按新标准，正式通过 0/5。** 下表列出最关键的缺口，完整验收须逐条核对[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和各项必交成果。没有完成整列复核前保留待验收状态。
 
 Table 1-1-1. 五个里程碑的验收记录。
@@ -430,6 +432,8 @@ Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过�
 
 [外部查询测试](../tests/test_stream.py)检查求解接口收到的字段，可作为 S23 的前期参考。它没有核对数据分级、外发目的地与授权，仍列为待补。
 
+**S02 公理审查。** 普通核验、分支缓存、大型运输证书和隔离宿主共用[核验规则](language/proofs.md#11-lean-公理审查)。[专项测试](../tests/test_audit.py)覆盖真实 Lean 依赖、失败时不写缓存和签发身份不符。仍要按入口独立核对声明清单及工具链信任。
+
 **S16 输入边界。** 统一任务和 Agent 使用[同一组限额](guides/commands.md#260-编译修订和重放统一任务)。[边界用例](../tests/test_wire.py)核对超限模型、程序文本与 JSON、重放证书、嵌入修订以及错误隔离。检查不进入装配、不创建报告或状态库、下一帧保留原游标和剩余额度。此处约束输入规模，尚未覆盖小输入展开后的计算量和所有独立工具。
 
 ### 5.1 逐项证据与缺口
@@ -441,7 +445,7 @@ Table 5-1-1. 数学与证明安全。
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
 | S01 | 命题绑定 | M1 | [test_independent_kernel](../tests/test_semantics.py)、[test_source_reconstruction_rejects_consistent_but_wrong_host_translation](../tests/test_revision.py) | 扩展到各前端和族级程序 | 待验收 |
-| S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean)、[test_transitive_axiom_policy](../tests/test_m1.py) | 对所有签发入口验证同一策略 | 待验收 |
+| S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean)、[test_transitive_axiom_policy](../tests/test_m1.py)、[test_kernel_policy](../tests/test_audit.py)、[test_exact_declarations_and_dependencies](../tests/test_audit.py)、[test_same_policy_for_transport_and_shipping](../tests/test_audit.py)、[test_invalid_audit_does_not_enter_cache](../tests/test_audit.py)、[test_only_matching_exit_can_authorize_result](../tests/test_audit.py)、[test_guarded_result_requires_bound_audit](../tests/test_audit.py) | 独立复核工具链、各签发入口的实际目标与生成器信任 | 待验收 |
 | S03 | 结论范围 | M2 | [test_runtime_coverage_is_not_a_family_proof](../tests/test_obligations.py) | 覆盖递归、嵌套程序和多出口 | 待验收 |
 | S04 | 失效传播 | M1 | [test_withdrawn_rule_blocks_generator_not_other_algorithms](../tests/test_branch_methods.py)、[test_cycle_and_callers_lose_implementation_even_when_interface_survives](../tests/test_local_proofs.py) | 核对跨任务缓存与传递撤销 | 待验收 |
 | S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py)、[test_interruption_scope_and_report_mutation](../tests/test_local_proofs.py) | 逐个检查后端失败出口 | 待验收 |
@@ -567,7 +571,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 76 个不同的测试，其中 37 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 82 个不同的测试，其中 43 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

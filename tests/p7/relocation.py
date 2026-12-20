@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
+CURRENT = "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
+WIRE_PIN = "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
 POLICY_PIN = "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
 ENCLOSURE_PIN = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
 SOUND_PIN = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
@@ -116,7 +117,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "5bc64b358e75178efa2c2d20219ed5a5933d1a32bacbc4fe46d94cfbeb69a228"
+    "aec5e91eaf683fd5edfc1ce8cdcfdf8c82247421b72f307c8760fe360daa73a6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1037,7 +1038,61 @@ WIRE_EDITS = {
     ]
 }
 
+AUDIT_SOURCES = {
+    "tests/test_audit.py": "11289fe8dfc443ed79698872aa35afbd36885500a55778707849a74845124667"
+}
+AUDIT_EDITS = {
+    "checks/m1.json": [
+        "142f8930944eb499e8d8b9098845dbc3a96b2ed06294a0a4fdb65f5451dbbc15",
+        "ca530c01cc4cc6ec3ab0a099600cfe61532a7627bd31750824b26a3465e7e7b4"
+    ],
+    "formal/branch_cache.py": [
+        "e10fa778833026f2dfa68f35b9d30943d6b8885f6174f2cc6cfffbff56a738d5",
+        "cd8707f97b3cf7389099c4298726d687074576bf2e591739fbd7f52b1711b517"
+    ],
+    "formal/isolated.py": [
+        "c611bfa42a39710077f8cf8ec60575607d87d63d5153fafaf810e11b5e277321",
+        "7221ff4a06a941497c95ea84575492562653ce10c6ba8009592a6ee1ff24b0b5"
+    ],
+    "formal/kernel.py": [
+        "069bbaa5df7608fd91cb0671f8c89df125aca7550bf9452db0d92cc30ca31dc2",
+        "16c564fec06951b6f9a60513361a81107267faaf4f524285b91012769a77882e"
+    ],
+    "formal/reports/broken.json": [
+        "1b3f2f187f63c3e1c3f5344e5a7140a7269566756805162864948997e02dab60",
+        "4ab250556fdd1d7fcea6af98bf3e677c18131d238c1905a664843669fb3d2431"
+    ],
+    "formal/reports/prefix.json": [
+        "3497395ff2878b882841ec719b48163d65337988804f59e7b33cc1f5653177ca",
+        "f2430eb14694f8a0f3e4f3a5c765e47a8215400bb1edcec651a32039b51165cd"
+    ],
+    "frontends/guard_worker.py": [
+        "53434d7da3876641ff70d37f6da8ef212766db5618a64390b6d61cf695d091de",
+        "90541f80204ca29d0bafef47b56bdb57bc741630942497bf687e1a13c381b1f7"
+    ],
+    "frontends/guarded.py": [
+        "c7e3878060a8c8a25c85f5773c52969a02a0ac4441dda826e9a6a4252c3b668e",
+        "1c3fa2fc30f0a8743fabdec47de6a4e3eec90ab7fb656198b5e7626d11b5ea05"
+    ],
+    "tests/test_m1.py": [
+        "7a6b8bcbd51cd5d05f72cc944981cf447e413742056b68529f590fe04b54bc83",
+        "4b2dc31b65ded6ea9712f5909eaf194b9f7b9e6f7950475f8f2e40244355cac2"
+    ]
+}
+
+
+def wire_inventory(files):
+    previous = dict(files)
+    for name, digest in AUDIT_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/audit/"+name, "missing or changed audit source")
+    for name, (old, new) in AUDIT_EDITS.items():
+        require(previous.get(name) == new, "/audit/"+name, "missing or changed audit binding")
+        previous[name] = old
+    return previous
+
+
 def policy_inventory(files):
+    files = wire_inventory(files)
     previous = dict(files)
     for name, digest in WIRE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/wire/"+name, "missing or changed input limit source")

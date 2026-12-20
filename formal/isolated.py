@@ -7,10 +7,24 @@ import time
 from core.admission import Denied, need
 from core.guard_state import LeanFailure
 from core.isolation import mount, sandbox
+from core.math import identity
+from formal import kernel
 
 LIBS = ("ORProof.Audit", "ORProof.Core", "ORProof.Prefix", "ORProof.Optimization",
         "ORProof", "ORProof.Transform", "ORProof.Loop", "ORProof.Semantics",
         "ORProof.VectorTask", "ORProof.Delivery")
+
+VECTOR_EXIT = frozenset((
+    "attained", "extremum", "referenceValid", "returnedPoint",
+    "ORProof.VectorTask.certifyValue", "ORProof.VectorTask.certifyExit",
+    "sourceUnitLabels", "sourceUnits", "sourceIdentity", "sourceDimension",
+    "sourceMeaning", "sourceOptimum", "sourceReference", "sourceExit",
+))
+OUTCOMES = {"verifiedExit": "proved", "violatedExit": "refuted"}
+
+
+def audit_ref(module, axioms):
+    return identity("guarded-exit-audit.v1", [module, axioms])
 
 
 class LeanHost:
@@ -20,7 +34,7 @@ class LeanHost:
         self.version = None
         self.built = set()
         self.checks = 0
-        self.accepted = 0
+        self.exit_audit = None
         self.stopped = False
 
     def invoke(self, args, source=b"", *, building=False):
@@ -68,9 +82,13 @@ class LeanHost:
             output = pipe.receive()
             return pipe.wait(), output
 
+    def confirms(self, claim, audit):
+        return not self.stopped and self.exit_audit == (claim, audit)
+
     def handle(self, op, source):
         need(not self.stopped, "stopped")
-        need(op == ["check"] or source is None, "protocol")
+        need(type(op) is list and all(type(x) is str for x in op), "protocol")
+        need(op[:1] == ["check"] or source is None, "protocol")
         if op == ["env","lean","--version"]:
             if self.version is None:
                 code, text = self.invoke(["--version"])
@@ -86,12 +104,23 @@ class LeanHost:
                     need(code == 0, "build")
                     self.built.add(name)
             return 0, ""
-        need(op == ["check"] and "ORProof" in self.built and type(source) is str, "protocol")
+        names = op[1:]
+        need(op[:1] == ["check"] and "ORProof" in self.built and type(source) is str
+             and kernel.valid_declarations(names), "protocol")
+        outcomes = OUTCOMES.keys() & set(names)
+        is_exit = bool(outcomes or "sourceExit" in names)
+        if is_exit:
+            # A later decision attempt supersedes an earlier one, even if it fails.
+            self.exit_audit = None
+            need(len(outcomes) == 1 and VECTOR_EXIT.issubset(names), "protocol")
         self.checks += 1
         need(self.checks <= 128, "budget")
         # Do not retain asynchronous elaboration tasks for an entire proof batch.
         code, log = self.invoke(["-DElab.async=false", "--stdin"], source.encode())
         need(code in (0,1), "kernel")
-        if code == 0 and "ORPROOF_AXIOMS " in log:
-            self.accepted += 1
+        if code == 0:
+            status, axioms = kernel.audit_result(code, log, names)
+            need(status == "accepted", "kernel")
+            if is_exit:
+                self.exit_audit = (OUTCOMES[outcomes.pop()], audit_ref(kernel.digest(source), axioms))
         return code, log

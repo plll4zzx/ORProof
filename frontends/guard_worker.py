@@ -16,6 +16,7 @@ def run():
     from core.admission import decode, need
     from core.math import identity, load
     from formal import kernel
+    from formal.isolated import audit_ref
     from frontends.task import execute, REPORT
 
     def exchange(op, source=None):
@@ -29,7 +30,8 @@ def run():
     proof = report["proof"]
     need(proof["scope"] == "instance_decision" and proof["translation"] == "lean_vector_instance"
          and proof["family"] == "open", "scope")
-    emit(op=["result"], digest=identity(REPORT, report), claim=proof["status"])
+    emit(op=["result"], digest=identity(REPORT, report), claim=proof["status"],
+         audit=audit_ref(proof["module"], proof["axioms"]))
 
 
 if __name__ == "__main__":

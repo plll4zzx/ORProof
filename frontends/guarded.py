@@ -77,9 +77,9 @@ def verify(base, sdk, operation, deadline):
             op = msg["op"]
             need(op != ["failure"], "worker")
             if op == ["result"]:
-                exact(msg, ("op", "claim", "digest"), "protocol")
+                exact(msg, ("op", "claim", "digest", "audit"), "protocol")
                 need(msg["claim"] in ("proved", "refuted") and type(msg["digest"]) is str
-                     and HEX.fullmatch(msg["digest"]) and host.accepted > 0, "protocol")
+                     and HEX.fullmatch(msg["digest"]) and host.confirms(msg["claim"], msg["audit"]), "protocol")
                 pipe.send(b"", final=True)
                 need(not pipe.receive() and pipe.wait() == 0, "worker")
                 return msg["claim"], msg["digest"]

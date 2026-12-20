@@ -2,7 +2,6 @@
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
@@ -38,13 +37,12 @@ def _compile(module, source, imports, expected):
         inp.write_bytes(source.encode("utf8"))
         run = kernel.lake(kernel.ROOT, "env", "lean", "-R", str(work), "-o", str(out), str(inp),
                           module_dir=work)
-        found = re.findall(r"^ORPROOF_AXIOMS ([\w.]+) ?(.*)$", run.stdout, re.M)
-        if run.returncode or not out.is_file():
+        status, axioms = kernel.audit_result(run.returncode, run.stdout, expected)
+        if status != "accepted" or not out.is_file():
             log = "\n".join(line for line in run.stdout.splitlines() if not line.startswith("ORPROOF_AXIOMS "))
-            raise Diagnostic("E_KERNEL", "/revision", "accepted Lean module", log[:1800])
-        if len(found) != len(expected) or set(n for n, _ in found) != set(expected):
-            raise Diagnostic("E_KERNEL", "/revision", "complete declaration audit", [n for n, _ in found])
-        return out.read_bytes(), {expected[n]: sorted(filter(None, deps.split(","))) for n, deps in found}
+            reason = "missing compiled module" if status == "accepted" else status
+            raise Diagnostic("E_KERNEL", "/revision", "accepted Lean module", reason+" "+log[:1800])
+        return out.read_bytes(), {expected[n]: deps for n, deps in axioms.items()}
 
 
 def _body(text):
@@ -71,6 +69,8 @@ class Session:
         return self._revision
 
     def _stage(self, parts, names, version):
+        if not kernel.valid_declarations(names):
+            raise Diagnostic("E_KERNEL", "/graph", "distinct declarations", "invalid names")
         env = context(version)
         reset = env != self._env or len(self._modules) >= 32
         cache = {} if reset else self._cache
@@ -113,7 +113,8 @@ class Session:
             for label in checked:
                 selected[label] = {n: ax[n] for n in graph[label]["declarations"]}
         combined = {n: deps for row in selected.values() for n, deps in row.items()}
-        if set(combined) != set(names) or len(names) != sum(map(len, selected.values())):
+        if (set(combined) != set(names) or len(names) != sum(map(len, selected.values()))
+                or any(not kernel.APPROVED_AXIOMS.issuperset(deps) for deps in combined.values())):
             raise Diagnostic("E_KERNEL", "/graph", "all declarations exactly once", "inconsistent grouping")
         if context(version) != env:
             raise Diagnostic("E_KERNEL", "/environment", "unchanged proof environment", "changed during check")

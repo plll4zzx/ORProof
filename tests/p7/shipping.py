@@ -4,7 +4,6 @@ import json
 from math import lcm
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -189,11 +188,8 @@ def check_large(source, names):
                              encoding="utf8",timeout=1800)
     log = run.stdout
     require(run.returncode == 0, "/lean", log[:1600])
-    lines = re.findall(r"^ORPROOF_AXIOMS ([\w.]+) ?(.*)$",log,re.M)
-    deps = {name:sorted(filter(None,values.split(","))) for name,values in lines}
-    require(len(lines)==len(names) and set(deps)==set(names),"/lean","incomplete audit")
-    require(all(set(v) <= {"propext","Quot.sound","Classical.choice"} for v in deps.values()),
-            "/lean","forbidden axiom")
+    status, deps = kernel.audit_result(run.returncode, log, names)
+    require(status == "accepted", "/lean", status)
     return deps
 
 

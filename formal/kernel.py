@@ -10,6 +10,10 @@ from contextvars import ContextVar
 ROOT = Path(__file__).resolve().parent
 PORTABLE = ROOT.parent / ".tools" / "lean-4.19.0-windows" / "bin"
 transport = ContextVar("lean_transport", default=None)
+# Mirror the kernel-side policy in ORProof/Audit.lean at every receipt boundary.
+APPROVED_AXIOMS = frozenset(("propext", "Quot.sound", "Classical.choice"))
+NAME = re.compile(r"[\w']+(?:\.[\w']+)*")
+MARKER = "ORPROOF_AXIOMS"
 
 
 def digest(data):
@@ -44,11 +48,52 @@ def build(root):
     return version.stdout.strip()
 
 
+def valid_declarations(names):
+    return (not isinstance(names, str) and bool(names) and all(type(k) is str and NAME.fullmatch(k) for k in names)
+            and len(names) == len(set(names)))
+
+
+def audit_result(code, log, declarations):
+    """Validate the whole transcript, keeping failed rows only as diagnostic hints."""
+    names = () if isinstance(declarations, str) else tuple(declarations)
+    axioms = {}
+    malformed = not valid_declarations(names)
+    forbidden = "ORPROOF_FORBIDDEN" in log
+    for line in log.splitlines():
+        if not line.lstrip().startswith(MARKER):
+            continue
+        prefix, _, row = line.partition(" ")
+        name, delimiter, raw = row.partition(" ")
+        deps = raw.split(",") if raw else []
+        if (prefix != MARKER or not delimiter or not NAME.fullmatch(name) or name in axioms
+                or len(deps) != len(set(deps)) or any(not NAME.fullmatch(d) for d in deps)):
+            malformed = True
+            continue
+        axioms[name] = sorted(deps)
+        forbidden |= not APPROVED_AXIOMS.issuperset(deps)
+    if type(code) is not int:
+        status = "lean_error"
+    elif code:
+        # Lean may insert sorryAx while recovering from an unsolved goal.
+        status = ("open" if any(x in log for x in ("type mismatch", "unsolved goals", "omega could not")) else
+                  "forbidden_axiom" if forbidden else "lean_error")
+    elif forbidden:
+        status = "forbidden_axiom"
+    elif malformed or set(axioms) != set(names):
+        status = "incomplete_audit"
+    else:
+        status = "accepted"
+    return status, axioms
+
+
 def check_module(root, source, declarations):
+    declarations = () if isinstance(declarations, str) else tuple(declarations)
+    if not valid_declarations(declarations):
+        return "incomplete_audit", {}, "Expected nonempty, distinct Lean declaration names"
     if transport.get() is not None:
         if root != ROOT:
             raise RuntimeError("unsupported isolated module")
-        result = transport.get()(("check",), source)
+        result = transport.get()(("check", *declarations), source)
         log = result.stdout
     else:
         with tempfile.TemporaryDirectory(dir=root / ".lake") as work:
@@ -56,12 +101,5 @@ def check_module(root, source, declarations):
             path.write_bytes(source.encode("utf-8"))
             result = lake(root, "env", "lean", str(path.relative_to(root)))
             log = result.stdout.replace(str(path.relative_to(root)), "Replay.lean")
-    axioms = {name: sorted(filter(None, deps.split(",")))
-              for name, deps in re.findall(r"^ORPROOF_AXIOMS ([\w.]+) ?(.*)$", log, re.M)}
-    status = "accepted"
-    if result.returncode:
-        status = ("open" if any(x in log for x in ("type mismatch", "unsolved goals", "omega could not")) else
-                  "forbidden_axiom" if "ORPROOF_FORBIDDEN" in log else "lean_error")
-    elif set(axioms) != set(declarations):
-        status = "incomplete_audit"
+    status, axioms = audit_result(result.returncode, log, declarations)
     return status, axioms, log

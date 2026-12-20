@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5
+python -B -m checks.freeze --expect 062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0
 ```
 
 ## 2. 当前开发入口
@@ -928,9 +928,11 @@ export ORPROOF_LINUX_LEAN
 
 ### 2.64 汇总 M1 核验记录
 
+可先执行 `python -B -m unittest tests.test_audit tests.test_m1` 核对[公理审查](../language/proofs.md#11-lean-公理审查)。需要固定的 Lean 工具链。测试包含类型依赖、占位证明、原生计算、重复审计、缓存拒绝和隔离协议。真实隔离运行仍须单独采集 Linux 记录。
+
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 67 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位和公理审查。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 73 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位和公理审查。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null

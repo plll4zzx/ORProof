@@ -599,9 +599,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_front
 
 ## 52. 统一任务和 Agent 的输入限额
 
-[当前清单](../../checks/p7.lock.json)保护 631 项。在[策略清单](../../tests/p7/p7-policy.lock.json)上增加[输入检查](../../core/wire.py)与[边界测试](../../tests/test_wire.py)。同步调整 Agent、受限准入、任务装配、程序解析及 M1 复核清单。策略版本 `3ada085` 的 81 项专项测试与三份任务重放仅对应上一版。完整回归和独立复核须按版本另行确认。
+[输入限额清单](../../tests/p7/p7-wire.lock.json)保护 631 项。在[策略清单](../../tests/p7/p7-policy.lock.json)上增加[输入检查](../../core/wire.py)与[边界测试](../../tests/test_wire.py)。同步调整 Agent、受限准入、任务装配、程序解析及 M1 复核清单。策略版本 `3ada085` 的 81 项专项测试与三份任务重放仅对应上一版。完整回归和独立复核须按版本另行确认。
 
 ```powershell
 python -B -m checks.freeze --expect 420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5
 python -B -m unittest tests.test_p7_relocation tests.test_wire tests.test_agent tests.test_guarded tests.test_m1
+```
+
+## 53. 统一公理审查与退出结论绑定
+
+[当前清单](../../checks/p7.lock.json)保护 632 项。在[输入限额清单](../../tests/p7/p7-wire.lock.json)上增加[公理审查测试](../../tests/test_audit.py)，同步核验内核、分支缓存、受限宿主、工作进程和 M1 用例清单。两份 F0 报告只更新了核验器源码摘要。运输案例使用相同的审计函数，仍按 P7 附加用例管理。
+
+```powershell
+python -B -m checks.freeze --expect 062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0
+python -B -m unittest tests.test_p7_relocation tests.test_audit tests.test_m1 tests.test_guarded
 ```
