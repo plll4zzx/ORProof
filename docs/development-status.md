@@ -46,6 +46,8 @@ Table 1-1-2. 九层复盘基准与验收目标。每条 R、Q 需求在本表指
 
 ### 1.2 已有案例与适用范围
 
+**[量纲检查](language/mathematics.md#4-统一任务的量纲规则)覆盖问题与契约。** 背包重量和容量的单位不一致时，编译器在容量比较处拒绝。调度的目标标签若由时间误改为质量，即使 Python 端和源声明同时误标，Lean 仍在 `sourceUnits` 处拒绝。可复核[单位回归](../tests/test_dimensions.py)。没有证明外部输入标签的物理真实性。
+
 **[受限核验](guides/commands.md#263-在受限环境中核验实例)只处理获准的合成任务。** [跨平台测试](../tests/test_guarded.py)和[Linux 集成测试](../tests/guarded_linux.py)覆盖两题的实例证明、独立重放、伪造回执、过期、错误来源、超收字段和错误输出。Python 子进程不得改写输入、访问未挂载文件、创建套接字、派生或替换进程。Lean 核验进程不得读取宿主密钥或改写编译对象。背包曾因异步处理整批证明耗尽内存而拒绝。改为同步处理，保持 6 GiB 地址空间上限和相同的数学目标。当前证据仅对应本地 Linux 环境。
 
 **[共同排程](guides/commands.md#261-核对共同排程)已接入统一任务入口。** 对每个合成情景检查 1,000 种原分配和 27 个投影点。A、B 各自有 2、1 个可行分配，没有共同解。B、C 各自有 1、3 个可行分配，唯一共同解的费用为 6，变更量为 1。两份报告均通过 Lean 实例核验和独立进程重放。费用与变更量只作记录，未证明业务最优性。
@@ -386,9 +388,9 @@ Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过�
 
 ## 5. 安全需求台账
 
-**35 项待验收，正式通过 0 项。** 31 项可定位到相关测试，1 项可定位到 Lean 公理审查实现，3 项待补直接证据。此前运行通过的 27 个测试之外，S13 新增程序注释和弱化引理前提的负例，已在统一任务测试中通过。部分测试只验证其中一个条件。待验收表示缺完整复核记录，不能据此推断测试失败或能力已具备。
+**35 项待验收，正式通过 0 项。** 32 项可定位到相关测试，3 项待补直接证据。此前运行通过的 27 个测试之外，S13 新增程序注释和弱化引理前提的负例，已在统一任务测试中通过。部分测试只验证其中一个条件。待验收表示缺完整复核记录，不能据此推断测试失败或能力已具备。
 
-**M1 首验 17 项。** 17 项均已有证据入口。S18、S21、S24 新增[受限实例测试](../tests/guarded_linux.py)。下一步在同一冻结版本上逐项登记正反例、实际影响、信任前提和独立复核结论。
+**M1 首验 17 项。** 17 项均已有证据入口。S02 已登记直接和间接公理依赖的核对，S07 增加量纲不符、同步误标和回执失效的反例。用[同版复核](guides/commands.md#264-汇总-m1-核验记录)逐项查看结果。每项的副作用、外部信任前提及独立判定仍待复核。
 
 [外部查询测试](../tests/test_stream.py)检查求解接口收到的字段，可作为 S23 的前期参考。它没有核对数据分级、外发目的地与授权，仍列为待补。
 
@@ -401,7 +403,7 @@ Table 5-1-1. 数学与证明安全。
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
 | S01 | 命题绑定 | M1 | [test_independent_kernel](../tests/test_semantics.py)、[test_source_reconstruction_rejects_consistent_but_wrong_host_translation](../tests/test_revision.py) | 扩展到各前端和族级程序 | 待验收 |
-| S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean) | 对所有签发入口验证同一策略 | 待验收 |
+| S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean)、[test_transitive_axiom_policy](../tests/test_m1.py) | 对所有签发入口验证同一策略 | 待验收 |
 | S03 | 结论范围 | M2 | [test_runtime_coverage_is_not_a_family_proof](../tests/test_obligations.py) | 覆盖递归、嵌套程序和多出口 | 待验收 |
 | S04 | 失效传播 | M1 | [test_withdrawn_rule_blocks_generator_not_other_algorithms](../tests/test_branch_methods.py)、[test_cycle_and_callers_lose_implementation_even_when_interface_survives](../tests/test_local_proofs.py) | 核对跨任务缓存与传递撤销 | 待验收 |
 | S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py)、[test_interruption_scope_and_report_mutation](../tests/test_local_proofs.py) | 逐个检查后端失败出口 | 待验收 |
@@ -411,7 +413,7 @@ Table 5-1-2. 建模与语义安全。
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
 | S06 | 硬规则完整性 | M1 | [test_omissions](../tests/test_semantics.py)、[test_lean_checks_original_even_when_both_projection_copies_agree](../tests/test_fixed_binding.py) | 扩展到其他变换，复核合法冗余消去 | 待验收 |
-| S07 | 类型与数值 | M1 | [test_domain_and_cost](../tests/test_semantics.py) | 增加单位换算与舍入边界负例 | 待验收 |
+| S07 | 类型与数值 | M1 | [test_domain_and_cost](../tests/test_semantics.py)、[test_mixed_capacity_and_changed_unit_receipt](../tests/test_dimensions.py)、[test_lean_independently_rechecks_units](../tests/test_dimensions.py) | 复核外部单位语义、显式换算与舍入误差界 | 待验收 |
 | S08 | 量词与信息 | M1 | [test_shared_decision](../tests/test_semantics.py) | 联合测试时点、量词与情景变更 | 待验收 |
 | S09 | 变换方向 | M2 | [test_relaxation_never_implies_recovery](../tests/test_symbolic_map.py) | 检查组合变换和近似损失 | 待验收 |
 | S10 | 实现对应 | M2 | [test_equal_cost_does_not_hide_a_different_decision](../tests/test_refinement.py) | 覆盖多后端与非确定选择 | 待验收 |
@@ -468,7 +470,7 @@ Table 5-1-7. 研究完整性与审计。
 
 ### 5.2 核对安全台账
 
-`checks.trace --require-current` 只检查原 52 条 R、Q 映射。S 项单独核对，未接入该锁文件或自动回归。在仓库根目录使用 Python 3 运行下段代码，保持断言启用。它核对编号唯一性、关联需求、名称、首验分配和证据入口。条款内容变更须独立审阅差异，结构检查通过不代表测试已运行或已获批准。
+`checks.trace --require-current` 只检查原 52 条 R、Q 映射。S 项单独核对。`checks.m1` 另行检查安全项分配、M1 证据引用、九层主责和本次用例结果。在仓库根目录使用 Python 3 运行下段代码，保持断言启用。它核对编号唯一性、关联需求、名称、首验分配和证据入口。条款内容变更须独立审阅差异，结构检查通过不代表测试已运行或已获批准。
 
 ```python
 from pathlib import Path
@@ -527,7 +529,9 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。第 5.1 节的 M1 行引用了 23 个 Python 用例。23 个用例全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
+**当前基线。** [复核清单](../checks/m1.json)包含 65 个不同的测试，其中 26 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。分数、权限、完整回归和独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+
+**2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 
 **S02 单独检查。** 在同一份干净副本中构建 Lean 后，分别核对无额外公理和依赖未批准公理的同名声明。本次前者返回 `accepted`，后者返回 `forbidden_axiom` 并定位到 `unofficial`。下面的代码复核前者被接受，后者被[公理审查](../formal/ORProof/Audit.lean)拒绝。
 

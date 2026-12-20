@@ -16,6 +16,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 | 区分共同决策与逐情景换解 | [共同排程](#261-核对共同排程) | 2.61 |
 | 检查模型保留的语义和能力缺口 | [七类扩展](#262-检查七类扩展的语义) | 2.62 |
 | 只核验已批准的合成输入 | [受限核验](#263-在受限环境中核验实例) | 2.63 |
+| 核对九层和安全用例的实际运行结果 | [M1 核验](#264-汇总-m1-核验记录) | 2.64 |
 | 核对第一个可行点和最优性 | [背包](../examples/knapsack.md) | 2.1 至 2.3、2.7、2.8、2.16 |
 | 检查程序及数学保证 | [调度](../examples/scheduling.md)、[契约](../language/guarantees.md) | 2.5、2.6、2.9 至 2.15、2.43 |
 | 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27、2.48、2.49 |
@@ -27,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab
+python -B -m checks.freeze --expect 4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1
 ```
 
 ## 2. 当前开发入口
@@ -896,6 +897,34 @@ export ORPROOF_LINUX_LEAN
 测试应执行 9 项且无跳过。示例创建一次性密钥，退出子进程后删除，仅在本次演示中重放。跨次重放须另行安全保管同一密钥。成功时两次输出的 `evidence` 和 `case_ref` 相同，`request_ref` 不同。`status` 依次为 `verified` 和 `replayed`。`claim` 仅适用于这个决策，`family` 仍为 `open`，`publication` 始终为 `withheld`。
 
 授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归只执行四项跨平台测试。五项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
+
+### 2.64 汇总 M1 核验记录
+
+[用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
+
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 60 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位和公理审查。
+
+```powershell
+New-Item -ItemType Directory -Force -Path .tools | Out-Null
+python -B -X utf8 -m checks.m1 portable --expect $env:ORPROOF_BASELINE --output .tools/m1-portable.json
+```
+
+**Linux 专用用例。** 在第 2.63 节环境执行。预先导出 `ORPROOF_LINUX_LEAN`，确认五项均实际运行。
+
+```bash
+mkdir -p .tools
+/usr/bin/python3 -B -S -m checks.m1 linux --expect "$ORPROOF_BASELINE" --output .tools/m1-linux.json
+```
+
+**合并。** 保留各次标准输出的 `digest`，经可信渠道分别放入 `ORPROOF_PORTABLE_DIGEST` 和 `ORPROOF_LINUX_DIGEST`。如在两台机器上执行，将两个报告复制到同一副本的 `.tools` 下。报告中的内容不能自行充当外部凭据。
+
+```powershell
+python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable .tools/m1-portable.json $env:ORPROOF_PORTABLE_DIGEST --linux .tools/m1-linux.json $env:ORPROOF_LINUX_DIGEST --output .tools/m1-evidence.json
+```
+
+每个套件只运行一次相同标识的测试。每次启动和结束时都检查冻结清单与文档。合并时须核对回执摘要、版本、用例集合、状态和运行数量。`observed` 表示所选测试按预期完成。`failed` 保留失败、异常、跳过或未运行的记录。`rejected` 表示输入不满足核对条件。合并只核验已有记录的内容与绑定，独立复现需要重新运行两个套件。
+
+`layers` 单列九格的用例和缺口，`safety` 单列 17 项的用例和缺口。所有分数保持 `null`，验收保持 `open`。报告不能替代[验收要求](../implementation-plan.md#54-交付与复核)中的完整回归、独立评估和适用性复核。
 
 ## 3. 历史原型
 

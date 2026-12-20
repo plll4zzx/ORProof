@@ -438,7 +438,7 @@ python -B -m unittest tests.test_p7_relocation tests.test_revision tests.test_lo
 
 ## 35. 受限核验入口基线
 
-[当前清单](../../checks/p7.lock.json)保护 555 项。相对[局部引理清单](../../tests/p7/p7-local.lock.json)新增准入、进程限制、Lean 调用、宿主与子进程、示例授权和两组测试共八项。统一任务与 Lean 核验两个入口接入冷重放及隔离通道。逐项核对变更后可复原旧清单。
+[受限核验清单](../../tests/p7/p7-guard.lock.json)保护 555 项。相对[局部引理清单](../../tests/p7/p7-local.lock.json)新增准入、进程限制、Lean 调用、宿主与子进程、示例授权和两组测试共八项。统一任务与 Lean 核验两个入口接入冷重放及隔离通道。逐项核对变更后可复原旧清单。
 
 ```powershell
 python -B -m checks.freeze --expect 2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab
@@ -446,3 +446,14 @@ python -B -m unittest tests.test_p7_relocation tests.test_guarded
 ```
 
 Windows 仅运行可移植检查。复核两个 Linux 子进程和脱敏回执时按[受限核验](../guides/commands.md#263-在受限环境中核验实例)运行全部测试。旧版报告保留原环境和摘要。
+
+## 36. 量纲检查与 M1 核验清单
+
+[当前清单](../../checks/p7.lock.json)保护 560 项。从[受限核验清单](../../tests/p7/p7-guard.lock.json)增加量纲推导、M1 复核命令、用例登记和两组回归，更新统一任务、向量模型与证明生成器。归档回执不含新增的单位检查，不能作为当前版本的证明。
+
+```powershell
+python -B -m checks.freeze --expect 4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1
+python -B -m unittest tests.test_p7_relocation tests.test_dimensions tests.test_m1
+```
+
+[复核命令](../guides/commands.md#264-汇总-m1-核验记录)同时绑定候选源码、附加文件和文档版本。两组测试回执必须属于同一版本。

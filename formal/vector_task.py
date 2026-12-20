@@ -47,6 +47,9 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
         return json.dumps(xs, separators=(",", ":"))
 
     raw = " ".join(json.dumps(docs[k], ensure_ascii=False) for k in inputs)
+    require("units" in docs, "E_VERSION", "/units", "original unit declaration", "unavailable")
+    unit_source = json.dumps(docs["units"], ensure_ascii=False)
+    unit_ir = json.dumps(json.dumps(current.units, ensure_ascii=False), ensure_ascii=False)
     terms = json.dumps(json.dumps(reify(current), ensure_ascii=False, separators=(",", ":")), ensure_ascii=False)
     args = " ".join(f"x{i}" for i in range(len(encoder.binders)))
     xs = ",".join(f"(x{i}.val : Int)" for i in range(len(encoder.binders)))
@@ -58,6 +61,9 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
         "open ORProof.VectorTask",
         f"def vectorSource : Model := readVectorModel {raw}",
         f"def vectorIR : String := readVectorIR {terms}",
+        f"def vectorUnits : UnitSource := readVectorUnits {unit_source}",
+        f"theorem sourceUnitLabels : vectorUnits.signature = readVectorIR {unit_ir} := by decide +kernel",
+        "theorem sourceUnits : unitsConsistent vectorSource vectorUnits = true := by decide +kernel",
         "theorem sourceIdentity : vectorSource.signature = vectorIR := by decide +kernel",
         f"theorem sourceDimension : vectorSource.size = {len(encoder.binders)} := by decide +kernel",
         f"theorem sourceMeaning : {forall}evaluate vectorSource [{xs}] = "
@@ -68,10 +74,12 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
         f"theorem sourceExit : Exit vectorSource {p} ({claimed}) ({best}) ({ref}) {str(met).lower()} :=",
         "  certifyExit _ _ _ _ _ _ _ sourceOptimum" + " (by decide +kernel)" * 6])
     names.extend(["ORProof.VectorTask.certifyValue", "ORProof.VectorTask.certifyExit",
-                  "sourceIdentity", "sourceDimension", "sourceMeaning", "sourceOptimum",
+                  "sourceUnitLabels", "sourceUnits", "sourceIdentity", "sourceDimension", "sourceMeaning", "sourceOptimum",
                   "sourceReference", "sourceExit"])
     return dict(schema="orproof.integer-vector.v1", inputs=inputs, scope="instance",
                 syntax="sourceIdentity", semantics="sourceMeaning", reference="sourceReference",
+                units=dict(labels="sourceUnitLabels", consistency="sourceUnits",
+                           source=kernel.digest(docs["units"]), physical_meaning="open"),
                 optimum="sourceOptimum", exit="sourceExit", decoding="host_text_and_lean_json_decoder",
                 extraction="python_term_keys", runtime="open", family="open",
                 libraries={k: kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
+CURRENT = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
+GUARD_PIN = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
 LOCAL_PIN = "49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529"
 INPUT_PIN = "eb05ffd63bf07e9b2ff551999afc0cc6fea098c23a027f5a4eeb65882a5f74a0"
 SCOPE_PIN = "aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201"
@@ -79,7 +80,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "8b7b3fcb4f437c9673cb9ffb27e0bc1348d683a530e2d7b6937fd0c520caa83a"
+    "6f331e203322c538da2ad8c86dd3d816c8434fa3562beef6188bd76460980da7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -581,7 +582,41 @@ GUARD_EDITS = {
 }
 
 
+DIMENSIONS_SOURCES = {
+  "checks/m1.json": "e27eeeb63480e166677bee665b1cd0d3300874d9da7421f94ace87687383c76f",
+  "checks/m1.py": "63950abd29abf51e756141a52cfe13bbf400be33243543c592c302dbc1121214",
+  "core/dimensions.py": "a00f09de29c7961a7ec8f997fd2dfd38099f9edb896e2a8a83a28accd7c6b8e4",
+  "tests/test_dimensions.py": "85171de43f8ef7c94122034593d052d2b4c0a2b262cd37bae6c5b5ded5a506f7",
+  "tests/test_m1.py": "7fc337284cf9eaf5a5d68a46542726c02ba977e86967fb53c4ec1205249e9d0b"
+}
+DIMENSIONS_EDITS = {
+    "core/revision.py": [
+        "a200a1ca557defca7dd38fd1141faf59abeaad4de751479a5c3cdd1d9e57b0fe",
+        "9fe635c46b49c3553df3c2e8bcecdcbfb65ebcf3f50139662bcb9c540637af7f"
+    ],
+    "formal/ORProof/VectorTask.lean": [
+        "fa9430366edc482f76cf1c43617b2d26bd06fd679845ebde9fef72177a08aa09",
+        "19ac6b031b65a2406421dcecfd4e06cbc0c85b53ae47e59d5b1715695bcf5edc"
+    ],
+    "formal/vector_task.py": [
+        "5af6f1790f46221c6d60a54eb94ce0e1188cdbf32a2340c1cb6f65ab87963db1",
+        "5084dc5e7464d6d95f7c68bdfaf7a90cfdf242677d2106dd2e114f3038e39e81"
+    ]
+}
+
+
+def guard_inventory(files):
+    for name, digest in DIMENSIONS_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed dimensional or M1 review source")
+    previous = {name: digest for name, digest in files.items() if name not in DIMENSIONS_SOURCES}
+    for name, (old, new) in DIMENSIONS_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed dimensional or M1 review integration")
+        previous[name] = old
+    return previous
+
+
 def local_inventory(files):
+    files = guard_inventory(files)
     for name, digest in GUARD_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed guarded verification source")
     previous = {name: digest for name, digest in files.items() if name not in GUARD_SOURCES}

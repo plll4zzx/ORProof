@@ -6,7 +6,7 @@
 
 ## 1. 从哪一份文档开始
 
-**当前开发主线是 M1 统一语言核心。** 先看[里程碑进度](development-status.md#11-里程碑进度)，再看[五个里程碑的通过条件](implementation-plan.md#11-怎样阅读计划)。[严格整数界对照](guides/commands.md#259-在切分前核验严格整数界)已完成。双机调度和背包已接入[统一任务入口](guides/commands.md#260-编译修订和重放统一任务)，可核对[源输入回执](language/proofs.md#9-统一任务的源输入回执)和[修订后失效的局部引理](language/proofs.md#10-局部引理与失效范围)，参见[装配和核验边界](detailed-design.md#271-现行任务装配接口)。合成实例可[在受限环境中核验](guides/commands.md#263-在受限环境中核验实例)。另可[重放共同排程](guides/commands.md#261-核对共同排程)和[检查七类扩展](guides/commands.md#262-检查七类扩展的语义)。首次运行见[项目首页](../ORProof.md)。
+**当前开发主线是 M1 统一语言核心。** 先看[里程碑进度](development-status.md#11-里程碑进度)，再看[五个里程碑的通过条件](implementation-plan.md#11-怎样阅读计划)。[严格整数界对照](guides/commands.md#259-在切分前核验严格整数界)已完成。双机调度和背包已接入[统一任务入口](guides/commands.md#260-编译修订和重放统一任务)，可核对[源输入回执](language/proofs.md#9-统一任务的源输入回执)和[修订后失效的局部引理](language/proofs.md#10-局部引理与失效范围)，参见[装配和核验边界](detailed-design.md#271-现行任务装配接口)。合成实例可[在受限环境中核验](guides/commands.md#263-在受限环境中核验实例)。另可[重放共同排程](guides/commands.md#261-核对共同排程)和[检查七类扩展](guides/commands.md#262-检查七类扩展的语义)。核验当前版本时查看[量纲规则](language/mathematics.md#4-统一任务的量纲规则)并[汇总 M1 核验记录](guides/commands.md#264-汇总-m1-核验记录)。首次运行见[项目首页](../ORProof.md)。
 
 M1 至 M5 表示用户能力的交付顺序。R、Q 和 S 分别追踪功能、质量和安全需求，P、F0 和 I1 用于定位工作包，B 用于定位验收问题。旧工作包的案例可复用，里程碑按独立退出条件判定。
 

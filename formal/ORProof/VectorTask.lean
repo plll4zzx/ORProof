@@ -18,6 +18,7 @@ structure Model where
   signature : String
   params : List (String × List Int)
   decision : String
+  extents : List String
   size : Nat
   assumptions : List Tree
   constraints : List Tree
@@ -111,10 +112,12 @@ private def decode (problem data contract : Json) : Except String Model := do
       (← contract.getObjValAs? String "schema") == "orproof.contract.v1" do throw "wrong schema"
   let params ← problem.getObjVal? "params"
   let mut inputs := #[]
+  let mut extents := []
   for (k,t) in (← entries params) do
     let (elem,values) ← match t with
       | .str _ => pure (t, [← data.getObjValAs? Int k])
       | .arr #[.str "Vec", n, ty] => do
+        if let .str axis := n then extents := axis :: extents
         let xs ← data.getObjValAs? (List Int) k
         unless xs.length == (← extent data n) do throw "vector length"
         pure (ty,xs)
@@ -125,6 +128,7 @@ private def decode (problem data contract : Json) : Except String Model := do
   let [(name,decl)] := (← entries decisions) | throw "one vector required"
   let t ← decl.getObjVal? "type"
   let .arr #[.str "Vec", dim, elem] := t | throw "vector decision required"
+  if let .str axis := dim then extents := axis :: extents
   let n ← extent data dim
   unless numeric elem && n ≤ 8 && (← decl.getObjValAs? (List Int) "domain") == [0,1] do
     throw "binary integer vector of size at most eight"
@@ -164,7 +168,7 @@ private def decode (problem data contract : Json) : Except String Model := do
     obj.key,str direction,← contract.getObjVal? "scope",← contract.getObjVal? "actions",
     ← contract.getObjVal? "stop",← contract.getObjVal? "steps",str kind,reference,
     toJson num,toJson den,(bound.map Node.key).getD .null]
-  return ⟨stamp.compress,inputs.toList,name,n,assumptions.map Node.tree,constraints.map Node.tree,
+  return ⟨stamp.compress,inputs.toList,name,extents,n,assumptions.map Node.tree,constraints.map Node.tree,
           obj.tree,direction == "minimize",kind == "ratio",num,den,bound.map Node.tree⟩
 
 elab "readVectorModel " problem:str data:str contract:str : term => do
@@ -179,6 +183,104 @@ elab "readVectorIR " data:str : term => do
   | .ok obj => return toExpr obj.compress
   | .error msg => throwError "invalid IR: {msg}"
 
+/- The host supplies the original unit declaration separately from the
+   elaborated terms. The kernel checks operations on the decoded source tree.
+   Repeated atoms are intentional: multiply adds exponents, divide negates. -/
+abbrev Powers := List (String × Int)
+
+structure UnitSource where
+  signature : String
+  params : List (String × Powers)
+  decision : String × Powers
+  objective : Powers
+  deriving ToExpr
+
+private def parsePowers (s : String) : Except String Powers := do
+  unless 0 < s.length && s.length ≤ 128 do throw "invalid unit length"
+  let mut out := []
+  let mut first := true
+  for group in s.splitOn "/" do
+    let mut sign : Int := if first then 1 else -1
+    for atom in group.splitOn "*" do
+      if atom.isEmpty then throw "missing unit atom"
+      unless (["1","count","binary","index","dimensionless"].contains atom ||
+              atom.endsWith "_index") do
+        out := (atom,sign) :: out
+      sign := 1
+    first := false
+  return out
+
+private def decodeUnits (raw : Json) : Except String UnitSource := do
+  unless (← entries raw).length == 3 do throw "unexpected unit role"
+  let params ← (← entries (← raw.getObjVal? "parameters")).mapM fun (name,value) => do
+    return (name, ← parsePowers (← value.getStr?))
+  let [(name,label)] := (← entries (← raw.getObjVal? "decisions")) | throw "one decision unit"
+  return ⟨raw.compress,params,(name, ← parsePowers (← label.getStr?)),
+          ← parsePowers (← raw.getObjValAs? String "objective")⟩
+
+elab "readVectorUnits " raw:str : term => do
+  match Json.parse raw.getString >>= decodeUnits with
+  | .ok u => return toExpr u
+  | .error msg => throwError "invalid vector units: {msg}"
+
+private def exponent (d : Powers) (name : String) : Int :=
+  d.foldl (fun n p => if p.1 == name then n + p.2 else n) 0
+
+private def equivalent (a b : Powers) : Bool :=
+  (a ++ b).all fun p => exponent a p.1 == exponent b p.1
+
+private inductive Dimension where
+  | literal
+  | known (d : Powers)
+
+private def Dimension.powers : Dimension → Powers
+  | .literal => []
+  | .known d => d
+
+private def compatible : Dimension → Dimension → Option Dimension
+  | .literal, x | x, .literal => some x
+  | .known a, .known b => if equivalent a b then some (.known a) else none
+
+private def inferUnit (env : List (String × Powers)) : Tree → Option Dimension
+  | .lit _ => some .literal
+  | .localIdx _ => some (.known [])
+  | .global name => Dimension.known <$> env.lookup name
+  | .fold op size body fallback => do
+      let n ← inferUnit env size
+      guard (equivalent n.powers [])
+      let a ← inferUnit env body
+      if op == "sum" then return a
+      guard (op == "maximum")
+      compatible a (← inferUnit env fallback)
+  | .binary op lhs rhs => do
+      let a ← inferUnit env lhs
+      let b ← inferUnit env rhs
+      match op with
+      | "at" => do
+          guard (equivalent b.powers [])
+          return a
+      | "*" | "ceil_div" => do
+          if let (.literal,.literal) := (a,b) then return .literal
+          let right := if op == "*" then b.powers else b.powers.map fun p => (p.1,-p.2)
+          return .known (a.powers ++ right)
+      | "+" | "-" | "max" | "min" => compatible a b
+      | "==" | "<" | "<=" => do
+          let _ ← compatible a b
+          return .known []
+      | "and" | "or" => do
+          guard (equivalent a.powers [] && equivalent b.powers [])
+          return .known []
+      | _ => none
+
+def unitsConsistent (s : Model) (u : UnitSource) : Bool :=
+  let env := u.decision :: u.params
+  let matchesUnit (d : Powers) (t : Tree) :=
+    ((inferUnit env t).bind fun x => compatible (.known d) x).isSome
+  s.decision == u.decision.1 && s.params.map Prod.fst == u.params.map Prod.fst &&
+  s.extents.all (fun k => ((u.params.lookup k).map (equivalent [])).getD false) &&
+  (s.assumptions ++ s.constraints).all (matchesUnit []) &&
+  matchesUnit u.objective s.objective &&
+  (s.bound.map (matchesUnit u.objective)).getD true
 
 private def evalOp (op : String) (a b : Int) : Option Int :=
   match op with

@@ -1,10 +1,12 @@
 """Link a host-owned research declaration using the existing typed IR and patch space."""
 from copy import deepcopy
 from dataclasses import dataclass
+import json
 from typing import Mapping
 
 from core.analysis import AnalysisTask, declare_analysis
 from core.contracts import declare_contract
+from core import dimensions
 from core.knowledge import Catalog
 from core.math import Diagnostic, SEMANTICS, fields, identity
 from core.problem import Instance, declare
@@ -141,7 +143,8 @@ class CompiledRevision:
                     decision_order=[p.name for p in model.decisions], units=self.units,
                     transform_refs=[], library_refs=list(self.library_refs), editable_nodes=sites,
                     goal_refs=[g["id"] for g in goals], goals=goals, origin_map=origins,
-                    trust_manifest=dict(decoding="python", typing="python", unit_check="labels_only",
+                    dimensions=dimensions.check(contract, self.units),
+                    trust_manifest=dict(decoding="python", typing="python", unit_check="typed_terms",
                                         execution="interpreter", program_theorem="open", publication="withheld"))
         from core.dependencies import program_graph
         result["dependencies"] = program_graph(self)
@@ -164,11 +167,8 @@ def assemble(manifest, modules, spans, *, projection=None, documents=()):
                 projection.fixed.contract.id, contract.id)
     analysis = declare_analysis(contract, modules["analysis"])
     units = manifest["units"]
-    fields(units, "/units", ("parameters", "decisions", "objective"))
-    for key, declarations in (("parameters", model.params), ("decisions", model.decisions)):
-        fields(units[key], "/units/"+key, (v.name for v in declarations))
-    for label in [units["objective"], *units["parameters"].values(), *units["decisions"].values()]:
-        require(type(label) is str and bool(label.strip()), "E_UNIT", "/units", "nonempty unit", label)
+    dimensions.check(contract, units)
+    documents = (*documents, ("units", json.dumps(units, ensure_ascii=False, sort_keys=True)))
     catalog = Catalog(modules["library"])
     refs = tuple((name, entry.revision) for name, entry in sorted(catalog.entries.items()))
     source = modules["program"]
