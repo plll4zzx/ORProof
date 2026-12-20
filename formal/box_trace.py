@@ -11,6 +11,25 @@ from formal import kernel
 from formal.analysis import Encoder
 
 
+def point_model(instance, enc, unit):
+    """Share the exact typed point definitions with the symbolic queue path."""
+    def conjunction(terms):
+        return " && ".join(enc.emit(t) for t in terms) or "true"
+
+    p = instance.problem
+    assumed, required = conjunction(p.assumptions), conjunction(p.constraints)
+    args = " ".join(f"x{i}" for i in range(len(enc.binders)))
+    feasible = f"constraintsAt {args}"
+    if p.assumptions:
+        feasible = f"({assumed}) && ({feasible})"
+    cost = enc.emit(p.objective)
+    binders = " ".join(enc.binders)
+    return ["import ORProof.Audit", "set_option maxHeartbeats 4000000",
+            f"def constraintsAt {binders} : Bool := {required}",
+            f"def feasible {binders} : Bool := {feasible}",
+            f"def cost {binders} : Int := {cost.scaled(unit)}"]
+
+
 def generate(current, execution, unit):
     instance = current.instance
     require(type(unit) is int and unit>0,"E_EXACT","/unit","positive integer",unit)
@@ -34,13 +53,9 @@ def generate(current, execution, unit):
         enc = Encoder(instance,next(domain[1]))
     else:
         enc = Encoder(instance,output["point"])
-    feasible = [enc.emit(t) for t in (*instance.problem.assumptions, *instance.problem.constraints)]
-    cost = enc.emit(instance.problem.objective)
+    lines = point_model(instance, enc, unit)
     binders = " ".join(enc.binders)
     args = " ".join(f"x{i}" for i in range(len(enc.binders)))
-    lines = ["import ORProof.Audit", "set_option maxHeartbeats 4000000",
-             f"def feasible {binders} : Bool := "+(" && ".join(feasible) or "true"),
-             f"def cost {binders} : Int := {cost.scaled(unit)}"]
     names, goals = [], []
     minimize = ledger.minimize
 

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
+CURRENT = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
+SOUND_PIN = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
 QUEUE_PIN = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
 FRONTIER_PIN = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
 CHANGE_PIN = "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
@@ -113,7 +114,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "338dbebda79d2705a349e22f2452a77d5bf09688ca2e0ede10739b82eafa97a6"
+    "01a143f31f6df6c1ee473f231db173cbd894f4f0e227eb78e0283299af6137ea"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -954,7 +955,41 @@ SOUND_EDITS = {
 }
 
 
+ENCLOSURE_SOURCES = {
+    "examples/contracts/search-250.json": "e685e15080fed38518006d45fdf5d4f1501f54f951fee4c7a8b2be0170651b76",
+    "examples/tasks/pack-interval.json": "648c24378617265e002b7818e808d9e3fe13875490a7ed799b63c9a39ff3bed6",
+    "examples/tasks/twenty-items.json": "741b1eec87956dfb39f0071a75d07619a277027a0fc4566012a2c8760cca9215",
+    "formal/ORProof/Enclosure.lean": "8510524e65c75dd1c8088aeddcbd49e8ea4cb9833e76fafe9b778dd5d826e2d3",
+    "formal/enclosure.py": "b628b7980959f33e58adfaed524147a9bd9dd486e59aad483bbdb9fb669b8860"
+}
+ENCLOSURE_EDITS = {
+    "formal/box_trace.py": [
+        "a7b7eebcdbee64f69271cc13b535a46d4adc64610e69ebd4a2fe51c311d0861e",
+        "2d8526b237d7293d464c2fe21774c48811cb36e77976a63962872d14d191c6e2"
+    ],
+    "formal/queue_proof.py": [
+        "17cc9f8d811534185ef005d5d486556c38fd1b8b35f3d08727d2c1928dbec286",
+        "8a9c5ff4cd41e19438b71881e456867ae143ca2792ba871c337acbe0f3e7934c"
+    ],
+    "tests/test_queue.py": [
+        "d3db843a9fadaba5a14b73c4a33b88f411e08454ae696586bb6e6a41feecaec9",
+        "e0ae3ed12c4b004d8c792420628e234ccaf894c943c7daf4b9758fab0da5ca31"
+    ]
+}
+
+
+def sound_inventory(files):
+    previous = dict(files)
+    for name, digest in ENCLOSURE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/enclosure/"+name, "missing or changed enclosure source")
+    for name, (old, new) in ENCLOSURE_EDITS.items():
+        require(previous.get(name) == new, "/enclosure/"+name, "missing or changed enclosure binding")
+        previous[name] = old
+    return previous
+
+
 def queue_inventory(files):
+    files = sound_inventory(files)
     previous = dict(files)
     for name, digest in SOUND_SOURCES.items():
         require(previous.pop(name, None) == digest, "/queue-sound/"+name, "missing or changed queue soundness source")

@@ -1,0 +1,43 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/knapsack.json",
+      "sha256": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4"
+    },
+    "instance": {
+      "path": "examples/tasks/twenty-items.json",
+      "sha256": "741b1eec87956dfb39f0071a75d07619a277027a0fc4566012a2c8760cca9215"
+    },
+    "contract": {
+      "path": "examples/contracts/search-250.json",
+      "sha256": "e685e15080fed38518006d45fdf5d4f1501f54f951fee4c7a8b2be0170651b76"
+    },
+    "analysis": {
+      "path": "examples/program/pack_analysis.json",
+      "sha256": "7ab0bd8ad94d26dc818300fa8364596d850db3b51e92a07527bd4020984f0256"
+    },
+    "program": {
+      "path": "examples/program/boxes.orp",
+      "sha256": "4fbd48763d503cec2345c959bb66451068b0a5a7ca7890520e74281ae8d239a7"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "n": "count",
+      "capacity": "mass",
+      "w": "mass",
+      "v": "value"
+    },
+    "decisions": {
+      "x": "binary"
+    },
+    "objective": "value"
+  },
+  "editable": [],
+  "transforms": []
+}

@@ -572,9 +572,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_front
 
 ## 49. 队列保持定理与中间区域核验
 
-[当前清单](../../checks/p7.lock.json)保护 616 项。在[限额队列清单](../../tests/p7/p7-queue.lock.json)上增加[队列保持定理](../../formal/ORProof/QueueSound.lean)和[净流量任务](../../examples/tasks/net-flow.json)的五份输入。更新[证明生成器](../../formal/queue_proof.py)和[中间标注反例](../../tests/test_queue.py)。`750eee3` 的背包暂停报告摘要为 `5c4569b55cf94ff037aff3b90d711c9f26e4d6aba6af8b0095f78ca6267fc154`。当时仅从终态枚举核对覆盖，旧报告不包含跨步保持证明。
+[保持定理清单](../../tests/p7/p7-sound.lock.json)保护 616 项。在[限额队列清单](../../tests/p7/p7-queue.lock.json)上增加[队列保持定理](../../formal/ORProof/QueueSound.lean)和[净流量任务](../../examples/tasks/net-flow.json)的五份输入。更新[证明生成器](../../formal/queue_proof.py)和[中间标注反例](../../tests/test_queue.py)。`750eee3` 的背包暂停报告摘要为 `5c4569b55cf94ff037aff3b90d711c9f26e4d6aba6af8b0095f78ca6267fc154`。当时仅从终态枚举核对覆盖，旧报告不包含跨步保持证明。
 
 ```powershell
 python -B -m checks.freeze --expect 5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40
+python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
+```
+
+## 50. 区间标注与大域核验
+
+[当前清单](../../checks/p7.lock.json)保护 621 项。在[保持定理清单](../../tests/p7/p7-sound.lock.json)上增加[区间定理](../../formal/ORProof/Enclosure.lean)、[表达式翻译](../../formal/enclosure.py)和[二十件物品任务](../../examples/tasks/pack-interval.json)的三份输入。更新点函数、队列证明和反例。`3c3b468` 的净流量任务摘要为 `6a40f9a221f2345d589a0b8f3c75b665cef65240a146d398c97e370ac9eb501b`，该版仍按点枚举核对中间区域。
+
+```powershell
+python -B -m checks.freeze --expect 02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54
 python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
 ```

@@ -47,6 +47,34 @@ def bounded(budget, base="pack-pause", *, machine=None, impossible=False):
         return compile_task(Path(tmp), m)
 
 
+def wide_box(*, infeasible=False):
+    m = load(ROOT / "examples/tasks/net-flow.json")
+    m["units"] = dict(parameters={"fee": "cost"}, decisions=dict(flow="count", buy="count"), objective="cost")
+    with TemporaryDirectory() as tmp:
+        for role, ref in m["imports"].items():
+            text = (ROOT / ref["path"]).read_text(encoding="utf8")
+            if role == "problem":
+                model = json.loads(text)
+                model["decisions"]["flow"]["domain"] = [-1000000, 1000000]
+                model["decisions"]["buy"]["domain"] = [0, 15]
+                model["assumptions"] = [["<", 0, "fee"]]
+                model["constraints"] = [
+                    ["or", ["==", "flow", 1], ["and", ["<", "buy", 7], ["<=", -4, "flow"]]],
+                    ["<", "flow", -1000000 if infeasible else 20],
+                ]
+                product = ["*", "flow", ["-", "buy", 3]]
+                capped = ["min", ["max", product, -200], 10]
+                model["objective"] = ["*", "fee", ["+", capped, ["ceil_div", "buy", 3]]]
+                text = json.dumps(model)
+            if role == "contract":
+                text = json.dumps(dict(json.loads(text), steps=100 if infeasible else 5))
+            ref["sha256"] = kernel.digest(text)
+            path = Path(tmp) / ref["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text.encode())
+        return compile_task(Path(tmp), m)
+
+
 def observe(c):
     return run(c.revision.program, c.analysis, c.instance)
 
@@ -78,7 +106,7 @@ class QueueChecks(TestCase):
         self.assertEqual(
             q["preservation"],
             dict(scope="all_successful_queue_runs_with_valid_annotations", transitions=12, initial_rank=243,
-                 annotations=15, labels="finite_instance", totality="open"),
+                 annotations=15, labels="lean_interval_model", totality="open"),
         )
         self.assertTrue(
             {"checkedLabels", "labelPrices", "leafWitnesses", "preservation", "progressCount",
@@ -237,6 +265,66 @@ class QueueChecks(TestCase):
         self.assertIn(
             "sorryAx", next(line for line in log.splitlines() if line.startswith("ORPROOF_AXIOMS coverAll "))
         )
+
+    def test_large_instance_has_no_cartesian_proof_obligations(self):
+        manifest = load(ROOT / "examples/tasks/pack-interval.json")
+        with patch("formal.box_trace.generate", side_effect=AssertionError("finite comparison path")), \
+                patch("core.contracts.check.decision_domain", side_effect=AssertionError("point enumeration")):
+            report = execute(ROOT, manifest, [], prove=True, trace=True)
+        proof = report["proof"]
+        q = proof["queue"]
+        self.assertEqual((q["domain_size"], q["checked_points"], q["enumeration_control"]), (2**20, 0, False))
+        self.assertEqual(q["counts"], dict(split=20, exclude=1, visit=1, finish=19))
+        self.assertEqual((q["steps"], q["preservation"]["annotations"]), (178, 41))
+        self.assertEqual(q["bounds"], dict(lower=209, upper=209))
+        self.assertEqual(q["incumbent"]["x"], [1] * 19 + [0])
+        self.assertEqual((proof["optimality"], proof["family"]), ("proved", "open"))
+        self.assertTrue({"closedByRun", "completed", "exactLabels", "checkedLabels"} <= set(q["axioms"]))
+        self.assertFalse({"coverAll", "prices", "remaining", "noSolution"} & set(q["axioms"]))
+        self.assertFalse(any(n.startswith("regionCheck") for n in q["axioms"]))
+        for checks in q["annotation_checks"].values():
+            self.assertTrue(set(checks) <= set(q["axioms"]))
+
+    def test_nonlinear_signed_interval_pause_and_empty_exits(self):
+        for empty in (False, True):
+            with self.subTest(empty=empty):
+                c = wide_box(infeasible=empty)
+                q = queue_proof.certify(c, observe(c))
+                self.assertEqual((q["unit"], q["checked_points"], q["domain_size"]), (2, 0, 32000016))
+                self.assertEqual(q["conclusion"], "infeasible" if empty else "unknown")
+                self.assertIn("emptyByRun" if empty else "checkedPause", q["axioms"])
+                self.assertNotIn("noSolution", q["axioms"])
+                self.assertEqual(q["bounds"]["lower"], None if empty else {"rat": [-100, 1]})
+
+    def test_arithmetic_tree_cannot_drift_from_the_point_semantics(self):
+        # The host execution, all region labels, and both point functions remain unchanged.
+        src, names, _ = queue_proof.generate(self.current, self.execution)
+        a = src.index("def intervalModel")
+        b = src.index("theorem costAgrees")
+        for old, new, theorem in (
+            ("(.const (3))", "(.const (4))", "costAgrees"),
+            ("(.le ", "(.lt ", "constraintsAgree"),
+        ):
+            with self.subTest(theorem=theorem):
+                self.assertIn(old, src[a:b])
+                altered = src[:a] + src[a:b].replace(old, new, 1) + src[b:]
+                status, axs, log = kernel.check_module(kernel.ROOT, altered, names)
+                self.assertNotEqual(status, "accepted", log)
+                self.assertIn("sorryAx", axs[theorem], log)
+                self.assertIn("sorryAx", axs["preservation"], log)
+                self.assertNotIn("sorryAx", axs["checkedRun"], log)
+                self.assertNotIn("sorryAx", axs["coverAll"], log)
+
+    def test_a_conservative_but_different_intermediate_price_is_detected(self):
+        src, names, _ = queue_proof.generate(self.current, self.execution)
+        old = "-30, false⟩] 2 162"
+        self.assertEqual(src.count(old), 1)
+        altered = src.replace(old, "-31, false⟩] 2 162")
+        status, axs, log = kernel.check_module(kernel.ROOT, altered, names)
+        self.assertNotEqual(status, "accepted", log)
+        self.assertIn("sorryAx", axs["exactLabels"], log)
+        for name in ("checkedRun", "preservation", "labelPrices", "globalBound", "checkedPause"):
+            self.assertNotIn("sorryAx", axs[name], log)
 
     def test_invalid_intermediate_price_rejected_despite_valid_final_bounds(self):
         # A short-lived internal node has upper bound 14 despite containing a

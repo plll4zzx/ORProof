@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40
+python -B -m checks.freeze --expect 02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54
 ```
 
 ## 2. 当前开发入口
@@ -1016,6 +1016,22 @@ if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay faile
 ```
 
 应得到 $x=-1$、$y=0$，净成本 $-1/2$。共执行 81 步，10 次改变队列，核验 21 个区域标注。剩余 11 个区域均不能改进当前解。见[定理范围](../language/proofs.md#161-任意成功轨迹的保持定理)。
+
+### 2.68 核对大域区间证明
+
+用 [20 件物品的任务](../../examples/tasks/pack-interval.json)核对[区间语义](../language/proofs.md#162-从模型推导区域标注)。完整解须指定 `--require-trace-proof` 以核对执行过程。普通枚举入口仍受原上限约束。
+
+```powershell
+$task = "examples/tasks/pack-interval.json"
+$file = ".tools/pack-interval.json"
+$run = python -B -X utf8 -m frontends.task run $task --require-trace-proof --report $file | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Interval proof failed" }
+$run.proof.queue | Select-Object domain_size,enumeration_control,checked_points,counts,preservation,bounds
+$again = python -B -X utf8 -m frontends.task replay $task --report $file --expect $run.digest | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay failed" }
+```
+
+应得到原始赋值数 1,048,576，`enumeration_control=false`，`checked_points=0`，`counts.visit=1`。上下界均为 209。`exactLabels` 核对所有标注，`closedByRun` 证明余下区域不能改进当前解。
 
 ## 3. 历史原型
 
