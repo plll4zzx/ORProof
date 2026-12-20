@@ -1,13 +1,15 @@
 # ORProof 详细设计
 
 > 写作日期：2026-12-20  
-> 范围：通用语言的语义、模块接口、验证与算法综合。本文是目标设计，代码片段采用拟议语法或接口。0.4 实际支持的命令见[原型指南](../legacy/docs/quickstart-v04.md)。
+> 范围：通用语言的语义、模块接口、验证与算法综合。本文是目标设计，代码片段采用拟议语法或接口。现行入口见[命令索引](guides/commands.md)，各项实现边界见[需求台账](development-status.md)。
 
 ## 1. 设计决策
 
-**以带契约的程序为中心，执行、验证和搜索共用一份带类型的语义表示。** 研究者可以在程序尚有空缺时要求系统产生证明目标。搜索器可以提出程序和证明，只有核验路径能将证据转成可使用的事实。
+**固定原问题及其保证，让模型、算法和证明共用带类型的语义表示。** 研究者可以在程序尚有空缺时要求系统产生证明目标。搜索器可以提出程序和证明，只有核验路径能将证据转成可使用的事实。
 
-设计落实[顶层设计](architecture.md)的七类研究对象和 Lean 形式化基础，对应[需求规格](requirements.md)中的 R01 至 R37 和 Q01 至 Q07。阶段与验收任务见[开发计划](implementation-plan.md)。有限域、标量目标和命令式程序属于第一批实现。第 9 节定义连接业务、研究和求解的接口。
+设计落实[顶层设计](architecture.md)的研究对象和 Lean 形式化基础，对应[需求规格](requirements.md)中的 R01 至 R45 和 Q01 至 Q07。阶段与验收任务见[开发计划](implementation-plan.md)。有限域、标量目标和命令式程序属于第一批实现。第 9 节定义连接业务、研究和求解的接口。
+
+本轮设计的三个入口是[统一语义](#25-统一表示如何取得数学含义)、[输入对应](#55-从源输入到定理声明)和[缺口驱动的候选生成](#68-由未解义务生成研究动作)。新增记录是待实现的接口约定。现有实现边界见[开发状态](development-status.md)。
 
 ### 1.1 三个语义对象与一条证据链
 
@@ -51,6 +53,7 @@ Table 1-2-1. 目标模块契约。名称是逻辑边界，允许分批迁移现�
 | `semantics` | `transfers(block)` | 定义域、路径条件、动作域、并行赋值和出口 |
 | `runtime` | `run(instance, program, limits)` | 具体轨迹和见证。无法自行创建已证事实 |
 | `vc` | `obligations(program, contract)` | 局部证明目标、依赖、未填位置与源位置 |
+| `analysis` | `deriveAnalysis(subject, metric, abstraction)` | 违反量、覆盖与支配目标、回传规则。不得把抽象点直接当成程序反例 |
 | `check` | `replay(goal, evidence, policy)` | 检查证明或证据，返回命题、作用域和信任清单 |
 | `synthesis` | `propose(task, goals, history)` | 程序补丁、证明建议和排除依据。不能修改任务 |
 | `library` | `import(module, version)` | 定义、定理和算法。自定义推理须还原为已核验规则 |
@@ -70,7 +73,11 @@ Table 1-2-1. 目标模块契约。名称是逻辑边界，允许分批迁移现�
 
 ```text
 Module    ::= Import* Decl+
-Decl      ::= Type | Structure | Def | Problem | Formulation | Transform | Contract | Algorithm | Lemma | Search
+Decl      ::= Type | Structure | Def | Problem | Formulation | Transform | Contract
+            | Algorithm | Lemma | Search | ComputationModel | AlgorithmClass | AnalysisTask
+ComputationModel ::= "computation" Name Observations Oracles CostModel Limits
+AlgorithmClass   ::= "class" Name "for" Name Domain Information Resources Membership
+AnalysisTask     ::= "analysis" Name "for" Name ContractRef ClassRef ComputationRef Metric TrustPolicy
 Formulation ::= "formulation" Name "for" Name Encoding Decoding Obligations
 Structure ::= "structure" Name Params Fields Laws
 Transform ::= "transform" Name Params "from" Name "to" Name Mappings Rules
@@ -85,6 +92,8 @@ Lemma     ::= "lemma" Name Params Requires* Ensures+ Proof
 Search    ::= "search" Name "for" Name Fixed Vary Measure Budget
 ```
 
+上述三种分析声明属于目标语法。现行[分析入口](language/guarantees.md)使用 `orproof.analysis.v1` 和独立的计算条件，保留 `orproof.contract.v1` 的字段检查。研究者声明分析任务与允许的算法类。绑定程序及选择器后，编译器应从语义对象重建身份并生成成员资格、覆盖、支配和回传目标。候选提交的文本标识或成功标记不能充当证据。
+
 文本和结构化入口必须产生等价的规范项及同一组目标。源码跨度只用于诊断。注释、空白、局部绑定改名不能改变语义身份。有序集合的枚举、平局顺序、短路和求值次序必须保留。
 
 ### 2.2 核心记录
@@ -97,17 +106,21 @@ Structure  = (carrier, operations, laws, instances)
 Problem    = (params, assumptions, decisions, feasible, outcome_type, objective, preference)
 Transform  = (source, target, requires, input_map, relation, recovery, transfer_rules)
 Instance   = (problem_ref, parameter_values, assumption_evidence)
-Contract   = (subject, input_domain, choice_quantifier, pre, exits, guarantees)
+Contract   = (subject, input_domain, choice_quantifier, pre, exits, guarantees, computation_ref)
 Procedure  = (signature, state_types, entry, blocks, contracts, holes)
 Transfer   = (source, path, action_domain, guard, score, writes, target)
 Goal       = (id, source, binders, context, proposition, scope, dependencies)
 Proof      = (goal_ref, rule_ref, premises, substitutions, witness, receipt)
 Fact       = (proposition, scope, proof_ref, dependencies, trust)
 Task       = (fixed_refs, editable_nodes, grammar, proof_policy, evaluation, limits)
+AlgorithmClass = (problem_ref, input_domain, information, resources, membership)
+AnalysisTask   = (problem_ref, contract_ref, class_ref, computation_ref, metric, trust_policy)
 Revision   = (parent, task_ref, source_refs, patch, semantic_refs)
 ```
 
 `origin` 通过旁表保存，规范化时去除。绑定变量以作用域内的位置引用，替换必须避免变量捕获。符号问题族、绑定后的实例、程序和契约分别计算身份。所有对外结果都附语义版本。序列化中拒绝重复字段、未知操作和非精确数值。
+
+`AlgorithmClass.membership` 是成员资格命题，`Task.grammar` 仅规定本轮可生成的候选。枚举语法的完备性不能自动推出算法类的完备性。`AnalysisTask` 先冻结比较口径，具体程序及选择器在 `AnalysisProblem.subject` 中另行绑定。旧契约缺少计算模型时，由宿主在分析声明中显式补充。新旧两处同时声明时必须核对身份。
 
 ### 2.3 类型、定义域和数学项
 
@@ -139,6 +152,24 @@ Receipt    = (bundle_ref, expected_type, theorem, environment, axioms, trust, ga
 ```
 
 `Receipt` 是审计索引，独立核验时仍需重建目标和重放证明。源文本到核心表示、核心表示到 Lean 数据、实际执行器到形式语义是三个独立的对应关系。报告逐项标明依赖信任、差分检验或已形式化。任一项待证都不能通过另一项成功来关闭。
+
+### 2.5 统一表示如何取得数学含义
+
+第 2.2 节的记录通过不可变引用组成一张图。`Problem` 与 `Contract` 由任务方固定。`Transform`、`Procedure` 与 `Proof` 可以在新修订中替换。`Goal` 必须由核验侧根据节点和规则重建。前端、执行器和证明生成器消费同一份已定型对象，禁止在某个后端另写一份默认约束。
+
+Table 2-5-1. 首批可解释对象及其跨层检查。
+
+| IR 对象 | Lean 中需要定义的含义 | 拒绝或生成义务的条件 |
+| --- | --- | --- |
+| 类型、项和绑定环境 | 给定环境下的值、定义域、精确算术与有限归约 | 捕获变量、越界索引、空集取最小值、除零 |
+| 问题与实例 | 输入域、原决策集、可行谓词、费用函数和偏好关系 | 形状、单位、方向或参数作用域不匹配 |
+| 模型变换 | 原解与目标解之间的关系及界的传递定理 | 缺失映射、费用常数、恢复前提或方向 |
+| 程序与契约 | 合法初态、单步关系、可见信息、出口及动作量词 | 只证明一条路径却要求所有执行正确 |
+| 证明目标与事实 | 在指定绑定和假设下成立的命题及其依赖 | 结论类型不符、目标被换、未获准的公理 |
+
+实现时先复用 [Optimization](../formal/ORProof/Optimization.lean) 的 `domain`、`feasible`、`cost` 和 `noWorse`。有限下标和精确数值须先解释到确定的类型。优先覆盖有界整数和有理系数，用小型最小化与最大化任务检验方向。现有 [Transform](../formal/ORProof/Transform.lean) 使用最小化整数费用。接入一般问题前，须提供从原偏好到这种费用的保序对应，保留符号、比例和常数项。不能将该片段的定理直接套用于任意偏好关系。
+
+同一原问题可派生多种表示。每条变换独立声明适用条件、正向投影、逆向恢复、费用关系和可传递的保证。精确重构须核对双向可行性及目标关系。松弛只要求原可行解可投影并能回传相应的界。舍入另证目标解能恢复原可行解及其代价。复合变换按边组合，任何一条边缺证明，只阻止依赖该边的结论。
 
 ## 3. 优化问题与保证
 
@@ -214,7 +245,7 @@ Table 4-2-1. 降低规则。$D$ 表示表达式有定义。
 | `update x=e, y=f` | $D(e)\land D(f)\land Q[x,y\leftarrow e,f]$，同时替换 |
 | `S1` 后接 `S2` | $\mathrm{wp}(S_1,\mathrm{wp}(S_2,Q))$ |
 | `if b then S1 else S2` | $D(b)$ 及两条带 $b$ 和 $\neg b$ 的条件蕴含 |
-| `assert p` | $D(p)\land p$，通过后才可把 $p$ 用于后续目标 |
+| `assert p` | $D(p)\land p\land Q$，断言不改变状态，后续目标仍须成立 |
 | 过程调用 | 实参类型与前提、写集合、返回值后置条件和所需终止定理 |
 | `return x` | $D(x)$、出口标签匹配、内部与宿主后置条件同时成立 |
 | 未填步骤 | 产生带上下文的占位目标。依赖它的结论记为阻塞 |
@@ -241,6 +272,21 @@ $$
 5. 调用时证明被调用契约的前提和写集合。递归调用允许使用较小参数上的归纳假设，调用组共享良基关系。
 
 首批支持自然数、有限字典序和通过库证明的有限多重集次序。若程序仍缺度量，报告部分正确性和独立的终止缺口。循环定理只能在所有分支覆盖及所需目标闭合后实例化。
+
+### 4.4 什么信息可见，哪些工作计费
+
+以下为目标记录。`computation_ref` 固定算法能使用的信息和资源，`Task.limits` 控制研究进程自身的预算。不能因为核验器可以枚举解，就允许被分析算法读取枚举得到的最优值。
+
+```text
+ComputationModel = (observations, oracles, cost_units, charged_phases, limits, encoding)
+Observation      = (field, available_when, provenance, granularity)
+Oracle           = (signature, readable_inputs, guarantees, failure_exits, charges)
+Charge           = (phase, operation, count, size, source, shared_scope)
+```
+
+编译时按调用链推导读集合，检查预处理、闭包、缓存键、评分、平局和回退路径。派生量继承输入的可见性，除非宿主明确提供独立观测。例如提前知道作业总数不能推出提前知道总工时。运行时绑定快照，拒绝读取尚未到达的数据。外部调用没有明确的读权限或成本声明时，依赖该调用的相应保证保持开放。
+
+对确定性在线选择器，若两个历史在当前时刻的可见投影相同，则当前决策相同。允许多动作时先比较可选动作集，再按契约核验选择器。配对样例只能发现违反，任意历史的结论需要证明。预处理、训练、查询、本地计算、后处理和验证分项计费。摊销声明必须给分摊对象、次数和可复用的输入范围，不得将当前实例特有的枚举记作免费离线训练。
 
 ## 5. 证明、证据与可信边界
 
@@ -309,6 +355,43 @@ Table 5-3-1. 优化证据检查接口。
 4. 重新计算整体验收状态。独立冷启动重验用来检测错误复用。跨进程默认重放证据，不信任可编辑文件中的 `proved` 字样。
 
 例如，只改偏好时，评分定义域、具体轨迹和性能结果失效。若定理量化全部合法动作且守卫未变，允许动作安全性仍可复用。修改守卫会同时影响存在性、分支上下文和后继目标。
+
+### 5.5 从源输入到定理声明
+
+**严格验收先问“证明的是哪一个问题”。** 固定任务方提交的原始字节、契约和解释版本。最小实现先支持有公开语法的结构化输入，超出语法的字段定位后拒绝。自然语言条款和建模假设由人审阅，保留条款到形式规则的对应表。
+
+```text
+InputBinding  = (source_ref, format_version, clause_map, unit_map, task_ref)
+Translation   = (source_ref, target_ref, relation, checker, evidence, status)
+ClaimReceipt  = (goal_ref, expected_type, checked_type, input_binding,
+                 translations, axiom_deps, runtime_refinement, trusted_steps)
+```
+
+1. **源到语法树。** 每个数、方向、索引、量词和单位带原位置。核验端独立读取冻结输入，检查语法树是否覆盖了全部相关字段。复用生成器同一解析结果时，必须留下解析假设。
+2. **语法树到 IR。** 由源语义和 IR 语义各自解释。对于仅改变表示的同域翻译，在所有合法输入和决策上证明可行性等价及原单位费用一致。若改变决策空间，则按第 2.5 节提供显式映射。有限差分仅覆盖列明的输入域。
+3. **IR 到 Lean。** 在独立核验环境中用固定解释器和原契约构造预期类型。检查实际声明的类型与其定义等价，或重放从实际命题推出预期命题的证明。禁止生成器自行提供唯一的预期目标。核对定义依赖、公理和内核回执。
+4. **程序到执行。** 实例可行性、抽象程序族保证、实际实现的细化证明分别报告。需要证明总正确时，还要关闭终止、选择器及外部调用的总性义务。
+
+设 $s$ 为源表达，$t$ 为对应 IR，$i$ 为合法输入，$x$ 为同域决策。$F_s,F_t$ 表示两侧可行条件，$f_s,f_t$ 为费用，$u$ 把目标费用转换回原单位。对于只在可行点有定义的费用，首批对应目标为
+
+$$
+\forall i,x,\quad A(i)\Rightarrow
+\bigl((F_s(i,x)\leftrightarrow F_t(i,x))\land
+(F_s(i,x)\Rightarrow f_s(i,x)=u(f_t(i,x)))\bigr).
+$$
+
+同时核对源适用域与目标适用域等价，并证明偏好经换算后保持。修改适用域、方向、单位、绑定或语义版本时重建受影响的对应目标。仅修改空白时可复用数学事实，源位置、输入身份和翻译回执须重新绑定。
+
+Table 5-5-1. 以原文件为对象时的签发规则。
+
+| 检查结果 | 可报告 | 禁止外推 |
+| --- | --- | --- |
+| 定理通过，源对应待证 | 指定 Lean 声明及显式翻译假设 | 原文件已获无条件证明 |
+| 找到不一致字段 | 源位置、两侧解释、受影响的目标和见证 | 用相同的最优值掩盖模型差异 |
+| 源对应与实例证明通过 | 指定文件、指定形式语义下的实例结论 | 对所有输入的算法定理 |
+| 已有程序族定理，执行细化待证 | 抽象程序与明确前提下的保证 | 当前二进制一定实现该保证 |
+
+例如原行 $2x+y\geq 10$ 被译为 $2x+y\leq 10$ 时，非负整数点 $(0,0)$ 可直接区分两侧。另设最小化 $x$，域为 $\{0,1\}$，约束 $x\leq 0$。删除该行不改变最优值，但 $x=1$ 的可行性改变。两例分别检验方向与规则覆盖。
 
 ## 6. 保证驱动的算法搜索
 
@@ -416,12 +499,66 @@ algorithm MatchCover(P: VertexCover) implements Cover2(P)
 ```text
 ResearchState = (root_task, problem_chain, revision, goals, facts, witnesses, budget)
 Proposal      = (parent, kind, edits, new_goals, combine_rule, origin, cost_estimate)
-kind          = change_model | change_program | propose_lemma | provide_proof
+kind          = change_model | change_program | change_abstraction | propose_lemma | provide_proof
 ```
 
 `change_model` 新建派生问题及 `Transform`，要求目标性质能传回源问题。`change_program` 修改授权节点并重算目标。`propose_lemma` 创建引理和适用性两个目标。`provide_proof` 请求内核检查精确命题。每种操作均检查循环依赖并消耗同一任务预算。搜索排序可以依据预估成本，数学剪枝依赖已证必要条件。
 
 对于两段变换，先检查中间问题和适用域，再组合输入映射、关系与恢复步骤，最后为每个可传递性质分别合成定理。下界和解恢复分别登记。若一段没有恢复过程，则合成结果保留可证的界，不合成完整求解程序。加权覆盖两条路径的演算见[顶层设计第 6 节](architecture.md)。
+
+### 6.6 从程序生成可独立核验的分析问题
+
+[算法分析与保证紧性](theory/algorithm-analysis.md)规定量词、公式和 B01 证明。以下记录采用不可变引用。`AnalysisProblem` 表示原算法的分析目标，`AnalysisModel` 是其可替换的有限表示。修改表示不改变原目标。
+
+```text
+AnalysisProblem = (analysis_task_ref, subject, inputs, executions, comparator, violation, side_goals)
+Abstraction     = (variables, relation, branches, origins, coverage, domination)
+Concretization  = (relation, reconstruction, replay_checks)
+AnalysisModel   = (analysis_ref, abstraction_ref, problem_ref, transfer_rule)
+Refinement      = (parent_model, added_rows, validity_proofs, affected_goals)
+BoundCertificate = (model_ref, branch, rows, multipliers, bound, proof_ref)
+WorstCaseWitness = (analysis_ref, input_or_sequence, choices, comparator, replay_or_limit_proof)
+TightnessCertificate = (metric, scope, class_ref, upper_proof, lower_proof, attainment)
+```
+
+1. **重建目标。** 从固定程序、计算模型和宿主契约生成解出口的违反量。终止、作用域、动作存在性、基准有效性和其他出口作为 `side_goals`。最大化与最小化分别降低，保留原比较符。
+2. **生成抽象。** 对每条控制流路径实例化引理，记录量词替换、守卫和来源行。允许遗忘部分信息，但须证明覆盖具体执行且抽象目标不低估违反量。把归一化分母为零的情况单列。
+3. **求界与回传。** 对线性上界重建每个分支的原行及非负有理乘子，核对系数、常数和结论方向。等式可拆为两行。仅在分支覆盖、目标支配和局部界全部核验后合成质量结论，最后合并其余义务。非线性或其他证据形式走注册的独立核验规则。
+4. **重放与细化。** 对可疑抽象点恢复输入、动作和比较解，重算原违反量。若只能否定局部蕴含，返回具体化目标。`change_abstraction` 创建新模型，新增约束需要有效性证明。不能把求解超时用于排除点。
+5. **合成与失效。** 对齐上下界的指标、原问题、量词、信息条件和算法类。固定程序的上界用于类上界时须证明成员资格。全类下界用于子类时须核验包含关系。禁止反向扩大作用域。修改目标、行来源或观察权限须使对应证书失效，并保留无关证据。
+
+### 6.7 研究过程和结果比较
+
+`ResearchState` 引用分析问题及其各版模型。`Proposal` 的来源区分人工输入、已知库、Agent 提议和确定性推导。每种[研究方法](theory/research-methods.md)都要返回前提、候选修改、组合规则和失败后的可选动作。核验者从原目标重建结论，方法实现只有提议权。
+
+同一程序的证明变强、同一契约下的程序变好、模型求解变快和重新定义基准分别比较。给出已知结果复现、固定模板参数优化、结构修改或外部未见任务的证据标签。新语法树和更高的实验分数都不能独立支持学术原创性。
+
+### 6.8 由未解义务生成研究动作
+
+输入是固定任务、当前修订、已核验事实和未解目标图。输出是带前提的编辑建议，每个建议绑定原目标、推导规则、可改节点、新增义务、可复用事实、预计资源与停止条件。建议由 Agent 排序。检查器按第 4 节重新生成目标，按第 5 节核验，不接受候选自报的继承关系。
+
+以非负费用最小化为例，令 $\alpha\geq1$ 为原契约指定的近似系数，$U$ 为已验证原可行解费用，$L$ 为同一实例原单位的全域下界，且 $0\leq L\leq OPT\leq U$。充分条件 $U\leq\alpha L$ 对应的剩余量为
+
+$$
+G_\alpha=\max(0,U-\alpha L).
+$$
+
+$G_\alpha=0$ 可以关闭这条证明路径。$G_\alpha>0$ 只说明该充分条件未满足。若缺少可行点或全域界，返回缺失的命题，不能用零填空。零下界用乘法判据，负费用、最大化、局部最优和非数值契约须使用各自的规则。
+
+Table 6-8-1. 从目标到允许尝试的操作。
+
+| 可核验的情况 | 反推的操作或条件 | 新增证明义务 |
+| --- | --- | --- |
+| 固定 $L$ 改可行点 | 找到费用 $U'\leq\alpha L$ 的可行解 | 原问题可行性、费用和预算 |
+| 固定 $U$ 改证明 | 构造 $L'\geq U/\alpha$ 的界 | 全域有效性、松弛映射与换算 |
+| 局部界很强，缺全域界 | 分解区域或补齐遗漏分支 | 根覆盖、每个子域的界、剪枝依据 |
+| 某个动作破坏不变量 | 反推守卫、修改更新或尝试另一引理 | 动作存在、保持、进展及全部出口 |
+| 目标为邻域局部最优 | 寻找严格改善，或证明邻域已查尽 | 邻域完备、可行保持和停止依据 |
+| 有可达的契约反例 | 保留失败轨迹，修订模型表示或程序 | 原输入重放、原量词与旧保证回归 |
+
+**一次可重放的推导。** 设 $\alpha=2$、$U=120$、$L=50$。缺口为 20。保持界不变时可寻找费用至多 100 的解，保持解不变时可证明至少 60 的下界。若两者同时改为 110 和 55，也能达标。不得把任一单侧阈值作为所有改动的必要条件。若 60 只是某个子区域的下界，整题仍不能签发两倍界。
+
+搜索保留原程序作为对照。每次选择继续、替换策略、复用局部事实或重启时，都要记录所依据的未解目标、实际工作量和验证次数。共享相同证据可节省生成开销，不能略过新作用域的检查。没有合法候选时返回缺少的规则或证明，预算耗尽时保留已证事实与未解项。只有可信反证能排除相应候选或算法类。
 
 ## 7. 算法库与可替换组件
 
@@ -472,7 +609,7 @@ $$
 }
 ```
 
-Table 8-1-1. Agent 最小协议。操作名为目标接口，尚未形成可直接运行的一组 CLI 命令。
+Table 8-1-1. Agent 最小协议。表中为目标操作，现行 JSON Lines 请求见 [Agent 修订协议](guides/agent.md)。
 
 | 操作 | 输入 | 返回 |
 | --- | --- | --- |
@@ -481,6 +618,10 @@ Table 8-1-1. Agent 最小协议。操作名为目标接口，尚未形成可直�
 | `check` | 修订、量词、资源限制 | 逐项目标、复用情况、可信依赖和剩余预算 |
 | `explain` | 目标标识 | 源码路径、已知事实、缺失前提、证据依赖 |
 | `derive` | 目标、未知量和允许的引理 | 条件、推导方向、适用域及证书 |
+| `analyze` | 程序、契约、计算模型、抽象 | 分析问题、来源行、回传义务和已核验界 |
+| `concretize` | 分析模型、抽象点、预算 | 真实重放、不可达证明或未解原因 |
+| `refine` | 父模型、增加的条件、有效性依据 | 新模型、待证有效性、受影响依赖 |
+| `check_tightness` | 比较指标、类定义、两侧证据 | 上下界、作用域差异、取得状态和剩余缺口 |
 | `synthesize` | 任务和允许的候选语法 | 候选、淘汰依据、预算、未探索部分 |
 | `replay` | 证据或轨迹、主体身份 | 核验结果或首个不一致步骤 |
 | `compare` | 同任务的两个修订 | 契约差异、失效义务、证明复用与评测差异 |
@@ -553,7 +694,9 @@ Rewrite     = (pattern, obligations, construct, transfer, recovery, invalidators
 4. 先检查数学前提，再用小实例比较恢复后的可行性、目标和边界反例。小规模一致性用于找错，不构成任意规模等价证明。
 5. 以同一总预算比较建模时间、峰值内存、根界、首个可行点、质量随时间的变化和核验成本。达到要求后才把模型纳入正式候选。
 
-以[排程案例](production-case.md)为例，逐订单守恒和逐资源容量可重构成流。若新增“使用第一班额外产能就必须同时支付固定开班费”，逐件线性费用的对应证明失效。若费用非负，去掉它可以产生下界，但必须重新证明方向。若要恢复精确建模，需表示开班决策并证明目标映射。
+以[排程案例](examples/production.md)为例，逐订单守恒和逐资源容量可重构成流。若新增“使用第一班额外产能就必须同时支付固定开班费”，逐件线性费用的对应证明失效。若费用非负，去掉它可以产生下界，但必须重新证明方向。若要恢复精确建模，需表示开班决策并证明目标映射。
+
+模型对照单独提交参数映射、每条规则的覆盖情况、解码后的原目标向量及比较次序。只证明主目标最优值相等，不足以恢复整个字典序。辅助变量必须规范化后才保费时，记录规范化步骤并证明它不破坏可行性。核验失败只阻塞所依赖的关系，不得推断所有参数映射都失败。
 
 ### 9.3 领域知识库与算法发现
 
@@ -647,7 +790,110 @@ Table 10-1-1. 需求到实现责任的映射。验收样例由开发计划分配
 | R26、R27、R35、R36、R37 | 第 9.1、9.6、9.7 节 | 规则映射、快照、修复建议和发布核对 |
 | R28、R29、R30、R31 | 第 9.2、9.3 节 | 建模形式、结构报告、定理实例和搜索记录 |
 | R32、R33、R34 | 第 9.4、9.5 节 | 成本模型、精度声明、协同求解记录 |
+| R38、R39、R40、R41 | 第 6.6 节和[算法分析](theory/algorithm-analysis.md) | 违反量、抽象覆盖、界证书和紧性证明 |
+| R42 | 第 4.4、9.4 节 | 观察权限、调用契约、计费与配对反例 |
+| R43、R44 | 第 6.7、9.3 节和[研究方法](theory/research-methods.md) | 方法实例、归因、消融实验和失败记录 |
+| R45 | 第 2.4、5.1、9.1、9.2、9.6 节 | 原始条款、参数映射、解码、定理及发布依据 |
 | Q06、Q07 | 第 9.5、9.6 节 | 资源对照和事件重放记录 |
 | Q01、Q02、Q03、Q04、Q05 | 第 1、5、8 节 | 信任清单、重放记录、预算、冷启动对照与变更清单 |
 
-开发顺序从 F0 开始，先用前缀和循环检查 Lean 目标与程序身份的对应关系。进入 P1 后，再以同一符号问题绑定两个规模，比较直接解释和旧模型展开的结果。随后故意引入一个错误动作，验证执行、条件生成和源码诊断指向同一个节点。
+最初的语义对照见[F0](../formal/README.md)和[P1 交付记录](legacy/p1/p1-delivery.md)。第 11 节细化 R43、R44、Q02 和 Q06 的验收接口。后续执行顺序见[开发计划](implementation-plan.md#6-下一阶段的开发顺序)。
+
+## 11. 基准任务和研究证据
+
+### 11.1 需要保存哪些对象
+
+评价时，独立核验者须从原任务重建候选和每条结论。以下记录是目标接口。现有[公开调度报告](legacy/p7-public/benchmarks.md)和[选型记录](legacy/p5/selection.md)分别覆盖其中一部分。评价工具应统一关联方式，保留原始回执。
+
+```text
+Study     = (task_ref, source_version, inputs, split, visibility, freeze_ref, limits, protocol)
+Candidate = (study_ref, revision_ref, formulation_ref, program_ref, selector_ref, provenance)
+Attempt   = (candidate_ref, input_ref, phase, seed, limits, usage, exit, trace_ref, witness_ref)
+Claim     = (subject_ref, goal_ref, scope, assumptions, fact_refs, open_goals, trust)
+Decision  = (study_ref, attempts, eligibility, ranking, selected_ref, reasons)
+```
+
+`Study` 引用第 2.2 节的 `Task`。冻结对象包括原问题与契约、允许修改的节点、核心和库、数据摘要、选择及平局规则。研究总预算、单次运行预算、独立核验预算分列。记录首次见题与首次读取参考答案的时点。缺少隔离记录时只允许公开复现或开发集结论。
+
+一次 `Attempt` 关联一个输入和一个候选。按运行阶段区分主试验、扩预算补测、调参和重测。重试追加记录，原失败继续计入所属分母。`Claim` 可引用实例、程序或问题族，须标明动作量词。缺失证据时保存未解义务。程序族定理不依赖样本得分，单次失败也须先核对定理的输入域、量词和执行对应性。
+
+### 11.2 Agent 如何从目标生成候选
+
+1. 宿主固定原任务及预算，生成可行性、比较基准有效性、质量、终止和资源义务。需要相对最优值的保证时，可通过已证下界导出充分条件。
+2. Agent 为未解目标检索方法。每次提案记录修改的模型、程序或引理，依赖的事实，以及预期能消除的义务。方法只产生候选和子目标。
+3. 核验者重建受影响的目标。评分改动可复用不依赖评分的全动作定理，但要重新检查读取安全、默认执行和资源消耗。改变守卫则要重验动作存在、保持和递减。
+4. 对未完成的候选返回失败轨迹或未解前提。预算内无候选达标时，返回空选择及各自原因。需要族定理的任务不能以样本通过率入选。
+5. 在满足硬条件的候选中按预先固定的目标排序。冻结选择后再打开留出集。任何根据留出结果做出的改动进入下一轮开发，另选新样本评价。
+
+### 11.3 如何判断一次改进
+
+设 $C$ 为可行排程的完工时间，$B$ 为原契约指定的工作量下界，$L$ 为后来证明的窗口下界，$\mathrm{OPT}$ 为最优完工时间。对最小化问题，$C\le 2L$ 和 $L\le\mathrm{OPT}$ 推出相对最优值的两倍保证。若原任务明确要求 $C\le2B$，则必须独立检查该不等式。
+
+Table 11-3-1. 同一公开实例 dmu41 的三条记录。
+
+| 改动 | 可重算事实 | 可报告结论 |
+| --- | --- | --- |
+| 最早开工程序 | $4516>2\times2193$ | 排程可行，原门槛未通过 |
+| 保持排程，补充窗口证明 | $4516\le2\times2839$ | 在窗口前提成立时得到实例两倍界，原门槛仍未通过 |
+| 修订评分后重测 | $4109\le2\times2193$ | 在开发集上通过原门槛，泛化与族保证仍未解 |
+
+### 11.4 重放和破坏性验收
+
+独立进程先重算输入、任务和程序身份，再从原问题重算可行性、目标与界，最后核对证据依赖、预算和选择。历史报告中的状态只供比对。未知格式、摘要不符和缺少必要见证均须返回具体路径，并阻止相应结论被接受。
+
+Table 11-4-1. 最小破坏性用例。
+
+| 人为改动 | 必须检测的错误 | 仍可使用的事实 |
+| --- | --- | --- |
+| 将窗口下界替换为原契约的比较基准 | 任务身份或比较基准不一致 | 原排程及其费用 |
+| 删掉预算耗尽的一题 | 运行清单不完整 | 其他独立实例的证据 |
+| 用重测覆盖主试验 | 阶段或候选身份不符 | 通过复算的重测结果 |
+| 撤销松弛最优性 | 阻塞依赖该前提的比例结论 | 独立核验的可行性与原始对偶路径 |
+| 交换同费用的业务决策 | 决策标识或恢复映射不符 | 对应模型的费用等式 |
+| 将局部费用引理升级成整棵树的最优性证明 | 核验范围与仍需的全局前提不符 | 已核验节点的开仓费用 |
+
+### 11.5 从数学缺口生成分支并重放
+
+如果某条约束使松弛解无法恢复，或恢复后费用增加，可以把受影响的变量作为分支候选。候选评分只决定先试哪个操作。要取得原任务结论，必须证明划分覆盖原可行域，且每个子域都有对应的界或排空证据。
+
+Table 11-5-1. 研究操作、所需证据和失败条件。
+
+| 操作 | 核验器重建的内容 | 必须拒绝 |
+| --- | --- | --- |
+| 继续搜索 | 原区域、完整前沿和剩余预算 | 跳过尚未处理的区域 |
+| 切换规则 | 原目标、合法动作和状态更新 | 用排序偏好代替剪枝定理 |
+| 共享证据 | 命题、假设、作用域、依赖及实际开销 | 同名变量或相同费用冒充同一事实 |
+| 重新开始 | 新的根、独立尝试的成本、可复用的旧结论 | 忽略前次消耗或用局部界覆盖新根 |
+| 合成结论 | 原解、全部叶子、覆盖关系及原单位 | 遗漏子域、改变方向或取得原解前宣布最优 |
+
+[选址实例](legacy/p7-public/facility.md#9-怎样在-lean-中证明原整数模型的最优性)用开仓费用差给分支排序。旧实验的[具体推导和分层证据](legacy/p7-public/detailed-design.md#115-从数学缺口生成分支并重放)保留在档案。更换分支规则时，应分别检查动作的合法性、已取得的数学结论和实际搜索效率。
+
+### 11.6 分开评价可行解和证明进度
+
+[容量选址九题对照](legacy/p7-public/facility.md#72-逐题结果)中，两种方法在原门槛上打平。费用差规则每次都给出了更低的可行费用和更低的下界。搜索器若只保留较便宜的方案，就会丢掉另一候选提供的更强证据。
+
+对同一个最小化任务，令 $U_i$ 是第 $i$ 次尝试在原模型上核验的可行费用，$L_i$ 是同次尝试对整个原可行域有效的下界。研究过程可分别维护 $U=\min_i U_i$ 和 $L=\max_i L_i$。缺少其中一侧时只报告已有事实。$L>U$ 时阻止发布并保留冲突证据。$L=U$ 时还须检查证据来源、单位及适用前提。
+
+组合前需要相同的原实例、方向和目标版本。若使用不同表示，先核验到原模型的恢复和费用换算。单个分支的下界须先合成全域下界。若两次尝试均消耗了搜索预算，合并后的结论也必须计入两次开销。后续选型同时返回最佳可行决策、最强下界、各自来源和剩余证明义务，按预先选定的主指标排名。
+
+### 11.7 证据合并接口和作用域
+
+[批量合并器](../tests/p7/bounds.py)接收由宿主给定的原问题实例、质量标准、预算、核验器名册与各次运行的原始证据。报告不能指定核验器，也不能直接提交已核验事实。宿主先确认所有预定尝试都已提供，再逐一复查。具体的选址适配器要求每份输入都是完整搜索报告。
+
+Table 11-7-1. 从输入证据到可报告结论。
+
+| 输入状态 | 输出 | 必须阻止的动作 |
+| --- | --- | --- |
+| 只有可行解 | 代入原模型得到费用和方案身份 | 从可行费用推断全域下界 |
+| 只有全域下界 | 保存来源、单位与全域结论 | 把下界当成可执行方案 |
+| 两侧齐备 | 精确差距、最佳来源、剩余目标、用量 | 按显示的小数判断达标 |
+| 出现相反证据 | 返回冲突位置和尝试记录 | 按先后顺序掩盖冲突 |
+| 尝试缺失或超预算 | 拒绝该组合的验收 | 删除低分或无解的尝试 |
+
+同值时保留名册中的先到来源。一次运行即使没有贡献最强界，也要记录身份和用量。当前批量入口只接受最小化任务，支持精确整数和有理数。相对误差需要非负下界。原有的在线协同接口保持其停止规则，两者分别计量。
+
+### 11.8 从变换后的证据生成原问题定理
+
+最终命题使用原问题的定义和原始计量单位。核验端从固定实例和变换路径重建目标模型，再检查外部证据。证明每个原可行决策能映到目标域并满足费用关系，才能把相应界带回原模型。给出的具体决策还要独立核对原可行性及原费用。若路径中仍有前提，必须留在最终命题或信任清单中。
+
+[从网络流到整数选址的原方案](legacy/p7-public/detailed-design.md#118-从流的证据生成原问题定理)演示了投影、按单位换算、叶子证明与决策核验。验收另一种变换时，替换领域映射和定理，保留第 5.5 节的输入对应检查与本节的结论范围。

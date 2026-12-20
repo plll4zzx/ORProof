@@ -1,0 +1,36 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "m": "Nat", "n": "Nat", "size": "Nat",
+    "capacity": ["Vec", "m", "Nat"], "fixed": ["Vec", "m", "Rat"],
+    "demand": ["Vec", "n", "Nat"], "rate": ["Vec", "size", "Rat"]
+  },
+  "decisions": {
+    "active": {"type":["Vec", "m", "Nat"], "domain":[0, 1]},
+    "ship": {"type":["Vec", "size", "Nat"], "domain":[0, 2147483647]}
+  },
+  "assumptions": [
+    ["<", 0, "m"], ["<", 0, "n"], ["==", "size", ["*", "m", "n"]],
+    ["<=", ["maximum", "i", "m", ["-", 1, ["at", "capacity", "i"]], 0], 0],
+    ["<=", ["maximum", "j", "n", ["-", 1, ["at", "demand", "j"]], 0], 0],
+    ["<=", ["maximum", "j", "n", ["at", "demand", "j"], 0], 2147483647],
+    ["<=", ["maximum", "i", "m", ["-", 0, ["at", "fixed", "i"]], 0], 0],
+    ["<=", ["maximum", "k", "size", ["-", 0, ["at", "rate", "k"]], 0], 0]
+  ],
+  "constraints": [
+    ["<=", ["maximum", "i", "m", ["-",
+      ["sum", "j", "n", ["at", "ship", ["+", ["*", "j", "m"], "i"]]],
+      ["*", ["at", "capacity", "i"], ["at", "active", "i"]]], 0], 0],
+    ["<=", ["maximum", "j", "n", ["-",
+      ["sum", "i", "m", ["at", "ship", ["+", ["*", "j", "m"], "i"]]],
+      ["at", "demand", "j"]], 0], 0],
+    ["<=", ["maximum", "j", "n", ["-",
+      ["at", "demand", "j"],
+      ["sum", "i", "m", ["at", "ship", ["+", ["*", "j", "m"], "i"]]]], 0], 0]
+  ],
+  "direction": "minimize",
+  "objective": ["+",
+    ["sum", "i", "m", ["*", ["at", "fixed", "i"], ["at", "active", "i"]]],
+    ["sum", "k", "size", ["*", ["at", "rate", "k"], ["at", "ship", "k"]]]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "orproof.facility-forest-study.v1",
+  "training": ["cap41","cap51","cap61","cap71","cap81","cap91","cap101","cap111","cap121","cap131","cap42","cap62","cap72","cap82","cap92","cap102","cap112","cap122","cap132"],
+  "directions": ["max_loss","index"],
+  "flow_nodes": 31,
+  "patience": [1,3,7],
+  "two_tree_modes": ["restart","shared"],
+  "training_rank": ["certified_optima_desc","twice_desc","sum_network_mean_gap_over_upper","physical_nodes","verified_nodes","declaration_order"],
+  "evaluation": {
+    "source": "https://algo.rwth-aachen.de/ufllib/",
+    "samples": "First file by name in classes B and C of Bilde-Krarup, and in each of Large Duality Gap A, B, C",
+    "groups": ["BK-B","BK-C","CLSA","CLSB","CLSC"],
+    "plans": ["index","max_loss","best_restart","best_shared","best_continue","selected"],
+    "primary": "number of certified optima",
+    "secondary": ["twice","gap","lower","upper","physical_nodes","verified_nodes","elapsed_ns"],
+    "failure": "Every listed input counts. A missing or invalid result prevents a full comparison.",
+    "timing": "sequential, rotated, node limit only, no wall timeout, observations not ranked",
+    "reference_optima": "excluded",
+    "network_overlap": "forbid matching non-opening data across splits"
+  }
+}

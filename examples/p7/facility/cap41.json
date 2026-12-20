@@ -1,0 +1,11 @@
+{
+  "id": "cap41",
+  "source": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/cap41.txt",
+  "sha256": "31fa9f6ad3c684c66392f0ad5dfa3dcd0262a404ea02a79238f9a1200071358e",
+  "format": "or-library.cap.numeric.v1",
+  "candidate_sites": 16,
+  "customers": 50,
+  "max_splits": 15,
+  "target_ratio": [2, 1],
+  "known_optimum_used": false
+}

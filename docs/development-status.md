@@ -6,9 +6,20 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P7-04 的[公开作业车间基准对照](benchmarks.md)。已登记 P1 至 P6 共 38 个工作包的用例，阶段验收仍需按范围判断。P7-01、P7-02 已有无权匹配程序的两倍界证明和四种评分对照，精确法仅做了有限验证。P7-03 已有原始对偶程序族证明及松弛舍入的条件定理。公开基准迁移已重放，独立选题盲测和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
+**当前优先核对源输入、带类型的中间表示和 Lean 定理声明。** 形式化工作已有[一般优化定义](../formal/ORProof/Optimization.lean)、[变换引理](../formal/ORProof/Transform.lean)与[程序细化案例](language/proofs.md)。从原文件独立重建预期命题、消除翻译假设和跨问题复用研究动作仍需按[本轮计划](implementation-plan.md#6-下一阶段的开发顺序)验收。新增设计不提高下表中的完成度。
 
-每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
+P1 至 P6 登记了 38 个工作包。P7-01 至 P7-03 已有[覆盖问题的程序族定理和有条件的舍入证明](legacy/p7-public/p7.md)，精确搜索仍限于有限验证。P7-04 有公开迁移记录，独立未见任务和 I1 的真实业务验收仍开放。
+
+Table 1-1-1. 旧实验保留的回归价值和结论边界。
+
+| 依据 | 已经检查 | 仍需区分 |
+| --- | --- | --- |
+| [公开调度](legacy/p7-public/benchmarks.md) | 原始 52 次执行已重放，六题开发集与六题公开留出分列 | 样本结果与任意规模族保证 |
+| [容量选址](legacy/p7-public/facility.md) | `cap41` 两档预算的原整数模型结论与 40 个不同叶子 | Lean 定义与原始文件的对应 |
+| [固定预算对照](legacy/p7-public/facility-selection.md) | 九个费用变体的三种策略均获两倍界，均未证明最优 | 费用变体与独立网络 |
+| [跨网络实验](legacy/README.md#8-公开选址实验的收尾记录) | 五个公开实例上均未用所得证据关闭两倍保证 | 未证得与可重放的真实违例 |
+
+第 2、3 节的每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
 ```powershell
 python -B -m checks.trace --show R14
@@ -62,13 +73,13 @@ Table 2-3-1. 数学结构、建模与知识库的代表性证据。
 | --- | --- | --- | --- | --- | --- | --- |
 | R21 | 用户数学结构 | 案例核验 | [structure.py](../core/math/structure.py)、[structures.py](../formal/structures.py) | [uninterpreted_law_not_needed_for_execution](../tests/test_structures.py)、[law_failure_and_replay](../tests/test_structures.py) | - | 已覆盖有限结构及受支持的定理实例 |
 | R22 | 可信核验边界 | 部分 | [kernel.py](../formal/kernel.py)、[receipts.py](../formal/receipts.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py)、[mutated_semantics_fail_in_lean](../tests/test_move_first.py)、[cli_replays_host_source_not_cached_result](../tests/test_vector_loop.py)、[score_edit_keeps_preservation_but_invalidates_saved_scope](../tests/test_p7_unweighted.py) | [audit](../formal/ORProof/Audit.lean) | Lean 已接入，Mathlib 完整依赖和翻译正确性待核验 |
-| R23 | 变换与恢复 | 案例核验 | [lift.py](../core/transforms/lift.py) | [affine_loss_keeps_both_offsets](../tests/test_transform.py)、[only_one_way_no_equivalence_or_invented_point](../tests/test_transform.py) | [recoveryTrans](../formal/ORProof/Transform.lean) | 仅在已检查的映射和损失条件内有效 |
-| R24 | 联合搜索 | 案例核验 | [research.py](../core/synthesis/research.py)、[cover_research.py](../library/cover_research.py)、[relaxation.py](../formal/relaxation.py) | [two_original_proofs](../tests/test_research.py)、[withdrawal_rechecks_original](../tests/test_research.py)、[lean_rejects_stronger_ratio](../tests/test_research.py)、[frozen_weighted_program_and_conditional_rounding](../tests/test_p7_weighted.py)、[fractional_feasibility_alone_and_broken_prices](../tests/test_p7_weighted.py) | [weakDual](../formal/ORProof/Dual.lean) | [原始对偶程序](../examples/p7/weighted/dual.orp)的族定理已核验。[舍入](../library/p7/Round.lean)仍以对偶证书和等值为前提，求解器总性未核验 |
+| R23 | 变换与恢复 | 案例核验 | [lift.py](../core/transforms/lift.py) | [lean_rejects_changed_decision_price_data_and_bound](../tests/test_p7_shipping.py)、[lean_rejects_swapped_branch_or_false_aggregate](../tests/test_p7_branch_cover.py)、[lean_rejects_false_fee_rate_decision_or_bound](../tests/test_p7_opening.py)、[coverage_missing_child_or_falsified_price](../tests/test_p7_facility.py)、[remove_nonzero_upper_price_and_recheck](../tests/test_p7_rounding.py)、[threshold_or_observed_answer_cannot_be_substituted](../tests/test_p7_rounding.py)、[affine_loss_keeps_both_offsets](../tests/test_transform.py)、[only_one_way_no_equivalence_or_invented_point](../tests/test_transform.py) | [recoveryTrans](../formal/ORProof/Transform.lean) | 仅在已检查的映射和损失条件内有效 |
+| R24 | 联合搜索 | 案例核验 | [research.py](../core/synthesis/research.py)、[cover_research.py](../library/cover_research.py)、[relaxation.py](../formal/relaxation.py) | [two_original_proofs](../tests/test_research.py)、[withdrawal_rechecks_original](../tests/test_research.py)、[lean_rejects_stronger_ratio](../tests/test_research.py)、[frozen_weighted_program_and_conditional_rounding](../tests/test_p7_weighted.py)、[fractional_feasibility_alone_and_broken_prices](../tests/test_p7_weighted.py)、[program_composition_and_triangle_exit](../tests/test_p7_rounding.py)、[without_optimality_only_fractional_bound_survives](../tests/test_p7_rounding.py)、[fallback_has_its_own_original_certificate](../tests/test_p7_rounding.py) | [weakDual](../formal/ORProof/Dual.lean) | [原始对偶程序](../examples/p7/weighted/dual.orp)的族定理已核验。[恢复证明](../library/p7/Recover.lean)连接坐标程序与原保证，需原始对偶等值证书。求解器总性和运行时对应仍开放 |
 | R25 | 能力声明 | 部分 | [spec.py](../core/analysis/spec.py) | [invalid_reference_and_empty](../tests/test_analysis.py)、[existence_is_not_a_solver](../tests/test_structures.py) | - | 未取得最优值和 Pareto 声明仍缺完整验收 |
 | R26 | 业务条款追踪 | 部分 | [formulations.py](../core/formulations.py) | [registration](../tests/test_production.py)、[no_deadline_is_one_way](../tests/test_production.py) | - | 需核对责任人、解释和批准记录 |
 | R27 | 数据口径 | 部分 | [data.py](../library/allocation/data.py) | [shape_units_lock_and_permission](../tests/test_production.py) | - | 预测来源、未知和过期产能待验收 |
-| R28 | 多种建模形式 | 案例核验 | [model.py](../library/allocation/model.py)、[rewrite.py](../library/allocation/rewrite.py) | [no_deadline_is_one_way](../tests/test_production.py)、[independent_encoding_all_feasible](../tests/test_production.py)、[restriction_cannot_supply_lower_or_infeasible](../tests/test_reformulation.py)、[both_branches_required_and_integral](../tests/test_reformulation.py) | - | 已核验精确、松弛、限制路线及单个固定费用，多个相互关联的开班决策未覆盖 |
-| R29 | 结构识别与重构 | 案例核验 | [structure.py](../library/allocation/structure.py)、[discovery.py](../library/allocation/discovery.py)、[allocation.py](../formal/allocation.py) | [normalized_rows_and_untreated_coupling](../tests/test_reformulation.py)、[opening_invalidates_old_cost_proof](../tests/test_reformulation.py)、[opening_can_change_optimal_assignment](../tests/test_reformulation.py)、[lean_rejects_false_tie_break](../tests/test_reformulation.py)、[budget_and_profile_are_separate](../tests/test_reformulation.py) | - | 需要已知分配轴和目标形式，性能对照限合成样例 |
+| R28 | 多种建模形式 | 案例核验 | [model.py](../library/allocation/model.py)、[rewrite.py](../library/allocation/rewrite.py) | [opening_recovery_all_modes_and_cut](../tests/test_p7_opening.py)、[all_box_decisions_against_small_exhaustive_oracle](../tests/test_p7_facility.py)、[no_deadline_is_one_way](../tests/test_production.py)、[independent_encoding_all_feasible](../tests/test_production.py)、[restriction_cannot_supply_lower_or_infeasible](../tests/test_reformulation.py)、[both_branches_required_and_integral](../tests/test_reformulation.py) | - | 已核验分配的三种路线和[多仓固定费用](legacy/p7-public/facility.md)，多个相互关联的开班决策未覆盖 |
+| R29 | 结构识别与重构 | 案例核验 | [structure.py](../library/allocation/structure.py)、[discovery.py](../library/allocation/discovery.py)、[allocation.py](../formal/allocation.py) | [all_box_decisions_against_small_exhaustive_oracle](../tests/test_p7_facility.py)、[kernel_rejects_price_capacity_balance_scale_and_cut_mutations](../tests/test_p7_flow_proof.py)、[normalized_rows_and_untreated_coupling](../tests/test_reformulation.py)、[opening_invalidates_old_cost_proof](../tests/test_reformulation.py)、[opening_can_change_optimal_assignment](../tests/test_reformulation.py)、[lean_rejects_false_tie_break](../tests/test_reformulation.py)、[budget_and_profile_are_separate](../tests/test_reformulation.py) | - | 需要已知分配轴和目标形式。选址网络按已知结构构造，尚未自动识别 |
 | R30 | 领域知识检索 | 案例核验 | [knowledge.py](../core/knowledge.py) | [cross_domain_kernel_check](../tests/test_knowledge.py)、[stronger_claim_cannot_reuse_lemma](../tests/test_knowledge.py) | - | 检索结果必须按任务重验前提 |
 | R31 | 引理生命周期 | 部分 | [instances.py](../library/instances.py)、[derivation.py](../core/derivation.py)、[discovery.py](../library/allocation/discovery.py) | [user_theorem_substitution_changed_rule_and_removal](../tests/test_instances.py)、[withdrawal_and_cycle](../tests/test_knowledge.py)、[relaxation_rechecks_original_lower](../tests/test_reformulation.py)、[reuse_network_requires_new_transfer](../tests/test_reformulation.py) | - | 重构提议限已有规则及可调整的禁用资源，尚未支持任意新形式的自动学习 |
 
@@ -80,7 +91,7 @@ Table 2-4-1. 后端、资源与业务决策的代表性证据。
 | --- | --- | --- | --- | --- | --- | --- |
 | R32 | 成本与复杂度 | 部分 | [cost.py](../core/program/cost.py) | [binary_and_unary_are_different_from_capacity](../tests/test_cost.py)、[phase_relabel_cannot_avoid_budget](../tests/test_cost.py) | - | 实际执行成本与一般位复杂度上界仍开放 |
 | R33 | 数值与容差 | 案例核验 | [numeric.py](../core/backends/numeric.py) | [rounding_can_break_an_exactly_satisfied_row](../tests/test_backend.py)、[interval_must_fit_one_integer_in_original_units](../tests/test_backend.py) | - | 覆盖浮点候选重算和既有外部后端 |
-| R34 | 多后端协同 | 案例核验 | [portfolio.py](../core/backends/portfolio.py)、[isolated.py](../core/backends/isolated.py)、[portfolio.py](../library/allocation/portfolio.py) | [distinct_sources_can_stop_before_network](../tests/test_portfolio.py)、[reference_changes_stop_and_replay](../tests/test_portfolio.py)、[reserve_and_slow_verification](../tests/test_portfolio.py)、[cancelled_foreign_and_rejected_messages](../tests/test_portfolio.py)、[worker_memory_preflight_before_dense_expansion](../tests/test_portfolio.py) | - | 串行共享整数最小化任务，尚未验证多进程并行正确性 |
+| R34 | 多后端协同 | 案例核验 | [portfolio.py](../core/backends/portfolio.py)、[isolated.py](../core/backends/isolated.py)、[portfolio.py](../library/allocation/portfolio.py) | [whole_tree_replay_blocks_local_bound_and_missing_cost](../tests/test_p7_merge.py)、[two_sources_rational_scale_and_all_attempts_charged](../tests/test_p7_merge.py)、[distinct_sources_can_stop_before_network](../tests/test_portfolio.py)、[reference_changes_stop_and_replay](../tests/test_portfolio.py)、[reserve_and_slow_verification](../tests/test_portfolio.py)、[cancelled_foreign_and_rejected_messages](../tests/test_portfolio.py)、[worker_memory_preflight_before_dense_expansion](../tests/test_portfolio.py) | - | 整数最小化串行协同和[选址有理数证据合并](legacy/p7-public/facility.md#10-事后合并两份完整报告)，尚未验证多进程并行正确性 |
 | R35 | 冲突与授权修复 | 部分 | [model.py](../library/allocation/model.py) | [all_cases](../tests/test_production.py)、[shape_units_lock_and_permission](../tests/test_production.py) | - | 缺少冲突分类和一般授权修复协议 |
 | R36 | 事件与快照 | 部分 | [data.py](../library/allocation/data.py) | [snapshot_scope_and_repricing](../tests/test_production.py) | - | 事件增量、冻结承诺和过期拒发待补 |
 | R37 | 发布与回退 | 待实施 | - | - | - | I1 工作流需授权记录、回退及反馈重放 |
@@ -97,7 +108,7 @@ Table 2-5-1. 分析模型、研究方法与对应关系的代表性证据。
 | R41 | 分析证书回传 | 案例核验 | [linear.py](../core/analysis/linear.py)、[linear.py](../formal/linear.py)、[research.py](../core/research.py) | [reject_untrusted_rows_broken_weights_or_missing_path](../tests/test_analysis_bounds.py)、[invalid_elimination_origin_scope_or_conclusion](../tests/test_parameter_projection.py)、[model_and_floor_cannot_cross_revisions](../tests/test_agent_research.py)、[child_requires_a_checked_consequence_and_fresh_bounds](../tests/test_agent_research.py) | - | 证书限定在声明的模型及原始行 |
 | R42 | 观察权限与计费 | 部分 | [stream.py](../core/program/stream.py)、[oracles.py](../core/program/oracles.py) | [leaks_through_preprocessing_calls_or_fallback](../tests/test_stream.py)、[private_payload_and_no_free_precomputation](../tests/test_stream.py) | - | 前缀样例检查未覆盖任意历史的非预见性证明 |
 | R43 | 研究方法复用 | 案例核验 | [capacity.py](../library/capacity.py)、[knowledge.py](../core/knowledge.py)、[methods.py](../core/synthesis/methods.py) | [method_has_no_proof_authority](../tests/test_knowledge.py)、[cross_domain_kernel_check](../tests/test_knowledge.py)、[method_rebinds_to_allocation](../tests/test_investigation.py)、[method_blockers_and_authority](../tests/test_investigation.py)、[external_instances_and_transfer_controls](../tests/test_p7_jobs.py) | - | 冻结后复用同一行组合方法，检查三角形对偶与[机器窗口](../library/p7/Window.lean)下界 |
-| R44 | 发现来源与归因 | 部分 | [queue.py](../core/synthesis/queue.py)、[investigation.py](../library/investigation.py) | [explicit_parameter_edit_and_derived_target_share_one_revision](../tests/test_synthesis.py)、[existing_threshold_credits_proof_only](../tests/test_investigation.py)、[ablation_keeps_failed_attempts_and_projection_fallback](../tests/test_investigation.py)、[damage_input_machine_mapping_and_schedules](../tests/test_p7_jobs.py)、[window_requires_distinct_indices_and_real_predecessors](../tests/test_p7_jobs.py) | - | [六题公开基准](benchmarks.md)保留预算耗尽、原门槛超界和补测。独立盲测与资源控制仍待验收 |
+| R44 | 发现来源与归因 | 部分 | [queue.py](../core/synthesis/queue.py)、[investigation.py](../library/investigation.py) | [explicit_parameter_edit_and_derived_target_share_one_revision](../tests/test_synthesis.py)、[existing_threshold_credits_proof_only](../tests/test_investigation.py)、[ablation_keeps_failed_attempts_and_projection_fallback](../tests/test_investigation.py)、[damage_input_machine_mapping_and_schedules](../tests/test_p7_jobs.py)、[window_requires_distinct_indices_and_real_predecessors](../tests/test_p7_jobs.py)、[recompute_all_priorities_before_retest](../tests/test_p7_dispatch_repair.py)、[no_holdout_search_on_replay_or_missing_attempts](../tests/test_p7_facility_holdout.py)、[no_omissions_rule_exchange_or_forged_winner](../tests/test_p7_facility_pair.py)、[grid_requires_losing_and_tied_candidates](../tests/test_p7_jsp_replay.py)、[access_order_is_not_attestation](../tests/test_p7_jsp_replay.py)、[archived_round_preserves_timeouts_and_pairing](../tests/test_p7_jsp_archive.py)、[training_split_guard_and_renamed_inputs](../tests/test_p7_public_holdout.py) | - | [两批公开样本](legacy/p7-public/benchmarks.md)保留失败、选型消融与逐题退化。独立盲测与资源控制仍待验收 |
 | R45 | 从意图到实现 | 部分 | [refinement.py](../formal/refinement.py)、[model.py](../core/transforms/model.py) | [same_cost_different_decision](../tests/test_production.py)、[reject_invalid_maps_bounds_and_relations](../tests/test_transform.py) | - | 需串联业务条款、模型与过期快照检查 |
 
 ## 3. 质量需求
@@ -109,7 +120,7 @@ Table 3-1-1. 质量目标的代表性证据。
 | 编号 | 能力 | 进度 | 实现 | 回归测试 | Lean | 剩余工作或范围 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Q01 | 可信清单 | 部分 | [receipts.py](../formal/receipts.py)、[feedback.py](../core/feedback.py) | [timeout_and_forged_receipt](../tests/test_refinement.py)、[replay_saved_report_does_not_trust_receipt](../tests/test_analysis.py)、[json_only_repair_split_run](../tests/test_repair.py) | [audit](../formal/ORProof/Audit.lean) | 已登记修复检查的信任依赖，所有入口统一审计仍待验收 |
-| Q02 | 结果复现 | 部分 | [implementation.py](../core/program/implementation.py)、[queue.py](../core/synthesis/queue.py) | [prefix_resume_and_replay](../tests/test_synthesis.py)、[replay_counterexample_and_tampering](../tests/test_program.py) | - | 完整研究任务的环境与原始结果归档待补 |
+| Q02 | 结果复现 | 部分 | [implementation.py](../core/program/implementation.py)、[queue.py](../core/synthesis/queue.py) | [prefix_resume_and_replay](../tests/test_synthesis.py)、[replay_counterexample_and_tampering](../tests/test_program.py)、[real_receipts_from_distinct_revisions](../tests/test_p7_jsp_replay.py) | - | 完整研究任务的环境与原始结果归档待补 |
 | Q03 | 资源上限 | 部分 | [runtime.py](../core/program/runtime.py)、[queue.py](../core/synthesis/queue.py)、[agent.py](../core/agent.py)、[research.py](../core/research.py) | [resource_gaps_are_not_refutations](../tests/test_synthesis.py)、[preflight_precedes_column_and_matrix_expansion](../tests/test_backend.py)、[total_check_budget_survives_restart](../tests/test_repair.py)、[ticket_cannot_change_scope_or_limits_or_be_reused](../tests/test_repair.py)、[search_permissions_and_worker_interruptions](../tests/test_agent_research.py)、[restart_recomputes_pending_and_rejects_ticket_changes](../tests/test_agent_research.py) | - | 已限制回归、重放和恢复次数，统一解析、内存和后端资源上限待补 |
 | Q04 | 增量成本比较 | 案例核验 | [derivation.py](../core/derivation.py)、[recheck.py](../core/recheck.py) | [withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py)、[score_rebind_and_cold_agree](../tests/test_recheck.py)、[cold_audit_blocks_divergent_results](../tests/test_recheck.py) | - | 峰值内存仅涵盖回归执行进程，宿主和 Lean 总内存尚未统计 |
 | Q05 | 扩展审计 | 案例核验 | [receipts.py](../formal/receipts.py)、[implementation.py](../core/program/implementation.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py)、[changed_removed_and_untracked_files](../tests/test_preflight.py)、[independent_pin_detects_rebaselining](../tests/test_preflight.py)、[changed_or_missing_criterion_is_rejected](../tests/test_preflight.py) | - | 已核对三轮[源文件清单](../checks/freeze.py)与[工作包记录](../checks/packages.py)。新增证明的适用范围和新增测试的独立性仍需单独审查 |
@@ -117,6 +128,14 @@ Table 3-1-1. 质量目标的代表性证据。
 | Q07 | 事件重放 | 待实施 | - | - | - | 需测试事件幂等性、修复任务隔离与零过期发布 |
 
 ## 4. 重放和维护
+
+2026-12-20 的[文档分目录与验收迁移](legacy/README.md#10-文档路径与验收基线迁移)保留 52 条需求和 38 个工作包。六条理论引用改为新路径。该变更不提升任何需求的验收等级。新旧基线及[兼容性负例](../tests/test_p7_relocation.py)分别核对。交付后优先更新已有规范、指南、案例与本台账，参见[维护清单](implementation-plan.md#51-交付时如何维护文档)。
+
+[首版选址与参数化舍入的完整回归](legacy/README.md#5-参数化舍入与首版容量选址的回归)通过 485 项。更早的调度回归按快照保留在[阶段档案](legacy/README.md)。
+
+[开仓引理与分支对照的完整回归](legacy/README.md#6-开仓引理与分支规则对照的回归)通过 496 项，包含 53 项针对性测试，不含后续的原模型证明、证据合并器和固定预算选型。同一源码的[归档重放](legacy/p7-public/facility.md#73-再现实验)另行复核了 20 棵树。分版本记录，测试数不累加。
+
+Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过，已覆盖原模型证明、证据交换、选型和评价。其[归档核验](legacy/p7-public/facility-selection.md#4-如何重放)重新核对两档预算的完整报告。另在独立副本中复算 `cap41` 的 40 个叶子和两个原问题结论，[证明目标与回执](legacy/p7-public/facility.md#93-具体结论和信任范围)一致。
 
 [追踪检查器](../checks/trace.py)核对三份源文档中需求的唯一性、范围和条款摘要，检查表内文件、可发现的测试方法与 Lean 声明。`--json` 返回每项设计位置、工作包、测试标识和限制。只读检查不调用 Lean，也不会把条目标成已验收。
 
@@ -131,3 +150,5 @@ Table 3-1-1. 质量目标的代表性证据。
 ```
 
 [自动回归配置](../.github/workflows/regression.yml)在 Windows 上检查推送和合并请求。手动启动时默认要求完整的 52 条映射。F0 归档包含 Windows 工具链标识，跨平台差异会逐项报告。
+
+[原整数模型版本的回归](legacy/README.md#7-原整数模型和证据合并的回归)通过 512 项。该数字只对应归档版本，不覆盖随后新增的跨网络实验及本轮设计调整。

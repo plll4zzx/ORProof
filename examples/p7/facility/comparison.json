@@ -1,0 +1,14 @@
+{
+  "schema": "orproof.facility-pair.v1",
+  "selection": "first numeric instance of each OR-Library group V through XIII",
+  "inputs": ["cap51", "cap61", "cap71", "cap81", "cap91", "cap101", "cap111", "cap121", "cap131"],
+  "development": ["cap41"],
+  "rules": ["index", "max_loss"],
+  "candidates": "unassigned positive opening loss",
+  "tie_break": "least zero-based warehouse index",
+  "max_splits": 15,
+  "target_ratio": [2, 1],
+  "primary": "number of exact optima certified",
+  "secondary": ["absolute_gap_by_instance", "verified_nodes", "elapsed_seconds"],
+  "reference_optima": "excluded"
+}

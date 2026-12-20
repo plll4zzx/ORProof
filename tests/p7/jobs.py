@@ -9,6 +9,7 @@ from checks.freeze import _stamp, inventory
 from core.math import identity, load
 from core.program import lower, replay, run
 from formal import kernel
+from tests.p7 import relocation
 from tests.p7.transfer import MODES, b03, window_control
 from frontends.analysis import inputs
 from frontends.program_text import parse
@@ -154,6 +155,7 @@ def check_predecessor(frozen):
     files, _ = inventory(ROOT)
     old = {k:v for k,v in files.items() if k not in frozen["additions"]
            or k in MANIFEST["preexisting_extensions"]}
+    old = relocation.predecessor(old)
     if len(old) != 401 or _stamp(old) != MANIFEST["prior_source"]:
         raise ValueError("changed pre-selection sources")
 

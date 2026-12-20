@@ -1,0 +1,38 @@
+{
+  "repository": "https://github.com/SchedulingLab/jsp-instances",
+  "revision": "729a14c47a1cbe6aacbd2d75bdee069e566cbd95",
+  "license": "MIT License\n\nCopyright (c) 2022 SchedulingLab\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+  "schema": "orproof.jsp-holdout-inputs.v1",
+  "instances": [
+    {
+      "id": "ta02",
+      "path": "ta/ta02.txt",
+      "blob": "c83d0894efdb086a2a452a6680f0fe30108e5a8a"
+    },
+    {
+      "id": "ta42",
+      "path": "ta/ta42.txt",
+      "blob": "3ed189c5d502dc0bf021a416f611283bc002fdd9"
+    },
+    {
+      "id": "ta72",
+      "path": "ta/ta72.txt",
+      "blob": "e7c0735d2c975d0662aabaa8873148f663e46d70"
+    },
+    {
+      "id": "dmu42",
+      "path": "dmu/dmu42.txt",
+      "blob": "4ff0399cc2b1f3be76e16790bbbd7e38f5176f76"
+    },
+    {
+      "id": "dmu62",
+      "path": "dmu/dmu62.txt",
+      "blob": "15f8ba297310d0a7772df321dcd0e47f5e0c3d9c"
+    },
+    {
+      "id": "dmu77",
+      "path": "dmu/dmu77.txt",
+      "blob": "bb4f4592806c84518e3d797040019906c3b8f498"
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "cap41": [
+    {
+      "lower": {
+        "rat": [
+          20706049,
+          20
+        ]
+      },
+      "max_splits": 15,
+      "nodes": 31,
+      "opened": 13,
+      "status": "within_bound",
+      "subject": "b1630444e0ac749f5334a49d7a4eef8447b2ec59ffc95fb17c4e74ce9ad7f8ca",
+      "upper": {
+        "rat": [
+          8323555,
+          8
+        ]
+      }
+    },
+    {
+      "lower": {
+        "rat": [
+          8323555,
+          8
+        ]
+      },
+      "max_splits": 255,
+      "nodes": 61,
+      "opened": 13,
+      "status": "optimal",
+      "subject": "19bf0205633a80c496d08709727a7bc17659218189d23eef5c25b1b367d607de",
+      "upper": {
+        "rat": [
+          8323555,
+          8
+        ]
+      }
+    }
+  ],
+  "conditional_cover_targets": [
+    "a05e255b8710ba474968041263bb69a075af31ecbe7d10432df2b1eebd6c18cf",
+    "93b4351cbabe50e33cba354cee864070bb75ad9c7cb4dacf701d32e3dd06a25c",
+    "2ad5c9e5d93701fbd14ebce995aff3604a290acf5a70949ca3abcd6bbbe59565"
+  ],
+  "leaf_checker": "python_flow_replay",
+  "opening_targets": [
+    "ebe9336f0d5ab4c9106bf167282e4cdc0ae2b6257401d92edfc63c5048e17583",
+    "3180c944ff176f233c525f4ee5f9657ec9eea97964026a1f72de4193174466bc"
+  ],
+  "paired_evidence": "09d9d9b0468d49b2af337c8dc8f3a97b4f7971718f622f175f0096cf12405dfb",
+  "paired_scope": {
+    "baseline": "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d",
+    "dataset": "public",
+    "independent_selection": "unverified",
+    "inputs": "90ca8a8033cd8f5fc38d79cad1dd3415717b04758647c4d48e269c9ef6f8d4b7",
+    "protocol": "ce29fe9aee0c1e712d4e4d18046ae397463429dd00d7505e1e212f788e8f619b",
+    "sources": {
+      "examples/p7/facility/model.json": "f4e6ad762c2cf5dbf6ea066e1c1415ecbe0be3b6b905e0129ab49d0fb2460dd3",
+      "tests/p7/facility.py": "9a4b6402582c08fdc123cd48cce19a68d6d146c0b8da357fa5a565b0ff11f26c",
+      "tests/p7/facility_pair.py": "a439b062f5e1343c2a03dc3062fd563c056ffe65e8f8ae44cada4f52d2065781"
+    }
+  },
+  "paired_summary": {
+    "gaps": {
+      "cap101": {
+        "index": {
+          "rat": [
+            161655764857,
+            1165360
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            15989323947,
+            116536
+          ]
+        }
+      },
+      "cap111": {
+        "index": {
+          "rat": [
+            4431523,
+            20
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            1433569,
+            8
+          ]
+        }
+      },
+      "cap121": {
+        "index": {
+          "rat": [
+            23130041,
+            80
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            1990885,
+            8
+          ]
+        }
+      },
+      "cap131": {
+        "index": {
+          "rat": [
+            361636091077,
+            1165360
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            31497136375,
+            116536
+          ]
+        }
+      },
+      "cap51": {
+        "index": {
+          "rat": [
+            7680801,
+            80
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            1161827,
+            20
+          ]
+        }
+      },
+      "cap61": {
+        "index": {
+          "rat": [
+            4187001,
+            80
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            48457,
+            1
+          ]
+        }
+      },
+      "cap71": {
+        "index": {
+          "rat": [
+            7718167847,
+            116536
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            79618718359,
+            1165360
+          ]
+        }
+      },
+      "cap81": {
+        "index": {
+          "rat": [
+            68148,
+            1
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            563667,
+            10
+          ]
+        }
+      },
+      "cap91": {
+        "index": {
+          "rat": [
+            119596,
+            1
+          ]
+        },
+        "max_loss": {
+          "rat": [
+            582196,
+            5
+          ]
+        }
+      }
+    },
+    "leaders": [
+      "index",
+      "max_loss"
+    ],
+    "nodes": {
+      "index": 279,
+      "max_loss": 279
+    },
+    "optimal": {
+      "index": 0,
+      "max_loss": 0
+    },
+    "within": {
+      "index": 9,
+      "max_loss": 9
+    }
+  },
+  "schema": "orproof.facility-summary.v1",
+  "trials": {
+    "index": {
+      "cap101": {
+        "lower": {
+          "rat": [
+            796334978293,
+            1165360
+          ]
+        },
+        "nodes": 31,
+        "opened": 22,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            6576445,
+            8
+          ]
+        }
+      },
+      "cap111": {
+        "lower": {
+          "rat": [
+            59522637,
+            80
+          ]
+        },
+        "nodes": 31,
+        "opened": 42,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            77248729,
+            80
+          ]
+        }
+      },
+      "cap121": {
+        "lower": {
+          "rat": [
+            26510617,
+            40
+          ]
+        },
+        "nodes": 31,
+        "opened": 44,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            15230255,
+            16
+          ]
+        }
+      },
+      "cap131": {
+        "lower": {
+          "rat": [
+            93457441481,
+            145670
+          ]
+        },
+        "nodes": 31,
+        "opened": 44,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            15230255,
+            16
+          ]
+        }
+      },
+      "cap51": {
+        "lower": {
+          "rat": [
+            38938361,
+            40
+          ]
+        },
+        "nodes": 31,
+        "opened": 12,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            85557523,
+            80
+          ]
+        }
+      },
+      "cap61": {
+        "lower": {
+          "rat": [
+            14234643,
+            16
+          ]
+        },
+        "nodes": 31,
+        "opened": 14,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            9420027,
+            10
+          ]
+        }
+      },
+      "cap71": {
+        "lower": {
+          "rat": [
+            127999926459,
+            145670
+          ]
+        },
+        "nodes": 31,
+        "opened": 15,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            37797113,
+            40
+          ]
+        }
+      },
+      "cap81": {
+        "lower": {
+          "rat": [
+            7887601,
+            10
+          ]
+        },
+        "nodes": 31,
+        "opened": 22,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            8569081,
+            10
+          ]
+        }
+      },
+      "cap91": {
+        "lower": {
+          "rat": [
+            5613871,
+            8
+          ]
+        },
+        "nodes": 31,
+        "opened": 23,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            6570639,
+            8
+          ]
+        }
+      }
+    },
+    "max_loss": {
+      "cap101": {
+        "lower": {
+          "rat": [
+            49287139122,
+            72835
+          ]
+        },
+        "nodes": 31,
+        "opened": 20,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            32556033,
+            40
+          ]
+        }
+      },
+      "cap111": {
+        "lower": {
+          "rat": [
+            59379609,
+            80
+          ]
+        },
+        "nodes": 31,
+        "opened": 36,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            73715299,
+            80
+          ]
+        }
+      },
+      "cap121": {
+        "lower": {
+          "rat": [
+            13213239,
+            20
+          ]
+        },
+        "nodes": 31,
+        "opened": 38,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            36380903,
+            40
+          ]
+        }
+      },
+      "cap131": {
+        "lower": {
+          "rat": [
+            186237466063,
+            291340
+          ]
+        },
+        "nodes": 31,
+        "opened": 38,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            36380903,
+            40
+          ]
+        }
+      },
+      "cap51": {
+        "lower": {
+          "rat": [
+            19408861,
+            20
+          ]
+        },
+        "nodes": 31,
+        "opened": 9,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            5142672,
+            5
+          ]
+        }
+      },
+      "cap61": {
+        "lower": {
+          "rat": [
+            17683913,
+            20
+          ]
+        },
+        "nodes": 31,
+        "opened": 11,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            18653053,
+            20
+          ]
+        }
+      },
+      "cap71": {
+        "lower": {
+          "rat": [
+            201451474769,
+            233072
+          ]
+        },
+        "nodes": 31,
+        "opened": 11,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            18653053,
+            20
+          ]
+        }
+      },
+      "cap81": {
+        "lower": {
+          "rat": [
+            12603601,
+            16
+          ]
+        },
+        "nodes": 31,
+        "opened": 19,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            67527341,
+            80
+          ]
+        }
+      },
+      "cap91": {
+        "lower": {
+          "rat": [
+            5579693,
+            8
+          ]
+        },
+        "nodes": 31,
+        "opened": 20,
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            32556033,
+            40
+          ]
+        }
+      }
+    }
+  }
+}

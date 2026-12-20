@@ -1,0 +1,17 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"n": "Nat", "den": "Nat", "q": ["Vec", "n", "Nat"]},
+  "decisions": {"x": {"type": ["Vec", "n", "Nat"], "domain": [0, 1]}},
+  "assumptions": [
+    ["<", 0, "den"],
+    ["<=", ["maximum", "i", "n", ["at", "q", "i"], 0], "den"]
+  ],
+  "constraints": [
+    ["<=", ["maximum", "i", "n",
+      ["min", ["at", "x", "i"], ["-", "den", ["*", 2, ["at", "q", "i"]]]], 0], 0],
+    ["<=", ["maximum", "i", "n",
+      ["min", ["-", 1, ["at", "x", "i"]], ["-", ["+", 1, ["*", 2, ["at", "q", "i"]]], "den"]], 0], 0]
+  ],
+  "direction": "minimize",
+  "objective": ["sum", "i", "n", ["at", "x", "i"]]
+}

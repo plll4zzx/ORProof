@@ -1,0 +1,12 @@
+program v1
+
+algorithm RoundCoordinates() implements host
+  state selected = fill(n, 0)
+  state visited = fill(n, 0)
+  state i = 0
+  while 0 < maximum(j, n, 1 - visited[j], 0) invariant sum(j, n, visited[j]) <= n decreases n - sum(j, n, visited[j])
+    choose i in range(n) where visited[i] == 0 prefer i
+    update visited[i] = 1
+    if den <= 2 * q[i]
+      update selected[i] = 1
+  return x = selected

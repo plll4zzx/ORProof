@@ -1,0 +1,32 @@
+{
+  "BK-B": {
+    "archive": "BildeKrarup.tgz",
+    "archive_sha256": "52e119969a399b4f0e775b1a5b1d14b9a431e634021085b96823d705442e8507",
+    "member": "BildeKrarup/B/B1.1",
+    "sha256": "6addb564b0c98986d7eece7613ceaf3c10d5cb82c2bfc731cc0853e5d4f795d5"
+  },
+  "BK-C": {
+    "archive": "BildeKrarup.tgz",
+    "archive_sha256": "52e119969a399b4f0e775b1a5b1d14b9a431e634021085b96823d705442e8507",
+    "member": "BildeKrarup/C/C1.1",
+    "sha256": "122382472f4849cc1490a082be281011eebff43247baede38d9dd005b2b4bc19"
+  },
+  "CLSA": {
+    "archive": "CLSA.tgz",
+    "archive_sha256": "5d7545041aed6bf75ce9c7b3cac08e91d472ee396050c93ddc629e9a8e781a65",
+    "member": "GapA/1032GapAS.txt",
+    "sha256": "681c2541bda3d3477c1e2382c1aa0f7b4188d43ca3973df7451c68f1d9901c3b"
+  },
+  "CLSB": {
+    "archive": "CLSB.tgz",
+    "archive_sha256": "ae7049903c8f6f9d7bffb00ab3dea8e9a4c1775e5d2c663525384362b9dabc4b",
+    "member": "GapB/1031GapBS.txt",
+    "sha256": "8d7b21210bc015a2f2c69af05ebe593452271108d10243d45c31f9f7808e60c4"
+  },
+  "CLSC": {
+    "archive": "CLSC.tgz",
+    "archive_sha256": "52055dd9d437b8e82660af62789635d8c5f82450990d2be4a92c8faf39942ade",
+    "member": "1033GapCS.txt",
+    "sha256": "edc49d8c2bd4cc2b58bc1eedf6d74b441dd694b1ffb40fe47cde7f8db778b900"
+  }
+}

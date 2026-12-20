@@ -1,0 +1,16 @@
+{
+  "schema": "orproof.facility-allocation.v1",
+  "training": ["cap41", "cap51", "cap61", "cap71", "cap81", "cap91", "cap101", "cap111", "cap121", "cap131"],
+  "evaluation": ["cap42", "cap62", "cap72", "cap82", "cap92", "cap102", "cap112", "cap122", "cap132"],
+  "selection": "second file in every numeric group with a second file",
+  "node_limit_per_policy": 31,
+  "baselines": ["index", "max_loss"],
+  "mixture": ["max_loss", "index"],
+  "switch_after_splits": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+  "primary": "number of certified optima",
+  "training_order": ["optimal_desc", "within_twice_desc", "sum_gap_over_upper_asc", "work_asc", "switch_asc"],
+  "secondary": ["gap_by_case", "upper_by_case", "lower_by_case", "flow_nodes", "verification_nodes"],
+  "failure": "node exhaustion retains all globally valid bounds; missing or invalid reports prevent a complete comparison",
+  "timing": "no wall deadline; single sequential runs; alternating rotation; measure solve and replay separately, not ranked",
+  "reference_optima": "excluded"
+}

@@ -1,0 +1,1585 @@
+{
+  "evaluation": {
+    "cases": {
+      "cap102": {
+        "allocation": {
+          "decision": "97352b076a7fdc1ebd128f088dd51986bee30356dacf002f9127377436e5305c",
+          "gap": {
+            "rat": [
+              18009185363,
+              83240
+            ]
+          },
+          "lower": {
+            "rat": [
+              1430222471,
+              2081
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              36145163,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "7e39ecfcca470dffc912dcf432a892e7dc8f64186f093e3f390a58a0590a9e79",
+          "gap": {
+            "rat": [
+              3309106250,
+              14567
+            ]
+          },
+          "lower": {
+            "rat": [
+              20291421167,
+              29134
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              1847301,
+              2
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "97352b076a7fdc1ebd128f088dd51986bee30356dacf002f9127377436e5305c",
+          "gap": {
+            "rat": [
+              31330679809,
+              145670
+            ]
+          },
+          "lower": {
+            "rat": [
+              80240774037,
+              116536
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              36145163,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap112": {
+        "allocation": {
+          "decision": "fc5ee84478bfba4a60f49c0d7db7dbe3f773083226e010c7748da5cf04ff829c",
+          "gap": {
+            "rat": [
+              279330,
+              1
+            ]
+          },
+          "lower": {
+            "rat": [
+              63984507,
+              80
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              86330907,
+              80
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "a9444d384662c250f0f014b9b32f0d2ae7c1d7e6725dd8f5ba7530913fe981e1",
+          "gap": {
+            "rat": [
+              360270,
+              1
+            ]
+          },
+          "lower": {
+            "rat": [
+              64310343,
+              80
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              93131943,
+              80
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "bdb2bd42f6624159bf307bbbb2cc215649f4bdc86f87130816fb5c7a7c810009",
+          "gap": {
+            "rat": [
+              266830,
+              1
+            ]
+          },
+          "lower": {
+            "rat": [
+              64161871,
+              80
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              85508271,
+              80
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap122": {
+        "allocation": {
+          "decision": "34ce405c7ec02191d3ccab7ebdc479369d356d399d2bac252644aa135b97528d",
+          "gap": {
+            "rat": [
+              778805,
+              2
+            ]
+          },
+          "lower": {
+            "rat": [
+              27287351,
+              40
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              42863451,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "8e7ee26441fc071d28d06b868adbae421f858d6d5bac03c80cf1cf5e474918b2",
+          "gap": {
+            "rat": [
+              114479113,
+              240
+            ]
+          },
+          "lower": {
+            "rat": [
+              82416811,
+              120
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              18620849,
+              16
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "b4aa734c5c06598f4e09a4a21b6c70fe1b4e45db7a777478d90067c6273988f2",
+          "gap": {
+            "rat": [
+              753805,
+              2
+            ]
+          },
+          "lower": {
+            "rat": [
+              27376033,
+              40
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              42452133,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap132": {
+        "allocation": {
+          "decision": "34ce405c7ec02191d3ccab7ebdc479369d356d399d2bac252644aa135b97528d",
+          "gap": {
+            "rat": [
+              6192696875,
+              14567
+            ]
+          },
+          "lower": {
+            "rat": [
+              376684015717,
+              582680
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              42863451,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "45572b84b81954b09f16818c13c1151deb8860578f0ff1976a5a49d477d3a2c7",
+          "gap": {
+            "rat": [
+              10451537161,
+              20810
+            ]
+          },
+          "lower": {
+            "rat": [
+              6776158564,
+              10405
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              11534769,
+              10
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "b4aa734c5c06598f4e09a4a21b6c70fe1b4e45db7a777478d90067c6273988f2",
+          "gap": {
+            "rat": [
+              6010609375,
+              14567
+            ]
+          },
+          "lower": {
+            "rat": [
+              377975846411,
+              582680
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              42452133,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap42": {
+        "allocation": {
+          "decision": "247337307f7134cd0c0b0e42cdf566883fd4a0ce215585960bcdb8d1850daeeb",
+          "gap": {
+            "rat": [
+              67479,
+              16
+            ]
+          },
+          "lower": {
+            "rat": [
+              21882309,
+              20
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              87866631,
+              80
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "61aaddb2cafdfff6403ee93fc7ea3445f95ddae8282279930814b2eb0a0b7160",
+          "gap": {
+            "rat": [
+              990623,
+              80
+            ]
+          },
+          "lower": {
+            "rat": [
+              87493677,
+              80
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              4424215,
+              4
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "247337307f7134cd0c0b0e42cdf566883fd4a0ce215585960bcdb8d1850daeeb",
+          "gap": {
+            "rat": [
+              32979,
+              8
+            ]
+          },
+          "lower": {
+            "rat": [
+              87536841,
+              80
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              87866631,
+              80
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap62": {
+        "allocation": {
+          "decision": "f3468b932f301ec0452bcf2f91d7d88e29c7cc7e48e964f427d02f753c4f5009",
+          "gap": {
+            "rat": [
+              5717261,
+              80
+            ]
+          },
+          "lower": {
+            "rat": [
+              14519159,
+              16
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              4894566,
+              5
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "208d306d26c0105a06a142f3ebca5eb205aec5d2a0b3de6b2cf49f31a4c6d01e",
+          "gap": {
+            "rat": [
+              4282853,
+              48
+            ]
+          },
+          "lower": {
+            "rat": [
+              219240563,
+              240
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              20054569,
+              20
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "f3468b932f301ec0452bcf2f91d7d88e29c7cc7e48e964f427d02f753c4f5009",
+          "gap": {
+            "rat": [
+              4275713,
+              60
+            ]
+          },
+          "lower": {
+            "rat": [
+              54459079,
+              60
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              4894566,
+              5
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap72": {
+        "allocation": {
+          "decision": "f3468b932f301ec0452bcf2f91d7d88e29c7cc7e48e964f427d02f753c4f5009",
+          "gap": {
+            "rat": [
+              121575349047,
+              1165360
+            ]
+          },
+          "lower": {
+            "rat": [
+              203842187541,
+              233072
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              4894566,
+              5
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "403a3fa91955df93616f7ebe2c6032cb2de89d3d2bd400bff4d1311467ef9c4e",
+          "gap": {
+            "rat": [
+              34010436489,
+              291340
+            ]
+          },
+          "lower": {
+            "rat": [
+              520866752103,
+              582680
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              40426143,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "f3468b932f301ec0452bcf2f91d7d88e29c7cc7e48e964f427d02f753c4f5009",
+          "gap": {
+            "rat": [
+              7583258229,
+              72835
+            ]
+          },
+          "lower": {
+            "rat": [
+              63715884693,
+              72835
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              4894566,
+              5
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap82": {
+        "allocation": {
+          "decision": "f6198928a52d1fe53d8881f03768953e7b634c62bcf3972cd986902d532d2e9e",
+          "gap": {
+            "rat": [
+              684525,
+              8
+            ]
+          },
+          "lower": {
+            "rat": [
+              16909433,
+              20
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              37241491,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "378300f7001681c977fa90124a30456fb5c662e46df51c1e4965c8732395118e",
+          "gap": {
+            "rat": [
+              9232759,
+              80
+            ]
+          },
+          "lower": {
+            "rat": [
+              16885289,
+              20
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              15354783,
+              16
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "f6198928a52d1fe53d8881f03768953e7b634c62bcf3972cd986902d532d2e9e",
+          "gap": {
+            "rat": [
+              3342159,
+              40
+            ]
+          },
+          "lower": {
+            "rat": [
+              8474833,
+              10
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              37241491,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      },
+      "cap92": {
+        "allocation": {
+          "decision": "97352b076a7fdc1ebd128f088dd51986bee30356dacf002f9127377436e5305c",
+          "gap": {
+            "rat": [
+              21778969,
+              120
+            ]
+          },
+          "lower": {
+            "rat": [
+              2166413,
+              3
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              36145163,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 30,
+            "work": 30
+          }
+        },
+        "index": {
+          "decision": "eaf0c3d79fbd88a8743160580e20ec0230044fae6c6303978318a4ab3fe3b7bb",
+          "gap": {
+            "rat": [
+              7670491,
+              40
+            ]
+          },
+          "lower": {
+            "rat": [
+              727015,
+              1
+            ]
+          },
+          "providers": {
+            "lower": "index",
+            "upper": "index"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              36751091,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        },
+        "max_loss": {
+          "decision": "97352b076a7fdc1ebd128f088dd51986bee30356dacf002f9127377436e5305c",
+          "gap": {
+            "rat": [
+              5403331,
+              30
+            ]
+          },
+          "lower": {
+            "rat": [
+              17364433,
+              24
+            ]
+          },
+          "providers": {
+            "lower": "max_loss",
+            "upper": "max_loss"
+          },
+          "status": "within_bound",
+          "upper": {
+            "rat": [
+              36145163,
+              40
+            ]
+          },
+          "usage": {
+            "checks": 31,
+            "work": 31
+          }
+        }
+      }
+    },
+    "id": "60e8df223934a9d11ae3ce0f3427ad51f8177c6cda2eb3e5e1b745c1853dd0f6",
+    "scope": {
+      "baseline": "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d",
+      "evaluation_inputs": "270be73ae24c81bf9686651a07a28a9769d7c6be6a7ab697c97dbf0f1d652dd7",
+      "independent_selection": "unverified",
+      "plans": {
+        "allocation": {
+          "index": 0,
+          "max_loss": 14
+        },
+        "index": {
+          "index": 15
+        },
+        "max_loss": {
+          "max_loss": 15
+        }
+      },
+      "public": true,
+      "schema": "orproof.facility-holdout.v1",
+      "selection": "60d984a7b00f661de5db307ffa41e98f2a89906ea5ad3c790142988df2bc5087",
+      "sources": {
+        "bounds.py": "2f35f873fbfaf8a51140457ea430ab194a31b8a94b59c6f3fc59bdde68dbb8b6",
+        "facility.py": "9a4b6402582c08fdc123cd48cce19a68d6d146c0b8da357fa5a565b0ff11f26c",
+        "facility_holdout.py": "776ed98b48a6d9b0f02234691a0654201d6644d245386c4c7b3c88eb6839d160",
+        "facility_merge.py": "8bc7c989b03bca4eb1c602d7d16daecc0052463b4c38f4bbc7811ac99d02da89",
+        "facility_pair.py": "a439b062f5e1343c2a03dc3062fd563c056ffe65e8f8ae44cada4f52d2065781",
+        "facility_selection.py": "362e922d153cfdd7c8d4a9a218d3f79d5ee189dfdce613652081aeb42ee81995"
+      },
+      "split": "fixed_fee_variants"
+    },
+    "summary": {
+      "allocation_minus_control": {
+        "cap102": {
+          "index": {
+            "gap": {
+              "rat": [
+                -6299952459,
+                582680
+              ]
+            },
+            "lower": {
+              "rat": [
+                -268306573,
+                29134
+              ]
+            },
+            "upper": {
+              "rat": [
+                -800857,
+                40
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                148315661,
+                116536
+              ]
+            },
+            "lower": {
+              "rat": [
+                -148315661,
+                116536
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        "cap112": {
+          "index": {
+            "gap": {
+              "rat": [
+                -80940,
+                1
+              ]
+            },
+            "lower": {
+              "rat": [
+                -81459,
+                20
+              ]
+            },
+            "upper": {
+              "rat": [
+                -1700259,
+                20
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                12500,
+                1
+              ]
+            },
+            "lower": {
+              "rat": [
+                -44341,
+                20
+              ]
+            },
+            "upper": {
+              "rat": [
+                205659,
+                20
+              ]
+            }
+          }
+        },
+        "cap122": {
+          "index": {
+            "gap": {
+              "rat": [
+                -21022513,
+                240
+              ]
+            },
+            "lower": {
+              "rat": [
+                -277379,
+                60
+              ]
+            },
+            "upper": {
+              "rat": [
+                -7377343,
+                80
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                12500,
+                1
+              ]
+            },
+            "lower": {
+              "rat": [
+                -44341,
+                20
+              ]
+            },
+            "upper": {
+              "rat": [
+                205659,
+                20
+              ]
+            }
+          }
+        },
+        "cap132": {
+          "index": {
+            "gap": {
+              "rat": [
+                -11233791377,
+                145670
+              ]
+            },
+            "lower": {
+              "rat": [
+                -2780863867,
+                582680
+              ]
+            },
+            "upper": {
+              "rat": [
+                -655125,
+                8
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                12500,
+                1
+              ]
+            },
+            "lower": {
+              "rat": [
+                -44341,
+                20
+              ]
+            },
+            "upper": {
+              "rat": [
+                205659,
+                20
+              ]
+            }
+          }
+        },
+        "cap42": {
+          "index": {
+            "gap": {
+              "rat": [
+                -163307,
+                20
+              ]
+            },
+            "lower": {
+              "rat": [
+                35559,
+                80
+              ]
+            },
+            "upper": {
+              "rat": [
+                -617669,
+                80
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                1521,
+                16
+              ]
+            },
+            "lower": {
+              "rat": [
+                -1521,
+                16
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        "cap62": {
+          "index": {
+            "gap": {
+              "rat": [
+                -2131241,
+                120
+              ]
+            },
+            "lower": {
+              "rat": [
+                -726589,
+                120
+              ]
+            },
+            "upper": {
+              "rat": [
+                -95261,
+                4
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                48931,
+                240
+              ]
+            },
+            "lower": {
+              "rat": [
+                -48931,
+                240
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        "cap72": {
+          "index": {
+            "gap": {
+              "rat": [
+                -14466396909,
+                1165360
+              ]
+            },
+            "lower": {
+              "rat": [
+                -22522566501,
+                1165360
+              ]
+            },
+            "upper": {
+              "rat": [
+                -253923,
+                8
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                243217383,
+                1165360
+              ]
+            },
+            "lower": {
+              "rat": [
+                -243217383,
+                1165360
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        "cap82": {
+          "index": {
+            "gap": {
+              "rat": [
+                -2387509,
+                80
+              ]
+            },
+            "lower": {
+              "rat": [
+                6036,
+                5
+              ]
+            },
+            "upper": {
+              "rat": [
+                -2290933,
+                80
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                40233,
+                20
+              ]
+            },
+            "lower": {
+              "rat": [
+                -40233,
+                20
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        "cap92": {
+          "index": {
+            "gap": {
+              "rat": [
+                -154063,
+                15
+              ]
+            },
+            "lower": {
+              "rat": [
+                -14632,
+                3
+              ]
+            },
+            "upper": {
+              "rat": [
+                -75741,
+                5
+              ]
+            }
+          },
+          "max_loss": {
+            "gap": {
+              "rat": [
+                11043,
+                8
+              ]
+            },
+            "lower": {
+              "rat": [
+                -11043,
+                8
+              ]
+            },
+            "upper": {
+              "rat": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      },
+      "by_policy": {
+        "allocation": {
+          "checks": 270,
+          "optimal": 0,
+          "unproved": [
+            "cap42",
+            "cap62",
+            "cap72",
+            "cap82",
+            "cap92",
+            "cap102",
+            "cap112",
+            "cap122",
+            "cap132"
+          ],
+          "within": 9,
+          "work": 270
+        },
+        "index": {
+          "checks": 279,
+          "optimal": 0,
+          "unproved": [
+            "cap42",
+            "cap62",
+            "cap72",
+            "cap82",
+            "cap92",
+            "cap102",
+            "cap112",
+            "cap122",
+            "cap132"
+          ],
+          "within": 9,
+          "work": 279
+        },
+        "max_loss": {
+          "checks": 279,
+          "optimal": 0,
+          "unproved": [
+            "cap42",
+            "cap62",
+            "cap72",
+            "cap82",
+            "cap92",
+            "cap102",
+            "cap112",
+            "cap122",
+            "cap132"
+          ],
+          "within": 9,
+          "work": 279
+        }
+      },
+      "leaders": [
+        "index",
+        "max_loss",
+        "allocation"
+      ]
+    }
+  },
+  "post_hoc": {
+    "cases": {
+      "cap101": {
+        "decision": "c2ef00d9aef4811e2a288bdac6fd76b15d004e7307e5718ae1877a6eeb4f1319",
+        "gap": {
+          "rat": [
+            152152487129,
+            1165360
+          ]
+        },
+        "lower": {
+          "rat": [
+            796334978293,
+            1165360
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            32556033,
+            40
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap111": {
+        "decision": "21c0e072d1a824e8c856ba32de7e331b41ff3cdad5c3487c1b0ec8397849f5ed",
+        "gap": {
+          "rat": [
+            7096331,
+            40
+          ]
+        },
+        "lower": {
+          "rat": [
+            59522637,
+            80
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            73715299,
+            80
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap121": {
+        "decision": "cea48e0c14bb1e29535decf766a867ee2acee8ab81e0f2e55b7facb6abbeeece",
+        "gap": {
+          "rat": [
+            4935143,
+            20
+          ]
+        },
+        "lower": {
+          "rat": [
+            26510617,
+            40
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            36380903,
+            40
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap131": {
+        "decision": "cea48e0c14bb1e29535decf766a867ee2acee8ab81e0f2e55b7facb6abbeeece",
+        "gap": {
+          "rat": [
+            156130848077,
+            582680
+          ]
+        },
+        "lower": {
+          "rat": [
+            93457441481,
+            145670
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            36380903,
+            40
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap51": {
+        "decision": "b7b2bcc548a74207c095141d9f048d1d2f4e9c9357fa6a351ffd9459a1f583b7",
+        "gap": {
+          "rat": [
+            440603,
+            8
+          ]
+        },
+        "lower": {
+          "rat": [
+            38938361,
+            40
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            5142672,
+            5
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap61": {
+        "decision": "e8715c51c22fc5911077a5f2bbdc312995361e710891a4f9906641e5230cf195",
+        "gap": {
+          "rat": [
+            3438997,
+            80
+          ]
+        },
+        "lower": {
+          "rat": [
+            14234643,
+            16
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            18653053,
+            20
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap71": {
+        "decision": "e8715c51c22fc5911077a5f2bbdc312995361e710891a4f9906641e5230cf195",
+        "gap": {
+          "rat": [
+            15719170133,
+            291340
+          ]
+        },
+        "lower": {
+          "rat": [
+            127999926459,
+            145670
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            18653053,
+            20
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap81": {
+        "decision": "3546dd98ab4f0bf145b15e0856a4fc08d3cb6b4eef381eeaa85ab655635db395",
+        "gap": {
+          "rat": [
+            4426533,
+            80
+          ]
+        },
+        "lower": {
+          "rat": [
+            7887601,
+            10
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            67527341,
+            80
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      },
+      "cap91": {
+        "decision": "c2ef00d9aef4811e2a288bdac6fd76b15d004e7307e5718ae1877a6eeb4f1319",
+        "gap": {
+          "rat": [
+            2243339,
+            20
+          ]
+        },
+        "lower": {
+          "rat": [
+            5613871,
+            8
+          ]
+        },
+        "providers": {
+          "lower": "index",
+          "upper": "max_loss"
+        },
+        "status": "within_bound",
+        "upper": {
+          "rat": [
+            32556033,
+            40
+          ]
+        },
+        "usage": {
+          "checks": 62,
+          "work": 62
+        }
+      }
+    },
+    "id": "a34dfa26c3350e915e89b35a1a4de6406f9eeeb374c8283675c19bba6ad40a8f",
+    "phase": "post_hoc_two_runs",
+    "usage": {
+      "checks": 558,
+      "work": 558
+    }
+  },
+  "schema": "orproof.facility-evaluation-summary.v1"
+}
