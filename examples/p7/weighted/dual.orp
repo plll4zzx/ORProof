@@ -1,0 +1,20 @@
+program v1
+
+algorithm RaisePrice() implements host
+  state selected = fill(n, 0)
+  state residual = w
+  state price = fill(m, rat(0, 1))
+  state edge = 0
+  while 0 < maximum(e, m, 1 - (selected[left[e]] + selected[right[e]]), 0) invariant sum(i, n, selected[i]) <= n decreases n - sum(i, n, selected[i])
+    choose edge in range(m) where selected[left[edge]] + selected[right[edge]] == 0 prefer edge
+    let u = left[edge]
+    let v = right[edge]
+    let du = residual[u]
+    let dv = residual[v]
+    let delta = min(du, dv)
+    update price[edge] = price[edge] + delta, residual[u] = du - delta, residual[v] = dv - delta
+    if du == delta
+      update selected[u] = 1
+    if dv == delta
+      update selected[v] = 1
+  return x = selected
