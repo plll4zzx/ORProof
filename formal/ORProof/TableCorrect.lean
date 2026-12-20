@@ -67,6 +67,50 @@ def Recovering (n W : Nat) (w : Vec) (v : Values) (s : Frame) : Prop :=
   ∃ (j : Nat) (a : Cursor), s.j = (j : Nat) ∧ s.chosen = a.chosen ∧ s.used = a.used ∧
     Recovered w n W (flat w v n W) j a
 
+def recoveryBody (n W : Nat) (w : Vec) (v : Values) : Code Frame :=
+  Structured.seq (pc19 n W w v)
+    (Structured.seq (pc20 n W w v) (Structured.seq (pc21 n W w v) (pc23 n W w v)))
+
+theorem recoverStep :
+    ∀ x, Recovering n W w v x → (0 : Int) < x.j →
+      ∃ t, recoveryBody n W w v x = some t ∧ Recovering n W w v t ∧ t.j < x.j := by
+  unfold recoveryBody
+  rintro x ⟨⟨stride, size⟩, mem, len, j, a, hj, chosen, used, recov⟩ go
+  cases j with
+  | zero => simp [hj] at go
+  | succ k =>
+    have hk : k < n := recov.1
+    have hnext := backwardPreserves (flatRows w v n W) k a recov
+    let r := W-a.used
+    have room : (W : Int) - a.used = (r : Int) := by
+      exact (Int.ofNat_sub recov.2.1).symm
+    have pos : ((k+1 : Nat) : Int) - 1 = (k : Int) := by omega
+    have atIndex (l : Nat) :
+        (l : Int) * (W+1 : Nat) + r = ((l*(W+1)+r : Nat) : Int) := by
+      simp only [Int.natCast_add, Int.natCast_mul]
+    have nonneg (l : Nat) : (0 : Int) ≤ l := by omega
+    have nat (l : Nat) : Int.toNat (l : Int) = l := by omega
+    have addr := addresses hk (show r < W+1 by dsimp [r]; omega)
+    have lower : k*(W+1)+r < (n+1)*(W+1) := by omega
+    have upper : (k+1)*(W+1)+r < (n+1)*(W+1) := by omega
+    have branchEq : (x.table (k*(W+1)+r) < x.table ((k+1)*(W+1)+r)) ↔
+        flat w v n W k r < flat w v n W (k+1) r := by rw [mem]; rfl
+    simp only [pc19, pc20, pc21, pc22, pc23, Structured.seq, step, branch, if_true,
+      Option.some_bind, stride, size, hj, used, chosen, len, Int.ofNat_eq_coe,
+      Int.natCast_one, pos, room, atIndex, nonneg, nat,
+      lower, upper, and_self, branchEq]
+    by_cases take : flat w v n W k r < flat w v n W (k+1) r
+    · simp only [if_pos take, step, nonneg, nat, hk, and_self,
+        if_true, Option.some_bind]
+      refine ⟨_, rfl, ?_⟩
+      refine ⟨⟨⟨rfl, rfl⟩, mem, rfl, k, _, rfl, ?_, ?_, hnext⟩, by simp; omega⟩ <;>
+        simp only [backward, ← show r = W-a.used from rfl, take, decide_true, if_true, Indexed.put] <;> rfl
+    · simp only [if_neg take, Option.some_bind, step, if_true]
+      refine ⟨_, rfl, ?_⟩
+      refine ⟨⟨⟨rfl, rfl⟩, mem, rfl, k, _, rfl, ?_, ?_, hnext⟩, by simp; omega⟩ <;>
+        simp only [backward, ← show r = W-a.used from rfl, take, decide_false, Bool.false_eq_true,
+          if_false]
+
 theorem recoverDone (s : Frame) (init : Recovering n W w v s) :
     ∃ t, pc18 n W w v s = some t ∧ Recovering n W w v t ∧ ¬ Int.ofNat 0 < t.j := by
   unfold pc18
@@ -76,41 +120,7 @@ theorem recoverDone (s : Frame) (init : Recovering n W w v s) :
     have := recov.2.1
     simp only [Int.ofNat_eq_coe]
     omega
-  · rintro x ⟨⟨stride, size⟩, mem, len, j, a, hj, chosen, used, recov⟩ go
-    cases j with
-    | zero => simp [hj] at go
-    | succ k =>
-      have hk : k < n := recov.1
-      have hnext := backwardPreserves (flatRows w v n W) k a recov
-      let r := W-a.used
-      have room : (W : Int) - a.used = (r : Int) := by
-        exact (Int.ofNat_sub recov.2.1).symm
-      have pos : ((k+1 : Nat) : Int) - 1 = (k : Int) := by omega
-      have atIndex (l : Nat) :
-          (l : Int) * (W+1 : Nat) + r = ((l*(W+1)+r : Nat) : Int) := by
-        simp only [Int.natCast_add, Int.natCast_mul]
-      have nonneg (l : Nat) : (0 : Int) ≤ l := by omega
-      have nat (l : Nat) : Int.toNat (l : Int) = l := by omega
-      have addr := addresses hk (show r < W+1 by dsimp [r]; omega)
-      have lower : k*(W+1)+r < (n+1)*(W+1) := by omega
-      have upper : (k+1)*(W+1)+r < (n+1)*(W+1) := by omega
-      have branchEq : (x.table (k*(W+1)+r) < x.table ((k+1)*(W+1)+r)) ↔
-          flat w v n W k r < flat w v n W (k+1) r := by rw [mem]; rfl
-      simp only [pc19, pc20, pc21, pc22, pc23, Structured.seq, step, branch, if_true,
-        Option.some_bind, stride, size, hj, used, chosen, len, Int.ofNat_eq_coe,
-        Int.natCast_one, pos, room, atIndex, nonneg, nat,
-        lower, upper, and_self, branchEq]
-      by_cases take : flat w v n W k r < flat w v n W (k+1) r
-      · simp only [if_pos take, step, nonneg, nat, hk, and_self,
-          if_true, Option.some_bind]
-        refine ⟨_, rfl, ?_⟩
-        refine ⟨⟨⟨rfl, rfl⟩, mem, rfl, k, _, rfl, ?_, ?_, hnext⟩, by simp; omega⟩ <;>
-          simp only [backward, ← show r = W-a.used from rfl, take, decide_true, if_true, Indexed.put] <;> rfl
-      · simp only [if_neg take, Option.some_bind, step, if_true]
-        refine ⟨_, rfl, ?_⟩
-        refine ⟨⟨⟨rfl, rfl⟩, mem, rfl, k, _, rfl, ?_, ?_, hnext⟩, by simp; omega⟩ <;>
-          simp only [backward, ← show r = W-a.used from rfl, take, decide_false, Bool.false_eq_true,
-            if_false]
+  · exact recoverStep
 
 /-- The postcondition covers termination, successful run-time assertions,
     the returned decision, its weight, and global optimality. -/

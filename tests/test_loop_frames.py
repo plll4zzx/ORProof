@@ -1,6 +1,13 @@
 """Nested and sequential loop implications, frame changes, and replay."""
 from copy import deepcopy
+from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
+
+from core.knowledge import Catalog
+from core.math import Diagnostic, load
 
 from core.dependencies import compare_graphs, compare_local, program_graph
 from formal import kernel
@@ -122,11 +129,13 @@ class LoopFrames(TestCase):
 
     def test_table_task_proves_local_bounds_but_keeps_missing_recurrence_open(self):
         manifest = example("pack-table")
+        manifest["imports"]["library"] = example("pack")["imports"]["library"]
         row = execute(ROOT,manifest,[],prove=True)
         self.assertEqual(row["proof"]["status"],"proved")
         self.assertEqual(row["proof"]["objective"],{"rat":[15,1]})
         local = row["proof"]["local"]
         self.assertEqual(local["status"],"open")
+        self.assertNotIn("cutpoints", local)
         self.assertEqual(local["coverage"],"open")
         self.assertEqual((local["proved"],local["pending"]), (24,2))
         frames = [s for s in row["compiled"]["dependencies"]["sites"].values() if s["facet"]=="frame"]
@@ -135,3 +144,95 @@ class LoopFrames(TestCase):
                          [("/body/10","preserve"),("/body/13","assertion")])
         self.assertTrue(any(n["strides"] and n["status"]=="proved" for n in local["goals"]))
         self.assertEqual(row,execute(ROOT,manifest,[],prove=True,cold=True,saved=row))
+
+    def test_registered_invariant_binds_reachable_states_and_replays(self):
+        manifest = example("pack-table")
+        row = execute(ROOT, manifest, [], prove=True)
+        local = row["proof"]["local"]
+        self.assertEqual(local["without_cuts"], dict(proved=24, pending=2, status="open"))
+        self.assertEqual((local["status"], local["proved"], local["pending"]), ("local_only",26,0))
+        self.assertEqual((local["coverage"], local["family"], local["runtime"]), ("open",)*3)
+        cut, = local["cutpoints"]
+        self.assertEqual(cut["subject"], row["proof"]["subject"])
+        self.assertEqual(kernel.digest(cut["target_source"]), cut["module"])
+        self.assertEqual(set(cut["axioms"]), set(cut["declarations"]))
+        self.assertNotIn("sorryAx", str(cut["axioms"]))
+        lifted = [n for n in local["goals"] if "cut" in n]
+        self.assertEqual([n["kind"] for n in lifted], ["preserve","assertion"])
+        for node in lifted:
+            bare = node["without_cut"]
+            self.assertEqual(bare["status"], "open")
+            self.assertIn(node["theorem"], cut["axioms"])
+            prefix, result = node["proposition"].split(" (head : ORProof.TableCut.Reached ")
+            self.assertEqual(prefix+" : "+result.split(") : ",1)[1], bare["proposition"])
+            self.assertEqual(node["cut"], cut["binding"])
+            self.assertNotEqual(node["key"], bare["key"])
+        self.assertEqual(row, execute(ROOT, manifest, [], saved=row, cold=True, prove=True))
+        cut["target_source"] += "-- forged"
+        with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
+            execute(ROOT, manifest, [], saved=row, cold=True, prove=True)
+
+    def test_earlier_recurrence_invalidates_only_supported_claims(self):
+        seed = compile_task(ROOT, example("pack-table"))
+        work = []
+        session = LocalSession(work=work)
+        before = session.check(seed, self.env)
+        self.assertEqual(before, session.check(seed, self.env))
+        self.assertEqual(work[-1]["modules"][-1]["status"], "reused")
+        manifest = example("pack-table")
+        with TemporaryDirectory() as tmp:
+            for role, ref in manifest["imports"].items():
+                dest = Path(tmp)/ref["path"]
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                text = (ROOT/ref["path"]).read_text(encoding="utf8")
+                if role == "program":
+                    self.assertIn("+ v[i]", text)
+                    text = text.replace("+ v[i]", "- v[i]")
+                    ref["sha256"] = kernel.digest(text)
+                dest.write_bytes(text.encode())
+            bad = compile_task(Path(tmp), manifest)
+        after = session.check(bad, self.env)
+        self.assertEqual((after["proved"],after["pending"]), (24,2))
+        self.assertEqual(after["cutpoints"][0]["status"], "open")
+        self.assertNotIn("reused", [m["status"] for m in work[-1]["modules"]])
+        self.assertEqual(after, LocalSession(cold=True).check(bad, self.env))
+        delta = compare_local(before, after)
+        for node in before["goals"]:
+            if "cut" in node:
+                original = next(n for n in after["goals"] if n["site"] == node["site"])
+                self.assertEqual(original["proposition"],node["without_cut"]["proposition"])
+                causes = next(d["causes"] for d in delta["changed"] if d["site"] == node["site"])
+                self.assertIn("cut:recover_head@1", causes)
+                self.assertTrue(any(s.startswith("/body/5/") for s in causes))
+
+    def test_withdrawal_and_wrong_signatures_cannot_activate_cache(self):
+        current = compile_task(ROOT, example("pack-table"))
+        session = LocalSession()
+        self.assertEqual(session.check(current,self.env)["proved"], 26)
+        spec = load(ROOT/"library/table_lemmas.json")
+        for change in (None, {"theorem_ref":"ORProof.TableCut.take"}, {"premises":[]},
+                       {"source":"formal/ORProof/Head.lean"}):
+            altered = deepcopy(spec)
+            altered["entries"][-1].update(change or {})
+            catalog = Catalog(altered, withdrawn=("recover_head@1",) if change is None else ())
+            row = session.check(replace(current, catalog=catalog), self.env)
+            self.assertEqual(row["pending"], 2)
+            self.assertEqual(row["cutpoints"][0]["reason"], "E_BINDING")
+            self.assertFalse(any("cut" in n for n in row["goals"]))
+
+    def test_partial_audit_does_not_populate_cut_cache(self):
+        current = compile_task(ROOT, example("pack-table"))
+        session = LocalSession()
+        check = kernel.check_module
+
+        def partial(root, source, names):
+            if "Extracted.project" in names:
+                return "accepted", {n:[] for n in names if n!="Extracted.project"}, ""
+            return check(root,source,names)
+
+        with patch.object(kernel, "check_module", partial):
+            row = session.check(current,self.env)
+        self.assertEqual(row["pending"], 2)
+        self.assertEqual(row["cutpoints"][0]["reason"], "incomplete_audit")
+        self.assertFalse(session.cut_cache)
+        self.assertEqual(session.check(current,self.env)["proved"], 26)

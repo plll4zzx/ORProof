@@ -1,0 +1,103 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "extremum": [
+      "InstanceGoal"
+    ],
+    "returned_feasible": [
+      "InstanceGoal"
+    ],
+    "attains": [
+      "InstanceGoal"
+    ],
+    "optimal": [
+      "InstanceGoal"
+    ],
+    "structured_binding": [
+      "Program"
+    ],
+    "initialized": [
+      "Program"
+    ],
+    "preserved": [
+      "Program"
+    ],
+    "reachable_facts": [
+      "Program"
+    ]
+  },
+  "entries": [
+    {
+      "id": "close",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$g": "InstanceGoal"
+      },
+      "premises": [
+        [
+          "extremum",
+          "$g"
+        ],
+        [
+          "returned_feasible",
+          "$g"
+        ],
+        [
+          "attains",
+          "$g"
+        ]
+      ],
+      "conclusion": [
+        "optimal",
+        "$g"
+      ],
+      "generator": "finite_exit",
+      "theorem_ref": "ORProof.Optimization.close",
+      "source": "formal/ORProof/Optimization.lean",
+      "examples": [
+        "optimal"
+      ],
+      "counterexamples": [
+        "changed_reference"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "recover_head",
+      "version": "1",
+      "kind": "lemma",
+      "binders": {
+        "$p": "Program"
+      },
+      "premises": [
+        [
+          "structured_binding",
+          "$p"
+        ],
+        [
+          "initialized",
+          "$p"
+        ],
+        [
+          "preserved",
+          "$p"
+        ]
+      ],
+      "conclusion": [
+        "reachable_facts",
+        "$p"
+      ],
+      "generator": "loop_invariant",
+      "theorem_ref": "ORProof.TableCut.valid",
+      "source": "formal/ORProof/TableCut.lean",
+      "examples": [
+        "positive_gain"
+      ],
+      "counterexamples": [
+        "changed_recurrence"
+      ],
+      "dependencies": []
+    }
+  ]
+}

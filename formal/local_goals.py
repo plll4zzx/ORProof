@@ -15,6 +15,7 @@ from formal.loops import _and, _require
 class Array:
     length: str
     function: str
+    binder: str = None
 
 
 def integer(n):
@@ -35,6 +36,7 @@ class Context:
         self.checks = []
         self.products = {}
         self.loops = ()
+        self.heads = {}
         self.proc_rank = None
 
     def fresh(self, kind, size=None):
@@ -46,7 +48,7 @@ class Context:
             _require(isinstance(size, str), "/layout", "known vector extent", str(kind))
             self.variables.append(f"({name} : Int → {base})")
             reader = name if base == "Int" else f"(fun i => (({name} i) : Int))"
-            return Array(size, reader)
+            return Array(size, reader, name)
         self.variables.append(f"({name} : Int)")
         if kind == "Nat":
             self.assumptions.append("0 ≤ "+name)
@@ -119,6 +121,7 @@ class Generator:
         self.all_actions = current.analysis.contract.actions == "all"
         self.procs = {p.name:p for p in self.program.procedures}
         self.nodes = []
+        self.contexts = {}
         self.visits = 0
         self.links = {}
         for g in self.program.obligations(current.analysis):
@@ -131,7 +134,9 @@ class Generator:
         if not checks:
             return
         assumptions = [f"(h{i} : {v})" for i,v in enumerate(ctx.assumptions)]
-        statement = " ".join([*ctx.variables,*assumptions,":",_and([f"({c})" for c in checks])])
+        prefix = " ".join([*ctx.variables, *assumptions])
+        conclusion = _and([f"({c})" for c in checks])
+        statement = f"{prefix} : {conclusion}"
         if len(self.nodes) >= 512 or len(statement) > 32000:
             raise Diagnostic("E_BUDGET", b.path, "512 local goals, 32000 characters each", "exceeded")
         keys = {name: self.graph["interfaces"][name[1:]] if name.startswith(":")
@@ -143,6 +148,8 @@ class Generator:
         self.nodes.append(dict(site=b.path+"#"+rule+"@"+".".join(ctx.route), procedure=self.proc.name,
                                path=b.path, kind=rule, route=list(ctx.route), obligation=kinds[target],
                                uses=keys, proposition=statement, strides=[list(hint) for hint in hints]))
+
+        self.contexts[self.nodes[-1]["site"]] = (ctx.heads.copy(), prefix, conclusion)
 
     def generate(self):
         for p in self.program.procedures:
@@ -182,6 +189,8 @@ class Generator:
                 old_value = head.env[slot]
                 size = old_value.length if isinstance(old_value, Array) else None
                 head.env[slot] = head.fresh(self.layout[slot], size)
+        # Bind a semantic cut to entry symbols before the first body update.
+        head.heads[pc] = head.env.copy()
         conditions = [head.expr(t) for t in inv]
         _require(not head.checks, b.path, "total invariant", "partial indexing")
         head.assumptions.extend(conditions)

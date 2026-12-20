@@ -27,18 +27,19 @@ python -B -m library.knapsack | ConvertFrom-Json | Select-Object status,table_ex
 
 ## 3. 核对嵌套循环与回溯记录
 
-[表格任务](../../examples/tasks/pack-table.json)与[递归任务](../../examples/tasks/pack.json)共用问题、数据、契约、分析和引理库。程序与可编辑位置各自绑定。先核对局部义务，再按第 2 节的方法检查执行表格与分支搜索。
+[表格任务](../../examples/tasks/pack-table.json)与[递归任务](../../examples/tasks/pack.json)共用问题、数据、契约、分析和实例最优引理。表格任务还导入[回溯引理](../../library/table_lemmas.json)。程序与可编辑位置各自绑定。先核对局部义务，再按第 2 节的方法检查执行表格与分支搜索。
 
 ```powershell
 $task = "examples/tasks/pack-table.json"
 $file = Join-Path $env:TEMP ("orp-table-" + [guid]::NewGuid().ToString() + ".json")
 $result = python -B -X utf8 -m frontends.task run $task --prove --report $file | ConvertFrom-Json
 if ($LASTEXITCODE) { throw "Table verification failed" }
-$result.proof.local.goals | Where-Object status -eq "open" | Select-Object path,kind
+$result.proof.local | Select-Object status,proved,pending,without_cuts
+$result.proof.local.goals | Where-Object cut | Select-Object path,kind,cut
 python -B -X utf8 -m frontends.task replay $task --prove --report $file --expect $result.digest
 ```
 
-本例三处循环分别遍历物品、容量和回溯行。26 条局部义务中 24 条可自动证明。回溯时的容量保持和最后的价值断言仍需要表格递推及选取规则。实例最优值为 15。实例成立不关闭这两条通用义务。
+本例三处循环分别遍历物品、容量和回溯行。只使用数值不变量时，26 条局部义务中有 24 条可证。再绑定回溯循环实际能到达的状态，容量保持和末尾价值断言也可证明。实例最优值为 15。两条证明均不使用这个数值。
 
 第 2 节的专用表格核验另从执行记录提取 `backtrack.usage`，按行号从小到大记录为 `[10,8,5,5,0,0]`。程序从行 5 走到行 0，因此实际累计重量依次为 0、0、5、5、8、10。`trace_checked` 表示该序列及最终选择满足 Lean 的回溯关系。若只核对候选向量，`backtrack.status` 保持 `open`。[反例](../../tests/test_knapsack_proof.py)中程序返回正确向量却漏记已用重量，核验器拒绝该表格回执。
 
@@ -76,7 +77,7 @@ $proof.target_source
 
 [平局反例](../../tests/test_knapsack_proof.py)只将回溯的严格小于改成小于等于。在一件重量为 1、价值为 2、容量为 1 的实例上，程序仍选中该物品，两种算法都能证明最优值 2。若换成重量为 2、容量为 1，错误分支会在两行价值同为零时尝试装入超重物品。前一个实例的 `status=optima_checked` 仍然有效，`structured_program.status=open` 不允许沿用原来的全输入定理。
 
-`extraction=trusted_python` 保留控制流提取的信任假设，`runtime_refinement=open` 表示尚未证明实际解释器的每次运行都实现此语义。阶段计费和资源限制另审。第 3 节的局部检查仍有两条开放，结构化证明利用了额外的递推和后缀不变量。完整报告重放还比较所有声明，单独传入证书时重新构造报告。
+`extraction=trusted_python` 保留控制流提取的信任假设，`runtime_refinement=open` 表示尚未证明实际解释器的每次运行都实现此语义。阶段计费和资源限制另审。第 3 节的两条加强命题依赖第 7 节的循环头证明。完整报告重放还比较所有声明，单独传入证书时重新构造报告。
 
 ## 6. 从提交的源文独立核对定理
 
@@ -105,3 +106,13 @@ try {
 独立复核者从受信来源取得 `submitted.orp`，使用 UTF-8 无 BOM 和 LF，将它放在导出的证明旁边。向 Lean 传递含目录的路径。例如在独立复核包的 `lean` 目录用 `lake env lean ./Check.lean`，省略 `./` 会使 `include_str` 无法定位父目录。Lean 直接读入这份文件，`FileCheck.same` 比较整份文本，`FileCheck.optimal` 核验由该文本解释出的数学程序。只替换源文中的回溯比较符后重跑最后的 Lean 命令，原证明应失败。重新生成报告时，使用 `--require-source-proof --replay` 并跟上原报告路径。
 
 [识别规则](../language/proofs.md#13-从源文核对数学语义)允许一致地重命名局部变量。识别时忽略空行和从第 1 列开始的整行注释。已导出的证明仍然绑定这些字符。使用不同缩进、额外括号或其他算法结构时，即使程序能运行，当前规则也可能无法识别。
+
+## 7. 为什么回溯时可以选取物品
+
+比较相邻两行得到更大的价值时，为什么确定物品装得下？仅知道已经装入的重量没有超过容量，仍然允许一张填写错误的表。若物品过重，正确递推必须沿用上一行的价值。因此严格增加意味着剩余容量足够。
+
+[循环头定理](../../formal/ORProof/TableCut.lean)从填表和初始化出发，证明每次回到循环头时，表格满足递推，已选物品与累计重量一致。用它可以证明 `preserve` 中的容量约束。退出时，剩余行数为零，据此证明 `assertion` 中的价值总和等于最后一格。
+
+检查第 3 节的报告时，`proof.local.without_cuts` 应显示 24 条已证、2 条未证。`proof.local.goals` 中带 `cut` 的两条命题增加了 `Reached` 前提，`without_cut` 保存原命题和原状态。`proof.local.cutpoints[0]` 提供程序绑定、模块源文、摘要和公理审查结果。`local_only` 只覆盖列出的条件命题。
+
+[反例测试](../../tests/test_loop_frames.py)将填表时增加物品价值改为减去价值。回溯处的两条原命题没有改变，旧程序的证明仍须失效。撤回引理、伪造定理名或漏审循环头对应声明也不能通过。

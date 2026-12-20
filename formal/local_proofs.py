@@ -4,7 +4,7 @@ from copy import deepcopy
 from core.dependencies import program_graph
 from core.math import Diagnostic, identity
 from core.program.implementation import interpreter
-from formal import kernel
+from formal import cutpoints, kernel
 from formal.local_goals import Generator
 from formal.obligations import _batch
 
@@ -46,6 +46,7 @@ def environment(version):
 class LocalSession:
     def __init__(self, cold=False, work=None):
         self.cache = None if cold else {}
+        self.cut_cache = None if cold else {}
         self.work = work
 
     def check(self, current, env):
@@ -56,7 +57,8 @@ class LocalSession:
                       revision=current.id, goals=[], coverage="open", family="open",
                       translation="typed_cfg_trusted", runtime="open")
         try:
-            nodes = Generator(current, graph).generate()
+            generator = Generator(current, graph)
+            nodes = generator.generate()
         except Diagnostic as exc:
             if exc.code not in ("E_ENCODING", "E_BUDGET"):
                 raise
@@ -88,10 +90,12 @@ class LocalSession:
                     self.cache[key] = deepcopy(accepted[name])
             else:
                 node.update(status="open", reason="unproved_implication")
+        report.update(status="local_only" if len(accepted)==len(nodes) else "open",
+                      goals=nodes, proved=len(accepted), pending=len(nodes)-len(accepted))
+        cutpoints.strengthen(current, generator, report, attempts, self.cut_cache)
         if self.work is not None:
             self.work.append(dict(revision=current.id, cold=self.cache is None,
-                                  reused=[n["site"] for n in nodes if n["theorem"] not in pending],
-                                  rechecked=[n["site"] for n in nodes if n["theorem"] in pending],
+                                  reused=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] not in pending],
+                                  rechecked=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] in pending],
                                   modules=attempts))
-        return dict(report, status="local_only" if len(accepted)==len(nodes) else "open",
-                    goals=nodes, proved=len(accepted), pending=len(nodes)-len(accepted))
+        return report

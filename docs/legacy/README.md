@@ -518,9 +518,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
 
 ## 43. 源文与结构化程序的核对
 
-[当前清单](../../checks/p7.lock.json)保护 575 项。在[结构化程序清单](../../tests/p7/p7-structured.lock.json)上增加[源文识别](../../formal/ORProof/SourceWitness.lean)、[带类型的表格语法](../../formal/ORProof/TableSource.lean)及[原文和歧义测试](../../tests/test_source_program.py)，修改[比较入口](../../library/knapsack.py)和[证明生成与导出](../../library/table_program.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项恢复上一版清单。旧证书不包含源文核验的依赖。
+[源文清单](../../tests/p7/p7-surface.lock.json)保护 575 项。在[结构化程序清单](../../tests/p7/p7-structured.lock.json)上增加[源文识别](../../formal/ORProof/SourceWitness.lean)、[带类型的表格语法](../../formal/ORProof/TableSource.lean)及[原文和歧义测试](../../tests/test_source_program.py)，修改[比较入口](../../library/knapsack.py)和[证明生成与导出](../../library/table_program.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项恢复上一版清单。旧证书不包含源文核验的依赖。
 
 ```powershell
 python -B -m checks.freeze --expect 50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a
 python -B -m unittest tests.test_p7_relocation tests.test_source_program tests.test_knapsack_proof
+```
+
+## 44. 局部引理的可达状态前提
+
+[当前清单](../../checks/p7.lock.json)保护 580 项。在[源文清单](../../tests/p7/p7-surface.lock.json)上增加[循环头语义](../../formal/ORProof/Head.lean)、[回溯投影](../../formal/ORProof/TableCut.lean)、[整组核验](../../formal/cutpoints.py)、[表格适配器](../../library/table_cuts.py)和[引理登记](../../library/table_lemmas.json)。更新表格任务、回溯循环体、局部生成与核验及反例测试。原命题和新增前提的命题分开记录。旧回执按其原版本重放。
+
+```powershell
+python -B -m checks.freeze --expect 234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9
+python -B -m unittest tests.test_p7_relocation tests.test_loop_frames tests.test_local_proofs
 ```

@@ -22,8 +22,8 @@
       "sha256": "7d81f8567f31f3cb03c1ebed71d2ea81a0b0de5d0be808d0e07ecd60053d7e66"
     },
     "library": {
-      "path": "library/instance_lemmas.json",
-      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+      "path": "library/table_lemmas.json",
+      "sha256": "b255a68eece27e8c62358137d173abc65222400f736488d59d0673f9eef71bbc"
     }
   },
   "units": {
