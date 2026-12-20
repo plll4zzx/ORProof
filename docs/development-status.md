@@ -50,7 +50,9 @@ Table 1-1-2. 九层复盘基准与验收目标。每条 R、Q 需求在本表指
 
 **[量纲检查](language/mathematics.md#4-统一任务的量纲规则)覆盖问题与契约。** 背包重量和容量的单位不一致时，编译器在容量比较处拒绝。调度的目标标签若由时间误改为质量，即使 Python 端和源声明同时误标，Lean 仍在 `sourceUnits` 处拒绝。可复核[单位回归](../tests/test_dimensions.py)。没有证明外部输入标签的物理真实性。
 
-**[受限核验](guides/commands.md#263-在受限环境中核验实例)只处理获准的合成任务。** [跨平台测试](../tests/test_guarded.py)和[Linux 集成测试](../tests/guarded_linux.py)覆盖两题的实例证明、独立重放、伪造回执、过期、错误来源、超收字段和错误输出。Python 子进程不得改写输入、访问未挂载文件、创建套接字、派生或替换进程。Lean 核验进程不得读取宿主密钥或改写编译对象。背包曾因异步处理整批证明耗尽内存而拒绝。改为同步处理，保持 6 GiB 地址空间上限和相同的数学目标。当前证据仅对应本地 Linux 环境。
+**[受限核验](guides/commands.md#263-在受限环境中核验实例)只处理获准的合成任务。** [跨平台测试](../tests/test_guarded.py)和[Linux 集成测试](../tests/guarded_linux.py)覆盖两题的实例证明、独立重放、伪造回执、过期、错误来源、超收字段和错误输出。Python 子进程不得改写输入、访问未挂载文件、创建套接字、派生或替换进程。Lean 核验进程不得读取宿主密钥或改写编译对象。背包核验曾报告内存分配失败。改为同步处理后通过，保持 6 GiB 地址空间上限和相同的数学目标。无法据此断定宿主物理内存耗尽。
+
+**[异常停机](detailed-design.md#993-受限实例核验)。** 受限入口在首次 Lean 异常退出时阻止同一状态目录下的后续请求。新增用例模拟退出码 139、超时和管道中断，另用独立进程检查宿主中断、并发、跨任务拒绝和按事件恢复。模拟不制造真实崩溃。宿主指标不能替代进程树总量计费。Windows 转储、强制终止后的遗留目录及独立保管仍待核对。
 
 **[共同排程](guides/commands.md#261-核对共同排程)已接入统一任务入口。** 对每个合成情景检查 1,000 种原分配和 27 个投影点。A、B 各自有 2、1 个可行分配，没有共同解。B、C 各自有 1、3 个可行分配，唯一共同解的费用为 6，变更量为 1。两份报告均通过 Lean 实例核验和独立进程重放。费用与变更量只作记录，未证明业务最优性。
 
@@ -438,9 +440,9 @@ Table 5-1-4. 运行时与扩展安全。
 | --- | --- | --- | --- | --- | --- |
 | S16 | 输入边界 | M1 | [test_bad_frames_do_not_pollute_stream](../tests/test_agent.py) | 覆盖超限模型、深层表达式与证书 | 待验收 |
 | S17 | 资源预算 | M2 | [test_failed_attempt_cannot_refund_split](../tests/test_branch_agent.py) | 加入进程树限额与清理测试 | 待验收 |
-| S18 | 执行隔离 | M1 | [test_isolated_interpreter](../tests/guarded_linux.py)、[test_isolated_lean](../tests/guarded_linux.py) | 独立宿主复核运行权限、超限终止和拒绝记录 | 待验收 |
+| S18 | 执行隔离 | M1 | [test_isolated_interpreter](../tests/guarded_linux.py)、[test_isolated_lean](../tests/guarded_linux.py)、[test_abnormal_lean_stops_new_requests](../tests/guarded_linux.py)、[test_guard_failure_classification](../tests/guarded_linux.py)、[test_host_interruption_and_exclusion](../tests/guarded_linux.py)、[test_guard_state_is_private_and_fail_closed](../tests/guarded_linux.py) | 独立宿主复核权限、资源总量、停机和恢复记录 | 待验收 |
 | S19 | 扩展来源 | M2 | [test_no_hidden_executable_in_an_extension](../tests/test_preflight.py) | 覆盖依赖链、加载前复查与撤回 | 待验收 |
-| S20 | 故障隔离 | M2 | [test_timeout_must_not_continue_another_repair](../tests/test_dispatch.py) | 增加进程异常退出和跨任务重启 | 待验收 |
+| S20 | 故障隔离 | M2 | [test_timeout_must_not_continue_another_repair](../tests/test_dispatch.py)、[test_host_interruption_and_exclusion](../tests/guarded_linux.py)、[test_abnormal_lean_stops_new_requests](../tests/guarded_linux.py) | 复核宿主硬中断后临时目录残留、独立恢复及其他执行器 | 待验收 |
 
 Table 5-1-5. 数据安全与隐私。
 

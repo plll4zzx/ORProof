@@ -271,7 +271,11 @@
     ],
     "S18": [
       "tests.guarded_linux.LinuxGuard.test_isolated_interpreter",
-      "tests.guarded_linux.LinuxGuard.test_isolated_lean"
+      "tests.guarded_linux.LinuxGuard.test_isolated_lean",
+      "tests.guarded_linux.LinuxGuard.test_abnormal_lean_stops_new_requests",
+      "tests.guarded_linux.LinuxGuard.test_guard_failure_classification",
+      "tests.guarded_linux.LinuxGuard.test_host_interruption_and_exclusion",
+      "tests.guarded_linux.LinuxGuard.test_guard_state_is_private_and_fail_closed"
     ],
     "S21": [
       "tests.test_guarded.Admission.test_grant_scope_and_dates",

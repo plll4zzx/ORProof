@@ -210,3 +210,5 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 ```
 
 收到 `verified` 后先检查 `claim`，它可以是 `proved` 或 `refuted`。要复核同一结论，保留原始 `evidence`，把 `operation` 改成 `replay`，将该标识填入 `expect`。`replayed` 表示完整报告与原证据相符。`rejected` 时按授权或版本问题交由宿主处理，禁止回退到普通命令。任何状态均不授予外发、修改或采用权限。
+
+`busy` 表示宿主正在处理其他请求，`stopped` 表示宿主已停止核验。遇到任一状态均结束本次调用，保留脱敏请求标识。不要循环重试、改变工具链或切换路径。状态查询和[故障复位](commands.md#263-在受限环境中核验实例)由宿主负责，Agent 请求中不能携带状态目录或复位参数。

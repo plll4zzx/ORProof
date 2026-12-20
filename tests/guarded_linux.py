@@ -11,6 +11,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from core import admission as a
+from core import guard_state as state
 from core.isolation import mount, python_runtime, sandbox
 from formal.isolated import LeanHost
 from frontends import guarded as g
@@ -24,6 +25,9 @@ class LinuxGuard(TestCase):
     def setUpClass(cls):
         if sys.platform != "linux" or not SDK or not (Path(SDK)/"bin/lean").is_file():
             raise RuntimeError("requires Linux x86-64 and ORPROOF_LINUX_LEAN pointing to a Lean SDK")
+        directory = TemporaryDirectory(dir="/tmp")
+        cls.addClassCleanup(directory.cleanup)
+        cls.runtime = Path(directory.name)
 
     def setUp(self):
         tmp = TemporaryDirectory(dir="/tmp")
@@ -34,12 +38,12 @@ class LinuxGuard(TestCase):
         self.key.chmod(0o600)
         self.policy = json.loads(POLICY.read_bytes())
 
-    def cli(self, request, *, pin=PIN, root=g.ROOT, code=None):
+    def cli(self, request, *, pin=PIN, root=g.ROOT, code=None, runtime=None):
         policy = self.tmp/"policy.json"
         policy.write_bytes(raw(self.policy))
         args = [sys.executable, "-B", "-S", "-m", "frontends.guarded", "--policy", policy,
                 "--root", root, "--sdk", SDK, "--actor", "research", "--key-file", self.key,
-                "--baseline", pin]
+                "--baseline", pin, "--state-dir", runtime or self.runtime]
         proc = subprocess.run(args, input=raw(request), capture_output=True, cwd=g.ROOT, timeout=270)
         self.assertEqual(proc.stderr, b"")
         self.assertNotIn(MARKER.encode(), proc.stdout)
@@ -107,10 +111,126 @@ def probe : IO Unit := do
     IO.println "denied"
 #eval probe
 '''
-        rc, log = host.invoke(["--stdin"], program.encode())
+        with state.supervise(self.runtime):
+            rc, log = host.invoke(["--stdin"], program.encode())
         self.assertEqual(rc, 0, log[:200])
         self.assertIn("denied", log)
         self.assertFalse((objects/"change").exists())
+
+    def test_abnormal_lean_stops_new_requests(self):
+        runtime = self.runtime
+        staging = []
+        original = g.stage
+
+        def stage(base, *args):
+            staging.append(base)
+            original(base, *args)
+
+        # Real interpreter sandbox, actual staging and cleanup. No Lean crash.
+        with patch.object(g, "stage", side_effect=stage), \
+             patch.object(LeanHost, "_invoke", return_value=(139, MARKER.encode())) as invoke:
+            with self.assertRaisesRegex(state.LeanFailure, "kernel") as error:
+                g.process(raw(REQUEST), self.policy, "research", g.ROOT, self.key.read_bytes(),
+                          SDK, PIN, state_dir=runtime)
+            self.assertEqual(g.rejected(error.exception)["code"], "kernel")
+            invoke.assert_called_once()
+        self.assertEqual(len(staging), 1)
+        self.assertFalse(staging[0].exists())
+        row = state.inspect(runtime)
+        self.assertEqual((row["state"], row["reason"]), ("stopped", "signal"))
+        self.assertGreater(row["child_maxrss_kib"], 0)
+        self.assertNotIn(MARKER, (runtime/state.FILE).read_text())
+        self.assertNotIn(str(self.tmp), (runtime/state.FILE).read_text())
+        self.assertEqual((runtime/state.FILE).stat().st_mode & 0o777, 0o600)
+        self.cli(dict(REQUEST, case="pack"), runtime=runtime, code="stopped")
+        self.cli(dict(REQUEST, operation="replay", expect="0"*64), runtime=runtime, code="stopped")
+        self.assertEqual(state.inspect(runtime), row)
+        with self.assertRaises(a.Denied):
+            state.inspect(runtime, reset="wrong")
+        self.assertEqual(state.inspect(runtime, reset=row["incident"])["state"], "ready")
+        with self.assertRaises(a.Denied):
+            state.inspect(runtime, reset=row["incident"])
+        # A new process must start from source and produce independently replayable evidence.
+        first = self.cli(REQUEST, runtime=runtime)
+        second = self.cli(dict(REQUEST, operation="replay", expect=first["evidence"]), runtime=runtime)
+        self.assertEqual(first["evidence"], second["evidence"])
+        self.assertEqual(state.inspect(runtime)["reason"], "finished")
+
+    def test_guard_failure_classification(self):
+        runtime = self.tmp/"state"
+        for result, reason in [((-11, b""), "signal"), ((137, b""), "signal"),
+                               ((2, b""), "exit"), ((139, b"\xff"), "signal"),
+                               (a.Denied("timeout"), "timeout"), (a.Denied("budget"), "budget"),
+                               (BrokenPipeError(MARKER), "transport")]:
+            host = LeanHost(SDK, g.ROOT/"formal", self.tmp, time.monotonic()+10)
+            with self.subTest(reason=reason), patch.object(host, "_invoke", side_effect=[result]) as run:
+                with self.assertRaises(state.LeanFailure), state.supervise(runtime):
+                    host.invoke(["--version"])
+                row = state.inspect(runtime)
+                self.assertEqual((row["state"],row["reason"]), ("stopped",reason))
+                with self.assertRaisesRegex(a.Denied, "stopped"):
+                    host.invoke(["--version"])
+                run.assert_called_once()
+                state.inspect(runtime, reset=row["incident"])
+        host = LeanHost(SDK, g.ROOT/"formal", self.tmp, time.monotonic()+10)
+        with patch.object(host, "_invoke", side_effect=[(1,b"invalid proof"),(0,b"ok")]):
+            with state.supervise(runtime):
+                self.assertEqual(host.invoke(["--stdin"])[0], 1)
+            with state.supervise(runtime):
+                self.assertEqual(host.invoke(["--stdin"])[0], 0)
+        self.assertEqual(state.inspect(runtime)["state"], "ready")
+        with patch("formal.isolated.os.access", return_value=False), patch.object(host, "_invoke") as run:
+            with self.assertRaises(state.LeanFailure), state.supervise(runtime):
+                host.invoke(["--version"])
+            run.assert_not_called()
+        self.assertEqual(state.inspect(runtime)["reason"], "environment")
+
+    def test_host_interruption_and_exclusion(self):
+        runtime = self.tmp/"state"
+        with state.supervise(runtime):
+            self.cli(REQUEST, runtime=runtime, code="busy")
+            with self.assertRaisesRegex(a.Denied, "busy"):
+                state.inspect(runtime, reset="stale")
+        # Exit without unwinding, as in a lost host, without raising a signal.
+        script = "import os,sys\nfrom core.guard_state import supervise\nwith supervise(sys.argv[1]): os._exit(17)"
+        child = subprocess.run([sys.executable,"-B","-S","-c",script,runtime], cwd=g.ROOT, timeout=15)
+        self.assertEqual(child.returncode, 17)
+        stale = state.inspect(runtime)
+        self.assertEqual(stale["state"], "running")
+        self.cli(REQUEST, runtime=runtime, code="stopped")
+        cmd = [sys.executable,"-B","-S","-m","core.guard_state","--state-dir",runtime,"--reset",stale["incident"]]
+        reset = subprocess.run(cmd, cwd=g.ROOT, timeout=15, capture_output=True, check=True)
+        self.assertEqual(json.loads(reset.stdout)["reason"], "reset")
+        with self.assertRaisesRegex(a.Denied, "timeout"), state.supervise(runtime):
+            raise a.Denied("timeout")
+        with self.assertRaisesRegex(a.Denied, "stopped"):
+            state.inspect(runtime, reset=stale["incident"])
+        self.assertEqual(state.inspect(runtime)["reason"], "timeout")
+
+    def test_guard_state_is_private_and_fail_closed(self):
+        runtime = self.tmp/"state"
+        runtime.mkdir(mode=0o700)
+        target = runtime/state.FILE
+        target.symlink_to(self.key)
+        key = self.key.read_bytes()
+        with self.assertRaises(OSError), state.supervise(runtime):
+            self.fail("followed state symlink")
+        self.assertEqual(self.key.read_bytes(), key)
+        target.unlink()
+        runtime.chmod(0o755)
+        with self.assertRaisesRegex(a.Denied, "isolation"), state.supervise(runtime):
+            self.fail("accepted shared state")
+        runtime.chmod(0o700)
+        target.write_bytes(b"{}")
+        target.chmod(0o600)
+        with self.assertRaisesRegex(a.Denied, "isolation"), state.supervise(runtime):
+            self.fail("accepted broken stop record")
+        self.assertEqual(target.read_bytes(), b"{}")
+        target.unlink()
+        with self.assertRaises(OSError), patch.object(state.os, "replace", side_effect=OSError(MARKER)):
+            with state.supervise(runtime):
+                self.fail("launched despite recording failure")
+        self.assertFalse(list(runtime.iterdir()))
 
     def test_data_links_drift_and_extra_fields(self):
         link = self.tmp/"link"

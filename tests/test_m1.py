@@ -29,8 +29,8 @@ class Review(TestCase):
         self.version = {"baseline":"current","inventory":"same","docs":"same"}
 
     def test_coverage_and_criteria_are_bound(self):
-        self.assertEqual(len(self.names),65)
-        self.assertEqual(len(m1.select(self.names,"linux")),5)
+        self.assertEqual(len(self.names),69)
+        self.assertEqual(len(m1.select(self.names,"linux")),9)
         for index,old,new in ((0,"从原输入重建预期命题","核验摘要"),(1,"| R08、R21、R22、Q01 |","| R08 |"),
                               (1,"[test_domain_and_cost]","[test_other]"),(1,"| S01 |","| S02 |"),
                               (2,"| S07 |","| S99 |")):

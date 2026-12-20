@@ -14,6 +14,7 @@ import time
 from checks import freeze
 from core.admission import (Denied, HEX, LIMIT, authorize, decode, exact, need, read_at,
                             snapshot, tagged, timestamp, window)
+from core.guard_state import supervise
 from core.isolation import MAX_FRAME, mount, python_runtime, sandbox
 from formal.isolated import LeanHost, LIBS
 
@@ -22,7 +23,7 @@ SCHEMA = "orproof.guarded-receipt.v1"
 REQUEST_LIMIT = 4096
 ERRORS = frozenset("""
 configuration key request policy actor purpose source window case path file binding fields
-task changes baseline isolation timeout budget toolchain build worker kernel protocol replay
+task changes baseline isolation timeout budget toolchain build worker kernel protocol replay busy stopped
 """.split())
 
 
@@ -92,7 +93,7 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def process(raw, policy, actor, root, key, sdk, baseline):
+def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None):
     need(type(key) is bytes and len(key) == 32, "key")
     request = decode(raw, REQUEST_LIMIT, "request")
     grant = authorize(policy, actor, request, now())
@@ -106,7 +107,10 @@ def process(raw, policy, actor, root, key, sdk, baseline):
         current = now()
         window(grant, current)
         deadline = min(deadline, start + (timestamp(grant["until"]) - current).total_seconds())
-        claim, digest = verify(base, sdk, operation, deadline)
+        with supervise(state_dir):
+            need(time.monotonic() < deadline, "timeout")
+            window(grant, now())
+            claim, digest = verify(base, sdk, operation, deadline)
     scope = [policy["project"], actor, request["case"], grant, baseline]
     evidence = tagged(key, "evidence", [scope, claim, digest])
     if operation == "replay":
@@ -141,6 +145,7 @@ def main(argv=None):
             parser.add_argument("--"+name, required=True, type=Path)
         parser.add_argument("--actor", required=True)
         parser.add_argument("--baseline", required=True)
+        parser.add_argument("--state-dir", type=Path)
         args = parser.parse_args(argv)
         key = key_bytes(args.key_file)
         with args.policy.open("rb") as stream:
@@ -148,7 +153,8 @@ def main(argv=None):
         raw = sys.stdin.buffer.read(REQUEST_LIMIT+1)
         if len(raw) <= REQUEST_LIMIT:
             request_ref = tagged(key, "request", raw.hex())
-        result = process(raw, policy, args.actor, args.root, key, args.sdk.resolve(), args.baseline)
+        result = process(raw, policy, args.actor, args.root, key, args.sdk.resolve(), args.baseline,
+                         state_dir=args.state_dir)
     except Exception as error:
         result = rejected(error)
     if request_ref:

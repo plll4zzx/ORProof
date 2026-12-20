@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
+CURRENT = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
+REGRESSION_PIN = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
 DIMENSIONS_PIN = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
 GUARD_PIN = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
 LOCAL_PIN = "49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529"
@@ -81,7 +82,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4c24c8ef1d2dab40ca882532d6a6173a65479fad128367f02832887ac1cb3682"
+    "119bfb14fcf98b94736af97467589059ef749e70eb20d45e4c2ae62f89cefcdf"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -638,7 +639,49 @@ REGRESSION_EDITS = {
 }
 
 
+STOP_SOURCES = {
+  "core/guard_state.py": "62a78beec6f0ade4fd53b7f6ce3046ae49c23385ddf0dfb9261df27be98c1da4"
+}
+STOP_EDITS = {
+    "checks/m1.json": [
+        "e27eeeb63480e166677bee665b1cd0d3300874d9da7421f94ace87687383c76f",
+        "d82caa924a8bc80f8f4abd3f8be6e020f1339bd7a5bb0b1a9cc1b3328586cc3f"
+    ],
+    "formal/isolated.py": [
+        "24e6b57767e6b81f1a0b06d9b8e2e989f7dc49503cfa3d4b9d56ceb3f3c12a4c",
+        "c611bfa42a39710077f8cf8ec60575607d87d63d5153fafaf810e11b5e277321"
+    ],
+    "frontends/guarded.py": [
+        "8cc42630fef579065cd1298a357016ed3f4594354eb2b099c4d3125d52b173b6",
+        "c7e3878060a8c8a25c85f5773c52969a02a0ac4441dda826e9a6a4252c3b668e"
+    ],
+    "tests/guarded_linux.py": [
+        "f86bdf729c8a2092f6b198c8a770e89be58dad83dfdf58d82a4095fd554ad0e8",
+        "8ffe956082748d04e00af92b1b3b9119e8999c5c524adbd6df1c4c0a7d641239"
+    ],
+    "tests/test_guarded.py": [
+        "b8b6affc49059d213cb8825dbeeb51c43d40c8ffeb50adb994f588c42d039568",
+        "c082185313c05779945664985b96d5e80f2086f5386136b6a927957ae7cdc897"
+    ],
+    "tests/test_m1.py": [
+        "7fc337284cf9eaf5a5d68a46542726c02ba977e86967fb53c4ec1205249e9d0b",
+        "ebdb8c823d07311d98fe6f8c75a5e471487790a2d24e9c77dcdd39d075065bf9"
+    ]
+}
+
+
+def regression_inventory(files):
+    for name, digest in STOP_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed host stop record implementation")
+    previous = {name: digest for name, digest in files.items() if name not in STOP_SOURCES}
+    for name, (old, new) in STOP_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed guard integration")
+        previous[name] = old
+    return previous
+
+
 def dimensions_inventory(files):
+    files = regression_inventory(files)
     for name, digest in REGRESSION_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed F0 archive")
     previous = {name: digest for name, digest in files.items() if name not in REGRESSION_SOURCES}

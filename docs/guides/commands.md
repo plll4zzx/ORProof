@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6
+python -B -m checks.freeze --expect 064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9
 ```
 
 ## 2. 当前开发入口
@@ -894,9 +894,23 @@ export ORPROOF_LINUX_LEAN
 )
 ```
 
-测试应执行 9 项且无跳过。示例创建一次性密钥，退出子进程后删除，仅在本次演示中重放。跨次重放须另行安全保管同一密钥。成功时两次输出的 `evidence` 和 `case_ref` 相同，`request_ref` 不同。`status` 依次为 `verified` 和 `replayed`。`claim` 仅适用于这个决策，`family` 仍为 `open`，`publication` 始终为 `withheld`。
+测试应执行 13 项且无跳过。示例创建一次性密钥，退出子进程后删除，仅在本次演示中重放。跨次重放须另行安全保管同一密钥。成功时两次输出的 `evidence` 和 `case_ref` 相同，`request_ref` 不同。`status` 依次为 `verified` 和 `replayed`。`claim` 仅适用于这个决策，`family` 仍为 `open`，`publication` 始终为 `withheld`。
 
-授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归只执行四项跨平台测试。五项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
+授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归只执行四项跨平台测试。九项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
+
+**宿主停机与恢复。** 默认使用宿主的 `~/.local/state/orproof`，仅所有者可访问。可由宿主用 `--state-dir` 指定固定的私有目录，核验、查询和复位须使用同一路径，不能按请求临时换目录。测试用例使用独立临时目录。部署时请将状态目录放在源码、数据和 SDK 之外，并确认父目录受信。
+
+```bash
+/usr/bin/python3 -B -S -m core.guard_state
+```
+
+首次查询可能返回 `null`。`ready` 只表示可以重新提交。若查询时无法取得锁或读取记录，先核对活跃进程和目录权限。读到 `stopped` 或上次中断遗留的 `running` 时，暂停提交，核对工具链、设备、资源与临时文件。仅在故障已处理并确认旧进程结束后，宿主将刚复核的 `incident` 填入 `REVIEWED_INCIDENT` 并执行复位。不得自动取值重试。
+
+```bash
+/usr/bin/python3 -B -S -m core.guard_state --reset "${REVIEWED_INCIDENT:?}"
+```
+
+复位不清除 Windows 的 WSL 转储，不更改系统转储配置。状态只保留最近一次记录，复位前由宿主按保管要求保存必要的脱敏证据。若复位失败，保留停机状态并排查原因。
 
 ### 2.64 汇总 M1 核验记录
 
@@ -909,7 +923,7 @@ New-Item -ItemType Directory -Force -Path .tools | Out-Null
 python -B -X utf8 -m checks.m1 portable --expect $env:ORPROOF_BASELINE --output .tools/m1-portable.json
 ```
 
-**Linux 专用用例。** 在第 2.63 节环境执行。预先导出 `ORPROOF_LINUX_LEAN`，确认五项均实际运行。
+**Linux 专用用例。** 在第 2.63 节环境执行。预先导出 `ORPROOF_LINUX_LEAN`，确认九项均实际运行。
 
 ```bash
 mkdir -p .tools

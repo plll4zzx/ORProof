@@ -1,4 +1,5 @@
 """Portable admission tests. Native checks live in tests.guarded_linux."""
+from contextlib import nullcontext
 import json
 import subprocess
 import sys
@@ -69,7 +70,8 @@ class Admission(TestCase):
         def execute(req, key=b"a"*32):
             return g.process(raw(req), self.policy, "research", g.ROOT, key, ".", PIN)
         with patch.object(g.sys, "platform", "linux"), patch.object(g, "snapshot"), \
-             patch.object(g, "stage"), patch.object(g, "TemporaryDirectory", side_effect=lambda **kw: TemporaryDirectory()), \
+             patch.object(g, "stage"), patch.object(g, "supervise", side_effect=lambda _: nullcontext()), \
+             patch.object(g, "TemporaryDirectory", side_effect=lambda **kw: TemporaryDirectory()), \
              patch.object(g, "verify", return_value=("refuted","1"*64)), patch.object(g, "now", return_value=NOW) as clock:
             original = execute(REQUEST)
             replay = dict(REQUEST, operation="replay", expect=original["evidence"])
@@ -78,6 +80,6 @@ class Admission(TestCase):
                 execute(replay, key=b"b"*32)
             with patch.dict(self.grant, owner="new"), self.assertRaisesRegex(a.Denied, "replay"):
                 execute(replay)
-            clock.side_effect = [NOW, NOW, a.timestamp(self.grant["until"])]
+            clock.side_effect = [NOW, NOW, NOW, a.timestamp(self.grant["until"])]
             with self.assertRaisesRegex(a.Denied, "window"):
                 execute(replay)

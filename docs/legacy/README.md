@@ -460,11 +460,20 @@ python -B -m unittest tests.test_p7_relocation tests.test_dimensions tests.test_
 
 ## 37. F0 回执与分模块回归
 
-[当前清单](../../checks/p7.lock.json)保护 562 项。提交 `5d2ff44` 的 [F0 正例](../../legacy/f0/5d2ff44/prefix.json)和[反例](../../legacy/f0/5d2ff44/broken.json)在历史源码上均可原样重放。后来 `kernel.py` 增加模块加载路径和隔离执行接口。提交 `f64db8a` 在 Windows 上重放两例时，只有 `sources.kernel.py` 摘要不同。旧版的 52 个原型测试和 6 个 F0 测试均通过，回执比对失败。该结果保留在旧版本。
+[分模块回归清单](../../tests/p7/p7-regression.lock.json)保护 562 项。提交 `5d2ff44` 的 [F0 正例](../../legacy/f0/5d2ff44/prefix.json)和[反例](../../legacy/f0/5d2ff44/broken.json)在历史源码上均可原样重放。后来 `kernel.py` 增加模块加载路径和隔离执行接口。提交 `f64db8a` 在 Windows 上重放两例时，只有 `sources.kernel.py` 摘要不同。旧版的 52 个原型测试和 6 个 F0 测试均通过，回执比对失败。该结果保留在旧版本。
 
 当前[正例](../../formal/reports/prefix.json)和[反例](../../formal/reports/broken.json)由现行工具链重新生成。回归仍比较所有字段，核对[迁移记录](../../tests/test_p7_relocation.py)时检查旧清单可完整还原。运行方法见[开发状态](../development-status.md)。
 
 ```powershell
 python -B -m checks.freeze --expect 32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6
 python -B -m unittest tests.test_p7_relocation tests.test_traceability
+```
+
+## 38. 受限核验异常停机
+
+[当前清单](../../checks/p7.lock.json)保护 563 项。对照[分模块回归清单](../../tests/p7/p7-regression.lock.json)，增加[宿主状态](../../core/guard_state.py)，修改 Lean 入口、受限宿主、三组测试和 M1 清单。旧回执未覆盖跨进程停机，保留原版本。复核现行能力时使用[受限环境](../guides/commands.md#263-在受限环境中核验实例)和[同版本回执](../guides/commands.md#264-汇总-m1-核验记录)。
+
+```powershell
+python -B -m checks.freeze --expect 064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9
+python -B -m unittest tests.test_p7_relocation tests.test_guarded tests.test_m1
 ```

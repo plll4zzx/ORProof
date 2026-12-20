@@ -1,8 +1,11 @@
 """A fixed Lean command interface. No worker-controlled paths or executable names."""
+import os
 from pathlib import Path
+import stat
 import time
 
-from core.admission import need
+from core.admission import Denied, need
+from core.guard_state import LeanFailure
 from core.isolation import mount, sandbox
 
 LIBS = ("ORProof.Audit", "ORProof.Core", "ORProof.Prefix", "ORProof.Optimization",
@@ -18,8 +21,34 @@ class LeanHost:
         self.built = set()
         self.checks = 0
         self.accepted = 0
+        self.stopped = False
 
     def invoke(self, args, source=b"", *, building=False):
+        need(not self.stopped, "stopped")
+        self.stopped = True
+        try:
+            info = os.stat("/dev/urandom")
+            if (not stat.S_ISCHR(info.st_mode) or info.st_rdev != os.makedev(1, 9)
+                    or not os.access("/dev/urandom", os.R_OK)
+                    or not (self.sdk/"bin/lean").is_file() or not os.access(self.sdk/"bin/lean", os.X_OK)
+                    or not (self.sdk/"lib/lean").is_dir()):
+                raise LeanFailure("environment")
+            code, output = self._invoke(args, source, building=building)
+            if code not in (0, 1):
+                raise LeanFailure("signal" if code < 0 or 129 <= code <= 192 else "exit")
+            text = output.decode("utf8")
+        except LeanFailure:
+            raise
+        except Denied as exc:
+            if exc.args in (("timeout",), ("budget",)):
+                raise LeanFailure(exc.args[0]) from None
+            raise LeanFailure("environment") from None
+        except (OSError, UnicodeError):
+            raise LeanFailure("transport") from None
+        self.stopped = False
+        return code, text
+
+    def _invoke(self, args, source, *, building):
         mounts = [*mount(self.sdk/"bin/lean", "/sdk/bin/lean"),
                   "--dev-bind", "/dev/urandom", "/dev/urandom",
                   # Lean locates itself by PID. No procfs or host descriptors.
@@ -37,9 +66,10 @@ class LeanHost:
                      lean=True, building=building) as pipe:
             pipe.send(source, final=True)
             output = pipe.receive()
-            return pipe.wait(), output.decode("utf8")
+            return pipe.wait(), output
 
     def handle(self, op, source):
+        need(not self.stopped, "stopped")
         need(op == ["check"] or source is None, "protocol")
         if op == ["env","lean","--version"]:
             if self.version is None:
