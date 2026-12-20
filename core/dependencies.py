@@ -2,6 +2,29 @@
 from core.math import identity
 
 
+def loop_writes(procedure, header):
+    """Overapproximate writes on the true edge up to, but not past, this back edge.
+
+    The lowerer emits structured control flow and assigns a fresh slot to every
+    declaration and call result. Only update and choose overwrite existing slots.
+    Follow both successors of an inner loop, choice or conditional, including
+    paths that may return early. No source location is used to infer control flow.
+    """
+    seen, pending, slots = {header}, [procedure.blocks[header].next], set()
+    while pending:
+        pc = pending.pop()
+        if pc < 0 or pc in seen:
+            continue
+        seen.add(pc)
+        block = procedure.blocks[pc]
+        if block.op == "update":
+            slots.update(slot for slot, _, _ in block.args)
+        elif block.op == "choose":
+            slots.add(block.args[0])
+        pending.extend((block.next, block.alternate))
+    return sorted(slots)
+
+
 def program_graph(current):
     program = current.revision.program
     task = current.analysis
@@ -16,6 +39,8 @@ def program_graph(current):
         for pc, b in enumerate(p.blocks):
             key = b.key()
             parts = {"step": key}
+            if b.op == "while":
+                parts["frame"] = loop_writes(p, pc)
             if b.op == "choose":
                 # The ascending stable selector is separate from the guard.
                 args = key[1]
@@ -25,6 +50,8 @@ def program_graph(current):
                 name = b.path+"#"+facet
                 sites[name] = dict(procedure=p.name, block=pc, path=b.path, facet=facet,
                                    key=identity("program-site.v1", [scope, p.name, pc, name, value]))
+                if facet == "frame":
+                    sites[name]["writes"] = value
 
     # Hash each reachable subgraph as a set, not by recursive expansion. A
     # recursive helper and its callers must all lose their old implementation
@@ -64,6 +91,8 @@ def compare_local(before, after):
                           if a["uses"].get(x) != b["uses"].get(x))
             if a["proposition"] != b["proposition"]:
                 deps.append("proposition")
+            if a.get("strides") != b.get("strides"):
+                deps.append("strides")
             if before["scope"] != after["scope"]:
                 deps.append("scope")
             changed.append(dict(site=k, old=a["key"], new=b["key"], causes=deps))

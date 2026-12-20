@@ -14,8 +14,9 @@ from frontends.program_text import parse
 
 SCHEMA = "orproof.knapsack-comparison.v1"
 REPORT = "orproof.knapsack-report.v1"
-FAMILY = ("dpRows", "splitLast", "upper", "prefixUnchanged", "appendBit", "witness", "optimal", "solve")
-NAMES = ["ORProof.Knapsack." + name for name in FAMILY] + ["rowsOK", "recoveryOK", "solutionOK"]
+FAMILY = ("dpRows", "splitLast", "upper", "prefixUnchanged", "appendBit", "witness", "optimal", "solve",
+          "backtrackStep", "backtrackPrefix", "backtrackOptimal")
+NAMES = ["ORProof.Knapsack." + name for name in FAMILY] + ["rowsOK", "recoveryOK", "backtrackOK", "solutionOK"]
 UNSAVED = object()
 
 
@@ -77,9 +78,49 @@ def first_error(data, values):
     return None
 
 
-def _render(instance, table, chosen):
+def _usage(program, execution, data):
+    """Read the capacity accumulator at each descending row of a replayed table run.
+
+    Locate the slot by the typed invariant, never by a local name or a fixed PC.
+    Other table implementations can still certify their point without a trace claim.
+    """
+    blocks = program.procedures[0].blocks
+    sites = {(pc, inv.args[0].value) for pc, b in enumerate(blocks)
+             if b.op == "while" and b.args[2].op == "global"
+             for inv in b.args[1] if inv.op == "<=" and inv.args[0].op == "global"
+             and inv.args[0].kind == "Nat" and inv.args[0].value.startswith("@")
+             and inv.args[1].op == "global" and inv.args[1].value == "capacity"}
+    if len(sites) != 1:
+        return None
+    (header, slot), = sites
+    used, descending = None, []
+    for event in execution["trace"]:
+        pc = event["block"]
+        b = blocks[pc]
+        if b.op == "state" and b.args[0] == slot:
+            if b.args[1].op != "literal" or used is not None:
+                return None
+            used = b.args[1].value
+        if pc == header:
+            rank = data["n"] - len(descending)
+            if event["rank"] != rank or event["taken"] != (rank > 0) or used is None:
+                return None
+            descending.append(used)
+        for dest, _, value in event.get("assignments", ()):
+            if dest == slot:
+                used = value
+    if len(descending) == data["n"]+1:
+        return descending[::-1]
+    return None
+
+
+def _render(instance, table, chosen, used=None):
     data = dict(instance.parameters)
     n, cap = data["n"], data["capacity"]
+    if used is None:
+        used = [0]*(n+1)
+        for i in reversed(range(n)):
+            used[i] = used[i+1] + data["w"][i]*chosen[i]
     source = f"""import ORProof.Knapsack
 import ORProof.Audit
 open ORProof.Indexed ORProof.Knapsack
@@ -90,6 +131,7 @@ def weights : Vec := fun j => ({list(data["w"])} : List Nat)[j]?.getD 0
 def profits : Values := fun j => ({list(data["v"])} : List Int)[j]?.getD 0
 def table : Table := fun i c => ({table} : List Int)[i * {cap + 1} + c]?.getD 0
 def chosen : Vec := fun j => ({chosen} : List Nat)[j]?.getD 0
+def usage : Vec := fun j => ({used} : List Nat)[j]?.getD 0
 
 theorem rowsOK : Rows weights profits {n} {cap} table := by
   constructor
@@ -104,24 +146,30 @@ theorem recoveryOK : ∀ j, j < {n} → chosen j = recover weights table {n} {ca
   have h : ∀ j : Fin {n}, chosen j.val = recover weights table {n} {cap} j.val := by decide
   exact fun j hj => h ⟨j, hj⟩
 
+theorem backtrackOK : Backtrack weights {n} {cap} table chosen usage := by
+  constructor
+  · decide
+  · have h : ∀ i : Fin {n},
+        let room := {cap} - usage (i.val + 1)
+        chosen i.val = (if table i.val room < table (i.val+1) room then 1 else 0) ∧
+        usage i.val = usage (i.val+1) + weights i.val * chosen i.val := by decide
+    exact fun i hi => h ⟨i, hi⟩
+
 theorem solutionOK :
-    feasible weights {n} {cap} chosen ∧ value profits {n} chosen = table {n} {cap} ∧
-    ∀ x, feasible weights {n} {cap} x → value profits {n} x ≤ value profits {n} chosen := by
-  have h : ∀ j : Fin {n}, chosen j.val < 2 := by decide
-  have eq : value profits {n} chosen = table {n} {cap} := by decide
-  refine ⟨⟨fun j hj => h ⟨j, hj⟩, by decide⟩, eq, ?_⟩
-  intro x hx
-  rw [eq]
-  exact upper rowsOK (Nat.le_refl _) (Nat.le_refl _) hx
+    usage 0 = weight weights {n} chosen ∧ feasible weights {n} {cap} chosen ∧
+    value profits {n} chosen = table {n} {cap} ∧
+    ∀ x, feasible weights {n} {cap} x → value profits {n} x ≤ value profits {n} chosen :=
+  backtrackOptimal rowsOK backtrackOK
 
 run_cmd ORProof.audit `rowsOK
 run_cmd ORProof.audit `recoveryOK
+run_cmd ORProof.audit `backtrackOK
 run_cmd ORProof.audit `solutionOK
 """
     return source + "".join(f"run_cmd ORProof.audit `ORProof.Knapsack.{name}\n" for name in FAMILY)
 
 
-def verify_table(instance, table, chosen):
+def verify_table(instance, table, chosen, *, used=None):
     """Check the complete finite table against the independently specified recurrence."""
     data = _model(instance)
     size = (data["n"]+1) * (data["capacity"]+1)
@@ -134,8 +182,12 @@ def verify_table(instance, table, chosen):
     if not eva.feasible or eva.objective != table[-1]:
         return dict(status="refuted", reason="point_mismatch", feasible=eva.feasible,
                     objective=eva.objective, cell=table[-1])
-    source = _render(instance, table, list(chosen))
+    if used is not None and (type(used) is not list or len(used) != data["n"]+1 or
+                             any(type(u) is not int or u < 0 for u in used)):
+        raise Diagnostic("E_TABLE", "/usage", "n+1 natural accumulators", "invalid")
+    source = _render(instance, table, list(chosen), used)
     result = dict(target_source=source, target_sha256=digest(source), instance=instance.id,
+                  supplied_usage=used is not None,
                   objective=eva.objective, point=dict(x=list(chosen)), rows=data["n"]+1, cells=len(table))
     try:
         version = build(ROOT)
@@ -192,7 +244,11 @@ def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
                 result["table_proof"]["extraction"] = exc.record()
         return result
     values = _table(dp, dynamic, data)
-    proof = verify_table(instance, values, dynamic["output"]["point"]["x"])
+    used = _usage(dp, dynamic, data)
+    proof = verify_table(instance, values, dynamic["output"]["point"]["x"], used=used)
+    result["backtrack"] = dict(source="execution" if used is not None else "point", usage=used,
+                               status="trace_checked" if used is not None and proof["status"] ==
+                               "kernel_table_checked" else "open")
     result["table_proof"] = proof
     result["cost"] = dict(input=dynamic["cost"]["input"], updates=len(values)-data["capacity"]-1,
                           capacity=data["capacity"], table_cells=len(values),

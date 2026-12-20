@@ -33,7 +33,8 @@ class Context:
         self.route = []
         self.uses = set()
         self.checks = []
-        self.loop = None
+        self.products = {}
+        self.loops = ()
         self.proc_rank = None
 
     def fresh(self, kind, size=None):
@@ -51,7 +52,7 @@ class Context:
             self.assumptions.append("0 ≤ "+name)
         return name
 
-    def expr(self, t, env=None):
+    def expr(self, t, env=None, bound=()):
         env = self.env if env is None else env
         op = t.op
         if op == "literal":
@@ -60,11 +61,26 @@ class Context:
         if op == "global":
             _require(t.value in env, t.path, "bound slot", t.value)
             return env[t.value]
+        if op == "local":
+            _require(0 <= t.value < len(bound), t.path, "bound sum index", t.value)
+            return bound[t.value]
+        if op == "sum":
+            _require(t.kind in ("Int", "Nat"), t.path, "integer sum", t.kind)
+            size = self.expr(t.args[0], env, bound)
+            binder = f"idx{len(bound)}"
+            idx = f"({binder} : Int)"
+            start = len(self.checks)
+            body = self.expr(t.args[1], env, (idx, *bound))
+            # An empty sum makes no reads. Guard every nested access by all
+            # enclosing ranges, including when an inner extent uses an outer index.
+            for i in range(start, len(self.checks)):
+                self.checks[i] = f"(∀ {binder} : Nat, {idx} < {size} → {self.checks[i]})"
+            value = f"(((List.range (Int.toNat {size})).map (fun {binder} : Nat => {body})).sum)"
+            _require(len(value) <= 8192, t.path, "bounded term", len(value))
+            return value
         symbols = {"+":"+", "-":"-", "*":"*", "==":"=", "<":"<", "<=":"≤", "and":"∧", "or":"∨"}
         _require(op in symbols or op in ("min","max","at"), t.path, "integer path expression", op)
-        if op == "*":
-            _require(any(x.op == "literal" for x in t.args), t.path, "linear product", op)
-        a, b = (self.expr(arg, env) for arg in t.args)
+        a, b = (self.expr(arg, env, bound) for arg in t.args)
         if op == "at":
             self.checks.append(bounds(b, a.length))
             value = f"({a.function} {b})"
@@ -73,7 +89,26 @@ class Context:
         else:
             value = f"({a} {symbols[op]} {b})"
         _require(len(value) <= 8192, t.path, "bounded term", len(value))
+        if op == "*" and not bound:
+            self.products[value] = (a, b)
         return value
+
+    def strides(self, checks):
+        # Matching printed subterms is only a hint. Lean must prove all side
+        # conditions before these inequalities can participate in a proof.
+        hints = set()
+        for check in checks:
+            by_width = {}
+            for term, (row, width) in self.products.items():
+                if term not in check:
+                    continue
+                earlier = by_width.setdefault(width, [])
+                for other in earlier:
+                    hints.update(((other, row, width), (row, other, width)))
+                    if len(hints) >= 8:
+                        return sorted(hints)
+                earlier.append(row)
+        return sorted(hints)
 
 
 class Generator:
@@ -104,15 +139,15 @@ class Generator:
         kinds = self.links[b.path]
         target = parent or rule
         _require(target in kinds, b.path, "linked program obligation", target)
+        hints = ctx.strides(checks)
         self.nodes.append(dict(site=b.path+"#"+rule+"@"+".".join(ctx.route), procedure=self.proc.name,
                                path=b.path, kind=rule, route=list(ctx.route), obligation=kinds[target],
-                               uses=keys, proposition=statement))
+                               uses=keys, proposition=statement, strides=[list(hint) for hint in hints]))
 
     def generate(self):
         for p in self.program.procedures:
             self.proc = p
             self.layout = {slot:kind for slot,kind,_ in p.layout}
-            _require(sum(b.op=="while" for b in p.blocks) <= 1, "/body", "one loop per procedure", "nested")
             ctx = Context()
             ctx.uses.add(":"+p.name)
             for x in self.model.params:
@@ -130,27 +165,23 @@ class Generator:
 
     def loop(self, pc, b, ctx):
         guard, inv, rank = b.args
-        if ctx.loop is not None:
-            header, old = ctx.loop
-            _require(pc == header, b.path, "same loop header", pc)
+        if ctx.loops and pc == ctx.loops[-1][0]:
+            _, old = ctx.loops[-1]
             self.emit(ctx, b, "preserve", [ctx.expr(t) for t in inv])
             self.emit(ctx, b, "rank_decrease", [f"{ctx.expr(rank)} < {old}"])
             return
+        _require(all(pc != header for header, _ in ctx.loops), b.path, "structured back edge", pc)
         self.emit(ctx, b, "init", [ctx.expr(t) for t in inv])
-        # Abstract all mutable values. No hypothesis about the first iteration
-        # may be used as an induction hypothesis on a later visit.
-        head = Context()
-        head.uses = set(ctx.uses)
-        head.route = list(ctx.route)
-        for x in self.model.params:
-            head.env[x.name] = head.fresh(x.kind)
-        head.assumptions.extend(head.expr(t) for t in self.model.assumptions)
-        for slot, kind, _ in self.proc.layout:
-            if slot in ctx.env:
-                head.env[slot] = head.fresh(kind)
-        head.assumptions.extend(head.expr(t) for t in self.proc.requires)
-        if self.proc.decreases is not None:
-            head.proc_rank = head.expr(self.proc.decreases)
+        # Old assumptions and outer ranks mention immutable entry symbols.
+        # Rebind precisely the live slots that this loop can overwrite.
+        head = deepcopy(ctx)
+        frame = b.path+"#frame"
+        head.uses.add(frame)
+        for slot in self.graph["sites"][frame]["writes"]:
+            if slot in head.env:
+                old_value = head.env[slot]
+                size = old_value.length if isinstance(old_value, Array) else None
+                head.env[slot] = head.fresh(self.layout[slot], size)
         conditions = [head.expr(t) for t in inv]
         _require(not head.checks, b.path, "total invariant", "partial indexing")
         head.assumptions.extend(conditions)
@@ -158,7 +189,7 @@ class Generator:
         self.emit(head, b, "guard")
         self.emit(head, b, "rank_nonnegative", [f"0 ≤ {old}"])
         body = deepcopy(head)
-        body.loop = (pc, old)
+        body.loops = (*head.loops, (pc, old))
         self.branch(body, b.next, cond, f"{pc}T")
         self.branch(head, b.alternate, "¬ "+cond, f"{pc}F")
 
@@ -254,7 +285,11 @@ class Generator:
                 self.emit(ctx, b, "guard")
                 self.branch(deepcopy(ctx), b.next, cond, f"{pc}T")
                 return self.branch(ctx, b.alternate, "¬ "+cond, f"{pc}F")
-            if op in ("state", "let"):
+            if op == "phase":
+                # Meter transitions have no value-level effect. Their cost and
+                # coverage remain open, as do all nonlocal program obligations.
+                pass
+            elif op in ("state", "let"):
                 slot, expr, size = b.args
                 value = ctx.expr(expr)
                 if size is not None:
@@ -265,6 +300,7 @@ class Generator:
                 self.update(b, ctx)
             elif op == "assert":
                 claim = ctx.expr(b.args[0])
+                self.emit(ctx, b, "assertion_domain", parent="assertion")
                 self.emit(ctx, b, "assertion", [claim])
                 ctx.assumptions.append(claim)
             elif op == "call":

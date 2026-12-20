@@ -135,4 +135,70 @@ theorem solve (n W : Nat) (w : Vec) (v : Values) :
     ∀ y, feasible w n W y → value v n y ≤ value v n (recover w (dp w v) n W) :=
   optimal (dpRows w v n W)
 
+/-- At the head of row j, used j counts the suffix already reconstructed.
+    The earlier choice wins a tie. No capacity or optimality premise on x. -/
+structure Backtrack (w : Vec) (n W : Nat) (d : Table) (x used : Vec) : Prop where
+  start : used n = 0
+  step : ∀ k, k < n →
+    let room := W - used (k+1)
+    x k = (if d k room < d (k+1) room then 1 else 0) ∧
+    used k = used (k+1) + w k * x k
+
+variable {used : Vec}
+
+theorem backtrackStep (rows : Rows w v n W d) (trace : Backtrack w n W d x used)
+    (hi : i < n) (hu : used (i+1) ≤ W) :
+    used i ≤ W ∧ x i < 2 ∧
+    d (i+1) (W - used (i+1)) = d i (W - used i) + v i * (x i : Int) := by
+  obtain ⟨bit, mass⟩ := trace.step i hi
+  have step := rows.step i (W - used (i+1)) hi (by omega)
+  split at bit
+  next take =>
+    have fit : w i ≤ W - used (i+1) := by
+      by_cases h : w i ≤ W - used (i+1)
+      · exact h
+      · rw [if_neg h] at step
+        omega
+    rw [if_pos fit] at step
+    rw [bit, Nat.mul_one] at mass
+    have gap : W - used i = W - used (i+1) - w i := by omega
+    rw [gap, bit, Int.ofNat_one, Int.mul_one]
+    omega
+  next skip =>
+    rw [bit, Nat.mul_zero, Nat.add_zero] at mass
+    rw [mass, bit, Int.ofNat_zero, Int.mul_zero, Int.add_zero]
+    split at step <;> omega
+
+theorem backtrackPrefix (rows : Rows w v n W d) (trace : Backtrack w n W d x used)
+    (hi : i ≤ n) (hu : used i ≤ W) :
+    used 0 = used i + weight w i x ∧ feasible w i (W - used i) x ∧
+    value v i x = d i (W - used i) := by
+  induction i with
+  | zero =>
+    rw [rows.zero _ (by omega)]
+    exact ⟨(Nat.add_zero _).symm, ⟨fun j hj => by omega, Nat.zero_le _⟩, rfl⟩
+  | succ i ih =>
+    obtain ⟨bound, bit, gain⟩ := backtrackStep rows trace hi hu
+    obtain ⟨mass, ⟨bits, fit⟩, eq⟩ := ih (by omega) bound
+    have update := (trace.step i hi).2
+    refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
+    · change used 0 = used (i+1) + (weight w i x + w i * x i)
+      omega
+    · intro j hj
+      by_cases h : j = i
+      · exact h.symm ▸ bit
+      · exact bits j (by omega)
+    · change weight w i x + w i * x i ≤ W - used (i+1)
+      omega
+    · change value v i x + v i * (x i : Int) = _
+      rw [eq, gain]
+
+theorem backtrackOptimal (rows : Rows w v n W d) (trace : Backtrack w n W d x used) :
+    used 0 = weight w n x ∧ feasible w n W x ∧ value v n x = d n W ∧
+    ∀ y, feasible w n W y → value v n y ≤ value v n x := by
+  have proof := backtrackPrefix rows trace (Nat.le_refl n) (by rw [trace.start]; omega)
+  rw [trace.start, Nat.zero_add, Nat.sub_zero] at proof
+  obtain ⟨mass, ok, eq⟩ := proof
+  exact ⟨mass, ok, eq, fun _ h => by rw [eq]; exact upper rows (Nat.le_refl n) (Nat.le_refl W) h⟩
+
 end ORProof.Knapsack

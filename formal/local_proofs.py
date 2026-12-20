@@ -11,8 +11,26 @@ from formal.obligations import _batch
 HEADER = """import ORProof.Audit
 set_option linter.unusedVariables false
 set_option maxHeartbeats 3000000
+
+private theorem strideBounds (i n w : Int) (hi : 0 ≤ i) (hw : 0 ≤ w) (h : i < n) :
+    0 ≤ i*w ∧ i*w + w ≤ n*w ∧ (i + 1 < n → i*w + w + w ≤ n*w) := by
+  refine ⟨Int.mul_nonneg hi hw, ?_, ?_⟩
+  · have h1 := Int.mul_le_mul_of_nonneg_right (show i + 1 ≤ n by omega) hw
+    simpa only [Int.add_mul, Int.one_mul] using h1
+  · intro h2
+    have h3 := Int.mul_le_mul_of_nonneg_right (show i + 1 + 1 ≤ n by omega) hw
+    simpa only [Int.add_mul, Int.one_mul] using h3
 """
-TACTIC = "by (try dsimp only at *) <;> (first | omega | simp only [false_or, false_implies])"
+TACTIC = ("by (try dsimp only at *) <;> (first | omega | "
+          "(repeat' apply And.intro) <;> intros <;> omega | simp only [false_or, false_implies])")
+
+
+def tactic(node):
+    if not node["strides"]:
+        return TACTIC
+    steps = [f"  try have rowBound{k} := strideBounds {i} {n} {w} (by omega) (by omega) (by omega)"
+             for k, (i, n, w) in enumerate(node["strides"])]
+    return "by\n"+"\n".join(steps)+"\n  "+TACTIC[3:]
 
 
 def environment(version):
@@ -47,7 +65,8 @@ class LocalSession:
             return dict(report, status="no_local_goals")
         pending, accepted = {}, {}
         for node in nodes:
-            key = identity("local-implication.v1", [scope, node["site"], node["uses"], node["proposition"]])
+            proof = tactic(node)
+            key = identity("local-implication.v2", [scope, node["site"], node["uses"], node["proposition"], proof])
             name = "localGoal"+key
             if name in accepted or name in pending:
                 raise Diagnostic("E_CONFLICT", node["path"], "unique local goal", name)
@@ -55,7 +74,7 @@ class LocalSession:
             if self.cache is not None and key in self.cache:
                 accepted[name] = deepcopy(self.cache[key])
             else:
-                pending[name] = f"theorem {name} {node['proposition']} := {TACTIC}\n"
+                pending[name] = f"theorem {name} {node['proposition']} := {proof}\n"
         attempts = []
         if pending:
             # On tactic failure, _batch rechecks the independent leaves in a

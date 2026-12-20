@@ -21,7 +21,7 @@ algorithm TablePack() implements host
   state chosen = fill(n, 0)
   state j = n - 0
   state used = 0
-  while 0 < j invariant 0 <= j invariant used <= capacity decreases j
+  while 0 < j invariant 0 <= j invariant j <= n invariant used <= capacity decreases j
     let k = j - 1
     let room = capacity - used
     if table[k * stride + room] < table[j * stride + room]

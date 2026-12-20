@@ -41,6 +41,8 @@ class KnapsackProof(TestCase):
         self.assertEqual(set(NAMES), set(r["table_proof"]["axioms"]))
         self.assertNotIn("sorryAx", str(r["table_proof"]["axioms"]))
         self.assertEqual(r["trust"]["program_family"], "open")
+        self.assertEqual(r["backtrack"], dict(source="execution", status="trace_checked",
+                                             usage=[10, 8, 5, 5, 0, 0]))
         self.assertEqual(r["cost"]["updates"], 55)
         self.assertEqual(r["cost"]["input"]["bits"], 71)
         self.assertEqual(r["cost"]["table_cells"], 66)
@@ -54,6 +56,7 @@ class KnapsackProof(TestCase):
                 r = compare(TABLE, program(instance, reverse), task(instance), instance)
                 self.assertEqual(r["status"], "optima_checked", r["table_proof"].get("log"))
                 self.assertEqual(r["objective"], brute(instance))
+                self.assertEqual(r["backtrack"]["status"], "trace_checked")
                 if dict(instance.parameters)["n"] == 2:
                     self.assertFalse(r["same_point"])
                     self.assertEqual(r["table_exit"]["point"]["x"], [1, 0])
@@ -82,6 +85,21 @@ class KnapsackProof(TestCase):
         self.assertEqual(verify_table(instance, rows, [1, 1])["reason"], "point_mismatch")
         with self.assertRaisesRegex(Diagnostic, "E_TABLE"):
             verify_table(instance, rows[:-1], [1, 0])
+
+    def test_wrong_accumulator_with_correct_point_and_value(self):
+        instance = pack([1], [3], 1)
+        broken = program(instance, DP.replace("used = used + w[k]", "used = used"))
+        result = compare(broken, program(instance), task(instance), instance)
+        self.assertEqual(result["table_proof"]["objective"], 3)
+        self.assertEqual(result["table_proof"]["point"]["x"], [1])
+        self.assertEqual(result["backtrack"]["usage"], [0, 0])
+        self.assertEqual(result["backtrack"]["status"], "open")
+        self.assertNotIn("table_exit", result)
+        self.assertIn("ORPROOF_AXIOMS backtrackOK sorryAx",result["table_proof"]["log"])
+        self.assertEqual(result["status"], "incomplete")
+        for bad in ([1], [1,False], [1,-1], ["1",0]):
+            with self.subTest(bad=bad), self.assertRaisesRegex(Diagnostic, "/usage"):
+                verify_table(instance, [0,0,0,3], [1], used=bad)
 
     def test_wrong_problem_trace_and_scope(self):
         spec = load(EX / "knapsack.json")

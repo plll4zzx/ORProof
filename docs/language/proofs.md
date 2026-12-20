@@ -120,12 +120,16 @@ Table 10-1-1. 修订前后可核对的依赖与证据。
 
 | 字段 | 含义 |
 | --- | --- |
-| `compiled.dependencies` | `interfaces` 绑定过程契约和状态布局，`sites` 区分语句和评分，`procedures` 记录调用边与可达实现摘要 |
+| `compiled.dependencies` | `interfaces` 绑定过程契约和状态布局，`sites` 区分语句、评分和循环写集合，`procedures` 记录调用边与可达实现摘要 |
 | `history[].dependencies` | 声明、接口和实现的新增、修改与移除。沿调用边向上检查失效 |
-| `proof.local.goals[]` | `site` 用于跨修订定位。`key` 绑定上下文和命题。`uses` 列出所用定义。`obligation` 指向当前程序目标 |
+| `proof.local.goals[]` | `site` 用于跨修订定位。`key` 绑定上下文和命题。`uses` 列出所用定义。`strides` 是待 Lean 核实的乘积提示。`obligation` 指向当前程序目标 |
 | `history[].local` | `reusable` 为相邻版本中可复用的已证引理。`changed` 给出新旧键与变化原因。`added`、`removed`、`retry` 分别记录新增、移除和仍需重验的命题 |
 | `local_work` | 命令输出中的实际复用与核验记录，不进入数学报告摘要。冷重放重验每一条引理 |
 
 `proof.local.status` 为 `local_only` 时，本次生成的全部条件命题已证明。`open` 表示存在未解的蕴含式，`unsupported` 标记未覆盖的语义或预算边界，`no_local_goals` 表示没有生成局部命题。不得从缺失或空清单推出程序成立。两期排程继续使用第 9 节的专用投影证明。
+
+连续循环各自核对初始化、保持和终止度量。内层循环写入的外层变量同时属于外层的写集合。若某条分支可能改写变量，退出后不能无条件沿用原值。`#frame` 变化会使依赖它的引理重新检查。路径中的不变量和调用后置条件是显式前提，其成立性需要单独核验。
+
+`assertion_domain` 检查断言中的索引是否有定义，`assertion` 检查命题本身。即使等式两边完全相同也不能略过索引检查。有限求和对每个实际参与的索引检查读取，空和为零。见[嵌套循环和反例](../../tests/test_loop_frames.py)。
 
 同一程序目标可有多条路径引理。不能用引理数量除以程序目标数量估计完成度。区分按主体失效的程序目标、逻辑上可复用的引理和本次调用中实际命中的缓存。详情见[增量重验设计](../detailed-design.md#542-统一任务的局部引理)。

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
+CURRENT = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
+STOP_PIN = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
 REGRESSION_PIN = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
 DIMENSIONS_PIN = "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
 GUARD_PIN = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
@@ -82,7 +83,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "119bfb14fcf98b94736af97467589059ef749e70eb20d45e4c2ae62f89cefcdf"
+    "1c6f73bc5059c720835f69f4e39a377dc316a908bb2fcceb0345905135b78dec"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -670,7 +671,54 @@ STOP_EDITS = {
 }
 
 
+FRAME_SOURCES = {
+  "examples/tasks/pack-table.json": "c3c3a5d280d5ed4d738adb266f04b5e245ada124303653b8d02691e5618bed25",
+  "tests/test_loop_frames.py": "ecc17bb857735c0de14c034c736b08bb02d16c5b03588a408130d32a119d7246"
+}
+FRAME_EDITS = {
+    "core/dependencies.py": [
+        "2e66ee430d931bf2885768166f0f1a3d9b02b5f12c4774ef07dc79cd1205ccfb",
+        "a026ea6632f915ede0a018a29154c554a7d3bee9c34a4185e7795e1055c3cfc3"
+    ],
+    "examples/program/knapsack_dp.orp": [
+        "e0a691e6e0604c22c372fd3f8a10d8066b962ece24c900c3faaf39b3e0831182",
+        "7d81f8567f31f3cb03c1ebed71d2ea81a0b0de5d0be808d0e07ecd60053d7e66"
+    ],
+    "formal/ORProof/Knapsack.lean": [
+        "21be7e831c54bbcf42e3e2f2dff8bbee063f2f235c927faaa62122569d3c5831",
+        "83d033c3b0916f198498bd654d0d3f9fe2a72df228b2828d8cb2617a1bf96344"
+    ],
+    "formal/local_goals.py": [
+        "817b0448bc5da38e6ab8b2cfdb68cca80d11b50556af77f0dabca3f209481b70",
+        "8a4748ab55ea84ce0f4a151f224354d1fb49076d002dc00a54e962de19c04a05"
+    ],
+    "formal/local_proofs.py": [
+        "d5fd948f8a2b0e0bd948e3d2c5c8141aeb877bf746985efa9629f0ce92539e43",
+        "78c2f4ec7f591c7be209a170d7aa4e0671f0415e46b9ad1d6037883820c2c241"
+    ],
+    "library/knapsack.py": [
+        "f22a421d492d31c609959f80f6efe9ce3608616d392b14d689e4b8978bf6d5cc",
+        "5eccb7d80f3ede9a4e68f04cf38be6367c4cd40ca63ff6de18ed65f8fee29881"
+    ],
+    "tests/test_knapsack_proof.py": [
+        "a6ed97943119a5102c7bcde5745b135f08cb58ad0e5557e36123d761cf38ec79",
+        "24f5001e4e67d39c52a07b31bd5158fe1e0451bed55f418dbdc05e6204a161bb"
+    ]
+}
+
+
+def stop_inventory(files):
+    for name, digest in FRAME_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed table example or loop tests")
+    previous = {name: digest for name, digest in files.items() if name not in FRAME_SOURCES}
+    for name, (old, new) in FRAME_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed loop or backtracking proof")
+        previous[name] = old
+    return previous
+
+
 def regression_inventory(files):
+    files = stop_inventory(files)
     for name, digest in STOP_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed host stop record implementation")
     previous = {name: digest for name, digest in files.items() if name not in STOP_SOURCES}
