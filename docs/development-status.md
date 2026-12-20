@@ -54,6 +54,10 @@
 
 **存在性与可执行选择。** 旧版 `0ffbbc1` 的完整回归发现[存在性反例](../tests/test_structures.py)传入空审计清单，在执行 Lean 之前就被拒绝。现单独验证空清单被拒，再向 Lean 提交具名声明。把存在性证明当作解会发生类型错误，直接用经典选择不能给出可计算定义。带选择函数的求解器作为正例。
 
+**分阶段版本 `1261e69`。** 同一版本的 118 项通用检查和 9 项 Linux 检查全部通过，合并回执对象摘要为 `7397ea13875e49dcf487ef36124507142abc551d68217fa886fbaffa9c48616a`。连同补充和 F0 复核，去重后共 185 项。Windows 和 Linux 复核 4,096 个含负数的合成模型，3,033 个可行、1,063 个无解，七个代表案例另经 Lean 核验。两端的枚举和证明生成对照不代替两端执行全部 Lean 核验。
+
+**回归保存与审计。** `f03da5f` 完整回归在记录前 403 项结果后替换报告时遇到 Windows 错误 5，该次没有通过。临时目录中，普通读取句柄可复现相同错误。历史占用来源未知。[保存与审计测试](../tests/test_regression_audit.py)覆盖短时占用、持续失败、超时和伪造顺序。配合[外部保存的末端摘要](guides/commands.md#2641-独立核对回归顺序)复核。本地模拟标识和摘要不提供独立身份或保管证明。
+
 **按新标准，正式通过 0/5。** 下表列出最关键的缺口，完整验收须逐条核对[九层验收矩阵](implementation-plan.md#52-九层验收矩阵)和各项必交成果。没有完成整列复核前保留待验收状态。
 
 Table 1-1-1. 五个里程碑的验收记录。
@@ -533,8 +537,8 @@ Table 5-1-7. 研究完整性与审计。
 | S31 | 预登记 | M3 | [test_fresh_bounds_charge_the_same_budget](../tests/test_gap_ablation.py) | 核对完整协议及变更时间 | 待验收 |
 | S32 | 未见题隔离 | M4 | [test_training_split_guard_and_renamed_inputs](../tests/test_p7_public_holdout.py) | 独立评估者复核选题和访问记录 | 待验收 |
 | S33 | 完整报告 | M3 | [test_timeout_denominator_and_replay](../tests/test_gap_ablation.py) | 跨路线核对逐次运行清单 | 待验收 |
-| S34 | 来源与复现 | M1 | [test_replay_rejects_changed_archive_even_if_success_unchanged](../tests/test_gap.py)、[test_fixed_dependency_of_archived_mip_is_stable](../tests/test_recourse.py) | 验证洁净环境与跨版本复现 | 待验收 |
-| S35 | 独立审计 | M1 | [test_independent_pin_detects_rebaselining](../tests/test_preflight.py) | 核对独立保管、记录连续性与复核权限 | 待验收 |
+| S34 | 来源与复现 | M1 | [test_replay_rejects_changed_archive_even_if_success_unchanged](../tests/test_gap.py)、[test_fixed_dependency_of_archived_mip_is_stable](../tests/test_recourse.py)、[test_retry_replaces_only_complete_json](../tests/test_regression_audit.py)、[test_reader_can_release_during_retry](../tests/test_regression_audit.py)、[test_permanent_errors_do_not_replace_or_retry_other_operations](../tests/test_regression_audit.py) | 验证洁净环境与跨版本复现 | 待验收 |
+| S35 | 独立审计 | M1 | [test_independent_pin_detects_rebaselining](../tests/test_preflight.py)、[test_report_and_journal_need_separate_pins](../tests/test_regression_audit.py)、[test_no_shortened_swapped_or_extended_log](../tests/test_regression_audit.py)、[test_failed_attempt_is_recorded_and_never_overwritten](../tests/test_regression_audit.py)、[test_timeout_preserves_completed_prefix](../tests/test_regression_audit.py)、[test_publish_failure_cannot_issue_success](../tests/test_regression_audit.py)、[test_external_review_rejects_wrong_runner_deletion_or_forged_tail](../tests/test_regression_audit.py)、[test_rejects_shared_path_or_missing_binding_before_dispatch](../tests/test_regression_audit.py) | 独立保管与主体授权、异常停机后未取得末端摘要的记录仍需复核 | 待验收 |
 
 ### 5.2 核对安全台账
 
@@ -597,7 +601,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 127 个不同的测试，其中 88 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 137 个不同的测试，其中 98 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

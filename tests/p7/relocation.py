@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
+CURRENT = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
+RECOURSE_PIN = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
 INFORMATION_PIN = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
 GATE_PIN = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
 PATH_AUDIT_PIN = "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
@@ -122,7 +123,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "650e7eb25b07abeb144312b2eb8e2c5bb71e2c6f2aaaf4e4018fda1ddd9a513c"
+    "51532137ce9f18792e0b8710be13dcdb57bb7933392192dce0767e8c192e93a6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1429,7 +1430,42 @@ RECOURSE_EDITS = {
 }
 
 
+REGRESSION_AUDIT_SOURCES = {
+    "checks/audit_log.py": "bd8f0ea002103e7184b8221eab1a109cff91b736d75fb2635d4d4a8a79cd8787",
+    "tests/test_regression_audit.py": "79309adcc9aed0287611cb3cd7b316b5db98e54d405f6e9ca2fb13f3bb0676af"
+}
+REGRESSION_AUDIT_EDITS = {
+    "checks/m1.json": [
+        "e5dfba4b3ab1eb13a6da26951336ddb6f1e8c38ffdd8544131e840dd053c32ff",
+        "e8ca92da12770f20ac0489c48f55b3f5b976b7990f2c4e768f96eb0155576ef9"
+    ],
+    "checks/m1.py": [
+        "6c1921e672245f29253c8b5ec7c8e3b53deb34b1c06776d43236ee21d57677f0",
+        "4cdcebd7df46288762ac674f3b66307b4a32fc2473782eca43f51eefbe6677b0"
+    ],
+    "checks/regression.py": [
+        "49acdec1f916f1e5700d8429107be364309299eec9aa3042f2580091a7d3c83c",
+        "ce96287dd65287ca40b7f36129e7e281186d1b56757c57dcfe521df5206432a5"
+    ],
+    "tests/test_m1.py": [
+        "bb6a478af4d1619c9d5fa9ec19317e89626b5bfba5f69a6608c32c38657765de",
+        "0d57f35d6eb2f9cf2a458f1b666748ead29dc526bfe6395d23f36de25e2ca5bc"
+    ]
+}
+
+
+def recourse_inventory(files):
+    previous = dict(files)
+    for name, digest in REGRESSION_AUDIT_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/regression-audit/"+name, "missing or changed regression audit source")
+    for name, (old, new) in REGRESSION_AUDIT_EDITS.items():
+        require(previous.get(name) == new, "/regression-audit/"+name, "missing or changed regression audit binding")
+        previous[name] = old
+    return previous
+
+
 def information_inventory(files):
+    files = recourse_inventory(files)
     previous = dict(files)
     for name, digest in RECOURSE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/recourse/"+name, "missing or changed recourse source")

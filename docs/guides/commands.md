@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd
+python -B -m checks.freeze --expect 2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb
 ```
 
 ## 2. 当前开发入口
@@ -977,7 +977,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 118 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 128 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null
@@ -1014,6 +1014,30 @@ python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable
 ```
 
 核验器从当前源码重新发现主测试、历史原型和 F0 测试，逐个比对测试标识，复查 Z3 与 Lean 的版本记录、需求与工作包映射及两份 F0 回执。版本不符、遗漏测试、报告未结束或有失败时拒绝合并。通过后仅从 `remaining` 移除 `full_regression`，保留 `requirements_and_packages` 等复核项。`regression.scope` 为 `record_consistency_only`，核对记录不等于重跑测试。两份专项回执若有失败，合并结果仍为失败。
+
+#### 2.64.1 独立核对回归顺序
+
+需要核对 S34、S35 时，按以下方式运行完整回归。与上面的普通回归二选一。可信宿主事先提供独立保存的基线和一个非敏感的运行主体标识 `ORPROOF_RUNNER_ID`，标识使用 64 个小写十六进制字符。使用新的日志路径和报告路径。两者应分开，日志已存在时拒绝运行。
+
+```powershell
+python -B -X utf8 -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --output .tools/checked.json --audit-log .tools/events.jsonl --runner-id $env:ORPROOF_RUNNER_ID
+```
+
+在可信运行端保存退出码和标准输出，成功时把 `sha256` 与 `audit_head` 分开保管。需要复核失败记录时也应保留末端摘要。复核端使用事先登记的运行主体标识和独立取得的 `ORPROOF_AUDIT_HEAD`，不能从正在检查的日志自行取值。
+
+```powershell
+python -B -m checks.audit_log .tools/events.jsonl --runner-id $env:ORPROOF_RUNNER_ID --head $env:ORPROOF_AUDIT_HEAD
+```
+
+退出码 0 表示日志完整且记录了完成事件。退出码 1 表示日志完整但执行中止或最终报告未写入。查看 `failed`、`interrupted` 和 `last_finished` 定位异常。退出码 2 表示日志、运行主体或摘要未通过检查。日志只含标识、事件和摘要。回归报告仍可能含失败用例的原始输出，需要单独限制读取权限。
+
+完整回归成功且日志检查通过时，复核端还需提供独立取得的 `ORPROOF_REGRESSION_SHA256`。提交带日志的报告时必须同时给出日志与末端摘要。
+
+```powershell
+python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable .tools/m1-portable.json $env:ORPROOF_PORTABLE_DIGEST --linux .tools/m1-linux.json $env:ORPROOF_LINUX_DIGEST --regression .tools/checked.json $env:ORPROOF_REGRESSION_SHA256 --audit-log .tools/events.jsonl $env:ORPROOF_AUDIT_HEAD --output .tools/m1-checked.json
+```
+
+合并会从当前源码和结果重建每个模块的记录。保留 `independent_review` 和安全验收等未决项。失去独立摘要、日志不完整或进程被强制中断时不得签收。不要用旧报告继续签发结果。使用新路径重新执行，保留失败记录。
 
 ### 2.65 重放三类算法修改
 

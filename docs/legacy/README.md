@@ -653,9 +653,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_information tests.test
 
 ## 58. 分阶段策略与读取记录
 
-[当前清单](../../checks/p7.lock.json)保护 647 项。在[单次决策清单](../../tests/p7/p7-information.lock.json)上增加[时点模块](../../formal/ORProof/Information.lean)、[合成器](../../core/recourse.py)、[Lean 语义](../../formal/ORProof/Recourse.lean)、[核验适配器](../../formal/recourse.py)、[回归测试](../../tests/test_recourse.py)和[库存案例的四份输入](../guides/commands.md#2612-按不同时间承诺库存决策)。八项改动涉及共用可行集、公共语义恢复、受限宿主、证明入口、命令接口、存在性反例和验收清单。原整数规划树绑定公共语义的旧摘要，时点定理分离后保留旧树及其重放判据。原时点回执没有分阶段读取记录，按原版本复核。
+[补救策略清单](../../tests/p7/p7-recourse.lock.json)保护 647 项。在[单次决策清单](../../tests/p7/p7-information.lock.json)上增加[时点模块](../../formal/ORProof/Information.lean)、[合成器](../../core/recourse.py)、[Lean 语义](../../formal/ORProof/Recourse.lean)、[核验适配器](../../formal/recourse.py)、[回归测试](../../tests/test_recourse.py)和[库存案例的四份输入](../guides/commands.md#2612-按不同时间承诺库存决策)。八项改动涉及共用可行集、公共语义恢复、受限宿主、证明入口、命令接口、存在性反例和验收清单。原整数规划树绑定公共语义的旧摘要，时点定理分离后保留旧树及其重放判据。原时点回执没有分阶段读取记录，按原版本复核。
 
 ```powershell
 python -B -m checks.freeze --expect f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd
 python -B -m unittest tests.test_p7_relocation tests.test_recourse tests.test_information tests.test_m1
+```
+
+## 59. 回归落盘和执行审计
+
+[当前清单](../../checks/p7.lock.json)保护 649 项。在[补救策略清单](../../tests/p7/p7-recourse.lock.json)上增加[回归审计](../../checks/audit_log.py)与[故障测试](../../tests/test_regression_audit.py)。四项改动涉及回归执行、M1 汇总、核验清单与计数测试。旧版无执行日志的回归报告按原版本复核。新日志不会改变旧回执的来源和签收状态。
+
+```powershell
+python -B -m checks.freeze --expect 2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb
+python -B -m unittest tests.test_p7_relocation tests.test_regression_audit tests.test_traceability tests.test_m1
 ```

@@ -1,5 +1,6 @@
 """Run the design audit, current and archived suites, and both F0 receipts."""
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 from importlib.metadata import version, PackageNotFoundError
 import json
@@ -10,8 +11,9 @@ import re
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
+import time
 
-from . import freeze, packages
+from . import audit_log, freeze, packages
 from .trace import ROOT, audit
 
 SUITES = (("main", ".", "tests", "test*.py", 370),
@@ -62,19 +64,40 @@ def invoke(folder, *argv, timeout=1800):
     return proc.returncode, json.loads(proc.stdout)
 
 
+REPLACE_DELAYS = (0.025, 0.05, 0.1, 0.2, 0.4, 0.8)
+
+
+def _publish(draft, path):
+    """Windows readers may briefly deny delete sharing. Never unlink the old report."""
+    for delay in REPLACE_DELAYS:
+        try:
+            draft.replace(path)
+            return
+        except OSError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+    draft.replace(path)
+
+
 def save(path, report):
     if path is None:
         return
-    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
-        draft = Path(temp.name)
+    data = (json.dumps(report, ensure_ascii=True, indent=2, allow_nan=False)+"\n").encode("utf8")
+    temp = NamedTemporaryFile(dir=path.parent, delete=False)
+    draft = Path(temp.name)
     try:
-        draft.write_text(json.dumps(report, ensure_ascii=True, indent=2)+"\n", encoding="utf8")
-        draft.replace(path)
+        with temp:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+        _publish(draft, path)
     finally:
         draft.unlink(missing_ok=True)
+    return sha256(data).hexdigest()
 
 
-def run_modules(report, output, folder, pattern):
+def run_modules(report, output, folder, pattern, *, journal=None):
     """Keep completed modules visible even if a later process times out."""
     args = (".", str(ROOT/"checks/suite.py"), folder, pattern)
     code, modules = invoke(*args, "--inventory")
@@ -95,13 +118,19 @@ def run_modules(report, output, folder, pattern):
     for module, cases in modules.items():
         report["running_module"] = module
         save(output, report)
+        if journal:
+            journal.record("start", module, cases)
         print("Running "+module, file=sys.stderr, flush=True)
         code, row = invoke(*args, "--module", module)
         if code:
+            if journal:
+                journal.record("failed", module, [code,row])
             raise ValueError(f"{module} process exited {code}")
         issues = validate_suite(row, len(cases), cases)
         if set(row["passed"])-set(cases):
             issues.append("unexpected passing test outside discovery")
+        if journal:
+            journal.record("failed" if issues else "ok", module, [code,row])
         report["errors"].extend(module+": "+issue for issue in issues)
         total["ran"] += row["ran"]
         for key in total.keys()-{"ran"}:
@@ -111,7 +140,7 @@ def run_modules(report, output, folder, pattern):
     return 0, total
 
 
-def run(report, require_current, expected=None, *, by_module=False, output=None):
+def run(report, require_current, expected=None, *, by_module=False, output=None, journal=None):
     errors = report["errors"]
     initial = report["freeze"] = freeze.verify(expect=expected)
     if initial["status"] != "unchanged":
@@ -135,25 +164,37 @@ def run(report, require_current, expected=None, *, by_module=False, output=None)
     if os.name == "nt" and local.is_dir():
         os.environ["PATH"] = str(local)+os.pathsep+os.environ["PATH"]
     report["sources"] = sources(ROOT)
+    if journal:
+        journal.bind(report)
     for name, cwd, folder, pattern, minimum in SUITES:
         print(f"Running {name}", file=sys.stderr, flush=True)
         if name == "main" and by_module:
-            code, result = run_modules(report, output, folder, pattern)
+            code, result = run_modules(report, output, folder, pattern, journal=journal)
         else:
+            if journal:
+                journal.record("start", name, None)
             code, result = invoke(cwd, str(ROOT/"checks/suite.py"), folder, pattern)
         report["suites"][name] = result
+        issues = validate_suite(result, minimum, required if name == "main" else ())
+        if journal and name != "main":
+            journal.record("failed" if code or issues else "ok", name, [code,result])
         if code:
             errors.append(f"{name} process exited {code}")
-        errors.extend(name+": "+issue for issue in validate_suite(result, minimum, required if name == "main" else ()))
+        errors.extend(name+": "+issue for issue in issues)
     evidence = report["packages"] = packages.check(report["suites"]["main"]["passed"],
                                                   trace["baseline"] == "current")
     errors.extend("missing work package evidence: "+key for key in evidence["missing"])
     for name, expected_code, status in (("prefix", 0, "accepted"), ("broken", 1, "open")):
+        if journal:
+            journal.record("start", "receipt."+name, None)
         code, actual = invoke(".", "formal/f0.py", f"formal/examples/{name}.json", timeout=300)
         expected = json.loads((ROOT/f"formal/reports/{name}.json").read_bytes())
         diff = compare_report(actual, expected)
         report["reports"][name] = dict(exit_code=code, differences=diff, replay=actual)
-        if code != expected_code or actual.get("status") != status or diff:
+        failed = code != expected_code or actual.get("status") != status or diff
+        if journal:
+            journal.record("failed" if failed else "ok", "receipt."+name, report["reports"][name])
+        if failed:
             errors.append(f"F0 {name} exit {code}, status {actual.get('status')}, differences {diff}")
     if sources(ROOT) != report["sources"]:
         errors.append("source tree changed during regression")
@@ -162,24 +203,67 @@ def run(report, require_current, expected=None, *, by_module=False, output=None)
         errors.append("P7 inventory changed during regression")
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf8")
+def collect(args, report):
+    """A failed job may leave evidence, never a success summary or success exit code."""
+    journal = None
+    if args.audit_log:
+        if not (args.output and args.by_module and args.require_current and args.expect and args.runner_id):
+            raise ValueError("audit requires output, pinned modular regression and runner identity")
+        if args.audit_log.resolve() == args.output.resolve():
+            raise ValueError("audit and report must be separate")
+        journal = audit_log.Journal(args.audit_log, args.runner_id)
+        report.update(schema=audit_log.REPORT, audit=journal.binding)
+    elif args.runner_id:
+        raise ValueError("runner identity requires audit log")
+
+    with journal or nullcontext():
+        if journal:
+            journal.record("begin", "regression", journal.binding)
+        try:
+            run(report, args.require_current, args.expect, by_module=args.by_module,
+                output=args.output, journal=journal)
+        except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
+            report["errors"].append(type(exc).__name__ if journal else str(exc))
+        report["status"] = "failed" if report["errors"] else "passed"
+        if journal:
+            journal.record("aborted" if report["errors"] else "complete", "regression", report)
+        try:
+            if journal and not report["errors"]:
+                audit_log.verify(report, journal.path, journal.head)
+            digest = save(args.output, report)
+        except (OSError, ValueError) as exc:
+            if journal:
+                journal.record("unpublished", "regression", type(exc).__name__)
+                report["unpublished_head"] = journal.head
+            raise
+    return digest, journal.head if journal else None
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-current", action="store_true")
     parser.add_argument("--by-module", action="store_true",
                         help="discover all main tests, then run each module with its own 1800s timeout")
     parser.add_argument("--expect", help="independent P7 baseline digest")
     parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+    parser.add_argument("--audit-log", type=Path, help="new file for the ordered execution journal")
+    parser.add_argument("--runner-id", help="64 lowercase hex digits assigned by the review host")
+    args = parser.parse_args(argv)
     report = dict(schema="orproof.regression.v1", python=sys.version, platform=platform.platform(),
                   suites={}, reports={}, errors=[], status="running")
     try:
-        run(report, args.require_current, args.expect, by_module=args.by_module, output=args.output)
-    except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
-        report["errors"].append(str(exc))
-    report["status"] = "failed" if report["errors"] else "passed"
-    save(args.output, report)
+        digest, head = collect(args, report)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        failure = dict(status="failed", errors=[type(exc).__name__], published=False)
+        if "unpublished_head" in report:
+            failure["audit_head"] = report["unpublished_head"]
+        print(json.dumps(failure))
+        return 1
     summary = {k: report[k] for k in ("status", "errors", "trace") if k in report}
+    if digest:
+        summary["sha256"] = digest
+    if head:
+        summary["audit_head"] = head
     if "freeze" in report:
         summary["freeze"] = {k: report["freeze"][k] for k in ("baseline", "status", "protected")}
     if "packages" in report:
@@ -191,4 +275,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf8")
     sys.exit(main())

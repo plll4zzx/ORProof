@@ -12,7 +12,7 @@ import subprocess
 import sys
 import unittest
 
-from checks import freeze, packages, regression, trace
+from checks import audit_log, freeze, packages, regression, trace
 from core.math import identity, load, loads
 
 ROOT = trace.ROOT
@@ -228,11 +228,13 @@ def combine(version, registry, names, receipts):
                            "safety_acceptance","requirements_and_packages"])
 
 
-def check_regression(version, raw, digest):
+def check_regression(version, raw, digest, *, journal=None):
     """Check independent file binding, source identity and exact suite membership."""
     require(sha256(raw).hexdigest() == digest, "regression file digest")
     report = loads(raw.decode("utf8"))
-    require(report["schema"] == "orproof.regression.v1" and report["status"] == "passed"
+    audited = report["schema"] == audit_log.REPORT
+    require(audited == (journal is not None) == ("audit" in report), "regression audit required or unexpected")
+    require((audited or report["schema"] == "orproof.regression.v1") and report["status"] == "passed"
             and report["errors"] == [] and "running_module" not in report, "incomplete regression")
     snapshot = freeze.verify(expect=version["baseline"])
     require(snapshot["status"] == "unchanged" and snapshot["current"] == version["inventory"]
@@ -251,6 +253,8 @@ def check_regression(version, raw, digest):
         require(code == 0 and inventory, "cannot rediscover "+key)
         if key == "main" and "discovered" in report:
             require(report["discovered"] == inventory, "regression module inventory")
+        if audited and key == "main":
+            require(list(report["discovered"]) == list(inventory), "regression module order")
         cases = [name for group in inventory.values() for name in group]
         found = report["suites"][key]
         require(len(cases) == len(set(cases)) and type(found["passed"]) is list
@@ -267,8 +271,11 @@ def check_regression(version, raw, digest):
     for name, exit_code in (("prefix",0),("broken",1)):
         expected = dict(exit_code=exit_code, differences=[], replay=load(ROOT/f"formal/reports/{name}.json"))
         require(not regression.compare_report(report["reports"][name],expected), "F0 replay "+name)
-    return dict(sha256=digest, counts=counts, requirements=required, packages=work["evidence"],
-                reports=sorted(report["reports"]), scope="record_consistency_only")
+    result = dict(sha256=digest, counts=counts, requirements=required, packages=work["evidence"],
+                  reports=sorted(report["reports"]), scope="record_consistency_only")
+    if audited:
+        result["audit"] = audit_log.verify(report, *journal)
+    return result
 
 
 def main(argv=None):
@@ -278,11 +285,14 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--regression", nargs=2, metavar=("FILE","SHA256"),
                         help="cross-check a full regression from the same checkout during combine")
+    parser.add_argument("--audit-log", nargs=2, metavar=("FILE","HEAD"),
+                        help="independently retained execution log and final head for an audited regression")
     for suite in ("portable","linux"):
         parser.add_argument("--"+suite, nargs=2, metavar=("FILE","DIGEST"))
     args = parser.parse_args(argv)
     try:
         version, registry, names = prepare(args.expect)
+        require(not args.audit_log or args.regression, "audit log requires regression receipt")
         if args.op == "combine":
             require(args.portable and args.linux, "both independent receipts required")
             pairs = {k:(load(Path(p)),d) for k,(p,d) in
@@ -290,7 +300,8 @@ def main(argv=None):
             data = combine(version, registry, names, pairs)
             if args.regression:
                 path, expected = args.regression
-                data["regression"] = check_regression(version, Path(path).read_bytes(), expected)
+                data["regression"] = check_regression(version, Path(path).read_bytes(), expected,
+                                                       journal=args.audit_log)
                 data["remaining"].remove("full_regression")
         else:
             require(not args.portable and not args.linux and not args.regression, "unexpected prior receipt")
