@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54
+python -B -m checks.freeze --expect a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653
 ```
 
 ## 2. 当前开发入口
@@ -1032,6 +1032,24 @@ if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay faile
 ```
 
 应得到原始赋值数 1,048,576，`enumeration_control=false`，`checked_points=0`，`counts.visit=1`。上下界均为 209。`exactLabels` 核对所有标注，`closedByRun` 证明余下区域不能改进当前解。
+
+### 2.69 重放同预算策略对照
+
+两份[对照任务](../examples/knapsack.md#12-同一预算下调整暂停阈值)共用 95 步预算。分别生成并冷启动重放。
+
+```powershell
+foreach ($name in @("pack-95", "pack-95-tight")) {
+    $task = "examples/tasks/$name.json"
+    $file = ".tools/$name.json"
+    $run = python -B -X utf8 -m frontends.task run $task --require-trace-proof --report $file | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw "Policy proof failed" }
+    $run.proof.queue | Select-Object steps,left,bounds,policy
+    $again = python -B -X utf8 -m frontends.task replay $task --report $file --expect $run.digest | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or $again.digest -ne $run.digest) { throw "Replay failed" }
+}
+```
+
+检查 `policy.minimum_safe_reserve` 为 9，`policy.reserve` 分别为 10 和 9。两次运行的下界分别为 12 和 15，上界均为 27。`policy.status=proved` 表示通过[策略保证](../language/proofs.md#163-从预算保证反推分支策略)，不能代替 `proof.optimality`。
 
 ## 3. 历史原型
 

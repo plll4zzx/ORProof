@@ -581,9 +581,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_front
 
 ## 50. 区间标注与大域核验
 
-[当前清单](../../checks/p7.lock.json)保护 621 项。在[保持定理清单](../../tests/p7/p7-sound.lock.json)上增加[区间定理](../../formal/ORProof/Enclosure.lean)、[表达式翻译](../../formal/enclosure.py)和[二十件物品任务](../../examples/tasks/pack-interval.json)的三份输入。更新点函数、队列证明和反例。`3c3b468` 的净流量任务摘要为 `6a40f9a221f2345d589a0b8f3c75b665cef65240a146d398c97e370ac9eb501b`，该版仍按点枚举核对中间区域。
+[区间清单](../../tests/p7/p7-enclosure.lock.json)保护 621 项。在[保持定理清单](../../tests/p7/p7-sound.lock.json)上增加[区间定理](../../formal/ORProof/Enclosure.lean)、[表达式翻译](../../formal/enclosure.py)和[二十件物品任务](../../examples/tasks/pack-interval.json)的三份输入。更新点函数、队列证明和反例。`3c3b468` 的净流量任务摘要为 `6a40f9a221f2345d589a0b8f3c75b665cef65240a146d398c97e370ac9eb501b`，该版仍按点枚举核对中间区域。
 
 ```powershell
 python -B -m checks.freeze --expect 02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54
+python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
+```
+
+## 51. 队列策略与最小安全阈值
+
+[当前清单](../../checks/p7.lock.json)保护 629 项。在[区间清单](../../tests/p7/p7-enclosure.lock.json)上增加[区域形状](../../formal/ORProof/BoxPolicy.lean)、[策略执行](../../formal/ORProof/Policy.lean)、[前缀唯一性](../../formal/ORProof/PolicyTotal.lean)、[阈值证明](../../formal/ORProof/PolicyThreshold.lean)和[同预算对照](../examples/knapsack.md#12-同一预算下调整暂停阈值)的四份输入。更新队列证明生成与测试。`fb7f912` 的二十件物品任务报告摘要为 `9bb613654f75a102ca9b671b1c2f34cf7ff3c29befcc87dba2d3ce6a95c5c09a`，当时尚无策略族的退出定理。
+
+```powershell
+python -B -m checks.freeze --expect a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653
 python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_frontier
 ```

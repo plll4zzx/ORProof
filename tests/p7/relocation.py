@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
+CURRENT = "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
+ENCLOSURE_PIN = "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
 SOUND_PIN = "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
 QUEUE_PIN = "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
 FRONTIER_PIN = "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
@@ -114,7 +115,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "01a143f31f6df6c1ee473f231db173cbd894f4f0e227eb78e0283299af6137ea"
+    "aa0ab76fb1b1d4b3ecd7628db10ced25a33ee7f0abd3d378a5b464c71e77ed0f"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -978,7 +979,40 @@ ENCLOSURE_EDITS = {
 }
 
 
+POLICY_SOURCES = {
+    "examples/contracts/search-95.json": "2605a073eb51498a97fee4f7465b43a99fed41f2b2a9511826fa6c9bb7ccdb72",
+    "examples/program/boxes-tight.orp": "910561fc6868d05a4451878ca0e5762495df2fbf473501153cf6a79b60590f9d",
+    "examples/tasks/pack-95-tight.json": "afc9166f86f559acb3c2e190b85e570653be3803b24aeecc386981475ea5f82f",
+    "examples/tasks/pack-95.json": "1ea9c7d1359e659405a6562573bd9408f0bb84b73de04faa4043b750d95cd21a",
+    "formal/ORProof/BoxPolicy.lean": "5d32266a4f69b406cafb337e7308f31f5e75e0b97c239aa6add91e7bc51c0799",
+    "formal/ORProof/Policy.lean": "7c540c7c5f7d68a90f431ab91690527ea464262e736d379cc36bca41054ab79a",
+    "formal/ORProof/PolicyThreshold.lean": "0f342b68902cb8bfd7ee6ff72cae8db48ded68b6af756c191df5a62101e7ceb0",
+    "formal/ORProof/PolicyTotal.lean": "2a3d7bc10926caa7696cfe4fe31a42a6cc5ec2906432d03ca75e0b079720ca22"
+}
+POLICY_EDITS = {
+    "formal/queue_proof.py": [
+        "8a9c5ff4cd41e19438b71881e456867ae143ca2792ba871c337acbe0f3e7934c",
+        "28ac4f4dc4c191e274ac23e32ee9915d96fa37c9fe2aa3bd81759dca24790b43"
+    ],
+    "tests/test_queue.py": [
+        "e0ae3ed12c4b004d8c792420628e234ccaf894c943c7daf4b9758fab0da5ca31",
+        "b313dd1c6fa79f341299fc0923c8905e04fa7132158aab1c8efd4ef72d4b3247"
+    ]
+}
+
+
+def enclosure_inventory(files):
+    previous = dict(files)
+    for name, digest in POLICY_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/policy/"+name, "missing or changed policy source")
+    for name, (old, new) in POLICY_EDITS.items():
+        require(previous.get(name) == new, "/policy/"+name, "missing or changed policy binding")
+        previous[name] = old
+    return previous
+
+
 def sound_inventory(files):
+    files = enclosure_inventory(files)
     previous = dict(files)
     for name, digest in ENCLOSURE_SOURCES.items():
         require(previous.pop(name, None) == digest, "/enclosure/"+name, "missing or changed enclosure source")

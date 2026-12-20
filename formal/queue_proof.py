@@ -73,6 +73,108 @@ def instruction_set(proc):
     return seq(block(b) for b in proc.blocks)
 
 
+def policy_shape(proc, code):
+    """Propose a policy for a complete lowered instruction sequence.
+
+    No task or program name participates. Lean checks definitional equality
+    to Plan.code independently, including every guard and successor.
+    """
+    if proc.entry != 0 or len(proc.blocks) != 15:
+        return None
+    block = proc.blocks[4]
+    if block.op != "if":
+        return None
+    test = block.args[0]
+    if test.op != "and" or test.args[1].op != "<":
+        return None
+    literal = test.args[1].args[1]
+    if literal.op != "literal" or type(literal.value) is not int or literal.value < 0:
+        return None
+    reserve = literal.value
+    for tail, index in ((False, "(.lit (0))"), (True, "(.sub .count (.lit (1)))")):
+        for last, axis in ((False, ".first"), (True, ".last")):
+            expected = seq([
+                ".start 1",
+                ".loop (.lt (.lit (0)) .count) (.either (.lt (.lit (0)) .mass) (.eq .count (.lit (0)))) .mass 2 14",
+                ".test (.both .bounded .closed) 3 4", ".finish",
+                f".test (.both .bounded (.lt .left (.lit ({reserve})))) 5 6", ".pause",
+                f".focus {index} 7", ".test .empty 8 9", ".exclude 1", ".test .prunable 10 11",
+                ".prune 1", ".test (.eq .width (.lit (0))) 12 13", ".visit 1",
+                f".split {axis} 1", ".finish",
+            ])
+            if code == expected:
+                return tail, last, reserve
+    return None
+
+
+def policy_theorems(proc, lines, names, info):
+    candidate = policy_shape(proc, instruction_set(proc))
+    if candidate is None:
+        info["policy"] = dict(status="open", scope="ordered_queue_policy")
+        return
+    tail, last, reserve = candidate
+    details = dict(
+        scope="ordered_queue_policy", model="normalized_integer_box",
+        selection="tail" if tail else "head", split="last" if last else "first",
+        reserve=reserve, minimum_safe_reserve=9, host_refinement="open",
+    )
+    lines += [
+        "open ORProof.Queue.Policy",
+        f"def plan : Plan := ⟨{str(tail).lower()}, {str(last).lower()}, {reserve}⟩",
+        "theorem policyMatches : program = plan.code := by rfl",
+        "theorem policyThreshold : ∀ k : Nat, Complete {plan with reserve := k}.code k ↔ 9 ≤ k := by",
+        "  intro k",
+        "  exact Policy.threshold {plan with reserve := k}",
+    ]
+    names += ["policyMatches", "policyThreshold"]
+    if reserve < 9:
+        # A successful instance is compatible with a refuted family claim.
+        lines += [
+            "theorem policyStranded : NoExit program := by",
+            "  rw [policyMatches]",
+            "  exact Policy.noExit plan (by decide)",
+            f"theorem policyRefuted : ¬Complete program {reserve} := by",
+            "  rw [policyMatches]",
+            "  exact fun h => (by decide : ¬9 ≤ plan.reserve) ((Policy.threshold plan).mp h)",
+        ]
+        names += ["policyStranded", "policyRefuted"]
+        info["preservation"]["totality"] = "refuted"
+        info["policy"] = dict(details, status="refuted", counterexample_steps=12)
+        return
+    rank = info["preservation"]["initial_rank"]
+    step_bound = 8 * rank + 5
+    sufficient = 8 * rank + reserve - 4
+    lines += [
+        f"theorem policyComplete : Complete program {reserve} := by",
+        "  rw [policyMatches]",
+        "  exact Policy.complete plan (by decide)",
+        "theorem policyMinimum : Minimum program := by",
+        "  rw [policyMatches]",
+        "  exact Policy.needsFive plan (by decide)",
+        f"theorem policyRun : Certified intervalModel seed.box limit {reserve} steps target := by",
+        "  apply Policy.certify (r₀ := seed) policyComplete _ (by decide) exactLabels checkedRun",
+        "  · decide +kernel",
+        "  · simp [Well,seed]",
+        f"theorem policySteps : target.used ≤ {step_bound} := by",
+        "  have h := policyRun.steps",
+        f"  have w : weight seed.box = {rank} := by decide +kernel",
+        "  rw [w] at h",
+        "  exact h",
+        f"theorem policySufficient : {sufficient} ≤ limit → target.stopped = some false := by",
+        "  intro enough",
+        "  apply policyRun.sufficient",
+        f"  have w : weight seed.box = {rank} := by decide +kernel",
+        "  rw [w]",
+        "  omega",
+    ]
+    names += ["policyComplete", "policyMinimum", "policyRun", "policySteps", "policySufficient"]
+    info["preservation"]["totality"] = "lean_policy"
+    info["policy"] = dict(
+        details, status="proved", minimum_steps=5, step_bound=step_bound,
+        sufficient_steps=sufficient, unique_exit=True, prefix_extension=True,
+    )
+
+
 def encode(current, execution):
     task, inst = current.analysis, current.instance
     prog = current.revision.program
@@ -401,8 +503,9 @@ def generate(current, execution):
         region_src = "\n".join(box_trace.point_model(current.instance, layout, info["unit"])) + "\n"
         region_names, goals = [], []
     statements(lines, names, info, layout, witness, ledger)
+    policy_theorems(current.revision.program.procedures[0], lines, names, info)
     audits = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
-    code = "import ORProof.Enclosure\n" + region_src + "\n".join(lines) + "\n" + audits
+    code = "import ORProof.PolicyThreshold\n" + region_src + "\n".join(lines) + "\n" + audits
     counts = Counter(row["op"] for row in ledger.events)
     if ledger.pending:
         counts["pending" if info["exit"] == "partial" else "finish"] = len(ledger.pending)
@@ -439,7 +542,7 @@ def certify(current, execution, text=None):
             "mismatch",
         )
     code, names, info = generate(current, execution)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.Enclosure")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold")
     require(not built.returncode, "E_KERNEL", "/queue", "compiled queue semantics", built.stdout[-600:])
     status, axs, log = kernel.check_module(kernel.ROOT, code, names)
     require(
@@ -450,6 +553,10 @@ def certify(current, execution, text=None):
         [status, log[-800:]],
     )
     files = (
+        "ORProof/PolicyThreshold.lean",
+        "ORProof/PolicyTotal.lean",
+        "ORProof/Policy.lean",
+        "ORProof/BoxPolicy.lean",
         "ORProof/Enclosure.lean",
         "enclosure.py",
         "ORProof/QueueSound.lean",

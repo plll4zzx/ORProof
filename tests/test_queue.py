@@ -15,13 +15,17 @@ from frontends.task import compile_task, execute
 from frontends.program_text import parse
 
 
-def bounded(budget, base="pack-pause", *, machine=None, impossible=False):
+def bounded(budget, base="pack-pause", *, machine=None, impossible=False, edits=()):
     m = load(ROOT / f"examples/tasks/{base}.json")
     m["editable"] = []
     m["imports"]["program"] = load(ROOT / "examples/tasks/pack-boxes.json")["imports"]["program"]
     with TemporaryDirectory() as tmp:
         for role, ref in m["imports"].items():
             data = (ROOT / ref["path"]).read_text(encoding="utf8")
+            if role == "program":
+                for old, new in edits:
+                    assert old in data
+                    data = data.replace(old, new)
             if role == "contract":
                 data = json.dumps(
                     dict(
@@ -106,13 +110,20 @@ class QueueChecks(TestCase):
         self.assertEqual(
             q["preservation"],
             dict(scope="all_successful_queue_runs_with_valid_annotations", transitions=12, initial_rank=243,
-                 annotations=15, labels="lean_interval_model", totality="open"),
+                 annotations=15, labels="lean_interval_model", totality="lean_policy"),
         )
         self.assertTrue(
             {"checkedLabels", "labelPrices", "leafWitnesses", "preservation", "progressCount",
              "annotationCount", "rootRank", "domainCheck"} <= set(q["axioms"])
         )
         self.assertEqual(q["family"], "open")
+        self.assertEqual(q["policy"], dict(
+            status="proved", scope="ordered_queue_policy", model="normalized_integer_box",
+            selection="tail", split="first", reserve=10, minimum_steps=5, minimum_safe_reserve=9, step_bound=1949,
+            sufficient_steps=1950, unique_exit=True, prefix_extension=True, host_refinement="open",
+        ))
+        self.assertTrue({"policyComplete", "policyMinimum", "policyRun", "policySteps", "policySufficient",
+                         "policyMatches"} <= set(q["axioms"]))
         self.assertEqual(q["counts"], dict(split=7, exclude=3, visit=2, pending=3))
         self.assertEqual(proof["local"]["proved"], 21)
         self.assertEqual(
@@ -182,6 +193,8 @@ class QueueChecks(TestCase):
         self.assertEqual((q["steps"], q["unit"], q["frontier"]), (81, 2, 11))
         self.assertEqual(q["counts"], dict(split=6, visit=2, exclude=1, prune=1, finish=11))
         self.assertEqual(q["preservation"]["initial_rank"], 24)
+        self.assertEqual((q["policy"]["selection"], q["policy"]["split"]), ("head", "last"))
+        self.assertEqual((q["policy"]["step_bound"], q["policy"]["sufficient_steps"]), (197, 198))
         self.assertEqual(q["preservation"]["annotations"], 21)
         self.assertTrue({"preservation", "closedByRun", "completed"} <= set(q["axioms"]))
         self.assertEqual(execute(ROOT, m, [], saved=report, prove=True, cold=True), report)
@@ -266,6 +279,81 @@ class QueueChecks(TestCase):
             "sorryAx", next(line for line in log.splitlines() if line.startswith("ORPROOF_AXIOMS coverAll "))
         )
 
+    def test_minimum_proved_reserve_improves_the_incumbent_under_equal_budget(self):
+        base = load(ROOT / "examples/tasks/pack-95.json")
+        tight = load(ROOT / "examples/tasks/pack-95-tight.json")
+        original = compile_task(ROOT, base)
+        proof = execute(ROOT, base, [], prove=True, trace=True)["proof"]
+        plan = proof["queue"]["policy"]
+        self.assertEqual(plan["status"], "proved")
+        self.assertIn("policyThreshold", proof["queue"]["axioms"])
+        old = (ROOT / base["imports"]["program"]["path"]).read_text(encoding="utf8")
+        new = (ROOT / tight["imports"]["program"]["path"]).read_text(encoding="utf8")
+        self.assertEqual(new, old.replace(f'q_left < {plan["reserve"]}', f'q_left < {plan["minimum_safe_reserve"]}'))
+        base["imports"]["program"] = tight["imports"]["program"]
+        self.assertEqual(base, tight)
+        candidate = compile_task(ROOT, tight)
+        self.assertEqual(original.analysis.contract.id, candidate.analysis.contract.id)
+        self.assertEqual(original.instance.id, candidate.instance.id)
+        updated = execute(ROOT, tight, [], prove=True, trace=True)["proof"]
+        self.assertNotEqual(proof["subject"], updated["subject"])
+        for p, reserve, used, feasible in ((proof, 10, 87, 12), (updated, 9, 95, 15)):
+            q = p["queue"]
+            self.assertEqual((q["limit"], q["steps"], q["policy"]["reserve"]), (95, used, reserve))
+            self.assertEqual(q["bounds"], dict(lower=feasible, upper=27))
+            self.assertEqual((p["optimality"], p["conclusion"]), ("open", "feasible"))
+            self.assertTrue({"policyComplete", "policyRun", "checkedPause"} <= set(q["axioms"]))
+
+    def test_nine_step_reserve_is_safe_and_eight_can_strand_the_queue(self):
+        # At budget 12 the third test leaves exactly 8 steps. Spending them
+        # on a branch can strand the next loop just before its pause.
+        weak = (("q_left < 10", "q_left < 8"),)
+        failed = observe(bounded(12, edits=weak))
+        self.assertEqual(failed["diagnostic"]["code"], "E_RESOURCE")
+        self.assertNotIn("output", failed)
+        early = bounded(5, edits=weak)
+        q = queue_proof.certify(early, observe(early))
+        self.assertEqual((q["exit"], q["policy"]["status"]), ("partial", "refuted"))
+        self.assertEqual((q["policy"]["minimum_safe_reserve"], q["policy"]["counterexample_steps"]), (9, 12))
+        self.assertTrue({"checkedPause", "policyThreshold", "policyStranded", "policyRefuted"} <= set(q["axioms"]))
+        self.assertNotIn("policyComplete", q["axioms"])
+        for budget, expected in ((12, 5), (13, 13)):
+            c = bounded(budget, edits=(("q_left < 10", "q_left < 9"),))
+            q = queue_proof.certify(c, observe(c))
+            self.assertEqual(q["steps"], expected)
+            self.assertEqual((q["policy"]["reserve"], q["policy"]["step_bound"]), (9, 1949))
+            self.assertEqual(q["policy"]["sufficient_steps"], 1949)
+            self.assertIn("policyRun", q["axioms"])
+
+    def test_mixed_axis_policy_and_unmatched_control_flow(self):
+        # The theorem covers the cross product of both orders, without
+        # recognizing a task or the file the program came from.
+        for edit, order, axis in (
+            (("q_first", "q_last"), "tail", "last"),
+            (("q - 1", "0"), "head", "first"),
+        ):
+            c = bounded(35, edits=(edit,))
+            q = queue_proof.certify(c, observe(c))
+            self.assertEqual((q["policy"]["selection"], q["policy"]["split"]), (order, axis))
+            self.assertIn("policyComplete", q["axioms"])
+        other = bounded(5, edits=(("q - 1", "q - q"),))
+        q = queue_proof.certify(other, observe(other))
+        self.assertEqual((q["exit"], q["policy"]["status"]), ("partial", "open"))
+        self.assertIn("checkedPause", q["axioms"])
+        self.assertNotIn("policyMatches", q["axioms"])
+
+    def test_unvisited_branch_change_invalidates_only_the_policy_certificate(self):
+        c = bounded(5)
+        src, names, _ = queue_proof.generate(c, observe(c))
+        self.assertEqual(src.count(".prune 1,"), 1)
+        altered = src.replace(".prune 1,", ".prune 0,")
+        status, axs, log = kernel.check_module(kernel.ROOT, altered, names)
+        self.assertNotEqual(status, "accepted", log)
+        for theorem in ("policyMatches", "policyComplete", "policyMinimum", "policyRun"):
+            self.assertIn("sorryAx", axs[theorem], log)
+        for theorem in ("checkedRun", "checkedPause", "exactLabels"):
+            self.assertNotIn("sorryAx", axs[theorem], log)
+
     def test_large_instance_has_no_cartesian_proof_obligations(self):
         manifest = load(ROOT / "examples/tasks/pack-interval.json")
         with patch("formal.box_trace.generate", side_effect=AssertionError("finite comparison path")), \
@@ -276,6 +364,7 @@ class QueueChecks(TestCase):
         self.assertEqual((q["domain_size"], q["checked_points"], q["enumeration_control"]), (2**20, 0, False))
         self.assertEqual(q["counts"], dict(split=20, exclude=1, visit=1, finish=19))
         self.assertEqual((q["steps"], q["preservation"]["annotations"]), (178, 41))
+        self.assertIn("policyRun", q["axioms"])
         self.assertEqual(q["bounds"], dict(lower=209, upper=209))
         self.assertEqual(q["incumbent"]["x"], [1] * 19 + [0])
         self.assertEqual((proof["optimality"], proof["family"]), ("proved", "open"))
