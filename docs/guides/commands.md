@@ -15,6 +15,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 | 同一声明装配程序、契约与证明 | [统一任务](#260-编译修订和重放统一任务) | 2.60 |
 | 区分共同决策与逐情景换解 | [共同排程](#261-核对共同排程) | 2.61 |
 | 检查模型保留的语义和能力缺口 | [七类扩展](#262-检查七类扩展的语义) | 2.62 |
+| 只核验已批准的合成输入 | [受限核验](#263-在受限环境中核验实例) | 2.63 |
 | 核对第一个可行点和最优性 | [背包](../examples/knapsack.md) | 2.1 至 2.3、2.7、2.8、2.16 |
 | 检查程序及数学保证 | [调度](../examples/scheduling.md)、[契约](../language/guarantees.md) | 2.5、2.6、2.9 至 2.15、2.43 |
 | 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27、2.48、2.49 |
@@ -26,7 +27,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201
+python -B -m checks.freeze --expect 2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab
 ```
 
 ## 2. 当前开发入口
@@ -243,7 +244,7 @@ python -B -m frontends.semantics --allocation A B
 python -B -m frontends.semantics --allocation B C
 ```
 
-原需求的最优值为 15，扩展后为 18。`transfer` 中旧下界有效、旧点失败，仍需更紧的界。背包的最大值为 15。A 与 B 不能共用排程，B 与 C 有一个共同排程。排程输出的 `projection` 保存原模型上的检查，`receipt` 仅证明简化任务。
+原需求的最优值为 15，扩展后为 18。`transfer` 中旧下界有效、旧点失败，仍需更紧的界。背包的最大值为 15。A 与 B 不能共用排程，B 与 C 有一个共同排程。本节旧入口的 `projection` 保存原模型上的检查，`receipt` 仅证明简化任务。若需原分配上的存在或无解结论，使用[统一任务入口](#261-核对共同排程)。
 
 ```powershell
 python -B -m frontends.semantics examples/semantics/expanded.json --candidate examples/semantics/production.json
@@ -804,13 +805,23 @@ foreach ($name in "schedule", "pack", "schedule-longest", "pack-swapped") {
     $cold = python -B -m frontends.task replay $task --prove --report $report --expect $run.digest | ConvertFrom-Json
     if ($LASTEXITCODE -or $cold.digest -ne $run.digest) { throw "重放失败" }
     $cold | Select-Object status, execution, output
-    $cold.proof | Select-Object status, scope, objective, benchmark, checked_points, family
+    $cold.proof | Select-Object status, scope, objective, benchmark, checked_points, family, translation
+    $cold.proof.source_check | Select-Object syntax, semantics, reference, optimum, exit
+    $cold.proof.local | Select-Object status, proved, pending, coverage, family
+    $run.local_work | ForEach-Object {
+        Write-Output "$name reused=$($_.reused.Count) rechecked=$($_.rechecked.Count)"
+    }
+    foreach ($step in $cold.local_work) {
+        if (!$step.cold -or $step.reused.Count) { throw "冷重放读取了缓存" }
+    }
 }
 python -B -m frontends.task transfer examples/tasks/pack.json --target examples/tasks/pack-swapped.json --map examples/tasks/columns.json
-python -B -m unittest -v tests.test_revision
+python -B -m unittest -v tests.test_revision tests.test_local_proofs
 ```
 
-首两项分别修改评分与递归过程。后两项更换参照和数据。`schedule-longest` 应返回 `refuted`，此处重放成功表明原违例得到复核。`transfer` 核对新的决策顺序并报告 `unchanged_feasible=false`。`--prove` 核验单个实例的决定，省略后只运行解释器及其出口检查。完整的程序族结论仍待证明。详见[编辑接口](agent.md#14-用任务声明提交修订)与[核验范围](../detailed-design.md#271-现行任务装配接口)。
+首两项分别修改评分与递归过程。后两项更换参照和数据。`schedule-longest` 应返回 `refuted`，此处重放成功表明原违例得到复核。`transfer` 核对新的决策顺序并报告 `unchanged_feasible=false`。`--prove` 核验单个实例的决定，省略后只运行解释器及其出口检查。四份声明都应返回 `lean_vector_instance`。检查[源输入回执](../language/proofs.md#9-统一任务的源输入回执)中的输入摘要及 `sourceExit`。完整的程序族结论仍待证明。详见[编辑接口](agent.md#14-用任务声明提交修订)与[核验范围](../detailed-design.md#271-现行任务装配接口)。
+
+**核对实际复用。** 调度的第二次运行应复用 14 条引理，重验 1 条。背包应复用 24 条，重验 2 条。冷重放每次分别重验 15 条和 26 条。检查保存的 `history[0].local.changed` 可定位变化的路径和所依赖的源码。`proof.local.status=local_only` 只覆盖[列明的局部命题](../language/proofs.md#10-局部引理与失效范围)。
 
 ### 2.61 核对共同排程
 
@@ -828,11 +839,12 @@ foreach ($name in "periods-ab","periods-bc") {
     $check = python -B -m frontends.task replay $task --prove --report $report --expect $run.digest | ConvertFrom-Json
     if ($LASTEXITCODE -or $check.digest -ne $run.digest) { throw "重放失败 $name" }
     $check.proof | Select-Object status, scope, source_relation
+    $check.proof.original | Select-Object conclusion, domain, exit, decision
     $check.projection | Select-Object status, decision, observed_scores, publication
 }
 ```
 
-两组的 `proof.status` 均应为 `proved`。前者的 `projection.status` 为 `no_common_decision`，表示投影后无共同解。后者为 `common_witness`，表示同一份排程通过两种产能的检查。原业务输入到投影的对应仍依赖 Python。详见[推导与计数](../theory/decision-safety.md#32-在-b14-上区分事前承诺和事后重排)和[核验范围](../detailed-design.md#272-从原分配核对共同决策)。
+两组的 `proof.status` 均应为 `proved`。前者的 `projection.status` 为 `no_common_decision`，表示投影后无共同解。后者为 `common_witness`，表示同一份排程通过两种产能的检查。两份报告均应返回 `lean_exact_projection`。`originalExit` 对应原排程。费用和变更量仍由 Python 计算，发布保持关闭。详见[推导与计数](../theory/decision-safety.md#32-在-b14-上区分事前承诺和事后重排)和[核验范围](../detailed-design.md#272-从原分配核对共同决策)。
 
 ### 2.62 检查七类扩展的语义
 
@@ -850,6 +862,40 @@ python -B -m unittest tests.test_scopes
 ```
 
 对照[最小验收例](../detailed-design.md#74-跨领域的最小验收例)阅读输出。四次函数在零点导数为零，比较点 1 的目标更好。库存例的三个固定决策期望损失相同，向量目标却互不支配。查看 `gaps` 判断哪些结论仍然开放。`inspect` 不接受 `--prove`。
+
+### 2.63 在受限环境中核验实例
+
+[受限宿主](../../frontends/guarded.py)仅接受[示例策略](../../examples/guarded/policy.json)已批准的 `schedule` 或 `pack`。两题运行的都是带修订的原始声明。Agent 只提供[请求](agent.md#15-请求受限核验)。宿主负责认证、保管独立基线与密钥、提供受信的安装和数据目录。普通 `frontends.task` 不提供这些进程限制。
+
+在 Linux x86-64 仓库根目录执行。实测环境为 WSL 2 的 Ubuntu、系统 Python 3.10、bubblewrap 0.6.1、libseccomp2、prlimit 和 Lean 4.19.0。要求可用的用户、挂载、进程和网络命名空间。宿主先将 `ORPROOF_LINUX_LEAN` 设为包含 `bin/lean` 和 `lib/lean` 的 Linux SDK 根目录，并将 `ORPROOF_BASELINE` 设为独立保管的第 1 节摘要。不要从待验收的工作副本自动接纳新摘要。
+
+```bash
+set -eu
+: "${ORPROOF_LINUX_LEAN:?}" "${ORPROOF_BASELINE:?}"
+export ORPROOF_LINUX_LEAN
+/usr/bin/python3 -B -S -m unittest -v tests.test_guarded tests.guarded_linux
+(
+  key=$(mktemp)
+  trap 'rm -f -- "$key"' EXIT
+  /usr/bin/python3 -c 'import os,sys; sys.stdout.buffer.write(os.urandom(32))' > "$key"
+  verify_case() {
+    /usr/bin/python3 -B -S -m frontends.guarded --root . --actor research \
+      --policy examples/guarded/policy.json --key-file "$key" \
+      --sdk "$ORPROOF_LINUX_LEAN" --baseline "$ORPROOF_BASELINE"
+  }
+  request() {
+    printf '{"schema":"orproof.guarded-request.v1","case":"schedule","purpose":"verify_instance","operation":"%s","expect":%s}\n' "$1" "$2"
+  }
+  first=$(request run null | verify_case)
+  printf '%s\n' "$first"
+  evidence=$(printf '%s\n' "$first" | /usr/bin/python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["evidence"]))')
+  request replay "$evidence" | verify_case
+)
+```
+
+测试应执行 9 项且无跳过。示例创建一次性密钥，退出子进程后删除，仅在本次演示中重放。跨次重放须另行安全保管同一密钥。成功时两次输出的 `evidence` 和 `case_ref` 相同，`request_ref` 不同。`status` 依次为 `verified` 和 `replayed`。`claim` 仅适用于这个决策，`family` 仍为 `open`，`publication` 始终为 `withheld`。
+
+授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归只执行四项跨平台测试。五项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
 
 ## 3. 历史原型
 

@@ -1,0 +1,280 @@
+import ORProof.Semantics
+
+/- A finite integer vector profile. The two decoders have distinct inputs:
+   original JSON declarations and reified Term.key trees from the typed IR.
+   Elaboration resolves binders. Evaluation and the final claim live in the kernel. -/
+namespace ORProof.VectorTask
+open Lean ORProof.Semantics
+
+inductive Tree where
+  | lit (x : Int)
+  | global (name : String)
+  | localIdx (i : Nat)
+  | binary (op : String) (a b : Tree)
+  | fold (op : String) (count body fallback : Tree)
+  deriving ToExpr, Inhabited
+
+structure Model where
+  signature : String
+  params : List (String × List Int)
+  decision : String
+  size : Nat
+  assumptions : List Tree
+  constraints : List Tree
+  objective : Tree
+  minimize : Bool
+  ratio : Bool
+  num : Int
+  den : Int
+  bound : Option Tree
+  deriving ToExpr
+
+private structure Node where
+  tree : Tree
+  kind : Json
+  key : Json
+  deriving Inhabited
+
+private def str := Json.str
+private def arr (xs : List Json) := Json.arr xs.toArray
+
+private def node (t : Tree) (op : String) (kind : Json) (value := Json.null)
+    (args : List Json := []) : Node :=
+  ⟨t,kind,arr [str op,kind,value,arr args]⟩
+
+private def numeric (a : Json) : Bool := a == str "Nat" || a == str "Int"
+
+private def wider (a b : Json) : Json :=
+  if a == str "Int" || b == str "Int" then str "Int" else str "Nat"
+
+private partial def parseTree (decls raw : Json) (scope : List String := []) : Except String Node := do
+  match raw with
+  | .str name =>
+    if name ∈ scope then
+      let i := scope.idxOf name
+      return node (.localIdx i) "local" (str "Nat") (toJson i)
+    return node (.global name) "global" (← decls.getObjVal? name) raw
+  | .num _ =>
+    let x ← fromJson? (α := Int) raw
+    return node (.lit x) "literal" (str (if x < 0 then "Int" else "Nat")) raw
+  | .bool b =>
+    return node (.lit (if b then 1 else 0)) "literal" (str "Bool") raw
+  | .arr args =>
+    match args.toList with
+    | .str op :: .str name :: n :: body :: rest =>
+      unless (op == "sum" && rest.isEmpty) || (op == "maximum" && rest.length == 1) do
+        throw "unsupported binder"
+      let size ← parseTree decls n scope
+      let expr ← parseTree decls body (name :: scope)
+      unless size.kind == str "Nat" && numeric expr.kind do throw "invalid fold"
+      if let [fallback] := rest then
+        let init ← parseTree decls fallback scope
+        unless numeric init.kind do throw "invalid maximum default"
+        return node (.fold op size.tree expr.tree init.tree) op (wider expr.kind init.kind)
+          .null [size.key,expr.key,init.key]
+      return node (.fold op size.tree expr.tree (.lit 0)) op expr.kind .null [size.key,expr.key]
+    | [.str op,x,y] =>
+      let a ← parseTree decls x scope
+      let b ← parseTree decls y scope
+      let kind ← match op with
+        | "at" => do
+          let #[.str "Vec", _, k] ← a.kind.getArr? | throw "vector expected"
+          unless numeric b.kind do throw "integer index expected"
+          pure k
+        | "and" | "or" => do
+          unless a.kind == str "Bool" && b.kind == str "Bool" do throw "boolean arguments"
+          pure (str "Bool")
+        | "ceil_div" => do
+          unless a.kind == str "Nat" && b.kind == str "Nat" do throw "natural arguments"
+          pure (str "Nat")
+        | _ => do
+          unless numeric a.kind && numeric b.kind do throw "arithmetic arguments"
+          match op with
+          | "<" | "<=" | "==" => pure (str "Bool")
+          | "-" => pure (str "Int")
+          | "+" | "*" | "min" | "max" => pure (wider a.kind b.kind)
+          | _ => throw "unknown operator"
+      return node (.binary op a.tree b.tree) op kind .null [a.key,b.key]
+    | _ => throw "invalid operation"
+  | _ => throw "unsupported literal"
+
+private def extent (data size : Json) : Except String Nat := do
+  match size with
+  | .str key => data.getObjValAs? Nat key
+  | _ => fromJson? size
+
+private def entries (obj : Json) : Except String (List (String × Json)) := do
+  return (← obj.getObj?).fold (fun rest k v => (k,v) :: rest) []
+
+private def decode (problem data contract : Json) : Except String Model := do
+  unless (← problem.getObjValAs? String "schema") == "orproof.problem.v1" &&
+      (← contract.getObjValAs? String "schema") == "orproof.contract.v1" do throw "wrong schema"
+  let params ← problem.getObjVal? "params"
+  let mut inputs := #[]
+  for (k,t) in (← entries params) do
+    let (elem,values) ← match t with
+      | .str _ => pure (t, [← data.getObjValAs? Int k])
+      | .arr #[.str "Vec", n, ty] => do
+        let xs ← data.getObjValAs? (List Int) k
+        unless xs.length == (← extent data n) do throw "vector length"
+        pure (ty,xs)
+      | _ => throw "unsupported parameter"
+    unless numeric elem && (elem != str "Nat" || values.all (· ≥ 0)) do throw "integer parameter"
+    inputs := inputs.push (k,values)
+  let decisions ← problem.getObjVal? "decisions"
+  let [(name,decl)] := (← entries decisions) | throw "one vector required"
+  let t ← decl.getObjVal? "type"
+  let .arr #[.str "Vec", dim, elem] := t | throw "vector decision required"
+  let n ← extent data dim
+  unless numeric elem && n ≤ 8 && (← decl.getObjValAs? (List Int) "domain") == [0,1] do
+    throw "binary integer vector of size at most eight"
+  let env := params.setObjVal! name t
+  let assumptions ← (← problem.getObjValAs? (List Json) "assumptions").mapM (parseTree params · [])
+  let constraints ← (← problem.getObjValAs? (List Json) "constraints").mapM (parseTree env · [])
+  let obj ← parseTree env (← problem.getObjVal? "objective")
+  unless numeric obj.kind && (assumptions ++ constraints).all (·.kind == str "Bool") do
+    throw "non-Boolean condition or non-integer cost"
+  let direction ← problem.getObjValAs? String "direction"
+  unless direction == "minimize" || direction == "maximize" do throw "wrong direction"
+  let [goal] ← contract.getObjValAs? (List Json) "guarantees" | throw "single goal required"
+  let kind ← goal.getObjValAs? String "kind"
+  let mut bound : Option Node := none
+  let mut num := (1 : Nat)
+  let mut den := (1 : Nat)
+  let mut reference := Json.null
+  if kind == "ratio" then
+    reference ← goal.getObjVal? "reference"
+    let amount ← goal.getObjVal? "amount"
+    let [x,y] ← (match amount with
+      | .num _ => do pure [← fromJson? (α := Int) amount, 1]
+      | _ => amount.getObjValAs? (List Int) "rat") | throw "invalid factor"
+    unless (x ≥ y && y > 0) || (x ≤ y && y < 0) do throw "invalid factor"
+    let a := x.natAbs
+    let b := y.natAbs
+    num := a / Nat.gcd a b
+    den := b / Nat.gcd a b
+    if reference != str "optimum" then
+      unless reference == str (if direction == "minimize" then "lower" else "upper") do
+        throw "wrong bound direction"
+      let expr ← parseTree params (← goal.getObjVal? "bound")
+      unless numeric expr.kind do throw "non-integer bound"
+      bound := some expr
+  else if kind != "optimal" then throw "unsupported goal"
+  let stamp := arr [params,data,decisions,arr (assumptions.map Node.key),arr (constraints.map Node.key),
+    obj.key,str direction,← contract.getObjVal? "scope",← contract.getObjVal? "actions",
+    ← contract.getObjVal? "stop",← contract.getObjVal? "steps",str kind,reference,
+    toJson num,toJson den,(bound.map Node.key).getD .null]
+  return ⟨stamp.compress,inputs.toList,name,n,assumptions.map Node.tree,constraints.map Node.tree,
+          obj.tree,direction == "minimize",kind == "ratio",num,den,bound.map Node.tree⟩
+
+elab "readVectorModel " problem:str data:str contract:str : term => do
+  let result := do
+    decode (← Json.parse problem.getString) (← Json.parse data.getString) (← Json.parse contract.getString)
+  match result with
+  | .ok s => return toExpr s
+  | .error msg => throwError "invalid vector task: {msg}"
+
+elab "readVectorIR " data:str : term => do
+  match Json.parse data.getString with
+  | .ok obj => return toExpr obj.compress
+  | .error msg => throwError "invalid IR: {msg}"
+
+
+private def evalOp (op : String) (a b : Int) : Option Int :=
+  match op with
+  | "+" => some (a + b)
+  | "-" => some (a - b)
+  | "*" => some (a * b)
+  | "min" => some (min a b)
+  | "max" => some (max a b)
+  | "ceil_div" => if b > 0 then some ((a + b - 1) / b) else none
+  | "<=" => some (if a ≤ b then 1 else 0)
+  | "<" => some (if a < b then 1 else 0)
+  | "==" => some (if a = b then 1 else 0)
+  | "and" => some (if a = 1 ∧ b = 1 then 1 else 0)
+  | "or" => some (if a = 1 ∨ b = 1 then 1 else 0)
+  | _ => none
+
+def lookup (s : Model) (p : Point) (name : String) : Option Point :=
+  if name == s.decision then some p else s.params.lookup name
+
+def eval (s : Model) (p : Point) (bound : List Int) : Tree → Option Int
+  | .lit i => some i
+  | .global name => do
+    let [x] ← lookup s p name | none
+    return x
+  | .localIdx i => bound[i]?
+  | .binary op a b => do
+    if op == "at" then
+      let .global name := a | none
+      let i ← eval s p bound b
+      if i < 0 then none else (← lookup s p name)[i.toNat]?
+    else
+      let x ← eval s p bound a
+      if op == "and" && x == 0 then return 0
+      if op == "or" && x == 1 then return 1
+      evalOp op x (← eval s p bound b)
+  | .fold op n body fallback => do
+    let count ← eval s p bound n
+    guard (count ≥ 0)
+    let values ← (List.range count.toNat).mapM fun i => eval s p (Int.ofNat i :: bound) body
+    if op == "sum" then return values.sum
+    match values with
+    | [] => eval s p bound fallback
+    | h :: rest => some (rest.foldl max h)
+
+def evaluate (s : Model) (p : Point) : Option (Bool × Int) := do
+  let guards ← s.assumptions.mapM (eval s p [])
+  guard (guards.all (· == 1))
+  let flags ← s.constraints.mapM (eval s p [])
+  return (flags.all (· == 1), ← eval s p [] s.objective)
+
+def variables (s : Model) : List Variable := List.replicate s.size ⟨s.decision,0,1⟩
+
+def betterValue (s : Model) (a b : Int) : Bool :=
+  if s.minimize then decide (a ≤ b) else decide (b ≤ a)
+
+def lowerOrUpper (s : Model) (opt : Int) : Option Int :=
+  match s.bound with
+  | none => some opt
+  | some t => eval s [] [] t
+
+/-- Only a decision on this instance. Failure against a loose reference does
+    not imply failure against the optimum or against the input family. -/
+def meets (s : Model) (cost ref : Int) : Bool :=
+  if !s.ratio then cost == ref else
+  if s.minimize then decide (s.den * cost ≤ s.num * ref)
+  else decide (s.den * ref ≤ s.num * cost)
+
+def dominates (s : Model) (opt : Int) : Bool :=
+  (box (variables s)).all fun p =>
+    match evaluate s p with
+    | none => false
+    | some (ok,value) => !ok || (betterValue s opt value && (!s.ratio || decide (0 ≤ value)))
+
+def Optimum (s : Model) (w : Point) (opt : Int) : Prop :=
+  inside (variables s) w ∧ evaluate s w = some (true,opt) ∧
+  ∀ p v, inside (variables s) p → evaluate s p = some (true,v) →
+    betterValue s opt v = true ∧ (s.ratio = true → 0 ≤ v)
+
+theorem certifyValue (s : Model) (w : Point) (opt : Int)
+    (mem : w ∈ box (variables s)) (found : evaluate s w = some (true,opt))
+    (all : dominates s opt = true) : Optimum s w opt := by
+  refine ⟨(coverage _ _).mp mem, found, ?_⟩
+  intro p v insideBox ev
+  have h := List.all_eq_true.mp all p ((coverage _ _).mpr insideBox)
+  cases hr : s.ratio <;> simpa [ev,hr] using h
+
+def Exit (s : Model) (p : Point) (value opt ref : Int) (verdict : Bool) : Prop :=
+  (∃ w, Optimum s w opt) ∧ inside (variables s) p ∧ evaluate s p = some (true,value) ∧
+  lowerOrUpper s opt = some ref ∧ betterValue s ref opt = true ∧
+  (!s.ratio || decide (0 ≤ ref)) = true ∧ meets s value ref = verdict
+
+theorem certifyExit (s : Model) (p w : Point) (value opt ref : Int) (verdict : Bool)
+    (known : Optimum s w opt) (mem : p ∈ box (variables s))
+    (ev : evaluate s p = some (true,value)) (base : lowerOrUpper s opt = some ref)
+    (direction : betterValue s ref opt = true) (sign : (!s.ratio || decide (0 ≤ ref)) = true)
+    (result : meets s value ref = verdict) : Exit s p value opt ref verdict :=
+  ⟨⟨w,known⟩,(coverage _ _).mp mem,ev,base,direction,sign,result⟩
+
+end ORProof.VectorTask

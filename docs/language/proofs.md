@@ -95,3 +95,36 @@ Table 8-1-1. `orproof.strict-report.v1` 的证据与观测。
 | `observations.strict_checks` | 新核验与恢复时的重验分别计时。原始观测不能由数学重放认证 |
 
 `replay` 的 `against.original_gain` 比较新旧策略的最终界，正值表示新策略更强。`fewer_splits` 与 `observed_calls_saved` 用旧组减新组。缺少观测时不填调用节省数。`solver_calls` 只表示重放期间的调用数。`strict_ns` 只统计新增严格界证明的生成与核验，不能代表端到端耗时。
+
+## 9. 统一任务的源输入回执
+
+[统一任务核验](../guides/commands.md#260-编译修订和重放统一任务)和[共同排程核验](../guides/commands.md#261-核对共同排程)都要重建原任务。先核对作用域和输入摘要，再读取结论及公理依赖。没有对应字段时，不得推断源输入已通过检查。
+
+Table 9-1-1. 源输入回执中的关键证据。
+
+| 路径 | 核验内容 | 仍需单独核对 |
+| --- | --- | --- |
+| `proof.source_check` | `sourceIdentity` 核对源语法与定型项，`sourceDimension` 和 `sourceMeaning` 核对向量维度及逐点求值 | 导入文本、解码、项提取与单位含义 |
+| `proof.axioms` | `sourceOptimum` 核对见证及全域界，`sourceReference` 核对参照，`sourceExit` 验证本次判定，包括违例 | 算法对任意实例、任意动作的保证 |
+| `proof.original` | `rowsMatch` 核对完整情景与约束，`scenariosMatch` 核对每个情景的判断，`originalDomain` 证明原分配和投影间的双向关系 | 条款解释、业务数据真实性、费用与审批 |
+| `proof.original.axioms` | `originalExit` 证明存在与报告完全相同的原分配，或不存在共同分配 | 解释器是否忠实执行了声明的程序 |
+
+向量任务的 `translation=lean_vector_instance` 和排程任务的 `source_relation=lean_exact_projection` 只覆盖各自声明的范围。排程的 `proof.correspondence` 仍保留固定模型的证明。判断原分配时同时核对 `proof.original`。旧版回执应按[原基线](../legacy/README.md#33-从源输入核验实例命题的基线)重放。
+
+## 10. 局部引理与失效范围
+
+[统一任务](../guides/commands.md#260-编译修订和重放统一任务)同时报告程序目标、局部推导与实例结果。`proof.status` 仅回答本次实例的契约判定。局部引理证明的是在列明假设下成立的命题。完整程序的量词、终止性和实现对应仍按各自的证据检查。
+
+Table 10-1-1. 修订前后可核对的依赖与证据。
+
+| 字段 | 含义 |
+| --- | --- |
+| `compiled.dependencies` | `interfaces` 绑定过程契约和状态布局，`sites` 区分语句和评分，`procedures` 记录调用边与可达实现摘要 |
+| `history[].dependencies` | 声明、接口和实现的新增、修改与移除。沿调用边向上检查失效 |
+| `proof.local.goals[]` | `site` 用于跨修订定位。`key` 绑定上下文和命题。`uses` 列出所用定义。`obligation` 指向当前程序目标 |
+| `history[].local` | `reusable` 为相邻版本中可复用的已证引理。`changed` 给出新旧键与变化原因。`added`、`removed`、`retry` 分别记录新增、移除和仍需重验的命题 |
+| `local_work` | 命令输出中的实际复用与核验记录，不进入数学报告摘要。冷重放重验每一条引理 |
+
+`proof.local.status` 为 `local_only` 时，本次生成的全部条件命题已证明。`open` 表示存在未解的蕴含式，`unsupported` 标记未覆盖的语义或预算边界，`no_local_goals` 表示没有生成局部命题。不得从缺失或空清单推出程序成立。两期排程继续使用第 9 节的专用投影证明。
+
+同一程序目标可有多条路径引理。不能用引理数量除以程序目标数量估计完成度。区分按主体失效的程序目标、逻辑上可复用的引理和本次调用中实际命中的缓存。详情见[增量重验设计](../detailed-design.md#542-统一任务的局部引理)。

@@ -5,9 +5,11 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from contextvars import ContextVar
 
 ROOT = Path(__file__).resolve().parent
 PORTABLE = ROOT.parent / ".tools" / "lean-4.19.0-windows" / "bin"
+transport = ContextVar("lean_transport", default=None)
 
 
 def digest(data):
@@ -15,6 +17,10 @@ def digest(data):
 
 
 def lake(root, *args, module_dir=None):
+    if transport.get() is not None:
+        if root != ROOT or module_dir is not None:
+            raise RuntimeError("unsupported isolated build")
+        return transport.get()(args)
     env = os.environ.copy()
     if module_dir is not None:
         env["LEAN_PATH"] = str(module_dir)
@@ -39,11 +45,17 @@ def build(root):
 
 
 def check_module(root, source, declarations):
-    with tempfile.TemporaryDirectory(dir=root / ".lake") as work:
-        path = Path(work) / "Replay.lean"
-        path.write_bytes(source.encode("utf-8"))
-        result = lake(root, "env", "lean", str(path.relative_to(root)))
-        log = result.stdout.replace(str(path.relative_to(root)), "Replay.lean")
+    if transport.get() is not None:
+        if root != ROOT:
+            raise RuntimeError("unsupported isolated module")
+        result = transport.get()(("check",), source)
+        log = result.stdout
+    else:
+        with tempfile.TemporaryDirectory(dir=root / ".lake") as work:
+            path = Path(work) / "Replay.lean"
+            path.write_bytes(source.encode("utf-8"))
+            result = lake(root, "env", "lean", str(path.relative_to(root)))
+            log = result.stdout.replace(str(path.relative_to(root)), "Replay.lean")
     axioms = {name: sorted(filter(None, deps.split(",")))
               for name, deps in re.findall(r"^ORPROOF_AXIOMS ([\w.]+) ?(.*)$", log, re.M)}
     status = "accepted"

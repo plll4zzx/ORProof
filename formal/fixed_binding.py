@@ -1,6 +1,7 @@
 """Compose fixed-source correspondence with a proof for the actual interpreter exit."""
 from core.math import identity
 from core.revision import require
+from formal import delivery
 from formal.semantics import certify as check_fixed
 
 
@@ -21,9 +22,16 @@ def certify(current, execution, verify_exit):
         require(evidence["status"] == "instance_infeasible" and
                 execution["output"]["kind"] == "infeasible", "E_EVIDENCE",
                 "/fixed/status", "infeasible projected problem", evidence["status"])
-    result = dict(status="proved", scope="projected_common_feasibility", task=current.task_ref,
+    checked = execution["projection"]
+    original = delivery.certify(projection, point, checked["decision"])
+    require(original["conclusion"] == checked["status"] and
+            original["allocation"] == current.sources["instance"]["sha256"] and
+            original["submitted"] == current.sources["problem"]["sha256"],
+            "E_EVIDENCE", "/delivery", "matching source documents and conclusion", "different")
+    result = dict(status="proved", scope="original_common_feasibility", task=current.task_ref,
                   revision=current.id, binding=projection.id, point=point, family="open",
-                  module=evidence["module"], checked_points=evidence["result"]["points"],
-                  correspondence=evidence, decision=exit_proof, source_relation="python_exhaustive",
+                  module=original["module"], checked_points=evidence["result"]["points"],
+                  correspondence=evidence, decision=exit_proof, source_relation="lean_exact_projection",
+                  original=original,
                   business_optimality="open", publication="withheld")
     return dict(result, id=identity("orproof.projected-exit.v1", result))

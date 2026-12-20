@@ -1,5 +1,6 @@
 """One compiler for multiple task families. Equal numerical answers do not bind evidence."""
 from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -93,6 +94,11 @@ class RevisionTests(TestCase):
         self.assertEqual([x["proof"]["benchmark"]["rat"] for x in (a, b)], [[2, 1], [1, 1]])
         self.assertEqual([x["proof"]["status"] for x in (a, b)], ["proved", "refuted"])
         self.assertIn("violatedExit", b["proof"]["axioms"])
+        for report in (a,b):
+            self.assertIn("sourceExit", report["proof"]["axioms"])
+            self.assertEqual(report["proof"]["translation"], "lean_vector_instance")
+        self.assertNotEqual(a["proof"]["source_check"]["inputs"]["contract"],
+                            b["proof"]["source_check"]["inputs"]["contract"])
         with self.assertRaisesRegex(Diagnostic, "/compiled/task_ref"):
             execute(ROOT, example("schedule-longest"), [], saved=a, prove=True)
 
@@ -143,18 +149,48 @@ class RevisionTests(TestCase):
     def test_cold_replay_checks_prior_proof_and_never_trusts_local_cache(self):
         for name, checks in (("schedule", 2), ("pack", 1)):
             m, edits = example(name), example(name+"-changes")
+            work = []
+            total, fresh = (15, 1) if name == "schedule" else (26, 2)
             with patch.object(kernel, "check_module", wraps=kernel.check_module) as lean:
-                report = execute(ROOT, m, edits, prove=True)
-                self.assertEqual(lean.call_count, checks)
+                report = execute(ROOT, m, edits, prove=True, work=work)
+                def instance_calls():
+                    return sum("sourceExit" in args[2] for args, _ in lean.call_args_list)
+                self.assertEqual(instance_calls(), checks)
+                self.assertEqual(lean.call_count, checks+2)
+                self.assertEqual([len(w["rechecked"]) for w in work], [total,fresh])
+                self.assertEqual([len(w["reused"]) for w in work], [0,total-fresh])
+                delta = report["history"][0]
+                self.assertEqual(sorted(work[1]["reused"]), delta["local"]["reusable"])
+                self.assertEqual(sorted(work[1]["rechecked"]), [g["site"] for g in delta["local"]["changed"]])
+                affected = ["Greedy"] if name == "schedule" else ["Best","Pack"]
+                self.assertEqual(delta["dependencies"]["procedures"]["changed"], affected)
+                self.assertEqual(delta["dependencies"]["interfaces"]["changed"], [])
+                local = report["proof"]["local"]
+                self.assertEqual((local["proved"], local["coverage"], local["family"]), (total,"open","open"))
+                self.assertEqual(local["subject"],report["compiled"]["subject_ref"])
+                self.assertTrue(all(n["obligation"] in report["compiled"]["goal_refs"] for n in local["goals"]))
+                self.assertTrue(all(n["status"]=="open" for n in report["compiled"]["goals"]))
                 self.assertEqual(report["history"][0]["same_instance_claim"], checks == 1)
                 self.assertEqual(report["proof"]["family"], "open")
+                for decl in ("sourceIdentity", "sourceDimension", "sourceMeaning",
+                             "sourceOptimum", "sourceReference", "sourceExit"):
+                    self.assertIn(decl, report["proof"]["axioms"])
+                self.assertEqual(report["proof"]["source_check"]["inputs"],
+                                 {k:m["imports"][k]["sha256"] for k in ("problem","instance","contract")})
+                self.assertEqual(report["proof"]["source_check"]["runtime"], "open")
                 theorem = "ORProof.ratio_of_lower" if name == "schedule" else "ORProof.Optimization.close"
                 self.assertEqual(report["proof"]["lemma"]["theorem"], theorem)
                 self.assertIn(theorem, report["proof"]["axioms"])
                 self.assertIn("liftedExit", report["proof"]["axioms"])
                 saved = json.loads(json.dumps(report))
-                execute(ROOT, m, edits, saved=saved, prove=True)
-                self.assertEqual(lean.call_count, checks+2)
+                cold = []
+                replayed = execute(ROOT, m, edits, saved=saved, prove=True, work=cold)
+                self.assertEqual(instance_calls(), checks+2)
+                self.assertEqual(lean.call_count, checks+6)
+                self.assertEqual([len(w["rechecked"]) for w in cold], [total,total])
+                self.assertTrue(all(w["cold"] and not w["reused"] for w in cold))
+                self.assertEqual(replayed["proof"]["local"],local)
+                self.assertEqual(replayed["history"][0]["local"],delta["local"])
             saved["history"][0]["prior_exit"]["status"] = "refuted"
             with self.assertRaisesRegex(Diagnostic, "/history"):
                 execute(ROOT, m, edits, saved=saved, prove=True)
@@ -167,6 +203,54 @@ class RevisionTests(TestCase):
         i = next(i for i, s in enumerate(lines) if s.startswith("def feasible "))
         lines[i] = lines[i].split(":=")[0]+":= true"
         kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask").returncode, 0)
         status, _, log = kernel.check_module(kernel.ROOT, "\n".join(lines), names)
         self.assertNotEqual(status, "accepted")
         self.assertIn("Replay.lean:", log)
+
+    def test_source_reconstruction_rejects_consistent_but_wrong_host_translation(self):
+        kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask").returncode, 0)
+        m = example("schedule")
+        current = compile_task(ROOT, m)
+        execution = execute(ROOT, m, [])["execution"]
+        # Simulate a shared bug in the translator and host evaluator. Both use the
+        # old typed terms. Only the independent decoder sees the complete source.
+        for role, changed, failure in (
+                ("problem", {"constraints":[["<=",0,1]]}, "sourceIdentity"),
+                ("contract", {"actions":"fixed"}, "sourceIdentity"),
+                ("contract", {"guarantees":example("longest")["guarantees"]}, "sourceReference"),
+                ("instance", {"p":[1,2,1]}, "sourceMeaning"),
+                ("problem", {"direction":"maximize"}, "wrong bound direction")):
+            with self.subTest(role=role, changed=changed):
+                docs, refs = dict(current.documents), deepcopy(current.sources)
+                docs[role] = json.dumps(dict(json.loads(docs[role]), **changed))
+                with self.assertRaisesRegex(Diagnostic, "E_VERSION"):
+                    render(replace(current, documents=tuple(docs.items())), execution)
+                refs[role]["sha256"] = kernel.digest(docs[role])
+                broken = replace(current, sources=refs, documents=tuple(docs.items()))
+                code, names, _ = render(broken, execution)
+                status, _, log = kernel.check_module(kernel.ROOT, code, names)
+                self.assertNotEqual(status, "accepted")
+                if failure.startswith("source"):
+                    line = next(i for i,s in enumerate(code.splitlines(),1) if s.startswith("theorem "+failure+" "))
+                    self.assertIn(f"Replay.lean:{line}:", log)
+                else:
+                    self.assertIn(failure, log)
+
+    def test_zero_dimension_empty_fold_and_equivalent_rational(self):
+        task = example("schedule")
+        contract = load(ROOT/task["imports"]["contract"]["path"])
+        contract["guarantees"][0]["amount"] = {"rat": [-8, -6]}
+        with TemporaryDirectory(dir=ROOT/".tools" if (ROOT/".tools").exists() else ROOT) as tmp:
+            for role, data in (("instance", dict(n=0,p=[])), ("contract", contract)):
+                text = json.dumps(data)
+                path = Path(tmp)/(role+".json")
+                path.write_bytes(text.encode())
+                task["imports"][role] = dict(path=path.relative_to(ROOT).as_posix(), sha256=kernel.digest(text))
+            proof = execute(ROOT, task, [], prove=True)["proof"]
+            self.assertEqual(proof["point"], {"m":[]})
+            self.assertEqual(proof["checked_points"], 1)
+            self.assertEqual(proof["benchmark"], {"rat":[0,1]})
+            self.assertEqual(proof["status"], "proved")
+            self.assertIn("sourceExit", proof["axioms"])

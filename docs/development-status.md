@@ -18,7 +18,7 @@ Table 1-1-1. 五个里程碑的验收记录。
 
 | 里程碑与清单 | 状态 | 已有证据 | 主要缺口 |
 | --- | --- | --- | --- |
-| [M1 统一语言核心](implementation-plan.md#531-m1-统一语言核心) | 待验收 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)已覆盖两题修订与重放、B14 共同排程及[七类语义检查](#13-七类扩展的现状) | 需补独立输入语义核对、细粒度增量核验及安全验收 |
+| [M1 统一语言核心](implementation-plan.md#531-m1-统一语言核心) | 待验收 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)已覆盖两题修订、[源输入核验](language/proofs.md#9-统一任务的源输入回执)、B14 原分配及[七类语义检查](#13-七类扩展的现状) | 两题已有局部引理重验与[受限核验](guides/commands.md#263-在受限环境中核验实例)。待复核输入与执行信任、17 项安全要求及九层评分 |
 | [M2 通用算法与证明](implementation-plan.md#532-m2-通用算法与证明) | 待验收 | [单循环测试](../tests/test_obligations.py)可定位守卫和分支变化。覆盖问题已有选定程序的族级定理 | 固定契约换新算法，重新生成递归、嵌套控制流及成本义务，区分抽象程序与实际实现 |
 | [M3 自主研究](implementation-plan.md#533-m3-数学保证驱动的自主研究) | 待验收 | [方法库](../library/branch_methods.json)已有双向检索和失效分析，两个模型生成六个子目标 | [分支入口](../core/synthesis/branch_methods.py)仍指定 `forced_coordinate@1`。尚缺不预选方法的多路线搜索与新引理复用验收 |
 | [M4 跨领域验收](implementation-plan.md#534-m4-跨领域通用性验收) | 待验收 | [公开基准](implementation-plan.md#65-五类基准如何进入计划)已有调度、选址和整数规划案例 | 五类迁移任务尚未逐项通过。缺冻结后由独立评估者选取的 P7-04 未见任务 |
@@ -46,15 +46,24 @@ Table 1-1-2. 九层复盘基准与验收目标。每条 R、Q 需求在本表指
 
 ### 1.2 已有案例与适用范围
 
+**[受限核验](guides/commands.md#263-在受限环境中核验实例)只处理获准的合成任务。** [跨平台测试](../tests/test_guarded.py)和[Linux 集成测试](../tests/guarded_linux.py)覆盖两题的实例证明、独立重放、伪造回执、过期、错误来源、超收字段和错误输出。Python 子进程不得改写输入、访问未挂载文件、创建套接字、派生或替换进程。Lean 核验进程不得读取宿主密钥或改写编译对象。背包曾因异步处理整批证明耗尽内存而拒绝。改为同步处理，保持 6 GiB 地址空间上限和相同的数学目标。当前证据仅对应本地 Linux 环境。
+
 **[共同排程](guides/commands.md#261-核对共同排程)已接入统一任务入口。** 对每个合成情景检查 1,000 种原分配和 27 个投影点。A、B 各自有 2、1 个可行分配，没有共同解。B、C 各自有 1、3 个可行分配，唯一共同解的费用为 6，变更量为 1。两份报告均通过 Lean 实例核验和独立进程重放。费用与变更量只作记录，未证明业务最优性。
 
-[绑定测试](../tests/test_fixed_binding.py)覆盖条款改名、版本漂移、单位不符、漏掉冗余锁定行和情景替换。由原业务条款得到固定模型仍依赖 Python 枚举，Lean 核验范围限于投影后的命题。未授权发布。
+[绑定测试](../tests/test_fixed_binding.py)覆盖条款改名、版本漂移、单位不符、漏掉冗余锁定行和情景替换。[Lean](../formal/ORProof/Delivery.lean)另从订单原文和宿主声明核对每一行、全部投影点的逐情景判断和双向恢复，证明原分配有共同见证或无解。两份 Python 模型同时漏掉冗余锁定行仍被拒绝。可行分配计数由 Python 枚举。条款解释与授权仍需外部核对，未授权发布。
 
 **统一任务的首批四份报告已在独立进程中重放。** [同一编译器](../core/revision.py)装配两种目标方向，两题之间只切换声明、程序、引理和数据。编译、执行、生成义务及 Lean 核验没有按题名分派。已保存原始声明与[修订输入](guides/agent.md#14-用任务声明提交修订)。用[命令指南](guides/commands.md#260-编译修订和重放统一任务)可重新生成对象索引、原文对应、未证目标、独立回执及其摘要。
 
 - **双机调度。** 原评分在三个单位工时下产生 `[0,1,0]`，改评分得到 `[1,0,1]`。两者完工时间都是 2。另保留原评分，只将参照从 2 降到 1，Lean 核对 8 个赋值并确认同一决策由满足变成违反。46 个程序目标仍待核验。
 - **背包。** 调换递归式中最大值的两个参数后，决策和实例命题不变。本地复用实例核验，冷重放重验两次。新列序下最优值仍为 15。独立检查 32 个赋值及逆映射，旧决策不可行，恢复后的向量为 `[0,1,0,1,1]`。61 个程序目标仍待核验。
-- **证据边界。** [测试](../tests/test_revision.py)覆盖换契约、跨题回执、重复父版本、越权、漏容量、反方向、错误列映射和引理缺前提。Lean 检查有限实例结论，列置换用 Python 穷举。[可信边界](detailed-design.md#271-现行任务装配接口)仍包含输入翻译、解释器与单位含义。
+- **证据边界。** [测试](../tests/test_revision.py)覆盖换契约、跨题回执、重复父版本、越权、漏容量、反方向、错误列映射和引理缺前提。[Lean 向量核验器](../formal/ORProof/VectorTask.lean)独立读取问题、数据与契约，核对定型项、所有决策上的求值、最优值、参照与判定。保留旧定型项同时修改源约束、动作量词、参照、数据或方向时均被拒绝。空向量与等价有理数另有正例。列置换仍由 Python 穷举。[可信边界](detailed-design.md#551-从二元向量模型重建实例命题)包括宿主传入、解码、项提取、模块生成、解释执行与单位含义。
+
+**[局部引理增量核验](detailed-design.md#542-统一任务的局部引理)已接入两题。** 下列数字只计本次路径生成器交给 Lean 核对的条件命题，不包括实例最优性、源输入对应或整个程序的正确性。独立重放禁用缓存并逐条比较依赖和结果。
+
+- **双机调度改变同分偏好。** 复用 14 条，重验 1 条，冷重放重验全部 15 条。必须核对新评分下的选择条件。全动作假设下的两条后继路径不依赖评分。
+- **背包交换递归最大值的参数。** 复用 24 条，重验 2 条，冷重放重验全部 26 条。修改处的索引和返回契约需要重验。`Best` 与调用它的 `Pack` 均不能沿用旧实现的整体结论。
+
+[反例测试](../tests/test_local_proofs.py)把守卫改成恒假，动作存在性保持未证。改用固定选择器后，评分变化还会使后继路径的原有依据失效。把递归调用改成不前进时，度量严格下降无法证明。引理复用仅限同一会话，未证条件和被反驳的实例判定均重新核验。
 
 **[有界整数固定决策](language/modeling.md#4-有界整数与固定决策)已有首条从输入到 Lean 的对应检查。** [定型项与源求值](../core/semantics.py)、[Lean 语义](../formal/ORProof/Semantics.lean)和[独立重放](../formal/semantics.py)覆盖下列实例。[验收测试](../tests/test_semantics.py)包含主动绕过 Python 差分、让候选和证明共同漏行、用可行性替换最优性等负例。字节传入、解码、项提取及模块构造仍需信任，程序细化和实际采用保持开放。
 
@@ -281,7 +290,7 @@ Table 2-2-1. 算法搜索、Agent 与扩展的代表性证据。
 | R13 | 结构搜索 | 部分 | [patches.py](../core/synthesis/patches.py)、[schedule_search.py](../library/schedule_search.py) | [new_subroutine_and_score_without_proof_rule](../tests/test_synthesis.py)、[original_locations_and_lean_recheck](../tests/test_schedule_rewrites.py) | [permutation](../formal/ORProof/Indexed.lean) | 扫描补丁由 Agent 提交，独立发现未验收 |
 | R14 | 反例筛选 | 案例核验 | [queue.py](../core/synthesis/queue.py) | [real_counterexample_does_not_transfer_to_repaired_program](../tests/test_synthesis.py)、[abstract_violation_cannot_reject](../tests/test_synthesis.py) | - | 仅按已重放的具体失败排除当前程序 |
 | R15 | 冻结与选择 | 案例核验 | [evaluation.py](../core/synthesis/evaluation.py)、[rounds.py](../core/synthesis/rounds.py)、[branch_search.py](../core/synthesis/branch_search.py)、[branch_trial.py](../frontends/branch_trial.py)、[face_trial.py](../frontends/face_trial.py) | [kernel_freeze_then_evaluate](../tests/test_selection.py)、[no_retuning_or_repeated_evaluation](../tests/test_selection.py)、[no_sufficient_parameter_keeps_class_open](../tests/test_selection.py)、[selector_blind_to_names_incumbent_and_identity](../tests/test_branch_trial.py)、[pause_repair_cold_replay_and_goal](../tests/test_branch_trial.py)、[registered_minimum_with_unresolved_leaves](../tests/test_branch_trial.py)、[forged_decision_or_evidence_fails](../tests/test_branch_trial.py)、[frozen_extension_restore_and_replay](../tests/test_face.py)、[rank_deficient_registered_input](../tests/test_face.py) | - | 同一宿主轮次内隔离留出评价，独立盲测仍需数据保管 |
-| R16 | 增量重验 | 案例核验 | [derivation.py](../core/derivation.py)、[incremental.py](../formal/incremental.py)、[recheck.py](../core/recheck.py)、[obligations.py](../formal/obligations.py)、[branch_cache.py](../formal/branch_cache.py) | [single_leaf_and_ancestor_closure](../tests/test_branch_review.py)、[only_goal_rule_and_cut](../tests/test_branch_review.py)、[direction_and_cold](../tests/test_branch_review.py)、[failed_replay_and_timeout_do_not_commit](../tests/test_branch_review.py)、[withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py)、[score_rebind_and_cold_agree](../tests/test_recheck.py)、[task_and_rule_invalidation_against_cold](../tests/test_recheck.py)、[regression_inputs_follow_actual_revision](../tests/test_recheck.py)、[original_domain_and_accounting](../tests/test_separation.py)、[cold_and_incremental](../tests/test_obligations.py) | [finite_total](../formal/ORProof/Separation.lean)、[Within](../formal/ORProof/Paths.lean) | 标量循环可跨评分复用完整模块，整数分支可按实际依赖重验。跨进程仍需重放 |
+| R16 | 增量重验 | 案例核验 | [derivation.py](../core/derivation.py)、[incremental.py](../formal/incremental.py)、[recheck.py](../core/recheck.py)、[obligations.py](../formal/obligations.py)、[branch_cache.py](../formal/branch_cache.py)、[dependencies.py](../core/dependencies.py)、[local_goals.py](../formal/local_goals.py)、[local_proofs.py](../formal/local_proofs.py) | [single_leaf_and_ancestor_closure](../tests/test_branch_review.py)、[only_goal_rule_and_cut](../tests/test_branch_review.py)、[direction_and_cold](../tests/test_branch_review.py)、[failed_replay_and_timeout_do_not_commit](../tests/test_branch_review.py)、[withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py)、[score_rebind_and_cold_agree](../tests/test_recheck.py)、[task_and_rule_invalidation_against_cold](../tests/test_recheck.py)、[regression_inputs_follow_actual_revision](../tests/test_recheck.py)、[original_domain_and_accounting](../tests/test_separation.py)、[cold_and_incremental](../tests/test_obligations.py)、[cold_replay_checks_prior_proof_and_never_trusts_local_cache](../tests/test_revision.py)、[guard_changes_reachability_and_pending_is_never_reused](../tests/test_local_proofs.py)、[cycle_and_callers_lose_implementation_even_when_interface_survives](../tests/test_local_proofs.py)、[score_is_a_dependency_of_fixed_successors_only](../tests/test_local_proofs.py) | [finite_total](../formal/ORProof/Separation.lean)、[Within](../formal/ORProof/Paths.lean) | 标量循环和整数分支已支持增量重验。统一任务可复用局部条件命题，过程组合与完整路径覆盖仍待证明。跨进程重放全部证据 |
 | R17 | 结构化反馈 | 案例核验 | [agent.py](../frontends/agent.py)、[inspection.py](../core/synthesis/inspection.py)、[feedback.py](../core/feedback.py)、[synthesize.py](../frontends/synthesize.py)、[frontends/gap.py](../frontends/gap.py)、[gap_session.py](../frontends/gap_session.py)、[branch_agent.py](../frontends/branch_agent.py) | [hole_blocks_only_reached_path](../tests/test_program.py)、[forged_checkpoint_and_changed_host](../tests/test_synthesis.py)、[repair_from_patch_pointer](../tests/test_agent.py)、[second_domain_json_lines](../tests/test_agent.py)、[local_rank_failure_has_trace_context_and_blocked_parent](../tests/test_repair.py)、[json_only_repair_split_run](../tests/test_repair.py)、[agent_alternative](../tests/test_separation.py)、[budget_missing_premises_and_exhaustion](../tests/test_gap.py)、[two_hosts_cross_process_match_uninterrupted](../tests/test_gap_session.py)、[json_repair_check_undo_restart](../tests/test_branch_agent.py)、[p0033_fixed_lower_goal](../tests/test_branch_agent.py) | [targets](../formal/ORProof/Gap.lean) | 已用结构化消息修复循环递减失败和分支行乘子错误，其他失败类型仍需单独验证 |
 | R18 | 权限与修订 | 案例核验 | [patches.py](../core/synthesis/patches.py)、[agent.py](../core/agent.py)、[journal.py](../core/journal.py)、[core/synthesis/gap.py](../core/synthesis/gap.py)、[verified_journal.py](../core/verified_journal.py)、[branch_policy.py](../core/synthesis/branch_policy.py) | [locked_sites_local_writes_and_types](../tests/test_synthesis.py)、[seed_and_independent_revision](../tests/test_synthesis.py)、[permission_and_scope_failures_are_atomic](../tests/test_agent.py)、[conflict_after_undo_and_concurrent_apply](../tests/test_agent.py)、[branch_history_and_detached_snapshots](../tests/test_agent.py)、[helper_cannot_expand_caller_reads](../tests/test_agent.py)、[cross_process_replay_runs_checker](../tests/test_recheck.py)、[restore_replays_lean_and_withholds_unavailable_proof](../tests/test_recheck.py)、[authority](../tests/test_separation.py)、[untrusted_scope_ratio_and_parent](../tests/test_gap.py)、[cross_host_policy_and_writer](../tests/test_gap_session.py)、[locked_contract_stale_and_interruption](../tests/test_branch_agent.py)、[splits_are_charged_and_recovery_never_solves](../tests/test_branch_agent.py)、[weaker_certificate_preserves_active_bound](../tests/test_branch_agent.py) | - | 撤销不退回已用额度，文件保管和外部检查点仍依赖宿主 |
 | R19 | 冻结核心扩展 | 部分 | [program.py](../frontends/program.py)、[vector.py](../formal/vector.py)、[search.py](../core/program/search.py)、[runtime.py](../core/program/runtime.py) | [exact_and_matching_all_graphs_against_frozen_oracle](../tests/test_p7_unweighted.py)、[bad_guard_repeats_edge_and_breaks_rank](../tests/test_p7_unweighted.py)、[mathematical_step_missing_endpoint_fails_lean](../tests/test_p7_unweighted.py)、[search_preferred_runs_with_universal_proofs](../tests/test_p7_unweighted.py)、[wrong_update_or_stronger_bound_cannot_use_matching_rules](../tests/test_p7_unweighted.py)、[min_to_max_breaks_balance_and_generated_theorem](../tests/test_p7_weighted.py) | [sound](../formal/ORProof/Loop.lean) | [精确法](../examples/p7/cover/exact.orp)与[匹配法](../examples/p7/cover/matching.orp)共用[模型](../examples/p7/cover/model.json)。[连接引理](../library/p7/Link.lean)在第二轮冻结后核验，仍需未见问题验收 |
@@ -377,9 +386,9 @@ Git 树 `c73594aca1681cd7bfe37830ceb17a1afa0ad910` 的 31 项选址测试通过�
 
 ## 5. 安全需求台账
 
-**35 项待验收，正式通过 0 项。** 28 项可定位到相关测试，1 项可定位到 Lean 公理审查实现，6 项待补直接证据。此前运行通过的 27 个测试之外，S13 新增程序注释和弱化引理前提的负例，已在统一任务测试中通过。部分测试只验证其中一个条件。待验收表示缺完整复核记录，不能据此推断测试失败或能力已具备。
+**35 项待验收，正式通过 0 项。** 31 项可定位到相关测试，1 项可定位到 Lean 公理审查实现，3 项待补直接证据。此前运行通过的 27 个测试之外，S13 新增程序注释和弱化引理前提的负例，已在统一任务测试中通过。部分测试只验证其中一个条件。待验收表示缺完整复核记录，不能据此推断测试失败或能力已具备。
 
-**M1 首验 17 项。** 其中 S18、S21、S24 缺少直接证据。优先验证执行环境阻止越界、输入只保留批准字段、日志与导出包不出现敏感原文。其余 14 项仍需按同一冻结版本补齐正反例和复核记录。
+**M1 首验 17 项。** 17 项均已有证据入口。S18、S21、S24 新增[受限实例测试](../tests/guarded_linux.py)。下一步在同一冻结版本上逐项登记正反例、实际影响、信任前提和独立复核结论。
 
 [外部查询测试](../tests/test_stream.py)检查求解接口收到的字段，可作为 S23 的前期参考。它没有核对数据分级、外发目的地与授权，仍列为待补。
 
@@ -391,17 +400,17 @@ Table 5-1-1. 数学与证明安全。
 
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| S01 | 命题绑定 | M1 | [test_independent_kernel](../tests/test_semantics.py) | 扩展到各前端和族级程序 | 待验收 |
+| S01 | 命题绑定 | M1 | [test_independent_kernel](../tests/test_semantics.py)、[test_source_reconstruction_rejects_consistent_but_wrong_host_translation](../tests/test_revision.py) | 扩展到各前端和族级程序 | 待验收 |
 | S02 | 公理审查 | M1 | [audit](../formal/ORProof/Audit.lean) | 对所有签发入口验证同一策略 | 待验收 |
 | S03 | 结论范围 | M2 | [test_runtime_coverage_is_not_a_family_proof](../tests/test_obligations.py) | 覆盖递归、嵌套程序和多出口 | 待验收 |
-| S04 | 失效传播 | M1 | [test_withdrawn_rule_blocks_generator_not_other_algorithms](../tests/test_branch_methods.py) | 核对跨任务缓存与传递撤销 | 待验收 |
-| S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py) | 逐个检查后端失败出口 | 待验收 |
+| S04 | 失效传播 | M1 | [test_withdrawn_rule_blocks_generator_not_other_algorithms](../tests/test_branch_methods.py)、[test_cycle_and_callers_lose_implementation_even_when_interface_survives](../tests/test_local_proofs.py) | 核对跨任务缓存与传递撤销 | 待验收 |
+| S05 | 核验失败 | M1 | [test_timeout_and_forged_receipt](../tests/test_refinement.py)、[test_interruption_scope_and_report_mutation](../tests/test_local_proofs.py) | 逐个检查后端失败出口 | 待验收 |
 
 Table 5-1-2. 建模与语义安全。
 
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| S06 | 硬规则完整性 | M1 | [test_omissions](../tests/test_semantics.py) | 跨题复核冗余消去与遗漏 | 待验收 |
+| S06 | 硬规则完整性 | M1 | [test_omissions](../tests/test_semantics.py)、[test_lean_checks_original_even_when_both_projection_copies_agree](../tests/test_fixed_binding.py) | 扩展到其他变换，复核合法冗余消去 | 待验收 |
 | S07 | 类型与数值 | M1 | [test_domain_and_cost](../tests/test_semantics.py) | 增加单位换算与舍入边界负例 | 待验收 |
 | S08 | 量词与信息 | M1 | [test_shared_decision](../tests/test_semantics.py) | 联合测试时点、量词与情景变更 | 待验收 |
 | S09 | 变换方向 | M2 | [test_relaxation_never_implies_recovery](../tests/test_symbolic_map.py) | 检查组合变换和近似损失 | 待验收 |
@@ -423,7 +432,7 @@ Table 5-1-4. 运行时与扩展安全。
 | --- | --- | --- | --- | --- | --- |
 | S16 | 输入边界 | M1 | [test_bad_frames_do_not_pollute_stream](../tests/test_agent.py) | 覆盖超限模型、深层表达式与证书 | 待验收 |
 | S17 | 资源预算 | M2 | [test_failed_attempt_cannot_refund_split](../tests/test_branch_agent.py) | 加入进程树限额与清理测试 | 待验收 |
-| S18 | 执行隔离 | M1 | 待补 | 在受限宿主验证隔离和拒绝日志 | 待验收 |
+| S18 | 执行隔离 | M1 | [test_isolated_interpreter](../tests/guarded_linux.py)、[test_isolated_lean](../tests/guarded_linux.py) | 独立宿主复核运行权限、超限终止和拒绝记录 | 待验收 |
 | S19 | 扩展来源 | M2 | [test_no_hidden_executable_in_an_extension](../tests/test_preflight.py) | 覆盖依赖链、加载前复查与撤回 | 待验收 |
 | S20 | 故障隔离 | M2 | [test_timeout_must_not_continue_another_repair](../tests/test_dispatch.py) | 增加进程异常退出和跨任务重启 | 待验收 |
 
@@ -431,10 +440,10 @@ Table 5-1-5. 数据安全与隐私。
 
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
-| S21 | 数据准入 | M1 | 待补 | 登记字段用途并验证超范围拒收 | 待验收 |
+| S21 | 数据准入 | M1 | [test_grant_scope_and_dates](../tests/test_guarded.py)、[test_data_links_drift_and_extra_fields](../tests/guarded_linux.py) | 复核独立授权来源、字段必要性和动态撤权 | 待验收 |
 | S22 | 数据隔离 | M3 | 待补 | 用两组隔离身份核对共享存储 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
-| S24 | 日志最小化 | M1 | 待补 | 检查异常输出和导出包残留 | 待验收 |
+| S24 | 日志最小化 | M1 | [test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py) | 复核宿主日志保管和其他导出通道的原文残留 | 待验收 |
 | S25 | 保留与删除 | M5 | 待补 | 核对删除、备份恢复和证据失效 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
@@ -500,16 +509,40 @@ def check(spec, ledger, plan):
         if evidence == "待补":
             assert status != "通过", key
             continue
-        label, link = evidence[1:-1].split(separator)
-        path = Path("docs", link)
-        assert path.is_file(), key
-        if path.suffix == ".py":
-            tree = ast.parse(path.read_bytes())
-            assert any(isinstance(n, ast.FunctionDef) and n.name == label
-                       for n in ast.walk(tree)), key
-        elif path.suffix == ".lean":
-            assert "def " + label + " " in path.read_text(encoding="utf-8"), key
+        for item in evidence.split("、"):
+            assert item.startswith("[") and item.endswith(")") and item.count(separator) == 1, key
+            label, link = item[1:-1].split(separator)
+            path = Path("docs", link)
+            assert path.is_file(), key
+            if path.suffix == ".py":
+                tree = ast.parse(path.read_bytes())
+                assert any(isinstance(n, ast.FunctionDef) and n.name == label
+                           for n in ast.walk(tree)), key
+            elif path.suffix == ".lean":
+                assert "def " + label + " " in path.read_text(encoding="utf-8"), key
     print("S01-S35", Counter(r[-1] for r in entries))
 
 check(read("requirements"), read("development-status"), read("implementation-plan"))
 ```
+
+### 5.3 M1 的本地复核范围
+
+**2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。第 5.1 节的 M1 行引用了 23 个 Python 用例。23 个用例全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
+
+**S02 单独检查。** 在同一份干净副本中构建 Lean 后，分别核对无额外公理和依赖未批准公理的同名声明。本次前者返回 `accepted`，后者返回 `forbidden_axiom` 并定位到 `unofficial`。下面的代码复核前者被接受，后者被[公理审查](../formal/ORProof/Audit.lean)拒绝。
+
+```python
+from formal import kernel
+
+kernel.build(kernel.ROOT)
+cases = [
+    ("theorem probe : True := True.intro", "accepted"),
+    ("axiom unofficial : True\ntheorem probe : True := unofficial", "forbidden_axiom"),
+]
+for body, expected in cases:
+    source = "import ORProof.Audit\n" + body + "\nrun_cmd ORProof.audit `probe\n"
+    status, axioms, log = kernel.check_module(kernel.ROOT, source, ["probe"])
+    assert status == expected, status
+```
+
+此次仅核对列出的测试与两条声明。没有独立评估者签发记录，也没有复核所有后端、真实业务授权或动态撤权。各项仍按第 5.1 节登记的缺口跟踪。

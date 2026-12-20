@@ -53,6 +53,8 @@ def project(spec, binding):
             "/buckets", "two ordered normal periods then purchase buckets", "outside profile")
     _expect(len(base.orders) <= 12 and len(base.buckets) <= 16 and max(base.demand) <= 4095,
             "/orders", "bounded projection", "oversized")
+    _expect(not any(any(row[2:]) for row in base.locked), "/locked",
+            "no commitments in excluded purchase buckets", "purchase lock")
     fields(binding["rules"], "/transforms/0/rules", ROLES)
     for role, rule in zip(ROLES, base.rules):
         expected = dict(key=rule.key, revision=rule.revision, digest=identity("rule", asdict(rule)))

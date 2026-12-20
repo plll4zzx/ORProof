@@ -1,4 +1,5 @@
-"""Instance-only Lean evidence. The interpreter and the input translation remain trusted."""
+"""Instance-only Lean evidence with independent source checks for integer vectors."""
+from copy import deepcopy
 from fractions import Fraction
 from math import lcm
 
@@ -6,7 +7,7 @@ from core.analysis import compare
 from core.math import Diagnostic, canonical, identity
 from core.problem.domain import decision_domain
 from core.revision import require
-from formal import kernel
+from formal import kernel, vector_task
 from formal.analysis import Encoder, _literal
 
 
@@ -123,15 +124,21 @@ def render(current, execution):
             "contract and independent comparison agree", "different")
     prove("verifiedExit" if met else "violatedExit", statement if met else f"¬ ({statement})")
     lemma = apply_lemma(current, encoder, best, lines, names) if met else None
+    source_check = None
+    if vector_task.applies(current):
+        source_check = vector_task.attach(current, lines, names, encoder, point, comparison,
+                                          claimed, best, ref, met, unit)
     lines.extend("run_cmd ORProof.audit \u0060"+name for name in names)
     return "\n".join(lines)+"\n", names, dict(
         status="proved" if met else "refuted", scope="instance_decision", direction=model.direction,
         objective=canonical(value), optimum=canonical(optimum), benchmark=canonical(benchmark),
-        point=point, checked_points=comparison.total, unit=unit, lemma=lemma)
+        point=point, checked_points=comparison.total, unit=unit, lemma=lemma, source_check=source_check)
 
 
-def verifier(*, cold=False):
+def verifier(*, cold=False, work=None):
     """Only certificates produced in this verification pass can be reused."""
+    from formal.local_proofs import LocalSession, environment
+    paths = LocalSession(cold=cold, work=work)
     session = None if cold else {}
 
     def verify(current, execution):
@@ -140,20 +147,29 @@ def verifier(*, cold=False):
         except (IndexError, KeyError, AttributeError, TypeError, NotImplementedError) as exc:
             raise Diagnostic("E_CAPABILITY", "/proof", "supported finite terms", type(exc).__name__) from exc
         # Ephemeral, producer-local cache. No imported report can populate this.
-        key = (current.task_ref, current.instance.id, current.analysis.id, code, tuple(names))
+        version = kernel.build(kernel.ROOT)
+        env = environment(version)
+        key = (current.task_ref, current.instance.id, current.analysis.id, code, tuple(names),
+               identity("verification-environment.v1", [env, result["source_check"]]))
         if session is not None and key in session:
-            version, axioms = session[key]
+            axioms = deepcopy(session[key])
         else:
-            version = kernel.build(kernel.ROOT)
+            if result["source_check"]:
+                build = kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask")
+                if build.returncode:
+                    raise RuntimeError(build.stdout[-1200:])
             status, axioms, log = kernel.check_module(kernel.ROOT, code, names)
             if status != "accepted":
                 raise Diagnostic("E_KERNEL", "/proof", "instance declarations and audit", log[-1500:])
-            if session is not None:
-                session[key] = version, axioms
+            if session is not None and result["status"] == "proved":
+                session[key] = deepcopy(axioms)
+        if not current.projection:
+            result["local"] = paths.check(current, env)
         result.update(task=current.task_ref, revision=current.id, contract=current.analysis.contract.id,
                       instance=current.instance.id, subject=current.revision.program.bind(current.analysis).id,
                       reference=current.analysis.reference_id, module=kernel.digest(code), toolchain=version,
-                      axioms=axioms, family="open", execution="trusted_interpreter", translation="trusted")
+                      axioms=axioms, family="open", execution="trusted_interpreter",
+                      translation="lean_vector_instance" if result["source_check"] else "trusted")
         return dict(result, id=identity("orproof.instance-exit.v1", result))
 
     return verify

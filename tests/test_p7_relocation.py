@@ -14,6 +14,18 @@ class DocumentationMigration(TestCase):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         self.assertEqual(PIN, moved.CURRENT)
         self.assertEqual(freeze._stamp(lock["files"]), moved.CURRENT)
+        local = moved.local_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(local), moved.LOCAL_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-local.lock.json").read_bytes()),
+                         dict(lock, files=local, id=moved.LOCAL_PIN))
+        inputs = moved.input_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(inputs), moved.INPUT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-inputs.lock.json").read_bytes()),
+                         dict(lock, files=inputs, id=moved.INPUT_PIN))
+        scope = moved.scope_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(scope), moved.SCOPE_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-scopes.lock.json").read_bytes()),
+                         dict(lock, files=scope, id=moved.SCOPE_PIN))
         task = moved.task_inventory(lock["files"])
         self.assertEqual(freeze._stamp(task), moved.TASK_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-tasks.lock.json").read_bytes()),
@@ -112,7 +124,7 @@ class DocumentationMigration(TestCase):
 
     def test_unreviewed_development_edits(self):
         inventory, _ = freeze.inventory(ROOT)
-        for name in [*moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND, *moved.BRANCH_METHODS, *moved.FACE_LINK, *moved.FACE_TRIAL, *moved.BRANCH_TRIAL,
+        for name in [*moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND, *moved.BRANCH_METHODS, *moved.FACE_LINK, *moved.FACE_TRIAL, *moved.BRANCH_TRIAL,
                      *moved.BRANCH_TRIAL_EDITS, *moved.BRANCH_AGENT,
                      *moved.BRANCH_REVIEW, *moved.BRANCH_REVIEW_EDITS, *moved.BRANCH_BOUND,
                      *moved.SYMBOLIC_MAP, *moved.SYMBOLIC_MAP_EDITS,
@@ -129,7 +141,7 @@ class DocumentationMigration(TestCase):
 
     def test_recent_sources_cannot_be_omitted_in_historical_reconstruction(self):
         files = json.loads((ROOT / freeze.LOCK).read_bytes())["files"]
-        for name in (*moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND):
+        for name in (*moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND):
             with self.subTest(name=name), self.assertRaises(Mismatch):
                 moved.methods_inventory({key: value for key, value in files.items() if key != name})
 

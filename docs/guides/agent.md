@@ -196,3 +196,17 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 `orproof.revise.v1` 的 `task` 和 `base` 分别取当前任务和父修订标识。`edits` 是同次提交的操作列表，每个位置最多修改一次。批次最多 32 次修订。重用旧父版本、越权位置或未经核对的引用都会使整次调用失败。若宿主需要改变契约或输入，重新装配任务，再从新任务的根修订开始。
 
 读报告时先看 `history` 中失效、新增和保留的目标。`same_instance_claim` 只表示相邻修订的证明模块和决策相同。`proof.lemma` 指向本次实际使用的引理版本。检查 `execution.status` 和 `proof.status` 区分执行、证明与反例，不能仅凭 `replayed` 将未解目标标为通过。
+
+核对[源输入回执](../language/proofs.md#9-统一任务的源输入回执)时，向量任务读取 `proof.source_check`，两期排程读取 `proof.original`。`sourceExit` 也可证明一次违例，须结合 `proof.status` 解读。排程无共同解时，`originalExit` 证明无解，不能据此逐情景换解或启动采购。
+
+修订后先查看 `history[].dependencies` 中哪些过程实现受影响，再读[局部引理回执](../language/proofs.md#10-局部引理与失效范围)。按 `changed[].causes` 找到改动的语句或接口。对 `retry` 中的目标读取 `proof.local.goals` 的假设和结论。若没有可选动作，先看 `progress_or_fallback`。即使选择器在“存在合法动作”这一前提下成立，也不能替代动作存在性证明。
+
+## 15. 请求受限核验
+
+由宿主按[受限环境步骤](commands.md#263-在受限环境中核验实例)部署。Agent 只提交一份 JSON 请求。不得指定文件、命令、密钥或用户身份。下例选择宿主已批准的修订序列。
+
+```json
+{"schema":"orproof.guarded-request.v1","case":"schedule","purpose":"verify_instance","operation":"run","expect":null}
+```
+
+收到 `verified` 后先检查 `claim`，它可以是 `proved` 或 `refuted`。要复核同一结论，保留原始 `evidence`，把 `operation` 改成 `replay`，将该标识填入 `expect`。`replayed` 表示完整报告与原证据相符。`rejected` 时按授权或版本问题交由宿主处理，禁止回退到普通命令。任何状态均不授予外发、修改或采用权限。

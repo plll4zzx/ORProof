@@ -1,0 +1,48 @@
+{
+  "schema": "orproof.grants.v1",
+  "project": "orproof",
+  "actor": "research",
+  "purpose": "verify_instance",
+  "cases": {
+    "schedule": {
+      "owner": "orproof",
+      "source": "synthetic",
+      "purpose": "verify_instance",
+      "from": "2026-01-01T00:00:00Z",
+      "until": "2030-01-01T00:00:00Z",
+      "task": {
+        "path": "examples/tasks/schedule.json",
+        "sha256": "43dfb5e6118aba335a34b4e7b804412a24808badae0fb4e2e05f1c62654c9319"
+      },
+      "changes": {
+        "path": "examples/tasks/schedule-changes.json",
+        "sha256": "e28f6203853477dcfd9b410e36e8dc452e7aa96382a3ac003dd348ad20b5b19d"
+      },
+      "fields": [
+        "/n",
+        "/p/*"
+      ]
+    },
+    "pack": {
+      "owner": "orproof",
+      "source": "synthetic",
+      "purpose": "verify_instance",
+      "from": "2026-01-01T00:00:00Z",
+      "until": "2030-01-01T00:00:00Z",
+      "task": {
+        "path": "examples/tasks/pack.json",
+        "sha256": "5ee5b834d1a167705be5c1bb0cf4ee2c37f0b50d78250235230061aa4056935c"
+      },
+      "changes": {
+        "path": "examples/tasks/pack-changes.json",
+        "sha256": "7ea8b1600e989638f7565a86fccf6bab82746f277b23c36b571b79d5e035b250"
+      },
+      "fields": [
+        "/capacity",
+        "/n",
+        "/v/*",
+        "/w/*"
+      ]
+    }
+  }
+}

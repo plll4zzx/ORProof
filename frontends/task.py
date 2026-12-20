@@ -5,6 +5,7 @@ from pathlib import Path, PurePosixPath
 import re
 from subprocess import TimeoutExpired
 
+from core.dependencies import compare_graphs, compare_local
 from core.math import Diagnostic, fields, identity, load, loads
 from core.program import run
 from core.revision import SCHEMA, assemble, require
@@ -55,8 +56,9 @@ def compile_task(root, manifest):
         require(type(chain) is list and len(chain) == 1 and type(chain[0]) is dict
                 and type(chain[0].get("schema")) is str and chain[0]["schema"] in adapters,
                 "E_CAPABILITY", "/transforms", "registered projection", "unverified chain")
-        projection = bind(manifest, modules, sources["problem"], adapters[chain[0]["schema"]])
-    return assemble(manifest, modules, spans, projection=projection)
+        projection = bind(manifest, modules, sources, adapters[chain[0]["schema"]])
+    return assemble(manifest, modules, spans, projection=projection,
+                    documents=tuple((k, sources[k]) for k in ("problem", "instance", "contract")))
 
 
 def match(expected, actual, path):
@@ -64,7 +66,7 @@ def match(expected, actual, path):
         raise Diagnostic("E_EVIDENCE", path, "independently reconstructed", "different")
 
 
-def execute(root, manifest, changes, *, saved=None, prove=False):
+def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False):
     require(type(changes) is list and len(changes) <= 32, "E_BUDGET", "/changes", "up to 32 edits", "invalid")
     current = compile_task(root, manifest)
     if saved is not None:
@@ -81,6 +83,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False):
         before, after = set(prev["goal_refs"]), set(following["goal_refs"])
         history.append(dict(parent=prev["revision_ref"], revision=current.id,
                             invalidated=sorted(before-after), introduced=sorted(after-before),
+                            dependencies=compare_graphs(prev["dependencies"], following["dependencies"]),
                             unchanged=sorted(before & after)))
     compiled = current.index()
     if saved is not None:
@@ -90,7 +93,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False):
     # Re-execute the selector from the source. Actions in the report are not hints.
     if prove:
         from formal.revision import verifier
-        verify = verifier(cold=saved is not None)
+        verify = verifier(cold=cold or saved is not None, work=work)
     prior = None
     for i, step in enumerate(revisions):
         execution = run(step.revision.program, task, step.instance)
@@ -106,6 +109,8 @@ def execute(root, manifest, changes, *, saved=None, prove=False):
         if i:
             history[i-1].update(prior_exit=prior, same_instance_claim=bool(
                 proof and prior and proof["module"] == prior["module"] and proof["point"] == prior["point"]))
+            if proof and prior and "local" in proof and "local" in prior:
+                history[i-1]["local"] = compare_local(prior["local"], proof["local"])
         prior = proof
     if saved is not None:
         match(history, saved["history"], "/history")
@@ -172,7 +177,8 @@ def main(argv=None):
             else:
                 require(args.expect is None, "E_SCOPE", "/run", "no prior digest", "unexpected")
                 changes = load(args.changes) if args.changes else []
-            report = execute(args.root, manifest, changes, saved=saved,
+            work = []
+            report = execute(args.root, manifest, changes, saved=saved, work=work,
                              prove=args.prove or saved is not None and saved.get("proof") is not None)
             if saved is None and args.report:
                 with args.report.open("x", encoding="utf8", newline="\n") as handle:
@@ -182,7 +188,7 @@ def main(argv=None):
             result = dict(status="replayed" if saved else "recorded", digest=identity(REPORT, report),
                           task=report["compiled"]["task_ref"], revision=report["compiled"]["revision_ref"],
                           execution=row["status"], output=row.get("output"), exit=row.get("exit"),
-                          proof=report["proof"], family="open")
+                          proof=report["proof"], family="open", local_work=work)
             if "projection" in row:
                 result["projection"] = row["projection"]
     except Diagnostic as exc:

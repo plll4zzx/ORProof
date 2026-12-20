@@ -6,7 +6,10 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201"
+CURRENT = "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
+LOCAL_PIN = "49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529"
+INPUT_PIN = "eb05ffd63bf07e9b2ff551999afc0cc6fea098c23a027f5a4eeb65882a5f74a0"
+SCOPE_PIN = "aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201"
 TASK_PIN = "0ac3d621d052eb391fb7476f02612755b5b3d63d70f8253a104959f3f6852403"
 STRICT_PIN = "33e575d8f4ae272d63da72946fc21dfea0afc03eee70b020043185443fee24ef"
 METHODS_PIN = "95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15"
@@ -76,7 +79,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "76b7af018a4c83a19b9536d1b6fa58766dbf7002846eecede18b62013aced1ae"
+    "8b7b3fcb4f437c9673cb9ffb27e0bc1348d683a530e2d7b6937fd0c520caa83a"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -488,7 +491,130 @@ SCOPE_EDITS = {
 }
 
 
+INPUT_SOURCES = {
+  "formal/ORProof/Delivery.lean": "9970b2a01c3b3b12a6f4629bc56c8160f820b9f4860f26eb3b50c5f0efb25da2",
+  "formal/ORProof/VectorTask.lean": "fa9430366edc482f76cf1c43617b2d26bd06fd679845ebde9fef72177a08aa09",
+  "formal/delivery.py": "34194b33c1f5718780ad85f2d8af8d516f5a175b297bd4f0c49d9c3b842af1a7",
+  "formal/vector_task.py": "5af6f1790f46221c6d60a54eb94ce0e1188cdbf32a2340c1cb6f65ab87963db1"
+}
+INPUT_EDITS = {
+    "core/fixed_binding.py": [
+        "72645133b628e5faf73f2d08bb79c92aad7c0a0688940a10216e048873194557",
+        "c972cc60ea18e2932fc0ee0c74f4321202840850de25c8ed83f2196a8f7ffe59"
+    ],
+    "core/revision.py": [
+        "4dccde3470e4f319e56c53a3d3951d4694ada58ac5ce54cf60e13f1d3271573a",
+        "cb8c538f67ca0040d75b46a7ecd989490c25d733e368a493d0a284d9ebade670"
+    ],
+    "formal/fixed_binding.py": [
+        "64ef2daab1a6fed965dbc5c8d3ac869c8dc180017a58a231456ec21b0c483550",
+        "1b7ead73e4bdde1c9fc6b620ab042e62009bfabd34de2ab12a5e38add79428b2"
+    ],
+    "formal/revision.py": [
+        "8f0dcc02d3c197ccd6eeb8b36a521048ee477112eee4b5ba64b9d14c8e748289",
+        "7029765c128bdf6a0bf9fd531f946d9f79d8b87b6f0d306d654800c0e689b8ac"
+    ],
+    "frontends/task.py": [
+        "143c4494af947cbcac7788eba6140b7009b066a05876d31f922bbc240ac4a9e3",
+        "9c4d0d3befea875012d28c9eaf8056fa5180a947066463babc93548c387d9618"
+    ],
+    "library/allocation/projection.py": [
+        "cb5363532065511de1e1fa83a202e79dbb6af92b9209e03d7dea0b3c33aab5f5",
+        "cff0a8c8a46c57f351bb305f36a855d87b65d4294aca5c05577fd95caa2f6029"
+    ],
+    "tests/test_fixed_binding.py": [
+        "2f0b1eeb8ffcd4e3f92de478d113a4305ed92af9e009e7e3ce4f4171b7b09be9",
+        "aa7c27d72ff32f178ddb0dd63f28e388cb04e01ab810c589d01f94c61474e6ec"
+    ],
+    "tests/test_revision.py": [
+        "4b238ac07af54f3c5b9cf463d85d81ec5d4bde22031e944dda3367858aa33839",
+        "86262f3708f609141a51e1caa611d5f2ab7c624f7398004d5c10bde80ac87c9c"
+    ]
+}
+
+
+LOCAL_SOURCES = {
+  "core/dependencies.py": "2e66ee430d931bf2885768166f0f1a3d9b02b5f12c4774ef07dc79cd1205ccfb",
+  "formal/local_goals.py": "817b0448bc5da38e6ab8b2cfdb68cca80d11b50556af77f0dabca3f209481b70",
+  "formal/local_proofs.py": "d5fd948f8a2b0e0bd948e3d2c5c8141aeb877bf746985efa9629f0ce92539e43",
+  "tests/test_local_proofs.py": "ab443adf608ac6de78de5b372d5394292c3227cf6e4d0617fe6aad942c4f5f14"
+}
+LOCAL_EDITS = {
+    "core/revision.py": [
+        "cb8c538f67ca0040d75b46a7ecd989490c25d733e368a493d0a284d9ebade670",
+        "a200a1ca557defca7dd38fd1141faf59abeaad4de751479a5c3cdd1d9e57b0fe"
+    ],
+    "formal/revision.py": [
+        "7029765c128bdf6a0bf9fd531f946d9f79d8b87b6f0d306d654800c0e689b8ac",
+        "6438970cd895d5c3ff8e0af9d316b3c66435a868fe275749d832da1d4a10136f"
+    ],
+    "frontends/task.py": [
+        "9c4d0d3befea875012d28c9eaf8056fa5180a947066463babc93548c387d9618",
+        "c6b4176f5b6143d7a9308f87e53acc9207cc0192843b06c13ff2623d1b4d33fc"
+    ],
+    "tests/test_revision.py": [
+        "86262f3708f609141a51e1caa611d5f2ab7c624f7398004d5c10bde80ac87c9c",
+        "a53bd13a79e5bc458c1f8f982fd15c614d89abc7d096ceb300a552390614ab17"
+    ]
+}
+
+
+GUARD_SOURCES = {
+  "core/admission.py": "9f76f8b7b454a04e67bfe048f0c5afeb6c32bc51cd7ba04143d9f3db420526b0",
+  "core/isolation.py": "f253650061b5435dce33d10c3aeac3e0a59a5859f5661c5ac40092cab7bd132f",
+  "examples/guarded/policy.json": "e7804bcadc1f26f23086a2fc5c654d0256571b4a870157333e89f4008bec650f",
+  "formal/isolated.py": "24e6b57767e6b81f1a0b06d9b8e2e989f7dc49503cfa3d4b9d56ceb3f3c12a4c",
+  "frontends/guard_worker.py": "53434d7da3876641ff70d37f6da8ef212766db5618a64390b6d61cf695d091de",
+  "frontends/guarded.py": "8cc42630fef579065cd1298a357016ed3f4594354eb2b099c4d3125d52b173b6",
+  "tests/guarded_linux.py": "f86bdf729c8a2092f6b198c8a770e89be58dad83dfdf58d82a4095fd554ad0e8",
+  "tests/test_guarded.py": "b8b6affc49059d213cb8825dbeeb51c43d40c8ffeb50adb994f588c42d039568"
+}
+GUARD_EDITS = {
+    "formal/kernel.py": [
+        "8fd4f5c3b062e011bd3b95ee22af583e6b900652cf18704664d552474e4313f7",
+        "069bbaa5df7608fd91cb0671f8c89df125aca7550bf9452db0d92cc30ca31dc2"
+    ],
+    "frontends/task.py": [
+        "c6b4176f5b6143d7a9308f87e53acc9207cc0192843b06c13ff2623d1b4d33fc",
+        "e8b776b09e51986cf62ac8a59d0ca87d367d1cee8f057b804131d5b02c45cf2d"
+    ]
+}
+
+
+def local_inventory(files):
+    for name, digest in GUARD_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed guarded verification source")
+    previous = {name: digest for name, digest in files.items() if name not in GUARD_SOURCES}
+    for name, (old, new) in GUARD_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed guarded verification integration")
+        previous[name] = old
+    return previous
+
+
+def input_inventory(files):
+    files = local_inventory(files)
+    for name, digest in LOCAL_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed local obligation source")
+    previous = {name: digest for name, digest in files.items() if name not in LOCAL_SOURCES}
+    for name, (old, new) in LOCAL_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed local obligation integration")
+        previous[name] = old
+    return previous
+
+
+def scope_inventory(files):
+    files = input_inventory(files)
+    for name, digest in INPUT_SOURCES.items():
+        require(files.get(name) == digest, "/source/"+name, "missing or changed input semantics source")
+    previous = {name: digest for name, digest in files.items() if name not in INPUT_SOURCES}
+    for name, (old, new) in INPUT_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed input semantics integration")
+        previous[name] = old
+    return previous
+
+
 def task_inventory(files):
+    files = scope_inventory(files)
     for name, digest in SCOPE_SOURCES.items():
         require(files.get(name) == digest, "/source/"+name, "missing or changed scope source")
     previous = {name: digest for name, digest in files.items() if name not in SCOPE_SOURCES}

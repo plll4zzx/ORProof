@@ -1,11 +1,14 @@
 """Cross-check projected fixed decisions against the complete source delivery domain."""
 from copy import deepcopy
+from dataclasses import replace
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from core.math import Diagnostic, load
+from core.semantics import inspect, lower
+from formal import delivery, kernel
 from formal.kernel import digest
 from frontends.task import compile_task, execute
 from library.allocation.projection import project
@@ -43,6 +46,17 @@ class FixedBindingTests(TestCase):
             self.assertEqual(r["proof"]["checked_points"], 27)
             self.assertIn("meaningNow", r["proof"]["correspondence"]["axioms"])
             self.assertIn("requestedNow", r["proof"]["correspondence"]["axioms"])
+            self.assertEqual(r["proof"]["scope"], "original_common_feasibility")
+            original = r["proof"]["original"]
+            self.assertEqual(original["allocation"], manifest["imports"]["instance"]["sha256"])
+            self.assertEqual(original["submitted"], manifest["imports"]["problem"]["sha256"])
+            self.assertEqual(original["decision"], checked["decision"])
+            self.assertEqual(original["conclusion"], checked["status"])
+            self.assertEqual(original["trust"]["publication"], "withheld")
+            self.assertEqual(len(original["axioms"]), 14)
+            for key in ("rowsMatch","orderMatches","termsMatch","termMeaning","scenariosMatch",
+                        "ORProof.Delivery.exactProjection","originalDomain","actualPoint","originalExit"):
+                self.assertIn(key, original["axioms"])
             if not common:
                 self.assertIsNone(checked["decision"])
                 self.assertEqual(r["proof"]["correspondence"]["status"], "instance_infeasible")
@@ -57,6 +71,51 @@ class FixedBindingTests(TestCase):
         forged["execution"]["projection"]["decision"][0] = 0
         with self.assertRaisesRegex(Diagnostic, "/execution"):
             execute(ROOT, self.bc, [], saved=forged)
+
+    def test_lean_checks_original_even_when_both_projection_copies_agree(self):
+        # Deliberately bypass the Python source projection and execution checks.
+        b = compile_task(ROOT, self.bc).projection
+        row = execute(ROOT, self.bc, [])["execution"]
+        point = row["output"]["point"]
+        output = row["projection"]["decision"]
+        kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT, "build", "ORProof.Delivery").returncode, 0)
+
+        def rejected(binding, p=point, decision=output):
+            source, names = delivery.generate(binding, p, decision)
+            status, _, log = kernel.check_module(kernel.ROOT, source, names)
+            self.assertNotEqual(status, "accepted")
+            self.assertIn("error:", log)
+            self.assertNotIn("unknown module", log)
+            return log
+
+        altered = deepcopy(self.model)
+        for case in altered["scenarios"]:
+            case["rows"].pop()  # redundant because the deadline is stricter
+        raw = json.dumps(altered).encode()
+        ir = lower(raw)
+        self.assertEqual(inspect(raw, ir)["best"], b.summary["best"])
+        log = rejected(replace(b, proposed=raw, expected=raw, fixed=ir))
+        self.assertIn("reconstruct originalData", log)
+        changed = deepcopy(self.bc)
+        changed["transforms"][0]["scenarios"][1]["capacity"][0] = 1
+        log = rejected(replace(b, manifest_text=json.dumps(changed)))
+        self.assertIn("agrees originalData", log)
+        log = rejected(b, decision=[0] * len(output))
+        self.assertIn("flatten", log)
+        log = rejected(b, p=None, decision=None)
+        self.assertIn("box", log)
+        wrong = deepcopy(self.spec)
+        wrong["units"]["demand"] = "hour"
+        self.assertIn("unexpected demand", rejected(replace(b, allocation_text=json.dumps(wrong))))
+
+    def test_excluded_purchase_lock_is_rejected_even_when_no_common_decision(self):
+        spec = self.spec
+        spec["baseline"][1] = [1, 0, 0, 1]
+        spec["locked"][1] = [0, 0, 0, 1]
+        self.replace(self.ab, "instance", spec)
+        with self.assertRaisesRegex(Diagnostic, "/locked: E_PROJECTION"):
+            compile_task(ROOT, self.ab)
 
     def test_origin_chain_includes_implicit_constraints_and_out_of_scope_objectives(self):
         indexed = compile_task(ROOT, self.bc).index()

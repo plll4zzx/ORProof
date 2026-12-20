@@ -405,7 +405,7 @@ python -B -m unittest tests.test_p7_relocation tests.test_revision
 
 ## 32. 共同排程与扩展语义基线
 
-[当前清单](../../checks/p7.lock.json)保护 539 项。在[统一任务清单](../../tests/p7/p7-tasks.lock.json)上新增 25 项，修改任务编译器和命令入口。还原时先核对所有新增项和两处修改的摘要，再恢复前一版摘要。任何缺件或未登记的改动都使还原失败。
+[共同排程清单](../../tests/p7/p7-scopes.lock.json)保护 539 项。在[统一任务清单](../../tests/p7/p7-tasks.lock.json)上新增 25 项，修改任务编译器和命令入口。还原时先核对所有新增项和两处修改的摘要，再恢复前一版摘要。任何缺件或未登记的改动都使还原失败。
 
 ```powershell
 python -B -m checks.freeze --expect aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201
@@ -413,3 +413,36 @@ python -B -m unittest tests.test_p7_relocation tests.test_fixed_binding tests.te
 ```
 
 该清单记录开发版本。共同排程只核验合成情景，七类扩展只检查指定语义，均不代表通过里程碑验收。
+
+## 33. 从源输入核验实例命题的基线
+
+[源输入清单](../../tests/p7/p7-inputs.lock.json)保护 543 项。在[此前的 539 项](../../tests/p7/p7-scopes.lock.json)上新增两份 Lean 语义与两份回执生成器，修改八个接入和测试文件。还原历史清单前逐项检查新增和修改文件，缺失或摘要不符均拒绝。旧报告使用原版本重放，新报告记录源输入的核验范围。
+
+```powershell
+python -B -m checks.freeze --expect eb05ffd63bf07e9b2ff551999afc0cc6fea098c23a027f5a4eeb65882a5f74a0
+python -B -m unittest tests.test_p7_relocation tests.test_revision tests.test_fixed_binding
+```
+
+**回执版本差异。** 两期排程早期的有解报告生成于向量核验接入前。新版实例回执增加了 `decision.source_check` 字段，即使在投影任务中该值为空，仍会改变内层与外层标识。用本节的 543 项版本读取这份旧报告，预期在 `/proof` 返回 `E_EVIDENCE`。在独立副本中使用生成时的 `formal/revision.py`（Git `2443f8e`）可重放两份早期报告并恢复原摘要。对照期间保留了旧报告原件。正式验收仍须核对程序执行、宿主权限、外部输入及跨环境重放。
+
+## 34. 局部引理与增量重验基线
+
+[局部引理清单](../../tests/p7/p7-local.lock.json)保护 547 项。相对[源输入清单](../../tests/p7/p7-inputs.lock.json)新增依赖图、局部引理生成器、核验会话和测试，修改四个接入与回归文件。逐项核对新增和修改文件后，才能恢复原清单。
+
+```powershell
+python -B -m checks.freeze --expect 49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529
+python -B -m unittest tests.test_p7_relocation tests.test_revision tests.test_local_proofs
+```
+
+同一修订的数学结果须能在禁用缓存的独立进程中重放。已验证局部引理不代表程序族或运行实现已核验。历史回执按[此前基线](../../tests/p7/p7-inputs.lock.json)及其生成器版本重放，不能直接替代新报告。
+
+## 35. 受限核验入口基线
+
+[当前清单](../../checks/p7.lock.json)保护 555 项。相对[局部引理清单](../../tests/p7/p7-local.lock.json)新增准入、进程限制、Lean 调用、宿主与子进程、示例授权和两组测试共八项。统一任务与 Lean 核验两个入口接入冷重放及隔离通道。逐项核对变更后可复原旧清单。
+
+```powershell
+python -B -m checks.freeze --expect 2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab
+python -B -m unittest tests.test_p7_relocation tests.test_guarded
+```
+
+Windows 仅运行可移植检查。复核两个 Linux 子进程和脱敏回执时按[受限核验](../guides/commands.md#263-在受限环境中核验实例)运行全部测试。旧版报告保留原环境和摘要。

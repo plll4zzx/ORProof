@@ -78,6 +78,7 @@ class CompiledRevision:
     catalog: Catalog
     parent: object = None
     projection: object = None
+    documents: tuple = ()
 
     @property
     def id(self):
@@ -98,7 +99,7 @@ class CompiledRevision:
                 "E_SUBJECT", "/change/edits", "unchanged procedure signatures", "different")
         return CompiledRevision(self.task_ref, self.analysis, self.instance, self.space, new,
                                 self.sources, self.spans, self.units, self.library_refs, self.catalog,
-                                self.id, self.projection)
+                                self.id, self.projection, self.documents)
 
     def index(self):
         task, revision = self.analysis, self.revision
@@ -142,10 +143,12 @@ class CompiledRevision:
                     goal_refs=[g["id"] for g in goals], goals=goals, origin_map=origins,
                     trust_manifest=dict(decoding="python", typing="python", unit_check="labels_only",
                                         execution="interpreter", program_theorem="open", publication="withheld"))
+        from core.dependencies import program_graph
+        result["dependencies"] = program_graph(self)
         return self.projection.annotate(result) if self.projection else result
 
 
-def assemble(manifest, modules, spans, *, projection=None):
+def assemble(manifest, modules, spans, *, projection=None, documents=()):
     fields(manifest, "", ("schema", "imports", "editable", "units", "transforms"))
     require(manifest["schema"] == SCHEMA, "E_SCHEMA", "/schema", SCHEMA, manifest["schema"])
     require((manifest["transforms"] == []) == (projection is None), "E_CAPABILITY",
@@ -174,4 +177,4 @@ def assemble(manifest, modules, spans, *, projection=None):
     require(original.id == space.seed.program.id, "E_SUBJECT", "/program", original.id, space.seed.program.id)
     task = identity(SCHEMA, [manifest, analysis.id, instance.id, space.id, refs])
     return CompiledRevision(task, analysis, instance, space, space.seed, deepcopy(manifest["imports"]),
-                            spans, deepcopy(units), refs, catalog, projection=projection)
+                            spans, deepcopy(units), refs, catalog, projection=projection, documents=documents)

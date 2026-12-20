@@ -9,6 +9,8 @@ from core.semantics import inspect, lower
 
 @dataclass(frozen=True)
 class FixedBinding:
+    allocation_text: str
+    manifest_text: str
     proposed: bytes
     expected: bytes
     fixed: object
@@ -27,7 +29,8 @@ class FixedBinding:
         index["projection"] = self.source
         index["quantifier"] = "exists_fixed_forall"
         index["trust_manifest"].update(unit_check="source_schema_and_projection",
-                                       projection="python_exhaustive", business_optimality="open")
+                                       projection="python_exhaustive", proof_backend="lean_delivery",
+                                       business_optimality="open")
         origins = index["origin_map"]
         pos = 0
         for i, (case, rows) in enumerate(self.fixed.links):
@@ -69,14 +72,17 @@ class FixedBinding:
                     business_optimality="open", publication="withheld")
 
 
-def bind(manifest, modules, text, adapter):
+def bind(manifest, modules, sources, adapter):
     transform, = manifest["transforms"]
     original, base, roots, source = adapter.project(modules["instance"], transform)
     expected = json.dumps(original, ensure_ascii=True, separators=(",", ":")).encode()
-    proposed = text.encode("utf8")
+    proposed = sources["problem"].encode("utf8")
     fixed = lower(proposed)
     summary = inspect(expected, fixed)
     units = manifest["units"]
     wanted = dict(parameters={}, decisions={v: fixed.unit for v in fixed.order}, objective=fixed.unit)
     require(units == wanted, "E_UNIT", "/units", wanted, units)
-    return FixedBinding(proposed, expected, fixed, summary, source, base, roots, adapter)
+    # Keep the imported text, not a serialization of the Python snapshot.
+    declaration = json.dumps(manifest, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return FixedBinding(sources["instance"], declaration, proposed, expected, fixed, summary,
+                        source, base, roots, adapter)
