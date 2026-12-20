@@ -6,7 +6,7 @@
 
 ## 1. 如何判断开发进度
 
-当前开发已推进到 P5-07 的[双机调度联合搜索与紧性证明](investigation.md)，下一项是 P6-01 的基版本补丁、节点权限、错误定位和撤销。P1 至 P5 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
+当前开发已推进到 P6-01 的[Agent 修订协议](agent.md)，下一项是 P6-02 的增量依赖、反例回归、持久化与资源报告。P1 至 P5 的专项验收仍需逐条核对。P7 的冻结核心实验和 I1 的真实业务验收尚未完成。已有的双机调度和加权三角形示例属于开发集。
 
 每行使用[需求规格](requirements.md)的编号。检查器同时读取[详细设计第 10 节](detailed-design.md)的责任映射和[开发计划第 5 节](implementation-plan.md)的工作包映射。使用下面的命令查询单项、核对当前基线或运行完整回归。
 
@@ -49,8 +49,8 @@ Table 2-2-1. 算法搜索、Agent 与扩展的代表性证据。
 | R14 | 反例筛选 | 案例核验 | [queue.py](../core/synthesis/queue.py) | [real_counterexample_does_not_transfer_to_repaired_program](../tests/test_synthesis.py)、[abstract_violation_cannot_reject](../tests/test_synthesis.py) | - | 仅按已重放的具体失败排除当前程序 |
 | R15 | 冻结与选择 | 案例核验 | [evaluation.py](../core/synthesis/evaluation.py)、[rounds.py](../core/synthesis/rounds.py) | [kernel_freeze_then_evaluate](../tests/test_selection.py)、[no_retuning_or_repeated_evaluation](../tests/test_selection.py)、[no_sufficient_parameter_keeps_class_open](../tests/test_selection.py) | - | 同一宿主轮次内隔离留出评价，独立盲测仍需数据保管 |
 | R16 | 增量重验 | 部分 | [derivation.py](../core/derivation.py) | [withdrawal_reselects_independent_path_and_matches_cold_replay](../tests/test_instances.py) | - | 程序、方向和后端信任策略的全量对照待补 |
-| R17 | 结构化反馈 | 部分 | [data.py](../core/math/data.py)、[synthesize.py](../frontends/synthesize.py) | [hole_blocks_only_reached_path](../tests/test_program.py)、[forged_checkpoint_and_changed_host](../tests/test_synthesis.py) | - | Agent 只读机器报告完成修复的实验待做 |
-| R18 | 权限与修订 | 部分 | [patches.py](../core/synthesis/patches.py) | [locked_sites_local_writes_and_types](../tests/test_synthesis.py)、[seed_and_independent_revision](../tests/test_synthesis.py) | - | 统一撤销协议和历史恢复待补 |
+| R17 | 结构化反馈 | 部分 | [agent.py](../frontends/agent.py)、[inspection.py](../core/synthesis/inspection.py)、[synthesize.py](../frontends/synthesize.py) | [hole_blocks_only_reached_path](../tests/test_program.py)、[forged_checkpoint_and_changed_host](../tests/test_synthesis.py)、[repair_from_patch_pointer](../tests/test_agent.py)、[second_domain_json_lines](../tests/test_agent.py) | - | 可按机器诊断修复类型错误，运行反例到证明复验的实验待做 |
+| R18 | 权限与修订 | 案例核验 | [patches.py](../core/synthesis/patches.py)、[agent.py](../core/agent.py) | [locked_sites_local_writes_and_types](../tests/test_synthesis.py)、[seed_and_independent_revision](../tests/test_synthesis.py)、[permission_and_scope_failures_are_atomic](../tests/test_agent.py)、[conflict_after_undo_and_concurrent_apply](../tests/test_agent.py)、[branch_history_and_detached_snapshots](../tests/test_agent.py)、[helper_cannot_expand_caller_reads](../tests/test_agent.py) | - | 已核验进程内权限、分支和撤销，跨进程历史恢复待补 |
 | R19 | 冻结核心扩展 | 待实施 | - | - | - | P7 冻结后验收无权顶点覆盖 |
 | R20 | 旧版兼容 | 案例核验 | [orproof.py](../legacy/orproof.py) | [fixtures](../tests/compat/test_legacy.py)、[legacy_malformed_nodes_are_not_repaired](../tests/test_regions.py) | - | 保留双入口和既有证书的原适用域 |
 

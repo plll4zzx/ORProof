@@ -1,0 +1,200 @@
+"""A host-owned revision graph with serialized, compare-and-swap writes."""
+from collections import deque
+from copy import deepcopy
+from dataclasses import asdict
+import json
+from secrets import token_hex
+from threading import Lock
+
+from core.math import Diagnostic, fields, identity, loads
+from core.program.implementation import interpreter
+from core.synthesis.inspection import compare, goals, inspect_sites, signatures
+
+SCHEMA = "orproof.agent.v1"
+MAX_BYTES = 65536
+MAX_DEPTH = 64
+MAX_NODES = 8192
+DIAGNOSTICS = 64
+REQUESTS = {
+    "inspect": ((), ("revision", "node")),
+    "history": ((), ()),
+    "apply": (("cursor", "patch"), ()),
+    "undo": (("cursor", "task", "base"), ()),
+    "compare": (("base", "revision"), ()),
+    "explain": (("revision", "goal"), ()),
+}
+
+
+def _decode(line):
+    if len(line) > MAX_BYTES:
+        raise Diagnostic("E_BUDGET", "/", MAX_BYTES, len(line))
+    try:
+        data = loads(line.decode("utf8"))
+    except UnicodeDecodeError as exc:
+        raise Diagnostic("E_ENCODING", "/", "UTF-8", exc.start) from exc
+    todo = [(data, 1)]
+    count = 0
+    while todo:
+        value, depth = todo.pop()
+        count += 1
+        if depth > MAX_DEPTH or count > MAX_NODES:
+            raise Diagnostic("E_BUDGET", "/", [MAX_DEPTH, MAX_NODES], [depth, count])
+        if type(value) in (dict, list):
+            children = value.values() if type(value) is dict else value
+            todo.extend((child, depth+1) for child in children)
+    return data
+
+
+class Workspace:
+    """Only the host supplies the template, access policy, evaluation and rule versions."""
+    def __init__(self, space, *, writable=None, revisions=128, submissions=512, evaluation=None, rules=()):
+        self._space = deepcopy(space)
+        self._task = self._space.task
+        self._writable = frozenset(self._space.slots if writable is None else writable)
+        if not self._writable <= self._space.slots.keys():
+            raise Diagnostic("E_SITE", "/writable", list(space.slots), sorted(self._writable))
+        for key, limit in (("revisions", revisions), ("submissions", submissions)):
+            if type(limit) is not int or limit < 1:
+                raise Diagnostic("E_BUDGET", "/"+key, "positive integer", limit)
+        self._manifest = dict(task=self._task.describe(), space=space.id, writable=sorted(self._writable),
+                              interpreter=interpreter()["id"], evaluation=deepcopy(evaluation),
+                              rules=deepcopy(list(rules)), revisions=revisions, submissions=submissions,
+                              max_bytes=MAX_BYTES, max_depth=MAX_DEPTH, max_nodes=MAX_NODES,
+                              diagnostics=DIAGNOSTICS,
+                              observations=[asdict(o) for o in self._task.computation.observations])
+        self._id = identity("agent-workspace.v1", self._manifest)
+        # A process restart must not revive a command queued for a previous writer.
+        # Session identity never participates in a mathematical or program identity.
+        self._session = token_hex(16)
+        initial = self._space.seed
+        self._head = initial.id
+        self._versions = {initial.id: initial}
+        self._moves = []
+        self._submitted = 0
+        self._rejected = 0
+        self._failures = deque(maxlen=DIAGNOSTICS)
+        self._lock = Lock()
+
+    @property
+    def _cursor(self):
+        return identity("agent-cursor.v1", [self._id, self._session, self._head, len(self._moves)])
+
+    def _revision(self, key):
+        if type(key) is not str or key not in self._versions:
+            raise Diagnostic("E_REVISION", "/revision", "known revision", key)
+        return self._versions[key]
+
+    def _move(self, op, target):
+        self._versions.setdefault(target.id, target)
+        self._moves.append(dict(op=op, base=self._head, revision=target.id))
+        if op == "apply":
+            self._submitted += 1
+        self._head = target.id
+
+    def _write(self, op, data):
+        current = self._versions[self._head]
+        if data["cursor"] != self._cursor:
+            raise Diagnostic("E_STALE", "/cursor", self._cursor, data["cursor"])
+        if op == "undo":
+            if data["task"] != self._task.id:
+                raise Diagnostic("E_SCOPE", "/task", self._task.id, data["task"])
+            if data["base"] != self._head:
+                raise Diagnostic("E_STALE", "/base", self._head, data["base"])
+            if current.parent is None:
+                raise Diagnostic("E_ROOT", "/base", "revision with a parent", current.id)
+            target = self._versions[current.parent]
+        else:
+            if self._submitted >= self._manifest["submissions"]:
+                raise Diagnostic("E_BUDGET", "/submissions", self._manifest["submissions"], self._submitted+1)
+            target = self._space.apply(current, data["patch"], writable=self._writable)
+            if target.id not in self._versions and len(self._versions) >= self._manifest["revisions"]:
+                raise Diagnostic("E_BUDGET", "/revisions", self._manifest["revisions"], len(self._versions)+1)
+        result = dict(revision=target.record(), changes=compare(self._space, current, target),
+                      goals=goals(self._space, target), validation="typed", program_theorem="open")
+        self._move(op, target)
+        return result
+
+    def _dispatch(self, data):
+        if type(data) is not dict or data.get("schema") != SCHEMA:
+            raise Diagnostic("E_SCHEMA", "/schema", SCHEMA, data.get("schema") if type(data) is dict else None)
+        op = data.get("op")
+        if type(op) is not str or op not in REQUESTS:
+            raise Diagnostic("E_OPERATION", "/op", list(REQUESTS), op)
+        required, optional = REQUESTS[op]
+        fields(data, "", ("schema", "op", *required, *(k for k in optional if k in data)))
+        if op in ("apply", "undo"):
+            return self._write(op, data)
+        if op == "history":
+            return dict(revisions=[x.record() for x in self._versions.values()], moves=self._moves,
+                        rejected=self._rejected, failures=list(self._failures))
+        rev = self._revision(data.get("revision", self._head))
+        if op == "compare":
+            return compare(self._space, self._revision(data["base"]), rev)
+        if op == "explain":
+            for failure in reversed(self._failures):
+                if failure["revision"] == rev.id and failure["goal"] == data["goal"]:
+                    return dict(diagnostic=failure)
+            for row in goals(self._space, rev):
+                if row["id"] == data["goal"]:
+                    return dict(goal=row, dependencies=self._dependencies(rev),
+                                editable=sorted(self._writable.intersection(row.get("sites", ()))))
+            raise Diagnostic("E_GOAL", "/goal", "goal of this revision", data["goal"])
+        sites = inspect_sites(self._space, rev, self._writable, data.get("node"))
+        return dict(manifest=self._manifest, revision=rev.record(), sites=sites, source=rev.source,
+                    procedures=signatures(self._space, rev), goals=goals(self._space, rev),
+                    validation="typed", program_theorem="open")
+
+    def _dependencies(self, rev):
+        return dict(workspace=self._id, program=rev.program.id, contract=self._task.contract.id,
+                    computation=self._task.computation.id, reference=self._task.reference_id)
+
+    def _reject(self, data, exc):
+        rev = self._versions[self._head]
+        pointer = getattr(exc, "patch_path", exc.path if exc.path.startswith("/patch") else None)
+        editable = sorted(self._writable)
+        if pointer is None and type(data) is dict and data.get("op") == "apply":
+            patch = data.get("patch")
+            if type(patch) is dict and type(patch.get("edits")) is list:
+                # Some errors are reported at locked consumers of a modified value.
+                # Keep that source location rather than claiming to know the cause.
+                changed = {e["node"] for e in patch["edits"] if type(e) is dict
+                           and type(e.get("node")) is str and e["node"] in self._writable}
+                if changed:
+                    editable = sorted(changed)
+        if pointer and pointer.startswith("/patch/edits/"):
+            index = pointer.split("/")[3]
+            patch = data.get("patch") if type(data) is dict else None
+            edits = patch.get("edits") if type(patch) is dict else None
+            if index.isdigit() and type(edits) is list and int(index) < len(edits):
+                edit = edits[int(index)]
+                name = edit.get("node") if type(edit) is dict else None
+                if type(name) is str and name in self._writable:
+                    editable = [name]
+        goal = identity("agent-rejection.v1", [self._cursor, data, exc.record()])
+        row = dict(schema="orproof.diagnostic.v1", task=self._task.id, revision=rev.id,
+                   status="rejected", scope="request", goal=goal, source=exc.path,
+                   pointer=pointer, editable=editable, dependencies=self._dependencies(rev),
+                   request=data, **exc.record())
+        self._rejected += 1
+        self._failures.append(row)
+        return dict(diagnostic=row)
+
+    def handle(self, request):
+        """Process one JSON value or UTF-8 line. Do not share mutable history with callers."""
+        with self._lock:
+            data = None
+            try:
+                raw = request if isinstance(request, bytes) else json.dumps(
+                    request, allow_nan=False, separators=(",", ":")).encode("ascii")
+                data = _decode(raw)
+                result = self._dispatch(data)
+                status = "ok"
+            except Diagnostic as exc:
+                result, status = self._reject(data, exc), "rejected"
+            except (ValueError, RecursionError, TypeError) as exc:
+                result = self._reject(None, Diagnostic("E_JSON", "/", "bounded JSON", type(exc).__name__))
+                status = "rejected"
+            remaining = dict(revisions=self._manifest["revisions"]-len(self._versions),
+                             submissions=self._manifest["submissions"]-self._submitted)
+            return deepcopy(dict(schema=SCHEMA, status=status, task=self._task.id, workspace=self._id,
+                                 head=self._head, cursor=self._cursor, remaining=remaining, result=result))

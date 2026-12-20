@@ -14,7 +14,7 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在改�
 3. [详细设计](docs/detailed-design.md)说明语义、证明规则、反向推导和 Agent 接口。
 4. [开发计划与验收基线](docs/implementation-plan.md)列出 F0、P1 至 P7、工业验收 I1 和 15 类基准问题。
 5. [生产排程对照案例](docs/production-case.md)用独立枚举和费用流检查交期、产能、采购与计划稳定性。合成案例不代表实际生产效果。
-6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P5-07，后续阶段以工作包验收为准。
+6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P6-01，后续阶段以工作包验收为准。
 
 ## 2. 当前开发入口
 
@@ -173,6 +173,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.28 从反例到紧性证明
 
 运行 `python -B -m frontends.investigate`，从输入顺序的反例出发，搜索编辑组合、逐步恢复负载关系并推导阈值。参见[双机调度的联合搜索与紧性证明](docs/investigation.md)中的归档、重放和反向检查。
+
+### 2.29 Agent 修订协议
+
+运行 `python -B -m frontends.agent` 可在同一会话内查看编辑权限、提交补丁、定位类型错误、比较和撤销修订。[Agent 修订协议](docs/agent.md)给出了双机调度与容量优化示例，以及从诊断修复程序的客户端。
 
 ## 3. 历史原型
 

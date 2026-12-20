@@ -1,0 +1,71 @@
+"""A JSON Lines host for typed ORProof edits. Each launch owns one revision graph."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+
+from core.agent import MAX_BYTES, SCHEMA, Workspace
+from core.knowledge import Catalog
+from core.math import Diagnostic, load
+from core.synthesis.inspection import score_space
+from frontends.analysis import inputs
+from frontends.program_text import parse
+from library.schedule_search import schedule_space
+
+ROOT = Path(__file__).resolve().parents[1]
+EX = ROOT/"examples"
+
+
+def create(args):
+    task = inputs(args.problem, args.contract, args.analysis, [])[0]
+    if args.program:
+        raw = (parse(args.program.read_text(encoding="utf8"))[0]
+               if args.program.suffix == ".orp" else load(args.program))
+        space = score_space(task, raw)
+    else:
+        space = schedule_space(task, load(EX/"program/greedy.json"))
+    catalog = Catalog(load(args.catalog))
+    rules = [asdict(e) for e in catalog.entries.values() if e.kind == "lemma"]
+    return Workspace(space, writable=args.writable, revisions=args.revisions,
+                     submissions=args.submissions, rules=rules)
+
+
+def serve(workspace, stream, output):
+    while True:
+        line = stream.readline(MAX_BYTES+1)
+        if not line:
+            return
+        if len(line) > MAX_BYTES and not line.endswith(b"\n"):
+            # Drain this frame only, without treating a suffix as another command.
+            while True:
+                more = stream.readline(MAX_BYTES)
+                if not more or more.endswith(b"\n"):
+                    break
+        print(json.dumps(workspace.handle(line), ensure_ascii=True, separators=(",", ":")),
+              file=output, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--problem", type=Path, default=EX/"two_machines.json")
+    parser.add_argument("--contract", type=Path, default=EX/"analysis/b01.json")
+    parser.add_argument("--analysis", type=Path, default=EX/"analysis/offline.json")
+    parser.add_argument("--catalog", type=Path, default=ROOT/"library/catalog.json")
+    parser.add_argument("--program", type=Path, help="expose only main-program choice scores in an ORP or JSON program")
+    parser.add_argument("--writable", nargs="*", help="allow only these slot names")
+    parser.add_argument("--revisions", type=int, default=128)
+    parser.add_argument("--submissions", type=int, default=512)
+    args = parser.parse_args()
+    try:
+        workspace = create(args)
+    except (Diagnostic, OSError, UnicodeError, RecursionError) as exc:
+        error = exc.record() if isinstance(exc, Diagnostic) else dict(code="E_HOST", detail=str(exc))
+        print(json.dumps(dict(schema=SCHEMA, status="invalid_host", diagnostic=error)))
+        return 1
+    serve(workspace, sys.stdin.buffer, sys.stdout)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

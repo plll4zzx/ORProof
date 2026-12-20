@@ -56,18 +56,22 @@ def _at(raw, path):
     return raw
 
 
-def _render(template, parts):
+def _render(template, parts, anchors=None):
     """Only the host template contains Slot objects. Agent data is copied literally."""
     locations = {k: [] for k in parts}
 
     def build(node, path):
         if isinstance(node, Slot):
+            if anchors is not None:
+                anchors[node.name] = path
             locations[node.name].append(path)
             return deepcopy(parts[node.name])
         if type(node) is list:
             result = []
             for entry in node:
                 if isinstance(entry, Slot) and entry.kind != "expression":
+                    if anchors is not None:
+                        anchors[entry.name] = f"{path}/{len(result)}"
                     for item in parts[entry.name]:
                         locations[entry.name].append(f"{path}/{len(result)}")
                         result.append(deepcopy(item))
@@ -87,6 +91,7 @@ def _inside(path, roots):
 
 def _check_slot(task, source, program, site, roots, helpers):
     main = program.procedures[0]
+    reads = None
     if site.kind == "expression":
         choices = [b for b in main.blocks if b.op == "choose" and b.path+"/4" in roots]
         if len(choices) != 1:
@@ -119,6 +124,14 @@ def _check_slot(task, source, program, site, roots, helpers):
         for b in blocks:
             if b.op not in site.operations or (b.op == "call" and b.args[1] not in helpers):
                 raise Diagnostic("E_PERMISSION", b.path, list(site.operations), b.op)
+            if b.op == "call":
+                # A helper's own input permissions must not widen its caller's.
+                if reads is None:
+                    reads = program.read_sets()
+                for field in reads[b.args[1]]["transitive"]:
+                    if field not in site.reads:
+                        raise Diagnostic("E_PERMISSION", b.path, list(site.reads), field)
+                    task.computation.require_read(field, b.path)
             if b.op == "update":
                 for target, _, _ in b.args:
                     if target not in local:
@@ -157,6 +170,12 @@ class Space:
         return dict(schema=SPACE, id=self.id, task=self.task.id, base=self.seed.id,
                     program=self.seed.program.id, slots=[s.record() for s in self.slots.values()])
 
+    def locations(self, revision):
+        """An empty statement slot has an insertion point but owns no source nodes."""
+        anchors = {}
+        _, roots = _render(self._template, revision.parts, anchors)
+        return {name: dict(anchor=anchors[name], roots=paths) for name, paths in roots.items()}
+
     def edit_body(self, base, site, path):
         """Return a copy of a statement slot and the node at an original source path."""
         _, roots = _render(self._template, base.parts)
@@ -178,7 +197,7 @@ class Space:
         rid = identity("revision.v1", [self.id, parent, program.id, raw, patch])
         return Revision(rid, self.id, parent, deepcopy(patch), raw, program, deepcopy(parts))
 
-    def apply(self, base, patch):
+    def apply(self, base, patch, *, writable=None):
         fields(patch, "/patch", ("schema", "task", "base", "edits"))
         if patch["schema"] != PATCH:
             raise Diagnostic("E_SCHEMA", "/patch/schema", PATCH, patch["schema"])
@@ -186,9 +205,7 @@ class Space:
             raise Diagnostic("E_SCOPE", "/patch/task", self.task.id, patch["task"])
         if patch["base"] != base.id:
             raise Diagnostic("E_STALE", "/patch/base", base.id, patch["base"])
-        original = self._compile(base.parts, base.parent, base.patch)
-        if original.id != base.id or original.record() != base.record():
-            raise Diagnostic("E_STALE", "/patch/base", "unchanged revision", base.id)
+        allowed = set(self.slots) if writable is None else set(self.slots).intersection(writable)
         edits = patch["edits"]
         if type(edits) is not list or not edits:
             raise Diagnostic("E_PATCH", "/patch/edits", "nonempty edit list", edits)
@@ -196,8 +213,8 @@ class Space:
         for i, edit in enumerate(edits):
             loc = f"/patch/edits/{i}"
             name = edit.get("node") if type(edit) is dict else None
-            if type(name) is not str or name not in self.slots:
-                raise Diagnostic("E_PERMISSION", loc+"/node", list(self.slots), name)
+            if type(name) is not str or name not in allowed:
+                raise Diagnostic("E_PERMISSION", loc+"/node", sorted(allowed), name)
             if name in changed:
                 raise Diagnostic("E_DUPLICATE", loc, "single edit per slot", name)
             changed.add(name)
@@ -207,4 +224,21 @@ class Space:
             if edit["op"] != "fill" or (key == "body" and type(edit[key]) is not list):
                 raise Diagnostic("E_PATCH", loc, "fill "+key, edit)
             parts[name] = deepcopy(edit[key])
-        return self._compile(parts, base.id, patch)
+        original = self._compile(base.parts, base.parent, base.patch)
+        if original.id != base.id or original.record() != base.record():
+            raise Diagnostic("E_STALE", "/patch/base", "unchanged revision", base.id)
+        try:
+            return self._compile(parts, base.id, patch)
+        except Diagnostic as exc:
+            # Mapping against the parent would be wrong after insertions or deletions.
+            _, roots = _render(self._template, parts)
+            for i, edit in enumerate(edits):
+                name = edit["node"]
+                pointer = f"/patch/edits/{i}"
+                if exc.path == name:
+                    exc.patch_path = pointer
+                for j, root in enumerate(roots[name]):
+                    if _inside(exc.path, (root,)):
+                        field = "/expression" if "expression" in edit else f"/body/{j}"
+                        exc.patch_path = pointer + field + exc.path[len(root):]
+            raise
