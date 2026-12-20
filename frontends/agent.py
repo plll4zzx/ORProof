@@ -28,9 +28,11 @@ def create(args):
     if args.program:
         raw = (parse(args.program.read_text(encoding="utf8"))[0]
                if args.program.suffix == ".orp" else load(args.program))
-        space = score_space(task, raw)
+        space = score_space(task, raw, guards=args.guards)
         prover = Modules()
     else:
+        if args.guards:
+            raise Diagnostic("E_PERMISSION", "/guards", "explicit --program", None)
         space = schedule_space(task, load(EX/"program/greedy.json"))
         prover = Modules(performance.generate, "ORProof.Performance")
     catalog = Catalog(load(args.catalog))
@@ -62,6 +64,7 @@ def main():
     parser.add_argument("--analysis", type=Path, default=EX/"analysis/offline.json")
     parser.add_argument("--catalog", type=Path, default=ROOT/"library/catalog.json")
     parser.add_argument("--program", type=Path, help="expose only main-program choice scores in an ORP or JSON program")
+    parser.add_argument("--guards", action="store_true", help="also offer main-program choice guards for --program")
     parser.add_argument("--writable", nargs="*", help="allow only these slot names")
     parser.add_argument("--revisions", type=int, default=128)
     parser.add_argument("--submissions", type=int, default=512)

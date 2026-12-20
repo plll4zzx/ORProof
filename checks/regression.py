@@ -12,7 +12,7 @@ import sys
 
 from .trace import ROOT, audit
 
-SUITES = (("main", ".", "tests", "test*.py", 341),
+SUITES = (("main", ".", "tests", "test*.py", 352),
           ("legacy", "legacy", ".", "test*.py", 52),
           ("f0", "formal", ".", "test_f0.py", 6))
 

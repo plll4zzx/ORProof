@@ -7,6 +7,7 @@ from core.program import lower
 
 PATCH = "orproof.patch.v1"
 SPACE = "orproof.patch-space.v1"
+EXPRESSIONS = ("expression", "guard")
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ def _render(template, parts, anchors=None):
         if type(node) is list:
             result = []
             for entry in node:
-                if isinstance(entry, Slot) and entry.kind != "expression":
+                if isinstance(entry, Slot) and entry.kind not in EXPRESSIONS:
                     if anchors is not None:
                         anchors[entry.name] = f"{path}/{len(result)}"
                     for item in parts[entry.name]:
@@ -92,11 +93,12 @@ def _inside(path, roots):
 def _check_slot(task, source, program, site, roots, helpers):
     main = program.procedures[0]
     reads = None
-    if site.kind == "expression":
-        choices = [b for b in main.blocks if b.op == "choose" and b.path+"/4" in roots]
+    if site.kind in EXPRESSIONS:
+        index = 3 if site.kind == "guard" else 4
+        choices = [b for b in main.blocks if b.op == "choose" and f"{b.path}/{index}" in roots]
         if len(choices) != 1:
-            raise Diagnostic("E_SITE", site.name, "one score expression", roots)
-        checks = [(main, [], choices[0].args[3])]
+            raise Diagnostic("E_SITE", site.name, "one choice expression", roots)
+        checks = [(main, [], choices[0].args[index-1])]
     elif site.kind == "procedures":
         checks = [(proc, proc.blocks, (proc.requires, proc.ensures, proc.decreases))
                   for i, proc in enumerate(program.procedures[1:]) if f"/procedures/{i}" in roots]
@@ -219,7 +221,7 @@ class Space:
                 raise Diagnostic("E_DUPLICATE", loc, "single edit per slot", name)
             changed.add(name)
             site = self.slots[name]
-            key = "expression" if site.kind == "expression" else "body"
+            key = "expression" if site.kind in EXPRESSIONS else "body"
             fields(edit, loc, ("op", "node", key))
             if edit["op"] != "fill" or (key == "body" and type(edit[key]) is not list):
                 raise Diagnostic("E_PATCH", loc, "fill "+key, edit)

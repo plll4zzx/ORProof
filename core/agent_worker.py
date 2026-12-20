@@ -5,6 +5,7 @@ from core.contracts import declare_contract
 from core.math import Diagnostic, identity
 from core.problem import declare
 from core.program import explore, lower, replay, run
+from core.program.runtime import _execution as execute_path
 
 
 def bind(spec):
@@ -45,6 +46,20 @@ def _case(task, program, case, raw, limits):
         record["witness"] = dict(input=raw, actions=witness["actions"], status=witness["status"],
                                  digest=identity("trace", witness), source=detail.get("path", path),
                                  diagnostic=detail, exit=witness.get("exit"), step=last)
+        if last and detail.get("code") == "E_RANK" and last["op"] == "while":
+            # Keep only the choices in the failing iteration of this frame.
+            choices = []
+            for event in reversed(witness["trace"][:-1]):
+                if event["depth"] != last["depth"] or event["procedure"] != last["procedure"]:
+                    continue
+                if event["block"] == last["block"]:
+                    break
+                if event["op"] == "choose" and "action" in event:
+                    choices.append(dict(path=proc.blocks[event["block"]].path,
+                                        action=event["action"], allowed=event["allowed"]))
+                    if len(choices) == 8:
+                        break
+            record["witness"]["choices"] = list(reversed(choices))
     return record
 
 
@@ -54,6 +69,14 @@ def execute(request, now, checkpoint):
     program = lower(task.contract.problem, request["source"])
     if task.id != request["task"] or program.id != request["program"]:
         raise Diagnostic("E_SCOPE", "/worker", "frozen task and program", task.id)
+    if "replay" in request:
+        plan = request["replay"]
+        case = cases[plan["case"]]
+        limits = request["limits"]
+        trace = execute_path(program, task, case, None, plan["actions"], False, limits["fuel"], limits["limit"])
+        checkpoint(dict(task=task.id, program=program.id, instance=case.id, actions=trace["actions"],
+                        status=trace["status"], digest=identity("trace", trace)))
+        return
     rows = []
     for case, raw in zip(cases, spec["data"]):
         rows.append(_case(task, program, case, raw, request["limits"]))

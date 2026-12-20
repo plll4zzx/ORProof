@@ -2,7 +2,7 @@
 
 > 写作日期：2026-12-20
 >
-> 范围：P6-01 和 P6-02 的版本权限、诊断、增量重验、反例回归和持久化。下文示例在仓库根目录运行。
+> 范围：P6-01 至 P6-03 的版本权限、诊断、增量重验、反例回归、持久化和中断恢复。下文示例在仓库根目录运行。
 
 ## 1. 宿主开放哪些修改
 
@@ -24,7 +24,7 @@
 '{"schema":"orproof.agent.v1","op":"inspect"}' | python -B -m frontends.agent --problem examples/step_capacity.json --contract examples/contracts/family_optimal.json --analysis examples/analysis/increments.json --program examples/program/increments.orp
 ```
 
-传入 `--program` 后，[通用适配器](../core/synthesis/inspection.py)从程序主过程的选择语句提取评分位置。上例的 `score.3` 可读取 `capacity`、`count`、`delta`。其余程序结构保持固定。宿主还可用 `--catalog` 指定引理目录。`manifest.rules` 仅列出注册的签名和来源，应用引理仍需独立核验。
+传入 `--program` 后，[通用适配器](../core/synthesis/inspection.py)从程序主过程的选择语句提取评分位置。上例的 `score.3` 可读取 `capacity`、`count`、`delta`。只有宿主同时传入 `--guards` 时，选择守卫才可作为布尔表达式编辑。可用 `--writable` 进一步收紧范围。宿主还可用 `--catalog` 指定引理目录。`manifest.rules` 仅列出注册的签名和来源，应用引理仍需独立核验。
 
 ## 2. 版本与诊断
 
@@ -38,12 +38,14 @@ Table 2-1-1. [会话接口](../core/agent.py)的请求字段和结果。
 | --- | --- | --- |
 | `inspect` | 可选 `revision`、`node` | 规范化程序、类型环境、节点权限、过程签名和待证目标 |
 | `apply` | `cursor`、`patch` | 修订、改动位置、直接变化的声明、受影响的调用者和待证目标 |
-| `explain` | `revision`、`goal` | 当前目标的源码位置和作用域依赖，或该修订上的失败诊断 |
-| `compare` | `base`、`revision` | 两个历史修订的程序及声明差异 |
+| `explain` | `revision`、`goal`，可选 `index` | 当前目标的源码位置和作用域依赖，或指定检查中的执行诊断 |
+| `compare` | `base`、`revision` | 两个历史修订的程序及声明差异，最近一次检查的目标、复用来源和执行变化 |
 | `undo` | `cursor`、`task`、`base` | 当前指针回到直接父修订，保留其他分支 |
 | `history` | 无 | 修订、指针变化、检查摘要、本进程拒绝总数和最近 64 条诊断 |
 | `check` | `revision`，可选 `mode` 和 `limits` | 当前修订的执行、证明、资源消耗和未解目标 |
 | `report` | `index` | 读取本进程计算的完整检查报告，编号从 0 开始 |
+| `replay` | `revision`、`index`、`case`、`digest` | 在隔离进程里重新执行原输入和动作序列，核对轨迹身份 |
+| `resume` | `cursor`、`ticket`，可选 `limits` | 核对最新检查、任务和当前修订后按原模式重新检查 |
 
 补丁沿用 `orproof.patch.v1`，其中 `task`、`base` 必须分别匹配任务与当前修订。每项编辑只允许一次 `fill`。同一请求内的所有修改一并编译，任一失败都不会移动指针。`status=ok` 且 `validation=typed` 仅说明程序通过结构和类型检查，`program_theorem=open` 仍需证明。
 
@@ -121,7 +123,7 @@ Table 3-1-1. [检查模式](../core/recheck.py)和证据来源。
 
 宿主用可重复的 `--data` 固定回归输入。默认双机任务使用 `[1,1,2]`。自定义 `--program` 未指定数据时只检查数学证明。每次检查均通过[独立执行进程](../core/agent_worker.py)重新构造任务并执行全部输入。若受限制而中断，保留已完成的记录并列出未访问输入。`cases` 记录路径覆盖、默认动作、计数、摘要和失败见证。`regression` 列出以前发现违例的输入在当前程序上的结果。原轨迹不能直接用于否定修订后的程序。
 
-宿主通过 `--checks` 限制会话检查次数，默认 64。请求可通过 `limits` 降低单次上限。`paths` 默认每个输入 1,000 条路径，`fuel` 和 `limit` 默认各 100,000，分别限制执行工作量和有限核验规模。`wall_ms` 和 `memory_bytes` 默认给执行进程 30,000 毫秒和 256 MiB。`modules` 默认允许一次新证明模块核验，设为 0 后只能复用已核验的模块。Lean 子命令另有[后端超时](../formal/kernel.py)。
+宿主通过 `--checks` 限制会话检查次数，默认 64。`check`、`replay` 和 `resume` 各占一次。请求可通过 `limits` 降低单次上限。`paths` 默认每个输入 1,000 条路径，`fuel` 和 `limit` 默认各 100,000，分别限制执行工作量和有限核验规模。`wall_ms` 和 `memory_bytes` 默认给执行进程 30,000 毫秒和 256 MiB。`modules` 默认允许一次新证明模块核验，设为 0 后只能复用已核验的模块。Lean 子命令另有[后端超时](../formal/kernel.py)。
 
 `resources` 报告经过时间、执行进程用时和峰值内存、已探索路径数、证明目标数、复用数、Lean 模块核验调用数和剩余模块预算。`elapsed_ns` 包含翻译与后端等待，`peak_worker_bytes` 仅度量执行进程，不含主进程与 Lean。执行进程中断且没有返回测量时该值为空。
 
@@ -136,3 +138,39 @@ python -B -m frontends.agent --state agent-run.sqlite
 [SQLite 日志](../core/journal.py)在同一事务中核对任务清单和事件序号并写入命令、目标修订与原始结果。另一个进程已推进时，落后的写入返回 `E_STALE`。重新打开后按顺序验证每个补丁与撤销操作，重建检查结果。旧数据库中的成功标志不会签发新结论。输入、规则、权限、预算或工具环境已变化时应建立独立日志。日志文件应由宿主保管，当前没有提供防止文件整体回滚的外部审计机制。
 
 参见[增量与恢复测试](../tests/test_recheck.py)中的任务变更、缺失后端、并发写入、伪造结果和反例回归用例。
+
+## 5. 从失败轨迹修复程序
+
+### 5.1 让客户端只读机器报告
+
+[修复客户端](../examples/agent/repair.py)只使用 Python 标准库和 JSON Lines。它启动宿主，定位失败，重放见证，提交修改，比较差异，撤销后再次提交同一补丁。随后它耗尽单次检查预算，退出宿主，再用新进程恢复并验证原修订。
+
+```powershell
+python -B examples/agent/repair.py
+```
+
+[初始程序](../examples/agent/stalled.orp)尝试在容量允许时增加已装入的件数。守卫允许本轮增量为 0。容量为 4 时，动作 0 使递减量连续两次为 7。[诊断](../core/feedback.py)在 `source` 指出失败的度量，在 `facts.choices` 给出出错迭代中最近至多 8 次选择的程序路径、合法动作和实际动作。`editable` 列出宿主允许修改的相关位置。`witness` 保留完整输入和实际动作序列。`replay` 给出重放请求所需的四个字段。
+
+`E_DECREASE` 否定了该次执行上度量严格递减的结论。它不单独证明程序无限运行。客户端提出的候选保留原守卫并排除观察到的动作值。该规则只提供一个修复建议。若排除了所有合法动作，检查器会报告 `E_NO_ACTION`。只有原任务上的证明和回归都通过后，示例客户端才报告 `verified`。
+
+### 5.2 检查中断和恢复
+
+也可用两次独立调用观察中断。下列示例在临时目录使用一个新的 SQLite 文件。
+
+```powershell
+$state = Join-Path $env:TEMP ("orproof-" + [guid]::NewGuid().ToString() + ".sqlite")
+python -B examples/agent/repair.py --state $state --pause
+python -B examples/agent/repair.py --state $state --resume
+```
+
+Table 5-2-1. 容量案例在三个检查点的预期结果。
+
+| 检查 | 执行证据 | 证明与待办 |
+| --- | --- | --- |
+| 原程序 | 动作序列 `[0]`，诊断 `E_DECREASE` | `decreaseOK` 未通过，终止性仍待证 |
+| 修改后暂停 | 仅探索一条路径，`frontier` 为 `[[2]]` | 新模块额度为 0，返回 `pending` 和 `ticket` |
+| 恢复后 | 两条路径均通过，原失败输入已回归 | `checkedLoop` 经 Lean 核验，独立冷启动结果一致 |
+
+恢复凭据绑定工作区、任务、修订、程序、检查编号、检查模式和原限制。客户端从 `history` 取得当前会话的游标，提交最后一次检查的凭据。`resume` 默认使用宿主允许的单次预算，可再用 `limits` 收紧。恢复会从原输入重新执行，未探索路径用于说明缺口。持久化日志不会向解释器注入旧内存状态或导入成功结论。若总次数已经用完，仍可读取报告，不能通过恢复追加额度。
+
+每份检查报告的 `trust` 记录任务和解释器依赖、输入假设、核验规则、后端、公理清单、动作量词和冷启动核验情况。`resumed_from` 指向上次检查。`comparison.checks` 在示例最终结果中对照原修订和修复后的检查，不把单次执行成功作为族证明。当前客户端只实现了针对递减失败的确定性修复策略，未验证任意失败类型的自动修复。参见[协议修复测试](../tests/test_repair.py)。

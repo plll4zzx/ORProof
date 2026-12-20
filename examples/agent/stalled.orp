@@ -1,0 +1,9 @@
+program v1
+
+algorithm FillCapacity() implements host
+  state used = 0
+  state increment = 0
+  while used < 7 and 2 * (used + 1) <= capacity invariant used <= 7 invariant 2 * used <= capacity decreases 7 - used
+    choose increment in range(3) where used + increment <= 7 and 2 * (used + increment) <= capacity prefer increment
+    update used = used + increment
+  return x = used

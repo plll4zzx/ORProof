@@ -61,6 +61,28 @@ class Review:
     def manifest(self):
         return dict(spec=self.spec, limits=self.limits, prover=self.prover.manifest())
 
+    def replay(self, task, revision, report, index, digest):
+        if type(index) is not int or not 0 <= index < len(report["cases"]):
+            raise Diagnostic("E_INDEX", "/case", "recorded input", index)
+        original = report["cases"][index]
+        witness = original.get("witness")
+        if not witness or witness["digest"] != digest:
+            raise Diagnostic("E_EVIDENCE", "/digest", "recorded witness digest", digest)
+        limits = report["limits"]
+        request = dict(task=task.id, program=revision.program.id, source=revision.source, spec=self.spec,
+                       limits=limits, replay=dict(case=index, actions=witness["actions"]))
+        result = isolated.run("core.agent_worker", request, Budget(limits["wall_ms"], 0, limits["memory_bytes"]))
+        if result["interruption"]:
+            return dict(status="unknown", reason=result["interruption"])
+        rebuilt = result["state"]
+        expected = dict(task=task.id, program=revision.program.id, instance=original["instance"],
+                        status=witness["status"], actions=witness["actions"], digest=digest)
+        for field, value in expected.items():
+            if rebuilt.get(field) != value:
+                raise Diagnostic("E_EVIDENCE", "/replay/"+field, value, rebuilt.get(field))
+        return dict(status="replayed", scope="single_execution", trace=rebuilt,
+                    elapsed_ns=result["elapsed_ns"], peak_worker_bytes=result["peak_worker_bytes"])
+
     def _run(self, task, revision, rules, limits, cold):
         start = perf_counter_ns()
         cases, costs = _execution(self.spec, task, revision, limits)
@@ -117,7 +139,7 @@ class Review:
                        rebound=sorted(k for k in current.keys() & previous.keys() if current[k] != previous[k]))
         tested = {c["instance"]: c["status"] for c in run["cases"]}
         regression = [dict(instance=i, status=tested.get(i, "unvisited")) for i in sorted(self._failures)]
-        self._failures.update(i for i, status in tested.items() if status == "counterexample")
+        self._failures.update(i for i, status in tested.items() if status in ("counterexample", "execution_error"))
         self._previous = current
         return dict(schema="orproof.recheck.v1", revision=revision.id, program=revision.program.id,
                     task=task.id, mode=mode, actions=task.contract.actions, limits=limits,

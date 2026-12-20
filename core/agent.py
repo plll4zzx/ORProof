@@ -7,6 +7,7 @@ from secrets import token_hex
 from threading import Lock
 
 from core.math import Diagnostic, fields, identity, loads
+from core.feedback import compare_checks, diagnostics, interrupted, ticket, trust_manifest
 from core.journal import Journal
 from core.program.implementation import interpreter
 from core.synthesis.inspection import compare, goals, inspect_sites, signatures
@@ -22,9 +23,11 @@ REQUESTS = {
     "apply": (("cursor", "patch"), ()),
     "undo": (("cursor", "task", "base"), ()),
     "compare": (("base", "revision"), ()),
-    "explain": (("revision", "goal"), ()),
+    "explain": (("revision", "goal"), ("index",)),
     "check": (("revision",), ("mode", "limits")),
     "report": (("index",), ()),
+    "replay": (("revision", "index", "case", "digest"), ()),
+    "resume": (("cursor", "ticket"), ("limits",)),
 }
 
 
@@ -62,6 +65,7 @@ class Workspace:
                 raise Diagnostic("E_BUDGET", "/"+key, "positive integer", limit)
         self._review = review.fresh() if review else None
         self._checks = []
+        self._replays = []
         self._manifest = dict(task=self._task.describe(), space=space.id, writable=sorted(self._writable),
                               checks=checks, review=self._review.manifest() if self._review else None,
                               interpreter=interpreter()["id"], evaluation=deepcopy(evaluation),
@@ -87,12 +91,12 @@ class Workspace:
             # No authority flows from a saved verdict. Recompile all edits and rerun
             # every recorded check before allowing another writer in this session.
             for command, head in store.read(2*submissions + checks, MAX_BYTES):
-                if type(command) is not dict or command.get("op") not in ("apply", "undo", "check"):
+                if type(command) is not dict or command.get("op") not in ("apply", "undo", "check", "resume", "replay"):
                     raise Diagnostic("E_JOURNAL", "/command", "known state transition", head)
-                if command["op"] != "check":
+                if command["op"] in ("apply", "undo", "resume"):
                     command["cursor"] = self._cursor
                 self._dispatch(_decode(json.dumps(command, ensure_ascii=False,
-                                                  separators=(",", ":")).encode("utf8")))
+                                                  separators=(",", ":")).encode("utf8")), restoring=True)
                 if self._head != head:
                     raise Diagnostic("E_EVIDENCE", "/state/head", self._head, head)
             self._journal = store
@@ -138,23 +142,58 @@ class Workspace:
         self._move(op, target)
         return result
 
-    def _check(self, data, revision):
+    def _require_check(self):
         if not self._review:
             raise Diagnostic("E_CHECK", "/check", "configured host review", None)
-        if len(self._checks) >= self._manifest["checks"]:
-            raise Diagnostic("E_BUDGET", "/checks", self._manifest["checks"], len(self._checks)+1)
+        spent = len(self._checks) + len(self._replays)
+        if spent >= self._manifest["checks"]:
+            raise Diagnostic("E_BUDGET", "/checks", self._manifest["checks"], spent+1)
+
+    def _check(self, data, revision, prior=None):
+        self._require_check()
         # If another process advanced the journal while Lean ran, its evidence
         # and regression state must not leak into this writer's next request.
         reviewer = deepcopy(self._review)
-        result = reviewer.check(self._task, revision, self._manifest["rules"], data)
+        request = data if prior is None else dict(data, mode=prior["mode"])
+        result = reviewer.check(self._task, revision, self._manifest["rules"], request)
         result["index"] = len(self._checks)
+        deps = self._dependencies(revision)
+        result["trust"] = trust_manifest(result, self._task, deps, self._manifest["interpreter"])
+        result["diagnostics"] = diagnostics(self._space, revision, result, self._writable, deps)
+        result["resumed_from"] = prior["index"] if prior else None
+        result["ticket"] = ticket(self._id, result) if interrupted(result) else None
         if self._journal:
             self._journal.append(data, self._head, result)
         self._checks.append(result)
         self._review = reviewer
         return result
 
-    def _dispatch(self, data):
+    def _report(self, index, revision=None):
+        if type(index) is not int or not 0 <= index < len(self._checks):
+            raise Diagnostic("E_INDEX", "/index", "existing check index", index)
+        report = self._checks[index]
+        if revision and report["revision"] != revision.id:
+            raise Diagnostic("E_SCOPE", "/revision", report["revision"], revision.id)
+        return report
+
+    def _resume(self, data, restoring):
+        if data["cursor"] != self._cursor:
+            raise Diagnostic("E_STALE", "/cursor", self._cursor, data["cursor"])
+        saved = data["ticket"]
+        if type(saved) is not dict or saved.get("workspace") != self._id or saved.get("task") != self._task.id:
+            raise Diagnostic("E_SCOPE", "/ticket", "same host and task", "mismatch")
+        revision = self._versions[self._head]
+        prior = self._report(saved.get("index"), revision)
+        if prior is not self._checks[-1]:
+            raise Diagnostic("E_STALE", "/ticket/index", len(self._checks)-1, prior["index"])
+        # Recovery rechecks the requested work even if a former timeout no
+        # longer occurs. Never import the old pending list or outcome.
+        expected = ticket(self._id, prior) if restoring else prior["ticket"]
+        if expected is None or identity("ticket", expected) != identity("ticket", saved):
+            raise Diagnostic("E_EVIDENCE", "/ticket", "host-issued continuation", "mismatch")
+        return self._check(data, revision, prior)
+
+    def _dispatch(self, data, *, restoring=False):
         if type(data) is not dict or data.get("schema") != SCHEMA:
             raise Diagnostic("E_SCHEMA", "/schema", SCHEMA, data.get("schema") if type(data) is dict else None)
         op = data.get("op")
@@ -164,28 +203,47 @@ class Workspace:
         fields(data, "", ("schema", "op", *required, *(k for k in optional if k in data)))
         if op in ("apply", "undo"):
             return self._write(op, data)
+        if op == "resume":
+            return self._resume(data, restoring)
         if op == "history":
             return dict(revisions=[x.record() for x in self._versions.values()], moves=self._moves,
-                        checks=[{k: row[k] for k in ("index", "revision", "mode", "status", "resources")}
+                        replays=self._replays,
+                        checks=[{k: row[k] for k in ("index", "revision", "mode", "status", "resources",
+                                                      "resumed_from", "ticket", "pending")}
                                 for row in self._checks],
                         rejected=self._rejected, failures=list(self._failures))
         if op == "report":
-            index = data["index"]
-            if type(index) is not int or not 0 <= index < len(self._checks):
-                raise Diagnostic("E_INDEX", "/index", "existing check index", index)
-            return self._checks[index]
+            return self._report(data["index"])
         rev = self._revision(data.get("revision", self._head))
         if op == "check":
             return self._check(data, rev)
+        if op == "replay":
+            prior = self._report(data["index"], rev)
+            self._require_check()
+            result = self._review.replay(self._task, rev, prior, data["case"], data["digest"])
+            if self._journal:
+                self._journal.append(data, self._head, result)
+            self._replays.append(dict(request=data, result=result))
+            return result
         if op == "compare":
-            return compare(self._space, self._revision(data["base"]), rev)
+            delta = compare(self._space, self._revision(data["base"]), rev)
+            return dict(delta, checks=compare_checks(self._checks, data["base"], rev.id))
         if op == "explain":
+            if "index" in data:
+                report = self._report(data["index"], rev)
+                issues = [row for row in report["diagnostics"] if row["goal"] == data["goal"]]
+                if not issues:
+                    raise Diagnostic("E_GOAL", "/goal", "diagnostic in this report", data["goal"])
+                return dict(diagnostics=issues, check=report["index"], pending=report["pending"])
             for failure in reversed(self._failures):
                 if failure["revision"] == rev.id and failure["goal"] == data["goal"]:
                     return dict(diagnostic=failure)
             for check in reversed(self._checks):
                 if check["revision"] != rev.id:
                     continue
+                issues = [row for row in check["diagnostics"] if row["goal"] == data["goal"]]
+                if issues:
+                    return dict(diagnostics=issues, check=check["index"], pending=check["pending"])
                 proof = check["proof"]
                 for goal in proof["goals"]:
                     if goal["id"] == data["goal"]:
@@ -255,6 +313,6 @@ class Workspace:
             remaining = dict(revisions=self._manifest["revisions"]-len(self._versions),
                              submissions=self._manifest["submissions"]-self._submitted)
             if self._review:
-                remaining["checks"] = self._manifest["checks"]-len(self._checks)
+                remaining["checks"] = self._manifest["checks"]-len(self._checks)-len(self._replays)
             return deepcopy(dict(schema=SCHEMA, status=status, task=self._task.id, workspace=self._id,
                                  head=self._head, cursor=self._cursor, remaining=remaining, result=result))

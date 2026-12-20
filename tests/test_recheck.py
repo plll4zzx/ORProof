@@ -1,4 +1,5 @@
 """Incremental authority belongs to live, audited modules and never to the journal."""
+from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -239,7 +240,7 @@ class JournalTests(TestCase):
         child = host.handle(submit(start, *SCAN["edits"]))
         restored = host.handle(undo(child))
         check(host, restored)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE events SET result=? WHERE seq=3", (json.dumps(dict(status="proved")),))
         again = schedule(state=self.path)
         result = again.handle(message("report", index=0))
@@ -255,7 +256,7 @@ class JournalTests(TestCase):
         host = schedule(state=self.path)
         child = host.handle(submit(host.handle(message("inspect")), *SCAN["edits"]))
         self.assertEqual(child["status"], "ok")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE events SET head='forged'")
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
             schedule(state=self.path)

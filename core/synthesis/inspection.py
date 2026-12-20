@@ -24,14 +24,16 @@ def _environment(task, source, main, path):
     return env
 
 
-def score_space(task, source):
-    """Offer only numeric preferences at main-program choices, without a domain adapter."""
+def score_space(task, source, *, guards=False):
+    """Open preferences by default. Only the host can enable admissibility edits."""
     main = lower(task.contract.problem, source).procedures[0]
     template = deepcopy(source)
     for pc, block in enumerate(main.blocks):
         if block.op == "choose":
             node = _at(template, block.path)
             names = _environment(task, source, main, block.path)
+            if guards:
+                node[3] = Slot(f"guard.{pc}", "guard", node[3], tuple(names), (), 1)
             node[4] = Slot(f"score.{pc}", "expression", node[4], tuple(names), (), 1)
     return Space(task, template)
 
@@ -48,9 +50,12 @@ def inspect_sites(space, revision, writable, node=None):
         location = locations[key]
         env = _environment(space.task, revision.source, main, location["anchor"])
         context = {name: env[name] for name in site.reads if name in env}
-        expected = "Rat" if site.kind == "expression" else dict(output=site.output, types=site.types)
+        expected = {"expression": "Rat", "guard": "Bool"}.get(site.kind, dict(output=site.output, types=site.types))
         result[key] = dict(site.record(), **location, writable=key in writable, expected=expected,
                            context=context, value=revision.parts[key])
+        if site.kind == "guard":
+            choice = _at(revision.source, location["anchor"].rsplit("/", 1)[0])
+            result[key].update(action=choice[1], extent=choice[2])
     return result
 
 
@@ -72,6 +77,8 @@ def goals(space, revision):
         source = goal["path"]
         if goal["kind"] in ("score_domain", "selector_membership", "selected_successor"):
             source += "/4"
+        elif goal["kind"] in ("guard_domain", "progress_or_fallback", "allowed_successors"):
+            source += "/3"
         goal["source"] = source
         goal["sites"] = [k for k, site in locations.items() if _inside(source, site["roots"])]
     return result
