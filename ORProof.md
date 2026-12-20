@@ -14,7 +14,7 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在改�
 3. [详细设计](docs/detailed-design.md)说明语义、证明规则、反向推导和 Agent 接口。
 4. [开发计划与验收基线](docs/implementation-plan.md)列出 F0、P1 至 P7、工业验收 I1 和 15 类基准问题。
 5. [生产排程对照案例](docs/production-case.md)用独立枚举和费用流检查交期、产能、采购与计划稳定性。合成案例不代表实际生产效果。
-6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P6-03，后续阶段以工作包验收为准。
+6. [开发状态与验收证据](docs/development-status.md)逐项列出实现、回归测试、数学依据和剩余工作。当前开发已推进到 P6-04，后续阶段以工作包验收为准。
 
 ## 2. 当前开发入口
 
@@ -185,6 +185,10 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.31 仅用结构化协议修复程序
 
 运行 `python -B examples/agent/repair.py` 可复现一次递减失败，查看客户端提交的选择守卫、预算耗尽后保留的路径和重启后的证明结果。参见[诊断、修复与恢复](docs/agent.md#5-从失败轨迹修复程序)。
+
+### 2.32 通过机器协议推导并核验性能界
+
+运行 `python -B examples/agent/research.py` 可重放双机调度的反例、阈值推导、程序修改、分析模型细化、中断恢复和紧性证明。$4/3$ 对应任务指定的下界。参见[接口与证据说明](docs/agent.md#6-用协议推导并核验性能界)。
 
 ## 3. 历史原型
 

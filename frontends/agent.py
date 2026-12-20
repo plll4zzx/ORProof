@@ -13,6 +13,7 @@ from core.recheck import Review
 from core.synthesis.inspection import score_space
 from formal.incremental import Modules
 from frontends.program_text import parse
+from frontends.schedule_research import ScheduleResearch
 from library import performance
 from library.schedule_search import schedule_space
 
@@ -37,9 +38,11 @@ def create(args):
         prover = Modules(performance.generate, "ORProof.Performance")
     catalog = Catalog(load(args.catalog))
     rules = [asdict(e) for e in catalog.entries.values() if e.kind == "lemma"]
+    review = Review(spec, prover)
     return Workspace(space, writable=args.writable, revisions=args.revisions,
                      submissions=args.submissions, rules=rules, state=args.state,
-                     review=Review(spec, prover), checks=args.checks)
+                     review=review, checks=args.checks,
+                     analysis=None if args.program else ScheduleResearch(review))
 
 
 def serve(workspace, stream, output):

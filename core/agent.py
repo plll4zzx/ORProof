@@ -6,6 +6,7 @@ import json
 from secrets import token_hex
 from threading import Lock
 
+from core import research
 from core.math import Diagnostic, fields, identity, loads
 from core.feedback import compare_checks, diagnostics, interrupted, ticket, trust_manifest
 from core.journal import Journal
@@ -18,6 +19,8 @@ MAX_DEPTH = 64
 MAX_NODES = 8192
 DIAGNOSTICS = 64
 REQUESTS = {
+    **research.REQUESTS,
+    "research_report": (("ref",), ()),
     "inspect": ((), ("revision", "node")),
     "history": ((), ()),
     "apply": (("cursor", "patch"), ()),
@@ -54,7 +57,7 @@ def _decode(line):
 class Workspace:
     """Only the host supplies the template, access policy, evaluation and rule versions."""
     def __init__(self, space, *, writable=None, revisions=128, submissions=512, evaluation=None, rules=(),
-                 review=None, checks=64, state=None):
+                 review=None, checks=64, state=None, analysis=None):
         self._space = deepcopy(space)
         self._task = self._space.task
         self._writable = frozenset(self._space.slots if writable is None else writable)
@@ -66,6 +69,8 @@ class Workspace:
         self._review = review.fresh() if review else None
         self._checks = []
         self._replays = []
+        self._analysis = deepcopy(analysis)
+        self._research = []
         self._manifest = dict(task=self._task.describe(), space=space.id, writable=sorted(self._writable),
                               checks=checks, review=self._review.manifest() if self._review else None,
                               interpreter=interpreter()["id"], evaluation=deepcopy(evaluation),
@@ -73,6 +78,8 @@ class Workspace:
                               max_bytes=MAX_BYTES, max_depth=MAX_DEPTH, max_nodes=MAX_NODES,
                               diagnostics=DIAGNOSTICS,
                               observations=[asdict(o) for o in self._task.computation.observations])
+        if analysis is not None:
+            self._manifest["analysis_adapter"] = self._analysis.manifest()
         self._id = identity("agent-workspace.v1", self._manifest)
         # A process restart must not revive a command queued for a previous writer.
         # Session identity never participates in a mathematical or program identity.
@@ -91,7 +98,8 @@ class Workspace:
             # No authority flows from a saved verdict. Recompile all edits and rerun
             # every recorded check before allowing another writer in this session.
             for command, head in store.read(2*submissions + checks, MAX_BYTES):
-                if type(command) is not dict or command.get("op") not in ("apply", "undo", "check", "resume", "replay"):
+                if type(command) is not dict or command.get("op") not in (
+                        "apply", "undo", "check", "resume", "replay", *research.REQUESTS):
                     raise Diagnostic("E_JOURNAL", "/command", "known state transition", head)
                 if command["op"] in ("apply", "undo", "resume"):
                     command["cursor"] = self._cursor
@@ -145,9 +153,21 @@ class Workspace:
     def _require_check(self):
         if not self._review:
             raise Diagnostic("E_CHECK", "/check", "configured host review", None)
-        spent = len(self._checks) + len(self._replays)
+        spent = self._spent()
         if spent >= self._manifest["checks"]:
             raise Diagnostic("E_BUDGET", "/checks", self._manifest["checks"], spent+1)
+
+    def _spent(self):
+        return len(self._checks) + len(self._replays) + len(self._research)
+
+    def _investigate(self, data, revision, prior=None):
+        self._require_check()
+        row = research.evaluate(self._analysis, self._id, self._space, self._writable,
+                                revision, data, self._research, prior)
+        if self._journal:
+            self._journal.append(data, self._head, row)
+        self._research.append(row)
+        return row
 
     def _check(self, data, revision, prior=None):
         self._require_check()
@@ -180,6 +200,11 @@ class Workspace:
         if data["cursor"] != self._cursor:
             raise Diagnostic("E_STALE", "/cursor", self._cursor, data["cursor"])
         saved = data["ticket"]
+        if type(saved) is dict and saved.get("schema") == research.RESUME:
+            if saved.get("workspace") != self._id or saved.get("revision") != self._head:
+                raise Diagnostic("E_SCOPE", "/ticket", "same workspace and head", "mismatch")
+            prior = research.continuation(self._research, saved, restoring)
+            return self._investigate(data, self._versions[self._head], prior)
         if type(saved) is not dict or saved.get("workspace") != self._id or saved.get("task") != self._task.id:
             raise Diagnostic("E_SCOPE", "/ticket", "same host and task", "mismatch")
         revision = self._versions[self._head]
@@ -207,14 +232,18 @@ class Workspace:
             return self._resume(data, restoring)
         if op == "history":
             return dict(revisions=[x.record() for x in self._versions.values()], moves=self._moves,
-                        replays=self._replays,
+                        replays=self._replays, research=[research.summary(r) for r in self._research],
                         checks=[{k: row[k] for k in ("index", "revision", "mode", "status", "resources",
                                                       "resumed_from", "ticket", "pending")}
                                 for row in self._checks],
                         rejected=self._rejected, failures=list(self._failures))
         if op == "report":
             return self._report(data["index"])
+        if op == "research_report":
+            return research.lookup(self._research, data["ref"])
         rev = self._revision(data.get("revision", self._head))
+        if op in research.REQUESTS:
+            return self._investigate(data, rev)
         if op == "check":
             return self._check(data, rev)
         if op == "replay":
@@ -313,6 +342,6 @@ class Workspace:
             remaining = dict(revisions=self._manifest["revisions"]-len(self._versions),
                              submissions=self._manifest["submissions"]-self._submitted)
             if self._review:
-                remaining["checks"] = self._manifest["checks"]-len(self._checks)-len(self._replays)
+                remaining["checks"] = self._manifest["checks"]-self._spent()
             return deepcopy(dict(schema=SCHEMA, status=status, task=self._task.id, workspace=self._id,
                                  head=self._head, cursor=self._cursor, remaining=remaining, result=result))
