@@ -1,0 +1,303 @@
+{
+  "P1-01": {
+    "criterion": "4c31ee5c0780ecdf701956efacf536c8f31507b645596dc6c9b6a55370ce0be2",
+    "tests": [
+      "tests.compat.test_legacy.LegacyInterface.test_fixtures",
+      "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired"
+    ]
+  },
+  "P1-02": {
+    "criterion": "27cec11e88b75d7ee483d45495ae5d5f4242bd1f345e2896c16d0db9d5efebfe",
+    "tests": [
+      "tests.test_math.MathTests.test_alpha_equivalence_and_shadowing",
+      "tests.test_math.MathTests.test_no_capture",
+      "tests.test_math.MathTests.test_strict_input"
+    ]
+  },
+  "P1-03": {
+    "criterion": "1984350f319a2afa130d7f1d37a167a6100e96a2326ea6b69a199c9ec3f98ff0",
+    "tests": [
+      "tests.test_problem.ProblemTests.test_immutable_multi_binding",
+      "tests.test_problem.ProblemTests.test_bad_inputs",
+      "tests.test_problem.ProblemTests.test_empty_dimension"
+    ]
+  },
+  "P1-04": {
+    "criterion": "043de62ba972b872ac626602416cb04d37e852e9c3075bec519ad38ac4409bc9",
+    "tests": [
+      "tests.test_frontends.FrontendTests.test_evaluate_cli",
+      "tests.differential.test_replay.CrossCheck.test_knapsack",
+      "tests.test_frontends.FrontendTests.test_reject_outside_fragment"
+    ]
+  },
+  "P1-05": {
+    "criterion": "da7ea32ff50c51c245d2a39059455d0a06c38a23e91abab4deed455401505c3a",
+    "tests": [
+      "tests.test_contracts.ContractTests.test_reference_changes_outcome",
+      "tests.test_contracts.ContractTests.test_cannot_change_host",
+      "tests.test_contracts.ContractTests.test_partial_without_lost_points"
+    ]
+  },
+  "P1-06": {
+    "criterion": "3c80d3335650bf56df123ef370fc030eaa67490b3896491cb646a5e26b06ad00",
+    "tests": [
+      "tests.differential.test_replay.CrossCheck.test_all_points",
+      "tests.differential.test_replay.CrossCheck.test_knapsack",
+      "tests.test_problem.ProblemTests.test_bad_inputs"
+    ]
+  },
+  "P1-07": {
+    "criterion": "9d9b1510bf67bcfe548fb008158b0fbf50db085f4309c6f255603f9ee8703b55",
+    "tests": [
+      "tests.test_structures.StructureTests.test_generic_and_applied_proofs",
+      "tests.test_structures.StructureTests.test_law_failure_and_replay",
+      "tests.test_structures.StructureTests.test_existence_is_not_a_solver"
+    ]
+  },
+  "P1-08": {
+    "criterion": "933a15715236bb087a9d5fe48ab01bd66c00e46b258925141087c9e1eed3b207",
+    "tests": [
+      "tests.test_production.AllocationTests.test_registration",
+      "tests.test_production.AllocationTests.test_independent_encoding_all_feasible",
+      "tests.test_reformulation.AllocationStructure.test_cost_domain_and_secondary_are_obligations"
+    ]
+  },
+  "P1-09": {
+    "criterion": "1a8177ab8992c3ae9572558c59d65d02da79ad368ed7af92a6cf44388050fa7f",
+    "tests": [
+      "tests.test_knowledge.KnowledgeTests.test_forward_matching_and_directions",
+      "tests.test_knowledge.KnowledgeTests.test_reverse_and_instance_isolation",
+      "tests.test_knowledge.KnowledgeTests.test_method_has_no_proof_authority"
+    ]
+  },
+  "P1-10": {
+    "criterion": "74540e94facc5e6ffe741f137d699318d50b3925cc58a5d4893848a32114683a",
+    "tests": [
+      "tests.test_analysis.TaskTests.test_three_references",
+      "tests.test_analysis.TaskTests.test_independent_identities",
+      "tests.test_analysis.TaskTests.test_single_bad_exit_cannot_prove_class_lower"
+    ]
+  },
+  "P2-01": {
+    "criterion": "8bda0535f5ad5638c0912c94ed3519ec5d8a6b7353cbff48ccf3838b67d68617",
+    "tests": [
+      "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity",
+      "tests.test_program.Execution.test_loops_and_early_return",
+      "tests.test_program.Execution.test_parallel_read_before_write_and_dynamic_alias"
+    ]
+  },
+  "P2-02": {
+    "criterion": "a8f92f8294981cc12e247f4b5caa529e63c2584ae07a9d70fc41283b3835e0cc",
+    "tests": [
+      "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier",
+      "tests.test_program.Lowering.test_hole_blocks_only_reached_path",
+      "tests.test_loop_kernel.LoopKernel.test_reject_zero_step_missing_action_and_wrong_exit"
+    ]
+  },
+  "P2-03": {
+    "criterion": "4d0a3ac736fa5ac1193c97b73986ffc75fae45bbe6d5f30d55add431d9ca88b8",
+    "tests": [
+      "tests.test_program.Execution.test_recursive_exact_knapsack",
+      "tests.test_box_search.SearchProgram.test_limit_preserves_both_sides_and_frontier",
+      "tests.test_box_search.RegionEvidence.test_omit_region_or_claim_finished"
+    ]
+  },
+  "P2-04": {
+    "criterion": "487c5b31e97c8f873422e55dd61f03c37165e3870051d78a37d3b064965a5bfa",
+    "tests": [
+      "tests.test_cost.CostTests.test_separate_charges_and_replay",
+      "tests.test_cost.CostTests.test_binary_and_unary_are_different_from_capacity",
+      "tests.test_cost.CostTests.test_phase_relabel_cannot_avoid_budget"
+    ]
+  },
+  "P2-05": {
+    "criterion": "af36d2f58f3132a04daf2d2d69116d723baa5174b3b0c36d5be3caba88c954ad",
+    "tests": [
+      "tests.test_stream.WorkerTests.test_real_worker_cache_and_charges",
+      "tests.test_stream.ObservationTests.test_leaks_through_preprocessing_calls_or_fallback",
+      "tests.test_stream.WorkerTests.test_private_payload_and_no_free_precomputation"
+    ]
+  },
+  "P3-01": {
+    "criterion": "a2a0092a52d1a727f0e9c6568d182b2e20793470cac2c8d05676ae06c1023a31",
+    "tests": [
+      "tests.test_loop_kernel.LoopKernel.test_universal_optimality_with_all_choices",
+      "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope",
+      "tests.test_refinement.Refinement.test_timeout_and_forged_receipt"
+    ]
+  },
+  "P3-02": {
+    "criterion": "9d6872b34426058babd8b6a0401b6d2775116db3f84cb5124e6dd2c47124084b",
+    "tests": [
+      "tests.test_move_first.MoveFirst.test_universal_and_edge_executions",
+      "tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean",
+      "tests.test_move_first.MoveFirst.test_replay_binding_and_missing_premises"
+    ]
+  },
+  "P3-03": {
+    "criterion": "6be75525125b05284a73799023265628595f08da3c792a3d35348393357ba736",
+    "tests": [
+      "tests.test_refinement.Refinement.test_vector_export_host_and_runtime_replay",
+      "tests.test_refinement.Refinement.test_replaced_artifact_never_checked_as_the_current_one",
+      "tests.test_refinement.Refinement.test_interpreter_replacement_and_legacy_record"
+    ]
+  },
+  "P3-04": {
+    "criterion": "6c4e055428abb062b1ed52e903d689664213f5ae599d0dd93979f694e607eb47",
+    "tests": [
+      "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay",
+      "tests.test_instances.Instances.test_changed_input_same_bound_and_missing_fact",
+      "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal"
+    ]
+  },
+  "P3-05": {
+    "criterion": "f38b0fd6579782fda577a1fc144402aea95fb5e68c782542cd48b5782c480e46",
+    "tests": [
+      "tests.test_performance.Performance.test_kernel_checks_upper_lower_and_attainment",
+      "tests.test_performance.Performance.test_missing_paths_origins_and_swapped_scope",
+      "tests.test_performance.Performance.test_no_single_execution_or_limit_claim_as_class_floor"
+    ]
+  },
+  "P4-01": {
+    "criterion": "00800df3ecdf4dd5cb463cc3e3fa99f3e0149d8499989537c6a86f74264dbf64",
+    "tests": [
+      "tests.test_regions.Regions.test_eight_archived_trees_and_contract_exits",
+      "tests.test_regions.Regions.test_scope_no_upward_inheritance_and_no_scores",
+      "tests.test_regions.Regions.test_strict_prune_only_when_all_ties_required"
+    ]
+  },
+  "P4-02": {
+    "criterion": "b9c5b18f7e4f781541a9ae29a88d4e3f79001b0022755640507d309fb3f350d4",
+    "tests": [
+      "tests.test_knapsack_proof.KnapsackProof.test_same_contract_with_no_point_enumeration",
+      "tests.test_knapsack_proof.KnapsackProof.test_current_row_reuse_rejected_on_both_paths",
+      "tests.test_cost.CostTests.test_no_same_item_reuse_and_recovery"
+    ]
+  },
+  "P4-03": {
+    "criterion": "f27082e4b008279564584e70c479b067c273a7dc2bc21209177a3501bbbb9e8f",
+    "tests": [
+      "tests.test_relaxation.Relaxation.test_original_maximization_and_independent_dual_only",
+      "tests.test_relaxation.Relaxation.test_changed_mapping_and_missing_premises",
+      "tests.test_relaxation.Relaxation.test_kernel_rejects_bad_gap_and_shift_even_after_host_check"
+    ]
+  },
+  "P4-04": {
+    "criterion": "5942ba7ed7e29608c3f83e8e37aab5e562b35162cf90d1cae910bdac663c45d0",
+    "tests": [
+      "tests.test_two_opt.TwoOpt.test_tour_legal_moves_pricing_and_coverage",
+      "tests.test_two_opt.TwoOpt.test_lean_refuses_unfinished_center_and_false_symmetry",
+      "tests.test_two_opt.TwoOpt.test_reject_wrong_center_instance_and_neighborhood"
+    ]
+  },
+  "P4-05": {
+    "criterion": "e7cffa920ee2617fdf669f076b62f7699a1da356622a4f891dce11e9a1ff4cff",
+    "tests": [
+      "tests.test_transform.Transform.test_forward_parameters_reverse_recovery_and_original_contract",
+      "tests.test_transform.Transform.test_affine_loss_keeps_both_offsets",
+      "tests.test_transform.Transform.test_only_one_way_no_equivalence_or_invented_point"
+    ]
+  },
+  "P4-06": {
+    "criterion": "805eb17c0e6654702f97ab1cf058f79269e6dafaac0a19c7ddbec4b514f527c0",
+    "tests": [
+      "tests.test_backend.Solver.test_real_flow_and_contract_with_independent_dual",
+      "tests.test_backend.Recovery.test_rounding_can_break_an_exactly_satisfied_row",
+      "tests.test_backend.Recovery.test_float_observation_has_no_bound_or_solver_authority"
+    ]
+  },
+  "P4-07": {
+    "criterion": "10d89d35c25550438dd197f7aaaeb14786bdfc076472e74dbfc3877ee313f4ce",
+    "tests": [
+      "tests.test_analysis_bounds.Bounds.test_independent_linear_transfer_for_all_paths",
+      "tests.test_analysis_bounds.Bounds.test_reject_untrusted_rows_broken_weights_or_missing_path",
+      "tests.test_analysis_bounds.Bounds.test_abstract_violation_kept_until_actual_replay"
+    ]
+  },
+  "P5-01": {
+    "criterion": "840f115d96eb37e021f3f486ec519a740ac07c697c63721c045c2adccb72c350",
+    "tests": [
+      "tests.test_parameter_projection.Threshold.test_new_guard_and_lean_transfer_without_scheduling_proposals",
+      "tests.test_parameter_projection.Threshold.test_withdrawn_sources_and_changed_chooser"
+    ]
+  },
+  "P5-02": {
+    "criterion": "a1fd09d58bbde03285f7d0db91cf066620544d897fea7918446cdeb1a467611e",
+    "tests": [
+      "tests.test_synthesis.Synthesis.test_prefix_resume_and_replay",
+      "tests.test_synthesis.Synthesis.test_abstract_violation_cannot_reject",
+      "tests.test_synthesis.Synthesis.test_real_counterexample_does_not_transfer_to_repaired_program"
+    ]
+  },
+  "P5-03": {
+    "criterion": "a305ed24f8e5979114ea42dbccb8a3328894aad783855d081e1effa3373b6ea6",
+    "tests": [
+      "tests.test_selection.Selection.test_kernel_freeze_then_evaluate",
+      "tests.test_selection.Selection.test_no_retuning_or_repeated_evaluation",
+      "tests.test_selection.Selection.test_no_sufficient_parameter_keeps_class_open"
+    ]
+  },
+  "P5-04": {
+    "criterion": "7bf529252898b9c254ef8e091cb112158dce6f222c046f3105e8274bde342471",
+    "tests": [
+      "tests.test_research.CoverResearch.test_two_original_proofs",
+      "tests.test_research.CoverResearch.test_withdrawal_rechecks_original",
+      "tests.test_research.ResearchGraph.test_cycle_authority_and_dangling_premise"
+    ]
+  },
+  "P5-05": {
+    "criterion": "b96cec56dbb652abde7dd0d637b7241eeed2a30161c7c774c19617bd85d83ea1",
+    "tests": [
+      "tests.test_reformulation.Recovery.test_b04_matches_b14_on_all_scenarios",
+      "tests.test_reformulation.Discovery.test_opening_invalidates_old_cost_proof"
+    ]
+  },
+  "P5-06": {
+    "criterion": "e676774a8a1658873874d9a6af9812dabe270d553b322d56c1b59f542696a627",
+    "tests": [
+      "tests.test_portfolio.AllocationPortfolio.test_shared_curve_and_rechecked_network",
+      "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions",
+      "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes"
+    ]
+  },
+  "P5-07": {
+    "criterion": "2e1f766ec10e9c0043efbd409e505ff45b26b0f692aeb79922937695f5e0cd5e",
+    "tests": [
+      "tests.test_investigation.Investigation.test_composed_tightness_uses_projected_rows",
+      "tests.test_investigation.Investigation.test_template_cannot_claim_class",
+      "tests.test_investigation.Investigation.test_scope_before_simulation"
+    ]
+  },
+  "P6-01": {
+    "criterion": "069080d41cab5ad7733de0fdb0e140edda905339f1bbc365f6e79f897829e879",
+    "tests": [
+      "tests.test_agent.Agent.test_dynamic_context_and_goal_sources",
+      "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic",
+      "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply"
+    ]
+  },
+  "P6-02": {
+    "criterion": "8635d3af818f395d5736df55e07e4e248ae075f70834e9970e77527e5756ea6a",
+    "tests": [
+      "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree",
+      "tests.test_recheck.Recheck.test_task_and_rule_invalidation_against_cold",
+      "tests.test_recheck.Recheck.test_cold_audit_blocks_divergent_results"
+    ]
+  },
+  "P6-03": {
+    "criterion": "58e1362c231e9343498a987ef94a1b5e05c1195a6c1c81c1687854f804e4fcc4",
+    "tests": [
+      "tests.test_repair.Repair.test_json_only_repair_split_run",
+      "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused",
+      "tests.test_repair.Repair.test_total_check_budget_survives_restart"
+    ]
+  },
+  "P6-04": {
+    "criterion": "0cbf4779d0541c8047a3eaa802c4d6a725ed6b82374dbde803140beeaadea6ca",
+    "tests": [
+      "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart",
+      "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions",
+      "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes"
+    ]
+  }
+}

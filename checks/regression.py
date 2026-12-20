@@ -10,9 +10,10 @@ import re
 import subprocess
 import sys
 
+from . import freeze, packages
 from .trace import ROOT, audit
 
-SUITES = (("main", ".", "tests", "test*.py", 363),
+SUITES = (("main", ".", "tests", "test*.py", 370),
           ("legacy", "legacy", ".", "test*.py", 52),
           ("f0", "formal", ".", "test_f0.py", 6))
 
@@ -60,8 +61,13 @@ def invoke(folder, *argv, timeout=1800):
     return proc.returncode, json.loads(proc.stdout)
 
 
-def run(report, require_current):
+def run(report, require_current, expected=None):
     errors = report["errors"]
+    initial = report["freeze"] = freeze.verify(expect=expected)
+    if initial["status"] != "unchanged":
+        errors.append("P7 source drift: "+", ".join((*initial["changed"], *initial["deleted"],
+                                                    *initial["prohibited"])))
+        return
     trace = audit(require_current=require_current)
     items = trace.pop("items")
     report["trace"] = trace
@@ -86,6 +92,9 @@ def run(report, require_current):
         if code:
             errors.append(f"{name} process exited {code}")
         errors.extend(name+": "+issue for issue in validate_suite(result, minimum, required if name == "main" else ()))
+    evidence = report["packages"] = packages.check(report["suites"]["main"]["passed"],
+                                                  trace["baseline"] == "current")
+    errors.extend("missing work package evidence: "+key for key in evidence["missing"])
     for name, expected_code, status in (("prefix", 0, "accepted"), ("broken", 1, "open")):
         code, actual = invoke(".", "formal/f0.py", f"formal/examples/{name}.json", timeout=300)
         expected = json.loads((ROOT/f"formal/reports/{name}.json").read_bytes())
@@ -95,24 +104,32 @@ def run(report, require_current):
             errors.append(f"F0 {name} exit {code}, status {actual.get('status')}, differences {diff}")
     if sources(ROOT) != report["sources"]:
         errors.append("source tree changed during regression")
+    final = freeze.verify(expect=initial["baseline"])
+    if final["current"] != initial["current"] or final["documentation"] != initial["documentation"]:
+        errors.append("P7 inventory changed during regression")
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-current", action="store_true")
+    parser.add_argument("--expect", help="independent P7 baseline digest")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     report = dict(schema="orproof.regression.v1", python=sys.version, platform=platform.platform(),
                   suites={}, reports={}, errors=[])
     try:
-        run(report, args.require_current)
+        run(report, args.require_current, args.expect)
     except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
         report["errors"].append(str(exc))
     report["status"] = "failed" if report["errors"] else "passed"
     if args.output:
         args.output.write_text(json.dumps(report, ensure_ascii=True, indent=2)+"\n", encoding="utf8")
     summary = {k: report[k] for k in ("status", "errors", "trace") if k in report}
+    if "freeze" in report:
+        summary["freeze"] = {k: report["freeze"][k] for k in ("baseline", "status", "protected")}
+    if "packages" in report:
+        summary["packages"] = dict(mapped=len(report["packages"]["evidence"]), absent=report["packages"]["absent"])
     summary["tests"] = {k: v["ran"] for k, v in report["suites"].items()}
     summary["reports"] = {k: v["differences"] for k, v in report["reports"].items()}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
