@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 /.tools/
+/agent-run.sqlite
+/agent-run.sqlite-*
 .lake/
 *.olean
 *.ilean

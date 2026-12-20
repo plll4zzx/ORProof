@@ -7,6 +7,7 @@ from secrets import token_hex
 from threading import Lock
 
 from core.math import Diagnostic, fields, identity, loads
+from core.journal import Journal
 from core.program.implementation import interpreter
 from core.synthesis.inspection import compare, goals, inspect_sites, signatures
 
@@ -22,6 +23,8 @@ REQUESTS = {
     "undo": (("cursor", "task", "base"), ()),
     "compare": (("base", "revision"), ()),
     "explain": (("revision", "goal"), ()),
+    "check": (("revision",), ("mode", "limits")),
+    "report": (("index",), ()),
 }
 
 
@@ -47,16 +50,20 @@ def _decode(line):
 
 class Workspace:
     """Only the host supplies the template, access policy, evaluation and rule versions."""
-    def __init__(self, space, *, writable=None, revisions=128, submissions=512, evaluation=None, rules=()):
+    def __init__(self, space, *, writable=None, revisions=128, submissions=512, evaluation=None, rules=(),
+                 review=None, checks=64, state=None):
         self._space = deepcopy(space)
         self._task = self._space.task
         self._writable = frozenset(self._space.slots if writable is None else writable)
         if not self._writable <= self._space.slots.keys():
             raise Diagnostic("E_SITE", "/writable", list(space.slots), sorted(self._writable))
-        for key, limit in (("revisions", revisions), ("submissions", submissions)):
+        for key, limit in (("revisions", revisions), ("submissions", submissions), ("checks", checks)):
             if type(limit) is not int or limit < 1:
                 raise Diagnostic("E_BUDGET", "/"+key, "positive integer", limit)
+        self._review = review.fresh() if review else None
+        self._checks = []
         self._manifest = dict(task=self._task.describe(), space=space.id, writable=sorted(self._writable),
+                              checks=checks, review=self._review.manifest() if self._review else None,
                               interpreter=interpreter()["id"], evaluation=deepcopy(evaluation),
                               rules=deepcopy(list(rules)), revisions=revisions, submissions=submissions,
                               max_bytes=MAX_BYTES, max_depth=MAX_DEPTH, max_nodes=MAX_NODES,
@@ -74,6 +81,21 @@ class Workspace:
         self._rejected = 0
         self._failures = deque(maxlen=DIAGNOSTICS)
         self._lock = Lock()
+        self._journal = None
+        if state is not None:
+            store = Journal(state, self._manifest)
+            # No authority flows from a saved verdict. Recompile all edits and rerun
+            # every recorded check before allowing another writer in this session.
+            for command, head in store.read(2*submissions + checks, MAX_BYTES):
+                if type(command) is not dict or command.get("op") not in ("apply", "undo", "check"):
+                    raise Diagnostic("E_JOURNAL", "/command", "known state transition", head)
+                if command["op"] != "check":
+                    command["cursor"] = self._cursor
+                self._dispatch(_decode(json.dumps(command, ensure_ascii=False,
+                                                  separators=(",", ":")).encode("utf8")))
+                if self._head != head:
+                    raise Diagnostic("E_EVIDENCE", "/state/head", self._head, head)
+            self._journal = store
 
     @property
     def _cursor(self):
@@ -111,7 +133,25 @@ class Workspace:
                 raise Diagnostic("E_BUDGET", "/revisions", self._manifest["revisions"], len(self._versions)+1)
         result = dict(revision=target.record(), changes=compare(self._space, current, target),
                       goals=goals(self._space, target), validation="typed", program_theorem="open")
+        if self._journal:
+            self._journal.append(data, target.id, result)
         self._move(op, target)
+        return result
+
+    def _check(self, data, revision):
+        if not self._review:
+            raise Diagnostic("E_CHECK", "/check", "configured host review", None)
+        if len(self._checks) >= self._manifest["checks"]:
+            raise Diagnostic("E_BUDGET", "/checks", self._manifest["checks"], len(self._checks)+1)
+        # If another process advanced the journal while Lean ran, its evidence
+        # and regression state must not leak into this writer's next request.
+        reviewer = deepcopy(self._review)
+        result = reviewer.check(self._task, revision, self._manifest["rules"], data)
+        result["index"] = len(self._checks)
+        if self._journal:
+            self._journal.append(data, self._head, result)
+        self._checks.append(result)
+        self._review = reviewer
         return result
 
     def _dispatch(self, data):
@@ -126,14 +166,32 @@ class Workspace:
             return self._write(op, data)
         if op == "history":
             return dict(revisions=[x.record() for x in self._versions.values()], moves=self._moves,
+                        checks=[{k: row[k] for k in ("index", "revision", "mode", "status", "resources")}
+                                for row in self._checks],
                         rejected=self._rejected, failures=list(self._failures))
+        if op == "report":
+            index = data["index"]
+            if type(index) is not int or not 0 <= index < len(self._checks):
+                raise Diagnostic("E_INDEX", "/index", "existing check index", index)
+            return self._checks[index]
         rev = self._revision(data.get("revision", self._head))
+        if op == "check":
+            return self._check(data, rev)
         if op == "compare":
             return compare(self._space, self._revision(data["base"]), rev)
         if op == "explain":
             for failure in reversed(self._failures):
                 if failure["revision"] == rev.id and failure["goal"] == data["goal"]:
                     return dict(diagnostic=failure)
+            for check in reversed(self._checks):
+                if check["revision"] != rev.id:
+                    continue
+                proof = check["proof"]
+                for goal in proof["goals"]:
+                    if goal["id"] == data["goal"]:
+                        return dict(goal=goal, check=check["index"], dependencies=proof["dependencies"],
+                                    diagnostic=goal["name"] in proof.get("failed", []),
+                                    pending=check["pending"])
             for row in goals(self._space, rev):
                 if row["id"] == data["goal"]:
                     return dict(goal=row, dependencies=self._dependencies(rev),
@@ -196,5 +254,7 @@ class Workspace:
                 status = "rejected"
             remaining = dict(revisions=self._manifest["revisions"]-len(self._versions),
                              submissions=self._manifest["submissions"]-self._submitted)
+            if self._review:
+                remaining["checks"] = self._manifest["checks"]-len(self._checks)
             return deepcopy(dict(schema=SCHEMA, status=status, task=self._task.id, workspace=self._id,
                                  head=self._head, cursor=self._cursor, remaining=remaining, result=result))

@@ -6,11 +6,14 @@ from pathlib import Path
 import sys
 
 from core.agent import MAX_BYTES, SCHEMA, Workspace
+from core.agent_worker import bind
 from core.knowledge import Catalog
 from core.math import Diagnostic, load
+from core.recheck import Review
 from core.synthesis.inspection import score_space
-from frontends.analysis import inputs
+from formal.incremental import Modules
 from frontends.program_text import parse
+from library import performance
 from library.schedule_search import schedule_space
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,17 +21,23 @@ EX = ROOT/"examples"
 
 
 def create(args):
-    task = inputs(args.problem, args.contract, args.analysis, [])[0]
+    data = args.data if args.data else ([] if args.program else [EX/"analysis/bad_order.json"])
+    spec = dict(problem=load(args.problem), contract=load(args.contract), analysis=load(args.analysis),
+                data=[load(p) for p in data])
+    task, _ = bind(spec)
     if args.program:
         raw = (parse(args.program.read_text(encoding="utf8"))[0]
                if args.program.suffix == ".orp" else load(args.program))
         space = score_space(task, raw)
+        prover = Modules()
     else:
         space = schedule_space(task, load(EX/"program/greedy.json"))
+        prover = Modules(performance.generate, "ORProof.Performance")
     catalog = Catalog(load(args.catalog))
     rules = [asdict(e) for e in catalog.entries.values() if e.kind == "lemma"]
     return Workspace(space, writable=args.writable, revisions=args.revisions,
-                     submissions=args.submissions, rules=rules)
+                     submissions=args.submissions, rules=rules, state=args.state,
+                     review=Review(spec, prover), checks=args.checks)
 
 
 def serve(workspace, stream, output):
@@ -56,6 +65,9 @@ def main():
     parser.add_argument("--writable", nargs="*", help="allow only these slot names")
     parser.add_argument("--revisions", type=int, default=128)
     parser.add_argument("--submissions", type=int, default=512)
+    parser.add_argument("--data", type=Path, action="append", help="host regression input, repeatable")
+    parser.add_argument("--checks", type=int, default=64)
+    parser.add_argument("--state", type=Path, help="persistent host SQLite journal")
     args = parser.parse_args()
     try:
         workspace = create(args)
