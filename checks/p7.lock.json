@@ -260,6 +260,7 @@
     "formal/ORProof/Gap.lean": "daf6293e2f8bed01bee7b4f49e9189a8594fb8f6a2b002f0da0f6a23f44c779f",
     "formal/ORProof/Indexed.lean": "be9c5ce214b433333f2e7ace28a973df3f3039bea7cd9ab7db09f1a513f272ee",
     "formal/ORProof/Knapsack.lean": "83d033c3b0916f198498bd654d0d3f9fe2a72df228b2828d8cb2617a1bf96344",
+    "formal/ORProof/KnapsackLoop.lean": "afdcb2c1f6716e3537aae6e79bbe64bc6d304db58f65f93ce1628ed0a81d6dee",
     "formal/ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
     "formal/ORProof/Mps.lean": "a8b3d5f35f5cae05a2f306f4c69a70fce3945febaba2af83c5c6d00849d632b4",
     "formal/ORProof/Optimization.lean": "f9df0ebe556a3e612abb1321a3cb26cc8da3900776ae7bfe958d9ca9cf14124f",
@@ -274,6 +275,7 @@
     "formal/ORProof/Separation.lean": "82e489a8899964278a6ecf528e9ad72d7aa71304b9828f6c3296503d881f1bbe",
     "formal/ORProof/StrictBound.lean": "73e16de7248d54b19f5ec08683e8647c821a4b60fa75fd8a23521486e78702bb",
     "formal/ORProof/SymbolicMap.lean": "59dd6d9876efaeaee6e507a47eef4244a4971898b7b05a8023837067bc87555a",
+    "formal/ORProof/TableLoop.lean": "b05b79cd5204d9f3f28da735ba07cdc3b52c239e2e3f027d26546385881d17ba",
     "formal/ORProof/Transform.lean": "6f6575478f243b2b0580b507dd0507508c52a0532d2d8aa17d8d1e992f4b1b74",
     "formal/ORProof/VectorTask.lean": "19ac6b031b65a2406421dcecfd4e06cbc0c85b53ae47e59d5b1715695bcf5edc",
     "formal/README.md": "82cbe8ab5eafc68e9c09ee279662a81045245d5c192f23a1a6a6f777f9b84564",
@@ -475,7 +477,7 @@
     "library/instance_lemmas.json": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e",
     "library/instances.py": "3af7fb1b8cbb9d19953dadc8c3625ceb7503ad076704d9c6e2ff58efa58f71cb",
     "library/investigation.py": "aaf8fc28d5484fc946d5908614848568d6a1d1cf0448898a3fd698cdbfdb26d8",
-    "library/knapsack.py": "5eccb7d80f3ede9a4e68f04cf38be6367c4cd40ca63ff6de18ed65f8fee29881",
+    "library/knapsack.py": "fae6102e714e90f1970f25ee41fd9a6a9952f82bd9e067379b892969eed0141e",
     "library/methods.json": "40d2f52385c83640005f4783ed495cfd0061fab04d8520c9bbd530a513bee262",
     "library/move_export.py": "99f48923526bb53afa95f8c6bee8f38ccc1887aaf31854c5725516803c35f80c",
     "library/move_first.py": "9844b994562bc25ba9f3846b0c31aba60acdfde64b5b16ed6e97863764ff459b",
@@ -525,7 +527,7 @@
     "tests/test_guarded.py": "c082185313c05779945664985b96d5e80f2086f5386136b6a927957ae7cdc897",
     "tests/test_instances.py": "af1bcae7091db34790f5a1137c6eb05cf4150c746ec694f1aeeba3084e7ea22d",
     "tests/test_investigation.py": "37ba960939046717cdf113ba06401c80086d92ff77c9fa44920c04848270ef99",
-    "tests/test_knapsack_proof.py": "24f5001e4e67d39c52a07b31bd5158fe1e0451bed55f418dbdc05e6204a161bb",
+    "tests/test_knapsack_proof.py": "2cd4ad292c78c93322d51a489e6e5ab416f19defdf1c2010d080585ecfe3d1bb",
     "tests/test_knowledge.py": "7aec3c9755850dc556e4d3e59b2ad5fcbaaece53169dcfd8b22bd58c6cffe22e",
     "tests/test_local_proofs.py": "ab443adf608ac6de78de5b372d5394292c3227cf6e4d0617fe6aad942c4f5f14",
     "tests/test_loop_frames.py": "ecc17bb857735c0de14c034c736b08bb02d16c5b03588a408130d32a119d7246",
@@ -566,6 +568,6 @@
     "tests/test_two_opt.py": "46fcb7d1e05984a2c2db2b76eb09bdc93d546f21b7efc1860c202a774a7357df",
     "tests/test_vector_loop.py": "5d978e986e879b520044970bd40a04b8ca40a77327f674473dd8a0c3ab44d59a"
   },
-  "id": "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665",
+  "id": "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241",
   "schema": "orproof.freeze.v1"
 }

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
+CURRENT = "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
+M1_REVIEW_PIN = "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
 FRAMES_PIN = "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
 STOP_PIN = "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
 REGRESSION_PIN = "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
@@ -104,7 +105,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "be17b3836be86aacb77730b451d67118df7c78cb59105df65296c0f98caf9183"
+    "c59c5320edfcb13dda2a4684c425a4c1dfaf3b19042eeb92f507cf87502da68d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -740,7 +741,34 @@ REVIEW_EDITS = {
 }
 
 
+TABLE_SOURCES = {
+    "formal/ORProof/KnapsackLoop.lean": "afdcb2c1f6716e3537aae6e79bbe64bc6d304db58f65f93ce1628ed0a81d6dee",
+    "formal/ORProof/TableLoop.lean": "b05b79cd5204d9f3f28da735ba07cdc3b52c239e2e3f027d26546385881d17ba"
+}
+TABLE_EDITS = {
+    "library/knapsack.py": [
+        "5eccb7d80f3ede9a4e68f04cf38be6367c4cd40ca63ff6de18ed65f8fee29881",
+        "fae6102e714e90f1970f25ee41fd9a6a9952f82bd9e067379b892969eed0141e"
+    ],
+    "tests/test_knapsack_proof.py": [
+        "24f5001e4e67d39c52a07b31bd5158fe1e0451bed55f418dbdc05e6204a161bb",
+        "2cd4ad292c78c93322d51a489e6e5ab416f19defdf1c2010d080585ecfe3d1bb"
+    ]
+}
+
+
+def m1_review_inventory(files):
+    previous = dict(files)
+    for name, digest in TABLE_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/source/"+name, "missing or changed table semantics")
+    for name, (old, new) in TABLE_EDITS.items():
+        require(previous.get(name) == new, "/source/"+name, "missing or changed write verification")
+        previous[name] = old
+    return previous
+
+
 def frames_inventory(files):
+    files = m1_review_inventory(files)
     previous = dict(files)
     for name, (old, new) in REVIEW_EDITS.items():
         require(previous.get(name) == new, "/source/"+name, "missing or changed regression review")

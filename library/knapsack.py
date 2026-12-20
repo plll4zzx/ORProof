@@ -15,8 +15,12 @@ from frontends.program_text import parse
 SCHEMA = "orproof.knapsack-comparison.v1"
 REPORT = "orproof.knapsack-report.v1"
 FAMILY = ("dpRows", "splitLast", "upper", "prefixUnchanged", "appendBit", "witness", "optimal", "solve",
-          "backtrackStep", "backtrackPrefix", "backtrackOptimal")
-NAMES = ["ORProof.Knapsack." + name for name in FAMILY] + ["rowsOK", "recoveryOK", "backtrackOK", "solutionOK"]
+          "backtrackStep", "backtrackPrefix", "backtrackOptimal", "entryLocal", "takeAddress", "flatSpec",
+          "flatRows", "backwardPreserves", "recovered", "resultTrace", "runOptimal", "matchesRun")
+LOOPS = ("addresses", "unchanged", "written", "computed", "unique", "checkedWrites", "covered", "complete")
+THEOREMS = (["ORProof.Knapsack." + name for name in FAMILY] +
+            ["ORProof.TableLoop." + name for name in LOOPS])
+NAMES = THEOREMS + ["rowsOK", "recoveryOK", "backtrackOK", "solutionOK", "loopAgreement", "writesOK"]
 UNSAVED = object()
 
 
@@ -40,7 +44,7 @@ def _model(instance):
     return dict(checked.parameters)
 
 
-def _table(program, execution, data):
+def _table(program, execution, data, writes=None):
     """Recover actual writes, including their order, from a newly executed trace."""
     n, stride = data["n"], data["capacity"] + 1
     proc = program.procedures[0]
@@ -60,6 +64,8 @@ def _table(program, execution, data):
                 require(values and pos == len(values) and type(value) is int,
                         "/table/write", len(values), pos)
                 values.append(value)
+                if writes is not None:
+                    writes.append([pos, value])
     require(len(values) == (n+1)*stride, "/table/writes", n*stride, len(values)-stride)
     return values
 
@@ -114,14 +120,17 @@ def _usage(program, execution, data):
     return None
 
 
-def _render(instance, table, chosen, used=None):
+def _render(instance, table, chosen, used=None, writes=None):
     data = dict(instance.parameters)
     n, cap = data["n"], data["capacity"]
+    if writes is None:
+        writes = enumerate(table[cap+1:], cap+1)
+    events = ", ".join(f"({pos}, {value})" for pos,value in writes)
     if used is None:
         used = [0]*(n+1)
         for i in reversed(range(n)):
             used[i] = used[i+1] + data["w"][i]*chosen[i]
-    source = f"""import ORProof.Knapsack
+    source = f"""import ORProof.KnapsackLoop
 import ORProof.Audit
 open ORProof.Indexed ORProof.Knapsack
 set_option maxRecDepth 4096
@@ -132,6 +141,7 @@ def profits : Values := fun j => ({list(data["v"])} : List Int)[j]?.getD 0
 def table : Table := fun i c => ({table} : List Int)[i * {cap + 1} + c]?.getD 0
 def chosen : Vec := fun j => ({chosen} : List Nat)[j]?.getD 0
 def usage : Vec := fun j => ({used} : List Nat)[j]?.getD 0
+def events : List (Nat × Int) := [{events}]
 
 theorem rowsOK : Rows weights profits {n} {cap} table := by
   constructor
@@ -161,15 +171,30 @@ theorem solutionOK :
     ∀ x, feasible weights {n} {cap} x → value profits {n} x ≤ value profits {n} chosen :=
   backtrackOptimal rowsOK backtrackOK
 
+theorem loopAgreement :
+    let s := runTable weights profits {n} {cap}
+    (∀ i c, i ≤ {n} → c ≤ {cap} → table i c = flat weights profits {n} {cap} i c) ∧
+    (∀ k, k ≤ {n} → usage k = s.history k) ∧
+    (∀ k, k < {n} → chosen k = s.chosen k) :=
+  matchesRun rowsOK backtrackOK
+
+theorem writesOK : ORProof.TableLoop.WriteTrace {cap+1} {n} (entry weights profits) 0 events := by
+  apply ORProof.TableLoop.checkedWrites (entryLocal _ _ _) (flatSpec.mp rowsOK) (by decide)
+  have h : ∀ i : Fin {n}, ∀ c : Fin {cap+1}, events[i.val * {cap+1} + c.val]? =
+      some (i.val * {cap+1} + c.val + {cap+1}, table (i.val+1) c.val) := by decide
+  exact fun i c hi hc => h ⟨i, hi⟩ ⟨c, hc⟩
+
 run_cmd ORProof.audit `rowsOK
 run_cmd ORProof.audit `recoveryOK
 run_cmd ORProof.audit `backtrackOK
 run_cmd ORProof.audit `solutionOK
+run_cmd ORProof.audit `loopAgreement
+run_cmd ORProof.audit `writesOK
 """
-    return source + "".join(f"run_cmd ORProof.audit `ORProof.Knapsack.{name}\n" for name in FAMILY)
+    return source + "".join(f"run_cmd ORProof.audit `{name}\n" for name in THEOREMS)
 
 
-def verify_table(instance, table, chosen, *, used=None):
+def verify_table(instance, table, chosen, *, used=None, writes=None):
     """Check the complete finite table against the independently specified recurrence."""
     data = _model(instance)
     size = (data["n"]+1) * (data["capacity"]+1)
@@ -185,18 +210,31 @@ def verify_table(instance, table, chosen, *, used=None):
     if used is not None and (type(used) is not list or len(used) != data["n"]+1 or
                              any(type(u) is not int or u < 0 for u in used)):
         raise Diagnostic("E_TABLE", "/usage", "n+1 natural accumulators", "invalid")
-    source = _render(instance, table, list(chosen), used)
+    if writes is not None and (type(writes) is not list or len(writes) != data["n"]*(data["capacity"]+1)
+                               or any(type(e) is not list or len(e) != 2 or type(e[0]) is not int or e[0] < 0
+                                      or type(e[1]) is not int for e in writes)):
+        raise Diagnostic("E_TABLE", "/writes", "one [natural address, integer value] per update", "invalid")
+    source = _render(instance, table, list(chosen), used, writes)
     result = dict(target_source=source, target_sha256=digest(source), instance=instance.id,
                   supplied_usage=used is not None,
                   objective=eva.objective, point=dict(x=list(chosen)), rows=data["n"]+1, cells=len(table))
     try:
         version = build(ROOT)
-        built = lake(ROOT, "build", "ORProof.Knapsack")
+        built = lake(ROOT, "build", "ORProof.KnapsackLoop")
         if built.returncode:
             raise RuntimeError(built.stdout)
         status, axioms, log = check_module(ROOT, source, NAMES)
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
         return dict(result, status="unknown", reason="backend_unavailable", detail=str(exc))
+    if status == "accepted":
+        result["loop_model"] = dict(
+            scope="lean_definition", definition="ORProof.Knapsack.runTable",
+            optimality="ORProof.Knapsack.runOptimal", agreement="loopAgreement",
+            cells=size, choices=data["n"], accumulators=data["n"]+1,
+            updates=data["n"]*(data["capacity"]+1), order="writesOK",
+            writes_source="supplied" if writes is not None else "derived",
+            usage_source="supplied" if used is not None else "derived",
+            program_refinement="open")
     return dict(result, status="kernel_table_checked" if status == "accepted" else status,
                 toolchain=version, axioms=axioms, log="" if status == "accepted" else log)
 
@@ -207,7 +245,8 @@ def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
     contract.require_instance(instance)
     require(contract.stop == "decision" and [g.kind for g in contract.guarantees] == ["optimal"]
             and task.trust == "exact_finite", "/contract", "finite optimal decision", contract.id)
-    files = ("ORProof/Knapsack.lean", "ORProof/Indexed.lean", "ORProof/Audit.lean", "lean-toolchain",
+    files = ("ORProof/KnapsackLoop.lean", "ORProof/TableLoop.lean", "ORProof/Knapsack.lean",
+             "ORProof/Indexed.lean", "ORProof/Loop.lean", "ORProof/Audit.lean", "lean-toolchain",
              "../library/knapsack.py", "../core/contracts/check.py", "../core/search/boxes.py",
              "../core/search/intervals.py", "kernel.py")
     scope = dict(instance=instance.id, problem=instance.problem.id, contract=contract.id, task=task.id,
@@ -243,9 +282,10 @@ def compare(dp, search, task, instance, saved=UNSAVED, *, fuel=100000):
             except Diagnostic as exc:
                 result["table_proof"]["extraction"] = exc.record()
         return result
-    values = _table(dp, dynamic, data)
+    writes = []
+    values = _table(dp, dynamic, data, writes)
     used = _usage(dp, dynamic, data)
-    proof = verify_table(instance, values, dynamic["output"]["point"]["x"], used=used)
+    proof = verify_table(instance, values, dynamic["output"]["point"]["x"], used=used, writes=writes)
     result["backtrack"] = dict(source="execution" if used is not None else "point", usage=used,
                                status="trace_checked" if used is not None and proof["status"] ==
                                "kernel_table_checked" else "open")

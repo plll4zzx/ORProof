@@ -41,6 +41,14 @@ class KnapsackProof(TestCase):
         self.assertEqual(set(NAMES), set(r["table_proof"]["axioms"]))
         self.assertNotIn("sorryAx", str(r["table_proof"]["axioms"]))
         self.assertEqual(r["trust"]["program_family"], "open")
+        model = r["table_proof"]["loop_model"]
+        self.assertEqual(model["scope"], "lean_definition")
+        self.assertEqual(model["program_refinement"], "open")
+        self.assertEqual((model["cells"], model["updates"], model["choices"], model["accumulators"]),
+                         (66, 55, 5, 6))
+        self.assertEqual((model["usage_source"], model["writes_source"]), ("supplied", "supplied"))
+        self.assertTrue({model["optimality"], model["agreement"], model["order"]} <=
+                        r["table_proof"]["axioms"].keys())
         self.assertEqual(r["backtrack"], dict(source="execution", status="trace_checked",
                                              usage=[10, 8, 5, 5, 0, 0]))
         self.assertEqual(r["cost"]["updates"], 55)
@@ -48,6 +56,52 @@ class KnapsackProof(TestCase):
         self.assertEqual(r["cost"]["table_cells"], 66)
         with patch("core.contracts.check.decision_domain", return_value=None):
             self.assertEqual(compare(TABLE, self.branch, self.host, PACK, r["certificate"]), r)
+
+    def test_write_order_is_checked_even_for_equal_values(self):
+        instance = pack([2], [3], 1)
+        table = [0, 0, 0, 0]
+        direct = verify_table(instance, table, [0])
+        self.assertEqual(direct["status"], "kernel_table_checked")
+        self.assertEqual(direct["loop_model"]["writes_source"], "derived")
+        self.assertEqual(direct["loop_model"]["usage_source"], "derived")
+        for records in ([[3, 0], [2, 0]], [[2, 0], [2, 0]], [[2, 1], [3, 0]]):
+            with self.subTest(records=records):
+                rejected = verify_table(instance, table, [0], writes=records)
+                self.assertNotIn("loop_model", rejected)
+                self.assertEqual(rejected["status"], "forbidden_axiom")
+                self.assertIn("sorryAx", rejected["axioms"]["writesOK"])
+                self.assertNotIn("sorryAx", rejected["axioms"]["loopAgreement"])
+        for records in ([], [[2, 0]], [[2, 0], [3, False]], [[-1, 0], [3, 0]],
+                        [[2, 0], [3, "0"]], [[2, 0], [3, 0], [4, 0]]):
+            with self.subTest(records=records), self.assertRaisesRegex(Diagnostic, "/writes"):
+                verify_table(instance, table, [0], writes=records)
+
+    def test_loop_execution_and_locality_on_another_recurrence(self):
+        source = """import ORProof.KnapsackLoop
+import ORProof.Audit
+open ORProof.TableLoop ORProof.Knapsack
+def relax (i c : Nat) (prev : Memory Int) := min (prev c) (prev (c-1) - (i : Int))
+theorem sameRow (width : Nat) : Local width relax := by
+  intro i c hc u v agree
+  unfold relax
+  rw [agree c hc, agree (c-1) (by omega)]
+theorem stages (width n : Nat) : Spec width n relax 0 (row width (fill width relax 0 n)) :=
+  computed (sameRow width) n 0
+theorem badRead : ¬ Local 2 (fun _ _ (prev : Memory Int) => prev 2) := by
+  intro h
+  have eq := h 0 0 (by decide) (fun _ => 0) (fun k => if k = 2 then 1 else 0)
+    (by intro k hk; simp [show k ≠ 2 by omega])
+  simp at eq
+theorem concrete :
+    let s := runTable (fun i => if i = 0 then 0 else 1) (fun _ => 3) 3 1
+    s.used = 1 ∧ s.chosen 0 = 1 ∧ s.chosen 1 = 1 ∧ s.chosen 2 = 0 ∧
+    s.history 3 = 0 ∧ s.history 2 = 0 ∧ s.history 1 = 1 ∧ s.history 0 = 1 := by decide
+run_cmd ORProof.audit `stages
+run_cmd ORProof.audit `badRead
+run_cmd ORProof.audit `concrete
+"""
+        status, _, log = check_module(ROOT, source, ["stages", "badRead", "concrete"])
+        self.assertEqual(status, "accepted", log[:800])
 
     def test_empty_zero_weight_negative_and_distinct_optimal_points(self):
         reverse = TEXT.replace("on q_first", "on q_first values(1, 0)")
@@ -94,6 +148,7 @@ class KnapsackProof(TestCase):
         self.assertEqual(result["table_proof"]["point"]["x"], [1])
         self.assertEqual(result["backtrack"]["usage"], [0, 0])
         self.assertEqual(result["backtrack"]["status"], "open")
+        self.assertNotIn("loop_model", result["table_proof"])
         self.assertNotIn("table_exit", result)
         self.assertIn("ORPROOF_AXIOMS backtrackOK sorryAx",result["table_proof"]["log"])
         self.assertEqual(result["status"], "incomplete")
@@ -115,6 +170,12 @@ class KnapsackProof(TestCase):
         for key in ("contract", "table", "search", "instance", "task", "sources"):
             saved = deepcopy(self.result["certificate"])
             saved["scope"][key] = "unrelated"
+            with self.assertRaisesRegex(Diagnostic, "E_SCOPE"):
+                compare(TABLE, self.branch, self.host, PACK, saved)
+        for path in ("ORProof/TableLoop.lean", "ORProof/KnapsackLoop.lean"):
+            saved = deepcopy(self.result["certificate"])
+            self.assertIn(path, saved["scope"]["sources"])
+            saved["scope"]["sources"][path] = "0"*64
             with self.assertRaisesRegex(Diagnostic, "E_SCOPE"):
                 compare(TABLE, self.branch, self.host, PACK, saved)
 

@@ -1,6 +1,6 @@
 # ORProof 命令与示例索引
 
-> 写作日期：2026-12-20
+> 写作日期：2026-12-21
 >
 > 范围：从符号模型到公开基准的重放入口。命令均从仓库根目录执行。
 
@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665
+python -B -m checks.freeze --expect e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241
 ```
 
 ## 2. 当前开发入口

@@ -1,6 +1,6 @@
 # 背包的两种精确算法
 
-> 写作日期：2026-12-20
+> 写作日期：2026-12-21
 >
 > 范围：从候选点核价到动态规划和完整搜索的最优性核验。
 
@@ -41,3 +41,20 @@ python -B -X utf8 -m frontends.task replay $task --prove --report $file --expect
 本例三处循环分别遍历物品、容量和回溯行。26 条局部义务中 24 条可自动证明。回溯时的容量保持和最后的价值断言仍需要表格递推及选取规则。实例最优值为 15。实例成立不关闭这两条通用义务。
 
 第 2 节的专用表格核验另从执行记录提取 `backtrack.usage`，按行号从小到大记录为 `[10,8,5,5,0,0]`。程序从行 5 走到行 0，因此实际累计重量依次为 0、0、5、5、8、10。`trace_checked` 表示该序列及最终选择满足 Lean 的回溯关系。若只核对候选向量，`backtrack.status` 保持 `open`。[反例](../../tests/test_knapsack_proof.py)中程序返回正确向量却漏记已用重量，核验器拒绝该表格回执。
+
+## 4. 检查循环模型与真实写入
+
+[通用填表定理](../../formal/ORProof/TableLoop.lean)处理一维数组上的逐行更新。它要求递推值只由上一行有效列决定。第 $i$ 行、第 $c$ 列对应地址 $i(W+1)+c$。先读旧行，再向下一行的同一列写一次。初始行不计入写入次数。
+
+[背包循环](../../formal/ORProof/KnapsackLoop.lean)从零表开始填表，再从最后一行倒序恢复决策。`runOptimal` 对任意自然数重量、整数价值、物品数和容量证明可行性与最优性。它不要求调用者提供满足递推的表或正确的回溯序列。重量为零、负价值和价值相同的选择均在定义域内，平局时跳过当前物品。
+
+```powershell
+$result = python -B -X utf8 -m library.knapsack | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "Knapsack verification failed" }
+$result.table_proof.loop_model
+python -B -X utf8 -m unittest tests.test_knapsack_proof
+```
+
+本例应显示 `cells=66`、`updates=55`、`choices=5`、`accumulators=6`。`loopAgreement` 将表项、选择和累计重量逐项与循环结果核对。`writesOK` 核对每次写入的地址与值，即使两次写入的值相同，交换地址也会失败。还可查看[反例与第二种递推](../../tests/test_knapsack_proof.py)。
+
+`writes_source` 和 `usage_source` 各自记录核验输入的来源。`supplied` 表示显式传入，独立比较命令从重放的执行记录提取。直接调用 `verify_table` 而未提供相应记录时，核验器按表或决策推算，标为 `derived`，不能据此证明真实执行顺序。`scope=lean_definition` 只涵盖 Lean 中的循环。`program_refinement=open` 保留原程序到该定义的翻译与执行对应问题，第 3 节的两个局部目标仍开放。

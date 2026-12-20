@@ -1,6 +1,6 @@
 # ORProof 阶段档案
 
-> 写作日期：2026-12-20
+> 写作日期：2026-12-21
 >
 > 范围：历史判断、原始实施顺序与旧冻结命令。
 
@@ -489,11 +489,20 @@ python -B -m unittest tests.test_p7_relocation tests.test_loop_frames tests.test
 
 ## 40. M1 完整回归对照与历史调度轨迹
 
-[当前清单](../../checks/p7.lock.json)与[嵌套循环清单](../../tests/p7/p7-frames.lock.json)都保护 565 项。变更仅涉及受保护的 [M1 核验器](../../checks/m1.py)与[核验测试](../../tests/test_m1.py)。[汇总命令](../guides/commands.md#264-汇总-m1-核验记录)可独立验证回归文件摘要并核对三组用例。
+[M1 复核清单](../../tests/p7/p7-m1-review.lock.json)与[嵌套循环清单](../../tests/p7/p7-frames.lock.json)都保护 565 项。变更仅涉及受保护的 [M1 核验器](../../checks/m1.py)与[核验测试](../../tests/test_m1.py)。[汇总命令](../guides/commands.md#264-汇总-m1-核验记录)可独立验证回归文件摘要并核对三组用例。
 
 [历史调度重放](../../tests/p7/jsp_replay.py)另登记五个测试扩展的版本变化。解释器清单包含新加入的 `program/draft.py` 与 `analysis/scopes.py`。对初始试验、修订、[选型与留出评价](../../tests/p7/jsp_audit.py)的四份历史报告，逐项核对新增文件及原解释器摘要，使用新运行的完整轨迹重算旧绑定、轨迹摘要和选路记录。三角形控制组另核验取整与对偶程序的绑定。当前记录和历史记录分开保留，`trace_binding` 给出对应关系。解释器版本不同或第三处源码变化均拒绝投影。历史选择和事后重测仍属公开样本。
 
 ```powershell
 python -B -m checks.freeze --expect 68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665
 python -B -m unittest tests.test_m1 tests.test_p7_relocation tests.test_p7_jsp_replay
+```
+
+## 41. 表格循环与逐次写入
+
+[当前清单](../../checks/p7.lock.json)保护 567 项。从 [M1 复核清单](../../tests/p7/p7-m1-review.lock.json)增加[逐行更新语义](../../formal/ORProof/TableLoop.lean)和[背包循环证明](../../formal/ORProof/KnapsackLoop.lean)，更新[核验器](../../library/knapsack.py)与[测试](../../tests/test_knapsack_proof.py)。[回溯检查](../../tests/test_p7_relocation.py)逐项验证新增文件和修改后的摘要，再恢复原清单。两版测试报告须分别核验。
+
+```powershell
+python -B -m checks.freeze --expect e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241
+python -B -m unittest tests.test_p7_relocation tests.test_knapsack_proof
 ```
