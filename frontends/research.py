@@ -13,9 +13,21 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples" / "research"
 
 def inspect(args):
     data = load(args.problem)
-    routes = load(args.proposals or EXAMPLES / "routes.json")
+    goal_path = getattr(args, "goal", None)
+    goal = load(goal_path) if goal_path is not None else None
+    absent = getattr(args, "withdraw_entry", ())
+    if goal_path is not None:
+        if type(goal) is not dict or args.proposals or args.resume:
+            raise Diagnostic("E_SCOPE", "/goal", "fresh discovery or same-budget replay", "invalid")
+    elif absent:
+        raise Diagnostic("E_SCOPE", "/withdraw-entry", "goal-directed discovery", "missing goal")
+    else:
+        routes = load(args.proposals or EXAMPLES / "routes.json")
 
     def run(limit):
+        if goal is not None:
+            from library.cover_discovery import discover
+            return discover(data, goal, budget=limit, withdraw=args.withdraw, absent=absent)
         return search(data, routes, budget=limit, withdraw=args.withdraw,
                       origin="agent" if args.proposals else "human")
 
@@ -36,6 +48,8 @@ def inspect(args):
     paths = {}
     for name in report["goals"]["original"]["alternatives"]:
         node = report["nodes"][name]
+        if name.startswith("missing/"):
+            continue
         evidence = node.get("evidence", {})
         paths[name] = dict(status=node["status"], answer=evidence.get("answer"), cost=evidence.get("cost"),
                            theorem=evidence.get("kernel", {}).get("target_sha256"))
@@ -44,6 +58,7 @@ def inspect(args):
         origins.setdefault(p["origin"], []).append(name)
     checked = [p for p in report["attempts"] if report["nodes"]["apply/" + p]["status"] == "proved"]
     return dict(status=report["status"], scope="instance", revision=report["revision"], spent=report["spent"],
+                **({"discovery": report["discovery"]} if goal is not None else {}),
                 frontier=report["frontier"], selected=report["goals"]["original"]["selected"],
                 paths=paths, origins=origins, checked=checked, replayed=bool(args.replay or args.resume))
 
@@ -51,7 +66,10 @@ def inspect(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--problem", default=EXAMPLES / "triangle.json")
-    parser.add_argument("--proposals", help="Agent-supplied routes, replacing the human fixture")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--proposals", help="Agent-supplied routes, replacing the human fixture")
+    source.add_argument("--goal", help="Discover methods from the guarantee and available edits")
+    parser.add_argument("--withdraw-entry", action="append", default=[], help="Withdraw a catalog version")
     parser.add_argument("--budget", type=int, default=64)
     parser.add_argument("--withdraw", action="append", default=[], help="Disable a named proposal")
     parser.add_argument("--save", help="Write a new full JSON archive, refusing to overwrite")

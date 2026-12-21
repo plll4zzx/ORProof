@@ -176,7 +176,7 @@ Table 10-1-1. 固定分支会话的操作与计费。
 
 [研究宿主](../../frontends/branch_methods.py)在执行和重放时都先用匿名反馈检索候选，再和原选择器独立产生的动作比较。命令行入口用于重放。Python 宿主可通过 `ResearchHost.advance()` 在执行下一步前检查建议。当前适配器以原有选择规则为对照，不能从报告向选择器注入新策略。
 
-[现有适配器](../../core/synthesis/branch_methods.py)指定 `forced_coordinate@1`，同时核对前向与反向检索的绑定。`forward` 为真说明两次检索在这个方法上得到一致结果。不能由此推断 Agent 已经比较过所有可用方法。自动选择替代路线的拟议行为见 [M3 设计](../detailed-design.md#933-从目标选择多种研究方法)。
+[分支适配器](../../core/synthesis/branch_methods.py)先检索全部匹配方法，再为原实验保留 `forced_coordinate@1`。`forward` 为真说明两次检索在这个方法上得到一致结果。多路线选择见[第 16 节](#16-从保证生成加权覆盖路线)和 [M3 设计](../detailed-design.md#933-从目标选择多种研究方法)。
 
 Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 
@@ -216,3 +216,18 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 收到 `verified` 后先检查 `claim`，它可以是 `proved` 或 `refuted`。要复核同一结论，保留原始 `evidence`，把 `operation` 改成 `replay`，将该标识填入 `expect`。`replayed` 表示完整报告与原证据相符。`rejected` 时按授权或版本问题交由宿主处理，禁止回退到普通命令。任何状态均不授予外发、修改或采用权限。
 
 `busy` 表示宿主正在处理其他请求，`stopped` 表示宿主已停止核验。遇到任一状态均结束本次调用，保留脱敏请求标识。不要循环重试、改变工具链或切换路径。状态查询和[故障复位](commands.md#263-在受限环境中核验实例)由宿主负责，Agent 请求中不能携带状态目录或复位参数。
+
+## 16. 从保证生成加权覆盖路线
+
+从项目根目录运行。输入为[权重与边](../../examples/research/triangle.json)、[实例保证及编辑权限](../../examples/research/goal.json)和尝试预算。指定 `--goal` 即不读取现成的路线文件。不指定时仍可重放原有的人工对照。首次保存需使用新路径。
+
+```powershell
+python -B -m frontends.research --problem examples/research/triangle.json --goal examples/research/goal.json --budget 16 --save .tools/cover-goal.json
+python -B -m frontends.research --problem examples/research/triangle.json --goal examples/research/goal.json --budget 16 --replay .tools/cover-goal.json
+python -B -m frontends.research --goal examples/research/goal.json --budget 16 --withdraw round.0.optimal
+python -B -m frontends.research --goal examples/research/goal.json --budget 16 --withdraw-entry coordinate_charge@1
+```
+
+检查 `discovery.matches` 的代入、缺失前提、阻塞来源及生成结果。第三条命令撤销实例证据，仍可看到受阻的舍入推导。第四条命令撤销目录组件，在生成前排除依赖该组件的路线。实例标识按实际生成顺序编号，换目录后应从报告重新读取。
+
+`selected` 指最先关闭原目标的证明。`discovery.recommendation` 指通过原保证且费用最低的候选，费用相同时按候选标识排序。两者都不代表已证明全局最优。每次生成和每次证明图检查各计一次尝试，增广次数另记。预算不约束墙钟时间。发现模式只支持原预算冷重放，拒绝用 `--resume` 增加预算。当前仅支持已登记的两类算法和实例级两倍保证。

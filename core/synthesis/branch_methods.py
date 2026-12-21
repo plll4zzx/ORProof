@@ -5,6 +5,7 @@ from core.math import Diagnostic, identity, load, scalar
 from core.method_runs import directory, lookup
 from core.synthesis.branch_search import choose
 from core.synthesis.face import select
+from core.synthesis.route_search import methods_for
 
 LIB = Path(__file__).resolve().parents[2]/"library"
 METHOD, RULE, SPLIT = "forced_coordinate@1", "integer_exclusion@1", "integer_split@1"
@@ -15,7 +16,7 @@ def catalog(withdrawn=()):
     return directory(load(LIB/"methods.json"), load(LIB/"branch_methods.json"), withdrawn=withdrawn)
 
 
-def query(index, model, leaf):
+def routes(index, model, leaf):
     """A goal is local to the mathematical feedback, independent of benchmark labels."""
     scope = identity("branch.leaf.goal", [model["direction"], model["objective"], model["rows"], leaf])
     facts = [["objective_direction", scope, model["direction"]]]
@@ -30,7 +31,16 @@ def query(index, model, leaf):
         facts.append(["split_allowed", scope])
     if model["attempts"] > 1:
         facts.append(["search_budget", scope])
-    match = lookup(index, facts, ["improve_integer_bound", scope, model["direction"]], METHOD)
+    return methods_for(index, facts, ["improve_integer_bound", scope, model["direction"]])
+
+
+def query(index, model, leaf):
+    """Preserve the registered forced-split comparison arm after open retrieval."""
+    options = [r for r in routes(index, model, leaf) if r["generator"] == "forced_distance"]
+    if len(options) != 1 or options[0]["entry"] != METHOD:
+        raise Diagnostic("E_BINDING", "/catalog", "one registered comparison method", len(options))
+    match = {key: options[0][key] for key in
+             ("entry", "revision", "status", "matched", "outstanding", "blockers", "goal", "forward")}
     return dict(match, path=leaf["path"], current=leaf["current"], needed=leaf["needed"])
 
 

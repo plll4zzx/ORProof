@@ -662,9 +662,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_recourse tests.test_in
 
 ## 59. 回归落盘和执行审计
 
-[当前清单](../../checks/p7.lock.json)保护 649 项。在[补救策略清单](../../tests/p7/p7-recourse.lock.json)上增加[回归审计](../../checks/audit_log.py)与[故障测试](../../tests/test_regression_audit.py)。四项改动涉及回归执行、M1 汇总、核验清单与计数测试。旧版无执行日志的回归报告按原版本复核。新日志不会改变旧回执的来源和签收状态。
+[回归审计清单](../../tests/p7/p7-reglog.lock.json)保护 649 项。在[补救策略清单](../../tests/p7/p7-recourse.lock.json)上增加[回归审计](../../checks/audit_log.py)与[故障测试](../../tests/test_regression_audit.py)。四项改动涉及回归执行、M1 汇总、核验清单与计数测试。旧版无执行日志的回归报告按原版本复核。新日志不会改变旧回执的来源和签收状态。
 
 ```powershell
 python -B -m checks.freeze --expect 2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb
 python -B -m unittest tests.test_p7_relocation tests.test_regression_audit tests.test_traceability tests.test_m1
+```
+
+## 60. 从保证发现加权覆盖路线
+
+[当前清单](../../checks/p7.lock.json)保护 654 项。相较上一版，新增通用方法检索、覆盖生成器、目录、目标及测试。四处修改涉及研究入口、分支检索和两组实验的源码绑定。历史指定路线仍按原登记范围解读。新增开发案例不计入未见题验收。
+
+```powershell
+python -B -m checks.freeze --expect 62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d
+python -B -m unittest tests.test_p7_relocation tests.test_cover_discovery tests.test_research tests.test_branch_methods
 ```

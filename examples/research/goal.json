@@ -1,0 +1,15 @@
+{
+  "schema": "orproof.cover-goal.v1",
+  "scope": "instance",
+  "guarantees": [
+    {
+      "kind": "feasible"
+    },
+    {
+      "kind": "ratio",
+      "amount": 2,
+      "reference": "optimum"
+    }
+  ],
+  "allow": ["change_program", "change_model", "change_abstraction", "propose_lemma", "provide_proof"]
+}

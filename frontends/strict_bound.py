@@ -17,7 +17,7 @@ from frontends.mps import read_file, registered
 PLAN = "orproof.strict-trial.v1"
 REPORT = "orproof.strict-report.v1"
 SOURCES = ("core/knowledge.py", "core/method_runs.py", "library/methods.json", "library/branch_methods.json",
-           "core/synthesis/branch_methods.py", "frontends/branch_methods.py", "formal/ORProof/FaceLink.lean",
+           "core/synthesis/branch_methods.py", "core/synthesis/route_search.py", "frontends/branch_methods.py", "formal/ORProof/FaceLink.lean",
            "formal/face_link.py", "frontends/face_link.py", "formal/ORProof/StrictBound.lean",
            "core/synthesis/strict_bound.py", "formal/strict_bound.py", "frontends/strict_bound.py")
 

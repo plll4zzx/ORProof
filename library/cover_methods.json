@@ -1,0 +1,135 @@
+{
+  "schema": "orproof.catalog.v1",
+  "predicates": {
+    "weighted_edges": ["Graph"],
+    "nonnegative_cost": ["Graph"],
+    "may_edit": ["Graph", "Edit"],
+    "cover_factor": ["Graph", "Nat"],
+    "construct_cover": ["Graph", "Strategy"],
+    "cost_argument": ["Graph", "Strategy"]
+  },
+  "entries": [
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"]
+      ],
+      "theorem_ref": null,
+      "examples": ["tight_vertex"],
+      "counterexamples": ["uncovered_edge"],
+      "dependencies": [],
+      "id": "raise_prices",
+      "kind": "algorithm",
+      "conclusion": ["construct_cover", "$g", "dual"],
+      "generator": "raise_prices",
+      "source": "examples/research/dual.orp"
+    },
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"]
+      ],
+      "theorem_ref": null,
+      "examples": ["tight_vertex"],
+      "counterexamples": ["uncovered_edge"],
+      "dependencies": [],
+      "id": "tight_endpoints",
+      "kind": "algorithm",
+      "conclusion": ["cost_argument", "$g", "dual"],
+      "generator": "tight_endpoints",
+      "source": "library/cover_research.py"
+    },
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"],
+        ["may_edit", "$g", "change_program"],
+        ["may_edit", "$g", "propose_lemma"],
+        ["may_edit", "$g", "provide_proof"]
+      ],
+      "theorem_ref": null,
+      "examples": ["tight_vertex"],
+      "counterexamples": ["uncovered_edge"],
+      "dependencies": ["raise_prices@1", "tight_endpoints@1"],
+      "id": "primal_dual",
+      "kind": "method",
+      "conclusion": ["cover_factor", "$g", 2],
+      "generator": "raise_prices",
+      "source": "library/cover_discovery.py"
+    },
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"]
+      ],
+      "theorem_ref": null,
+      "examples": ["half_integral"],
+      "counterexamples": ["missing_optimum"],
+      "dependencies": [],
+      "id": "double_cover",
+      "kind": "algorithm",
+      "conclusion": ["construct_cover", "$g", "round"],
+      "generator": "double_cover",
+      "source": "examples/research/round.orp"
+    },
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"]
+      ],
+      "theorem_ref": null,
+      "examples": ["half_integral"],
+      "counterexamples": ["missing_optimum"],
+      "dependencies": [],
+      "id": "coordinate_charge",
+      "kind": "algorithm",
+      "conclusion": ["cost_argument", "$g", "round"],
+      "generator": "coordinate_charge",
+      "source": "library/cover_research.py"
+    },
+    {
+      "version": "1",
+      "binders": {
+        "$g": "Graph"
+      },
+      "premises": [
+        ["weighted_edges", "$g"],
+        ["nonnegative_cost", "$g"],
+        ["may_edit", "$g", "change_program"],
+        ["may_edit", "$g", "propose_lemma"],
+        ["may_edit", "$g", "provide_proof"],
+        ["may_edit", "$g", "change_model"],
+        ["may_edit", "$g", "change_abstraction"]
+      ],
+      "theorem_ref": null,
+      "examples": ["half_integral"],
+      "counterexamples": ["missing_optimum"],
+      "dependencies": ["double_cover@1", "coordinate_charge@1"],
+      "id": "lp_rounding",
+      "kind": "method",
+      "conclusion": ["cover_factor", "$g", 2],
+      "generator": "double_cover",
+      "source": "library/cover_discovery.py"
+    }
+  ]
+}

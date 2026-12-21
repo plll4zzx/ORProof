@@ -121,7 +121,7 @@ def study(plan, raw, recipe, report, reference, *, changes=None, previous=None):
     against = {arm["arm"]: compare([arm, trace]) for arm in arms}
     results = [outcomes(t, m) for t, m in zip(arms, meters)]+[outcomes(trace, report["observations"])]
     sources = ("core/knowledge.py", "core/method_runs.py", "library/methods.json", "library/branch_methods.json",
-               "core/synthesis/branch_methods.py", "frontends/branch_methods.py",
+               "core/synthesis/branch_methods.py", "core/synthesis/route_search.py", "frontends/branch_methods.py",
                "formal/ORProof/FaceLink.lean", "formal/face_link.py", "frontends/face_link.py")
     code = {s: kernel.digest((kernel.ROOT.parent/s).read_text(encoding="utf8")) for s in sources}
     evidence = dict(schema=SCHEMA, scope="development_replay", task=trace["task"], registration=report["pin"],

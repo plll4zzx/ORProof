@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
+CURRENT = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
+REGLOG_PIN = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
 RECOURSE_PIN = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
 INFORMATION_PIN = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
 GATE_PIN = "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
@@ -123,7 +124,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "51532137ce9f18792e0b8710be13dcdb57bb7933392192dce0767e8c192e93a6"
+    "a806eee1a15929e091689f0a0d3d7d775b7246a10daae63cf4532b3cb347bb86"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1454,7 +1455,45 @@ REGRESSION_AUDIT_EDITS = {
 }
 
 
+DISCOVERY_SOURCES = {
+    "core/synthesis/route_search.py": "fa091fd9ec9c35a2167db6790d4d642b571351502b89a0984de4a571b6deac6b",
+    "examples/research/goal.json": "25af70b9662edbdd6bfeb7a0bb9f6db4ab2f73b55b9fe85cc04c973c43ecf66d",
+    "library/cover_discovery.py": "70019cb5f18efd5eae678538661fbe1aa9d7a282475015cfd987f71d7489af91",
+    "library/cover_methods.json": "fce6400e4981d7dc56b685d9029ec138aa714031863d81e0f2a03fa69d0fdf19",
+    "tests/test_cover_discovery.py": "ac9d962efb81e1d3147b9e24697bbdb2633042579afe8a4bc2c9e734b29747e0"
+}
+DISCOVERY_EDITS = {
+    "core/synthesis/branch_methods.py": [
+        "79f278ad8eb7927860cffe67e3fb9111ab1416dffe6d03da1ed11941b5ddc838",
+        "d3435359dc6903cbdcc340d2963b8eefb9d7ae99834dcc6f69164bcce2df29cb"
+    ],
+    "frontends/branch_methods.py": [
+        "e91a2b7a3a44668aeb01e038c36d705eea22216e17dc49959055039e654c8f3a",
+        "f3aea23364edf19eaca1b5a95509f71bf4712d1931f02f49c045a56999fa9572"
+    ],
+    "frontends/research.py": [
+        "8f548b93b929bce856a5a625912301f1a29c75323836168718dbe54704e3470f",
+        "94b8677edb22c8184053b4943162754d99a12debf6c90c14fd66b97a3240ccab"
+    ],
+    "frontends/strict_bound.py": [
+        "1e28ea370dcd63e588a36d7367021f370b36c696f19e10ce04080e3c1f6709c9",
+        "0eb77a271dd37063e3941f1c82217b7e58f3e6410ae8a2441e2610afb5ef9101"
+    ]
+}
+
+
+def reglog_inventory(files):
+    previous = dict(files)
+    for name, digest in DISCOVERY_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/discovery/"+name, "missing or changed discovery source")
+    for name, (old, new) in DISCOVERY_EDITS.items():
+        require(previous.get(name) == new, "/discovery/"+name, "missing or changed discovery binding")
+        previous[name] = old
+    return previous
+
+
 def recourse_inventory(files):
+    files = reglog_inventory(files)
     previous = dict(files)
     for name, digest in REGRESSION_AUDIT_SOURCES.items():
         require(previous.pop(name, None) == digest, "/regression-audit/"+name, "missing or changed regression audit source")
