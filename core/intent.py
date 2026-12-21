@@ -49,12 +49,11 @@ def inventory(root, sources):
     return dict(subject, id=identity(REQUEST, subject))
 
 
-def audit(root, sources, forms, book, expected):
+def review_decisions(scope, book, expected):
     """The book is separate from the task. It cannot authorize production or repairs."""
     require(identity(REVIEW, book) == expected, "E_EVIDENCE", "/review")
     fields(book, "/review", ("schema", "purpose", "subject", "decisions"))
     require(book["schema"] == REVIEW and book["purpose"] == "synthetic_analysis", "E_SCOPE", "/review")
-    scope = inventory(root, sources)
     require(scope["id"] == book["subject"], "E_BINDING", "/subject")
     fields(book["decisions"], "/decisions", scope["rules"])
     pending, declined, hard = [], [], set()
@@ -71,6 +70,12 @@ def audit(root, sources, forms, book, expected):
             declined.append(key)
         elif decision["status"] != "simulated" or rule["approval"] != "synthetic":
             pending.append(key)
+    return pending, declined, hard
+
+
+def audit(root, sources, forms, book, expected):
+    scope = inventory(root, sources)
+    pending, declined, hard = review_decisions(scope, book, expected)
     encodings = {}
     for form in forms:
         require(form.root.id == root.id and form.name not in encodings, "E_BINDING", "/formulations")

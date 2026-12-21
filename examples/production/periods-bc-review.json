@@ -1,0 +1,67 @@
+{
+  "schema": "orproof.intent-review.v1",
+  "purpose": "synthetic_analysis",
+  "subject": "2292911567e84c49f760321e0b3afb630802d9f224fc2bbcd5ad9b0827818042",
+  "decisions": {
+    "B/capacity": {
+      "owner": "生产负责人",
+      "clause": "901b9213a8bbc88d4d2bc406773925bb95d3222c9e7f760755fa0c97cccdbc5d",
+      "status": "simulated"
+    },
+    "B/deadline": {
+      "owner": "交付负责人",
+      "clause": "ac6dc6217c1c7faade3c726b884a015a38d39ad2112b570d608143629f1beb51",
+      "status": "simulated"
+    },
+    "B/delivery": {
+      "owner": "交付负责人",
+      "clause": "e21cb1d83573328ae0bb1d058faff936d9832849713802e9af1643add0c3059f",
+      "status": "simulated"
+    },
+    "B/lock": {
+      "owner": "生产负责人",
+      "clause": "b7eb43ccccc54bafc478b094aec7b9285e1b7444b785d0794c14f5c5a5bd4067",
+      "status": "simulated"
+    },
+    "B/objective": {
+      "owner": "计划负责人",
+      "clause": "764193e3988d2e5491ba27a210a749bd28c764255d39138745cb7253c7c112b8",
+      "status": "simulated"
+    },
+    "B/procurement": {
+      "owner": "采购负责人",
+      "clause": "3e25eadfe78418fb8d154861f3ef7eaedf706dc107627bd57bac1fa33671e0b4",
+      "status": "pending"
+    },
+    "C/capacity": {
+      "owner": "生产负责人",
+      "clause": "35d56f4b1a93e658634fd4cedd9864f8ba2c61aee2ab192dc5037e7011ecd2b1",
+      "status": "simulated"
+    },
+    "C/deadline": {
+      "owner": "交付负责人",
+      "clause": "026d26556f648e5be06b2f5caa587f697301ed346b7ac66e6d9bab2453080289",
+      "status": "simulated"
+    },
+    "C/delivery": {
+      "owner": "交付负责人",
+      "clause": "8203c4363225f968a6741325dc131ce13c26f1531af593eb91feec3c5146ff16",
+      "status": "simulated"
+    },
+    "C/lock": {
+      "owner": "生产负责人",
+      "clause": "238c132059c0bc91b2b8db0409253805e8d918b03a41eff259223ae438ad3614",
+      "status": "simulated"
+    },
+    "C/objective": {
+      "owner": "计划负责人",
+      "clause": "18a91eec60ef45d4d239c4a8a05afd45d4fab662995f9918436e017c21533e0f",
+      "status": "simulated"
+    },
+    "C/procurement": {
+      "owner": "采购负责人",
+      "clause": "2304e98b73d0993921c627bdf532ed11cd48609f27a3ce5d7156f0ca7daf8591",
+      "status": "pending"
+    }
+  }
+}

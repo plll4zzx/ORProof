@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
+CURRENT = "730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0"
+FIXED_EVENTS_PIN = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
 TRANSITION_PIN = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
 CONFLICT_PIN = "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
 JSP_PLATFORM_PIN = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
@@ -157,7 +158,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "0f0470e267f52dd1e4f1811cedf553ba2c3cf7407cc267201043e3df12de08e6"
+    "3525382f49ce5b92b02c5f4d53a587541ced1669b0fc7da58544b523ebda7ab7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2062,8 +2063,33 @@ FIXED_EVENTS_SOURCES = {
 }
 
 
-def transition_inventory(files):
+DELIVERY_LINK_SOURCES = {
+    "core/delivery_link.py": "f8dd240e1ee7b9ba573a7b0f94517944a615b8ad5de7b04370aefa9d3b25e296",
+    "examples/production/periods-bc-review.json": "1a7b6f80c710aa66833ed6915f85273231ade8ce7e025228c28b9e83393352ef",
+    "examples/production/periods-bc-submission.json": "a3fce9114ea7a853a1c932bd6749ca7d30936f259c6c238a680da88a6ade8ee9",
+    "frontends/delivery_review.py": "a7a089e4b279a0d267ae4b31740310cd67a0c158fc428f959529842d5aaede4d",
+    "tests/test_delivery_link.py": "6c757006d5c25be32f2e8af2110b15a28fca7767499e37c95c23c196f96dc20a"
+}
+DELIVERY_LINK_EDITS = {
+    "core/intent.py": [
+        "ce3eeffb5d21b630fbd9ed0d3a07aa3a4a3f05badbf0aa4b4472fca91ac8ee9f",
+        "9ac056a272e4fc931914431b74cfd497edcaa3e819f03c52b3c774cb6d0d3997"
+    ]
+}
+
+
+def fixed_events_inventory(files):
     previous = dict(files)
+    for name, expected in DELIVERY_LINK_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/delivery_link/"+name, "missing or changed delivery_link source")
+    for name, (old, current) in DELIVERY_LINK_EDITS.items():
+        require(previous.get(name) == current, "/delivery_link/"+name, "unreviewed delivery_link change")
+        previous[name] = old
+    return previous
+
+
+def transition_inventory(files):
+    previous = fixed_events_inventory(files)
     for name, expected in FIXED_EVENTS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/fixed_events/"+name, "missing or changed fixed_events source")
     return previous

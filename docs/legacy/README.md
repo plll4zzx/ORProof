@@ -944,9 +944,18 @@ python -B -m unittest tests.test_transition tests.test_conflict tests.test_seman
 
 ## 90. 按事件重验固定决策
 
-[固定事件清单](../../checks/p7.lock.json)保护 841 项。相对[快照对照清单](../../tests/p7/p7-transition.lock.json)新增[事件处理](../../core/fixed_events.py)、[重放入口](../../frontends/fixed_events.py)、[合成事件](../../examples/semantics/production-events.json)及[反例测试](../../tests/test_fixed_events.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增并恢复原清单。沿用旧日志的检查点比较与原子追加。
+[固定事件清单](../../tests/p7/p7-fixed-events.lock.json)保护 841 项。相对[快照对照清单](../../tests/p7/p7-transition.lock.json)新增[事件处理](../../core/fixed_events.py)、[重放入口](../../frontends/fixed_events.py)、[合成事件](../../examples/semantics/production-events.json)及[反例测试](../../tests/test_fixed_events.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增并恢复原清单。沿用旧日志的检查点比较与原子追加。
 
 ```powershell
 python -B -m checks.freeze --expect e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95
 python -B -m unittest tests.test_fixed_events tests.test_dispatch tests.test_transition tests.test_conflict tests.test_p7_relocation
+```
+
+## 91. 核对业务条款与实际交付决策
+
+[交付对照清单](../../checks/p7.lock.json)保护 846 项。相对[固定事件清单](../../tests/p7/p7-fixed-events.lock.json)更新[条款核对](../../core/intent.py)，新增[交付对照](../../core/delivery_link.py)、[入口](../../frontends/delivery_review.py)、[合成复核记录](../../examples/production/periods-bc-review.json)、[分配表](../../examples/production/periods-bc-submission.json)和[测试](../../tests/test_delivery_link.py)。[迁移检查](../../tests/p7/relocation.py)核对五项新增与一项修改，恢复上版清单。
+
+```powershell
+python -B -m checks.freeze --expect 730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0
+python -B -m unittest tests.test_delivery_link tests.test_intent tests.test_fixed_binding tests.test_p7_relocation
 ```

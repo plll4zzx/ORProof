@@ -1,0 +1,43 @@
+{
+  "schema": "orproof.delivery-submission.v1",
+  "subject": "2292911567e84c49f760321e0b3afb630802d9f224fc2bbcd5ad9b0827818042",
+  "purpose": "common_feasibility",
+  "quantifier": "exists_fixed_forall",
+  "snapshots": {
+    "B": "2e77f49ed70fd568c159b90a902282d4a2256f7ec8bdaa91fa7762e9588a101a",
+    "C": "3efcc0355fa0b9c37e6a9c96a8467b8bf27f1002bef274e25d5f3e5974bccacd"
+  },
+  "axes": {
+    "orders": [
+      "H",
+      "B",
+      "C"
+    ],
+    "buckets": [
+      "N1",
+      "N2",
+      "X1",
+      "X2"
+    ]
+  },
+  "decision": [
+    [
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0
+    ]
+  ]
+}
