@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669
+python -B -m checks.freeze --expect a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -835,6 +835,26 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 ```
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
+
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#65-整数向量的-mathlib-极值复核)取得源码摘要。复核另一版本时相应更换基线。
+
+```powershell
+$pin = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
+$receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
+$task = "examples/tasks/schedule.json"
+$check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "极值核验失败" }
+python -B -m checks.vector_order $task --baseline $pin --replay $receipt --expect $check.id
+python -B -m unittest tests.test_vector_order tests.mathlib_order
+```
+
+重放时从独立保管处取得 `--expect`。改用 `examples/tasks/pack.json` 核对最大值。核对授权修订时，两次调用均附 `--changes examples/tasks/pack-changes.json`。改用 `examples/tasks/schedule-longest.json` 时，最优值仍为 2，`decision.contract_met` 为假。命令不覆盖旧文件。依赖缺失、工作区漂移、声明不符或回执被替换时返回失败。
+
+在 macOS 上，若 Mathlib 缓存程序不能加载动态库，可在 `formal/bridge` 中运行以下命令，通过 Lean 解释执行同一个缓存入口。
+
+```sh
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Data.Int.Order.Basic Mathlib.Order.Bounds.Basic
+```
 
 Table 2-60-1. 统一入口使用的输入上限。
 

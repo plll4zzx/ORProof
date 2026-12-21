@@ -125,6 +125,10 @@ Table 9-1-1. 源输入回执中的关键证据。
 
 向量任务的 `translation=lean_vector_instance` 和排程任务的 `source_relation=lean_exact_projection` 只覆盖各自声明的范围。排程的 `proof.correspondence` 仍保留固定模型的证明。判断原分配时同时核对 `proof.original`。旧版回执应按[原基线](../legacy/README.md#33-从源输入核验实例命题的基线)重放。
 
+**Mathlib 复核回执。** [复核命令](../guides/commands.md#260-编译修订和重放统一任务)将最后一次修订的实例判定与[可行费用集合的极值](../detailed-design.md#551-从二元向量模型重建实例命题)写入 `orproof.vector-order.v1`。读取 `decision.contract_met` 判断程序返回点是否达标。`decision.optimum` 和 `decision.order` 只描述最优值及其方向。`kernel_checked` 也可出现在已经证明违反保证的回执中。
+
+`producer`、`expected` 和 `module` 分别标识原证明文本、另行构造的预期类型与最终核验文本。`environment` 记录源码基线、桥接清单、工具链、九个外部包版本以及每个导入模块的归属和编译对象摘要。依赖变化后须另存新证据。重放核对全份内容和另存的身份，首轮仍信任宿主的装配、解码、编译缓存和程序执行。
+
 ## 10. 局部引理与失效范围
 
 [统一任务](../guides/commands.md#260-编译修订和重放统一任务)同时报告程序目标、局部推导与实例结果。`proof.status` 仅回答本次实例的契约判定。局部引理证明的是在列明假设下成立的命题。完整程序的量词、终止性和实现对应仍按各自的证据检查。

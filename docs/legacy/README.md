@@ -707,9 +707,18 @@ python -B -m unittest tests.test_definedness tests.test_p7_relocation tests.test
 
 ## 64. 二元向量实例的定义域证明
 
-[向量定义域清单](../../checks/p7.lock.json)保护 768 项。[版本对照](../../tests/p7/relocation.py)核对 Lean 语义、回执生成、隔离宿主和两份测试的五组新旧摘要，重建[上一版清单](../../tests/p7/p7-domains.lock.json)。缺少或修改其中任一项都会阻断重建。旧回执保留原命题，新回执额外核对模型与参照的定义域。
+[向量定义域清单](../../tests/p7/p7-vector-domains.lock.json)保护 768 项。[版本对照](../../tests/p7/relocation.py)核对 Lean 语义、回执生成、隔离宿主和两份测试的五组新旧摘要，重建[上一版清单](../../tests/p7/p7-domains.lock.json)。缺少或修改其中任一项都会阻断重建。旧回执保留原命题，新回执额外核对模型与参照的定义域。
 
 ```powershell
 python -B -m checks.freeze --expect bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669
 python -B -m unittest tests.test_revision tests.test_dimensions tests.test_audit tests.test_definedness tests.test_p7_relocation
+```
+
+## 65. 整数向量的 Mathlib 极值复核
+
+[极值复核清单](../../checks/p7.lock.json)保护 772 项。与[上一版清单](../../tests/p7/p7-vector-domains.lock.json)相比，增加[桥接定理](../../formal/bridge/VectorOrder.lean)、[复核器](../../checks/vector_order.py)、[回执测试](../../tests/test_vector_order.py)和[带 Mathlib 的专项测试](../../tests/mathlib_order.py)。[版本对照](../../tests/p7/relocation.py)逐项核对这四个摘要后重建上版清单。原任务回执未变，附加复核另存证据。
+
+```powershell
+python -B -m checks.freeze --expect a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756
+python -B -m unittest tests.test_vector_order tests.mathlib_order tests.test_p7_relocation
 ```

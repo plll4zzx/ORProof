@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
+CURRENT = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
+VECTOR_DOMAIN_PIN = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
 DOMAIN_PIN = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
 HANDOFF_PIN = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
 BRANCH_CLIENT_PIN = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
@@ -131,7 +132,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "45f12d4dc295daa5104bf0eebc580c7c307d3d056463fcd63871d171691decaa"
+    "9649b4d7e08c4e396b653f8b2ad5a6d21c94967d46c865de878571fb516658df"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1733,8 +1734,23 @@ VECTOR_DOMAIN_EDITS = {
 }
 
 
-def domain_inventory(files):
+ORDER_SOURCES = {
+    "checks/vector_order.py": "021b68b631f5cf3ffc0f51bb277de2ce957ca83e41982e8f1d1684e4e65c5faa",
+    "formal/bridge/VectorOrder.lean": "e132538dc0dea0f084263f0ba1585cec967fd372aee50fcf30a802e8e7a48aa8",
+    "tests/mathlib_order.py": "3aebc1a4daa584ab2fe57e3afc0d56ba200b30a6bf3bf5524f3da15260dcff05",
+    "tests/test_vector_order.py": "af933ac31a69e671c3af0530efe55ffb269a70442953b1ff396a46ee2b17a657"
+}
+
+
+def vector_domain_inventory(files):
     previous = dict(files)
+    for name, expected in ORDER_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/vector-order/"+name, "missing or changed order source")
+    return previous
+
+
+def domain_inventory(files):
+    previous = vector_domain_inventory(files)
     for name, (old, current) in VECTOR_DOMAIN_EDITS.items():
         require(previous.get(name) == current, "/vector-domain/"+name, "unreviewed domain proof change")
         previous[name] = old

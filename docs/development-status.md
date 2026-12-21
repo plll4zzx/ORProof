@@ -30,7 +30,7 @@
 
 **R02 内核核验。** 在[向量定义域基线](legacy/README.md#64-二元向量实例的定义域证明)上，Lean 从整数表达式求值证明推出[可达分支的定义域条件](detailed-design.md#551-从二元向量模型重建实例命题)。两题的初始和修订回执均须审计模型与参照声明。29 项专项测试通过，覆盖空向量、短路条件反转、空极值缺省分支除零、越界、缺失审计项和冷重放。证明限于该源语义，不认证 Python 到达计数或全输入族。
 
-**开发回归中的失败。** `44c7509` 的 macOS 独立副本运行中，Agent 研究测试有 9 项失败。单独复现显示工作进程调用 `setrlimit(RLIMIT_AS)` 时触发 `ValueError`。p0033 的分支树历史重放也失败，逐字段比较发现 Windows 和 macOS 的 `toolchain` 及其所绑定的回执 `id` 不同。保留原平台身份和拒绝结果，不能将不同平台的新证据登记为旧回执重放通过。
+**开发回归中的失败。** `44c7509` 的 macOS 独立副本运行中，Agent 研究测试有 9 项失败。单独复现显示工作进程调用 `setrlimit(RLIMIT_AS)` 时触发 `ValueError`。消融实验的工作进程也在设置该限制时失败。p0033 的分支树历史重放也失败，逐字段比较发现 Windows 和 macOS 的 `toolchain` 及其所绑定的回执 `id` 不同。保留原平台身份和拒绝结果，不能将不同平台的新证据登记为旧回执重放通过。
 
 **R02 冻结版待验。** 空求和返回零，空极大值使用显式默认值，非法下标和除零可定位到参数。现有记录仅核对了这些表达式的求值。仍需检查[定义域义务](language/mathematics.md#2-定义域也是证明目标)是否覆盖所有可达分支，包括短路求值、空归约和依赖输入维度的索引。
 
@@ -42,9 +42,13 @@
 
 对非负整数工时，令 $B$ 为最长作业工时与总工时一半向上取整两者中的较大值。已核验的程序语义覆盖任意作业数和全部允许的并列选择，完工时间 $C$ 满足 $3C\leq 4B$，且 $B=0$ 时 $C=0$。三个工时均为 2 的作业有 8 种分配，最优完工时间为 4，而 $B=3$。因此 $4/3$ 是相对该参照的紧界。程序译为 Lean 的过程仍受信任，实际解释器和二进制实现对应保持开放。
 
-**R22 开发环境。** macOS 上按[桥接清单](../formal/bridge/lake-manifest.json)安装依赖，构建 [Bridge](../formal/bridge/Bridge.lean) 成功。`permuted_run` 使用 `propext` 和 `Quot.sound`，`unattained` 另用 `Classical.choice`。桥接验证仅覆盖两条定理，尚未将依赖及翻译核对绑定至统一任务。
+**R22 开发环境。** macOS 上按[桥接清单](../formal/bridge/lake-manifest.json)安装依赖，构建 [Bridge](../formal/bridge/Bridge.lean) 成功。`permuted_run` 使用 `propext` 和 `Quot.sound`，`unattained` 另用 `Classical.choice`。原桥接只覆盖这两条定理。
 
-**R22 待验。** 未经授权的公理和占位证明均被拒绝。冻结候选使用 Lean 4.19.0，[构建声明](../formal/lakefile.toml)尚未纳入完整 Mathlib 依赖。该项保留缺口，登记测试通过不自动改变状态。
+**R22 开发版。** [极值复核器](../checks/vector_order.py)另从原始输入构造预期出口，在 [Mathlib 桥接](../formal/bridge/VectorOrder.lean)中证明可行费用集合取得最小值或最大值。按[复核命令](guides/commands.md#260-编译修订和重放统一任务)分别重放调度、背包、两次授权修订和更换参照的调度。五份回执均在新进程中重建，分别核对 9 个外部包版本和 1,670 个导入模块。其中调度最小值为 2，参照从 2 改为 1 后仍判定违例。背包最大值为 15。
+
+[依赖与回执测试](../tests/test_vector_order.py)和 [Mathlib 专项](../tests/mathlib_order.py)共 6 项通过。等值换解、更换契约、颠倒方向、错误维度、同名弱命题和占位证明均被拒绝。复核范围限本机、二元整数向量和最终实例出口。原文解码、已编译依赖的来源、实现细化和程序族证明仍开放。本次没有修改主构建和冻结回执。
+
+**R22 冻结版待验。** 未经授权的公理和占位证明均被拒绝。冻结候选使用 Lean 4.19.0，[构建声明](../formal/lakefile.toml)尚未纳入完整 Mathlib 依赖。该项保留缺口，登记测试通过不自动改变状态。
 
 **[P4 算法复核记录](../checks/acceptance/evidence/bcee359/algorithms.json)。** [专项复核](guides/commands.md#26412-复核-p4-算法和变换)覆盖 49 项登记测试，核对 P4-01 至 P4-07 和 R23、R28、R29、R33。重放八份归档搜索证书，核对背包整数解与有理对偶。五城旅行商的一条路线费用为 35，五个合法 2-opt 邻居均无法改善它。枚举固定起点的 24 种排列，得到全局最优值 34。局优证据不支持全局结论。
 
@@ -455,7 +459,7 @@ Table 2-3-1. 数学结构、建模与知识库的代表性证据。
 | 编号 | 能力 | 进度 | 实现 | 回归测试 | Lean | 剩余工作或范围 |
 | --- | --- | --- | --- | --- | --- | --- |
 | R21 | 用户数学结构 | 案例核验 | [structure.py](../core/math/structure.py)、[structures.py](../formal/structures.py) | [uninterpreted_law_not_needed_for_execution](../tests/test_structures.py)、[law_failure_and_replay](../tests/test_structures.py) | - | 已覆盖有限结构及受支持的定理实例 |
-| R22 | 可信核验边界 | 部分 | [kernel.py](../formal/kernel.py)、[receipts.py](../formal/receipts.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py)、[mutated_semantics_fail_in_lean](../tests/test_move_first.py)、[cli_replays_host_source_not_cached_result](../tests/test_vector_loop.py)、[score_edit_keeps_preservation_but_invalidates_saved_scope](../tests/test_p7_unweighted.py) | [audit](../formal/ORProof/Audit.lean) | Lean 已接入，Mathlib 完整依赖和翻译正确性待核验 |
+| R22 | 可信核验边界 | 部分 | [kernel.py](../formal/kernel.py)、[receipts.py](../formal/receipts.py) | [missing_goal_cycles_false_verdict_and_scope](../tests/test_loop_kernel.py)、[mutated_semantics_fail_in_lean](../tests/test_move_first.py)、[cli_replays_host_source_not_cached_result](../tests/test_vector_loop.py)、[score_edit_keeps_preservation_but_invalidates_saved_scope](../tests/test_p7_unweighted.py)、[expectation_from_original_task](../tests/test_vector_order.py)、[lock_checked_before_loading_packages](../tests/test_vector_order.py)、[import_coverage_and_receipt](../tests/test_vector_order.py) | [audit](../formal/ORProof/Audit.lean) | [Mathlib 极值复核](../formal/bridge/VectorOrder.lean)限整数向量实例，通用依赖管理和翻译正确性待核验 |
 | R23 | 变换与恢复 | 案例核验 | [lift.py](../core/transforms/lift.py) | [lean_rejects_changed_decision_price_data_and_bound](../tests/test_p7_shipping.py)、[lean_rejects_swapped_branch_or_false_aggregate](../tests/test_p7_branch_cover.py)、[lean_rejects_false_fee_rate_decision_or_bound](../tests/test_p7_opening.py)、[coverage_missing_child_or_falsified_price](../tests/test_p7_facility.py)、[remove_nonzero_upper_price_and_recheck](../tests/test_p7_rounding.py)、[threshold_or_observed_answer_cannot_be_substituted](../tests/test_p7_rounding.py)、[affine_loss_keeps_both_offsets](../tests/test_transform.py)、[only_one_way_no_equivalence_or_invented_point](../tests/test_transform.py) | [recoveryTrans](../formal/ORProof/Transform.lean) | 仅在已检查的映射和损失条件内有效 |
 | R24 | 联合搜索 | 案例核验 | [research.py](../core/synthesis/research.py)、[cover_research.py](../library/cover_research.py)、[relaxation.py](../formal/relaxation.py)、[formal/gap.py](../formal/gap.py) | [two_original_proofs](../tests/test_research.py)、[withdrawal_rechecks_original](../tests/test_research.py)、[lean_rejects_stronger_ratio](../tests/test_research.py)、[frozen_weighted_program_and_conditional_rounding](../tests/test_p7_weighted.py)、[fractional_feasibility_alone_and_broken_prices](../tests/test_p7_weighted.py)、[program_composition_and_triangle_exit](../tests/test_p7_rounding.py)、[without_optimality_only_fractional_bound_survives](../tests/test_p7_rounding.py)、[fallback_has_its_own_original_certificate](../tests/test_p7_rounding.py)、[three_independent_improvements](../tests/test_gap.py) | [weakDual](../formal/ORProof/Dual.lean)、[close](../formal/ORProof/Gap.lean) | [原始对偶程序](../examples/p7/weighted/dual.orp)的族定理已核验。[恢复证明](../library/p7/Recover.lean)连接坐标程序与原保证，需原始对偶等值证书。求解器总性和运行时对应仍开放 |
 | R25 | 能力声明 | 部分 | [spec.py](../core/analysis/spec.py) | [invalid_reference_and_empty](../tests/test_analysis.py)、[existence_is_not_a_solver](../tests/test_structures.py) | - | 未取得最优值和 Pareto 声明仍缺完整验收 |

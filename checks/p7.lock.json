@@ -121,6 +121,7 @@
     "checks/theorem_review.py": "f940c494ee2a3ecca9b2e15afc0c1ed768b4bea22f696b0a6b24e0d9aaf051b1",
     "checks/trace.py": "e83a9d448a07ebb263edcdb3a36fede34c0442d6ec107282d4190de4bcc8c8dd",
     "checks/transfer_review.py": "84b38368c08b65301d2b4f70a7283928908f6d5aca1826c6f81726e63e7222f5",
+    "checks/vector_order.py": "021b68b631f5cf3ffc0f51bb277de2ce957ca83e41982e8f1d1684e4e65c5faa",
     "core/__init__.py": "55f687d0157768775d3bbee778df9c6377769e8d670f3c7b9427efa303cd7d37",
     "core/admission.py": "1fc2a5287c82ae65ed51a734ef9a2e5537190867c340f4648bf63b691e815116",
     "core/agent.py": "07774cd95da66a3b574d19d3d5758c33fdc06275641c5aeec6736704c3b2ccab",
@@ -452,6 +453,7 @@
     "formal/branch_bound.py": "7d53fb93b08a0bb33fb47d80ee1eaaa8e0fbe7c0bb27a3eb18587a9338f65826",
     "formal/branch_cache.py": "f2581bf99efa96a22e5b8faca603e4e7679e3dcc9536d1e316ab247cfc455722",
     "formal/bridge/Bridge.lean": "2e74bdc5c28d1d3ab78df29194ebb350b89e325cf9cebde336b52e5cc8a89177",
+    "formal/bridge/VectorOrder.lean": "e132538dc0dea0f084263f0ba1585cec967fd372aee50fcf30a802e8e7a48aa8",
     "formal/bridge/lake-manifest.json": "bf676ed85dd14ee37778ba5ab37959d7a6083d97ce5435c4ebc8076e2e12a2e8",
     "formal/bridge/lakefile.toml": "bb0e66ae283f45ab5f91f1e49c1d5452158f7e8811a8a5b18c90fc455114b397",
     "formal/bridge/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
@@ -686,6 +688,7 @@
     "tests/differential/replay.py": "8f9e7259c869229862e7cfb29df484c694b55e15698881211265fa3cbd1f2c11",
     "tests/differential/test_replay.py": "d3277a638c78b6e516ca53c3fb3ba9bc4e33836fba9aa205794499c05ae7b23b",
     "tests/guarded_linux.py": "8ffe956082748d04e00af92b1b3b9119e8999c5c524adbd6df1c4c0a7d641239",
+    "tests/mathlib_order.py": "3aebc1a4daa584ab2fe57e3afc0d56ba200b30a6bf3bf5524f3da15260dcff05",
     "tests/test_agent.py": "00a356d9b4875b47caa2434f1b204db3bef2dd0c12e3598c077f5e8a25053831",
     "tests/test_agent_research.py": "a26a01ee3225042bd3676cb1f2bffda53317c42d86331ba00d943e1ce9600213",
     "tests/test_analysis.py": "0c89b3d4b192f19d585efc17a161f160e79b62e48601387c8027247cf5640fad",
@@ -767,8 +770,9 @@
     "tests/test_transform.py": "eee117ec399f97d860f7012efafb206bff9250f5a91c139eae31e30b6baba308",
     "tests/test_two_opt.py": "46fcb7d1e05984a2c2db2b76eb09bdc93d546f21b7efc1860c202a774a7357df",
     "tests/test_vector_loop.py": "5d978e986e879b520044970bd40a04b8ca40a77327f674473dd8a0c3ab44d59a",
+    "tests/test_vector_order.py": "af933ac31a69e671c3af0530efe55ffb269a70442953b1ff396a46ee2b17a657",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669",
+  "id": "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756",
   "schema": "orproof.freeze.v1"
 }
