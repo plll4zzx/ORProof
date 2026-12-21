@@ -935,9 +935,18 @@ python -B -m unittest tests.test_conflict tests.test_semantics tests.test_inform
 
 ## 89. 核对两个快照间的界和决策
 
-[快照对照清单](../../checks/p7.lock.json)保护 837 项。相对[不可约冲突清单](../../tests/p7/p7-conflict.lock.json)修订[证明入口](../../formal/semantics.py)与[命令](../../frontends/semantics.py)，新增[快照分析](../../core/transition.py)、[命题生成](../../formal/transition.py)、[传递定理](../../formal/ORProof/Transition.lean)与[错绑反例](../../tests/test_transition.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增和两项修订。原有仅追加情景的下界重放仍使用原参数。
+[快照对照清单](../../tests/p7/p7-transition.lock.json)保护 837 项。相对[不可约冲突清单](../../tests/p7/p7-conflict.lock.json)修订[证明入口](../../formal/semantics.py)与[命令](../../frontends/semantics.py)，新增[快照分析](../../core/transition.py)、[命题生成](../../formal/transition.py)、[传递定理](../../formal/ORProof/Transition.lean)与[错绑反例](../../tests/test_transition.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增和两项修订。原有仅追加情景的下界重放仍使用原参数。
 
 ```powershell
 python -B -m checks.freeze --expect eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60
 python -B -m unittest tests.test_transition tests.test_conflict tests.test_semantics tests.test_information tests.test_recourse tests.test_backend_gate tests.test_p7_relocation
+```
+
+## 90. 按事件重验固定决策
+
+[固定事件清单](../../checks/p7.lock.json)保护 841 项。相对[快照对照清单](../../tests/p7/p7-transition.lock.json)新增[事件处理](../../core/fixed_events.py)、[重放入口](../../frontends/fixed_events.py)、[合成事件](../../examples/semantics/production-events.json)及[反例测试](../../tests/test_fixed_events.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增并恢复原清单。沿用旧日志的检查点比较与原子追加。
+
+```powershell
+python -B -m checks.freeze --expect e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95
+python -B -m unittest tests.test_fixed_events tests.test_dispatch tests.test_transition tests.test_conflict tests.test_p7_relocation
 ```

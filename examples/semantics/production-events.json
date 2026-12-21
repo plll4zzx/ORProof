@@ -1,0 +1,73 @@
+{
+  "schema": "orproof.fixed-events.v1",
+  "origin": "2689fa3cd09d98a7f33895dda7a4de6a9fd156394fe99281c2a5baeb3789bd27",
+  "events": [
+    {
+      "source": "operations",
+      "id": "hold",
+      "kind": "freeze",
+      "at": 1,
+      "data": {
+        "parent": "2689fa3cd09d98a7f33895dda7a4de6a9fd156394fe99281c2a5baeb3789bd27",
+        "point": [
+          5,
+          0
+        ],
+        "variables": [
+          "x"
+        ]
+      }
+    },
+    {
+      "source": "operations",
+      "id": "hold",
+      "kind": "freeze",
+      "at": 2,
+      "data": {
+        "parent": "2689fa3cd09d98a7f33895dda7a4de6a9fd156394fe99281c2a5baeb3789bd27",
+        "point": [
+          5,
+          0
+        ],
+        "variables": [
+          "x"
+        ]
+      }
+    },
+    {
+      "source": "rules",
+      "id": "up",
+      "kind": "rhs",
+      "at": 3,
+      "data": {
+        "parent": "8a4b9e1b870fc7fefa96c9478f8bdaff37a9b05fe8c860b3f5ce639b8d0f7934",
+        "scenario": "d10",
+        "rule": "demand",
+        "value": 21
+      }
+    },
+    {
+      "source": "rules",
+      "id": "down",
+      "kind": "rhs",
+      "at": 4,
+      "data": {
+        "parent": "d479f7d06ebd5b52d994846582e7098a7c681a660f010106aa50fb90af72ea1d",
+        "scenario": "d10",
+        "rule": "demand",
+        "value": 12
+      }
+    },
+    {
+      "source": "pricing",
+      "id": "quote",
+      "kind": "price",
+      "at": 5,
+      "data": {
+        "parent": "12c38c21baafc0117b661c5ddb55e2bb8723f0816cc6c2527d8d63f1a1c0df21",
+        "variable": "x",
+        "value": 4
+      }
+    }
+  ]
+}

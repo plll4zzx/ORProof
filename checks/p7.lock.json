@@ -160,6 +160,7 @@
     "core/feedback.py": "b6acd44e1ef4bd38582a6395b98b1d28f62686ddcddae0e5ec371ce7bdd97bdb",
     "core/finite.py": "f69cab369d7d79531b90e34188c7f4762c5f33551eb60be067a8bb85f2797d09",
     "core/fixed_binding.py": "c972cc60ea18e2932fc0ee0c74f4321202840850de25c8ed83f2196a8f7ffe59",
+    "core/fixed_events.py": "e5d546703aa8c40779ccfa83bcb40816d7333e46e457e1b2f5bf53be2985d0d8",
     "core/formulations.py": "a9d04dae19c251b98b8acd4836714ab568e00928936daf99871d4f52941c1255",
     "core/guard_state.py": "62a78beec6f0ade4fd53b7f6ce3046ae49c23385ddf0dfb9261df27be98c1da4",
     "core/information.py": "b7f567bab71d97070b1d064adbc6faf382a47ef64f34d2dac82fa5981a8abe81",
@@ -366,6 +367,7 @@
     "examples/semantics/inventory-selector.json": "ed907207789aee20a74158c3d8ed1652fe219aeb04eeb0bd74598f41c314063d",
     "examples/semantics/inventory-signals.json": "efcf9ccb25a34ef4f086df1cc3386b45ee8c598dec67a78c0e41e4603c15eb91",
     "examples/semantics/knapsack.json": "bc7902a829bed5a8862b487da01d996950546ea8d12f649bccb7ce076e7dfc4c",
+    "examples/semantics/production-events.json": "f17815ae0a73cc9e8175b12581d2b22fc4b0dc57a29016bd9c0e0d442860e374",
     "examples/semantics/production.json": "2689fa3cd09d98a7f33895dda7a4de6a9fd156394fe99281c2a5baeb3789bd27",
     "examples/semantics/relax.json": "1815e660cf05c7d0af200af261d3259234f58f47feac7bad7c90202229f75bf2",
     "examples/semantics/signals.json": "0aeb2d1c05a5572b66383733f952f87be4b736526d837eb857317b67fbfc0554",
@@ -569,6 +571,7 @@
     "frontends/face_link.py": "f4b6cc1e9bb42fd11af6c26789c247c0b48727636da6f1341cefddae3931bf56",
     "frontends/face_trial.py": "23f463935a3474c41b0f815b07f8a278b4d68cc43f92a8e89063c6818c8a4f9b",
     "frontends/finite.py": "19502ee3a30fefd33cef2b001e44e64365e75b4091b9c873045b04423f3c66a4",
+    "frontends/fixed_events.py": "684eb5077bc1f680826328a4da7665805da28b2420fd4ac0d157a291e1f0e200",
     "frontends/fixed_map.py": "58d898ca211f9fbf0512aae372c7f0fbc52b82fd3130648f25fbdd274b128745",
     "frontends/gap.py": "1b962e01809252135c52133e9d2fbc67a82ac0c34a26c32829fd5fe3b6f96949",
     "frontends/gap_ablation.py": "786195a5ea7ad60b3d0e54f2a3e452deb2869eb0e1006a4bee51a63d3ddd5a71",
@@ -763,6 +766,7 @@
     "tests/test_face_link.py": "12317a5ccb7d16efa88888168211063b1c4fc28f8b65f7e71fec867afe150f37",
     "tests/test_finite.py": "0a465eee643683da5fecc4cd47b5b184ca6352f863c101a41b925edb47c9c111",
     "tests/test_fixed_binding.py": "91afab849e639ef16573f81d1b0516df8cb40aa8d88828c6dd107228e9d235d7",
+    "tests/test_fixed_events.py": "745882970cf6157ceca5cad70a67cdbc78ca8816f9f14731dd64bebe91cc5676",
     "tests/test_fixed_map.py": "aaab1373cbdf24dc3c2624533919e857e2303e7b0ca22aad087bd2165f6a8f22",
     "tests/test_flow.py": "a2d9a2971ed1bf560f4d4bbdce5f6f4a4a557bfcda1d3d6967af7416512705c6",
     "tests/test_frontends.py": "527a8e911d35a2324f9c218ad610936180aad1e355bcf2416eb5a9baf5eba1c8",
@@ -838,6 +842,6 @@
     "tests/test_vector_order.py": "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60",
+  "id": "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95",
   "schema": "orproof.freeze.v1"
 }

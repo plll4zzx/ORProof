@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60
+python -B -m checks.freeze --expect e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -459,6 +459,22 @@ python -B -m frontends.semantics $before --transition $now
 
 查看 `transition.changed_rules` 和 `changed_objective` 定位变化。`lost` 是旧可行而新不可行的决策，`gained` 反之。查看 `recheck` 核对原方案的当前费用和违规条款，查看 `retained` 确认哪些原结论可以保留。此入口不会发布或回退方案。
 
+**从外部检查点恢复。** 以下[合成事件](../../examples/semantics/production-events.json)绑定仓库中 LF 版本的初始文件。先核对 `production.json` 的原始字节 SHA-256 与事件流 `origin` 一致。如果检出时自动转为 CRLF，应在新路径取出 Git 保存的原始文件，保留旧输入与旧摘要。下列命令只在新目录写入本机记录。
+
+```powershell
+$folder = Join-Path ".tools" ("events-" + [Guid]::NewGuid())
+New-Item -ItemType Directory -Path $folder
+$task = "examples/semantics/production.json"
+$events = "examples/semantics/production-events.json"
+python -B -m frontends.fixed_events $task $events --stop 2 --state "$folder/log.db" --output "$folder/prefix.json"
+$checkpoint = Read-Host "另存的前缀 checkpoint"
+python -B -m frontends.fixed_events $task $events --state "$folder/log.db" --expect-state $checkpoint --output "$folder/full.json"
+$expected = Read-Host "另存的完整报告 id"
+python -B -m frontends.fixed_events $task $events --replay "$folder/full.json" --expect $expected
+```
+
+`--stop` 指累计消费条数，含重试。恢复非空日志须提供外存检查点。最后一条命令从初始输入重建全过程，无需读取数据库。诊断见各项 `outcome.receipt`，重试项只列首次处理位置。该命令仅支持可信本地合成输入，不能发出业务指令。
+
 ### 2.41 按反例增补情景
 
 宿主输入保留全部情景。默认启用第一个情景，每轮加入首个违规情景。`--seed` 可指定其他非空初始子集，`--budget` 限制最多增加几个情景，`--max-cost` 为最小化最优任务增加不可变的费用上限。
@@ -722,11 +738,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#89-核对两个快照间的界和决策)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#90-按事件重验固定决策)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
+$core = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1012,10 +1028,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#89-核对两个快照间的界和决策)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#90-按事件重验固定决策)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
+$pin = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1130,7 +1146,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#89-核对两个快照间的界和决策)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#90-按事件重验固定决策)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

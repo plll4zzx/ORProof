@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
+CURRENT = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
+TRANSITION_PIN = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
 CONFLICT_PIN = "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
 JSP_PLATFORM_PIN = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
 BOX_EXCHANGE_PIN = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
@@ -156,7 +157,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ca8b1553761d006875b785250d539e98c08c6b923b4bc0c1e3558d954c8ae60b"
+    "0f0470e267f52dd1e4f1811cedf553ba2c3cf7407cc267201043e3df12de08e6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2053,8 +2054,23 @@ TRANSITION_EDITS = {
 }
 
 
-def conflict_inventory(files):
+FIXED_EVENTS_SOURCES = {
+    "core/fixed_events.py": "e5d546703aa8c40779ccfa83bcb40816d7333e46e457e1b2f5bf53be2985d0d8",
+    "examples/semantics/production-events.json": "f17815ae0a73cc9e8175b12581d2b22fc4b0dc57a29016bd9c0e0d442860e374",
+    "frontends/fixed_events.py": "684eb5077bc1f680826328a4da7665805da28b2420fd4ac0d157a291e1f0e200",
+    "tests/test_fixed_events.py": "745882970cf6157ceca5cad70a67cdbc78ca8816f9f14731dd64bebe91cc5676"
+}
+
+
+def transition_inventory(files):
     previous = dict(files)
+    for name, expected in FIXED_EVENTS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/fixed_events/"+name, "missing or changed fixed_events source")
+    return previous
+
+
+def conflict_inventory(files):
+    previous = transition_inventory(files)
     for name, expected in TRANSITION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/transition/"+name, "missing or changed transition source")
     for name, (old, current) in TRANSITION_EDITS.items():
