@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc
+python -B -m checks.freeze --expect 26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -155,6 +155,20 @@ python -B -m frontends.intent_review @intent --replay $record --expect $expected
 ```
 
 `inventory.rules` 保存责任人、解释、优先级、软硬属性、原文标识及定型条款。按 `inventory.terms` 和 `inventory.fields` 可从表达式或数据项反查规则。各建模形式的 `links` 和 `rows` 记录编码行与规则的双向联系。`pending` 与 `declined` 分列未确认与已拒绝的项目。重放只采用已保存的流证据，重新解码并核对原始条款。发布始终关闭。
+
+**核对修复代价。** [采购入口](../../frontends/capacity_repair.py)只接收合成任务中的待批报价，并检查原任务不可行。先核对报价对应的原快照、采购限额和单价，再使用独立保存的 `id`。下列命令不会发起采购。
+
+```powershell
+$offer = @("examples/production/task.json", "--proposal", "repair2")
+python -B -m frontends.capacity_repair @offer --inspect
+$offer += @("--plan", "已核对的报价任务 id")
+$record = Join-Path ".tools" ("procurement-" + [Guid]::NewGuid() + ".json")
+python -B -m frontends.capacity_repair @offer --output $record
+$expected = "另存的修复回执 id"
+python -B -m frontends.capacity_repair @offer --replay $record --expect $expected
+```
+
+`before` 和 `after` 分别保留原任务和报价任务的网络证据与 Lean 公理清单。回执中的 `candidate` 仅申请实际使用的产能。换用 `repair1`、`late` 或 `reprice` 时重新检查计划，使用新回执路径。各例预期值见[采购对照](../examples/production.md#2-在授权的修复任务中比较方案)。
 
 **逐项检查合成产能。** [记录清单](../../examples/production/capacities.json)给出四个桶的模拟读数。第二桶采用情景 `normal` 的预测。下列入口在历史时刻复核[合成快照](../../examples/production/task.json)，只接受没有采购提案的基础情形。
 
@@ -641,11 +655,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#78-复核合成条款的来源与解释)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#79-核验最小采购代价)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
+$core = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -931,10 +945,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#78-复核合成条款的来源与解释)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#79-核验最小采购代价)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
+$pin = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1047,7 +1061,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#78-复核合成条款的来源与解释)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#79-核验最小采购代价)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

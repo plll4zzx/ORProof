@@ -26,6 +26,18 @@ python -B -m frontends.knowledge --task examples/production/task.json --case rep
 python -B -m frontends.cooperate --case repair2 --reference absolute --tolerance 0/1
 ```
 
+**采购优先的独立修复任务。** [按报价核对](../guides/commands.md#24-排程模型对照和知识检索)时，先最小化额外产能的实际采购额，再最小化含采购在内的全部费用，最后最小化变动件数。采购单价是完整单价，计算总费用时只计一次。
+
+Table 2-1-1. 合成报价及最低采购额。
+
+| 报价 | 第一班采购件数 | 第二班采购件数 | 采购额（元） | 总费用（元） | 变动件数 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `repair1` | 0 | 1 | 3 | 8 | 1 |
+| `repair2` | 1 | 1 | 10 | 14 | 2 |
+| `reprice` | 2 | 0 | 14 | 18 | 2 |
+
+`late` 只允许补第二班。包含订单 H 和第一班两个产能桶的割仍缺 1 件，因而没有采购解。以上结果只适用于各自报价。核验不会确认报价、修改原任务或发布方案。
+
 比较整数分配与费用流时，检查锁定量、交期、解码后的决策及两个目标。费用相同仍可能对应不同排程。见[规则和枚举对照](../legacy/p5/production-case.md)、[重构证据](../legacy/p5/reformulation.md)与[协同求解](../legacy/p5/portfolio.md)。合成结果不能代替业务授权、线上回放或发布。
 
 ## 3. 两个情景是否能共用同一份排程

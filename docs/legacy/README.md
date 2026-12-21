@@ -835,9 +835,18 @@ python -B -m unittest tests.test_source_order tests.test_vector_order tests.test
 
 ## 78. 复核合成条款的来源与解释
 
-[条款复核清单](../../checks/p7.lock.json)保护 808 项。相对[依赖重建清单](../../tests/p7/p7-source-order.lock.json)新增[来源核对](../../core/intent.py)、[命令入口](../../frontends/intent_review.py)、[合成复核记录](../../examples/production/late-review.json)与[反例测试](../../tests/test_intent.py)。[迁移核对](../../tests/p7/relocation.py)要求四项摘要全部匹配。原有业务说明和生产排程入口保持不变，演练只复核合成数据。
+[条款复核清单](../../tests/p7/p7-intent.lock.json)保护 808 项。相对[依赖重建清单](../../tests/p7/p7-source-order.lock.json)新增[来源核对](../../core/intent.py)、[命令入口](../../frontends/intent_review.py)、[合成复核记录](../../examples/production/late-review.json)与[反例测试](../../tests/test_intent.py)。[迁移核对](../../tests/p7/relocation.py)要求四项摘要全部匹配。原有业务说明和生产排程入口保持不变，演练只复核合成数据。
 
 ```powershell
 python -B -m checks.freeze --expect 536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc
 python -B -m unittest tests.test_intent tests.test_production tests.test_dispatch tests.test_p7_relocation
+```
+
+## 79. 核验最小采购代价
+
+[修复代价清单](../../checks/p7.lock.json)保护 813 项。相对[条款复核清单](../../tests/p7/p7-intent.lock.json)新增[双目标费用流](../../library/flow_priority.py)、[对偶界与字典序定理](../../formal/ORProof/Repair.lean)、[证明生成器](../../formal/repair.py)、[采购入口](../../frontends/capacity_repair.py)和[独立穷举测试](../../tests/test_capacity_repair.py)。[迁移核对](../../tests/p7/relocation.py)要求五项新增摘要完全匹配。原始快照与报价保持不变。
+
+```powershell
+python -B -m checks.freeze --expect 26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e
+python -B -m unittest tests.test_capacity_repair tests.test_production tests.test_flow tests.test_p7_relocation
 ```
