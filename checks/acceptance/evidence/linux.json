@@ -1,0 +1,31 @@
+{
+  "schema": "orproof.m1-run.v1",
+  "suite": "linux",
+  "version": {
+    "baseline": "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d",
+    "inventory": "00bac03533f2e444f027ca63107136b3a68341e0059ba37fc0bcb4aae9e6e102",
+    "docs": "b236887799f08e7e6ee06c0b375cda999106c028be6f9761ec811a9593d74df7",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  },
+  "runtime": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.10.4"
+  },
+  "tests": {
+    "tests.guarded_linux.LinuxGuard.test_abnormal_lean_stops_new_requests": "passed",
+    "tests.guarded_linux.LinuxGuard.test_data_links_drift_and_extra_fields": "passed",
+    "tests.guarded_linux.LinuxGuard.test_guard_failure_classification": "passed",
+    "tests.guarded_linux.LinuxGuard.test_guard_state_is_private_and_fail_closed": "passed",
+    "tests.guarded_linux.LinuxGuard.test_host_interruption_and_exclusion": "passed",
+    "tests.guarded_linux.LinuxGuard.test_isolated_interpreter": "passed",
+    "tests.guarded_linux.LinuxGuard.test_isolated_lean": "passed",
+    "tests.guarded_linux.LinuxGuard.test_receipt_cold_replay": "passed",
+    "tests.guarded_linux.LinuxGuard.test_redacted_worker_failure": "passed"
+  },
+  "incidents": [],
+  "ran": 9,
+  "acceptance": "open",
+  "status": "observed"
+}

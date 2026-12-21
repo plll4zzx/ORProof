@@ -1039,6 +1039,35 @@ python -B -X utf8 -m checks.m1 combine --expect $env:ORPROOF_BASELINE --portable
 
 合并会从当前源码和结果重建每个模块的记录。保留 `independent_review` 和安全验收等未决项。失去独立摘要、日志不完整或进程被强制中断时不得签收。不要用旧报告继续签发结果。使用新路径重新执行，保留失败记录。
 
+#### 2.64.2 独立复核 M1 候选
+
+在复核分支 `review/m1-9ab37ba` 使用[验收入口](../../checks/acceptance/__main__.py)。需要 Git 中的提交 `9ab37baf35e97cd51e5ef05742549eae224521b9` 和第 2.64 节的测试环境。入口将该提交解包到临时目录，按候选自身的清单重建专项记录。工作区中正在编辑的文件不会进入候选。复核工具的源码摘要单独绑定，工具变更后须重新核对复核记录。
+
+以下命令都在新路径输出。首次运行前创建 `.tools` 目录。查看 `items` 能区分机器已核对的项目和缺证项目，`observed` 只记录用例执行情况。使用 `--rerun` 另起进程执行六份任务的编译、证明和冷重放，需要 Lean，并使用全新的输出目录。
+
+```powershell
+python -B -X utf8 -m unittest checks.acceptance.test_acceptance
+python -B -X utf8 -m checks.acceptance inspect M1 --output .tools/m1-inspection.json
+python -B -X utf8 -m checks.acceptance verify M1 --rerun .tools/m1-fresh --output .tools/m1-verification.json
+```
+
+[独立枚举](../../checks/acceptance/oracle.py)从原始输入复算调度、背包与共同排程的有限实例结论。[入口对照](../../checks/acceptance/interfaces.py)重新编译改名后的任务、检查七类扩展的能力缺口并重放旧命令。[拒绝检查](../../checks/acceptance/probes.py)记录错误位置、进程 CPU 时间和 Python 审计钩子观察到的写入与外部调用。钩子只覆盖指定调用期间的部分事件，无法证明整个宿主无副作用。
+
+**正式复核。** 运行主体、标准输出及退出码由可信运行端按第 2.64.1 节保管。复核端确认成功退出，使用独立取得的三个值和候选报告。先生成与完整回归绑定的空白记录。复核者完成记录并独立交付其文件摘要后，再执行后两条命令。
+
+```powershell
+$audit = @('--regression', '.tools/checked.json', $env:ORPROOF_REGRESSION_SHA256, '--audit-log', '.tools/events.jsonl', $env:ORPROOF_AUDIT_HEAD, '--runner-id', $env:ORPROOF_RUNNER_ID)
+python -B -X utf8 -m checks.acceptance inspect M1 @audit --template --output .tools/m1-review.json
+python -B -X utf8 -m checks.acceptance report M1 @audit --review .tools/m1-review.json $env:ORPROOF_REVIEW_SHA256 --output .tools/m1-report.json
+python -B -X utf8 -m checks.acceptance release M1 @audit --review .tools/m1-review.json $env:ORPROOF_REVIEW_SHA256 --output .tools/m1-release.json
+```
+
+按[判定规则](../../checks/acceptance/decision.py)填写 `items`。每个已复核项记录 `status`、`reason`、`reviewer`、`scope`、`trust`、`artifacts` 和 `observations`。证据使用复核记录所在目录下的相对路径 `file` 和文件摘要 `sha256`。每个观察记录命令、输入、预期、实际值和引用的证据摘要，字段为 `command`、`input`、`expected`、`actual` 和 `artifact`。复核端负责验证来源、身份、授权和内容真实性，摘要只能检查内容是否一致。
+
+- 九层按 `frozen`、`positive`、`negative`、`independent` 的顺序逐级给证。第 5 级另交 `additional` 的独立材料。其他通过项至少提交正例、反例和独立复核。
+- 安全项另填 `security` 并登记适用性 `applicability` 和副作用 `effects`。除适用性外，各观察都要填写 `writes`、`external_calls`、`cost`。后续阶段的安全项只有在能力未启用并有独立材料时才能标为 `NOT_APPLICABLE`，适用性观察的预期和实际值均为 `disabled`。
+- `inspect` 和 `report` 能输出未完成的记录。`verify` 遇到未通过项返回 1。输入失效或 `release` 拒绝签收时返回 2。签收成功只生成验收记录，不打 Git 标签，不授予生产权限。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
