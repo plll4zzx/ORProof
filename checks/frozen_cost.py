@@ -20,6 +20,7 @@ PROTOCOL = "33203f695ee297cb8e3cb62241dd4d647addfe1f86e10c7eb80f7493468d220b"
 TASKS = ("schedule","pack","schedule-longest")
 MODES = ("incremental","cold")
 INCOMPLETE = "999656b211fe008addb3fcb0c2134e5ce16c7503079de898871e718d9fffc9eb"
+INCOMPLETE_PROBE = "1463ffe18204eb03b4cba2d9352e1443b6753239b12de09c9b4705dbf838ada1"
 
 
 def sources():
@@ -137,7 +138,7 @@ def populate(root,report,path,pin):
     evidence = decision._read(path,pin)
     if pin==INCOMPLETE:
         same([evidence[k] for k in ("commit","probe","archive","status","prior")],
-             [migration.CLIENT_FIX,sources()[PROBE.name],bound.TASKS,"missing_samples",
+             [migration.CLIENT_FIX,INCOMPLETE_PROBE,bound.TASKS,"missing_samples",
               "fde16b784c054ba637eadfe6b18f1e2a24c00817755502fbef11e2c53740d1ba"],"retained attempt")
         with candidate.checkout(migration.CLIENT_FIX) as tree:
             results = assess(evidence["attempts"],tree,missing=True)

@@ -1236,9 +1236,18 @@ python -B -m unittest checks.test_frozen_terms checks.test_host_controls checks.
 
 ## 123. 保留冻结候选的增量成本缺测
 
-[第七轮收尾清单](../../checks/p7.lock.json)保护 933 项。相对[第六轮收尾清单](../../tests/p7/p7-close-six.lock.json)新增[资源探针](../../checks/frozen_cost_probe.py)、[配对复核](../../checks/frozen_cost.py)、[拒绝测试](../../checks/test_frozen_cost.py)和[缺测记录](../../checks/acceptance/evidence/bcee359/close-07/cost-incomplete.json)。
+[第七轮收尾清单](../../tests/p7/p7-close-seven.lock.json)保护 933 项。相对[第六轮收尾清单](../../tests/p7/p7-close-six.lock.json)新增[资源探针](../../checks/frozen_cost_probe.py)、[配对复核](../../checks/frozen_cost.py)、[拒绝测试](../../checks/test_frozen_cost.py)和[缺测记录](../../checks/acceptance/evidence/bcee359/close-07/cost-incomplete.json)。
 
 ```powershell
 python -B -m checks.freeze --expect c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4
+python -B -m unittest checks.test_frozen_cost tests.test_cost_review tests.test_cost_scans tests.test_cost_prefix tests.test_task_cost checks.test_frozen_terms checks.test_host_controls checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit tests.test_definedness tests.test_reachability
+```
+
+## 124. 复核冻结候选的宿主和子进程采样
+
+[第八轮收尾清单](../../checks/p7.lock.json)保护 934 项。相对[第七轮收尾清单](../../tests/p7/p7-close-seven.lock.json)更新[资源探针](../../checks/frozen_cost_probe.py)、[配对复核](../../checks/frozen_cost.py)和[拒绝测试](../../checks/test_frozen_cost.py)，新增[实测记录](../../checks/acceptance/evidence/bcee359/close-08/cost.json)。旧探针的身份与缺测记录仍绑定到第七轮。
+
+```powershell
+python -B -m checks.freeze --expect e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4
 python -B -m unittest checks.test_frozen_cost tests.test_cost_review tests.test_cost_scans tests.test_cost_prefix tests.test_task_cost checks.test_frozen_terms checks.test_host_controls checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit tests.test_definedness tests.test_reachability
 ```

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
+CURRENT = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
+CLOSE_SEVEN_PIN = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
 CLOSE_SIX_PIN = "43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650"
 CLOSE_FIVE_PIN = "8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22"
 CLOSE_FOUR_PIN = "322ba2bea508226e95828c3433e393a32ede353a8381d71923a23402fba0c0d2"
@@ -190,7 +191,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "b7a25108fdd04e043a192a55009facc69fb993e696032191283fa2cd88bd940e"
+    "f4145b8b8dc708b964865706a4de054f17b8b38f70edf6aa6662ef300eeb076b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2687,8 +2688,37 @@ CLOSE_SEVEN_SOURCES = {
 }
 
 
-def close_six_inventory(files):
+CLOSE_EIGHT_SOURCES = {
+    "checks/acceptance/evidence/bcee359/close-08/cost.json": "efaeba031a51aeb4036eb2e4b601fa36e79d3bfdabf926c52e8156cc6060d7a8"
+}
+CLOSE_EIGHT_EDITS = {
+    "checks/frozen_cost.py": [
+        "c0d2aa7d1b0694d1a4e3beafadeab201e64ed07dec21b1a353e29afc842efe01",
+        "31ff1d862db28b9a7c4e6164cf3cd085e42cb8bb4e5278fb83ab9b6bbce76194"
+    ],
+    "checks/frozen_cost_probe.py": [
+        "1463ffe18204eb03b4cba2d9352e1443b6753239b12de09c9b4705dbf838ada1",
+        "5a5fb2d56113d1fcf2a694b48907b0efc4fc1850349551506f4660b1cd44bb7f"
+    ],
+    "checks/test_frozen_cost.py": [
+        "7bc2e05768356c2cb35380565759cd823d9863030264ea2d6ce2112515b4fd96",
+        "d497cce2c6cc86227aa303aa2c1d67af0fc51f41f93939f87ae2fc93a2a00655"
+    ]
+}
+
+
+def close_seven_inventory(files):
     previous = dict(files)
+    for name, expected in CLOSE_EIGHT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/close_eight/"+name, "missing or changed close_eight source")
+    for name, (old, current) in CLOSE_EIGHT_EDITS.items():
+        require(previous.get(name) == current, "/close_eight/"+name, "unreviewed close_eight change")
+        previous[name] = old
+    return previous
+
+
+def close_six_inventory(files):
+    previous = close_seven_inventory(files)
     for name, expected in CLOSE_SEVEN_SOURCES.items():
         require(previous.pop(name, None) == expected, "/close_seven/"+name, "missing or changed close_seven source")
     return previous

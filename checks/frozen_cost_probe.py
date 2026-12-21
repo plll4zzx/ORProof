@@ -17,6 +17,46 @@ from formal import kernel, revision, vector_task
 from frontends.task import compile_task
 
 
+def children_of(pid):
+    """Query a single Darwin parent. Never request a machine-wide process list."""
+    import ctypes as c
+    query = c.CDLL("/usr/lib/libproc.dylib",use_errno=True).proc_listchildpids
+    query.argtypes = (c.c_int,c.POINTER(c.c_int),c.c_int)
+    query.restype = c.c_int
+    size = 16
+    while size<=4096:
+        buffer = (c.c_int*size)()
+        c.set_errno(0)
+        count = query(pid,buffer,c.sizeof(buffer))
+        error = c.get_errno()
+        if count<0 or error:
+            raise OSError(error,"child inventory unavailable")
+        if count<size:
+            return buffer[:count]
+        size *= 2
+    raise OSError("truncated child inventory")
+
+
+def descendants(host):
+    if sys.platform!="darwin":
+        yield from host.children(recursive=True)
+        return
+    pending,seen = [host],{host.pid}
+    while pending:
+        parent = pending.pop()
+        if not parent.is_running():
+            raise OSError("parent changed")
+        for pid in children_of(parent.pid):
+            if pid<=0 or pid in seen:
+                raise OSError("inconsistent child inventory")
+            child = psutil.Process(pid)
+            if child.ppid()!=parent.pid or not parent.is_running():
+                raise OSError("child moved")
+            seen.add(pid)
+            pending.append(child)
+            yield child
+
+
 def collect(start, stop, readings):
     host = psutil.Process()
     while not stop.is_set():
@@ -24,7 +64,7 @@ def collect(start, stop, readings):
         try:
             own = host.memory_info().rss
             children = lean = 0
-            for proc in host.children(recursive=True):
+            for proc in descendants(host):
                 rss = proc.memory_info().rss
                 children += rss
                 if proc.name().lower() in ("lean","lean.exe"):

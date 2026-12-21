@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4
+python -B -m checks.freeze --expect e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -861,11 +861,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#123-保留冻结候选的增量成本缺测)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#124-复核冻结候选的宿主和子进程采样)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
+$core = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1151,10 +1151,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#123-保留冻结候选的增量成本缺测)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#124-复核冻结候选的宿主和子进程采样)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
+$pin = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1275,7 +1275,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#123-保留冻结候选的增量成本缺测)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#124-复核冻结候选的宿主和子进程采样)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1965,6 +1965,16 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=true python
 第七轮台账摘要为 `225429afa25374bb53b1c1167bc0be62f9618238e8b5ff80a6b0edff93306859`，整体退出码为 1。五对核验包括调度与背包各自的初始版、授权修订版及一份调度反例。调度修订时增量重验 1 个局部目标，冷启动重验 15 个。背包分别为 2 个和 26 个。每次核验有两次有限比较、一次证明枚举，外部求解器调用为零。内存无有效读数，不能据此比较峰值。
 
 在允许观察本次核验后代进程的环境重采时，将 `--review` 及后续参数换为 `--capture .tools/cost-new.json`。捕获命令为每种任务和模式使用独立的冻结副本。以新文件、输出摘要和新目录复核。采集失败时保留已有观察，不把缺测填成零。每次扫描汇总宿主和全部后代的常驻内存，Lean 是其中的子集。共享页可能重复计数，采样可能错过短峰。此命令不设置进程树硬限制。
+
+#### 2.64.24 复核宿主和子进程采样
+
+[第八轮原始采样](../../checks/acceptance/evidence/bcee359/close-08/cost.json)与[第七轮缺测](#26423-复核冻结版增量成本)各用独立文件和摘要。两次均以第六轮台账为起点。按第 2.64.22 节准备证明环境，运行以下命令复核成功采样。
+
+```sh
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=true python -B -X utf8 -m checks.frozen_cost --review checks/acceptance/evidence/bcee359/close-08/cost.json efaeba031a51aeb4036eb2e4b601fa36e79d3bfdabf926c52e8156cc6060d7a8 --directory .tools/m1-cost-child-replay
+```
+
+第八轮台账摘要为 `e4d0a54d87439a0441a6a13b84949f83e4b868fe4abc70136088b9106a3a992f`。主入口仍有其他失败，退出码为 1。重采时将 `--review` 及后续参数换为 `--capture .tools/cost-child-new.json`，使用新的文件、摘要和复核目录。macOS 由当前进程出发，按父子关系逐层查询。子进程在采样期间消失或父子关系改变时，保留扫描时间并计为漏采。该命令只读自身核验任务的进程用量，不修改系统限额。
 
 ### 2.65 重放三类算法修改
 
