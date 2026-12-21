@@ -1,0 +1,2067 @@
+{
+  "schema": "orproof.m1-layer-review.v1",
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "reviewer": "checks.layer_review",
+  "source": "3970de330bf9d4b3354a56801cec5dc3177764623b5f4a03e9fe97a75cb0cfc4",
+  "safety_review": "1de7d048f4ed4a8953c85c7571e971eea927ae67017e5e30d634779ab4e24569",
+  "trust": "限 M1 冻结案例与登记反例，信任宿主、输入解码、解释器和已登记的 Lean 工具链。不含算法族证明、业务发布、额外迁移或全量回归结论。",
+  "results": {
+    "L01": {
+      "scope": "从原输入重建预期命题",
+      "reason": "四份向量证明的原文、单位和参照与 Lean 核对入口相符",
+      "controls": {
+        "S01": [
+          "98027a9af578ff7d131cafb28a1a08b63b395fdd16017540c2945dc4ae62da9f"
+        ],
+        "S02": [
+          "4008878ab880ceba815f29c41894d85268cbce10567b10b70390161d47e5f99f"
+        ]
+      },
+      "observations": {
+        "independent": [
+          {
+            "schedule": 8,
+            "schedule-longest": 8,
+            "pack": 32,
+            "pack-swapped": 32
+          },
+          {
+            "schedule": 8,
+            "pack": 32,
+            "schedule-longest": 8,
+            "pack-swapped": 32
+          }
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_semantics.KernelCorrespondence.test_independent_kernel": "passed",
+            "tests.test_revision.RevisionTests.test_zero_dimension_empty_fold_and_equivalent_rational": "passed"
+          },
+          {
+            "tests.test_semantics.KernelCorrespondence.test_independent_kernel": "passed",
+            "tests.test_revision.RevisionTests.test_zero_dimension_empty_fold_and_equivalent_rational": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation": "passed",
+            "tests.test_revision.RevisionTests.test_kernel_rejects_omitted_constraint_even_with_correct_witness": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation": "passed",
+            "tests.test_revision.RevisionTests.test_kernel_rejects_omitted_constraint_even_with_correct_witness": "passed"
+          }
+        ]
+      }
+    },
+    "L02": {
+      "scope": "两题编译到同一对象结构",
+      "reason": "调度和背包使用相同的带类型索引结构，义务逐项可定位",
+      "controls": {
+        "S07": [
+          "da480b07333e3dae73e7ab766f652ebba2bd7451c403484e145fe610c1e2c987"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            [
+              46,
+              54
+            ],
+            [
+              61,
+              74
+            ]
+          ],
+          [
+            [
+              46,
+              54
+            ],
+            [
+              61,
+              74
+            ]
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_index_and_authorized_revisions": "passed",
+            "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity": "passed",
+            "tests.test_dimensions.Dimensions.test_composition_and_exact_scaling": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_index_and_authorized_revisions": "passed",
+            "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity": "passed",
+            "tests.test_dimensions.Dimensions.test_composition_and_exact_scaling": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_revision.RevisionTests.test_missing_roles_changed_sources_and_unapproved_imports": "passed",
+            "tests.test_dimensions.Dimensions.test_hidden_branch_index_and_bound": "passed",
+            "tests.test_dimensions.Dimensions.test_mixed_capacity_and_changed_unit_receipt": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_missing_roles_changed_sources_and_unapproved_imports": "passed",
+            "tests.test_dimensions.Dimensions.test_hidden_branch_index_and_bound": "passed",
+            "tests.test_dimensions.Dimensions.test_mixed_capacity_and_changed_unit_receipt": "passed"
+          }
+        ]
+      }
+    },
+    "L03": {
+      "scope": "方向、参照、量词和来源完整",
+      "reason": "核对方向、参照和共同决策量词，改变参照后保证被反驳",
+      "controls": {
+        "S06": [
+          "5ae128a86839bebf4c524a01344b0b1a4f6703e3d5d2e5f6c3a80b02373bbac1"
+        ],
+        "S07": [
+          "da480b07333e3dae73e7ab766f652ebba2bd7451c403484e145fe610c1e2c987"
+        ],
+        "S08": [
+          "ec8a0cd4312109f494ac12e213d363551329beac6c1580cc1c883cb2512d1f31"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            {
+              "schedule": "minimize",
+              "pack": "maximize",
+              "schedule-longest": "minimize",
+              "pack-swapped": "maximize",
+              "periods-ab": "minimize",
+              "periods-bc": "minimize"
+            },
+            [
+              2,
+              15,
+              1,
+              15
+            ]
+          ],
+          [
+            {
+              "schedule": "minimize",
+              "pack": "maximize",
+              "schedule-longest": "minimize",
+              "pack-swapped": "maximize",
+              "periods-ab": "minimize",
+              "periods-bc": "minimize"
+            },
+            [
+              2,
+              15,
+              1,
+              15
+            ]
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_same_program_same_decision_changed_contract": "passed",
+            "tests.test_dimensions.Dimensions.test_lean_independently_rechecks_units": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_same_program_same_decision_changed_contract": "passed",
+            "tests.test_dimensions.Dimensions.test_lean_independently_rechecks_units": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_revision.RevisionTests.test_missing_capacity_and_direction_change_invalidate_receipt": "passed",
+            "tests.test_scopes.Scopes.test_no_profile_can_be_silently_executed_as_a_direct_model": "passed",
+            "tests.test_scopes.Scopes.test_stationary_does_not_identify_the_best_point": "passed",
+            "tests.test_scopes.Scopes.test_convexity_changes_with_the_quadratic_and_stop_is_separate": "passed",
+            "tests.test_scopes.Scopes.test_exact_mass_and_nonanticipativity": "passed",
+            "tests.test_scopes.Scopes.test_online_visible_prefix_and_later_actions": "passed",
+            "tests.test_scopes.Scopes.test_pareto_order_and_frontier_scope": "passed",
+            "tests.test_scopes.Scopes.test_stage_separation_and_recovery": "passed",
+            "tests.test_scopes.Scopes.test_all_subproblems_fixed_cost_and_shared_capacity": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_missing_capacity_and_direction_change_invalidate_receipt": "passed",
+            "tests.test_scopes.Scopes.test_no_profile_can_be_silently_executed_as_a_direct_model": "passed",
+            "tests.test_scopes.Scopes.test_stationary_does_not_identify_the_best_point": "passed",
+            "tests.test_scopes.Scopes.test_convexity_changes_with_the_quadratic_and_stop_is_separate": "passed",
+            "tests.test_scopes.Scopes.test_exact_mass_and_nonanticipativity": "passed",
+            "tests.test_scopes.Scopes.test_online_visible_prefix_and_later_actions": "passed",
+            "tests.test_scopes.Scopes.test_pareto_order_and_frontier_scope": "passed",
+            "tests.test_scopes.Scopes.test_stage_separation_and_recovery": "passed",
+            "tests.test_scopes.Scopes.test_all_subproblems_fixed_cost_and_shared_capacity": "passed"
+          }
+        ]
+      }
+    },
+    "L04": {
+      "scope": "声明可绑定程序和可编辑处",
+      "reason": "两次修订只改动获准的评分表达式或过程，任务和契约保持不变",
+      "controls": {
+        "S10": [
+          "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4"
+        ],
+        "S12": [
+          "4546034392e2d62234aa10ca35a704284db7caefc18558228bed3782cd85363d"
+        ],
+        "S13": [
+          "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            "preference",
+            "value_function"
+          ],
+          [
+            "preference",
+            "value_function"
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_index_and_authorized_revisions": "passed",
+            "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_index_and_authorized_revisions": "passed",
+            "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof": "passed",
+            "tests.test_program.Lowering.test_invalid_sources_and_scope": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof": "passed",
+            "tests.test_program.Lowering.test_invalid_sources_and_scope": "passed"
+          }
+        ]
+      }
+    },
+    "L05": {
+      "scope": "错绑、漏项、越权升级被拒",
+      "reason": "重放绑定到原证明，拒绝错绑、漏项和越权升级",
+      "controls": {
+        "S01": [
+          "98027a9af578ff7d131cafb28a1a08b63b395fdd16017540c2945dc4ae62da9f"
+        ],
+        "S02": [
+          "4008878ab880ceba815f29c41894d85268cbce10567b10b70390161d47e5f99f"
+        ],
+        "S03": [
+          "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4"
+        ],
+        "S04": [
+          "5ea43c7d7d46ba5238caf91ad6448df37a4e78a230a0b05ac7304d257fbf01ee"
+        ],
+        "S05": [
+          "cde5d2971fdb09c6a1528dc79b5e5ba956d11d715a81c0fcfc5279761fb51557"
+        ],
+        "S10": [
+          "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            "proved",
+            "proved",
+            "refuted",
+            "proved",
+            "proved",
+            "proved"
+          ],
+          [
+            "proved",
+            "proved",
+            "refuted",
+            "proved",
+            "proved",
+            "proved"
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache": "passed",
+            "tests.test_m1.Review.test_transitive_axiom_policy": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache": "passed",
+            "tests.test_m1.Review.test_transitive_axiom_policy": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_revision.RevisionTests.test_same_value_and_other_task_refuse_old_receipt": "passed",
+            "tests.test_semantics.TranslationTests.test_refuse_upgrade": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_refutation_runs_again_and_does_not_sign_family": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_same_value_and_other_task_refuse_old_receipt": "passed",
+            "tests.test_semantics.TranslationTests.test_refuse_upgrade": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_refutation_runs_again_and_does_not_sign_family": "passed"
+          }
+        ]
+      }
+    },
+    "L06": {
+      "scope": "显式声明组件契约与版本",
+      "reason": "从前提、结论和签名重建组件版本，核对实例实际引用的定理",
+      "controls": {
+        "S09": [
+          "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            "close@1",
+            "ratio_of_lower@1",
+            "ratio_of_upper@1"
+          ],
+          [
+            "close@1",
+            "ratio_of_lower@1",
+            "ratio_of_upper@1"
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_permutation_and_old_point": "passed",
+            "tests.test_branch_methods.Routing.test_two_directions_and_distinct_local_goals": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_permutation_and_old_point": "passed",
+            "tests.test_branch_methods.Routing.test_two_directions_and_distinct_local_goals": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_branch_methods.Routing.test_no_self_certification_or_signature_collision": "passed",
+            "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms": "passed"
+          },
+          {
+            "tests.test_branch_methods.Routing.test_no_self_certification_or_signature_collision": "passed",
+            "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms": "passed"
+          }
+        ]
+      }
+    },
+    "L07": {
+      "scope": "权限内修订并定位未解目标",
+      "reason": "核对授权、撤销与恢复，定位修订后仍开放的义务",
+      "controls": {
+        "S11": "agent",
+        "S12": [
+          "4546034392e2d62234aa10ca35a704284db7caefc18558228bed3782cd85363d"
+        ],
+        "S15": "agent"
+      },
+      "observations": {
+        "independent": [
+          [
+            [
+              "preference"
+            ],
+            [
+              "apply",
+              "undo",
+              "apply"
+            ],
+            true,
+            [
+              46,
+              61
+            ]
+          ],
+          [
+            [
+              "preference"
+            ],
+            [
+              "apply",
+              "undo",
+              "apply"
+            ],
+            true,
+            [
+              46,
+              61
+            ]
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_local_proofs.LocalProofTests.test_score_is_a_dependency_of_fixed_successors_only": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives": "passed"
+          },
+          {
+            "tests.test_local_proofs.LocalProofTests.test_score_is_a_dependency_of_fixed_successors_only": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_local_proofs.LocalProofTests.test_guard_changes_reachability_and_pending_is_never_reused": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation": "passed"
+          },
+          {
+            "tests.test_local_proofs.LocalProofTests.test_guard_changes_reachability_and_pending_is_never_reused": "passed",
+            "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation": "passed"
+          }
+        ]
+      }
+    },
+    "L08": {
+      "scope": "保存输入、版本、负例与重放记录",
+      "reason": "核对六份原输入、冷重放、反例和独立归档重建结果",
+      "controls": {
+        "S34": [
+          "3127043d6cf4022f5e8425395b816a5e1999691ada1b29a2cf96c6f290e8b504"
+        ],
+        "S35": [
+          "58834b8a1fce1aba485a732193a3ccd17b99263ef5348095ba589fbd7bfb900a"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            6,
+            2080,
+            8,
+            7
+          ],
+          [
+            6,
+            2080,
+            8,
+            7
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache": "passed",
+            "tests.test_p7_relocation.DocumentationMigration.test_original_baseline_diff_is_just_the_requirement_index": "passed",
+            "tests.compat.test_legacy.LegacyInterface.test_fixtures": "passed"
+          },
+          {
+            "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache": "passed",
+            "tests.test_p7_relocation.DocumentationMigration.test_original_baseline_diff_is_just_the_requirement_index": "passed",
+            "tests.compat.test_legacy.LegacyInterface.test_fixtures": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining": "passed",
+            "tests.test_traceability.Traceability.test_skips_lost_methods_and_forged_reports_fail": "passed",
+            "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired": "passed"
+          },
+          {
+            "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining": "passed",
+            "tests.test_traceability.Traceability.test_skips_lost_methods_and_forged_reports_fail": "passed",
+            "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired": "passed"
+          }
+        ]
+      }
+    },
+    "L09": {
+      "scope": "B14 条款和情景能定位到原文",
+      "reason": "逐条回查两组共同排程的原始情景、约束、条款和单位",
+      "controls": {
+        "S06": [
+          "5ae128a86839bebf4c524a01344b0b1a4f6703e3d5d2e5f6c3a80b02373bbac1"
+        ],
+        "S08": [
+          "ec8a0cd4312109f494ac12e213d363551329beac6c1580cc1c883cb2512d1f31"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ],
+          [
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              1
+            ]
+          ]
+        ],
+        "frozen": [
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+          "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+        ],
+        "positive": [
+          {
+            "tests.test_fixed_binding.FixedBindingTests.test_same_program_opposite_quantifier_outcomes_and_cold_kernel": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_origin_chain_includes_implicit_constraints_and_out_of_scope_objectives": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_relabel_axes_and_rules_without_changing_compiler": "passed"
+          },
+          {
+            "tests.test_fixed_binding.FixedBindingTests.test_same_program_opposite_quantifier_outcomes_and_cold_kernel": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_origin_chain_includes_implicit_constraints_and_out_of_scope_objectives": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_relabel_axes_and_rules_without_changing_compiler": "passed"
+          }
+        ],
+        "negative": [
+          {
+            "tests.test_fixed_binding.FixedBindingTests.test_lean_checks_original_even_when_both_projection_copies_agree": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_frozen_rules_and_units_even_if_candidate_import_is_repinned": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_excluded_purchase_lock_is_rejected_even_when_no_common_decision": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_cannot_erase_redundant_lock_or_scenario": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_case_substitution_and_unapproved_release": "passed"
+          },
+          {
+            "tests.test_fixed_binding.FixedBindingTests.test_lean_checks_original_even_when_both_projection_copies_agree": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_frozen_rules_and_units_even_if_candidate_import_is_repinned": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_excluded_purchase_lock_is_rejected_even_when_no_common_decision": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_cannot_erase_redundant_lock_or_scenario": "passed",
+            "tests.test_fixed_binding.FixedBindingTests.test_case_substitution_and_unapproved_release": "passed"
+          }
+        ]
+      }
+    },
+    "D04": {
+      "scope": "六份任务交叉改名、等值轨迹替换、契约替换与十四个旧入口",
+      "reason": "交叉改名后索引一致，等值错绑和旧契约被拒，指定入口均可重放",
+      "controls": {
+        "S10": [
+          "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4"
+        ],
+        "S24": [
+          "7a6d85a4d11e743fa0d20185f83491c2b8000811c99492f7beddad68a37699b8"
+        ]
+      },
+      "observations": {
+        "independent": [
+          [
+            30,
+            "proved",
+            "refuted",
+            [
+              "E_EVIDENCE",
+              "/compiled/task_ref"
+            ],
+            [
+              "E_EVIDENCE",
+              "/report"
+            ],
+            14
+          ],
+          [
+            30,
+            "proved",
+            "refuted",
+            [
+              "E_EVIDENCE",
+              "/compiled/task_ref"
+            ],
+            [
+              "E_EVIDENCE",
+              "/report"
+            ],
+            14
+          ]
+        ],
+        "positive": [
+          [
+            6,
+            14
+          ],
+          [
+            6,
+            14
+          ]
+        ],
+        "negative": [
+          [
+            "E_EVIDENCE",
+            "E_EVIDENCE"
+          ],
+          [
+            "E_EVIDENCE",
+            "E_EVIDENCE"
+          ]
+        ]
+      }
+    }
+  },
+  "checks": {
+    "actual": {
+      "L01": {
+        "schedule": 8,
+        "pack": 32,
+        "schedule-longest": 8,
+        "pack-swapped": 32
+      },
+      "L02": [
+        [
+          46,
+          54
+        ],
+        [
+          61,
+          74
+        ]
+      ],
+      "L03": [
+        {
+          "schedule": "minimize",
+          "pack": "maximize",
+          "schedule-longest": "minimize",
+          "pack-swapped": "maximize",
+          "periods-ab": "minimize",
+          "periods-bc": "minimize"
+        },
+        [
+          2,
+          15,
+          1,
+          15
+        ]
+      ],
+      "L04": [
+        "preference",
+        "value_function"
+      ],
+      "L05": [
+        "proved",
+        "proved",
+        "refuted",
+        "proved",
+        "proved",
+        "proved"
+      ],
+      "L06": [
+        "close@1",
+        "ratio_of_lower@1",
+        "ratio_of_upper@1"
+      ],
+      "L07": [
+        [
+          "preference"
+        ],
+        [
+          "apply",
+          "undo",
+          "apply"
+        ],
+        true,
+        [
+          46,
+          61
+        ]
+      ],
+      "L08": [
+        6,
+        2080,
+        8,
+        7
+      ],
+      "L09": [
+        [
+          8,
+          0
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "D04": [
+        30,
+        "proved",
+        "refuted",
+        [
+          "E_EVIDENCE",
+          "/compiled/task_ref"
+        ],
+        [
+          "E_EVIDENCE",
+          "/report"
+        ],
+        14
+      ]
+    },
+    "names": {
+      "schedule": {
+        "pack": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b",
+        "schedule-longest": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b",
+        "pack-swapped": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b",
+        "periods-ab": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b",
+        "periods-bc": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b"
+      },
+      "pack": {
+        "schedule": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f",
+        "schedule-longest": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f",
+        "pack-swapped": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f",
+        "periods-ab": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f",
+        "periods-bc": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f"
+      },
+      "schedule-longest": {
+        "schedule": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56",
+        "pack": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56",
+        "pack-swapped": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56",
+        "periods-ab": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56",
+        "periods-bc": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56"
+      },
+      "pack-swapped": {
+        "schedule": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e",
+        "pack": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e",
+        "schedule-longest": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e",
+        "periods-ab": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e",
+        "periods-bc": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e"
+      },
+      "periods-ab": {
+        "schedule": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902",
+        "pack": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902",
+        "schedule-longest": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902",
+        "pack-swapped": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902",
+        "periods-bc": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902"
+      },
+      "periods-bc": {
+        "schedule": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe",
+        "pack": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe",
+        "schedule-longest": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe",
+        "pack-swapped": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe",
+        "periods-ab": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe"
+      }
+    },
+    "sources": {
+      "schedule": {
+        "contract": "d3405ccbc4ddbf7316270173a107216becedc35bf6dd7ec69b5396598b1daa8e",
+        "instance": "240c1cd19f82f3a93c364c267d13cc30077b260c1965ca1a896e0d7a09552006",
+        "problem": "30aaf8039bfe5db7707a0a952fdcb1fe8c3f7189ec13d9c7d16f0cc42a300778"
+      },
+      "pack": {
+        "contract": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942",
+        "instance": "571ce9cc2db0b31497bf7e0aacc5e9e5ad78835efd29115a068242956a506ea2",
+        "problem": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4"
+      },
+      "schedule-longest": {
+        "contract": "8f6d3626ed23b9ea3df176ab58535437e6310fc4719c0bb74e5753234afc7084",
+        "instance": "240c1cd19f82f3a93c364c267d13cc30077b260c1965ca1a896e0d7a09552006",
+        "problem": "30aaf8039bfe5db7707a0a952fdcb1fe8c3f7189ec13d9c7d16f0cc42a300778"
+      },
+      "pack-swapped": {
+        "contract": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942",
+        "instance": "fcac1bec3d6b71492c27340996708d400996dc1f02b8ebcfc2816bc56a605848",
+        "problem": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4"
+      }
+    },
+    "components": {
+      "close@1": {
+        "entry": "close@1",
+        "revision": "1bdc12c693db8a26ccfdc119f240b3a2295ca6c29292fb90cfaeb226343cd5c6",
+        "theorem": "ORProof.Optimization.close"
+      },
+      "ratio_of_lower@1": {
+        "entry": "ratio_of_lower@1",
+        "revision": "9884f888b1e35f4cc70d97d43fd8b826cf3103133a40911b78facb50a4ed7597",
+        "theorem": "ORProof.ratio_of_lower"
+      },
+      "ratio_of_upper@1": {
+        "entry": "ratio_of_upper@1",
+        "revision": "5655e21fa578669f8aeb75ca465dde155b8474493b06045e9b388d9a6abedcba",
+        "theorem": "ORProof.ratio_of_upper"
+      }
+    },
+    "edits": {
+      "schedule": [
+        "preference",
+        "bb775f28f867dfc2af1d00961afb966b3d0d831bfddfbf9ea75aaa291817ea0c",
+        "a45ef1348e3e6f566f5d9555d13c09fab9bb6cfe1ada826c70fb266b8a0d47d4"
+      ],
+      "pack": [
+        "value_function",
+        "d6cdf1fe59845619d4d31190f518d3194986ab6946698ed886ed482a910be2b7",
+        "0c26ad0887af32f01cd058a85f99a62b170d81a71bd7b6eb743f035f8f4148e5"
+      ]
+    },
+    "pending": {
+      "schedule": {
+        "f6a4b6800944daaeb4dd149cadd7e04f5293a35850da31956ef51523c3344127": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "c0d72b6f8b65814792481644f8bd8e61bd133020e340af44193198be1396a29b": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "60065a942b82d6a14298710b7c906e414d01ebbb6b8a28a464fa875718f01596": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "8f977d727f9c7492875a2330119310b2a9b7e1f7eba63717a63d3a0ba437d28f": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "37cf1cc5e78680e6cbf473e072846a8f145c13b9ad21ae8cc4b3debe4d18152d": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "dd848c2790a7d942c90a96e5f82f3d3f6d496a7601d4b85e1074aede0c99448e": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "aafe1729c195a33878a2f9dcb6d23721629c0d9c142bdbe62ccf58d26fac5f9c": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "3e18564e0561529cdb99dc02e27d2d9343883b37b6cf7eaa3ca34b4a9906f8b6": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "e40c6e1014dcdbb1746bb562281f2f682b53767d7ba8963fa4050d7f28d75556": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "549d6c6f202f46b05c3182702c6b76b0340243c0de4156eff137017bf8243895": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "2e2e084cb83bce4089af2d16321ec2a24f83f0e27624d9aab9f2c198e1b85429": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 11,
+          "module": "program",
+          "path": ""
+        },
+        "8b687b32de2710658e93da1977af023c9427387ed94fb95fc456276131af0fbd": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 12,
+          "module": "program",
+          "path": "/body/0"
+        },
+        "1c67ef3dabe711513561bc7f66c7c53dac6516927be9af73569e99e50400278b": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 13,
+          "module": "program",
+          "path": "/body/1"
+        },
+        "3490f149d80db6bdff7939783caa495ba55f33f4760c3212296c4aa01e3a224e": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 13,
+          "module": "program",
+          "path": "/body/1"
+        },
+        "6034c41789056a37ad5f2ba3705b301cab60fd3dc5185b0574b1c737d16ee166": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 14,
+          "module": "program",
+          "path": "/body/1/2/0"
+        },
+        "50cd95f7ffee94d88c4cae8f99553a2d5fb8018b0cd70b3e15789958d13cd45c": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 14,
+          "module": "program",
+          "path": "/body/1/2/0"
+        },
+        "b003531be3a999a4f81ca65dbc6589456f605da103fc1bf872f4be647947a9de": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 15,
+          "module": "program",
+          "path": "/body/2"
+        },
+        "bb30bc172f4203093f6a4b33cca3287b5c749d068d168e69f5685275d6c5cbb6": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "6e4ff1d8d06e11edd652446cfae34338f31528ee3d5766b53a0d886773766547": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 17,
+          "module": "program",
+          "path": "/body/4"
+        },
+        "80a1fcbb7e5e535f3d610cf975f06960928c64dbc906b03b6847b07706b81ba2": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "fd19711b118a17299e82920d487efef659d43c40243521cd231fe969507cd37b": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "d789cb2592b57c8544ded8f73e1c9a6af75d23ce771694a931bb3ecdbb3f0c2a": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "bcf4ed3559e5554b49d1c0208064a02cd4f6be66f5c91b3dd0cba993409c282d": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "126cbcbea475ec9dd4dad4b15ffb25d55b64b342ced9933dcf247cf8b59e6658": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "2b07b3ee747f94fe47b51a0d5f2a4f9c79033cd20414552aae738f5756311561": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/5"
+        },
+        "681930c9e65a2e2b28ad42136bd929a62f7db213bdd6bf380e46d858a84a5475": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 19,
+          "module": "program",
+          "path": "/body/5/4/0"
+        },
+        "3999f12fe1500d314d3b2fc22b0fa162cf3409669ed5a26d3f50032efd15396a": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/5/4/1"
+        },
+        "8672a5d01e388ceddf8956ba7207fd94c1195e5a19885f5c4994b61464072d5d": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/5/4/1"
+        },
+        "a242333b32a9f2d7a20ad59d1ffadd73ea434f45898669ef24c037430e5b5f83": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/5/4/1"
+        },
+        "99b485665746ca6edd1744ba0662158bc71426d4d0a01dfbbf83eea8d8cd9213": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/5/4/1"
+        },
+        "b576767998efd7f68aa05f425fdea1f4b247aa19174ae2d213fa1452b93bf8b5": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/5/4/1"
+        },
+        "4c81dec72953a41e913dbe1c215427884f51f5ad4566913a68c4e7aa73c1e8b6": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "preference",
+          "path": "/body/5/4/2"
+        },
+        "ab8bd469068056bfdb8944a36174b1b1758f8816fa878e4fae420f0b604f14e6": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "preference",
+          "path": "/body/5/4/2"
+        },
+        "a4212fedf867eaafa6fce8d77762fc1a676afade157c631078df0b62fa386dc0": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "preference",
+          "path": "/body/5/4/2"
+        },
+        "b95b5b77dbb427b3939aec60c5d3cac8bc0e9776e1fd24fecc4dccad792d9667": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "preference",
+          "path": "/body/5/4/2"
+        },
+        "a1886dbf09dcb972540d650e20c685006296d21f3e75ec57ef838ed439f1ec5c": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "preference",
+          "path": "/body/5/4/2"
+        },
+        "466bbf5e97eb4027a8c8b0673dedbe28e6d0947b23c08e42d944af1c2a2ca84e": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/5/4/3"
+        },
+        "1594aff82cba8a168ea9b77d14b819c7ac7c056ac0057e95e5238654d2336171": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/5/4/3"
+        },
+        "4db95845a411b7217298e8d1cf232c3785bdf8d267eb0d5c82f288b9779eee9b": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/6"
+        },
+        "b930b8a950f5dfea685119e818ab0c5ac0de308388ee1673e892fb45ecd54cfc": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/6"
+        },
+        "97cc6134c2a0533d15b9ec2340ee5cbd3dd61630d3d98e6387d989e289343155": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 7,
+          "module": "program",
+          "path": "/procedures/0/body/0"
+        },
+        "2bddacf9249fc2318c8095140c722e76fb071f98cdd77a78db7aaa3698ed5a4c": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 7,
+          "module": "program",
+          "path": "/procedures/0/body/0"
+        },
+        "4da4ee3e341b7079b971c3ac84eef502273c7d95b7cb6d051ba7b506847d0274": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 8,
+          "module": "program",
+          "path": "/procedures/0/body/0/2/0"
+        },
+        "283c591f70116fba8d88b682b056365ed5c866d70ea21af190bb2b84554ffa17": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 8,
+          "module": "program",
+          "path": "/procedures/0/body/0/2/0"
+        },
+        "b50312f1c2cf733ee71a5d9a8e4c8e8f5a8881636d9430da689e6bf2c0cca7aa": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 9,
+          "module": "program",
+          "path": "/procedures/0/body/1"
+        },
+        "82568eb17e449e937669f4f6995248410f15d72b658a9267afddf1f16e31bf1d": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 9,
+          "module": "program",
+          "path": "/procedures/0/body/1"
+        }
+      },
+      "pack": {
+        "8f7256315f9d5edd3c5a0ca1b50a9c394c78330c3e360d9fadad8cd010e34ea8": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "109213d5a448a262ba7284da1b7859069f1380f0975ebae8f0d50e8a3cfd0b2d": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "52cf80e55743c409dc9c35c4e4999d78e84443cff7ddc67060b6f00bd7061a2d": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "c6eaca934930738d5c644a4bfc24558fbb40e95164b03146de2ed2f7a13c39c7": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "3191e9f4d4ab7091d97e2c965cde69e55028b662f5a0661b9c7bfce6029ee220": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "3ac2df87ec08b24333799e268a00ee4cc735f5ef101bd358ad0ae3d7b6476ba9": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "91a18eac0ecdfd6764cafe1230bc8c9c24435c640db4e0afbd757ee7558aef62": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "5b5e319651adf711fe15f2598dc5ba7d5525cbe88585150377012bb759e777e9": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "f8f22008cd8ba36dc51a1f051e4b7bc876653f425d3fa61efb25606033a4068b": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "b89e36d60c1654acc9a07eee18f4bd8184671f4c534d78985dcbd45ef920ca5e": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "dfb0b442d6185222ccc0fbcdd08f9a1bad00ef6095c39fcee811ba82b079f1ae": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "f7489df5ebf4e5d2e45f4b7716ce98d429736e3eade4fe220668dd2d6ec3f9d3": {
+          "column": 1,
+          "contract": "/guarantees/0",
+          "line": 16,
+          "module": "program",
+          "path": ""
+        },
+        "22e31d933324b4d69c933805d4a3614bf81440f26e13f68d9a82c7c7b42e4b21": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 17,
+          "module": "program",
+          "path": "/body/0"
+        },
+        "09dd7fbecd80b604fea6ec5f9b45f12436434b239045422fa44cb35f41e185ec": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 18,
+          "module": "program",
+          "path": "/body/1"
+        },
+        "121ddf79dc5d00fcc0d76ed11990660719f891d35d3f54d8836c4be7a3bf36cb": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 19,
+          "module": "program",
+          "path": "/body/2"
+        },
+        "2b8e62a54a72f469d1836432cf1ce4215ed592e6012c35e22c7602dd9c4729c5": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "7a58e48567abf0ac8b1765bb4fb828906dc5b464911c3095b9617d7cb2c0189e": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "030d31a09b9fbbc90694a9f15705ced1457e9e8ab306fbd3c8ba9ddb9f2873e2": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "ed66616d61cdefcedc09207c41395fb67c8fdc74892dd107b12c6a3fb71e24e5": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "84e4a66898fd9ad9e02fc9b5b2880dbf8107642d63ecb6b1d21072f530e98a86": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "51ef0ee4c264423445dc53dcda90cdf849d1520ecf856fd5995c7671188cf4fc": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 20,
+          "module": "program",
+          "path": "/body/3"
+        },
+        "038ed89750a2247d4004517b4d216e3edd083ce7e0e5a090b838f3082c418799": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 21,
+          "module": "program",
+          "path": "/body/3/4/0"
+        },
+        "bbcf7a4d4e3eb4dd192d9aa0930b610a5beaaef8b2cf88c4e6ef90d6fdad9f44": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 21,
+          "module": "program",
+          "path": "/body/3/4/0"
+        },
+        "ba4d07980efad15f0ee1a9a1803588b84f7dff4dd55a5ac9c9746ab12578cdc0": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/3/4/0/2/0"
+        },
+        "76a00773410153636667d2785cd78c0412a2e406e3178e80950ef2fa863af336": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/3/4/0/2/0"
+        },
+        "73803aa5d3baf6740921c187a61b9111f1441a9d7ebefb227dfb018f0e6a1568": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/3/4/0/2/0"
+        },
+        "447833d8f9b7889f64c5d83f34c3d7ed66b82b7a5923041d5e5e9b9a4a1a562f": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/3/4/0/2/0"
+        },
+        "682176d20b40c0a5e1e59fc06f83bbac319408283773db20c32d5f96244e298e": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 22,
+          "module": "program",
+          "path": "/body/3/4/0/2/0"
+        },
+        "3b15fb0ccf691b2b68234c6cbb3263aef97cfe5c23c1753d27c7ac2cedbd3e79": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/3/4/0/2/1"
+        },
+        "d47108d96e64cb8348a0325e3242754689323de685da14aef2d1b45b1c4868a3": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/3/4/0/2/1"
+        },
+        "f13e2d829f19f3e940e9293fe52258e23463c15b3ef45d5d5fa7f34dcd36eff3": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/3/4/0/2/1"
+        },
+        "2e5a5b4b2729637f4b5d067c72be339f89771ad6fe9d0e267e44f103bfdf07b4": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/3/4/0/2/1"
+        },
+        "40eab490d54e9a4a507081756aab335bdc431efefc689c380fe81414d9faea64": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 23,
+          "module": "program",
+          "path": "/body/3/4/0/2/1"
+        },
+        "3d9b57ff45919dbf63de9fef0d96a97260eed2b6dd740f33e1441207fc22e321": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 24,
+          "module": "program",
+          "path": "/body/3/4/0/2/2"
+        },
+        "723324c9d0b5d4c2e0b17ffa49d3167596e22335267993ea42c7fe486b98a899": {
+          "column": 7,
+          "contract": "/guarantees/0",
+          "line": 24,
+          "module": "program",
+          "path": "/body/3/4/0/2/2"
+        },
+        "dd8c12ae3cb4258203569e60731081a989233857e6cc959f9c0cc6c3777cb38f": {
+          "column": 9,
+          "contract": "/guarantees/0",
+          "line": 25,
+          "module": "program",
+          "path": "/body/3/4/0/2/2/2/0"
+        },
+        "b8cac57857b2547d75ab2471dd93de233d47b5285d4de3ee4e0e45e88b36b500": {
+          "column": 9,
+          "contract": "/guarantees/0",
+          "line": 25,
+          "module": "program",
+          "path": "/body/3/4/0/2/2/2/0"
+        },
+        "95cebb620d80f440cbc4c2a8b4e0b7bb4d879aeed9aa5a18ab3ee2fc77018d09": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 26,
+          "module": "program",
+          "path": "/body/3/4/1"
+        },
+        "2bcf486692241ec9942f576757b645036aa1c0e37a5d30c99e2fae9fc1af3384": {
+          "column": 5,
+          "contract": "/guarantees/0",
+          "line": 26,
+          "module": "program",
+          "path": "/body/3/4/1"
+        },
+        "5ba9627d727ac8f1ede853442acc6b5b5100d1d575ee3e21743988d0652d16de": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 27,
+          "module": "program",
+          "path": "/body/4"
+        },
+        "4805991bdb90fa5fc191865c24b77924592bc7ca6d05afabb6cf8f6f2afa8269": {
+          "column": 3,
+          "contract": "/guarantees/0",
+          "line": 27,
+          "module": "program",
+          "path": "/body/4"
+        },
+        "eeb5f16395ad08a0a726e01ab75b1762af64888f80d93a8e59ebe582639f7184": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/0"
+        },
+        "bc30fda75b3a2c34dae404d45b6bd4196bbcfec9ada2642ab15cd7a371ef0bff": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/0"
+        },
+        "82f4550b0527ad26706537f22b2ed089df18b8530fbf5a31962daaa1ba98952c": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/0/2/0"
+        },
+        "b19cd9c3f13092d402b8221cf117eea22a5cbfb855858e27cb5a9bbd1761354f": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/0/2/0"
+        },
+        "57a6de41e9fb489b7471c526ce14acc1687f727f54a316705af5976b9f9b64b3": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/1"
+        },
+        "01c5d11344abd4e6ac9652659300ae3f1dfe8dfd18e87166f5be3d1aae63ba49": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/1"
+        },
+        "5852b213a1b762eebf133eac34dac9536fc8e9efc77f0914d010f051c31014a7": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/1"
+        },
+        "4a590bb26548605d9b984f26ca6773e1affac1c2a143cb800f6a363db4205f08": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/1"
+        },
+        "2dc94610aeef47fe1f4ffbee6dd8b17345065f59229b25388245776237d919ca": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/1"
+        },
+        "98413e36129a9f4848d75bc5975abd525967d633fc1c4d485ce21172a276eb56": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2"
+        },
+        "39625693d0a26f329b9ea67fbda261ea3340932c1ac2e6474b2beb818dd76004": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2"
+        },
+        "0c8c903c38709bf091cd6da9ae9f8b4632dc22326e364fa9f0e30b29955d21a8": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/0"
+        },
+        "fd36f47d1f32f80da821974ac251042a23932b661efe49b0cb3b131fa99f10ca": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/0"
+        },
+        "3b0096b84b078173770d826140765a939df834b00b49d7688a90bcd2d8cdd11a": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/0"
+        },
+        "56770f71a61fd6831ae50f6b18b7717bb90645eeb1cb5bb13dd5c3327b68f063": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/0"
+        },
+        "2b6f7025bc53525b111909a73c5607f0bf4cbbb9ef1da23c76dbb4cde3548c0b": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/0"
+        },
+        "bef6dd2b0c7dfb489e95600ac8ecba92cd9792bc7493835b99fdb3810a36431c": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/1"
+        },
+        "0f99567c3a705ad27beac4382ef710254dde4efc9edac185f8184454e8deebf9": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/2/2/1"
+        },
+        "6e23d1fbbd319bf164af2a9eebd49786a42fd613a8ad2e64d045cbbe863f8930": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/3"
+        },
+        "284a3bbd97d1665c305584acf7dfa78e9f4f348e3b75c2cd3053d3a3924baee2": {
+          "contract": "/guarantees/0",
+          "module": "patch",
+          "node": "value_function",
+          "path": "/procedures/0/body/3"
+        }
+      }
+    },
+    "paths": {
+      "AB": [
+        [
+          "/scenarios/0/rows/0",
+          "A/capacity"
+        ],
+        [
+          "/scenarios/0/rows/1",
+          "A/capacity"
+        ],
+        [
+          "/scenarios/0/rows/2",
+          "A/deadline"
+        ],
+        [
+          "/scenarios/0/rows/3",
+          "A/lock"
+        ],
+        [
+          "/scenarios/1/rows/0",
+          "B/capacity"
+        ],
+        [
+          "/scenarios/1/rows/1",
+          "B/capacity"
+        ],
+        [
+          "/scenarios/1/rows/2",
+          "B/deadline"
+        ],
+        [
+          "/scenarios/1/rows/3",
+          "B/lock"
+        ]
+      ],
+      "BC": [
+        [
+          "/scenarios/0/rows/0",
+          "B/capacity"
+        ],
+        [
+          "/scenarios/0/rows/1",
+          "B/capacity"
+        ],
+        [
+          "/scenarios/0/rows/2",
+          "B/deadline"
+        ],
+        [
+          "/scenarios/0/rows/3",
+          "B/lock"
+        ],
+        [
+          "/scenarios/1/rows/0",
+          "C/capacity"
+        ],
+        [
+          "/scenarios/1/rows/1",
+          "C/capacity"
+        ],
+        [
+          "/scenarios/1/rows/2",
+          "C/deadline"
+        ],
+        [
+          "/scenarios/1/rows/3",
+          "C/lock"
+        ]
+      ]
+    },
+    "replays": {
+      "schedule": "4ead3cc3f2987bbf5c07ca687c3d07c398bdeaf118f5ad1b05fedad85458fa2d",
+      "pack": "b464b969e0f40801381dba32f27d824abeb8d3f33f924900226e91161f135fa3",
+      "schedule-longest": "6df87dbdcb27f6d8762af7174929857d6bc9ebd322b5bcc3cd0ae0303d65c018",
+      "pack-swapped": "5e8464162fa51b85e70704ef49b4b1be723002d9c486558f2b6b5ffe8eabead1",
+      "periods-ab": "c626914281a89729d7792ad52551b9cc4940f9f9718b259005800fba21519657",
+      "periods-bc": "00d74597ce5d2395953f4a6a25d4a54ee8d4a4a91683ce7713a9bdbd2ab26276"
+    },
+    "denied": {
+      "unauthorized": [
+        "E_PERMISSION",
+        "/patch/edits/0/node"
+      ],
+      "stale": [
+        "E_STALE",
+        "/change/base"
+      ],
+      "wrong_task": [
+        "E_SCOPE",
+        "/change/task"
+      ],
+      "replaced": [
+        "E_EVIDENCE",
+        "/report"
+      ],
+      "wrong_contract": [
+        "E_EVIDENCE",
+        "/compiled/task_ref"
+      ],
+      "over_budget": [
+        "E_BUDGET",
+        "/changes"
+      ],
+      "omitted_capacity": [
+        "E_EVIDENCE",
+        "/compiled/task_ref"
+      ],
+      "reversed_direction": [
+        "E_EVIDENCE",
+        "/compiled/task_ref"
+      ]
+    },
+    "legacy": [
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "c182e703de1a172d571772a63c329309682bce423551b00a27a8fdead64a75ec"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-exact.json",
+          "--decide"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "dbc4ae3dd54a085566aa0ed49b5f9a202fd045b5c3c4f65313f27fe19509e172"
+      },
+      {
+        "args": [
+          "verify",
+          "models/impossible.orp",
+          "results/impossible-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "cdcf85142501b01882ad1d390bd9b7310a3a738f65787975dbb641fe6aeec395"
+      },
+      {
+        "args": [
+          "verify",
+          "models/knapsack.orp",
+          "results/knapsack-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41a54276e4406bfa485e56104904f0939089064ef981f7b841f7026c13aaf7fe"
+      },
+      {
+        "args": [
+          "verify",
+          "models/tsp.orp",
+          "results/tsp-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41b82ebfb306c4c12f584c794fc76e5e2b1d18189f3da2de2bd90e8a89c4371e"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-combined.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_SCOPE",
+        "sha256": "b395230409fafde229116423e944379e042ea9de11df5300a4a1afbbf1172aa2"
+      },
+      {
+        "args": [
+          "run",
+          "models/two_machines.orp",
+          "algorithms/exact.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "7b8613e566787a10625d6ea78307d6320122fcf8330f1f9e94042d91e34ac7c1"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/invalid.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "f7c80d10b086af6e9598f411fb5e976568e355159b8847699a146a232bf7a98c"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/exact.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_DATA",
+        "sha256": "47f1e4ef167897d250646ba738cf9867804191a0bc9edd0e70ac5ca4dee10d78"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/place.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "58b2d7ff0070ec9177322d48d6db40660b4928db1c8988375040c6eefa8fde4d"
+      },
+      {
+        "args": [
+          "replay",
+          "models/two_machines.orp",
+          "algorithms/place-unguarded.json",
+          "results/unguarded-replay.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "098ac68b3a73081fd2104eb0aece76bbcad9b33e487be953b85c4c3406a67f30"
+      },
+      {
+        "args": [
+          "derive",
+          "tasks/derive.json",
+          "--verify",
+          "results/derived-conditions.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "09b69a459dddb1eea92ce15098f92abbb50a042c5b1472c5798c778127d75290"
+      },
+      {
+        "args": [
+          "lp",
+          "models/cover.lp.json",
+          "models/cover.witness.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "974428fa7556b51c84ebab385e97ef9215f987f00692b63e6336ff8775a6f5d4"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json",
+          "--decide"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "112223f25400586d4d8b055fded5354a3d6d9e59d3f68499fa2a1e47a5b4c58a"
+      }
+    ]
+  },
+  "criteria": {
+    "数学基础与形式语义": {
+      "criterion": "从原输入重建预期命题",
+      "requirements": [
+        "R08",
+        "R21",
+        "R22",
+        "Q01"
+      ],
+      "packages": [
+        "P1-02",
+        "P1-03",
+        "P3-01"
+      ],
+      "positive": [
+        "tests.test_semantics.KernelCorrespondence.test_independent_kernel",
+        "tests.test_revision.RevisionTests.test_zero_dimension_empty_fold_and_equivalent_rational"
+      ],
+      "negative": [
+        "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation",
+        "tests.test_revision.RevisionTests.test_kernel_rejects_omitted_constraint_even_with_correct_witness"
+      ]
+    },
+    "类型系统与统一 IR": {
+      "criterion": "两题编译到同一对象结构",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R20"
+      ],
+      "packages": [
+        "P1-02",
+        "P1-04"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_index_and_authorized_revisions",
+        "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity",
+        "tests.test_dimensions.Dimensions.test_composition_and_exact_scaling"
+      ],
+      "negative": [
+        "tests.test_revision.RevisionTests.test_missing_roles_changed_sources_and_unapproved_imports",
+        "tests.test_dimensions.Dimensions.test_hidden_branch_index_and_bound",
+        "tests.test_dimensions.Dimensions.test_mixed_capacity_and_changed_unit_receipt"
+      ]
+    },
+    "优化建模语言": {
+      "criterion": "方向、参照、量词和来源完整",
+      "requirements": [
+        "R04",
+        "R23",
+        "R25",
+        "R28",
+        "R29"
+      ],
+      "packages": [
+        "P1-03",
+        "P1-05",
+        "P1-10"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_same_program_same_decision_changed_contract",
+        "tests.test_dimensions.Dimensions.test_lean_independently_rechecks_units"
+      ],
+      "negative": [
+        "tests.test_revision.RevisionTests.test_missing_capacity_and_direction_change_invalidate_receipt",
+        "tests.test_scopes.Scopes.test_no_profile_can_be_silently_executed_as_a_direct_model",
+        "tests.test_scopes.Scopes.test_stationary_does_not_identify_the_best_point",
+        "tests.test_scopes.Scopes.test_convexity_changes_with_the_quadratic_and_stop_is_separate",
+        "tests.test_scopes.Scopes.test_exact_mass_and_nonanticipativity",
+        "tests.test_scopes.Scopes.test_online_visible_prefix_and_later_actions",
+        "tests.test_scopes.Scopes.test_pareto_order_and_frontier_scope",
+        "tests.test_scopes.Scopes.test_stage_separation_and_recovery",
+        "tests.test_scopes.Scopes.test_all_subproblems_fixed_cost_and_shared_capacity"
+      ]
+    },
+    "算法编程语言": {
+      "criterion": "声明可绑定程序和可编辑处",
+      "requirements": [
+        "R05",
+        "R06",
+        "R11",
+        "R32",
+        "R42"
+      ],
+      "packages": [
+        "P2-01",
+        "P2-02"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_index_and_authorized_revisions",
+        "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier"
+      ],
+      "negative": [
+        "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof",
+        "tests.test_program.Lowering.test_invalid_sources_and_scope"
+      ]
+    },
+    "数学证明与核验": {
+      "criterion": "错绑、漏项、越权升级被拒",
+      "requirements": [
+        "R07",
+        "R09",
+        "R10",
+        "R16",
+        "R38",
+        "R39",
+        "R40",
+        "R41"
+      ],
+      "packages": [
+        "P3-01",
+        "P3-03"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache",
+        "tests.test_m1.Review.test_transitive_axiom_policy"
+      ],
+      "negative": [
+        "tests.test_revision.RevisionTests.test_same_value_and_other_task_refuse_old_receipt",
+        "tests.test_semantics.TranslationTests.test_refuse_upgrade",
+        "tests.test_local_proofs.LocalProofTests.test_refutation_runs_again_and_does_not_sign_family"
+      ]
+    },
+    "模型变换与算法组件": {
+      "criterion": "显式声明组件契约与版本",
+      "requirements": [
+        "R24",
+        "R30",
+        "R31",
+        "R33",
+        "R34",
+        "R43"
+      ],
+      "packages": [
+        "P1-07",
+        "P4-05"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_permutation_and_old_point",
+        "tests.test_branch_methods.Routing.test_two_directions_and_distinct_local_goals"
+      ],
+      "negative": [
+        "tests.test_branch_methods.Routing.test_no_self_certification_or_signature_collision",
+        "tests.test_branch_methods.Routing.test_withdrawn_rule_blocks_generator_not_other_algorithms"
+      ]
+    },
+    "Agent 研究与算法发现": {
+      "criterion": "权限内修订并定位未解目标",
+      "requirements": [
+        "R12",
+        "R13",
+        "R14",
+        "R17",
+        "R18"
+      ],
+      "packages": [
+        "P5-02",
+        "P6-01",
+        "P6-02"
+      ],
+      "positive": [
+        "tests.test_local_proofs.LocalProofTests.test_score_is_a_dependency_of_fixed_successors_only",
+        "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives"
+      ],
+      "negative": [
+        "tests.test_local_proofs.LocalProofTests.test_guard_changes_reachability_and_pending_is_never_reused",
+        "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation"
+      ]
+    },
+    "基准与通用性": {
+      "criterion": "保存输入、版本、负例与重放记录",
+      "requirements": [
+        "R15",
+        "R19",
+        "R44",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06"
+      ],
+      "packages": [
+        "P1-01",
+        "P1-06"
+      ],
+      "positive": [
+        "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache",
+        "tests.test_p7_relocation.DocumentationMigration.test_original_baseline_diff_is_just_the_requirement_index",
+        "tests.compat.test_legacy.LegacyInterface.test_fixtures"
+      ],
+      "negative": [
+        "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining",
+        "tests.test_traceability.Traceability.test_skips_lost_methods_and_forged_reports_fail",
+        "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired"
+      ]
+    },
+    "工业决策与生产应用": {
+      "criterion": "B14 条款和情景能定位到原文",
+      "requirements": [
+        "R26",
+        "R27",
+        "R35",
+        "R36",
+        "R37",
+        "R45",
+        "Q07"
+      ],
+      "packages": [
+        "P4-05",
+        "P6-02"
+      ],
+      "positive": [
+        "tests.test_fixed_binding.FixedBindingTests.test_same_program_opposite_quantifier_outcomes_and_cold_kernel",
+        "tests.test_fixed_binding.FixedBindingTests.test_origin_chain_includes_implicit_constraints_and_out_of_scope_objectives",
+        "tests.test_fixed_binding.FixedBindingTests.test_relabel_axes_and_rules_without_changing_compiler"
+      ],
+      "negative": [
+        "tests.test_fixed_binding.FixedBindingTests.test_lean_checks_original_even_when_both_projection_copies_agree",
+        "tests.test_fixed_binding.FixedBindingTests.test_frozen_rules_and_units_even_if_candidate_import_is_repinned",
+        "tests.test_fixed_binding.FixedBindingTests.test_excluded_purchase_lock_is_rejected_even_when_no_common_decision",
+        "tests.test_fixed_binding.FixedBindingTests.test_cannot_erase_redundant_lock_or_scenario",
+        "tests.test_fixed_binding.FixedBindingTests.test_case_substitution_and_unapproved_release"
+      ]
+    }
+  },
+  "acceptance": "open"
+}

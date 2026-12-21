@@ -1183,6 +1183,25 @@ python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json
 
 模板必须已经绑定本次任务重放。补充测试不能替代冻结清单或完整回归。未启用的能力也需单独提供适用性判断。
 
+#### 2.64.8 复核 M1 九层和交付阻断项
+
+在第 2.64.7 节的最后一条命令成功后，独立保存 `partial_sha256` 为 `ORPROOF_EARLY_SHA256`。在同一目录创建新台账和同名的 `.observations.json` 证据文件，保留原安全记录及其相对路径。以下命令用于回归完成前的预览。正式复核时从绑定回归的模板重建安全记录，给下列两条 Python 命令都加上第 2.64.2 节的 `@audit`，使用全新的输出路径。
+
+```powershell
+$candidateArgs = @('--client-repair', '.tools/suite-bcee359', $env:ORPROOF_COMBINE_DIGEST, '--task-runs', '.tools/tasks-bcee359', $env:ORPROOF_TASK_DIGEST)
+python -B -X utf8 -m checks.layer_review @candidateArgs --review .tools/early-safety-bcee359.json $env:ORPROOF_EARLY_SHA256 --output .tools/layers-bcee359.json
+```
+
+[逐层核验器](../../checks/layer_review.py)重新读取冻结候选和独立摘要，从原始记录重建安全结论，再核对各层的正例、反例和独立结果。六份声明分别用其余五个真实题名编译，逐字段比对索引。另核对组件签名、修订权限、开放目标来源、原始条款与拒绝诊断。遇到跳过、错绑或缺项时停止，不生成可用的通过台账。
+
+独立保管输出中的 `observations_sha256`。将本次新台账的 `partial_sha256` 保存为 `ORPROOF_LAYERS_SHA256`，再交给主入口复核。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/layers-bcee359.json $env:ORPROOF_LAYERS_SHA256 --output .tools/layers-verdict-bcee359.json
+```
+
+按 `items.L01` 至 `items.L09` 读取 M1 各格得分，按 `items.D04` 读取交付阻断项。该步骤最多核对前四级。第五级需要另一次预先隔离的迁移复核。整列状态以主入口的 `status` 为准。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
