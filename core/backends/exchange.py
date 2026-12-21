@@ -1,13 +1,44 @@
 """Serial cooperation on typed finite boxes. Only the host can admit a proof."""
 from collections import deque
+from dataclasses import replace
 from time import monotonic_ns
 
 from core.backends.portfolio import Checked, Portfolio, Window
-from core.math import Diagnostic, canonical, fields, identity, scalar
-from core.search.boxes import Ledger
+from core.math import Diagnostic, Vector, canonical, fields, identity, scalar
+from core.search.boxes import Ledger, MAX_WORK
 from core.search.proofs import bundle, replay, scope
+from core.wire import Bounds, REPORT
 
 SCHEMA = "orproof.box-portfolio.v1"
+LIMITED = "orproof.box-portfolio.v2"
+
+
+def bind_input(model, data):
+    """Bound parameter-only folds before the search ledger starts charging intervals."""
+    if not model.assumptions:
+        return model.bind(data)
+    params = replace(model, assumptions=()).bind(data)
+    env = dict(params.parameters)
+    left = MAX_WORK
+
+    def observe(term, _):
+        nonlocal left
+        left -= 1
+        if left < 0:
+            raise Diagnostic("E_BUDGET", term.path, "assumption work", MAX_WORK)
+
+    for condition in model.assumptions:
+        if not condition.evaluate(env, observe=observe):
+            raise Diagnostic("E_ASSUMPTION", condition.path, True, False)
+    return replace(params, problem=model)
+
+
+def _nodes(value):
+    if isinstance(value, dict):
+        return 1 + sum(map(_nodes, value.values()))
+    if isinstance(value, (tuple, list)):
+        return 1 + sum(map(_nodes, value))
+    return 1
 
 
 def decision(instance, point):
@@ -85,36 +116,49 @@ def _cover(instance, layout, limit):
 
 
 def _setup(instance, plan):
-    fields(plan, "/plan", ("schema", "revision", "quality", "window", "sources"))
-    if plan["schema"] != SCHEMA or type(plan["revision"]) is not str or not plan["revision"]:
-        raise Diagnostic("E_SCOPE", "/plan", SCHEMA + " and revision", plan)
+    limited = type(plan) is dict and plan.get("schema") == LIMITED
+    keys = ("schema", "revision", "quality", "window", "sources")
+    fields(plan, "/plan", (*keys, "payload_bytes") if limited else keys)
+    if plan["schema"] not in (SCHEMA, LIMITED) or type(plan["revision"]) is not str or not plan["revision"]:
+        raise Diagnostic("E_SCOPE", "/plan", "known schema and revision", plan)
+    if limited and (type(plan["payload_bytes"]) is not int or not 1 <= plan["payload_bytes"] <= REPORT.size//4):
+        raise Diagnostic("E_BUDGET", "/payload_bytes", "1..4194304", "invalid")
     fields(plan["window"], "/window", ("wall_ms", "reserve_ms"))
     budget = Window(**plan["window"])
     sources = plan["sources"]
     if type(sources) is not list or not 1 <= len(sources) <= 64:
         raise Diagnostic("E_BUDGET", "/sources", "1 to 64 attempts", "invalid roster")
-    layout = Ledger(instance).layout
+    # Validate the full roster before allocating any vector or evaluating its interval.
+    params = dict(instance.parameters)
+    width = 0
+    for decl in instance.problem.decisions:
+        size = decl.kind.size if isinstance(decl.kind, Vector) else 1
+        width += params[size] if isinstance(size, str) else size
     checkers = {}
     for source in sources:
         fields(source, "/source", ("name", "kind", "limit"))
         name, kind, limit = source["name"], source["kind"], source["limit"]
         if type(name) is not str or not name or name in checkers or kind not in ("probe", "cover"):
             raise Diagnostic("E_SOURCE", "/source", "unique name and probe or cover", source)
-        if type(limit) is not int or not 1 <= limit <= 4096 or limit * (len(layout.root) + 1) > 250000:
+        if type(limit) is not int or not 1 <= limit <= 4096 or limit * (width + 1) > 250000:
             raise Diagnostic("E_BUDGET", "/source/limit", "1..4096 within cell limit", limit)
         checker = decision if kind == "probe" else region
         checkers[name] = lambda raw, check=checker: check(instance, raw)
     subject = dict(model=scope(instance, "one"), plan=plan)
-    return layout, Portfolio(subject, plan["quality"], budget, checkers, direction=instance.problem.direction)
+    ledger = Portfolio(subject, plan["quality"], budget, checkers, direction=instance.problem.direction)
+    return Ledger(instance).layout, ledger
 
 
 def run(instance, plan, *, saved=None, expect=None, clock=monotonic_ns):
     """Rebuild producers and verifiers in roster order. Recorded time remains a host observation."""
     layout, ledger = _setup(instance, plan)
+    schema = plan["schema"]
+    remaining = plan.get("payload_bytes")
+    nodes = REPORT.nodes//4
     timings = None
     if saved is not None or expect is not None:
         if (type(saved) is not dict or saved.get("scope") != ledger.scope or
-                identity(SCHEMA, saved) != expect or type(saved.get("timings")) is not list):
+                identity(schema, saved) != expect or type(saved.get("timings")) is not list):
             raise Diagnostic("E_SCOPE", "/saved", "pinned archive for this plan and instance", expect)
         timings = iter(saved["timings"])
     start = clock() if timings is None else None
@@ -137,6 +181,21 @@ def run(instance, plan, *, saved=None, expect=None, clock=monotonic_ns):
         produce = _probe if source["kind"] == "probe" else _cover
         payload, used = produce(instance, layout, source["limit"])
         arrived = elapsed()
+        if remaining is not None:
+            # Reserve before the verifier can update either bound. Over-limit payloads
+            # are regenerated on replay but never stored or counted as evidence.
+            try:
+                raw = Bounds(remaining, REPORT.depth-4, nodes).encode(payload, "/payload")
+            except Diagnostic as exc:
+                if exc.code != "E_BUDGET":
+                    raise
+                ledger.interrupt("exhausted", elapsed())
+                attempts.append(dict(source=source["name"], kind=source["kind"], used=used,
+                                     generation_ns=arrived-began, admission_ns=ledger.elapsed-arrived,
+                                     check_ns=0, status="payload_limit"))
+                break
+            remaining -= len(raw)
+            nodes -= _nodes(payload)
         ledger.receive(source["name"], ledger.scope, payload, arrived, elapsed)
         attempts.append(dict(source=source["name"], kind=source["kind"], used=used,
                              generation_ns=arrived-began, check_ns=ledger.elapsed-arrived,
@@ -145,9 +204,12 @@ def run(instance, plan, *, saved=None, expect=None, clock=monotonic_ns):
             break
     if not ledger.stop:
         ledger.interrupt("exhausted", ledger.elapsed)
-    result = dict(ledger.report(), schema=SCHEMA, model=scope(instance, "one"), timings=observations,
+    result = dict(ledger.report(), schema=schema, model=scope(instance, "one"), timings=observations,
                   attempts=attempts, pending=[s["name"] for s in sources[len(attempts):]],
                   timing="host_observed_soft_deadline", implementation="open")
-    if timings is not None and identity(SCHEMA, result) != expect:
+    if remaining is not None:
+        result["payload"] = dict(bytes_used=plan["payload_bytes"]-remaining, bytes_left=remaining,
+                                 nodes_used=REPORT.nodes//4-nodes, nodes_left=nodes)
+    if timings is not None and identity(schema, result) != expect:
         raise Diagnostic("E_REPLAY", "/saved", "recomputed attempts, bounds and timeline", "mismatch")
     return result

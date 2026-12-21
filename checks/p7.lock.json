@@ -145,7 +145,7 @@
     "core/analysis/spec.py": "d4e1927d90438ebb01c80fcbaa02da48c652b850811b7ae60efc5ee74936018d",
     "core/backends/__init__.py": "0a1fd978e6ec741633356b2923ec3d0b29c54c71e3ee7446892ed44810757fd3",
     "core/backends/discrete.py": "e577ed16f51fae4218b47b4243d4791a6f138e188071fd49e73c184ae5dbe54a",
-    "core/backends/exchange.py": "13917bf3025a5050d3882270a59913204326e570582787b54449cabed4d78d62",
+    "core/backends/exchange.py": "06e19c8ba506c111aafe708c6252b11b0c2a048f0faaae4eee3d87ac650afaa5",
     "core/backends/isolated.py": "d0fb1b1462d34afca0a3f5e73654720c91aff9839c92e0a60a339ca20994ed6c",
     "core/backends/model.py": "86efe180042374cbe2cff23877301ec9d341be5627eddb9b281d13cf68c60599",
     "core/backends/numeric.py": "4afa0ad8d2441aaf3aee592d93fa07cf13f4f25923f2c4401dfc56c6a5373fdb",
@@ -298,6 +298,7 @@
     "examples/net-fee.json": "000b0967a222bec3d3ca0d5c07e29be3b7f971e9ff9edc180f6ec1de7d1888cb",
     "examples/net-flow.json": "209675008030025ece6a8070121a931f89be710ca8a9076c0b8bdff98cf08c95",
     "examples/pack.point.json": "4ac1d564c8185211bb54845ee1dc67d2dd80a835558bef4ddd73486bc4fe6947",
+    "examples/portfolio/boxes-limited.json": "06d0ef8902a1527b78ad69ad67dec9c475b1124caeafdd65978959fef0c8ee14",
     "examples/portfolio/boxes.json": "1e7773608dac97efa1532b7b7b0afa0d80ce4752b3adfa063ddbc1f1389f9edc",
     "examples/portfolio/repeated-results.json": "7cc85f879494d955b96732fbcf0615cb5fff0ead851d91a16009e15bf3481de0",
     "examples/portfolio/repeated.json": "4fd71f83c017f7c5e182bd71a6cc17416c3a45a77205bb7e45e2cc733fdc6e57",
@@ -575,7 +576,7 @@
     "frontends/delivery_review.py": "a7a089e4b279a0d267ae4b31740310cd67a0c158fc428f959529842d5aaede4d",
     "frontends/derive.py": "bfd14a5cd36426bd348a5054e9490b06d402899d5c008fdabd38df6d98dcd131",
     "frontends/dispatch.py": "e398fec8fd5eba5f444419b685b66efe9581f72c16172d3468488f2eb3bbcde9",
-    "frontends/exchange.py": "167c386a0fad230bfd81f6eb763443b2b46b6c9a6b76e775ff7590487cef4095",
+    "frontends/exchange.py": "71960aa4fe12d1cf4d4cc049c5d5612e5ae76cd287ddcbc20ed317bbc640e9f4",
     "frontends/face_link.py": "f4b6cc1e9bb42fd11af6c26789c247c0b48727636da6f1341cefddae3931bf56",
     "frontends/face_trial.py": "23f463935a3474c41b0f815b07f8a278b4d68cc43f92a8e89063c6818c8a4f9b",
     "frontends/finite.py": "19502ee3a30fefd33cef2b001e44e64365e75b4091b9c873045b04423f3c66a4",
@@ -770,6 +771,7 @@
     "tests/test_dimensions.py": "5a5283a31c18cc70e00a31416742f741b4392bd888253c503a07e92512409aa9",
     "tests/test_dispatch.py": "1b4ecca5c24b126bf29fab9aeab3cd3bab77f79fc097cd10931178fefe1f6d61",
     "tests/test_dynamic_keys.py": "498f979408b9a810f2f7dc87042a2867053897fa8cbaed3d8ae90729ba182217",
+    "tests/test_exchange_limits.py": "b0fd2396afe5c9f6cc332ea557198386e01061bfc35a962bebc6529cddd4891a",
     "tests/test_extension.py": "fafab379599464b928b721638db195d2f48f4424f0da0834d7f67621790eba19",
     "tests/test_face.py": "9f6ee4c58e5d973ff59b3320c0fd679d7d4999680cfda56c0aa140175c56b76e",
     "tests/test_face_link.py": "12317a5ccb7d16efa88888168211063b1c4fc28f8b65f7e71fec867afe150f37",
@@ -853,6 +855,6 @@
     "tests/test_vector_order.py": "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f",
+  "id": "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e",
   "schema": "orproof.freeze.v1"
 }

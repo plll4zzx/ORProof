@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
+CURRENT = "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e"
+METERED_PIN = "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
 KEYED_PIN = "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad"
 DELIVERY_LINK_PIN = "730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0"
 FIXED_EVENTS_PIN = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
@@ -160,7 +161,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "58ad18ed838b6c9a8e7ec150e6d5b30658d9964f115c08cdca2a35e46e99f1c7"
+    "37407ade13113ddc990537b5f69eb8250983c301d55380a8d12d5edef4e5a4c3"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2106,8 +2107,34 @@ METERED_EDITS = {
 }
 
 
-def keyed_inventory(files):
+EXCHANGE_LIMITS_SOURCES = {
+    "examples/portfolio/boxes-limited.json": "06d0ef8902a1527b78ad69ad67dec9c475b1124caeafdd65978959fef0c8ee14",
+    "tests/test_exchange_limits.py": "b0fd2396afe5c9f6cc332ea557198386e01061bfc35a962bebc6529cddd4891a"
+}
+EXCHANGE_LIMITS_EDITS = {
+    "core/backends/exchange.py": [
+        "13917bf3025a5050d3882270a59913204326e570582787b54449cabed4d78d62",
+        "06e19c8ba506c111aafe708c6252b11b0c2a048f0faaae4eee3d87ac650afaa5"
+    ],
+    "frontends/exchange.py": [
+        "167c386a0fad230bfd81f6eb763443b2b46b6c9a6b76e775ff7590487cef4095",
+        "71960aa4fe12d1cf4d4cc049c5d5612e5ae76cd287ddcbc20ed317bbc640e9f4"
+    ]
+}
+
+
+def metered_inventory(files):
     previous = dict(files)
+    for name, expected in EXCHANGE_LIMITS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/exchange_limits/"+name, "missing or changed exchange_limits source")
+    for name, (old, current) in EXCHANGE_LIMITS_EDITS.items():
+        require(previous.get(name) == current, "/exchange_limits/"+name, "unreviewed exchange_limits change")
+        previous[name] = old
+    return previous
+
+
+def keyed_inventory(files):
+    previous = metered_inventory(files)
     for name, expected in METERED_SOURCES.items():
         require(previous.pop(name, None) == expected, "/metered/"+name, "missing or changed metered source")
     for name, (old, current) in METERED_EDITS.items():

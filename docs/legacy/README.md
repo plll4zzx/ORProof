@@ -971,9 +971,18 @@ python -B -m unittest tests.test_keyed tests.test_finite tests.test_dynamic_keys
 
 ## 93. 限制配对评价的解释器调用
 
-[配对调用清单](../../checks/p7.lock.json)保护 852 项。相对[映射翻译清单](../../tests/p7/p7-keyed.lock.json)新增[逐项调用计费](../../core/synthesis/metered.py)和[计数对照](../../tests/test_metered.py)，更新[配对入口](../../frontends/paired.py)。[迁移检查](../../tests/p7/relocation.py)复原旧入口并核对两项新增。保留原配对协议。
+[配对调用清单](../../tests/p7/p7-metered.lock.json)保护 852 项。相对[映射翻译清单](../../tests/p7/p7-keyed.lock.json)新增[逐项调用计费](../../core/synthesis/metered.py)和[计数对照](../../tests/test_metered.py)，更新[配对入口](../../frontends/paired.py)。[迁移检查](../../tests/p7/relocation.py)复原旧入口并核对两项新增。保留原配对协议。
 
 ```powershell
 python -B -m checks.freeze --expect b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f
 python -B -m unittest tests.test_metered tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation
+```
+
+## 94. 保留容量耗尽前的界和决策
+
+[证据容量清单](../../checks/p7.lock.json)保护 854 项。相对[配对调用清单](../../tests/p7/p7-metered.lock.json)修改[协同核验](../../core/backends/exchange.py)和[命令入口](../../frontends/exchange.py)，新增[容量计划](../../examples/portfolio/boxes-limited.json)及[反例测试](../../tests/test_exchange_limits.py)。[迁移检查](../../tests/p7/relocation.py)复原两份源文件并核对两项新增。
+
+```powershell
+python -B -m checks.freeze --expect 8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e
+python -B -m unittest tests.test_exchange_limits tests.test_box_exchange tests.test_wire tests.test_p7_relocation
 ```
