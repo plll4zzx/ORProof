@@ -1,4 +1,6 @@
 """Instance expansion of explicitly ordered finite sets and partial scalar maps."""
+from collections import Counter
+
 from core.math import (Diagnostic, NUMERIC, SCALARS, Vector, elaborate, fields,
                        identity, require_kind, scalar)
 from core.math.terms import OPERATIONS
@@ -8,6 +10,7 @@ from core.problem.domain import decision_domain
 from core.wire import MODULE, limit
 
 SCHEMA = "orproof.finite.v1"
+DYNAMIC = "orproof.finite.v2"
 REPORT_SCHEMA = "orproof.finite-expansion.v1"
 FOLDS = {"forall": ("and", True), "exists": ("or", False),
          "sum_over": ("+", 0), "product_over": ("*", 1)}
@@ -70,13 +73,26 @@ def combine(op, terms):
     return terms[0]
 
 
+def dynamic_slot(key, table):
+    """Capped minimum of i + n*abs(key-k). A miss yields the invalid index n."""
+    n = len(table)
+    if not n:
+        # Even has(empty, key) must evaluate the key and its obligations.
+        return ["min", 0, key]
+    candidates = [["+", i, ["*", n, ["max", ["-", key, k], ["-", k, key]]]]
+                  for k, i in table.items()]
+    return ["min", n, combine("min", candidates)]
+
+
 class Expansion:
-    def __init__(self, axes):
+    def __init__(self, axes, dynamic):
+        self.dynamic = dynamic
         self.axes = axes
         self.symbols = {}
         self.layouts = {}
         self.offsets = {}
         self.reads = {}
+        self.dynamic_keys = {}
         self.nodes = 0
         self.slots = 0
 
@@ -143,15 +159,29 @@ class Expansion:
             target = name(expr[1], path+"/1")
             if target not in self.offsets:
                 raise Diagnostic("E_UNBOUND", path+"/1", "declared map", target)
-            if type(expr[2]) not in (int, str):
-                raise Diagnostic("E_KEY", path+"/2", "natural literal or finite binder", expr[2])
-            key = self.term(expr[2], path+"/2", scope)
-            scalar("Nat", key, path+"/2")
+            loc = path+"/2"
+            if not self.dynamic and type(expr[2]) not in (int, str):
+                raise Diagnostic("E_KEY", loc, "natural literal or finite binder", expr[2])
+            key = self.term(expr[2], loc, scope)
             table = self.offsets[target]
-            if op == "has":
-                return key in table
-            # A missing entry denotes an invalid index. Only a reached read fails.
-            read = ["at", target, table.get(key, len(table))]
+            if self.dynamic and type(key) is not int:
+                key_term = elaborate(key, self.symbols, loc)
+                require_kind(key_term, ("Nat",))
+                self.nodes += 6*len(table)+1
+                limit(loc, "expansion steps", 32768, self.nodes)
+                index = dynamic_slot(key, table)
+                MODULE.check(index, loc)  # Bound repeated subtrees before walking them.
+                if op == "has":
+                    return ["<", index, len(table)]
+                key = None
+            else:
+                scalar("Nat", key, loc)
+                if op == "has":
+                    return key in table
+                index = table.get(key, len(table))
+            read = ["at", target, index]
+            if key is None:
+                self.dynamic_keys[id(read)] = key_term
             self.reads[id(read)] = (read, dict(source=path, map=target, key=key,
                                                bindings=[list(s) for s in reversed(scope)]))
             return read
@@ -159,36 +189,45 @@ class Expansion:
             raise Diagnostic("E_OPERATOR", path+"/0", "finite scalar operation", op)
         return [op, self.term(expr[1], path+"/1", scope), self.term(expr[2], path+"/2", scope)]
 
-    def origins(self, expr, path):
+    def origins(self, expr, path, keys):
         if type(expr) is list:
             if expr[0] == "at":
-                yield path+"/2", self.reads[id(expr)][1]
+                yield from self.origins(expr[2], path+"/2", keys)
+                if id(expr) in self.dynamic_keys:
+                    keys[path+"/2"] = self.dynamic_keys[id(expr)]
+                yield path+"/2", dict(self.reads[id(expr)][1])
             else:
                 for i, arg in enumerate(expr[1:], 1):
-                    yield from self.origins(arg, f"{path}/{i}")
+                    yield from self.origins(arg, f"{path}/{i}", keys)
 
 
 def lower(spec, data):
+    return _lower(spec, data, {})
+
+
+def _lower(spec, data, keys):
     """Preserve input declarations, while assigning each present key a unique slot."""
     MODULE.check(spec, "/source")
     MODULE.check(data, "/data")
     fields(spec, "", ("schema", "sets", "params", "decisions", "assumptions", "constraints",
                       "objective", "direction"))
-    if spec["schema"] != SCHEMA:
-        raise Diagnostic("E_SCHEMA", "/schema", SCHEMA, spec["schema"])
+    if spec["schema"] not in (SCHEMA, DYNAMIC):
+        raise Diagnostic("E_SCHEMA", "/schema", [SCHEMA, DYNAMIC], spec["schema"])
     for kind in ("sets", "params", "decisions"):
         names(spec[kind], "/"+kind)
     fields(data, "/data", spec["params"])
     values = dict(data)
     axes = {k: ordered(d, "/sets/"+k) for k, d in spec["sets"].items()}
-    builder = Expansion(axes)
+    builder = Expansion(axes, spec["schema"] == DYNAMIC)
     problem = dict(schema="orproof.problem.v1", direction=spec["direction"], decisions={})
     problem["params"] = {k: builder.declaration(k, v, "/params/"+k, values) for k, v in spec["params"].items()}
     origins = {}
 
     def term(expr, path):
         result = builder.term(expr, path)
-        origins.update(builder.origins(result, path))
+        if builder.dynamic:
+            MODULE.check(result, path)
+        origins.update(builder.origins(result, path, keys))
         return result
 
     def predicates(key):
@@ -211,7 +250,9 @@ def lower(spec, data):
 
 def expand(spec, data, *, points=4096, work=1_000_000):
     """Check every reached lookup before exporting the ordinary problem and instance."""
-    result = lower(spec, data)
+    key_terms = {}
+    result = _lower(spec, data, key_terms)
+    current_env = None
     model = declare(result["problem"])
     try:
         instance = model.bind(result["data"])
@@ -224,6 +265,7 @@ def expand(spec, data, *, points=4096, work=1_000_000):
             if work < 0:
                 raise Diagnostic("E_BUDGET", t.path, "bounded domain check", "exhausted")
         checks = {}
+        observed = {path: Counter() for path in key_terms}
         def collect(terms):
             batch = []
             for t in terms:
@@ -234,8 +276,20 @@ def expand(spec, data, *, points=4096, work=1_000_000):
                     batch.append((goal, row))
             return batch
         def visit(batch, env):
+            nonlocal current_env
+            current_env = env
             for goal, row in batch:
-                row["reached"] += goal.check(env, observe)
+                reached = goal.check(env, observe)
+                row["reached"] += reached
+                path = row["path"]
+                if reached and path in observed:
+                    # All finite binders have been expanded. Only Boolean guards remain.
+                    index = goal.term.args[1].evaluate(env, observe=observe)
+                    keys = result["layouts"][result["reads"][path]["map"]]["keys"]
+                    key = key_terms[path].evaluate(env, observe=observe)
+                    if keys[index] != key:
+                        raise Diagnostic("E_COVERAGE", path, "matching key", key)
+                    observed[path][key] += reached
         params = dict(instance.parameters)
         visit(collect(model.assumptions), params)
         batch = collect((*model.constraints, model.objective))
@@ -249,9 +303,18 @@ def expand(spec, data, *, points=4096, work=1_000_000):
     except Diagnostic as exc:
         if exc.code == "E_INDEX" and exc.path in result["reads"]:
             row = result["reads"][exc.path]
+            if exc.path in key_terms:
+                if current_env is None:
+                    # A parameter assumption failed during binding, before decision enumeration.
+                    current_env = {}
+                    for decl in model.params:
+                        current_env[decl.name] = decl.bind(result["data"], current_env, "/data")
+                row = dict(row, key=key_terms[exc.path].evaluate(current_env))
             raise Diagnostic("E_KEY", row["source"]+"/2", "present map key", row) from exc
         raise
-    result.update(schema=REPORT_SCHEMA, status="instance_checked", source=identity(SCHEMA, [spec, data]),
+    for path, counts in observed.items():
+        result["reads"][path]["observed"] = [[k, n] for k, n in sorted(counts.items())]
+    result.update(schema=REPORT_SCHEMA, status="instance_checked", source=identity(spec["schema"], [spec, data]),
                   instance=instance.id, decisions=count, goals=list(checks.values()),
                   translation_proof="open", family="open", acceptance="open")
     return dict(result, digest=identity(REPORT_SCHEMA, result))

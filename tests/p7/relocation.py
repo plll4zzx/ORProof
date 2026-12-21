@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
+CURRENT = "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
+PAIRED_PIN = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 WITHDRAWAL_PIN = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
 UNIT_ORDER_PIN = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
 COST_REVIEW_PIN = "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
@@ -142,7 +143,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "76786311ce6a3dbeb9e53c4d348cc06f8976f5f5ae879cf9168913470e236783"
+    "6d66e4c861bf1efd43c684de9cd1aa9d23e74a4d55f7435f07a0e8811a1e9dc4"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1861,8 +1862,39 @@ PAIRED_SOURCES = {
 }
 
 
-def withdrawal_inventory(files):
+DYNAMIC_SOURCES = {
+    "examples/finite/assignment-data.json": "536aa63b16186c393fe276194874cb02890582a2a13a20682510cfc9c503fb65",
+    "examples/finite/assignment.json": "0ee9c525ddb053b8112a728b5fc58bc2289d322afe3c088ff4f27a4784923aa4",
+    "tests/test_dynamic_keys.py": "498f979408b9a810f2f7dc87042a2867053897fa8cbaed3d8ae90729ba182217"
+}
+DYNAMIC_EDITS = {
+    "checks/finite_semantics.py": [
+        "30c3c5b1797f07f64637370c0dd37bfe199a241aa96f40e96cce7d39c9cf48e5",
+        "9e6257fb2c7fcbc6c377c5900df0287c58f57f557b9f276a0d8df4ce574ee4aa"
+    ],
+    "core/finite.py": [
+        "478390e12b03c05695b9b88130b493d9d93e9159e4daf19bceff534409c16b0c",
+        "f69cab369d7d79531b90e34188c7f4762c5f33551eb60be067a8bb85f2797d09"
+    ],
+    "formal/ORProof/Finite.lean": [
+        "614044920195c1d1a306f29b19ccabe29ca40909b5832d890e2d154345605886",
+        "f39ee812e38ec30064efb7f3d18b250bf54f0015f9503e2bb042428b1602188f"
+    ]
+}
+
+
+def paired_inventory(files):
     previous = dict(files)
+    for name, expected in DYNAMIC_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/dynamic/"+name, "missing or changed dynamic source")
+    for name, (old, current) in DYNAMIC_EDITS.items():
+        require(previous.get(name) == current, "/dynamic/"+name, "unreviewed dynamic change")
+        previous[name] = old
+    return previous
+
+
+def withdrawal_inventory(files):
+    previous = paired_inventory(files)
     for name, expected in PAIRED_SOURCES.items():
         require(previous.pop(name, None) == expected, "/paired/"+name, "missing or changed paired evaluation")
     return previous

@@ -1,6 +1,6 @@
 """Differential review of a validated finite expansion, with direct keyed semantics."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from fractions import Fraction
 from hashlib import sha256
 from itertools import product
@@ -63,7 +63,7 @@ def review(spec, data, result, *, work=1_000_000):
     require(dict(compiled.parameters) == {k: tuple(v) if isinstance(v, list) else v for k,v in dense.items()},
             "bound values")
     require(compiled.problem.direction == spec["direction"] and count == result["decisions"], "decision scope")
-    visits = Counter()
+    visits = defaultdict(Counter)
 
     def evaluate(expr, path, env, bindings=()):
         nonlocal work
@@ -94,7 +94,7 @@ def review(spec, data, result, *, work=1_000_000):
             key = evaluate(expr[2], path+"/2", env, bindings)
             if op == "has":
                 return key in env[expr[1]]
-            visits[path, expr[1], key, bindings] += 1
+            visits[path, expr[1], bindings][key] += 1
             return env[expr[1]][key]
         a = evaluate(expr[1], path+"/1", env, bindings)
         if op == "and":
@@ -125,12 +125,43 @@ def review(spec, data, result, *, work=1_000_000):
     require(seen == count, "incomplete decisions")
     rows = {g["path"]: g["reached"] for g in result["goals"] if g["rule"] == "index"}
     require(rows.keys() == result["reads"].keys(), "missing read")
-    indexed = set()
+    indexed = Counter()
     for path, row in result["reads"].items():
-        key = row["source"], row["map"], row["key"], tuple(map(tuple, row["bindings"]))
-        require(key not in indexed and rows[path] == visits.pop(key, 0), "read count")
-        indexed.add(key)
-    require(not visits, "unreported read")
+        site = row["source"], row["map"], tuple(map(tuple, row["bindings"]))
+        counts = visits.get(site, {})
+        require(rows[path] == sum(counts.values()), "read count")
+        if row["key"] is None:
+            expected = [[k, n] for k, n in sorted(counts.items())]
+            require(spec["schema"] == "orproof.finite.v2" and
+                    identity("keys", row.get("observed")) == identity("keys", expected), "dynamic keys")
+        else:
+            require(not counts or set(counts) == {row["key"]}, "static key")
+        indexed[site] += 1
+    require(visits.keys() <= indexed.keys(), "unreported read")
+
+    # Each candidate computes two signed differences. Every strict copy of
+    # its key expression must reproduce the same source-side visits.
+    sites = Counter()
+    def walk(expr, path, bindings=(), copies=1):
+        if not isinstance(expr, list):
+            return
+        op = expr[0]
+        if op in ("forall", "exists", "sum_over", "product_over"):
+            for k in axes[expr[2]]:
+                walk(expr[3], path+"/3", bindings+((expr[1], expr[2], k),), copies)
+        elif op in ("get", "has"):
+            if op == "get":
+                sites[path, expr[1], bindings] += copies
+            factor = max(1, 2*len(layouts[expr[1]]["keys"]))
+            walk(expr[2], path+"/2", bindings, copies*factor)
+        else:
+            for i, arg in enumerate(expr[1:], 1):
+                walk(arg, f"{path}/{i}", bindings, copies)
+    for group in ("assumptions", "constraints"):
+        for i, expr in enumerate(spec[group]):
+            walk(expr, f"/{group}/{i}")
+    walk(spec["objective"], "/objective")
+    require(sites == indexed, "read origin or multiplicity")
     return dict(schema=SCHEMA, status="instance_compared", decisions=seen, feasible=feasible,
                 reads=len(rows), family="open", translation_proof="open", acceptance="open")
 
