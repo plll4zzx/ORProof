@@ -1155,9 +1155,18 @@ python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.t
 
 ## 114. 核对配对评价前的已见输入
 
-[已见输入清单](../../checks/p7.lock.json)保护 887 项。相对[空归约键清单](../../tests/p7/p7-empty-keys.lock.json)修改[跨轮登记](../../core/synthesis/contacts.py)、[计时入口](../../core/synthesis/timed.py)、[评价命令](../../frontends/paired.py)及[跨轮测试](../../tests/test_contacts.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。仅凭标识登记训练记录的旧演练保留原版本。
+[已见输入清单](../../tests/p7/p7-training-contacts.lock.json)保护 887 项。相对[空归约键清单](../../tests/p7/p7-empty-keys.lock.json)修改[跨轮登记](../../core/synthesis/contacts.py)、[计时入口](../../core/synthesis/timed.py)、[评价命令](../../frontends/paired.py)及[跨轮测试](../../tests/test_contacts.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。仅凭标识登记训练记录的旧演练保留原版本。
 
 ```powershell
 python -B -m checks.freeze --expect a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0
 python -B -m unittest tests.test_contacts tests.test_timed tests.test_metered tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 115. 核对带生效期的产能换算
+
+[产能换算清单](../../checks/p7.lock.json)保护 890 项。相对[已见输入清单](../../tests/p7/p7-training-contacts.lock.json)新增[时长输入](../../examples/production/capacity-times.json)、[生产速率](../../examples/production/capacity-rates.json)与[换算测试](../../tests/test_rates.py)。修改[逐项观测](../../core/measurements.py)与[产能命令](../../frontends/capacity.py)。[清单迁移](../../tests/p7/relocation.py)核对三项新增与两项修改。
+
+```powershell
+python -B -m checks.freeze --expect 3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b
+python -B -m unittest tests.test_rates tests.test_measurements tests.test_dimensions tests.test_production tests.test_wire tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

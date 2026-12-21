@@ -1,0 +1,60 @@
+{
+  "schema": "orproof.measurements.v1",
+  "subject": "73f58dae9e9eb22b43702ecd6af241e11ffc5c9d183f313691493f0f811b7c24",
+  "field": "/scenarios/base/capacity",
+  "records": [
+    {
+      "key": "N1",
+      "value": {
+        "rat": [
+          3,
+          2
+        ]
+      },
+      "unit": "hour",
+      "kind": "observed",
+      "scenario": null,
+      "source": "synthetic-counter",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:10:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T08:00:00+08:00"
+    },
+    {
+      "key": "N2",
+      "value": 90,
+      "unit": "minute",
+      "kind": "forecast",
+      "scenario": "normal",
+      "source": "synthetic-forecast",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:10:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T07:30:00+08:00"
+    },
+    {
+      "key": "X1",
+      "value": 0,
+      "unit": "piece",
+      "kind": "observed",
+      "scenario": null,
+      "source": "synthetic-counter",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:10:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T08:00:00+08:00"
+    },
+    {
+      "key": "X2",
+      "value": 0,
+      "unit": "piece",
+      "kind": "observed",
+      "scenario": null,
+      "source": "synthetic-counter",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:10:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T08:00:00+08:00"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "orproof.measurement-rates.v1",
+  "subject": "73f58dae9e9eb22b43702ecd6af241e11ffc5c9d183f313691493f0f811b7c24",
+  "field": "/scenarios/base/capacity",
+  "unit": "piece",
+  "rules": [
+    {
+      "key": "N1",
+      "record": "f9f72abd3b69d95649b67ef1e27949ba2c24c6f534e005760f0c8adcf10b296b",
+      "from_unit": "hour",
+      "factor": 2,
+      "source": "synthetic-rate-table",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:15:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T07:10:00+08:00"
+    },
+    {
+      "key": "N2",
+      "record": "d9d90b7573a5b2058ec374da6980fd25606bdbe0480dc1cf79c3d60dd94b85e9",
+      "from_unit": "minute",
+      "factor": {
+        "rat": [
+          1,
+          30
+        ]
+      },
+      "source": "synthetic-rate-table",
+      "revision": "1",
+      "issued_at": "2026-12-20T06:15:00+08:00",
+      "valid_from": "2026-12-20T06:00:00+08:00",
+      "valid_until": "2026-12-20T07:10:00+08:00"
+    }
+  ]
+}

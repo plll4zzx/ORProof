@@ -177,7 +177,7 @@
     "core/math/linear.py": "b44c720fde1136b31ecce2a2bb4c2c7753b6033d8b274a4536a49d4bd0f975d7",
     "core/math/structure.py": "8f3e0303ad931b5d07c5dbd6634f559f012eb25d3612a9a3e7f7dfef9c074a22",
     "core/math/terms.py": "be5c156aef804929be84238137c4e6d7908fee3ead6122f6d00e6753d733d8e0",
-    "core/measurements.py": "82ac3ecbbcfa051cc82beae30bf0ba6ada289dd50173f950c460edb53d1c4474",
+    "core/measurements.py": "d5af81e9c4c582746e479c7599b7e510643126c14429fc4086b9f996881f16a9",
     "core/method_runs.py": "f714d98ebd6ff0ecab82ae4adb15c8cf54d14ef2e57ad288d8e098f5a9818b0e",
     "core/mps.py": "7d42d56e28bf059529ccf9f561e88512c23f1c93cf1141bf9b61a6563e6e9292",
     "core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
@@ -312,6 +312,8 @@
     "examples/portfolio/results.json": "9d3efb07d6f72da262794b19a900a470c815ae7eee17873ea3baebd660737c91",
     "examples/portfolio/study.json": "40e483a4a5cf9bca2fe17b04505bfd581e9e6593e0327eb763187d78f7a96515",
     "examples/production/capacities.json": "f85b9535027190b74450777a9d48aa5d692565e774230bd921b717fbda279659",
+    "examples/production/capacity-rates.json": "89093cc1f0b1ed3da9f3429f311d4eacccaf13e6a460d7462a1ed3b96359ab53",
+    "examples/production/capacity-times.json": "8fa6ec6400f0a113a87ac3c11627ca00eae39f0553744b992372309e98c319f1",
     "examples/production/events.json": "0ee9a7bc98090ffde058f8297fe2e2f213d0d81ecf1397f7757fe299cabbcd84",
     "examples/production/late-review.json": "9b62c33f9c40581c4b47d68fb8b768cc39b24bfb23d6f4abd84c29bc825040c6",
     "examples/production/opening.json": "ca86fa7bad78a0ab98fa3658c5edafff7199379009eecce3bd0f4d16b3da82e7",
@@ -585,7 +587,7 @@
     "frontends/branch_methods.py": "f3aea23364edf19eaca1b5a95509f71bf4712d1931f02f49c045a56999fa9572",
     "frontends/branch_review.py": "7f2acfb2bf834d2b35d978c273b2bb648b42ebbd3441e9c8498221b0b0834b6d",
     "frontends/branch_trial.py": "a11a09fa1a49124e22884d27766bb03ac2fa5436a7ae637571bc07605c45b52e",
-    "frontends/capacity.py": "ab9a8c6233a8e68b385e3a10957a790508862615f22c07ef93e85d19c031fc1a",
+    "frontends/capacity.py": "1f0bbbcee32d950610b1b1d16b4f6b2c502b1577690feaf6d0019d1151d87c6f",
     "frontends/capacity_repair.py": "db5de40fffaed994be42ead87f8aa3e85e999bb3639ce67cf2ec5c70aa6ea115",
     "frontends/contact_panel.py": "2341394f725e70c682333b0a8ac004b22545771175478f127afeb4cb4724278c",
     "frontends/contract.py": "504c88f8e06ea2faa6dda837a5afb15af831f975f00d5819187692d0d902293a",
@@ -845,6 +847,7 @@
     "tests/test_production.py": "8b2a8ea4055b137d7b33f8bcac307931e5867a0bfe140d0dc462f2f4ef142c41",
     "tests/test_program.py": "523d898fd313e289f9ca29f33704a9276225eac9a7a55979412dcdd73beb9815",
     "tests/test_queue.py": "b313dd1c6fa79f341299fc0923c8905e04fa7132158aab1c8efd4ef72d4b3247",
+    "tests/test_rates.py": "5733a35b8d11d4bd5fcd41cc2df7b1a01468f4b7536987b9b18c1cfb7cb7d1a0",
     "tests/test_reachability.py": "2cbc07a62a8930804341a80c64fb4776579df63126516c338bf4a4e369154b69",
     "tests/test_recheck.py": "212b45d8000fa434fb5d2d2d60f6190d254964c4dc89865fd82e119ea2dcdeee",
     "tests/test_recourse.py": "e20ff0989b7b6373e9eb05c8c9b56021ca3db6d49c16b671d6b4ae15a0bcf69b",
@@ -888,6 +891,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0",
+  "id": "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b",
   "schema": "orproof.freeze.v1"
 }

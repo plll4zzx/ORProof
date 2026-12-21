@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
+CURRENT = "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
+TRAINING_CONTACTS_PIN = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
 EMPTY_KEYS_PIN = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
 KEYED_OPTIMUM_PIN = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
 PRIOR_STATUS_PIN = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
@@ -181,7 +182,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "6726384b0097d150f2319d6445763e476c96b8d9665155ba0e37bcb4956d5e30"
+    "3f3e6156c1e0bc4dd70c3bd0914d56b897f8dab85c41698ca8510fa1c3f960c6"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2580,8 +2581,35 @@ TRAINING_CONTACTS_EDITS = {
 }
 
 
-def empty_keys_inventory(files):
+MEASUREMENT_RATES_SOURCES = {
+    "examples/production/capacity-rates.json": "89093cc1f0b1ed3da9f3429f311d4eacccaf13e6a460d7462a1ed3b96359ab53",
+    "examples/production/capacity-times.json": "8fa6ec6400f0a113a87ac3c11627ca00eae39f0553744b992372309e98c319f1",
+    "tests/test_rates.py": "5733a35b8d11d4bd5fcd41cc2df7b1a01468f4b7536987b9b18c1cfb7cb7d1a0"
+}
+MEASUREMENT_RATES_EDITS = {
+    "core/measurements.py": [
+        "82ac3ecbbcfa051cc82beae30bf0ba6ada289dd50173f950c460edb53d1c4474",
+        "d5af81e9c4c582746e479c7599b7e510643126c14429fc4086b9f996881f16a9"
+    ],
+    "frontends/capacity.py": [
+        "ab9a8c6233a8e68b385e3a10957a790508862615f22c07ef93e85d19c031fc1a",
+        "1f0bbbcee32d950610b1b1d16b4f6b2c502b1577690feaf6d0019d1151d87c6f"
+    ]
+}
+
+
+def training_contacts_inventory(files):
     previous = dict(files)
+    for name, expected in MEASUREMENT_RATES_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/measurement_rates/"+name, "missing or changed measurement_rates source")
+    for name, (old, current) in MEASUREMENT_RATES_EDITS.items():
+        require(previous.get(name) == current, "/measurement_rates/"+name, "unreviewed measurement_rates change")
+        previous[name] = old
+    return previous
+
+
+def empty_keys_inventory(files):
+    previous = training_contacts_inventory(files)
     for name, (old, current) in TRAINING_CONTACTS_EDITS.items():
         require(previous.get(name) == current, "/training_contacts/"+name, "unreviewed training_contacts change")
         previous[name] = old
