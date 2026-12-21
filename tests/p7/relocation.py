@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
+CURRENT = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
+DELIVERY_JSON_PIN = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
 DELIVERY_ARCHIVE_PIN = "3c0760daf7eda9177b7138d2e86c5d2798dc08ef7603a0e34f94219f578abeb2"
 OUTPUT_CLAIMS_PIN = "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
 EXPECTED_PIN = "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
@@ -166,7 +167,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "fa15130d703285a27c53bfd4b5de980c3b99875e1217dd44a22ffa89819d2dbb"
+    "225f061faf5745a2ef709948cd7b65ab05a66a53fefd66ddd1fd098d1d27cef8"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2216,8 +2217,31 @@ DELIVERY_JSON_EDITS = {
 }
 
 
-def delivery_archive_inventory(files):
+CONTACTS_SOURCES = {
+    "core/synthesis/contacts.py": "6b3bbd8bb73edb7bb391e91ebecb8c35926a346714171e3d172ebcdd82db5a8b",
+    "frontends/contact_panel.py": "2341394f725e70c682333b0a8ac004b22545771175478f127afeb4cb4724278c",
+    "tests/test_contacts.py": "53b6a2a851423f4efc01311549702394ea800e600733b5e7c6f7d4dfe900fe74"
+}
+CONTACTS_EDITS = {
+    "frontends/paired.py": [
+        "6fba32d7844901b717b5a01edecad9def5b1e11eb83c6baad94fc62b2540e466",
+        "923ecf061a1a7a03d8a8dd0e4b4af5ed749905b102cc1fe72c966027417fe5ac"
+    ]
+}
+
+
+def delivery_json_inventory(files):
     previous = dict(files)
+    for name, expected in CONTACTS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/contacts/"+name, "missing or changed contacts source")
+    for name, (old, current) in CONTACTS_EDITS.items():
+        require(previous.get(name) == current, "/contacts/"+name, "unreviewed contacts change")
+        previous[name] = old
+    return previous
+
+
+def delivery_archive_inventory(files):
+    previous = delivery_json_inventory(files)
     for name, (old, current) in DELIVERY_JSON_EDITS.items():
         require(previous.get(name) == current, "/delivery_json/"+name, "unreviewed delivery_json change")
         previous[name] = old

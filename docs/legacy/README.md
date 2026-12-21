@@ -1020,9 +1020,18 @@ python -B -m unittest tests.test_output_claims tests.test_fixed_binding tests.te
 
 ## 99. 统一交付归档的返回格式
 
-[交付归档返回清单](../../checks/p7.lock.json)保护 862 项。相对[交付归档初版清单](../../tests/p7/p7-delivery-archive.lock.json)仅修正[交付归档](../../checks/delivery_archive.py)的返回格式。写出前通过与重放相同的有界 JSON 协议，保留逐字段相等的测试。[迁移核对](../../tests/p7/relocation.py)先还原初版，再还原交付声明清单。
+[交付归档返回清单](../../tests/p7/p7-delivery-json.lock.json)保护 862 项。相对[交付归档初版清单](../../tests/p7/p7-delivery-archive.lock.json)仅修正[交付归档](../../checks/delivery_archive.py)的返回格式。写出前通过与重放相同的有界 JSON 协议，保留逐字段相等的测试。[迁移核对](../../tests/p7/relocation.py)先还原初版，再还原交付声明清单。
 
 ```powershell
 python -B -m checks.freeze --expect afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606
 python -B -m unittest tests.test_delivery_archive tests.test_delivery_link tests.test_intent tests.test_revision_archive tests.test_p7_relocation
+```
+
+## 100. 登记配对评价的跨轮接触
+
+[接触记录清单](../../checks/p7.lock.json)保护 865 项。相对[交付归档返回清单](../../tests/p7/p7-delivery-json.lock.json)新增[接触记录](../../core/synthesis/contacts.py)、[样本清单入口](../../frontends/contact_panel.py)和[跨轮测试](../../tests/test_contacts.py)，修改[配对入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)核对三项新增与一项修改。原配对协议的实现摘要保留。
+
+```powershell
+python -B -m checks.freeze --expect 8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514
+python -B -m unittest tests.test_contacts tests.test_paired tests.test_metered tests.test_single_open tests.test_p7_relocation
 ```

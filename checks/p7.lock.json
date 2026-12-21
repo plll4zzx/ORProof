@@ -209,6 +209,7 @@
     "core/synthesis/branch_methods.py": "d3435359dc6903cbdcc340d2963b8eefb9d7ae99834dcc6f69164bcce2df29cb",
     "core/synthesis/branch_policy.py": "35adfa38ffed48b2fec48c1f8835dd5c99e600d7e0718a4817a37b9bfb50530c",
     "core/synthesis/branch_search.py": "18ff610b30a1e70c3ce1b8ea9803d424dfb4c43db504860be651980ffeab0588",
+    "core/synthesis/contacts.py": "6b3bbd8bb73edb7bb391e91ebecb8c35926a346714171e3d172ebcdd82db5a8b",
     "core/synthesis/evaluation.py": "4125014b529c7d5baaa79eca4776d706775140a1d7c0d1d54af414f6c0390095",
     "core/synthesis/face.py": "5263d5a40c7e528848fa2df6cc4b78e468531de57055e5b7286cb4d08a925e7a",
     "core/synthesis/gap.py": "bc729d7a920ce3355322bbef67f6fe3ec2dbf516b5747c138fddf9c2ed7cbb70",
@@ -575,6 +576,7 @@
     "frontends/branch_trial.py": "a11a09fa1a49124e22884d27766bb03ac2fa5436a7ae637571bc07605c45b52e",
     "frontends/capacity.py": "ab9a8c6233a8e68b385e3a10957a790508862615f22c07ef93e85d19c031fc1a",
     "frontends/capacity_repair.py": "db5de40fffaed994be42ead87f8aa3e85e999bb3639ce67cf2ec5c70aa6ea115",
+    "frontends/contact_panel.py": "2341394f725e70c682333b0a8ac004b22545771175478f127afeb4cb4724278c",
     "frontends/contract.py": "504c88f8e06ea2faa6dda837a5afb15af831f975f00d5819187692d0d902293a",
     "frontends/cooperate.py": "4d2435d2224dfa672a798cf4f358d2029322701ea00ce1fd17506f6081cb169c",
     "frontends/delivery_review.py": "c11fd01f0497d5c1cc34c02e162f754b01c4e54035f397e2fbe870f512ecac4a",
@@ -597,7 +599,7 @@
     "frontends/legacy_v04.py": "9318551d16589990f9aeccd91f202ca18f265788f72ec3bedcc253bcbc93b797",
     "frontends/mps.py": "45f85ebf834b0fb022a92b7114cc2546e80a30d557d9049cf42af9747558f3f6",
     "frontends/obligations.py": "2706603ff7d310e70301ad4dc73e4a4e221e73e6cc78a27b85d956bc3bd2aecc",
-    "frontends/paired.py": "6fba32d7844901b717b5a01edecad9def5b1e11eb83c6baad94fc62b2540e466",
+    "frontends/paired.py": "923ecf061a1a7a03d8a8dd0e4b4af5ed749905b102cc1fe72c966027417fe5ac",
     "frontends/production.py": "22daa62dd31b7515a13f5a627e18a5e153bb7a0dfa43c245a16a1991b349c0bc",
     "frontends/program.py": "e29ac96d3bd509aec321ac64ff2ef79edfa262e7d86cd65e7332522bab78cc40",
     "frontends/program_text.py": "a3784d7dcbd5836771f4f2ac8422075d75a53ebb6015629503bcb64d53c19889",
@@ -766,6 +768,7 @@
     "tests/test_branch_trial.py": "412a12621f1639d6b875fdfb794749524429581443d9ea885dda2963a1f119a9",
     "tests/test_capacity_repair.py": "25cafc3c1614a3b02a4672ed68fc8b561ce52bbacad7b4e96573c2cb94627f95",
     "tests/test_conflict.py": "1b88f28dbae3f98213ed6f66f00ca0212f9396342026c1a8d0df878dad09f544",
+    "tests/test_contacts.py": "53b6a2a851423f4efc01311549702394ea800e600733b5e7c6f7d4dfe900fe74",
     "tests/test_contracts.py": "112c2eae0d1056d954169308cc831a453bf2982f9774fd7cc6fb3023351b79b2",
     "tests/test_cost.py": "1908ada00172a81a46b0c394f2c90458d9c0b8331bca59b4d188b7f6b0b6b6c8",
     "tests/test_cost_review.py": "af88986ad7165176687bd7be238cddc59bd3a75a8648ea438ad6a2f0222ad64a",
@@ -863,6 +866,6 @@
     "tests/test_vector_order.py": "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606",
+  "id": "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514",
   "schema": "orproof.freeze.v1"
 }
