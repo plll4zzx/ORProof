@@ -47,7 +47,7 @@ class Agent(TestCase):
             self.assertEqual(report[key], current[key])
         diagnostic = report["result"]["diagnostic"]
         self.assertEqual(diagnostic["code"], code)
-        self.assertEqual(diagnostic["schema"], "orproof.diagnostic.v1")
+        self.assertEqual(diagnostic["schema"], "orproof.diagnostic.v2")
         return diagnostic
 
     def test_dynamic_context_and_goal_sources(self):
@@ -150,7 +150,8 @@ class Agent(TestCase):
         self.assertEqual(issue["source"], "/body/9/4/3/4/2")
         self.assertEqual(issue["pointer"], "/patch/edits/2/expression/2")
         self.assertEqual(issue["editable"], ["preference"])
-        correction = deepcopy(issue["request"])
+        self.assertNotIn("request", issue)
+        correction = deepcopy(request)
         path = issue["pointer"].split("/")[1:]
         target = correction
         for k in path[:-1]:
@@ -190,7 +191,7 @@ class Agent(TestCase):
                       decreases=None, body=[["return", ["at", "p", 0]]])
         req = submit(start, fill("helpers", [helper]), fill("setup", [["call", "x", "Read", []]]))
         error = host.handle(req)["result"]["diagnostic"]
-        self.assertEqual((error["code"], error["actual"]), ("E_PERMISSION", "p"))
+        self.assertEqual((error["code"], error["actual"]), ("E_PERMISSION", "string"))
         self.assertEqual(error["pointer"], "/patch/edits/1/body/0")
         helper["body"] = [["return", "n"]]
         self.assertEqual(host.handle(req)["status"], "ok")
@@ -208,6 +209,34 @@ class Agent(TestCase):
         restored = other.handle(undo(again))
         self.assertEqual(restored["head"], start["head"])
         self.assertEqual(other.handle(submit(restored, score(0)))["status"], "rejected")
+
+    def test_rejected_data_never_enters_diagnostics_history_or_explain(self):
+        marker = "ORPROOF_SYNTHETIC_DATA_497185"
+        requests = [
+            message("inspect", private_note=marker),
+            message("inspect", **{marker: True}),
+            message(marker),
+            message("inspect", revision=marker),
+            submit(self.seed, score(marker)),
+            submit(self.seed, score({"name":marker})),
+            ('{"'+marker+'":0,"'+marker+'":1}').encode(),
+        ]
+        ids = set()
+        for request in requests:
+            row = self.send(request)
+            self.assertEqual(row["status"], "rejected")
+            failure = row["result"]["diagnostic"]
+            self.assertNotIn("request", failure)
+            self.assertNotIn(marker, json.dumps(row))
+            ids.add(failure["goal"])
+            detail = self.send(message("explain", revision=row["head"], goal=failure["goal"]))
+            self.assertEqual(detail["result"]["diagnostic"], failure)
+            self.assertNotIn(marker, json.dumps(detail))
+        history = self.send(message("history"))
+        self.assertEqual(len(ids), len(requests))
+        self.assertEqual(history["result"]["rejected"], len(requests))
+        self.assertNotIn(marker, json.dumps(history))
+        self.assertEqual(self.send(message("inspect")), self.seed)
 
     def test_bad_frames_do_not_pollute_stream(self):
         valid = json.dumps(message("inspect")).encode()+b"\n"

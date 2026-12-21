@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
+CURRENT = "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
+DISCOVERY_PIN = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
 REGLOG_PIN = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
 RECOURSE_PIN = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
 INFORMATION_PIN = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
@@ -124,7 +125,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a806eee1a15929e091689f0a0d3d7d775b7246a10daae63cf4532b3cb347bb86"
+    "e697e4e56f4ad136f2863799f551fcea0a314af1580f28a2420bdf9b62a3c63d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1482,7 +1483,36 @@ DISCOVERY_EDITS = {
 }
 
 
+PRIVACY_EDITS = {
+    "checks/m1.json": [
+        "e8ca92da12770f20ac0489c48f55b3f5b976b7990f2c4e768f96eb0155576ef9",
+        "e7c6df20564a6fb30a18a324c5e1a406ed2b649f25bf0e75f6336e01049ffa0d"
+    ],
+    "core/agent.py": [
+        "4c95bb28e766d748192f66a893d298d901cbe91d6ee5d6ec32db4548bbf0742f",
+        "faa574c8ba55990a937a2b0963962cd918a9ee625abd3c6b09946f737bb48145"
+    ],
+    "tests/test_agent.py": [
+        "45a78099cce1562f8743d64d2f079b8705174f3eee0809e9201698a777f0abc3",
+        "0afe21b4a87f727f68fe19af1ee65551cd259a4a455082e39b0019439b0e134e"
+    ],
+    "tests/test_m1.py": [
+        "0d57f35d6eb2f9cf2a458f1b666748ead29dc526bfe6395d23f36de25e2ca5bc",
+        "46db388f0cacf3b0a852df3584ee56afbee89198b5374257fd58ef1f8c1e21eb"
+    ]
+}
+
+
+def discovery_inventory(files):
+    previous = dict(files)
+    for name, (old, new) in PRIVACY_EDITS.items():
+        require(previous.get(name) == new, "/agent-privacy/"+name, "missing or changed rejection policy")
+        previous[name] = old
+    return previous
+
+
 def reglog_inventory(files):
+    files = discovery_inventory(files)
     previous = dict(files)
     for name, digest in DISCOVERY_SOURCES.items():
         require(previous.pop(name, None) == digest, "/discovery/"+name, "missing or changed discovery source")
