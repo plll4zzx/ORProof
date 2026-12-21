@@ -1,0 +1,26 @@
+{
+  "schema": "orproof.finite.v1",
+  "sets": {
+    "items": {"keys": [50, 10, 20], "order": "ascending"}
+  },
+  "params": {
+    "price": ["Map", "items", "Nat"],
+    "benefit": ["Map", "items", "Int"],
+    "price_limit": "Nat",
+    "quota": "Nat"
+  },
+  "decisions": {
+    "chosen": {"type": ["Map", "items", "Nat"], "domain": [0, 1]}
+  },
+  "assumptions": [
+    ["forall", "i", "items", ["has", "benefit", "i"]]
+  ],
+  "constraints": [
+    ["forall", "i", "items", ["or", ["==", ["get", "chosen", "i"], 0],
+      ["and", ["has", "price", "i"], ["<=", ["get", "price", "i"], "price_limit"]]]],
+    ["exists", "i", "items", ["==", ["get", "chosen", "i"], 1]],
+    ["<=", ["sum_over", "i", "items", ["get", "chosen", "i"]], "quota"]
+  ],
+  "objective": ["sum_over", "i", "items", ["*", ["get", "chosen", "i"], ["get", "benefit", "i"]]],
+  "direction": "maximize"
+}

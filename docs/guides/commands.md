@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae
+python -B -m checks.freeze --expect 845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -94,6 +94,20 @@ print(instance.evaluate({"m": [1, 1, 0, 0, 0]}))
 python -B -m unittest discover -s tests
 python -B -m tests.differential.replay
 ```
+
+**展开有限集合。** [选择模型](../../examples/finite/selection.json)以原始编号表示商品，要求至少选择一件，选中商品须有报价且不超过单件限价。[输入](../../examples/finite/selection-data.json)给出编号 10 的零报价，编号 20 缺少报价，编号 50 的报价为 4。三者按编号升序分配决策位置。使用[有限集合语法](../language/mathematics.md#5-有限集合与部分映射)时按以下步骤检查。
+
+```powershell
+$problem = "examples/finite/selection.json"
+$data = "examples/finite/selection-data.json"
+$file = Join-Path ".tools" ("finite-" + [Guid]::NewGuid() + ".json")
+$r = python -B -m frontends.finite $problem $data --output $file | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "模型展开失败" }
+python -B -m frontends.finite $problem $data --replay $file --expect $r.receipt
+python -B -m checks.finite_semantics $problem $data $file --expect $r.receipt
+```
+
+正式重放从独立记录读取 `receipt`。最后一条命令按原键直接求值，核对 8 个决策、2 个可行点和 18 个读键位置。报告中的 `problem` 和 `data` 可以直接传给 `declare(report["problem"]).bind(report["data"])`。通过 `layouts.chosen.keys` 还原决策编号。提交新输入时使用新文件，保留原始数据与展开回执。
 
 ### 2.2 从两个入口检查背包决策
 
@@ -848,10 +862,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#68-由源模型重算定义域记录)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#69-有限集合与部分映射)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
+$pin = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json

@@ -745,9 +745,18 @@ python -B -m unittest tests.test_single_open tests.test_selection tests.test_p7_
 
 ## 68. 由源模型重算定义域记录
 
-[到达次数清单](../../checks/p7.lock.json)保护 777 项。相对[单次读取清单](../../tests/p7/p7-single-open.lock.json)，新增 [Lean 重算](../../formal/ORProof/Reachability.lean)和[嵌套绑定反例](../../tests/test_reachability.py)，修改[极值复核器](../../checks/vector_order.py)及其[宿主](../../tests/test_vector_order.py)和[内核测试](../../tests/mathlib_order.py)。[迁移核对](../../tests/p7/relocation.py)要求全部五项摘要匹配。按[复核指南](../guides/commands.md#260-编译修订和重放统一任务)建立第二版回执，原有任务证明和第一版回执不继承此项核对。
+[到达次数清单](../../tests/p7/p7-reachability.lock.json)保护 777 项。相对[单次读取清单](../../tests/p7/p7-single-open.lock.json)，新增 [Lean 重算](../../formal/ORProof/Reachability.lean)和[嵌套绑定反例](../../tests/test_reachability.py)，修改[极值复核器](../../checks/vector_order.py)及其[宿主](../../tests/test_vector_order.py)和[内核测试](../../tests/mathlib_order.py)。[迁移核对](../../tests/p7/relocation.py)要求全部五项摘要匹配。按[复核指南](../guides/commands.md#260-编译修订和重放统一任务)建立第二版回执，原有任务证明和第一版回执不继承此项核对。
 
 ```powershell
 python -B -m checks.freeze --expect ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae
 python -B -m unittest tests.test_reachability tests.test_vector_order tests.mathlib_order tests.test_p7_relocation
+```
+
+## 69. 有限集合与部分映射
+
+[有限集合清单](../../checks/p7.lock.json)保护 784 项。相对[到达次数清单](../../tests/p7/p7-reachability.lock.json)新增七项，分别为[展开器](../../core/finite.py)、[命令入口](../../frontends/finite.py)、[差分核对](../../checks/finite_semantics.py)、[通用定理](../../formal/ORProof/Finite.lean)、[测试](../../tests/test_finite.py)、[模型](../../examples/finite/selection.json)和[输入](../../examples/finite/selection-data.json)。[迁移核对](../../tests/p7/relocation.py)验证每项内容，重建前一版清单时拒绝缺失或改写的文件。
+
+```powershell
+python -B -m checks.freeze --expect 845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2
+python -B -m unittest tests.test_finite tests.test_definedness tests.test_p7_relocation
 ```

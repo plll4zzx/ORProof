@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
+CURRENT = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
+REACH_PIN = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
 SINGLE_OPEN_PIN = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
 COST_PIN = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
 ORDER_PIN = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
@@ -135,7 +136,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "1117b9cf0842dd2daf14f9b3e72d4a44c86efcb58c4f2355ce0aee74bc2639b7"
+    "efea9c040518ccee018737a9c750ae968740a59043e9f5c285322694245772cd"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1786,8 +1787,26 @@ REACH_EDITS = {
 }
 
 
-def single_open_inventory(files):
+FINITE_SOURCES = {
+    "checks/finite_semantics.py": "30c3c5b1797f07f64637370c0dd37bfe199a241aa96f40e96cce7d39c9cf48e5",
+    "core/finite.py": "478390e12b03c05695b9b88130b493d9d93e9159e4daf19bceff534409c16b0c",
+    "examples/finite/selection-data.json": "3b63598155828d68ca50cfe213d58557d6c38c4c37b5e2028c57f6f98e8cea1b",
+    "examples/finite/selection.json": "a0e4f26bc50b57031b9d4d479ba125a7296c7253c12c62e34638d1d7d1137e4d",
+    "formal/ORProof/Finite.lean": "614044920195c1d1a306f29b19ccabe29ca40909b5832d890e2d154345605886",
+    "frontends/finite.py": "19502ee3a30fefd33cef2b001e44e64365e75b4091b9c873045b04423f3c66a4",
+    "tests/test_finite.py": "0a465eee643683da5fecc4cd47b5b184ca6352f863c101a41b925edb47c9c111"
+}
+
+
+def reach_inventory(files):
     previous = dict(files)
+    for name, expected in FINITE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/finite/"+name, "missing or changed finite expansion")
+    return previous
+
+
+def single_open_inventory(files):
+    previous = reach_inventory(files)
     for name, expected in REACH_SOURCES.items():
         require(previous.pop(name, None) == expected, "/reachability/"+name, "missing or changed domain checker")
     for name, (old, current) in REACH_EDITS.items():
