@@ -908,9 +908,18 @@ python -B -m unittest tests.test_revision_archive tests.test_cost_review tests.t
 
 ## 86. 核对双向目标的界与质量
 
-[双向协同清单](../../checks/p7.lock.json)保护 827 项。相对[任务归档清单](../../tests/p7/p7-revision-archive.lock.json)修订[证据账本](../../core/backends/portfolio.py)，新增[有限盒协同](../../core/backends/exchange.py)、[入口](../../frontends/exchange.py)、[计划](../../examples/portfolio/boxes.json)、[误差定理](../../formal/ORProof/Portfolio.lean)与[拒绝测试](../../tests/test_box_exchange.py)。[迁移测试](../../tests/test_p7_relocation.py)恢复前一份完整清单，检查替换与遗漏。旧整数最小化归档仍走原比较规则。
+[双向协同清单](../../tests/p7/p7-box-exchange.lock.json)保护 827 项。相对[任务归档清单](../../tests/p7/p7-revision-archive.lock.json)修订[证据账本](../../core/backends/portfolio.py)，新增[有限盒协同](../../core/backends/exchange.py)、[入口](../../frontends/exchange.py)、[计划](../../examples/portfolio/boxes.json)、[误差定理](../../formal/ORProof/Portfolio.lean)与[拒绝测试](../../tests/test_box_exchange.py)。[迁移测试](../../tests/test_p7_relocation.py)恢复前一份完整清单，检查替换与遗漏。旧整数最小化归档仍走原比较规则。
 
 ```powershell
 python -B -m checks.freeze --expect 857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08
 python -B -m unittest tests.test_box_exchange tests.test_portfolio.Exchange tests.test_p7_merge tests.test_regions tests.test_p7_relocation
+```
+
+## 87. 跨环境核对调度观测
+
+[执行对照清单](../../checks/p7.lock.json)保护 830 项。相对[双向协同清单](../../tests/p7/p7-box-exchange.lock.json)新增[执行对照](../../checks/run_correspondence.py)、[公开调度复核](../../checks/jsp_platform.py)及[拒绝测试](../../tests/test_run_correspondence.py)。[迁移检查](../../tests/p7/relocation.py)核对三个新增文件并还原前一清单。历史重放器和两份输入回执均未修改。
+
+```powershell
+python -B -m checks.freeze --expect 5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a
+python -B -m unittest tests.test_run_correspondence tests.test_branch_platform tests.test_p7_relocation
 ```

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
+CURRENT = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
+BOX_EXCHANGE_PIN = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
 REVISION_ARCHIVE_PIN = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
 GATE_REPAIR_PIN = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
 LIVE_GRANT_PIN = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
@@ -153,7 +154,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "485a9a51c4491b71d77db106b8c5a2694d4ad25fffec97cfa06ace51ed53dc1a"
+    "2a6bacd2a2328b9ea89a700f2c745d367500592c2e1138a1a49c118ade9cf89a"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2008,8 +2009,22 @@ BOX_EXCHANGE_EDITS = {
 }
 
 
-def revision_archive_inventory(files):
+JSP_PLATFORM_SOURCES = {
+    "checks/jsp_platform.py": "7a3482cf24ccc53e87e8fc33ae41d31b4f6913d6b76be7c5be035e8acf0a4cd8",
+    "checks/run_correspondence.py": "4d5aaf92100dd959d122db29f18b4988dc90d67ed0ecacaaef6a2c9d5e836b19",
+    "tests/test_run_correspondence.py": "500899224146507dadb55d96cb2a3b2102f646ea30867e054fff3c3526d9d535"
+}
+
+
+def box_exchange_inventory(files):
     previous = dict(files)
+    for name, expected in JSP_PLATFORM_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/jsp_platform/"+name, "missing or changed jsp_platform source")
+    return previous
+
+
+def revision_archive_inventory(files):
+    previous = box_exchange_inventory(files)
     for name, expected in BOX_EXCHANGE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/box_exchange/"+name, "missing or changed box_exchange source")
     for name, (old, current) in BOX_EXCHANGE_EDITS.items():

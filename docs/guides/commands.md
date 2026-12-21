@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08
+python -B -m checks.freeze --expect 5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -374,6 +374,22 @@ python -B -m checks.extension @task --expect $approval --replay .tools/match-run
 
 运行 `python -B -m tests.p7.jobs` 重放两种调度程序、窗口下界、B03 证书检索与消融。运行 `python -B -m tests.p7.dispatch_repair` 可重现失败后的 32 组参数搜索与分开记录的重测。运行 `python -B -m tests.p7.jsp_replay` 可从归档的两份报告独立复算 52 次执行。运行 `python -B -m tests.p7.jsp_audit` 可重算四组选型和公开留出评价。历史轨迹核对要求与原报告相同的解释器版本及基础模块，`trace_binding` 列出[当前和历史轨迹的对应关系](../legacy/README.md#40-m1-完整回归对照与历史调度轨迹)。参见[公开题目、验收门槛和失败记录](../legacy/p7-public/benchmarks.md)。
 
+**跨环境核对观测。** 在同一解释器上新生成的两份报告可传给 `tests.p7.jsp_replay --primary <主报告> --repair <修复报告>`。核对历史观测时，从独立保管的原始字节和当前源码清单取得四个标识。前两项依次为 `tests/p7/receipts/jsp-report.json`、`jsp-repair.json` 的文件 SHA-256。后两项是本次 `checks.freeze` 已复核的 `baseline` 和 `current`，后者包括扩展。脚本按固定位置读取数据，输出到新文件。
+
+```powershell
+$primary = Read-Host "历史主报告 SHA-256"
+$repair = Read-Host "历史修复报告 SHA-256"
+$base = Read-Host "受保护清单标识"
+$source = Read-Host "完整源码标识"
+$file = Join-Path ".tools" ("jsp-" + [Guid]::NewGuid() + ".json")
+$inputs = @("--primary", $primary, "--repair", $repair, "--baseline", $base, "--source", $source)
+python -B -m checks.jsp_platform @inputs --create $file
+$expected = Read-Host "独立保存的对照标识"
+python -B -m checks.jsp_platform @inputs --replay $file --expect $expected
+```
+
+[复核器](../../checks/jsp_platform.py)重做主试验、追加预算、全部调参和重测，再次执行每条轨迹以核对两个运行时下的摘要。另核对 B03 的两条执行和证明，Lean 发布版与提交必须一致。两个运行时的标识各自保留。历史计时、隔离顺序及未见题能力待独立验证，旧平台的严格重放要求不变。
+
 ### 2.36 OR-Library 容量选址
 
 按[数据获取与重放](../legacy/p7-public/facility.md#6-复现和负例)准备 `cap41.txt`。运行 `python -B -m tests.p7.facility .tools/cap41.txt` 生成主试验报告。`--extended` 使用追加预算，`--replay` 只检查对应预算的已有报告。运行 `python -B -m unittest tests.test_p7_facility` 可离线复查小实例。运行 `python -B -m tests.p7.opening .tools/cap41.txt .tools/cap41-primary.json` 可用 Lean 重放主试验的[开仓费用](../legacy/p7-public/facility.md#5-lean-核验了哪些命题)。
@@ -683,11 +699,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#86-核对双向目标的界与质量)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#87-跨环境核对调度观测)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
+$core = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -973,10 +989,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#86-核对双向目标的界与质量)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#87-跨环境核对调度观测)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
+$pin = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1091,7 +1107,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#86-核对双向目标的界与质量)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#87-跨环境核对调度观测)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
