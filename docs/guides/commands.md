@@ -1273,6 +1273,29 @@ python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools
 
 在 `results` 中查阅正例、拒绝结果和独立核对值。带 `gap` 的项目仍为待验。R22 的公理审计通过后仍须单独核对 Mathlib 依赖。
 
+#### 2.64.12 复核 P4 算法和变换
+
+沿用第 2.64.10 节的 `$candidateArgs` 和第 2.64.11 节保存的 `ORPROOF_THEOREM_REVIEW_SHA256`。使用具备 Z3 和 Lean 的环境，运行七个工作包与四条需求的登记测试。
+
+```powershell
+$algorithmItems = 'P4-01 P4-02 P4-03 P4-04 P4-05 P4-06 P4-07 R23 R28 R29 R33'.Split(' ')
+python -B -X utf8 -m checks.criteria_tests --items @algorithmItems --output .tools/algorithm-tests-bcee359.json
+```
+
+将成功退出时的 `sha256` 保存为 `ORPROOF_ALGORITHM_TEST_SHA256`。[观察程序](../../checks/algorithm_observations.py)在候选副本内重放搜索树，检查点、界和恢复记录，重新生成调度分析证书。[专项入口](../../checks/algorithm_review.py)独立枚举有限实例，核对对偶约束、六组线性组合和[已固定的 P3 记录](../../checks/acceptance/evidence/bcee359/theorems.json)。
+
+```powershell
+python -B -X utf8 -m checks.algorithm_review @candidateArgs --review .tools/theorems-bcee359.json $env:ORPROOF_THEOREM_REVIEW_SHA256 --tests .tools/algorithm-tests-bcee359.json $env:ORPROOF_ALGORITHM_TEST_SHA256 --output .tools/algorithms-bcee359.json
+```
+
+独立保管输出的 `observations_sha256`，把 `partial_sha256` 保存为 `ORPROOF_ALGORITHM_REVIEW_SHA256`。正式复核时，专项入口与主入口都要使用与模板相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/algorithms-bcee359.json $env:ORPROOF_ALGORITHM_REVIEW_SHA256 --output .tools/algorithms-verdict-bcee359.json
+```
+
+在 `facts.allocation.routes` 对照各模型能传递的界，在 `facts.allocation.ns` 查看建模、求解和重验时间。重新执行会改变计时和文件摘要。使用本轮独立保存的摘要核验本轮输出。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。

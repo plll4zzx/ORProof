@@ -1,0 +1,1501 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.algorithm_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "algorithm_review.py": "768dae37434a4037ccb7248b6fad70d6a18e9cd5717c188b0f3bba723b7c234c",
+    "algorithm_observations.py": "4310826e2b14c19d8974948c9abf0ef1968738bf8e1dd1b62b64753d3bc4d1fd"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "prior": "84d9e4d423ed65b9b9f53e49b6478f453e1dab4b709e2b642ad1b07cb2bb9062",
+  "acceptance": "open",
+  "tests_sha256": "c0052328a41f260a9412eebcf4897d05d392ada97b514ac7766c96544fe383e3",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P4-01": [
+        "tests.test_regions.Regions.test_eight_archived_trees_and_contract_exits",
+        "tests.test_regions.Regions.test_scope_no_upward_inheritance_and_no_scores",
+        "tests.test_regions.Regions.test_strict_prune_only_when_all_ties_required"
+      ],
+      "P4-02": [
+        "tests.test_knapsack_proof.KnapsackProof.test_same_contract_with_no_point_enumeration",
+        "tests.test_knapsack_proof.KnapsackProof.test_current_row_reuse_rejected_on_both_paths",
+        "tests.test_cost.CostTests.test_no_same_item_reuse_and_recovery"
+      ],
+      "P4-03": [
+        "tests.test_relaxation.Relaxation.test_original_maximization_and_independent_dual_only",
+        "tests.test_relaxation.Relaxation.test_changed_mapping_and_missing_premises",
+        "tests.test_relaxation.Relaxation.test_kernel_rejects_bad_gap_and_shift_even_after_host_check"
+      ],
+      "P4-04": [
+        "tests.test_two_opt.TwoOpt.test_tour_legal_moves_pricing_and_coverage",
+        "tests.test_two_opt.TwoOpt.test_lean_refuses_unfinished_center_and_false_symmetry",
+        "tests.test_two_opt.TwoOpt.test_reject_wrong_center_instance_and_neighborhood"
+      ],
+      "P4-05": [
+        "tests.test_transform.Transform.test_forward_parameters_reverse_recovery_and_original_contract",
+        "tests.test_transform.Transform.test_affine_loss_keeps_both_offsets",
+        "tests.test_transform.Transform.test_only_one_way_no_equivalence_or_invented_point"
+      ],
+      "P4-06": [
+        "tests.test_backend.Solver.test_real_flow_and_contract_with_independent_dual",
+        "tests.test_backend.Recovery.test_rounding_can_break_an_exactly_satisfied_row",
+        "tests.test_backend.Recovery.test_float_observation_has_no_bound_or_solver_authority"
+      ],
+      "P4-07": [
+        "tests.test_analysis_bounds.Bounds.test_independent_linear_transfer_for_all_paths",
+        "tests.test_analysis_bounds.Bounds.test_reject_untrusted_rows_broken_weights_or_missing_path",
+        "tests.test_analysis_bounds.Bounds.test_abstract_violation_kept_until_actual_replay"
+      ],
+      "R23": [
+        "tests.test_p7_shipping.Shipping.test_lean_rejects_changed_decision_price_data_and_bound",
+        "tests.test_p7_branch_cover.BranchCover.test_lean_rejects_swapped_branch_or_false_aggregate",
+        "tests.test_p7_opening.Opening.test_lean_rejects_false_fee_rate_decision_or_bound",
+        "tests.test_p7_facility.Facility.test_coverage_missing_child_or_falsified_price",
+        "tests.test_p7_rounding.Rounding.test_remove_nonzero_upper_price_and_recheck",
+        "tests.test_p7_rounding.Rounding.test_threshold_or_observed_answer_cannot_be_substituted",
+        "tests.test_transform.Transform.test_affine_loss_keeps_both_offsets",
+        "tests.test_transform.Transform.test_only_one_way_no_equivalence_or_invented_point"
+      ],
+      "R28": [
+        "tests.test_symbolic_map.TransferTests.test_forgery_bypassing_python",
+        "tests.test_symbolic_map.TransferTests.test_relaxation_never_implies_recovery",
+        "tests.test_symbolic_map.TransferTests.test_bound_without_point",
+        "tests.test_p7_opening.Opening.test_opening_recovery_all_modes_and_cut",
+        "tests.test_p7_facility.Facility.test_all_box_decisions_against_small_exhaustive_oracle",
+        "tests.test_production.AllocationTests.test_no_deadline_is_one_way",
+        "tests.test_production.AllocationTests.test_independent_encoding_all_feasible",
+        "tests.test_reformulation.Recovery.test_restriction_cannot_supply_lower_or_infeasible",
+        "tests.test_reformulation.Recovery.test_both_branches_required_and_integral",
+        "tests.test_fixed_map.FixedMap.test_generate_exact_and_relaxed"
+      ],
+      "R29": [
+        "tests.test_p7_facility.Facility.test_all_box_decisions_against_small_exhaustive_oracle",
+        "tests.test_p7_flow_proof.FlowProof.test_kernel_rejects_price_capacity_balance_scale_and_cut_mutations",
+        "tests.test_reformulation.AllocationStructure.test_normalized_rows_and_untreated_coupling",
+        "tests.test_reformulation.Discovery.test_opening_invalidates_old_cost_proof",
+        "tests.test_reformulation.Recovery.test_opening_can_change_optimal_assignment",
+        "tests.test_reformulation.Discovery.test_lean_rejects_false_tie_break",
+        "tests.test_reformulation.Discovery.test_budget_and_profile_are_separate",
+        "tests.test_fixed_map.FixedMapKernel.test_kernel_rejects_wrong_scope_without_python_prechecks",
+        "tests.test_gap_reformulation.TransformController.test_original_price_and_active_set",
+        "tests.test_gap_reformulation.TransformController.test_integer_rounding_mixed_signs_and_recovery",
+        "tests.test_gap_reformulation.KernelTransfer.test_forged_recovery_and_fee_fail_inside_lean"
+      ],
+      "R33": [
+        "tests.test_backend.Recovery.test_rounding_can_break_an_exactly_satisfied_row",
+        "tests.test_backend.Recovery.test_interval_must_fit_one_integer_in_original_units",
+        "tests.test_fixed_map.FixedMap.test_numeric_recovery"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 49,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_analysis_bounds.Bounds.test_abstract_violation_kept_until_actual_replay": "passed",
+        "tests.test_analysis_bounds.Bounds.test_independent_linear_transfer_for_all_paths": "passed",
+        "tests.test_analysis_bounds.Bounds.test_reject_untrusted_rows_broken_weights_or_missing_path": "passed",
+        "tests.test_backend.Recovery.test_float_observation_has_no_bound_or_solver_authority": "passed",
+        "tests.test_backend.Recovery.test_interval_must_fit_one_integer_in_original_units": "passed",
+        "tests.test_backend.Recovery.test_rounding_can_break_an_exactly_satisfied_row": "passed",
+        "tests.test_backend.Solver.test_real_flow_and_contract_with_independent_dual": "passed",
+        "tests.test_cost.CostTests.test_no_same_item_reuse_and_recovery": "passed",
+        "tests.test_fixed_map.FixedMap.test_generate_exact_and_relaxed": "passed",
+        "tests.test_fixed_map.FixedMap.test_numeric_recovery": "passed",
+        "tests.test_fixed_map.FixedMapKernel.test_kernel_rejects_wrong_scope_without_python_prechecks": "passed",
+        "tests.test_gap_reformulation.KernelTransfer.test_forged_recovery_and_fee_fail_inside_lean": "passed",
+        "tests.test_gap_reformulation.TransformController.test_integer_rounding_mixed_signs_and_recovery": "passed",
+        "tests.test_gap_reformulation.TransformController.test_original_price_and_active_set": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_current_row_reuse_rejected_on_both_paths": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_same_contract_with_no_point_enumeration": "passed",
+        "tests.test_p7_branch_cover.BranchCover.test_lean_rejects_swapped_branch_or_false_aggregate": "passed",
+        "tests.test_p7_facility.Facility.test_all_box_decisions_against_small_exhaustive_oracle": "passed",
+        "tests.test_p7_facility.Facility.test_coverage_missing_child_or_falsified_price": "passed",
+        "tests.test_p7_flow_proof.FlowProof.test_kernel_rejects_price_capacity_balance_scale_and_cut_mutations": "passed",
+        "tests.test_p7_opening.Opening.test_lean_rejects_false_fee_rate_decision_or_bound": "passed",
+        "tests.test_p7_opening.Opening.test_opening_recovery_all_modes_and_cut": "passed",
+        "tests.test_p7_rounding.Rounding.test_remove_nonzero_upper_price_and_recheck": "passed",
+        "tests.test_p7_rounding.Rounding.test_threshold_or_observed_answer_cannot_be_substituted": "passed",
+        "tests.test_p7_shipping.Shipping.test_lean_rejects_changed_decision_price_data_and_bound": "passed",
+        "tests.test_production.AllocationTests.test_independent_encoding_all_feasible": "passed",
+        "tests.test_production.AllocationTests.test_no_deadline_is_one_way": "passed",
+        "tests.test_reformulation.AllocationStructure.test_normalized_rows_and_untreated_coupling": "passed",
+        "tests.test_reformulation.Discovery.test_budget_and_profile_are_separate": "passed",
+        "tests.test_reformulation.Discovery.test_lean_rejects_false_tie_break": "passed",
+        "tests.test_reformulation.Discovery.test_opening_invalidates_old_cost_proof": "passed",
+        "tests.test_reformulation.Recovery.test_both_branches_required_and_integral": "passed",
+        "tests.test_reformulation.Recovery.test_opening_can_change_optimal_assignment": "passed",
+        "tests.test_reformulation.Recovery.test_restriction_cannot_supply_lower_or_infeasible": "passed",
+        "tests.test_regions.Regions.test_eight_archived_trees_and_contract_exits": "passed",
+        "tests.test_regions.Regions.test_scope_no_upward_inheritance_and_no_scores": "passed",
+        "tests.test_regions.Regions.test_strict_prune_only_when_all_ties_required": "passed",
+        "tests.test_relaxation.Relaxation.test_changed_mapping_and_missing_premises": "passed",
+        "tests.test_relaxation.Relaxation.test_kernel_rejects_bad_gap_and_shift_even_after_host_check": "passed",
+        "tests.test_relaxation.Relaxation.test_original_maximization_and_independent_dual_only": "passed",
+        "tests.test_symbolic_map.TransferTests.test_bound_without_point": "passed",
+        "tests.test_symbolic_map.TransferTests.test_forgery_bypassing_python": "passed",
+        "tests.test_symbolic_map.TransferTests.test_relaxation_never_implies_recovery": "passed",
+        "tests.test_transform.Transform.test_affine_loss_keeps_both_offsets": "passed",
+        "tests.test_transform.Transform.test_forward_parameters_reverse_recovery_and_original_contract": "passed",
+        "tests.test_transform.Transform.test_only_one_way_no_equivalence_or_invented_point": "passed",
+        "tests.test_two_opt.TwoOpt.test_lean_refuses_unfinished_center_and_false_symmetry": "passed",
+        "tests.test_two_opt.TwoOpt.test_reject_wrong_center_instance_and_neighborhood": "passed",
+        "tests.test_two_opt.TwoOpt.test_tour_legal_moves_pricing_and_coverage": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "search": {
+      "trees": {
+        "schedule-fast": [
+          {
+            "lower": 3,
+            "upper": 7
+          },
+          "feasible",
+          "open"
+        ],
+        "schedule-exact": [
+          {
+            "lower": 6,
+            "upper": 6
+          },
+          "optimal",
+          "open"
+        ],
+        "knapsack-fast": [
+          {
+            "lower": 12,
+            "upper": 27
+          },
+          "feasible",
+          "open"
+        ],
+        "knapsack-exact": [
+          {
+            "lower": 15,
+            "upper": 15
+          },
+          "optimal",
+          "open"
+        ],
+        "tsp-fast": [
+          {
+            "lower": 7,
+            "upper": 35
+          },
+          "feasible",
+          "open"
+        ],
+        "tsp-exact": [
+          {
+            "lower": 34,
+            "upper": 34
+          },
+          "optimal",
+          "open"
+        ],
+        "impossible-fast": [
+          {
+            "lower": null,
+            "upper": null
+          },
+          "infeasible",
+          "open"
+        ],
+        "impossible-exact": [
+          {
+            "lower": null,
+            "upper": null
+          },
+          "infeasible",
+          "open"
+        ]
+      },
+      "ties": [
+        {
+          "x": 0
+        },
+        {
+          "x": 1
+        }
+      ],
+      "closed": "E_COVERAGE"
+    },
+    "pack": {
+      "paths": {
+        "boxes": [
+          "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+          "execution_checked",
+          15,
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "knapsack_dp": [
+          "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+          "execution_checked",
+          15,
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      "single": 3,
+      "reuse": [
+        "E_ASSERT",
+        false
+      ]
+    },
+    "lp": {
+      "dual": [
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        {
+          "rat": [
+            1,
+            3
+          ]
+        },
+        0,
+        0,
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        0
+      ],
+      "lower": {
+        "rat": [
+          -15,
+          1
+        ]
+      },
+      "bounds": {
+        "lower": null,
+        "upper": 15
+      },
+      "point": null,
+      "denied": [
+        "E_MAPPING",
+        "E_MISSING"
+      ]
+    },
+    "tour": {
+      "best": [
+        [
+          0,
+          2,
+          1,
+          4,
+          3
+        ],
+        [
+          37,
+          35,
+          34
+        ],
+        5,
+        "proved",
+        "open"
+      ],
+      "local": [
+        [
+          0,
+          1,
+          3,
+          4,
+          2
+        ],
+        [
+          35
+        ],
+        5,
+        "proved",
+        "open"
+      ],
+      "changed": "E_SCOPE"
+    },
+    "chain": {
+      "exact": [
+        {
+          "lower": 43,
+          "upper": 43
+        },
+        {
+          "x": 1
+        },
+        [
+          20,
+          43
+        ],
+        "optimal"
+      ],
+      "loss": [
+        {
+          "lower": 43,
+          "upper": 49
+        },
+        {
+          "scale": {
+            "rat": [
+              6,
+              5
+            ]
+          },
+          "offset": {
+            "rat": [
+              -13,
+              5
+            ]
+          }
+        }
+      ],
+      "partial": [
+        {
+          "lower": 43,
+          "upper": null
+        },
+        null,
+        [
+          "lower"
+        ]
+      ],
+      "blocked": [
+        "E_TRANSFER",
+        "E_TRANSFER",
+        "E_TRANSFER"
+      ]
+    },
+    "backend": {
+      "solver": [
+        "sat",
+        true,
+        {
+          "f": [
+            3,
+            1,
+            2,
+            1,
+            3
+          ]
+        },
+        "optimal",
+        {
+          "lower": 16,
+          "upper": 16
+        }
+      ],
+      "fractional": [
+        "reported_optimal",
+        true,
+        {
+          "f": [
+            3,
+            1,
+            2,
+            1,
+            3
+          ]
+        },
+        "feasible",
+        {
+          "lower": null,
+          "upper": 16
+        }
+      ],
+      "rejected": [
+        {
+          "x": 1
+        },
+        0,
+        1,
+        "rejected",
+        "unknown",
+        null,
+        null
+      ],
+      "interval": [
+        "optimal",
+        true,
+        null,
+        "unknown",
+        {
+          "lower": null,
+          "upper": null
+        }
+      ]
+    },
+    "allocation": {
+      "shape": [
+        12,
+        35,
+        72,
+        []
+      ],
+      "changed": "E_SUPPORT",
+      "misuse": "E_TRANSFER",
+      "direct": [
+        [
+          14,
+          2
+        ],
+        1000,
+        15
+      ],
+      "routes": {
+        "unit_flow": [
+          "optimal",
+          [
+            14,
+            2
+          ],
+          [
+            14,
+            2
+          ]
+        ],
+        "omit_deadlines": [
+          "unknown",
+          [
+            10,
+            2
+          ],
+          null
+        ],
+        "restrict_routes": [
+          "feasible",
+          null,
+          [
+            18,
+            2
+          ]
+        ]
+      },
+      "ns": {
+        "source": 1329100,
+        "direct": 481628900,
+        "unit_flow/model": 19652600,
+        "unit_flow/solve": 2526000,
+        "unit_flow/check": 3776200,
+        "omit_deadlines/model": 28557200,
+        "omit_deadlines/solve": 3847400,
+        "omit_deadlines/check": 3642600,
+        "restrict_routes/model": 20969100,
+        "restrict_routes/solve": 2609200,
+        "restrict_routes/check": 4190600
+      }
+    },
+    "linear": {
+      "certificate": "1ed354c92676831eb5c024e4a7028946ebcbf394777c48107360e611bdf2389c",
+      "denied": "E_COMBINATION"
+    }
+  },
+  "results": {
+    "P4-01": {
+      "reason": "重放八份归档证书，独立穷举四个实例，要求所有并列解时等号界不能关闭证明",
+      "checks": {
+        "positive": [
+          {
+            "schedule-fast": [
+              {
+                "lower": 3,
+                "upper": 7
+              },
+              "feasible",
+              "open"
+            ],
+            "schedule-exact": [
+              {
+                "lower": 6,
+                "upper": 6
+              },
+              "optimal",
+              "open"
+            ],
+            "knapsack-fast": [
+              {
+                "lower": 12,
+                "upper": 27
+              },
+              "feasible",
+              "open"
+            ],
+            "knapsack-exact": [
+              {
+                "lower": 15,
+                "upper": 15
+              },
+              "optimal",
+              "open"
+            ],
+            "tsp-fast": [
+              {
+                "lower": 7,
+                "upper": 35
+              },
+              "feasible",
+              "open"
+            ],
+            "tsp-exact": [
+              {
+                "lower": 34,
+                "upper": 34
+              },
+              "optimal",
+              "open"
+            ],
+            "impossible-fast": [
+              {
+                "lower": null,
+                "upper": null
+              },
+              "infeasible",
+              "open"
+            ],
+            "impossible-exact": [
+              {
+                "lower": null,
+                "upper": null
+              },
+              "infeasible",
+              "open"
+            ]
+          },
+          {
+            "schedule-fast": [
+              {
+                "lower": 3,
+                "upper": 7
+              },
+              "feasible",
+              "open"
+            ],
+            "schedule-exact": [
+              {
+                "lower": 6,
+                "upper": 6
+              },
+              "optimal",
+              "open"
+            ],
+            "knapsack-fast": [
+              {
+                "lower": 12,
+                "upper": 27
+              },
+              "feasible",
+              "open"
+            ],
+            "knapsack-exact": [
+              {
+                "lower": 15,
+                "upper": 15
+              },
+              "optimal",
+              "open"
+            ],
+            "tsp-fast": [
+              {
+                "lower": 7,
+                "upper": 35
+              },
+              "feasible",
+              "open"
+            ],
+            "tsp-exact": [
+              {
+                "lower": 34,
+                "upper": 34
+              },
+              "optimal",
+              "open"
+            ],
+            "impossible-fast": [
+              {
+                "lower": null,
+                "upper": null
+              },
+              "infeasible",
+              "open"
+            ],
+            "impossible-exact": [
+              {
+                "lower": null,
+                "upper": null
+              },
+              "infeasible",
+              "open"
+            ]
+          }
+        ],
+        "negative": [
+          "E_COVERAGE",
+          "E_COVERAGE"
+        ],
+        "independent": [
+          [
+            {
+              "x": 0
+            },
+            {
+              "x": 1
+            }
+          ],
+          [
+            {
+              "x": 0
+            },
+            {
+              "x": 1
+            }
+          ]
+        ]
+      }
+    },
+    "P4-02": {
+      "reason": "背包分支与动态规划共用契约，逐点对照目标和解，单件重复使用触发断言",
+      "checks": {
+        "positive": [
+          {
+            "boxes": [
+              "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+              "execution_checked",
+              15,
+              [
+                1,
+                1,
+                0,
+                1,
+                0
+              ]
+            ],
+            "knapsack_dp": [
+              "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+              "execution_checked",
+              15,
+              [
+                1,
+                1,
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          {
+            "boxes": [
+              "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+              "execution_checked",
+              15,
+              [
+                1,
+                1,
+                0,
+                1,
+                0
+              ]
+            ],
+            "knapsack_dp": [
+              "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+              "execution_checked",
+              15,
+              [
+                1,
+                1,
+                0,
+                1,
+                0
+              ]
+            ]
+          }
+        ],
+        "negative": [
+          [
+            "E_ASSERT",
+            false
+          ],
+          [
+            "E_ASSERT",
+            false
+          ]
+        ],
+        "independent": [
+          3,
+          3
+        ]
+      }
+    },
+    "P4-03": {
+      "reason": "独立重算有理对偶约束和目标，最大化时只回传上界，错偏移与缺失映射均拒绝",
+      "checks": {
+        "positive": [
+          [
+            {
+              "lower": null,
+              "upper": 15
+            },
+            null
+          ],
+          [
+            {
+              "lower": null,
+              "upper": 15
+            },
+            null
+          ]
+        ],
+        "negative": [
+          [
+            "E_MAPPING",
+            "E_MISSING"
+          ],
+          [
+            "E_MAPPING",
+            "E_MISSING"
+          ]
+        ],
+        "independent": [
+          {
+            "rat": [
+              -15,
+              1
+            ]
+          },
+          {
+            "rat": [
+              -15,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "P4-04": {
+      "reason": "对照两条路线的完整邻域与全部定起点排列，局优点可严格劣于全局最优点",
+      "checks": {
+        "positive": [
+          [
+            [
+              0,
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              37,
+              35,
+              34
+            ],
+            5,
+            "proved",
+            "open"
+          ],
+          [
+            [
+              0,
+              2,
+              1,
+              4,
+              3
+            ],
+            [
+              37,
+              35,
+              34
+            ],
+            5,
+            "proved",
+            "open"
+          ]
+        ],
+        "negative": [
+          "E_SCOPE",
+          "E_SCOPE"
+        ],
+        "independent": [
+          [
+            [
+              0,
+              1,
+              3,
+              4,
+              2
+            ],
+            [
+              35
+            ],
+            5,
+            "proved",
+            "open"
+          ],
+          [
+            [
+              0,
+              1,
+              3,
+              4,
+              2
+            ],
+            [
+              35
+            ],
+            5,
+            "proved",
+            "open"
+          ]
+        ]
+      }
+    },
+    "P4-05": {
+      "reason": "复合恢复后在原契约重查，删恢复仅保留下界，近似损失保留偏移",
+      "checks": {
+        "positive": [
+          [
+            {
+              "lower": 43,
+              "upper": 43
+            },
+            {
+              "x": 1
+            },
+            [
+              20,
+              43
+            ],
+            "optimal"
+          ],
+          [
+            {
+              "lower": 43,
+              "upper": 43
+            },
+            {
+              "x": 1
+            },
+            [
+              20,
+              43
+            ],
+            "optimal"
+          ]
+        ],
+        "negative": [
+          [
+            {
+              "lower": 43,
+              "upper": null
+            },
+            null,
+            [
+              "lower"
+            ]
+          ],
+          [
+            {
+              "lower": 43,
+              "upper": null
+            },
+            null,
+            [
+              "lower"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            {
+              "lower": 43,
+              "upper": 49
+            },
+            {
+              "scale": {
+                "rat": [
+                  6,
+                  5
+                ]
+              },
+              "offset": {
+                "rat": [
+                  -13,
+                  5
+                ]
+              }
+            }
+          ],
+          [
+            {
+              "lower": 43,
+              "upper": 49
+            },
+            {
+              "scale": {
+                "rat": [
+                  6,
+                  5
+                ]
+              },
+              "offset": {
+                "rat": [
+                  -13,
+                  5
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "R23": {
+      "reason": "核对两步反向恢复，单向数据不能推出最优、等价或近似损失",
+      "checks": {
+        "positive": [
+          [
+            {
+              "lower": 43,
+              "upper": 43
+            },
+            {
+              "x": 1
+            },
+            [
+              20,
+              43
+            ],
+            "optimal"
+          ],
+          [
+            {
+              "lower": 43,
+              "upper": 43
+            },
+            {
+              "x": 1
+            },
+            [
+              20,
+              43
+            ],
+            "optimal"
+          ]
+        ],
+        "negative": [
+          [
+            "E_TRANSFER",
+            "E_TRANSFER",
+            "E_TRANSFER"
+          ],
+          [
+            "E_TRANSFER",
+            "E_TRANSFER",
+            "E_TRANSFER"
+          ]
+        ],
+        "independent": [
+          [
+            {
+              "lower": 43,
+              "upper": 49
+            },
+            {
+              "scale": {
+                "rat": [
+                  6,
+                  5
+                ]
+              },
+              "offset": {
+                "rat": [
+                  -13,
+                  5
+                ]
+              }
+            }
+          ],
+          [
+            {
+              "lower": 43,
+              "upper": 49
+            },
+            {
+              "scale": {
+                "rat": [
+                  6,
+                  5
+                ]
+              },
+              "offset": {
+                "rat": [
+                  -13,
+                  5
+                ]
+              }
+            }
+          ]
+        ]
+      }
+    },
+    "P4-06": {
+      "reason": "实际求解流模型并据守恒与容量枚举核价，后端浮点最优声明仅恢复可行点",
+      "checks": {
+        "positive": [
+          [
+            "sat",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "optimal",
+            {
+              "lower": 16,
+              "upper": 16
+            }
+          ],
+          [
+            "sat",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "optimal",
+            {
+              "lower": 16,
+              "upper": 16
+            }
+          ]
+        ],
+        "negative": [
+          [
+            {
+              "x": 1
+            },
+            0,
+            1,
+            "rejected",
+            "unknown",
+            null,
+            null
+          ],
+          [
+            {
+              "x": 1
+            },
+            0,
+            1,
+            "rejected",
+            "unknown",
+            null,
+            null
+          ]
+        ],
+        "independent": [
+          [
+            "reported_optimal",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "feasible",
+            {
+              "lower": null,
+              "upper": 16
+            }
+          ],
+          [
+            "reported_optimal",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "feasible",
+            {
+              "lower": null,
+              "upper": 16
+            }
+          ]
+        ]
+      }
+    },
+    "R33": {
+      "reason": "保留原始状态，取整后违反原约束或区间无法唯一恢复时均不签发解",
+      "checks": {
+        "positive": [
+          [
+            "reported_optimal",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "feasible",
+            {
+              "lower": null,
+              "upper": 16
+            }
+          ],
+          [
+            "reported_optimal",
+            true,
+            {
+              "f": [
+                3,
+                1,
+                2,
+                1,
+                3
+              ]
+            },
+            "feasible",
+            {
+              "lower": null,
+              "upper": 16
+            }
+          ]
+        ],
+        "negative": [
+          [
+            {
+              "x": 1
+            },
+            0,
+            1,
+            "rejected",
+            "unknown",
+            null,
+            null
+          ],
+          [
+            {
+              "x": 1
+            },
+            0,
+            1,
+            "rejected",
+            "unknown",
+            null,
+            null
+          ]
+        ],
+        "independent": [
+          [
+            "optimal",
+            true,
+            null,
+            "unknown",
+            {
+              "lower": null,
+              "upper": null
+            }
+          ],
+          [
+            "optimal",
+            true,
+            null,
+            "unknown",
+            {
+              "lower": null,
+              "upper": null
+            }
+          ]
+        ]
+      }
+    },
+    "P4-07": {
+      "reason": "重新生成分析证书与 P3 固定记录逐字节核对，复算六组有理组合，区分抽象点与具体执行",
+      "checks": {
+        "positive": [
+          [
+            "kernel_transfer_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            "open"
+          ],
+          [
+            "kernel_transfer_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            "open"
+          ]
+        ],
+        "negative": [
+          "E_COMBINATION",
+          "E_COMBINATION"
+        ],
+        "independent": [
+          [
+            3,
+            3,
+            8,
+            7,
+            8,
+            8
+          ],
+          [
+            3,
+            3,
+            8,
+            7,
+            8,
+            8
+          ]
+        ]
+      }
+    },
+    "R28": {
+      "reason": "精确流、无交期松弛、限路线分别回传双界、下界、上界，禁止反用受限模型",
+      "checks": {
+        "positive": [
+          {
+            "unit_flow": [
+              "optimal",
+              [
+                14,
+                2
+              ],
+              [
+                14,
+                2
+              ]
+            ],
+            "omit_deadlines": [
+              "unknown",
+              [
+                10,
+                2
+              ],
+              null
+            ],
+            "restrict_routes": [
+              "feasible",
+              null,
+              [
+                18,
+                2
+              ]
+            ]
+          },
+          {
+            "unit_flow": [
+              "optimal",
+              [
+                14,
+                2
+              ],
+              [
+                14,
+                2
+              ]
+            ],
+            "omit_deadlines": [
+              "unknown",
+              [
+                10,
+                2
+              ],
+              null
+            ],
+            "restrict_routes": [
+              "feasible",
+              null,
+              [
+                18,
+                2
+              ]
+            ]
+          }
+        ],
+        "negative": [
+          "E_TRANSFER",
+          "E_TRANSFER"
+        ],
+        "independent": [
+          [
+            [
+              14,
+              2
+            ],
+            1000,
+            15
+          ],
+          [
+            [
+              14,
+              2
+            ],
+            1000,
+            15
+          ]
+        ]
+      }
+    },
+    "R29": {
+      "reason": "记录原模型规模及各路线建模、求解、核验耗时，新增联动约束后旧匹配被拒绝",
+      "checks": {
+        "positive": [
+          [
+            12,
+            35,
+            72,
+            []
+          ],
+          [
+            12,
+            35,
+            72,
+            []
+          ]
+        ],
+        "negative": [
+          "E_SUPPORT",
+          "E_SUPPORT"
+        ],
+        "independent": [
+          {
+            "unit_flow": [
+              "optimal",
+              [
+                14,
+                2
+              ],
+              [
+                14,
+                2
+              ]
+            ],
+            "omit_deadlines": [
+              "unknown",
+              [
+                10,
+                2
+              ],
+              null
+            ],
+            "restrict_routes": [
+              "feasible",
+              null,
+              [
+                18,
+                2
+              ]
+            ]
+          },
+          {
+            "unit_flow": [
+              "optimal",
+              [
+                14,
+                2
+              ],
+              [
+                14,
+                2
+              ]
+            ],
+            "omit_deadlines": [
+              "unknown",
+              [
+                10,
+                2
+              ],
+              null
+            ],
+            "restrict_routes": [
+              "feasible",
+              null,
+              [
+                18,
+                2
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
