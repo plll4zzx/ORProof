@@ -337,6 +337,7 @@
       "tests.guarded_linux.LinuxGuard.test_data_links_drift_and_extra_fields"
     ],
     "S24": [
+      "tests.test_wire.Boundary.test_task_rejections_hide_input_paths_and_fields",
       "tests.test_agent.Agent.test_rejected_data_never_enters_diagnostics_history_or_explain",
       "tests.test_agent.Agent.test_host_failures_hide_private_paths_and_arguments",
       "tests.guarded_linux.LinuxGuard.test_redacted_worker_failure",

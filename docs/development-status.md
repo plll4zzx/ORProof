@@ -12,6 +12,8 @@
 
 [安全台账](#5-安全需求台账)另列 35 条安全要求，正式通过 0 项。适用项必须 100% 通过，不能折算成九层评分。
 
+**统一任务入口的错误输出。** 在宿主修复版 `69fb53a` 上，可信本地入口会把缺失路径、非法参数、未知键或错误的格式标识写入诊断。本分支限制[本地错误输出](guides/commands.md#260-编译修订和重放统一任务)。[输入边界反例](../tests/test_wire.py)核对标准输出、标准错误和失败后是否创建报告。54 项相关测试通过。与宿主修复版对照，六份任务和两次授权修订共八组非证明执行结果逐字段相同，八个拒绝场景仍定位到预期路径。成功报告和进程内异常仍包含获准读取的原始信息。不能据此推断所有通道均已脱敏，其他版本的完整回归与 Lean 执行记录也不计入本版签收。
+
 **M1 工作区诊断修复。** 在候选 `9ab37ba` 中，未知字段的合成标记进入拒绝诊断、`history` 和 `explain`，S24 未通过。本分支改为[脱敏诊断](guides/agent.md#2-版本与诊断)，将[拒绝请求负例](../tests/test_agent.py)列入必验清单。20 项 Agent 和输入边界测试通过，独立检查中三个响应通道、SQLite 和标准错误均未发现该标记。并发操作仅提交一次，撤销后重启仍保留已用额度。此结果限于普通工作区，其他诊断和导出通道须逐项复核。旧版验收结论和回归凭据不转入本分支。
 
 **宿主错误与分支搜索。** 普通工作区和分支搜索入口分别测试了不存在的文件和未识别参数。退出码分别为 1 和 2，输出中不含合成路径或参数标记，未创建状态库。分支搜索拒绝未知操作时检查点保持不变。重启测试期间修改受监控源码触发 `E_SCOPE`。冻结源码后重新运行 46 项专项测试，全部通过。后续仍须重采通用用例、Linux 专项及完整回归，逐项审阅副作用。
@@ -525,7 +527,7 @@ Table 5-1-5. 数据安全与隐私。
 | S21 | 数据准入 | M1 | [test_grant_scope_and_dates](../tests/test_guarded.py)、[test_data_links_drift_and_extra_fields](../tests/guarded_linux.py) | 复核独立授权来源、字段必要性和动态撤权 | 待验收 |
 | S22 | 数据隔离 | M3 | 待补 | 用两组隔离身份核对共享存储 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
-| S24 | 日志最小化 | M1 | [test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | 普通工作区拒绝诊断已复测，复核宿主日志保管和其他导出通道的原文残留 | 待验收 |
+| S24 | 日志最小化 | M1 | [test_task_rejections_hide_input_paths_and_fields](../tests/test_wire.py)、[test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | 普通工作区和任务入口的拒绝诊断已复测，待核对宿主保管及导出行为 | 待验收 |
 | S25 | 保留与删除 | M5 | 待补 | 核对删除、备份恢复和证据失效 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
@@ -609,7 +611,7 @@ check(read("requirements"), read("development-status"), read("implementation-pla
 
 ### 5.3 M1 的本地复核范围
 
-**当前基线。** [复核清单](../checks/m1.json)包含 139 个不同的测试，其中 100 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
+**当前基线。** [复核清单](../checks/m1.json)包含 140 个不同的测试，其中 101 个列在 M1 安全台账中。一项测试可同时覆盖多个能力层。用[汇总命令](guides/commands.md#264-汇总-m1-核验记录)重建包含用例标识、预期行为、版本及实际状态的索引。合并时可附完整回归文件及独立保存的摘要。核验器重新发现三组测试，逐项比对 52 条需求、38 个工作包与两份 F0 回执。缺少回归时保留 `full_regression`。分数、权限、需求和工作包的实际验收与独立复核仍须另行登记。更改文档或候选源码后重新采集，不能把旧摘要对应的报告并入新版本。
 
 **2026-12-20，使用[受限核验基线](legacy/README.md#35-受限核验入口基线)。** 在干净副本中核对 555 个受保护文件。当时的安全台账引用了 23 个 Python 用例，全部通过。Windows 逐项运行其中 18 个，另外 5 个见 [Linux 集成测试](../tests/guarded_linux.py)。[受限核验命令](guides/commands.md#263-在受限环境中核验实例)在 WSL 2 的 Ubuntu 中运行 4 个跨平台用例和 5 个 Linux 用例。两组存在交集，不能直接相加。调度和背包的独立重放均匹配原始证据。篡改证据、错误来源、字段越界和输出泄漏标记均按预期处理。
 

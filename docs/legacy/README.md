@@ -680,9 +680,9 @@ python -B -m unittest tests.test_p7_relocation tests.test_cover_discovery tests.
 
 ## 61. 工作区请求拒绝诊断
 
-[拒绝诊断清单](../../tests/p7/p7-agent-privacy.lock.json)仍保护 654 项。四处修改涉及普通工作区的拒绝响应、请求保密和修复测试、S24 必验清单以及计数测试。[版本对照](../../tests/p7/relocation.py)逐项检查新摘要后重建上一版清单。[当前清单](../../checks/p7.lock.json)另记录普通与分支搜索宿主的启动错误和拒绝诊断修复，变更七项。原候选 `9ab37ba` 的失败记录保留在复核分支，修复分支仍须独立验收。
+[拒绝诊断清单](../../tests/p7/p7-agent-privacy.lock.json)仍保护 654 项。四处修改涉及普通工作区的拒绝响应、请求保密和修复测试、S24 必验清单以及计数测试。[版本对照](../../tests/p7/relocation.py)逐项检查新摘要后重建上一版清单。[宿主清单](../../tests/p7/p7-agent-host.lock.json)另记录普通与分支搜索宿主的启动错误和拒绝诊断修复，变更七项。[本地任务诊断清单](../../checks/p7.lock.json)核对任务入口、输入边界测试、验收清单和计数测试的四项变化，原宿主清单可从摘要对照逐项重建。原候选 `9ab37ba` 的失败记录保留在复核分支，修复分支仍须独立验收。
 
 ```powershell
-python -B -m checks.freeze --expect 6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb
+python -B -m checks.freeze --expect 6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a
 python -B -m unittest tests.test_agent tests.test_wire tests.test_m1 tests.test_p7_relocation tests.test_traceability
 ```

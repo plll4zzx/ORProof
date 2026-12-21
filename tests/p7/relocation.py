@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
+CURRENT = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
+AGENT_HOST_PIN = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
 PRIVACY_PIN = "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
 DISCOVERY_PIN = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
 REGLOG_PIN = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
@@ -126,7 +127,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "0e4a0b40f8dc320970bcfd8f6b4ad1bdb89168b2c1687ea08199fabb99947cac"
+    "4dd2890e3dadfa19d87d0a93554304557361e6230f51a9d1b5a30bdf5085a535"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1536,7 +1537,36 @@ HOST_DIAGNOSTIC_EDITS = {
 }
 
 
+TASK_DIAGNOSTIC_EDITS = {
+    "checks/m1.json": [
+        "211c7fae483295b16d9fe3bcff3c587e10d8985006cb999745feb76928adb48a",
+        "baf439c19b4bb735ed42128cc9322269474403ec178e0f3b5545402409ba9c57"
+    ],
+    "frontends/task.py": [
+        "d40cf4d3622a26dba76d72adce607ca3f08e3674de42a06e9f5355bfbb38cf36",
+        "06fe1fedd0012787ee01daf31f453839a3626b3976f4e8acccd7515f5606e7a7"
+    ],
+    "tests/test_m1.py": [
+        "733fed92129aa3304d2bf164184287a27b45232a758aada2c1966433af502263",
+        "e03e98226813fd3122dc847898a69f7693908de270d5aa0512d5f2fd98251332"
+    ],
+    "tests/test_wire.py": [
+        "9520c38d22cd09fa2aa810045ab43563e83b0b776b0b55d9ef1dd15027ef835a",
+        "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
+    ]
+}
+
+
+def agent_host_inventory(files):
+    previous = dict(files)
+    for name, (old, new) in TASK_DIAGNOSTIC_EDITS.items():
+        require(previous.get(name) == new, "/task-diagnostics/"+name, "unreviewed task diagnostic change")
+        previous[name] = old
+    return previous
+
+
 def privacy_inventory(files):
+    files = agent_host_inventory(files)
     previous = dict(files)
     for name, (old, new) in HOST_DIAGNOSTIC_EDITS.items():
         require(previous.get(name) == new, "/agent-host/"+name, "missing or changed host diagnostic policy")

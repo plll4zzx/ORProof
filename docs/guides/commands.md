@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb
+python -B -m checks.freeze --expect 6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a
 ```
 
 ## 2. 当前开发入口
@@ -787,6 +787,8 @@ python -B -m unittest -v tests.test_strict_bound
 
 ### 2.60 编译修订和重放统一任务
 
+在可信本地环境中，`frontends.task` 成功时仍返回完整任务结果。失败诊断只包含 `code`、`path` 和 `redacted`。未知键、重复键和自定义标识符不会作为定位信息返回。按结构前缀在本地原文中排查，例如 `/imports` 表示检查导入清单。文件或运行时错误返回 `open` 和异常类别。非法参数以退出码 2 在标准错误中返回 `E_ARGUMENT`。进程内调用仍能得到完整的 `Diagnostic`，不得把原始异常或成功报告直接转发到外部系统。
+
 [输入限额](../../core/wire.py)按每份 UTF-8 文件或每条消息分别计算，根值深度为 1。对象键不计节点，容器及其每个值各计 1 个。超过限额返回 `E_BUDGET`。请按诊断路径缩小对应输入，保留原契约和证书内容。
 
 Table 2-60-1. 统一入口使用的输入上限。
@@ -977,7 +979,7 @@ export ORPROOF_LINUX_LEAN
 
 [用例清单](../../checks/m1.json)将九层的正反例、主责需求和关联工作包分别登记，另列 17 项安全要求的测试。运行[核验器](../../checks/m1.py)前按第 1 节核对冻结摘要。使用同一干净副本，或内容一致的两个干净副本。把 `ORPROOF_BASELINE` 设为独立保存的摘要。报告保存在 `.tools` 或仓库之外的空闲路径，已有报告不会被覆盖。以下两组命令只面向可信测试环境。
 
-**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 130 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
+**通用用例。** 在具备项目依赖及 Lean 工具链的环境执行。预计运行 131 项，包含旧入口对照、两题修订与冷重放、七类扩展、共同排程、单位、公理审查、撤销及重验失败。
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .tools | Out-Null
