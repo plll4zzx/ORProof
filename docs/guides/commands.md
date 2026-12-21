@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756
+python -B -m checks.freeze --expect 995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -836,10 +836,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#65-整数向量的-mathlib-极值复核)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#66-增量和冷启动的资源观测)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
+$pin = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -906,6 +906,20 @@ python -B -m unittest -v tests.test_revision tests.test_local_proofs
 **核对实际复用。** 调度的第二次运行应复用 14 条引理，重验 1 条。背包应复用 24 条，重验 2 条。冷重放每次分别重验 15 条和 26 条。检查保存的 `history[0].local.changed` 可定位变化的路径和所依赖的源码。`proof.local.status=local_only` 只覆盖[列明的局部命题](../language/proofs.md#10-局部引理与失效范围)。
 
 **重算执行事件。** 对表格和贪心扫描任务使用 [`--require-trace-proof`](../examples/knapsack.md#8-执行正确的程序也可能给出次优解)。该选项包含 `--prove`。必须同时查看 `proof.structured_trace.guarantee` 与 `proof.status`。扫描示例的执行证明通过，最优契约被反驳。超出[支持范围](../language/proofs.md#14-执行事件与求解保证)或漏审声明时命令失败。
+
+**比较同一修订的两种核验成本。** [观测入口](../../checks/task_cost.py)适用于可信本地环境中的直接整数向量任务，需要访问本次工作进程及其子进程的内存统计。依赖只用于观测。先构建 Lean 库，减少首次构建对测量的影响。
+
+```powershell
+python -m pip install --only-binary=:all: psutil==7.2.2
+python -B -c "from formal import kernel; kernel.lake(kernel.ROOT, 'build', 'ORProof.VectorTask').check_returncode()"
+foreach ($name in "schedule", "pack") {
+    $file = Join-Path ".tools" ("cost-$name-" + [Guid]::NewGuid() + ".json")
+    python -B -m checks.task_cost "examples/tasks/$name.json" --changes "examples/tasks/$name-changes.json" --output $file
+    Get-Content -Raw $file | ConvertFrom-Json | Select-Object status, comparisons, attempts
+}
+```
+
+`comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
 ### 2.61 核对共同排程
 

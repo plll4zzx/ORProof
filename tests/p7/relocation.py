@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
+CURRENT = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
+ORDER_PIN = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
 VECTOR_DOMAIN_PIN = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
 DOMAIN_PIN = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
 HANDOFF_PIN = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
@@ -132,7 +133,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "9649b4d7e08c4e396b653f8b2ad5a6d21c94967d46c865de878571fb516658df"
+    "4ca2c51f99bb6a7887aea8bc6ab036df7ef01af3cecd7ef8b988fb7ef620c7d1"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1742,8 +1743,21 @@ ORDER_SOURCES = {
 }
 
 
-def vector_domain_inventory(files):
+COST_SOURCES = {
+    "checks/task_cost.py": "402328aeca404c9b818b4a771c8ffc239e57003a431facc8dd5d0b2dc016e424",
+    "tests/test_task_cost.py": "5b5467be95045d81a941c2380f316eb0d6b28b24ecfa41fb9ffa88cc3bc414ab"
+}
+
+
+def order_inventory(files):
     previous = dict(files)
+    for name, expected in COST_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/task-cost/"+name, "missing or changed cost source")
+    return previous
+
+
+def vector_domain_inventory(files):
+    previous = order_inventory(files)
     for name, expected in ORDER_SOURCES.items():
         require(previous.pop(name, None) == expected, "/vector-order/"+name, "missing or changed order source")
     return previous

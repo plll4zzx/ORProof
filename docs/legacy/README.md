@@ -718,9 +718,18 @@ python -B -m unittest tests.test_revision tests.test_dimensions tests.test_audit
 
 ## 65. 整数向量的 Mathlib 极值复核
 
-[极值复核清单](../../checks/p7.lock.json)保护 772 项。与[上一版清单](../../tests/p7/p7-vector-domains.lock.json)相比，增加[桥接定理](../../formal/bridge/VectorOrder.lean)、[复核器](../../checks/vector_order.py)、[回执测试](../../tests/test_vector_order.py)和[带 Mathlib 的专项测试](../../tests/mathlib_order.py)。[版本对照](../../tests/p7/relocation.py)逐项核对这四个摘要后重建上版清单。原任务回执未变，附加复核另存证据。
+[极值复核清单](../../tests/p7/p7-vector-order.lock.json)保护 772 项。与[上一版清单](../../tests/p7/p7-vector-domains.lock.json)相比，增加[桥接定理](../../formal/bridge/VectorOrder.lean)、[复核器](../../checks/vector_order.py)、[回执测试](../../tests/test_vector_order.py)和[带 Mathlib 的专项测试](../../tests/mathlib_order.py)。[版本对照](../../tests/p7/relocation.py)逐项核对这四个摘要后重建上版清单。原任务回执未变，附加复核另存证据。
 
 ```powershell
 python -B -m checks.freeze --expect a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756
 python -B -m unittest tests.test_vector_order tests.mathlib_order tests.test_p7_relocation
+```
+
+## 66. 增量和冷启动的资源观测
+
+[资源观测清单](../../checks/p7.lock.json)保护 774 项。相对[极值复核清单](../../tests/p7/p7-vector-order.lock.json)新增[对照入口](../../checks/task_cost.py)和[观测测试](../../tests/test_task_cost.py)。[迁移核对](../../tests/p7/relocation.py)要求两处新增内容匹配后才能还原旧清单。未改变程序和证明缓存逻辑。按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)生成新报告，执行成本不进入证明身份。
+
+```powershell
+python -B -m checks.freeze --expect 995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651
+python -B -m unittest tests.test_task_cost tests.test_p7_relocation
 ```
