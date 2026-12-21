@@ -772,9 +772,18 @@ python -B -m unittest tests.test_measurements tests.test_production tests.test_d
 
 ## 71. 跨平台重新核验分支证明
 
-[平台复核清单](../../checks/p7.lock.json)保护 790 项。相对[观测记录清单](../../tests/p7/p7-measurements.lock.json)新增[重建入口](../../checks/branch_platform.py)和[重建测试](../../tests/test_branch_platform.py)。[迁移核对](../../tests/p7/relocation.py)核对两处新增项，原始分支核验器、严格重放断言和 Windows 回执均保持原样。新证据使用[独立目录](../guides/commands.md#252-按原目标选择整数分支)。
+[平台复核清单](../../tests/p7/p7-platform.lock.json)保护 790 项。相对[观测记录清单](../../tests/p7/p7-measurements.lock.json)新增[重建入口](../../checks/branch_platform.py)和[重建测试](../../tests/test_branch_platform.py)。[迁移核对](../../tests/p7/relocation.py)核对两处新增项，原始分支核验器、严格重放断言和 Windows 回执均保持原样。新证据使用[独立目录](../guides/commands.md#252-按原目标选择整数分支)。
 
 ```powershell
 python -B -m checks.freeze --expect 8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5
 python -B -m unittest tests.test_branch_platform tests.test_p7_relocation
+```
+
+## 72. 独立复核成本报告
+
+[成本复核清单](../../checks/p7.lock.json)保护 792 项。相对[平台复核清单](../../tests/p7/p7-platform.lock.json)新增[独立复核器](../../checks/cost_review.py)和[反例](../../tests/test_cost_review.py)。[迁移核对](../../tests/p7/relocation.py)要求两个文件逐项匹配。该版本在调度和背包的直接读取与工作进程之间检出单位标签顺序差异。保留拒绝结论，重新测量需另建报告。
+
+```powershell
+python -B -m checks.freeze --expect 8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931
+python -B -m unittest tests.test_cost_review tests.test_task_cost tests.test_p7_relocation
 ```
