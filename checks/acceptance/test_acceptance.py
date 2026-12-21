@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import __main__ as cli, candidate, decision, interfaces, oracle, probes
+from . import __main__ as cli, agent_checks, candidate, decision, interfaces, oracle, probes
 
 
 class Acceptance(unittest.TestCase):
@@ -23,6 +23,7 @@ class Acceptance(unittest.TestCase):
         cls.observations = interfaces.check(cls.root, cls.bundle)
         cls.observations["legacy"] = interfaces.compatibility(cls.root)
         cls.observations["rejections"] = probes.run(cls.root, cls.bundle)
+        cls.observations["agent"] = agent_checks.run(cls.root)
 
     def decide(self, source, tasks, review=None):
         return decision.decide(source, tasks, review, observations=self.observations)
@@ -69,13 +70,15 @@ class Acceptance(unittest.TestCase):
         result = self.decide(self.source, self.tasks)
         self.assertEqual(result["tests"], {"passed":137})
         self.assertEqual(len(result["items"]), 140)
-        self.assertEqual(result["status"], "PENDING")
-        self.assertEqual(result["counts"], {"PENDING":137, "PASSED":3})
+        self.assertEqual(result["status"], "FAILED")
+        self.assertEqual(result["counts"], {"PENDING":136, "PASSED":3, "FAILED":1})
         for key in ("D01","D02","D03"):
             self.assertEqual(result["items"][key]["status"], "PASSED")
         self.assertEqual(result["items"]["D04"]["status"], "PENDING")
         self.assertIsNone(result["items"]["L01"]["score"])
-        self.assertEqual(result["safety"], {"PENDING":35})
+        self.assertEqual(result["safety"], {"PENDING":34, "FAILED":1})
+        self.assertEqual(result["items"]["S24"]["status"], "FAILED")
+        self.assertEqual(result["agent"]["leaks"], dict(diagnostic=True, history=True, explain=True, journal=False))
         self.assertEqual(sum(t["points"] for t in self.tasks.values()), 2080)
         self.assertEqual(self.tasks["schedule-longest"]["status"], "refuted")
         self.assertEqual([self.tasks["periods-"+s]["common"] for s in ("ab","bc")], [0,1])
@@ -181,20 +184,24 @@ class Acceptance(unittest.TestCase):
         self.sheet["items"]["D02"] = self.item("delivery", "FAILED")
         self.assertEqual(self.check()["status"], "FAILED")
         self.sheet["items"]["D02"] = self.item("delivery", "INVALIDATED")
-        self.assertEqual(self.check()["status"], "INVALIDATED")
+        self.assertEqual(self.check()["items"]["D02"]["status"], "INVALIDATED")
 
     def test_policy_only_synthetic_scope(self):
         source = dict(self.source, commit="synthetic", regression={"fixture":True})
         sheet = decision.template(source)
         for key, rule in decision.inventory(source).items():
             sheet["items"][key] = self.item(rule["kind"], "PASSED" if rule["mandatory"] else "NOT_APPLICABLE")
-        result = self.decide(source, self.tasks, self.review(sheet))
+        blocked = self.decide(source, self.tasks, self.review(sheet))
+        self.assertEqual(blocked["items"]["S24"]["status"], "FAILED")
+        clean = deepcopy(self.observations)
+        clean["agent"]["leaks"] = dict.fromkeys(clean["agent"]["leaks"], False)
+        result = decision.decide(source, self.tasks, self.review(sheet), observations=clean)
         self.assertEqual(result["status"], "PASSED")
         self.assertEqual(result["safety"], {"PASSED":17, "NOT_APPLICABLE":18})
         self.assertEqual(result["items"]["L01"]["score"], 4)
         del sheet["items"]["L01"]["observations"]["independent"]
         sheet["items"]["L01"]["status"] = "FAILED"
-        result = self.decide(source, self.tasks, self.review(sheet))
+        result = decision.decide(source, self.tasks, self.review(sheet), observations=clean)
         self.assertEqual(result["status"], "FAILED")
         self.assertEqual(result["items"]["L01"]["score"], 3)
 
@@ -204,6 +211,7 @@ class Acceptance(unittest.TestCase):
                 patch.object(cli, "inspect_candidate", return_value=self.source), \
                 patch.object(interfaces, "check", return_value=dict(self.observations)), \
                 patch.object(interfaces, "compatibility", return_value=self.observations["legacy"]), \
+                patch.object(agent_checks, "run", return_value=self.observations["agent"]), \
                 patch.object(cli, "probe", return_value=self.observations["rejections"]), redirect_stdout(StringIO()):
             self.assertEqual(cli.main(["release","M1","--output",str(dest)]), 2)
             self.assertFalse(dest.exists())

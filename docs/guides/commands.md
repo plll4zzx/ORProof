@@ -1053,6 +1053,8 @@ python -B -X utf8 -m checks.acceptance verify M1 --rerun .tools/m1-fresh --outpu
 
 [独立枚举](../../checks/acceptance/oracle.py)从原始输入复算调度、背包与共同排程的有限实例结论。[入口对照](../../checks/acceptance/interfaces.py)重新编译改名后的任务、检查七类扩展的能力缺口并重放旧命令。[拒绝检查](../../checks/acceptance/probes.py)记录错误位置、进程 CPU 时间和 Python 审计钩子观察到的写入与外部调用。钩子只覆盖指定调用期间的部分事件，无法证明整个宿主无副作用。
 
+**查看阻断原因。** 当前候选的 `agent.leaks` 记录一个合成标记能否从请求诊断、历史、解释和 SQLite 中取回。[工作区复核](../../checks/acceptance/agent_checks.py)仅输出标记摘要和各通道判断。发现标记时强制将 S24 记为失败，复核记录不能覆盖此结果。另检查并发写入、版本冲突、撤销及重启后的剩余额度。
+
 **正式复核。** 运行主体、标准输出及退出码由可信运行端按第 2.64.1 节保管。复核端确认成功退出，使用独立取得的三个值和候选报告。先生成与完整回归绑定的空白记录。复核者完成记录并独立交付其文件摘要后，再执行后两条命令。
 
 ```powershell

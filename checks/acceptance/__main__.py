@@ -7,7 +7,7 @@ import sys
 from zipfile import BadZipFile
 
 from .candidate import checkout, inspect_candidate
-from . import interfaces
+from . import agent_checks, interfaces
 from .decision import decide, template
 from .oracle import read_bundle, verify_tasks
 from .probes import run as probe
@@ -21,6 +21,7 @@ def evaluate(args):
         tasks = verify_tasks(root, bundle)
         observations = interfaces.check(root, bundle)
         observations["rejections"] = probe(root, bundle)
+        observations["agent"] = agent_checks.run(root)
         observations["legacy"] = interfaces.compatibility(root)
         if args.rerun:
             collect(root, args.rerun)

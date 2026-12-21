@@ -148,6 +148,10 @@ def decide(source, tasks, review=None, *, observations):
     require(digest(json.dumps(tasks, sort_keys=True, allow_nan=False).encode()) == TASK_RESULT,
             "incomplete or changed task results")
     stable = dict(observations)
+    agent = stable.pop("agent")
+    leaks = agent["leaks"]
+    require(set(leaks) == {"diagnostic","history","explain","journal"} and
+            all(type(v) is bool for v in leaks.values()), "agent redaction coverage")
     stable["rejections"] = {}
     for key, record in observations["rejections"].items():
         require(type(record["cpu_ns"]) is int and record["cpu_ns"] >= 0, "invalid measured cost")
@@ -191,6 +195,10 @@ def decide(source, tasks, review=None, *, observations):
             row.update(status="FAILED", reason="候选版本的必验用例没有全部通过")
             if rule["kind"] == "layer":
                 row["score"] = None
+        if key == "S24" and any(leaks.values()):
+            row.update(status="FAILED", reason="被拒请求的合成标记在以下位置可见 " +
+                       "、".join(k for k,v in leaks.items() if v), evidence="agent.leaks",
+                       counterexample="checks.acceptance.agent_checks")
         results[key] = dict(row, title=rule["title"], kind=rule["kind"], mandatory=rule["mandatory"])
     results["regression"] = dict(kind="regression", title="全量回归和审计日志", mandatory=True,
                                  status="PASSED" if source["regression"] else "PENDING",
