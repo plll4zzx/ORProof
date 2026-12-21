@@ -1072,59 +1072,59 @@ python -B -X utf8 -m checks.acceptance release M1 @audit --review .tools/m1-revi
 
 #### 2.64.3 复核修复提交
 
-在 `review/m1-495e294` 分支运行。需要本地 Git 中的 `9ab37ba`、`f07f155`、`69fb53a` 和 `495e294` 四个提交。[版本复核程序](../../checks/acceptance/migration.py)逐次核对源码、旧清单和新增用例。主入口不指定版本时仍复核第 2.64.2 节的原候选。
+在 `review/m1-bcee359` 分支运行。需要本地 Git 中的 `9ab37ba`、`f07f155`、`69fb53a`、`495e294` 和 `bcee359` 五个提交。[版本复核程序](../../checks/acceptance/migration.py)逐次核对源码、旧清单和新增用例。主入口不指定版本时仍复核第 2.64.2 节的原候选。
 
 下列第一条命令在临时副本中执行 S11、S15 的登记测试和独立工作区检查。另用[六个合成反例](../../checks/acceptance/privacy.py)检查任务命令的退出码、输出通道、脱敏诊断和报告文件。第二条命令重新执行六份任务并冷重放，需 Lean。输出目录必须尚未存在。独立保管成功退出时输出的任务摘要 `digest`。
 
 ```powershell
-python -B -X utf8 -m checks.acceptance.controls --task-repair --output .tools/workspace-495e294.json
-python -B -X utf8 -m checks.acceptance.replay --task-repair .tools/tasks-495e294
+python -B -X utf8 -m checks.acceptance.controls --client-repair --output .tools/workspace-bcee359.json
+python -B -X utf8 -m checks.acceptance.replay --client-repair .tools/tasks-bcee359
 ```
 
-在 `495e294` 的干净副本中，使用该提交的冻结摘要，按第 2.64 节分别运行 131 条通用用例和 9 条 Linux 用例。将 `portable.json`、`linux.json` 和合并结果 `combine.json` 存放在同一目录。复核端从运行端独立取得合并时输出的对象摘要 `ORPROOF_COMBINE_DIGEST` 和任务摘要 `ORPROOF_TASK_DIGEST`。下列命令的回执目录为示例。
+在 `bcee359` 的干净副本中，使用冻结摘要 `c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d`，按第 2.64 节分别运行 132 条通用用例和 9 条 Linux 用例。将 `portable.json`、`linux.json` 和合并结果 `combine.json` 存放在同一目录。复核端从运行端独立取得合并时输出的对象摘要 `ORPROOF_COMBINE_DIGEST` 和任务摘要 `ORPROOF_TASK_DIGEST`。下列命令的回执目录为示例。
 
 ```powershell
-$repair = @('--task-repair', '.tools/suite-495e294', $env:ORPROOF_COMBINE_DIGEST, '--task-runs', '.tools/tasks-495e294', $env:ORPROOF_TASK_DIGEST)
-python -B -X utf8 -m checks.acceptance inspect M1 @repair --output .tools/inspection-495e294.json
+$repair = @('--client-repair', '.tools/suite-bcee359', $env:ORPROOF_COMBINE_DIGEST, '--task-runs', '.tools/tasks-bcee359', $env:ORPROOF_TASK_DIGEST)
+python -B -X utf8 -m checks.acceptance inspect M1 @repair --output .tools/inspection-bcee359.json
 python -B -X utf8 -m unittest checks.acceptance.test_repair checks.acceptance.test_acceptance
 ```
 
 也可用 `--rerun` 指定新的目录当场重跑，不能与 `--task-runs` 同用。缺少同版任务回执时，D02 和 D03 保持待验收。完整回归、复核记录及签收仍按第 2.64.2 节执行，每条命令都要带上同一组 `@repair` 参数及修复版的独立凭据。六个合成反例通过只能说明这些路径已脱敏，不能单独签收 S24。
 
-**复现旧版。** 对照 `69fb53a` 时，前两条命令去掉 `--task-repair` 并另选输出路径。主入口改用 `--repaired` 和该版本的 130 条通用用例、9 条 Linux 用例及独立任务记录。两个版本选项互斥。旧版工作区检查可通过，但六项任务诊断会返回合成标记，当前检查命令因此以非零状态退出。历史工作区记录对应复核程序 `7248b0f`。
+**复现旧版。** 对照 `495e294` 时，工作区、任务重放和主入口改用 `--task-repair`，输入与审计命令去掉 `--client-repair`。另选目录，使用该版的 131 条通用用例和 9 条 Linux 用例。该版的两项客户端失败阻止签收。对照 `69fb53a` 时，前两条命令去掉 `--client-repair` 并另选输出路径。主入口改用 `--repaired` 和该版本的 130 条通用用例、9 条 Linux 用例及独立任务记录。各版本选项互斥。旧版工作区检查可通过，但六项任务诊断会返回合成标记，当前检查命令因此以非零状态退出。历史工作区记录对应复核程序 `7248b0f`。
 
-**核对局部证明。** `495e294` 的任务记录也可以使用归档文件 `checks/acceptance/evidence/495e294/tasks.zip`，替换 `--task-runs` 后的目录。仍须使用运行端独立提供的任务摘要。核验器检查归档字节、候选标识与 25 条记录，并从已冻结的源码独立计算局部命题、定理名和模块摘要所依赖的标识。旧环境的记录不能作为本版证据。分支客户端的已知失败仍阻止签收。
+**核对局部证明。** `bcee359` 的任务记录也可以使用归档文件 `checks/acceptance/evidence/bcee359/tasks.zip`，替换 `--task-runs` 后的目录。仍须使用运行端独立提供的任务摘要。核验器检查归档字节、候选标识与 25 条记录，并从已冻结的源码独立计算局部命题、定理名和模块摘要所依赖的标识。旧环境的记录不能作为本版证据。不同版本的归档即使实例结果相同也不能混用。
 
 #### 2.64.4 复核输入边界与授权
 
-在 `review/m1-495e294` 分支运行[输入复核程序](../../checks/input_review.py)。程序从 Git 提取 `495e294` 到临时目录，核对冻结清单，执行 S13、S16 的 9 项登记测试，再分别核对程序注释、报告重放、请求流和文件边界。输出文件必须尚未存在。成功退出后，独立保存标准输出的 `sha256`，供复核端使用。
+在 `review/m1-bcee359` 分支运行[输入复核程序](../../checks/input_review.py)。程序从 Git 提取 `bcee359` 到临时目录，核对冻结清单，执行 S13、S16 的 9 项登记测试，再分别核对程序注释、报告重放、请求流和文件边界。输出文件必须尚未存在。成功退出后，独立保存标准输出的 `sha256`，供复核端使用。
 
 ```powershell
-python -B -X utf8 -m checks.input_review --output .tools/inputs-495e294.json
+python -B -X utf8 -m checks.input_review --client-repair --output .tools/inputs-bcee359.json
 python -B -X utf8 -m unittest checks.test_input_review
 ```
 
 取得第 2.64.3 节的同版合并回执和任务重放摘要，以及第 2.64.2 节的同版完整回归凭据后，生成空白复核记录。将独立取得的摘要设为 `ORPROOF_INPUT_REVIEW_SHA256`。第二条命令仅填写 S13、S16，输出新文件。证据须保存在新文件所在目录或其子目录内。
 
 ```powershell
-python -B -X utf8 -m checks.acceptance inspect M1 @repair @audit --template --output .tools/template-495e294.json
-python -B -X utf8 -m checks.input_ledger --template .tools/template-495e294.json --evidence .tools/inputs-495e294.json $env:ORPROOF_INPUT_REVIEW_SHA256 --output .tools/partial-495e294.json
+python -B -X utf8 -m checks.acceptance inspect M1 @repair @audit --template --output .tools/template-bcee359.json
+python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --output .tools/partial-bcee359.json
 ```
 
-[填表程序](../../checks/input_ledger.py)核对来源版本、清单编号、登记测试、预期行为和实测副作用。缺项、跳过、摘要不符或已有复核结论时拒绝填表。同一安全项的各个观察字段共享一次测量，不重复累计用时。完整回归由最终核验器单独判定。复核者仍需核对其余条目并按第 2.64.2 节独立交付完整记录摘要。
+[填表程序](../../checks/input_ledger.py)从模板确定提交，核对输入与审计记录的来源版本、命令、清单编号、登记测试、预期行为和实测副作用。缺项、跳过、摘要不符或已有复核结论时拒绝填表。同一安全项的各个观察字段共享一次测量，不重复累计用时。完整回归由最终核验器单独判定。复核者仍需核对其余条目并按第 2.64.2 节独立交付完整记录摘要。
 
 #### 2.64.5 复核回归审计
 
-[审计复核程序](../../checks/audit_review.py)在 `495e294` 临时副本中执行 S35 登记用例，再输入错误基线。程序按预定清单重建事件和报告，通过另一个进程复核。成功时 `S35` 为 `PASSED`，试验本身为 `aborted`，里程碑仍为 `open`。保留输出的独立摘要供复核者使用。
+[审计复核程序](../../checks/audit_review.py)在 `bcee359` 临时副本中执行 S35 登记用例，再输入错误基线。程序按预定清单重建事件和报告，通过另一个进程复核。成功时 `S35` 为 `PASSED`，试验本身为 `aborted`，里程碑仍为 `open`。保留输出的独立摘要供复核者使用。
 
 ```powershell
-python -B -X utf8 -m checks.audit_review --output .tools/audit-495e294.json
+python -B -X utf8 -m checks.audit_review --client-repair --output .tools/audit-bcee359.json
 ```
 
 如需合并 S13、S16 和 S35，使用第 2.64.4 节的空白模板，另选新的输出文件。将审计试验的外部摘要设为 `ORPROOF_AUDIT_REVIEW_SHA256`。完整回归日志仍按第 2.64.1 节单独核对。
 
 ```powershell
-python -B -X utf8 -m checks.input_ledger --template .tools/template-495e294.json --evidence .tools/inputs-495e294.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-495e294.json $env:ORPROOF_AUDIT_REVIEW_SHA256 --output .tools/partial-audit-495e294.json
+python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-bcee359.json $env:ORPROOF_AUDIT_REVIEW_SHA256 --output .tools/partial-audit-bcee359.json
 ```
 
 ### 2.65 重放三类算法修改

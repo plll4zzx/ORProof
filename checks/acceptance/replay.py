@@ -11,26 +11,28 @@ FILES = {task+suffix for task in TASKS for suffix in ("","-index","-run","-repla
 
 def transcript(directory, commit):
     if directory.is_file():
-        from . import migration, oracle, rebinding
-        if commit!=migration.TASK_FIX:
-            raise ValueError("task repair archive on different candidate")
-        rows = oracle.pinned_bundle(directory,rebinding.TASK_ARCHIVE)
+        from . import oracle, rebinding
+        rows = oracle.pinned_bundle(directory,rebinding.archive_pin(commit))
     else:
         paths = list(directory.glob("*.json"))
         if {p.stem for p in paths} != FILES or len(paths) != len(FILES):
             raise ValueError("replay requires exactly 25 records")
         rows = {p.stem:json.loads(p.read_bytes()) for p in paths}
+    return rows, transcript_digest(rows,commit)
+
+
+def transcript_digest(rows,commit):
     raw = json.dumps(["orproof.m1-task-runs.v1",commit,rows], sort_keys=True,
                      separators=(",",":"), allow_nan=False).encode("ascii")
-    return rows, sha256(raw).hexdigest()
+    return sha256(raw).hexdigest()
 
 
-def capture(output, *, task_repair=False):
+def capture(output, *, task_repair=False, client_repair=False):
     """Collect a new run against the registered repair, independently of the test suites."""
     from .candidate import checkout
-    from .migration import REPAIRED, TASK_FIX
+    from .migration import select
     from .oracle import verify_tasks
-    commit = TASK_FIX if task_repair else REPAIRED
+    commit = select(task_repair,client_repair)
     with checkout(commit) as root:
         collect(root, output)
         rows, digest = transcript(output, commit)
@@ -70,6 +72,8 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for the repaired candidate")
-    parser.add_argument("--task-repair",action="store_true", help="use the repaired local task CLI")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--task-repair",action="store_true", help="use the repaired local task CLI")
+    versions.add_argument("--client-repair",action="store_true", help="use the repaired branch client")
     args = parser.parse_args()
-    print(json.dumps(capture(args.output, task_repair=args.task_repair)))
+    print(json.dumps(capture(args.output,task_repair=args.task_repair,client_repair=args.client_repair)))

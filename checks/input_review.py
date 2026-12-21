@@ -234,9 +234,9 @@ def encode(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False)
 
 
-def collect():
+def collect(*,client_repair=False):
     from .acceptance import candidate, migration
-    commit = migration.TASK_FIX
+    commit = migration.CLIENT_FIX if client_repair else migration.TASK_FIX
     pin = migration.PINS[commit]
     stamp = datetime.now(timezone.utc).isoformat()
     with candidate.checkout(commit) as root:
@@ -253,15 +253,16 @@ def collect():
                 trust="Python audit events during probes only, excluding setup, registered tests and cleanup",
                 recovery="Fresh Git archive and isolated process on every run. Never reuse after a scope change.",
                 redaction="No raw requests, cursors, reports, exception text or host paths",
-                checker=checker(), timestamp=stamp, command=COMMAND, **data,
+                checker=checker(),timestamp=stamp,command=COMMAND+(" --client-repair" if client_repair else ""),**data,
                 controls={k:status(data,k,names) for k in names})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--client-repair",action="store_true")
     args = parser.parse_args()
-    row = collect()
+    row = collect(client_repair=args.client_repair)
     raw = (json.dumps(row,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
     with args.output.open("xb") as f:
         f.write(raw)

@@ -8,6 +8,8 @@ from .oracle import identity, require
 
 TASK_RUNS = "c651fca33853733b010ea4dcfa83feec9dfb7c90e4259e439257be8f76271f4c"
 TASK_ARCHIVE = "78554e363577bbd9ca306ed1c047e5eb5972b890087e8e901da5064c9893704a"
+CLIENT_RUNS = "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030"
+CLIENT_ARCHIVE = "adf80b726ad06200802f0a41410442286c974fabd8c96ff9cb73e6c244b553f4"
 TASK_RESULT = "86c195c2779bbbd0e7f9a9fb6c1f995e99ade0e919e46fdcfa5e3c525e1112f0"
 FRONTEND = "../frontends/task.py"
 
@@ -116,11 +118,25 @@ def compare(root, old, fresh):
 def verify_fresh(root, commit, original, fresh, digest):
     tasks = oracle.verify_tasks(root,fresh)
     baseline = oracle.verify_tasks(root,original)
-    if commit==migration.TASK_FIX:
+    if commit in (migration.TASK_FIX,migration.CLIENT_FIX):
         compare(root,original,fresh)
-        require(digest==TASK_RUNS,"unknown task repair transcript")
+        require(digest==task_pin(commit),"unknown task repair transcript")
         for name in replay.TASKS:
             rest(baseline[name],tasks[name],{"digest"},"task conclusion "+name)
     else:
         same(original,fresh,"unchanged proof environment")
     return tasks
+
+
+def task_pin(commit):
+    if commit==migration.TASK_FIX:
+        return TASK_RUNS
+    require(commit==migration.CLIENT_FIX,"unregistered task candidate")
+    return CLIENT_RUNS
+
+
+def archive_pin(commit):
+    if commit==migration.TASK_FIX:
+        return TASK_ARCHIVE
+    require(commit==migration.CLIENT_FIX,"task repair archive on different candidate")
+    return CLIENT_ARCHIVE

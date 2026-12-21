@@ -43,6 +43,38 @@ class InputReview(unittest.TestCase):
             input_ledger.populate(self.sheet,self.record,self.pin,self.record.parent,
                                   audit=(self.audit,"0"*64))
 
+    def test_client_review_rejects_mixed_archives(self):
+        path = candidate.EVIDENCE/"bcee359"/"inputs.json"
+        pin = "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a"
+        audit = (path.with_name("audit.json"),"58834b8a1fce1aba485a732193a3ccd17b99263ef5348095ba589fbd7bfb900a")
+        data = decision._read(path,pin)
+        sheet = deepcopy(self.sheet)
+        sheet["binding"].update(commit=migration.CLIENT_FIX,version=data["version"])
+        result = input_ledger.populate(sheet,path,pin,path.parent,audit=audit)
+        changed = {k for k,v in result["items"].items() if v!=sheet["items"][k]}
+        self.assertEqual(changed,{"S13","S16","S35"})
+        for key in changed:
+            row = result["items"][key]
+            self.assertEqual(row["status"],"PASSED")
+            self.assertTrue(all(o["command"].endswith(" --client-repair")
+                                for o in row["observations"].values()))
+        base = path.parent.parent
+        for target,record,anchor,trial in (
+                (sheet,self.record,self.pin,audit),
+                (self.sheet,path,pin,(self.audit,self.audit_pin)),
+                (sheet,path,pin,(self.audit,self.audit_pin)),
+                (self.sheet,self.record,self.pin,audit)):
+            with self.assertRaises(ValueError):
+                input_ledger.populate(target,record,anchor,base,audit=trial)
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for key,value in (("checker",self.data["checker"]),("command",self.data["command"])):
+                raw = json.dumps({**data,key:value}).encode()
+                record = base/"record.json"
+                record.write_bytes(raw)
+                with self.assertRaisesRegex(ValueError,"scope"):
+                    input_ledger.populate(sheet,record,decision.digest(raw),base)
+
     def test_audit_rejects_tampering_and_unaccounted_side_effects(self):
         original = decision._read(self.audit,self.audit_pin)
         for field, change in (

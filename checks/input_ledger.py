@@ -24,7 +24,7 @@ def item(data, key, artifact, pin):
 
     def observation(label, desired, observed):
         # All observations refer to the same measured execution. Do not sum their costs.
-        return dict(command=COMMAND, input=label, expected=encode(desired), actual=encode(observed),
+        return dict(command=data["command"], input=label, expected=encode(desired), actual=encode(observed),
                     artifact=pin, writes=str(sum(r["file_write_requests"] for r in effects.values())),
                     external_calls=str(sum(r["external_calls"] for r in effects.values())), cost=cost)
 
@@ -33,7 +33,7 @@ def item(data, key, artifact, pin):
                 for k,row in rows.items()}
     tests = {k:data["suite"]["tests"][k] for k in data["names"][key]}
     observations = dict(
-        applicability=dict(command=COMMAND, input=key+" M1", expected=scope, actual=data["scope"][key],
+        applicability=dict(command=data["command"], input=key+" M1", expected=scope, actual=data["scope"][key],
                            artifact=pin),
         positive=observation("accepted inputs",part(target,True),part(actual,True)),
         negative=observation("rejected inputs",part(target,False),part(actual,False)),
@@ -51,10 +51,10 @@ def item(data, key, artifact, pin):
                 observations=observations)
 
 
-def audit_item(record, artifact, pin, version, tests):
-    audit_review.verify(record, version, tests)
+def audit_item(record, artifact, pin, version, tests, *, client_repair):
+    audit_review.verify(record, version, tests, client_repair=client_repair)
     scope = audit_review.SCOPE
-    command = audit_review.COMMAND
+    command = record["command"]
     def observation(label, desired, observed, phase="reader"):
         counts = record[phase]["effects"]
         return dict(command=command, input=label, expected=encode(desired), actual=encode(observed),
@@ -86,20 +86,27 @@ def audit_item(record, artifact, pin, version, tests):
 
 def populate(sheet, evidence, pin, base, *, audit=None):
     binding = sheet["binding"]
+    commit = binding["commit"]
+    client = commit == migration.CLIENT_FIX
     require(sheet["schema"]==decision.SCHEMA and sheet["milestone"]=="M1" and
-            binding["commit"]==migration.TASK_FIX and binding["checker"]==candidate.checker_digest(),
+            commit in (migration.TASK_FIX,migration.CLIENT_FIX) and binding["checker"]==candidate.checker_digest(),
             "wrong template")
     require(all(r==dict(status="PENDING",reason="")
             for r in sheet["items"].values()), "expected an empty review")
     name = evidence.resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()
     data = decision._read(evidence,pin)
-    require(data["schema"]=="orproof.input-review.v1" and data["checker"]==checker() and
-            data["commit"]==binding["commit"] and data["version"]==binding["version"] and
-            data["version"]["baseline"]==migration.PINS[migration.TASK_FIX] and
-            data["scope"]==SCOPES and data["command"]==COMMAND and data["milestone"]=="M1" and
+    permitted = {checker()}
+    if not client:
+        # Only the archived 495e294 run used the original single-candidate checker.
+        permitted.add("9b3754bea9ece1bb0f96b132dd2ca5152e2154684e4d2115f4584879a7e1db41")
+    command = COMMAND + (" --client-repair" if client else "")
+    require(data["schema"]=="orproof.input-review.v1" and data["checker"] in permitted and
+            data["commit"]==commit and data["version"]==binding["version"] and
+            data["version"]["baseline"]==migration.PINS[commit] and
+            data["scope"]==SCOPES and data["command"]==command and data["milestone"]=="M1" and
             data["expected"]=={k:expected(k) for k in SCOPES} and data["acceptance"]=="open"
             and datetime.fromisoformat(data["timestamp"]).tzinfo is not None, "wrong evidence scope")
-    tree = migration._read(migration.TASK_FIX)
+    tree = migration._read(commit)
     registry = json.loads(tree["checks/m1.json"])
     # Regression is derived by the final verifier, never filled in by a reviewer.
     slots = set(json.loads(tree["checks/requirements.lock.json"])) | set(json.loads(tree["checks/packages.json"]))
@@ -117,7 +124,8 @@ def populate(sheet, evidence, pin, base, *, audit=None):
     if audit:
         path, anchor = audit
         name = Path(path).resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()
-        row = audit_item(decision._read(Path(path),anchor),name,anchor,binding["version"],registry["safety"]["S35"])
+        row = audit_item(decision._read(Path(path),anchor),name,anchor,binding["version"],
+                         registry["safety"]["S35"],client_repair=client)
         decision._check_item(base.resolve(),"S35",dict(kind="safety",mandatory=True),row)
         result["items"]["S35"] = row
     return result

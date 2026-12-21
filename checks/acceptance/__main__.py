@@ -15,11 +15,12 @@ from .replay import collect, transcript
 
 
 def evaluate(args):
-    commit = (migration.TASK_FIX if args.task_repair else
-              migration.REPAIRED if args.repaired else candidate.COMMIT)
+    commit = (migration.select(args.task_repair,args.client_repair)
+              if args.repaired or args.task_repair or args.client_repair else candidate.COMMIT)
     with checkout(commit) as root:
         source = inspect_candidate(root, args.regression, args.audit_log, args.runner_id,
-                                   repaired=args.repaired, task_repair=args.task_repair)
+                                   repaired=args.repaired, task_repair=args.task_repair,
+                                   client_repair=args.client_repair)
         bundle = read_bundle()
         tasks = verify_tasks(root, bundle)
         observations = interfaces.check(root, bundle)
@@ -62,6 +63,8 @@ def main(argv=None):
                           help="inspect the Agent repair (69fb53a)")
     versions.add_argument("--task-repair", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
                           help="inspect the task CLI repair (495e294)")
+    versions.add_argument("--client-repair", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
+                          help="inspect the branch client repair (bcee359)")
     tasks = p.add_mutually_exclusive_group()
     tasks.add_argument("--rerun", type=Path, help="record six fresh CLI runs and replays under a new directory")
     tasks.add_argument("--task-runs", nargs=2, metavar=("DIRECTORY_OR_ARCHIVE","DIGEST"),

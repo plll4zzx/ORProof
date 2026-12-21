@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from .oracle import ARCHIVE, require
-from .migration import REPAIRS, TASK_FIX
+from .migration import REPAIRS, TASK_FIX, CLIENT_FIX
 from . import privacy, rebinding
 from .controls import assess
 from .candidate import checker_digest
@@ -147,9 +147,9 @@ def _check_item(base, key, rule, item):
 
 def decide(source, tasks, review=None, *, observations):
     """The host supplies an independently retained approval digest, never one from the bundle."""
-    current = source["commit"]==TASK_FIX and bool(source.get("task_runs"))
+    current = source["commit"] in (TASK_FIX,CLIENT_FIX) and bool(source.get("task_runs"))
     if current:
-        require(source["task_runs"]==rebinding.TASK_RUNS,"wrong task repair transcript")
+        require(source["task_runs"]==rebinding.task_pin(source["commit"]),"wrong task repair transcript")
     target = rebinding.TASK_RESULT if current else TASK_RESULT
     require(digest(json.dumps(tasks, sort_keys=True, allow_nan=False).encode()) == target,
             "incomplete or changed task results")
@@ -212,7 +212,7 @@ def decide(source, tasks, review=None, *, observations):
                 }
                 row.update(status="PASSED", reviewer="checks.acceptance",
                            artifacts=[ARCHIVE, INTERFACE_RESULT]+([fresh] if fresh else [])+
-                                     ([rebinding.TASK_ARCHIVE] if current else []),
+                                     ([rebinding.archive_pin(source["commit"])] if current else []),
                            reason=reasons[key], scope="冻结实例及指定接口，依赖同版 Lean 执行记录")
         if rule["kind"] in ("layer","safety") and any(source["tests"].get(t) != "passed" for t in cases):
             row.update(status="FAILED", reason="候选版本的必验用例没有全部通过")

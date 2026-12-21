@@ -41,16 +41,18 @@ def checkout(commit=COMMIT):
         yield Path(tmp)
 
 
-def inspect_candidate(root, regression=None, journal=None, runner=None, *, repaired=None, task_repair=None):
+def inspect_candidate(root, regression=None, journal=None, runner=None, *, repaired=None, task_repair=None,
+                      client_repair=None):
     if len({bool(regression), bool(journal), bool(runner)}) != 1:
         raise ValueError("provide both regression digest and audit checkpoint with the registered runner")
-    if repaired and task_repair:
+    choices = [v for v in (repaired,task_repair,client_repair) if v is not None]
+    if len(choices)>1:
         raise ValueError("ambiguous candidate")
-    if not (repaired or task_repair):
+    if not choices:
         args = [COMMIT, str(EVIDENCE), MERGED]
     else:
-        directory, digest = repaired or task_repair
-        args = [migration.TASK_FIX if task_repair else migration.REPAIRED,
+        directory, digest = choices[0]
+        args = [migration.select(task_repair is not None,client_repair is not None),
                 str(Path(directory).resolve(strict=True)), digest]
     for pair in (regression, journal):
         if pair:
@@ -62,7 +64,7 @@ def inspect_candidate(root, regression=None, journal=None, runner=None, *, repai
     if p.returncode:
         raise ValueError("candidate evidence rejected: "+p.stderr.decode("utf8","replace").splitlines()[-1][:220])
     result = json.loads(p.stdout)
-    if repaired or task_repair:
+    if choices:
         result["migration"] = migration.verify(args[0])
     return result
 

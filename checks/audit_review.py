@@ -170,9 +170,9 @@ def replay_trial(folder, anchors):
     return dict(result=result,rejected=denials)
 
 
-def child(mode, folder, arg):
-    from .acceptance import candidate, migration
-    with candidate.checkout(migration.TASK_FIX) as root:
+def child(mode, folder, arg, commit):
+    from .acceptance import candidate
+    with candidate.checkout(commit) as root:
         cmd = [sys.executable,"-I","-B","-X","utf8",str(HERE),mode,str(folder),json.dumps(arg)]
         proc = subprocess.run(cmd,cwd=root,capture_output=True,timeout=420)
         require(proc.returncode==0 and not proc.stderr,mode+" isolated check failed")
@@ -188,12 +188,18 @@ def expected():
                 last_finished=PROBE,acceptance="open")
 
 
-def verify(record,version,names):
+def verify(record,version,names,*,client_repair=False):
     from .acceptance import migration
+    commit = migration.CLIENT_FIX if client_repair else migration.TASK_FIX
+    permitted = {checker()}
+    if not client_repair:
+        # Historical audit reader at 7e6e233, limited to its original candidate.
+        permitted.add("62554edc48fd797d6a15fbd0a52813689243e0b521bfc6bb3c36b6ecd5971491")
+    command = COMMAND+(" --client-repair" if client_repair else "")
     require(record["schema"]=="orproof.audit-review.v1" and record["milestone"]=="M1"
-            and record["commit"]==migration.TASK_FIX and record["version"]==version and
-            version["baseline"]==migration.PINS[migration.TASK_FIX] and record["checker"]==checker()
-            and record["actor"]==ACTOR and record["command"]==COMMAND and record["scope"]==SCOPE
+            and record["commit"]==commit and record["version"]==version and
+            version["baseline"]==migration.PINS[commit] and record["checker"] in permitted
+            and record["actor"]==ACTOR and record["command"]==command and record["scope"]==SCOPE
             and record["acceptance"]=="open" and record["control"]=="S35"
             and datetime.fromisoformat(record["timestamp"]).tzinfo is not None,"scope")
     anchors = record["anchors"]
@@ -224,14 +230,14 @@ def verify(record,version,names):
     return True
 
 
-def collect():
+def collect(*,client_repair=False):
     from .acceptance import migration
-    commit = migration.TASK_FIX
+    commit = migration.CLIENT_FIX if client_repair else migration.TASK_FIX
     names = json.loads(migration._read(commit)["checks/m1.json"])["safety"]["S35"]
     stamp = datetime.now(timezone.utc).isoformat()
     with TemporaryDirectory() as tmp:
         home = Path(tmp)
-        anchors, writer = child("write",home,migration.PINS[commit])
+        anchors, writer = child("write",home,migration.PINS[commit],commit)
         published = snapshot(home)
         require(set(published)=={"report","events"} and published["report"]==anchors["sha256"],"output set")
         report = json.loads((home/"report").read_bytes())
@@ -242,21 +248,23 @@ def collect():
         prepare_attacks(home,lines,trial)
         before = snapshot(home)
         replay, reader = child("read",home,dict(anchors,started=json.loads(lines[6])["head"],
-                                               failed=json.loads(lines[7])["head"]))
+                                               failed=json.loads(lines[7])["head"]),commit)
         unchanged = before==snapshot(home)
     record = dict(schema="orproof.audit-review.v1",milestone="M1",control="S35",commit=commit,
-                  version=version,actor=ACTOR,scope=SCOPE,checker=checker(),timestamp=stamp,command=COMMAND,
+                  version=version,actor=ACTOR,scope=SCOPE,checker=checker(),timestamp=stamp,
+                  command=COMMAND+(" --client-repair" if client_repair else ""),
                   anchors=anchors,published=published,report=report,journal=[json.loads(raw) for raw in lines],
                   writer=writer,reader=reader,unchanged=unchanged,replay=replay,acceptance="open")
-    verify(record,version,names)
+    verify(record,version,names,client_repair=client_repair)
     return record
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
+    parser.add_argument("--client-repair",action="store_true")
     args = parser.parse_args()
-    row = collect()
+    row = collect(client_repair=args.client_repair)
     raw = (json.dumps(row,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
     with args.output.open("xb") as f:
         f.write(raw)

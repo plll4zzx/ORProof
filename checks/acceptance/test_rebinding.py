@@ -30,6 +30,21 @@ class Rebinding(unittest.TestCase):
         self.assertEqual(results["schedule-longest"]["status"],"refuted")
         self.assertNotEqual(self.old["pack-run"]["digest"],results["pack"]["digest"])
 
+    def test_prior_task_archive_cannot_supply_client_execution(self):
+        self.assertNotEqual(self.pin,rebinding.task_pin(migration.CLIENT_FIX))
+        with self.assertRaisesRegex(ValueError,"task bundle"):
+            replay.transcript(self.path,migration.CLIENT_FIX)
+        path = candidate.EVIDENCE/"bcee359"/"tasks.zip"
+        with self.assertRaisesRegex(ValueError,"task bundle"):
+            replay.transcript(path,migration.TASK_FIX)
+        rows,pin = replay.transcript(path,migration.CLIENT_FIX)
+        self.assertEqual(pin,rebinding.CLIENT_RUNS)
+        with candidate.checkout(migration.CLIENT_FIX) as root:
+            results = rebinding.verify_fresh(root,migration.CLIENT_FIX,self.old,rows,pin)
+            self.assertEqual(sum(r["points"] for r in results.values()),2080)
+        with self.assertRaisesRegex(ValueError,"unregistered"):
+            rebinding.task_pin("main")
+
     def test_old_environment_and_wrong_anchor(self):
         with self.assertRaisesRegex(ValueError,"environment file"):
             rebinding.verify_fresh(self.root,migration.TASK_FIX,self.old,self.old,self.pin)

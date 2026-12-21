@@ -48,17 +48,18 @@ def assess(key, agent, source):
                 reviewer="checks.acceptance.agent_checks + checks.acceptance.controls",
                 subject="isolated local review process", data_class="synthetic", policy=agent["workspace"],
                 trust="信任本机 Python 审计事件及 SQLite 读回，不覆盖进程外行为或多主体委托",
-                command=COMMAND + (" --task-repair" if source["commit"] == migration.TASK_FIX else ""),
+                command=COMMAND + {migration.TASK_FIX:" --task-repair",
+                                   migration.CLIENT_FIX:" --client-repair"}.get(source["commit"],""),
                 tests=source["safety"][key]["tests"], timestamp=agent["timestamp"], cpu_ns=agent["cpu_ns"],
                 expected=expected, actual=actual, evidence="agent", effects=effects,
                 invalidation="候选、工作区策略、复核程序或必验记录变化后重新实测",
                 redaction="仅保留合成任务标识、诊断码、事件种类与计数。状态库在子进程退出后清理")
 
 
-def independent(*, task_repair=False):
+def independent(*, task_repair=False, client_repair=False):
     """Reproduce both controls without waiting for, or replacing, the full regression."""
     from . import agent_checks, candidate
-    commit = migration.TASK_FIX if task_repair else migration.REPAIRED
+    commit = migration.select(task_repair,client_repair)
     with candidate.checkout(commit) as root:
         script = """
 import sys, json
@@ -90,9 +91,11 @@ print(json.dumps(dict(version=version,names=names,result=result)))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--task-repair", action="store_true")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--task-repair", action="store_true")
+    versions.add_argument("--client-repair", action="store_true")
     args = parser.parse_args()
-    row = independent(task_repair=args.task_repair)
+    row = independent(task_repair=args.task_repair,client_repair=args.client_repair)
     raw = (json.dumps(row,sort_keys=True,ensure_ascii=False,indent=2)+"\n").encode("utf8")
     if args.output:
         with args.output.open("xb") as file:

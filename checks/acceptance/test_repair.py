@@ -37,6 +37,16 @@ class RepairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "incomplete"):
             privacy.failures(dict(after,cases={}))
 
+    def test_branch_client_migration_and_scope(self):
+        steps = migration.verify(migration.CLIENT_FIX)
+        self.assertEqual([len(s["protected"]) for s in steps], [4,7,4,4])
+        self.assertEqual(migration.select(False,True),migration.CLIENT_FIX)
+        with self.assertRaises(ValueError):
+            migration.select(True,True)
+        tree = migration._read(migration.CLIENT_FIX)
+        names = json.loads(tree["checks/m1.json"])["safety"]["S24"]
+        self.assertIn("tests.test_branch_agent.Protocol.test_json_repair_check_undo_restart",names)
+
     def test_approved_scope_and_safety_records(self):
         steps = migration.verify()
         self.assertEqual([len(s["protected"]) for s in steps], [4,7])
