@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
+CURRENT = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
+REVISION_ARCHIVE_PIN = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
 GATE_REPAIR_PIN = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
 LIVE_GRANT_PIN = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
 MATHLIB_TEST_PIN = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
@@ -152,7 +153,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "261f1e1c1439e38a5b658181b7e370f8751f322d5e869904ab9ccb9a4dccceec"
+    "485a9a51c4491b71d77db106b8c5a2694d4ad25fffec97cfa06ace51ed53dc1a"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1992,8 +1993,33 @@ REVISION_ARCHIVE_EDITS = {
 }
 
 
-def gate_repair_inventory(files):
+BOX_EXCHANGE_SOURCES = {
+    "core/backends/exchange.py": "13917bf3025a5050d3882270a59913204326e570582787b54449cabed4d78d62",
+    "examples/portfolio/boxes.json": "1e7773608dac97efa1532b7b7b0afa0d80ce4752b3adfa063ddbc1f1389f9edc",
+    "formal/ORProof/Portfolio.lean": "2a5a48aee7a12cef9e3cdf1bc817b36d6633a312a6fddd3e3b726489a8711200",
+    "frontends/exchange.py": "167c386a0fad230bfd81f6eb763443b2b46b6c9a6b76e775ff7590487cef4095",
+    "tests/test_box_exchange.py": "41aebc1e7245aca90b6a62087bc0d767d4ed8b0f98dc8a0b63c6e5feb8827355"
+}
+BOX_EXCHANGE_EDITS = {
+    "core/backends/portfolio.py": [
+        "e794f1933b21c545c1064fc9aeab9ba5422273f3d936d15639f4a022845d33f2",
+        "ffe3a6163d92c41686adf75879e8c547e46c4b936cd0f4cca7babab9562ce68d"
+    ]
+}
+
+
+def revision_archive_inventory(files):
     previous = dict(files)
+    for name, expected in BOX_EXCHANGE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/box_exchange/"+name, "missing or changed box_exchange source")
+    for name, (old, current) in BOX_EXCHANGE_EDITS.items():
+        require(previous.get(name) == current, "/box_exchange/"+name, "unreviewed box_exchange change")
+        previous[name] = old
+    return previous
+
+
+def gate_repair_inventory(files):
+    previous = revision_archive_inventory(files)
     for name, expected in REVISION_ARCHIVE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/revision_archive/"+name, "missing or changed revision_archive source")
     for name, (old, current) in REVISION_ARCHIVE_EDITS.items():

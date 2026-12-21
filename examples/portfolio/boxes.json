@@ -1,0 +1,12 @@
+{
+  "schema": "orproof.box-portfolio.v1",
+  "revision": "public-boxes-1",
+  "window": {"wall_ms": 5000, "reserve_ms": 500},
+  "quality": {"reference": "optimum", "tolerance": {"rat": [1, 5]}},
+  "sources": [
+    {"name": "first", "kind": "probe", "limit": 4},
+    {"name": "coarse", "kind": "cover", "limit": 8},
+    {"name": "more", "kind": "probe", "limit": 16},
+    {"name": "fine", "kind": "cover", "limit": 32}
+  ]
+}

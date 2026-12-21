@@ -899,9 +899,18 @@ python -B -m unittest tests.test_backend_gate tests.test_capacity_repair tests.t
 
 ## 85. 归档任务原文与逐版证明
 
-[任务归档清单](../../checks/p7.lock.json)保护 822 项。相对[模块调用清单](../../tests/p7/p7-gate-repair.lock.json)更新[任务装配](../../frontends/task.py)与[成本复核](../../checks/cost_review.py)，新增[逐版归档](../../checks/revision_archive.py)及[反例测试](../../tests/test_revision_archive.py)。[迁移核对](../../tests/p7/relocation.py)检查两份新增文件和两个修订对。原成本报告按原文件清单复核，不转用到新版本。
+[任务归档清单](../../tests/p7/p7-revision-archive.lock.json)保护 822 项。相对[模块调用清单](../../tests/p7/p7-gate-repair.lock.json)更新[任务装配](../../frontends/task.py)与[成本复核](../../checks/cost_review.py)，新增[逐版归档](../../checks/revision_archive.py)及[反例测试](../../tests/test_revision_archive.py)。[迁移核对](../../tests/p7/relocation.py)检查两份新增文件和两个修订对。原成本报告按原文件清单复核，不转用到新版本。
 
 ```powershell
 python -B -m checks.freeze --expect 09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb
 python -B -m unittest tests.test_revision_archive tests.test_cost_review tests.test_task_cost tests.test_revision tests.test_p7_relocation
+```
+
+## 86. 核对双向目标的界与质量
+
+[双向协同清单](../../checks/p7.lock.json)保护 827 项。相对[任务归档清单](../../tests/p7/p7-revision-archive.lock.json)修订[证据账本](../../core/backends/portfolio.py)，新增[有限盒协同](../../core/backends/exchange.py)、[入口](../../frontends/exchange.py)、[计划](../../examples/portfolio/boxes.json)、[误差定理](../../formal/ORProof/Portfolio.lean)与[拒绝测试](../../tests/test_box_exchange.py)。[迁移测试](../../tests/test_p7_relocation.py)恢复前一份完整清单，检查替换与遗漏。旧整数最小化归档仍走原比较规则。
+
+```powershell
+python -B -m checks.freeze --expect 857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08
+python -B -m unittest tests.test_box_exchange tests.test_portfolio.Exchange tests.test_p7_merge tests.test_regions tests.test_p7_relocation
 ```
