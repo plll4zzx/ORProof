@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
+CURRENT = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
+TRANSLATION_FIELDS_PIN = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
 REPLAY_DIFF_PIN = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
 KEY_VISITS_PIN = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
 CONTACTS_PIN = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
@@ -170,7 +171,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "39b9b77b0f18dd234bad1c176e74993b343fa3809b642d08f68212529bc7c599"
+    "77a5647a5f9a5ef4ffa340d4df614d72974e7d738e231be4e131268d9884ad6c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2291,8 +2292,54 @@ TRANSLATION_FIELDS_EDITS = {
 }
 
 
-def replay_diff_inventory(files):
+VECTOR_CLAIMS_SOURCES = {
+    "formal/vector_claims.py": "1f683029fa5e65f219067d9acb2f5dbfb46a29b19d9cafbd517fdbb60099084b",
+    "tests/test_vector_claims.py": "4cc993b37c5fa1fdb5f39a85513f8cfd69e65cea811b81ceb8fd25bac0887c54"
+}
+VECTOR_CLAIMS_EDITS = {
+    "checks/source_order.py": [
+        "25762156da7e058f979c41fa530840d2c76dbc21d9bb9c1bd14ac4fe64aa8a89",
+        "4979a949b46788e91be28fb3a0396c2399704c47dc0c1dc96ecffcb3b1a48ae8"
+    ],
+    "checks/vector_order.py": [
+        "7791e4f18c18f846ff11b45342704a49eb59dcae7bf2dc4d038f7e4bd97ff7e5",
+        "5b6f7d862d95de69d3366af6a9902466e14b0a82728ef8eab79bbe32496bd75c"
+    ],
+    "formal/ORProof/VectorTask.lean": [
+        "147192eefebbc24f5cabec211d9bfd0e977a6d7b1d512b07c2d3e207e95cfda3",
+        "df578e17c5036ad4e513d0a52e6b2d0bd8721add4f9dcb66000c9d845bfef463"
+    ],
+    "formal/isolated.py": [
+        "848be81cee3cef44b3eca64564d5eae0b3f5e3c88d0e3d415917506837adf44e",
+        "c63957ccf565734c60cac8ab91ab5c48f3ed42906b026fd1a93e714f1382f24d"
+    ],
+    "formal/revision.py": [
+        "c8ed452848c55795bec1b47d7e44f6fc16fbab78fbf556fc0c2914b0bb1db29b",
+        "152e6eb56fe33831616247734edb0510a027aadc4c9c511ab8acfe6b63bd5502"
+    ],
+    "formal/vector_task.py": [
+        "30c1bfd8a84971307f19c84e4818a0bb931be92c13f405299fc40372fcc39db1",
+        "dfedf3c6f8938d936bcdd78a9d3f43420a1e1aa3fdddd20546ff9b8b91441411"
+    ],
+    "tests/test_vector_order.py": [
+        "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
+        "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021"
+    ]
+}
+
+
+def translation_fields_inventory(files):
     previous = dict(files)
+    for name, expected in VECTOR_CLAIMS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/vector_claims/"+name, "missing or changed vector_claims source")
+    for name, (old, current) in VECTOR_CLAIMS_EDITS.items():
+        require(previous.get(name) == current, "/vector_claims/"+name, "unreviewed vector_claims change")
+        previous[name] = old
+    return previous
+
+
+def replay_diff_inventory(files):
+    previous = translation_fields_inventory(files)
     for name, expected in TRANSLATION_FIELDS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/translation_fields/"+name, "missing or changed translation_fields source")
     for name, (old, current) in TRANSLATION_FIELDS_EDITS.items():

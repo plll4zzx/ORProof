@@ -117,6 +117,7 @@ Table 9-1-1. 源输入回执中的关键证据。
 | 路径 | 核验内容 | 仍需单独核对 |
 | --- | --- | --- |
 | `proof.source_check` | `sourceIdentity` 核对源语法与定型项，`sourceDimension` 和 `sourceMeaning` 核对向量维度及逐点求值 | 导入文本、解码和项提取 |
+| `proof.source_check.host_claims` | [核对端](../../formal/vector_claims.py)先构造三份定义和十条定理的要求。检查同名的 `host_` 定理是否都在 `proof.axioms` 中 | 与生成端共享的定型项导出、有限比较和输入解码 |
 | `proof.source_check.domains` | `sourceDomain` 覆盖实例的全部二元赋值，`sourceReferenceDomain` 覆盖声明的参照表达式 | Python 的义务清单、到达次数和程序执行路径 |
 | `proof.source_check.units` | `sourceUnitLabels` 核对宿主传入的原单位声明和当前标签，`sourceUnits` 独立检查源表达式的[量纲](mathematics.md#4-统一任务的量纲规则) | 声明由宿主提供，物理含义、程序局部单位及换算仍待核对 |
 | `proof.axioms` | `sourceOptimum` 核对见证及全域界，`sourceReference` 核对参照，`sourceExit` 验证本次判定，包括违例 | 算法对任意实例、任意动作的保证 |

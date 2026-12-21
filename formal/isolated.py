@@ -12,9 +12,12 @@ from formal import kernel
 
 LIBS = ("ORProof.Audit", "ORProof.Core", "ORProof.Prefix", "ORProof.Optimization",
         "ORProof", "ORProof.Transform", "ORProof.Loop", "ORProof.Semantics",
-        "ORProof.VectorTask", "ORProof.Delivery", "ORProof.Information", "ORProof.Recourse")
+        "ORProof.Expected", "ORProof.VectorTask", "ORProof.Delivery", "ORProof.Information", "ORProof.Recourse")
 
 VECTOR_EXIT = frozenset((
+    "host_sourceUnitLabels", "host_sourceUnits", "host_sourceIdentity", "host_sourceDimension",
+    "host_sourceMeaning", "host_sourceDomain", "host_sourceOptimum", "host_sourceReference",
+    "host_sourceReferenceDomain", "host_sourceExit",
     "attained", "extremum", "referenceValid", "returnedPoint",
     "ORProof.VectorTask.certifyValue", "ORProof.VectorTask.certifyExit",
     "sourceUnitLabels", "sourceUnits", "sourceIdentity", "sourceDimension",

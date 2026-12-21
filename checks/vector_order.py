@@ -14,7 +14,7 @@ from formal import kernel, named, revision, vector_task
 from frontends.task import check_changes, compile_task, source
 
 BRIDGE = kernel.ROOT / "bridge"
-SCHEMA = "orproof.vector-order.v3"
+SCHEMA = "orproof.vector-order.v4"
 MANIFEST = "bf676ed85dd14ee37778ba5ab37959d7a6083d97ce5435c4ebc8076e2e12a2e8"
 CONFIG = "bb0e66ae283f45ab5f91f1e49c1d5452158f7e8811a8a5b18c90fc455114b397"
 THEOREMS = ("ORProof.VectorTask.exitLeast", "ORProof.VectorTask.exitGreatest",
@@ -75,7 +75,7 @@ def imported(log, roots):
         modules[name] = dict(package=owners[0], sha256=sha256(path.read_bytes()).hexdigest())
     require(counts == [len(modules)], "incomplete module list")
     for name, package in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
-                          ("ORProof.Reachability", "ORProofF0"), ("ORProof.Named", "ORProofF0"),
+                          ("ORProof.Expected", "ORProofF0"), ("ORProof.Reachability", "ORProofF0"), ("ORProof.Named", "ORProofF0"),
                           ("Mathlib.Order.Bounds.Basic", "mathlib"), ("Mathlib.Data.Int.Order.Basic", "mathlib")):
         require(modules.get(name, {}).get("package") == package, "missing or misplaced dependency")
     return modules
@@ -180,12 +180,12 @@ def prepare(root, manifest, changes):
     execution = run(current.revision.program, current.analysis, current.instance)
     require(execution.get("output", {}).get("kind") == "solution", "expected a returned point")
     appendix, claim = expected(root, manifest, current, execution)
-    code, names, _ = revision.render(current, execution)
+    code, names, result = revision.decision_module(current, execution)
     combined, declarations = compose(code, names, appendix)
     subject = dict(task=current.task_ref, revision=current.id, program=current.revision.program.id,
                   contract=current.analysis.contract.id, reference=current.analysis.reference_id,
                   inputs=manifest["imports"], changes=identity("ordered-changes", changes),
-                  decision=claim, producer=kernel.digest(code),
+                  decision=claim, producer=kernel.digest(code), host_claims=result["source_check"]["host_claims"],
                   module=kernel.digest(combined), expected=kernel.digest(appendix))
     return combined, declarations, subject
 

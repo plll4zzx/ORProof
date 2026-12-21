@@ -64,8 +64,9 @@ class VectorOrder(TestCase):
     def test_import_coverage_and_receipt(self):
         with TemporaryDirectory() as tmp:
             roots = {name: Path(tmp).resolve()/name for name in ("lean", "mathlib", "ORProofF0")}
-            lines = ["ORPROOF_COUNT 6"]
+            lines = ["ORPROOF_COUNT 7"]
             for name, owner in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
+                                ("ORProof.Expected", "ORProofF0"),
                                 ("ORProof.Reachability", "ORProofF0"),
                                 ("ORProof.Named", "ORProofF0"),
                                 ("Mathlib.Order.Bounds.Basic", "mathlib"),
@@ -77,9 +78,8 @@ class VectorOrder(TestCase):
             def read(rows):
                 return review.imported("\n".join(rows), roots)
             modules = read(lines)
-            for rows in (lines[:-1], lines[1:], lines+lines[-1:], ["ORPROOF_COUNT 5", *lines[2:]],
-                         ["ORPROOF_COUNT 5", *lines[1:3], *lines[4:]],
-                         ["ORPROOF_COUNT 5", *lines[1:4], *lines[5:]],
+            omissions = [["ORPROOF_COUNT 6", *lines[1:i], *lines[i+1:]] for i in range(1,len(lines))]
+            for rows in (lines[:-1], lines[1:], lines+lines[-1:], *omissions,
                          [*lines[:-1], lines[-1].replace("Int.Order", "Nat.Order")]):
                 with self.assertRaises(ValueError):
                     read(rows)
@@ -91,3 +91,16 @@ class VectorOrder(TestCase):
                                (dict(actual, modules=read(lines)), "a")):
                 with self.assertRaises(ValueError):
                     review.match(actual, saved, pin)
+
+    def test_review_retains_host_statements_and_producer_digest(self):
+        for name in ("schedule", "pack", "schedule-longest"):
+            manifest = example(name)
+            code, names, subject = review.prepare(ROOT, manifest, [])
+            current = review.compile_task(ROOT, manifest)
+            run = review.run(current.revision.program, current.analysis, current.instance)
+            module, _, _ = review.revision.decision_module(current, run)
+            self.assertEqual(subject["producer"], review.kernel.digest(module))
+            self.assertIn(module, code)
+            statements = subject["host_claims"]["statements"]
+            self.assertIn("sourceExit", statements)
+            self.assertEqual({"host_"+n for n in statements}, {n for n in names if n.startswith("host_")})

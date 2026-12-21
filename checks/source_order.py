@@ -17,7 +17,7 @@ from core.math import identity, load
 from core.wire import MODULE, REPORT
 from formal import kernel
 
-SCHEMA = "orproof.source-order.v1"
+SCHEMA = "orproof.source-order.v2"
 OPTIONS = {"mathlib": ["-Dpp.unicode.fun=true", "-DautoImplicit=false", "-DmaxSynthPendingDepth=3"]}
 ROOT = kernel.ROOT.parent
 

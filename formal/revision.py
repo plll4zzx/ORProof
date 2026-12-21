@@ -7,7 +7,7 @@ from core.analysis import compare
 from core.math import Diagnostic, canonical, identity
 from core.problem.domain import decision_domain
 from core.revision import require
-from formal import kernel, vector_task
+from formal import kernel, vector_claims, vector_task
 from formal.analysis import Encoder, _literal
 
 
@@ -64,7 +64,7 @@ def apply_lemma(current, encoder, optimum, lines, names):
     return dict(entry=match["entry"], revision=match["revision"], theorem=theorem)
 
 
-def render(current, execution):
+def render(current, execution, *, comparison=None):
     task, instance = current.analysis, current.instance
     model, goal = instance.problem, task.guarantee
     require(len(task.contract.guarantees) == 1 and goal.kind in ("ratio", "optimal"),
@@ -74,7 +74,8 @@ def render(current, execution):
             "E_EVIDENCE", "/execution", "complete solution", execution.get("status"))
     point = execution["output"]["point"]
     ev = instance.evaluate(point)
-    comparison = compare(task, instance, limit=256)
+    if comparison is None:
+        comparison = compare(task, instance, limit=256)
     require(ev.feasible and comparison.status == "instance_checked", "E_SCOPE", "/decision",
             "feasible point and valid finite benchmark (at most 256 assignments)", comparison.status)
     encoder = Encoder(instance, point)
@@ -143,6 +144,17 @@ def render(current, execution):
         point=point, checked_points=comparison.total, unit=unit, lemma=lemma, source_check=source_check)
 
 
+def decision_module(current, execution):
+    """Build the submission and host obligations together, before any cache lookup or audit."""
+    if not vector_task.applies(current) or execution.get("output", {}).get("kind") != "solution":
+        return render(current, execution)
+    comparison = compare(current.analysis, current.instance, limit=256)
+    claim = vector_claims.prepare(current, execution, comparison)
+    code, names, result = render(current, execution, comparison=comparison)
+    code, names = vector_claims.bind(claim, code, names, result)
+    return code, names, result
+
+
 def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
     """Only certificates produced in this verification pass can be reused."""
     from formal.local_proofs import LocalSession, environment
@@ -172,7 +184,7 @@ def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
             return dict(result,id=identity("orproof.instance-exit.v1", result))
 
         try:
-            code, names, result = render(current, execution)
+            code, names, result = decision_module(current, execution)
         except (IndexError, KeyError, AttributeError, TypeError, NotImplementedError) as exc:
             raise Diagnostic("E_CAPABILITY", "/proof", "supported finite terms", type(exc).__name__) from exc
         # Ephemeral, producer-local cache. No imported report can populate this.

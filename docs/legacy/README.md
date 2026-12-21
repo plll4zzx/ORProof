@@ -1056,9 +1056,18 @@ python -B -m unittest tests.test_replay_diff tests.test_wire tests.test_revision
 
 ## 103. 定位固定决策的翻译差异
 
-[翻译定位清单](../../checks/p7.lock.json)保护 869 项。相对[重放定位清单](../../tests/p7/p7-replay-diff.lock.json)修改[结构比较](../../core/replay_diff.py)、[固定语义](../../core/semantics.py)和[固定决策](../../frontends/semantics.py)与[任务](../../frontends/task.py)两个入口，新增[定位反例](../../tests/test_translation_fields.py)。[迁移](../../tests/p7/relocation.py)逐项核对四处修改与一项新增。
+[翻译定位清单](../../tests/p7/p7-translation-fields.lock.json)保护 869 项。相对[重放定位清单](../../tests/p7/p7-replay-diff.lock.json)修改[结构比较](../../core/replay_diff.py)、[固定语义](../../core/semantics.py)和[固定决策](../../frontends/semantics.py)与[任务](../../frontends/task.py)两个入口，新增[定位反例](../../tests/test_translation_fields.py)。[迁移](../../tests/p7/relocation.py)逐项核对四处修改与一项新增。
 
 ```powershell
 python -B -m checks.freeze --expect f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d
 python -B -m unittest tests.test_translation_fields tests.test_semantics tests.test_information tests.test_replay_diff tests.test_wire tests.test_fixed_binding tests.test_expected tests.test_delivery_archive tests.test_p7_relocation
+```
+
+## 104. 核对二元向量的实际出口
+
+[向量出口清单](../../checks/p7.lock.json)保护 871 项。相对[翻译定位清单](../../tests/p7/p7-translation-fields.lock.json)新增[向量声明核对](../../formal/vector_claims.py)及其[反例](../../tests/test_vector_claims.py)。修改[向量库导入](../../formal/ORProof/VectorTask.lean)、[隔离审计名单](../../formal/isolated.py)、[实例核验](../../formal/revision.py)、[来源记录](../../formal/vector_task.py)、[极值核验](../../checks/vector_order.py)、[源码重建](../../checks/source_order.py)和[极值测试](../../tests/test_vector_order.py)。[迁移](../../tests/p7/relocation.py)核对两项新增及七项修改。
+
+```powershell
+python -B -m checks.freeze --expect 6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c
+python -B -m unittest tests.test_vector_claims tests.test_vector_order tests.test_source_order tests.test_named tests.test_revision tests.test_dimensions tests.test_expected tests.test_audit tests.test_guarded tests.test_local_proofs tests.test_lemma_withdrawal tests.test_backend_gate tests.test_task_cost tests.test_cost_review tests.test_revision_archive tests.test_replay_diff tests.test_p7_relocation tests.test_m1 tests.test_preflight tests.test_traceability
 ```

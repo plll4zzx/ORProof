@@ -85,6 +85,10 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
                   "sourceReference", "sourceExit", "ORProof.VectorTask.evalDomain",
                   "ORProof.VectorTask.evaluateDomain", "ORProof.VectorTask.referenceDomain",
                   "sourceDomain", "sourceReferenceDomain"])
+    return evidence(docs, inputs)
+
+
+def evidence(docs, inputs):
     return dict(schema="orproof.integer-vector.v1", inputs=inputs, scope="instance",
                 syntax="sourceIdentity", semantics="sourceMeaning", reference="sourceReference",
                 domains=dict(model="sourceDomain", reference="sourceReferenceDomain",

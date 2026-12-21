@@ -1,4 +1,5 @@
 import ORProof.Semantics
+import ORProof.Expected
 
 /- A finite integer vector profile. The two decoders have distinct inputs:
    original JSON declarations and reified Term.key trees from the typed IR.
