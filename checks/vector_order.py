@@ -10,16 +10,16 @@ from core.math import identity, load
 from core.problem.definedness import audit as audit_domains
 from core.program import run
 from core.wire import MODULE, REPORT
-from formal import kernel, revision, vector_task
+from formal import kernel, named, revision, vector_task
 from frontends.task import check_changes, compile_task, source
 
 BRIDGE = kernel.ROOT / "bridge"
-SCHEMA = "orproof.vector-order.v2"
+SCHEMA = "orproof.vector-order.v3"
 MANIFEST = "bf676ed85dd14ee37778ba5ab37959d7a6083d97ce5435c4ebc8076e2e12a2e8"
 CONFIG = "bb0e66ae283f45ab5f91f1e49c1d5452158f7e8811a8a5b18c90fc455114b397"
 THEOREMS = ("ORProof.VectorTask.exitLeast", "ORProof.VectorTask.exitGreatest",
             "ORProof.VectorTask.totalDomain", "reviewAllDomains", "reviewDecisions", "reviewSites",
-            "reviewExit", "reviewOrder", "reviewSize", "reviewDomain", "reviewReferenceDomain")
+            "reviewExit", "reviewOrder", "reviewSize", "reviewDomain", "reviewReferenceDomain", *named.AUDITS)
 MODULES = """
 run_cmd do
   let env ← Lean.getEnv
@@ -75,7 +75,7 @@ def imported(log, roots):
         modules[name] = dict(package=owners[0], sha256=sha256(path.read_bytes()).hexdigest())
     require(counts == [len(modules)], "incomplete module list")
     for name, package in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
-                          ("ORProof.Reachability", "ORProofF0"),
+                          ("ORProof.Reachability", "ORProofF0"), ("ORProof.Named", "ORProofF0"),
                           ("Mathlib.Order.Bounds.Basic", "mathlib"), ("Mathlib.Data.Int.Order.Basic", "mathlib")):
         require(modules.get(name, {}).get("package") == package, "missing or misplaced dependency")
     return modules
@@ -101,8 +101,8 @@ def literal_sites(report):
 
 def expected(root, manifest, current, execution):
     """Derive the expected type without consulting the proof producer's source or metadata."""
-    raw = " ".join(json.dumps(source(root, k, manifest["imports"][k]), ensure_ascii=False)
-                   for k in ("problem", "instance", "contract"))
+    docs = {k: source(root, k, manifest["imports"][k]) for k in ("problem", "instance", "contract")}
+    raw = " ".join(json.dumps(text, ensure_ascii=False) for text in docs.values())
     point = execution["output"]["point"]
     xs = point[current.instance.problem.decisions[0].name]
     require(all(type(x) is int and x in (0, 1) for x in xs), "binary point")
@@ -136,7 +136,8 @@ theorem reviewDecisions : (ORProof.Semantics.box (ORProof.VectorTask.variables r
     {report["decisions"]} := by decide +kernel
 theorem reviewSites : domainSites reviewed = some {literal_sites(report)} := by decide +kernel
 """
-    return appendix, dict(point=point, objective=v, optimum=opt, benchmark=ref,
+    appendix += named.obligations(docs["problem"], docs["contract"])
+    return appendix, dict(binding="named_fold_resolution", point=point, objective=v, optimum=opt, benchmark=ref,
                           domain_report=report["digest"], sites=len(report["goals"]),
                           decisions=report["decisions"],
                           order="Is"+order, contract_met=ok, direction=evaluation.direction)
@@ -147,7 +148,7 @@ def compose(code, names, appendix):
     imports, body = bridge.split("\n\n", 1)
     # Import the math library in the same kernel session as the actual decision proof.
     audit = "".join(f"run_cmd ORProof.audit `{name}\n" for name in THEOREMS)
-    return (imports+"\nimport ORProof.Reachability\n"+code+"\n"+body+appendix+audit+MODULES,
+    return (imports+"\nimport ORProof.Reachability\nimport ORProof.Named\n"+code+"\n"+body+appendix+audit+MODULES,
             [*names, *THEOREMS])
 
 
@@ -192,7 +193,7 @@ def prepare(root, manifest, changes):
 def certify(root, manifest, changes, baseline):
     combined, declarations, subject = prepare(root, manifest, changes)
     env, roots = environment(baseline)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.Reachability")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.Reachability", "ORProof.Named")
     require(built.returncode == 0, "vector library build")
     status, axioms, log = kernel.audited_module(BRIDGE, combined, declarations)
     require(status == "accepted", "Lean order review "+status)

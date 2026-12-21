@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
+CURRENT = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
+EXTENSION_PIN = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
 REPAIR_PIN = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
 INTENT_PIN = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
 SOURCE_ORDER_PIN = "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
@@ -147,7 +148,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "84da82c9a2ab0feb3b788bb0f9fc2ba3bf062533f723c4a1bcb30b27a2ff104c"
+    "e721a93b8292556e213ea624570b7f4587a73949d430a2e233ef095ff8e43d0c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1922,8 +1923,35 @@ EXTENSION_SOURCES = {
 }
 
 
-def repair_inventory(files):
+NAMED_SOURCES = {
+    "formal/ORProof/Named.lean": "85eb19237ab66229f6fabc9031bf3948acd670fdc816c1f36e9b51f7002c4bbb",
+    "formal/named.py": "d4b6cfbe5fa514e950473a057654c70b367afabce2522fc457507528c5c656a3",
+    "tests/test_named.py": "7c5d006fae3eda6697d8b4e774e77b51fa944f245b33c370d9e02b513c97c8da"
+}
+NAMED_EDITS = {
+    "checks/vector_order.py": [
+        "0864200550a5ef4543f8f9123fc22144c96dd8627de9f89d625c5eae4b49978a",
+        "7791e4f18c18f846ff11b45342704a49eb59dcae7bf2dc4d038f7e4bd97ff7e5"
+    ],
+    "tests/test_vector_order.py": [
+        "fadd2660f54db91b9d84fb369e6cfa6bc768cb762563381038203bb34336eed3",
+        "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20"
+    ]
+}
+
+
+def extension_inventory(files):
     previous = dict(files)
+    for name, expected in NAMED_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/named/"+name, "missing or changed named source")
+    for name, (old, current) in NAMED_EDITS.items():
+        require(previous.get(name) == current, "/named/"+name, "unreviewed named change")
+        previous[name] = old
+    return previous
+
+
+def repair_inventory(files):
+    previous = extension_inventory(files)
     for name, expected in EXTENSION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/extension/"+name, "missing or changed extension source")
     return previous

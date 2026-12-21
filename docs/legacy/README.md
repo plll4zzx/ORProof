@@ -853,9 +853,18 @@ python -B -m unittest tests.test_capacity_repair tests.test_production tests.tes
 
 ## 80. 核对扩展程序的执行范围
 
-[扩展清单](../../checks/p7.lock.json)保护 815 项。相对[修复代价清单](../../tests/p7/p7-repair.lock.json)新增[扩展程序入口](../../checks/extension.py)与[来源和撤回测试](../../tests/test_extension.py)。[迁移核对](../../tests/p7/relocation.py)要求两项摘要都匹配。原有 P7 程序仍按新增声明核对，未纳入受保护文件集。批准摘要另行绑定当前新增文件与本次选用的五份输入。
+[扩展清单](../../tests/p7/p7-extension.lock.json)保护 815 项。相对[修复代价清单](../../tests/p7/p7-repair.lock.json)新增[扩展程序入口](../../checks/extension.py)与[来源和撤回测试](../../tests/test_extension.py)。[迁移核对](../../tests/p7/relocation.py)要求两项摘要都匹配。原有 P7 程序仍按新增声明核对，未纳入受保护文件集。批准摘要另行绑定当前新增文件与本次选用的五份输入。
 
 ```powershell
 python -B -m checks.freeze --expect 2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460
 python -B -m unittest tests.test_extension tests.test_program tests.test_preflight tests.test_p7_relocation
+```
+
+## 81. 核对归约变量的作用域
+
+[变量绑定清单](../../checks/p7.lock.json)保护 818 项。相对[扩展清单](../../tests/p7/p7-extension.lock.json)新增[具名求值与转换定理](../../formal/ORProof/Named.lean)、[具名公式生成](../../formal/named.py)和[作用域测试](../../tests/test_named.py)，更新[极值复核器](../../checks/vector_order.py)与[导入检查](../../tests/test_vector_order.py)。[迁移核对](../../tests/p7/relocation.py)逐一检查三项新增文件和两项修订。第二版极值回执保留原基线。
+
+```powershell
+python -B -m checks.freeze --expect 879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb
+python -B -m unittest tests.test_named tests.test_reachability tests.test_vector_order tests.test_source_order tests.test_p7_relocation
 ```

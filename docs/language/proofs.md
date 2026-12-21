@@ -125,7 +125,9 @@ Table 9-1-1. 源输入回执中的关键证据。
 
 向量任务的 `translation=lean_vector_instance` 和排程任务的 `source_relation=lean_exact_projection` 只覆盖各自声明的范围。排程的 `proof.correspondence` 仍保留固定模型的证明。判断原分配时同时核对 `proof.original`。旧版回执应按[原基线](../legacy/README.md#33-从源输入核验实例命题的基线)重放。
 
-**Mathlib 复核回执。** [复核命令](../guides/commands.md#260-编译修订和重放统一任务)将最后一次修订的实例判定与[可行费用集合的极值](../detailed-design.md#551-从二元向量模型重建实例命题)写入 `orproof.vector-order.v2`。其中 `decision.domain_report` 绑定到单独的定义域报告，`reviewSites` 核对有序位置、守卫、规则和计数。读取 `decision.contract_met` 判断程序返回点是否达标。`decision.optimum` 和 `decision.order` 只描述最优值及其方向。`kernel_checked` 也可出现在已经证明违反保证的回执中。
+**Mathlib 复核回执。** [复核命令](../guides/commands.md#260-编译修订和重放统一任务)将最后一次修订的实例判定与[可行费用集合的极值](../detailed-design.md#551-从二元向量模型重建实例命题)写入 `orproof.vector-order.v3`。其中 `decision.domain_report` 绑定到单独的定义域报告，`reviewSites` 核对有序位置、守卫、规则和计数。读取 `decision.contract_met` 判断程序返回点是否达标。`decision.optimum` 和 `decision.order` 只描述最优值及其方向。`kernel_checked` 也可出现在已经证明违反保证的回执中。
+
+`decision.binding` 为 `named_fold_resolution` 时，`reviewBinding` 逐棵核对假设、约束、目标和参照中的变量引用。`reviewMeaning` 对任意决策证明两种表示的求值相同，`reviewBenchmark` 对任意给定的最优值证明参照求值相同。二者共享参数、决策名与标量运算。原文解码、类型和物理单位仍需单独核对。
 
 `producer`、`expected` 和 `module` 分别标识原证明文本、另行构造的预期类型与最终核验文本。`environment` 记录源码基线、桥接清单、工具链、九个外部包版本以及每个导入模块的归属和编译对象摘要。依赖变化后须另存新证据。重放核对全份内容和另存的身份，首轮仍信任宿主的装配、解码、编译缓存和程序执行。
 

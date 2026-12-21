@@ -28,6 +28,10 @@ class VectorOrder(TestCase):
             self.assertEqual((claim["decisions"], claim["sites"]), (report["decisions"], len(report["goals"])))
             self.assertIn("reviewAllDomains", appendix)
             self.assertIn("reviewSites", appendix)
+            self.assertEqual(claim["binding"], "named_fold_resolution")
+            for name in ("reviewBinding", "reviewMeaning", "reviewBenchmark"):
+                self.assertIn("theorem "+name, appendix)
+                self.assertIn(name, review.THEOREMS)
 
     def test_invalid_domain_metadata(self):
         current = review.compile_task(ROOT, example("schedule"))
@@ -60,9 +64,10 @@ class VectorOrder(TestCase):
     def test_import_coverage_and_receipt(self):
         with TemporaryDirectory() as tmp:
             roots = {name: Path(tmp).resolve()/name for name in ("lean", "mathlib", "ORProofF0")}
-            lines = ["ORPROOF_COUNT 5"]
+            lines = ["ORPROOF_COUNT 6"]
             for name, owner in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
                                 ("ORProof.Reachability", "ORProofF0"),
+                                ("ORProof.Named", "ORProofF0"),
                                 ("Mathlib.Order.Bounds.Basic", "mathlib"),
                                 ("Mathlib.Data.Int.Order.Basic", "mathlib")):
                 path = roots[owner]/(name.replace(".", "/")+".olean")
@@ -72,8 +77,9 @@ class VectorOrder(TestCase):
             def read(rows):
                 return review.imported("\n".join(rows), roots)
             modules = read(lines)
-            for rows in (lines[:-1], lines[1:], lines+lines[-1:], ["ORPROOF_COUNT 4", *lines[2:]],
-                         ["ORPROOF_COUNT 4", *lines[1:3], *lines[4:]],
+            for rows in (lines[:-1], lines[1:], lines+lines[-1:], ["ORPROOF_COUNT 5", *lines[2:]],
+                         ["ORPROOF_COUNT 5", *lines[1:3], *lines[4:]],
+                         ["ORPROOF_COUNT 5", *lines[1:4], *lines[5:]],
                          [*lines[:-1], lines[-1].replace("Int.Order", "Nat.Order")]):
                 with self.assertRaises(ValueError):
                     read(rows)
