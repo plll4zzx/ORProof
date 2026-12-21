@@ -46,26 +46,50 @@ def _public_path(exc):
     return "/"+"/".join(safe)
 
 
-def source(root, role, ref):
+def _module_name(role, ref):
     loc = "/imports/"+role
     fields(ref, loc, ("path", "sha256"))
     name = ref["path"]
     require(type(name) is str and re.fullmatch(r"[A-Za-z0-9_./-]+", name) and
             not PurePosixPath(name).is_absolute() and all(x not in ("", ".", "..") for x in name.split("/")),
             "E_SCOPE", loc+"/path", "relative module inside source root", name)
-    path = root.joinpath(*name.split("/")).resolve()
-    require(path.is_relative_to(root) and path.is_file(), "E_SCOPE", loc, "regular local file", name)
-    text = MODULE.read(path, loc).replace("\r\n", "\n")
+    return name
+
+
+def _checked_text(role, ref, raw):
+    loc = "/imports/"+role
+    require(type(raw) is str, "E_TYPE", loc, "UTF-8 source", "invalid")
+    text = MODULE.text(raw.encode("utf8"), loc).replace("\r\n", "\n")
     require(kernel.digest(text) == ref["sha256"], "E_VERSION", loc+"/sha256", ref["sha256"], "different")
     return text
 
 
-def compile_task(root, manifest):
+def source(root, role, ref, *, original=False):
+    loc = "/imports/"+role
+    name = _module_name(role, ref)
+    path = root.joinpath(*name.split("/")).resolve()
+    require(path.is_relative_to(root) and path.is_file(), "E_SCOPE", loc, "regular local file", name)
+    raw = MODULE.read(path, loc)
+    text = _checked_text(role, ref, raw)
+    return raw if original else text
+
+
+def compile_task(root, manifest, *, documents=None):
+    """Compile either local files or a complete in-memory snapshot, never a mixture."""
     MODULE.encode(manifest, "/task")
     fields(manifest, "", ("schema", "imports", "editable", "units", "transforms"))
     require(manifest["schema"] == SCHEMA, "E_SCHEMA", "/schema", SCHEMA, manifest["schema"])
     fields(manifest["imports"], "/imports", ROLES)
-    sources = {role: source(Path(root).resolve(), role, manifest["imports"][role]) for role in ROLES}
+    if documents is None:
+        sources = {role: source(Path(root).resolve(), role, manifest["imports"][role]) for role in ROLES}
+    else:
+        require(root is None, "E_SCOPE", "/imports", "no filesystem fallback", "mixed sources")
+        fields(documents, "/documents", ROLES)
+        sources = {}
+        for role in ROLES:
+            ref = manifest["imports"][role]
+            _module_name(role, ref)
+            sources[role] = _checked_text(role, ref, documents[role])
     modules, spans = {}, {}
     for role, text in sources.items():
         if role == "program" and not text.lstrip().startswith("{"):

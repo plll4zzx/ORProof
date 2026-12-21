@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
+CURRENT = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
+GATE_REPAIR_PIN = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
 LIVE_GRANT_PIN = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
 MATHLIB_TEST_PIN = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
 NAMED_PIN = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
@@ -151,7 +152,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "d2de01d56c945402c9512789dfc3ce6a1b641b2b4aeb135ed9e7aa1a3defe4f9"
+    "261f1e1c1439e38a5b658181b7e370f8751f322d5e869904ab9ccb9a4dccceec"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1975,8 +1976,34 @@ GATE_REPAIR_EDITS = {
 }
 
 
-def live_grant_inventory(files):
+REVISION_ARCHIVE_SOURCES = {
+    "checks/revision_archive.py": "b0cac2bc4b9b0c325a572f5d5e1ca2d11070cd9b92e7774ceeae2b40648df183",
+    "tests/test_revision_archive.py": "676a8d0561d6848e52efc2248501132cabb4eaad58a8111d7a4c02e297c80c65"
+}
+REVISION_ARCHIVE_EDITS = {
+    "checks/cost_review.py": [
+        "ee93bcc7b10d8d363176986c566b4f79cfe1275c11e369641714d5fc408f70a8",
+        "ce9c2ec8a30b018360320bed799d6f0dfed1135974587661e7e18289777c035b"
+    ],
+    "frontends/task.py": [
+        "356f3a277a4f92c35a5e9b9ae071e61eccf5bafebda9a44891e7d61bf16096c0",
+        "7e6a5dfd7287b6f03091bb2c36ddc970704b493951789485031bed957086b614"
+    ]
+}
+
+
+def gate_repair_inventory(files):
     previous = dict(files)
+    for name, expected in REVISION_ARCHIVE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/revision_archive/"+name, "missing or changed revision_archive source")
+    for name, (old, current) in REVISION_ARCHIVE_EDITS.items():
+        require(previous.get(name) == current, "/revision_archive/"+name, "unreviewed revision_archive change")
+        previous[name] = old
+    return previous
+
+
+def live_grant_inventory(files):
+    previous = gate_repair_inventory(files)
     for name, (old, current) in GATE_REPAIR_EDITS.items():
         require(previous.get(name) == current, "/gate_repair/"+name, "unreviewed gate_repair change")
         previous[name] = old

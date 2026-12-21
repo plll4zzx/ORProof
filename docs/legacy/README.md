@@ -890,9 +890,18 @@ python -B -m unittest tests.shared_storage
 
 ## 84. 逐项核对模块调用
 
-[模块调用清单](../../checks/p7.lock.json)保护 820 项。相对[授权复查清单](../../tests/p7/p7-live-grant.lock.json)仅更新[模块核验测试](../../tests/test_backend_gate.py)。原 35 个文件中 37 处调用均保留，另核对采购证明中的一次调用，要求文件和函数同时匹配。[迁移核对](../../tests/p7/relocation.py)检查变更前后的测试文件摘要。
+[模块调用清单](../../tests/p7/p7-gate-repair.lock.json)保护 820 项。相对[授权复查清单](../../tests/p7/p7-live-grant.lock.json)仅更新[模块核验测试](../../tests/test_backend_gate.py)。原 35 个文件中 37 处调用均保留，另核对采购证明中的一次调用，要求文件和函数同时匹配。[迁移核对](../../tests/p7/relocation.py)检查变更前后的测试文件摘要。
 
 ```powershell
 python -B -m checks.freeze --expect a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7
 python -B -m unittest tests.test_backend_gate tests.test_capacity_repair tests.test_p7_relocation
+```
+
+## 85. 归档任务原文与逐版证明
+
+[任务归档清单](../../checks/p7.lock.json)保护 822 项。相对[模块调用清单](../../tests/p7/p7-gate-repair.lock.json)更新[任务装配](../../frontends/task.py)与[成本复核](../../checks/cost_review.py)，新增[逐版归档](../../checks/revision_archive.py)及[反例测试](../../tests/test_revision_archive.py)。[迁移核对](../../tests/p7/relocation.py)检查两份新增文件和两个修订对。原成本报告按原文件清单复核，不转用到新版本。
+
+```powershell
+python -B -m checks.freeze --expect 09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb
+python -B -m unittest tests.test_revision_archive tests.test_cost_review tests.test_task_cost tests.test_revision tests.test_p7_relocation
 ```

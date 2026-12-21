@@ -94,7 +94,7 @@ def coverage(visits, variable, size):
     return {path: 1 for path in visits}
 
 
-def regenerate(current, prove, work, mode, index):
+def regenerate(current, prove, work, mode, index, *, record=None):
     require(vector_task.applies(current) and not current.analysis.computation.oracles and
             not any(b.op == "frontier" for p in current.revision.program.procedures for b in p.blocks),
             "unsupported cost review")
@@ -122,6 +122,14 @@ def regenerate(current, prove, work, mode, index):
                   instance_declarations=len(proof["axioms"]), lean_modules=modules, lake_commands=lake,
                   solver_calls=0, points_per_pass=points, finite_optimization_calls=len(passes)-1,
                   enumerations=passes)
+    if record is not None:
+        # decision_domain visits the first coordinate fastest. Check order
+        # against the observed yields in addition to the coverage multiset.
+        order = [[(i >> j) & 1 for j in range(size)] for i in range(points)]
+        require(all([list(p[name]) for p in rows] == order for rows in visits.values()),
+                "different decision order")
+        record.update(compiled=current.index(), execution=execution, proof=proof, work=effort,
+                      order=order)
     return dict(index=index, status="observed", revision=current.id, task=current.task_ref,
                 program=current.revision.program.id, execution=identity("execution", execution),
                 proof=identity("proof", proof), verdict=proof["status"], toolchain=proof["toolchain"], counts=counts)
@@ -151,20 +159,25 @@ def validate(report, pin, baseline, sources, manifest, changes):
     return attempts
 
 
-def review(root, manifest, changes, report, pin, baseline):
+def review(root, manifest, changes, report, pin, baseline, *, documents=None, records=None):
     check_changes(changes)
     require(changes, "revision chain required")
     before = verify(expect=baseline)
     require(before["status"] == "unchanged", "source drift")
     attempts = validate(report, pin, baseline, before["current"], manifest, changes)
-    checked = {}
+    checked, full = {}, {}
     for mode in MODES:
         work = []
         prove = revision.verifier(cold=mode == "cold", work=work)
-        checked[mode] = []
+        checked[mode], full[mode] = [], []
         for i, change in enumerate([None]+changes):
-            current = compile_task(root, manifest) if not i else current.revise(change)
-            expected = regenerate(current, prove, work, mode, i)
+            current = compile_task(root, manifest, documents=documents) if not i else current.revise(change)
+            if records is None:
+                expected = regenerate(current, prove, work, mode, i)
+            else:
+                record = {}
+                expected = regenerate(current, prove, work, mode, i, record=record)
+                full[mode].append(record)
             observed = {k: v for k, v in attempts[mode][i].items()
                         if k not in ("compile_ns", "execute_ns", "verify_ns", "wall_ns", "memory")}
             require(identity(SCHEMA, observed) == identity(SCHEMA, expected), "different execution, proof or counts")
@@ -172,6 +185,8 @@ def review(root, manifest, changes, report, pin, baseline):
     for a, b in zip(checked["cold"], checked["incremental"]):
         require(all(a[k] == b[k] for k in a if k != "counts"), "different mathematical result")
     require(verify(expect=baseline)["current"] == before["current"], "sources changed during review")
+    if records is not None:
+        records.update(full)
     result = dict(schema=SCHEMA, status="rechecked", report=pin, baseline=baseline, checked=checked,
                   durations="consistency_only", memory="sample_consistency_only",
                   enumerations="all_binary_decisions_per_route", acceptance="open")
