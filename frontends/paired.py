@@ -10,6 +10,7 @@ from core.contracts import declare_contract
 from core.math import Diagnostic, identity
 from core.problem import declare
 from core.program import lower
+from core.synthesis.metered import MeteredComparison
 from core.synthesis.paired import Comparison, PairedRound, RESULT, require
 from core.wire import MODULE
 from frontends.program_text import parse
@@ -24,7 +25,10 @@ def comparison(args):
         text = MODULE.read(path, "/program").replace("\r\n", "\n")
         spec = MODULE.parse(text, "/program") if text.lstrip().startswith("{") else parse(text)[0]
         arms.append((label, sha256(text.encode()).hexdigest(), lower(problem, spec)))
-    return Comparison(args.round, task, arms, MODULE.load(args.policy, "/policy"))
+    policy = MODULE.load(args.policy, "/policy")
+    if args.calls is not None:
+        return MeteredComparison(args.round, task, arms, policy, args.calls)
+    return Comparison(args.round, task, arms, policy)
 
 
 def inspect(args):
@@ -37,6 +41,8 @@ def inspect(args):
     total = len(plan.arms)*plan.policy["size"]
     info = dict(registration=plan.pin, total=total, population=plan.policy["population"],
                 acceptance="open", independent_access="unverified")
+    if "allocation" in plan.plan:
+        info.update(allocation=plan.plan["allocation"])
     if action == "freeze":
         return dict(info, status="registered", plan=plan.plan)
     if action == "assign":
@@ -60,6 +66,8 @@ def inspect(args):
     digest = identity(RESULT, result)
     if action == "replay":
         require(digest == args.result, "E_EVIDENCE", "/result")
+    if "work" in result:
+        info.update(work=result["work"])
     reasons = {}
     for row in result["rows"]:
         for cell in row.values():
@@ -79,6 +87,7 @@ def main(argv=None):
     for key in ("db", "panel", "inputs"):
         p.add_argument("--"+key, type=Path)
     p.add_argument("--expect", help="registration for assign, panel pin for evaluate, replay or audit")
+    p.add_argument("--calls", type=int, help="interpreter entries per instance and arm, including replay")
     p.add_argument("--result", help="independently held outcome digest for replay")
     args = p.parse_args(argv)
     try:

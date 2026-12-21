@@ -962,9 +962,18 @@ python -B -m unittest tests.test_delivery_link tests.test_intent tests.test_fixe
 
 ## 92. 核对有限映射的实例翻译
 
-[映射翻译清单](../../checks/p7.lock.json)保护 850 项。相对[交付对照清单](../../tests/p7/p7-delivery-link.lock.json)新增[原式与向量语义](../../formal/ORProof/Keyed.lean)、[实例证明](../../formal/keyed.py)、[对照入口](../../checks/keyed.py)及[反例测试](../../tests/test_keyed.py)。更新[后端调用清单](../../tests/test_backend_gate.py)。[迁移检查](../../tests/p7/relocation.py)核对四项新增和一项修改，恢复上版文件及身份。
+[映射翻译清单](../../tests/p7/p7-keyed.lock.json)保护 850 项。相对[交付对照清单](../../tests/p7/p7-delivery-link.lock.json)新增[原式与向量语义](../../formal/ORProof/Keyed.lean)、[实例证明](../../formal/keyed.py)、[对照入口](../../checks/keyed.py)及[反例测试](../../tests/test_keyed.py)。更新[后端调用清单](../../tests/test_backend_gate.py)。[迁移检查](../../tests/p7/relocation.py)核对四项新增和一项修改，恢复上版文件及身份。
 
 ```powershell
 python -B -m checks.freeze --expect a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad
 python -B -m unittest tests.test_keyed tests.test_finite tests.test_dynamic_keys tests.test_definedness tests.test_backend_gate tests.test_p7_relocation
+```
+
+## 93. 限制配对评价的解释器调用
+
+[配对调用清单](../../checks/p7.lock.json)保护 852 项。相对[映射翻译清单](../../tests/p7/p7-keyed.lock.json)新增[逐项调用计费](../../core/synthesis/metered.py)和[计数对照](../../tests/test_metered.py)，更新[配对入口](../../frontends/paired.py)。[迁移检查](../../tests/p7/relocation.py)复原旧入口并核对两项新增。保留原配对协议。
+
+```powershell
+python -B -m checks.freeze --expect b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f
+python -B -m unittest tests.test_metered tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation
 ```

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad"
+CURRENT = "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
+KEYED_PIN = "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad"
 DELIVERY_LINK_PIN = "730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0"
 FIXED_EVENTS_PIN = "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
 TRANSITION_PIN = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
@@ -159,7 +160,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4777b9ccbc823c05c5d45b52efdb7d6b7e9bba8029d40f4de8fc8b56f677642f"
+    "58ad18ed838b6c9a8e7ec150e6d5b30658d9964f115c08cdca2a35e46e99f1c7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2093,8 +2094,30 @@ KEYED_EDITS = {
 }
 
 
-def delivery_link_inventory(files):
+METERED_SOURCES = {
+    "core/synthesis/metered.py": "0c4daf47668db660323bb61fb6ea26e9446d8a4241002de915e769f91b013d8a",
+    "tests/test_metered.py": "2a980e597feb853a19eb9bbe46f4d684bd7ea1450de683aef97434c6938dcaf5"
+}
+METERED_EDITS = {
+    "frontends/paired.py": [
+        "d8f18c0e3d8332c0351bef37dde359164a793fe7f1fbcea6b14cbf6ee092c813",
+        "6fba32d7844901b717b5a01edecad9def5b1e11eb83c6baad94fc62b2540e466"
+    ]
+}
+
+
+def keyed_inventory(files):
     previous = dict(files)
+    for name, expected in METERED_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/metered/"+name, "missing or changed metered source")
+    for name, (old, current) in METERED_EDITS.items():
+        require(previous.get(name) == current, "/metered/"+name, "unreviewed metered change")
+        previous[name] = old
+    return previous
+
+
+def delivery_link_inventory(files):
+    previous = keyed_inventory(files)
     for name, expected in KEYED_SOURCES.items():
         require(previous.pop(name, None) == expected, "/keyed/"+name, "missing or changed keyed source")
     for name, (old, current) in KEYED_EDITS.items():

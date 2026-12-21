@@ -212,6 +212,7 @@
     "core/synthesis/face.py": "5263d5a40c7e528848fa2df6cc4b78e468531de57055e5b7286cb4d08a925e7a",
     "core/synthesis/gap.py": "bc729d7a920ce3355322bbef67f6fe3ec2dbf516b5747c138fddf9c2ed7cbb70",
     "core/synthesis/inspection.py": "1ad9b85ad7a675ba5ec41ad544d14eba193eb61545354e211f42185993cf8828",
+    "core/synthesis/metered.py": "0c4daf47668db660323bb61fb6ea26e9446d8a4241002de915e769f91b013d8a",
     "core/synthesis/methods.py": "f36c98276cae7186a59fe9d2ebd6ece944c72097bfa5dbc64daf20bead5582d3",
     "core/synthesis/paired.py": "1431bb3d82c9c4466c9548cc9d24cb541089fc4562c0ce3c32b1bfce6c129526",
     "core/synthesis/patches.py": "1dc6e972677357d4bc3043e6b2504263ce9fff6894f142b3ed053729dd45e9a5",
@@ -591,7 +592,7 @@
     "frontends/legacy_v04.py": "9318551d16589990f9aeccd91f202ca18f265788f72ec3bedcc253bcbc93b797",
     "frontends/mps.py": "45f85ebf834b0fb022a92b7114cc2546e80a30d557d9049cf42af9747558f3f6",
     "frontends/obligations.py": "2706603ff7d310e70301ad4dc73e4a4e221e73e6cc78a27b85d956bc3bd2aecc",
-    "frontends/paired.py": "d8f18c0e3d8332c0351bef37dde359164a793fe7f1fbcea6b14cbf6ee092c813",
+    "frontends/paired.py": "6fba32d7844901b717b5a01edecad9def5b1e11eb83c6baad94fc62b2540e466",
     "frontends/production.py": "22daa62dd31b7515a13f5a627e18a5e153bb7a0dfa43c245a16a1991b349c0bc",
     "frontends/program.py": "e29ac96d3bd509aec321ac64ff2ef79edfa262e7d86cd65e7332522bab78cc40",
     "frontends/program_text.py": "a3784d7dcbd5836771f4f2ac8422075d75a53ebb6015629503bcb64d53c19889",
@@ -800,6 +801,7 @@
     "tests/test_m2.py": "3e98b359ecc9ff443f584367050450f5a6da7f0cc925bcd50af0cb48f7bf54b3",
     "tests/test_math.py": "3c41c21b65315f665fa759854c6cda3d5c88ecca5397bde4c21d111bd1b60083",
     "tests/test_measurements.py": "ea0f2eac394fbb7f74539bd64e99d3fac8b7875f60a16b412ef05da5d3ed3ce4",
+    "tests/test_metered.py": "2a980e597feb853a19eb9bbe46f4d684bd7ea1450de683aef97434c6938dcaf5",
     "tests/test_monitor.py": "2071e7607aeceaaa6880f110dd1415e700f83e42eefe10bb64f27b06e8f0a629",
     "tests/test_move_first.py": "290a1a8d90b60b86ed1a909044533d07be4006ff7dc4becdf3348aa0bc34f917",
     "tests/test_mps.py": "ac40ac7d46892f77cbc1a6da2d09edac7de0f05a0ce39f0f05ed94443b969edd",
@@ -851,6 +853,6 @@
     "tests/test_vector_order.py": "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad",
+  "id": "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f",
   "schema": "orproof.freeze.v1"
 }
