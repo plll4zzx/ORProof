@@ -133,6 +133,8 @@ class EventEvidence(TestCase):
         self.assertEqual([r["outcome"]["status"] for r in history],
                          ["rechecked", "duplicate", "manual", "rechecked", "rechecked"])
         self.assertEqual(history[0]["state"], history[1]["state"])
+        self.assertEqual([history[i]["outcome"]["receipt"]["transition"]["prior_status"]["status"]
+                          for i in (0,2,3,4)], ["still_optimal","infeasible","unavailable","still_optimal"])
         for row in history:
             self.assertEqual(row["state"]["commitments"], dict(x=5))
         self.assertIsNone(history[2]["state"]["decision"])

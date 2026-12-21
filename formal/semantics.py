@@ -252,7 +252,7 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
     if prev is not None:
         checks.theorem("retained", f"Transform.Bound (minimum sourceNow) ({prev[2]['value']} : Int)")
     if comparison is not None:
-        expected.transition(checks, raw, comparison)
+        expected.transition(checks, raw, comparison, best)
     if diagnosis is not None and best is None:
         expected.conflict(checks, diagnosis)
     if timing is not None:
@@ -306,6 +306,7 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
         receipt["conflict"] = diagnosis
     if comparison is not None:
         libs["Transition"] = kernel.digest((kernel.ROOT/"ORProof/Transition.lean").read_text(encoding="utf8"))
+        receipt["evidence"]["prior_status"] = "priorStatus"
         receipt["transition"] = comparison[1]
     receipt["id"] = identity("fixed-receipt",receipt)
     if replay is not None:

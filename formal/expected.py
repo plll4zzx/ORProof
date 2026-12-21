@@ -137,10 +137,11 @@ def conflict(checks, report):
     checks.theorem("conflictNow", "Conflict.Irreducible sourceNow conflictRows")
 
 
-def transition(checks, raw, comparison):
+def transition(checks, raw, comparison, current):
     from core.semantics import source_value
 
-    checks.require("Transition", "includeBox", "outsideBox", "passBound", "passEmpty", "recheck")
+    checks.require("Transition", "includeBox", "outsideBox", "passBound", "passEmpty", "recheck",
+                   "tied", "displaced", "invalid")
     (original, _, best), report = comparison
     for key, name, endpoints in (("lost","oldToNew","sourceOld sourceNow"),
                                   ("gained","newToOld","sourceNow sourceOld")):
@@ -148,7 +149,10 @@ def transition(checks, raw, comparison):
         statement = ("Transition.Included "+endpoints if witness is None else
                      "Transition.Outside "+endpoints+" ("+_coords(witness)+" : Point)")
         checks.theorem(name, statement)
-    if best is not None:
+    if best is None:
+        status = dict(status="unavailable")
+        checks.theorem("priorStatus", "Impossible sourceOld")
+    else:
         point = "("+_coords(best["point"])+" : Point)"
         violations, value = source_value(read(raw), best["point"])
         truth = "false" if violations else "true"
@@ -156,6 +160,22 @@ def transition(checks, raw, comparison):
             Claim sourceOld {point} ({best["value"]} : Int) ∧
             ((problem sourceNow).feasible () {point} ↔ {truth} = true) ∧
             ORProof.Semantics.cost sourceNow {point} = ({value} : Int)""")
+        if violations:
+            status = dict(status="infeasible")
+            checks.theorem("priorStatus", f"""¬ (problem sourceNow).feasible () {point} ∧
+                ¬ (problem sourceNow).Optimal () {point}""")
+        elif current is None:
+            raise Diagnostic("E_EVIDENCE", "/transition", "feasible optimum", "missing")
+        elif current["value"] == value:
+            status = dict(status="still_optimal")
+            checks.theorem("priorStatus", f"Claim sourceNow {point} ({value} : Int)")
+        else:
+            gap = abs(value-current["value"])
+            status = dict(status="dominated", witness=current, gap=gap)
+            checks.theorem("priorStatus", f"""Transition.Displaced sourceNow {point}
+                ({_coords(current["point"])} : Point) ({current["value"]} : Int) ({gap} : Int)""")
+    if MODULE.encode(report.get("prior_status"), "/transition") != MODULE.encode(status, "/transition"):
+        raise Diagnostic("E_EVIDENCE", "/transition/prior_status", "current optimum comparison", "different")
     if report["retained"] is not None:
         if best is None:
             checks.theorem("retained", "Impossible sourceNow")

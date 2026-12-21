@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
+CURRENT = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
+KEYED_TYPES_PIN = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
 PAIRED_TIME_PIN = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
 REVISION_SOURCE_PIN = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
 KEYED_RATIONAL_PIN = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
@@ -177,7 +178,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "53476f145bfec756790e4804ddd3a140545e98caa317c9d4035f6e4efcd8332b"
+    "ff65cbd7d8486f9a5a3dbd2a5b09139258f301ebcd5fbbc7a2b502f11a8ee0b0"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2480,8 +2481,48 @@ KEYED_TYPES_EDITS = {
 }
 
 
-def paired_time_inventory(files):
+PRIOR_STATUS_EDITS = {
+    "core/transition.py": [
+        "e584ff0296be090dba212b3edd245a71fe9e46fee37920357bfc6f8d9f2f9074",
+        "61deeb1cebd66f0f9a9a2bbfcfeae6103177c2e66ca218840d767ac5d64f1893"
+    ],
+    "formal/ORProof/Transition.lean": [
+        "8eb6fdea950f8768e08bb9bb243d284ffb082b449053fec22fe64b9ee2234ce7",
+        "0ca237c89ac7e74daa4442237b45b51b46202c0f2aab1c5b79bf584b44850d56"
+    ],
+    "formal/expected.py": [
+        "ec76a1a43101b952930d278482b7a7793f65e24dcd24e6ab1deb28b0aa7ffa62",
+        "521c21bfd01eb3e2afd0645f7a90dde08c4dfa7b00bc27216e23cfb2e989660a"
+    ],
+    "formal/semantics.py": [
+        "d5e2509e65b9cc4af72bcc6a486b7cfc5138925092b3885c3455782106c0f9c2",
+        "c3e118d2f8430c8282750627de0a8e8699339a53aec6fc5fec6108bb807f9d6d"
+    ],
+    "formal/transition.py": [
+        "0c70e33212db2619f695cd86093d4313cd88d561d408a319f4fe78789881d23a",
+        "ba3d57aac865e4dde3cdf8c809edd6eb2e7915d14586d546ab9512c31073c2c1"
+    ],
+    "tests/test_fixed_events.py": [
+        "745882970cf6157ceca5cad70a67cdbc78ca8816f9f14731dd64bebe91cc5676",
+        "e535d4fa09ec5c49ed94c1eca6f77d8b9e322feaa3ad81597ec39c04881d7591"
+    ],
+    "tests/test_transition.py": [
+        "84682af3e94da27e25572c2dfe54b7dadb59672e4aa436d2201f1052161ab974",
+        "ef7adbd62956d104eb2632e2f7c07da39d49801e346004d558540c581913d073"
+    ]
+}
+
+
+def keyed_types_inventory(files):
     previous = dict(files)
+    for name, (old, current) in PRIOR_STATUS_EDITS.items():
+        require(previous.get(name) == current, "/prior_status/"+name, "unreviewed prior_status change")
+        previous[name] = old
+    return previous
+
+
+def paired_time_inventory(files):
+    previous = keyed_types_inventory(files)
     for name, expected in KEYED_TYPES_SOURCES.items():
         require(previous.pop(name, None) == expected, "/keyed_types/"+name, "missing or changed keyed_types source")
     for name, (old, current) in KEYED_TYPES_EDITS.items():

@@ -11,7 +11,7 @@ def _point(values):
 def declarations(report, best):
     parts = []
     names = ["ORProof.Transition."+name for name in
-             ("includeBox", "outsideBox", "passBound", "passEmpty", "recheck")]
+             ("includeBox", "outsideBox", "passBound", "passEmpty", "recheck", "tied", "displaced", "invalid")]
     for key, name, a, b in (("lost", "oldToNew", "sourceOld", "sourceNow"),
                             ("gained", "newToOld", "sourceNow", "sourceOld")):
         names.append(name)
@@ -38,6 +38,30 @@ theorem {name} : Transition.Outside {a} {b} {p} :=
 theorem checkedPrior : {p} = {original} ∧ Claim sourceOld {p} ({b} : Int) ∧
     ((problem sourceNow).feasible () {p} ↔ {ok} = true) ∧ cost sourceNow {p} = ({v} : Int) :=
   ⟨by decide +kernel, originalOld, Transition.recheck _ _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)⟩
+""")
+    names.append("priorStatus")
+    result = report["prior_status"]
+    if old is None:
+        parts.append("theorem priorStatus : Impossible sourceOld := originalOld\n")
+    elif result["status"] == "infeasible":
+        parts.append(f"""
+theorem priorStatus : ¬ (problem sourceNow).feasible () {p} ∧ ¬ (problem sourceNow).Optimal () {p} :=
+  Transition.invalid _ _ (fun h => Bool.false_ne_true (checkedPrior.2.2.1.mp h))
+""")
+    elif result["status"] == "still_optimal":
+        parts.append(f"""
+theorem priorStatus : Claim sourceNow {p} ({v} : Int) :=
+  Transition.tied _ _ _ _ originalNow (checkedPrior.2.2.1.mpr rfl) checkedPrior.2.2.2
+""")
+    else:
+        q = _point(result["witness"]["point"])
+        score, gap = result["witness"]["value"], result["gap"]
+        require(result["status"] == "dominated" and type(score) is int and type(gap) is int,
+                "/transition/prior_status", "integer score and improvement", "invalid")
+        parts.append(f"""
+theorem priorStatus : Transition.Displaced sourceNow {p} {q} ({score} : Int) ({gap} : Int) :=
+  Transition.displaced _ _ _ _ _ originalNow (checkedPrior.2.2.1.mpr rfl)
+    (by decide +kernel) (by decide +kernel)
 """)
     retained = report["retained"]
     if retained is not None:
