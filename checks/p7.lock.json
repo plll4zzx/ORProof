@@ -161,6 +161,7 @@
     "core/method_runs.py": "f714d98ebd6ff0ecab82ae4adb15c8cf54d14ef2e57ad288d8e098f5a9818b0e",
     "core/mps.py": "7d42d56e28bf059529ccf9f561e88512c23f1c93cf1141bf9b61a6563e6e9292",
     "core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
+    "core/problem/definedness.py": "62c3de994eabc1b338ba49e7656227626918a073e347dba512f1a3739b5fefad",
     "core/problem/domain.py": "68ded8b4c276c6e62423a57808d94d7234d191f731e6e95a1adaebc62f1dcc86",
     "core/program/__init__.py": "c3a66042be9c598ea56b0fbd16cd90e162845690c6ecb780cf42969fa96a06d6",
     "core/program/cost.py": "4e240a88566d76c401dec9ecbbf438b71481b6b659cf11d772a7d9fee5f9d34e",
@@ -555,7 +556,7 @@
     "frontends/structure.py": "cdce57127e56b05c0655dadfa01497c5f236b9c980b0747d377c3c958247c073",
     "frontends/symbolic_map.py": "00e1ed1eeeefe8b6aaab4a39eb1843ac8686238078d3ff61b4246918ded6bd79",
     "frontends/synthesize.py": "aca0753b4223a275576891e8b232bf9345f499c99ab88000260ede8af863a036",
-    "frontends/task.py": "06fe1fedd0012787ee01daf31f453839a3626b3976f4e8acccd7515f5606e7a7",
+    "frontends/task.py": "29bd5a359d4c67394fd31bf30687d99cf5b7dd4745ab6e1c9a713b141ad5e1cb",
     "frontends/transform.py": "971a2176dff8e87d3fbf6c3b80c0946ae5d3de793fab2048fd526f439c2fab01",
     "legacy/ORProof.md": "e7df14144511a3b4379a348fd7b41d53e9a8194bc32f19aba28153b6494a937d",
     "legacy/algorithms/exact.json": "d97a18e026d2fc816527dd4d7f37dbbe04fc2e92aa2c3105c28877d6402f55fa",
@@ -701,6 +702,7 @@
     "tests/test_contracts.py": "112c2eae0d1056d954169308cc831a453bf2982f9774fd7cc6fb3023351b79b2",
     "tests/test_cost.py": "1908ada00172a81a46b0c394f2c90458d9c0b8331bca59b4d188b7f6b0b6b6c8",
     "tests/test_cover_discovery.py": "ac9d962efb81e1d3147b9e24697bbdb2633042579afe8a4bc2c9e734b29747e0",
+    "tests/test_definedness.py": "36409a6697df574495c5c81efc46ac399e8fec34ff65b2a8a478a6bd0401f04c",
     "tests/test_dimensions.py": "85171de43f8ef7c94122034593d052d2b4c0a2b262cd37bae6c5b5ded5a506f7",
     "tests/test_dispatch.py": "1b4ecca5c24b126bf29fab9aeab3cd3bab77f79fc097cd10931178fefe1f6d61",
     "tests/test_face.py": "9f6ee4c58e5d973ff59b3320c0fd679d7d4999680cfda56c0aa140175c56b76e",
@@ -767,6 +769,6 @@
     "tests/test_vector_loop.py": "5d978e986e879b520044970bd40a04b8ca40a77327f674473dd8a0c3ab44d59a",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33",
+  "id": "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230",
   "schema": "orproof.freeze.v1"
 }

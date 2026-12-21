@@ -22,7 +22,13 @@
 
 **[P1 建模复核记录](../checks/acceptance/evidence/bcee359/modeling.json)。** [独立复核](guides/commands.md#2649-复核-p1-建模和需求)覆盖 35 项去重后的登记用例。按 M1 的有限实例范围核对 P1-01 至 P1-10 及 R01、R03、R04、R20、R21、R25。逐点重算 85 个调度和背包决策，其中 72 个可与旧入口直接比较。清空子过程的后置条件，两个程序出口仍保留宿主要求，错误解仍被识别。[Lean 反例](../checks/Nonattainment.lean)在同一目标序上分别证明可行但下确界未取得以及不可行。
 
-**R02 待验。** 空求和返回零，空极大值使用显式默认值，非法下标和除零可定位到参数。现有记录仅核对了这些表达式的求值。仍需检查[定义域义务](language/mathematics.md#2-定义域也是证明目标)是否覆盖所有可达分支，包括短路求值、空归约和依赖输入维度的索引。
+**macOS 复核记录。** 在 `e943ab8` 上用 Python 3.9.6 复核 `bcee359`。首次比对发现 `requirements-backend.txt` 与工作流的换行符不同。仅在导出子进程设置 Git 的 `core.autocrlf=true` 后，889 个原始文件摘要匹配。完整重建在 L07 的 S11 检查处停止。单独用主入口检查归档末表，得到 102 条通过、36 条待验、S11 和 S15 两条失败。两项均只有工作区身份不同，见[历史解释器依赖](guides/commands.md#11-在新电脑恢复工作区)。本机用 Lean 4.19.0 另行重放 43 个声明通过。保留原冻结记录。
+
+**R02 开发版。** [新的实例检查](guides/commands.md#260-编译修订和重放统一任务)在调度和背包上分别生成 11 条和 6 条义务，检查 8 个和 32 个决策。枚举包含不可行点。另用短路、嵌套同名下标、空向量、除零、越界、遗漏决策及跨版本重放检验边界。仍需独立复核及新候选验收，输入族、一般集合和映射未覆盖。
+
+在[定义域基线](legacy/README.md#63-有限实例的定义域义务)下，调度和背包的初始版及授权修订版分别在新进程中重建，四份摘要逐一匹配。首次运行 77 项测试，历史重建拒绝了未登记的 `unweighted.py` 变更。对照差异确认仅修改基线编号，补登记摘要后 77 项重跑通过。此轮使用 Python 3.11.18 和 Lean 4.19.0，覆盖定义域、数学项、问题、契约、差分、量纲、修订、消息边界、M1 台账、历史迁移和需求追踪。未执行 S17。
+
+**R02 冻结版待验。** 空求和返回零，空极大值使用显式默认值，非法下标和除零可定位到参数。现有记录仅核对了这些表达式的求值。仍需检查[定义域义务](language/mathematics.md#2-定义域也是证明目标)是否覆盖所有可达分支，包括短路求值、空归约和依赖输入维度的索引。
 
 **[P2 程序复核记录](../checks/acceptance/evidence/bcee359/programs.json)。** [独立复核](guides/commands.md#26410-复核-p2-程序搜索和信息访问)覆盖 34 项登记用例，核对 P2-01 至 P2-05 及 R05、R06、R07、R11、R32、R42。递归、动态规划和分支搜索在同一任务下都得到背包最优值 15。限额运行保留三个未解区域，只核定区间 $[15,27]$。将表更新从计算改标为预处理，两次都在第 55 次更新超过上限 54，均未交付输出。
 
@@ -31,6 +37,8 @@
 **[P3 证明复核记录](../checks/acceptance/evidence/bcee359/theorems.json)。** [专项复核](guides/commands.md#26411-复核-p3-定理和实现对应)的 42 项登记测试通过。按 M1 范围核对 P3-01 至 P3-05 和 R08、R09、R10、R38 至 R41。重建双机调度的 34 个证明目标，并在新的候选副本中绕过原生成器，[独立重放 43 个 Lean 声明](../checks/acceptance/evidence/bcee359/lean-replay.json)。撤回容量引理后，两条依赖路径被阻断，独立求和与距离定理仍可复用。冷重验得到相同的目标和节点。
 
 对非负整数工时，令 $B$ 为最长作业工时与总工时一半向上取整两者中的较大值。已核验的程序语义覆盖任意作业数和全部允许的并列选择，完工时间 $C$ 满足 $3C\leq 4B$，且 $B=0$ 时 $C=0$。三个工时均为 2 的作业有 8 种分配，最优完工时间为 4，而 $B=3$。因此 $4/3$ 是相对该参照的紧界。程序译为 Lean 的过程仍受信任，实际解释器和二进制实现对应保持开放。
+
+**R22 开发环境。** macOS 上按[桥接清单](../formal/bridge/lake-manifest.json)安装依赖，构建 [Bridge](../formal/bridge/Bridge.lean) 成功。`permuted_run` 使用 `propext` 和 `Quot.sound`，`unattained` 另用 `Classical.choice`。桥接验证仅覆盖两条定理，尚未将依赖及翻译核对绑定至统一任务。
 
 **R22 待验。** 未经授权的公理和占位证明均被拒绝。冻结候选使用 Lean 4.19.0，[构建声明](../formal/lakefile.toml)尚未纳入完整 Mathlib 依赖。该项保留缺口，登记测试通过不自动改变状态。
 
@@ -409,7 +417,7 @@ Table 2-1-1. 语言、程序与证据的代表性证据。
 | 编号 | 能力 | 进度 | 实现 | 回归测试 | Lean | 剩余工作或范围 |
 | --- | --- | --- | --- | --- | --- | --- |
 | R01 | 问题族与绑定 | 案例核验 | [problem](../core/problem/__init__.py) | [immutable_multi_binding](../tests/test_problem.py)、[bad_inputs](../tests/test_problem.py) | - | 扩展到新输入域时重验形状和身份 |
-| R02 | 数学表达式 | 部分 | [terms.py](../core/math/terms.py) | [index_and_short_circuit](../tests/test_math.py)、[knapsack](../tests/differential/test_replay.py) | - | 补齐一般有限集合、映射和量词的定义域义务 |
+| R02 | 数学表达式 | 部分 | [terms.py](../core/math/terms.py)、[definedness.py](../core/problem/definedness.py) | [index_and_short_circuit](../tests/test_math.py)、[knapsack](../tests/differential/test_replay.py)、[finite_task_coverage](../tests/test_definedness.py)、[guarded_index_and_divisor](../tests/test_definedness.py)、[infeasible_point_still_checks_reachable_branch](../tests/test_definedness.py) | - | 补齐一般有限集合、映射和量词的定义域义务 |
 | R03 | 独立宿主契约 | 部分 | [spec.py](../core/contracts/spec.py) | [cannot_change_host](../tests/test_contracts.py)、[finite_preconditions](../tests/test_contracts.py)、[refuse_upgrade](../tests/test_semantics.py) | - | 一般程序前提仍需证明覆盖宿主输入域 |
 | R04 | 保证和参照语义 | 部分 | [check.py](../core/contracts/check.py) | [zero_and_negative](../tests/test_contracts.py)、[nonworse_is_pointwise](../tests/test_contracts.py)、[neighborhood_changes](../tests/test_contracts.py) | [ratio_of_lower](../formal/ORProof/Optimization.lean) | 补齐不同目标域与停止规则的组合验收 |
 | R05 | 命令式算法 | 部分 | [lower.py](../core/program/lower.py)、[path_goals.py](../formal/path_goals.py)、[local_goals.py](../formal/local_goals.py)、[knapsack.py](../library/knapsack.py) | [recursive_exact_knapsack](../tests/test_program.py)、[mutual_rank_checked_on_each_edge](../tests/test_program.py)、[fallback_parallel_update_and_early_exit](../tests/test_obligations.py)、[sequential_and_nested_cutpoints_and_independent_ranks](../tests/test_loop_frames.py)、[choice_and_vector_write_cannot_retain_initial_values](../tests/test_loop_frames.py)、[wrong_accumulator_with_correct_point_and_value](../tests/test_knapsack_proof.py) | [optimal](../formal/ORProof/Knapsack.lean)、[total](../formal/ORProof/Paths.lean)、[backtrackStep](../formal/ORProof/Knapsack.lean)、[backtrackOptimal](../formal/ORProof/Knapsack.lean)、[backwardPreserves](../formal/ORProof/KnapsackLoop.lean)、[runOptimal](../formal/ORProof/KnapsackLoop.lean)、[correct](../formal/ORProof/TableCorrect.lean)、[corresponds](../formal/ORProof/TableSource.lean) | 一般递归和嵌套循环仍需族级终止证明 |

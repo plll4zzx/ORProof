@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33
+python -B -m checks.freeze --expect 33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -56,6 +56,15 @@ Set-Location ORProof
 环境诊断检查 Git 历史、工具版本、输入和归档。快速复核检查当前源码清单、需求索引、迁移测试，重放 Lean 定理并重建冻结结论。每次输出到新的 `.tools/verify-*` 目录。查看 `verdict.json` 中的提交、待验项和计数。冻结候选 `bcee359` 应显示 104 条通过、36 条待验及 `PENDING`。复现此状态后可按[交接说明](../../AGENTS.md)继续工作。
 
 完整回归另用 `.\scripts\verify.ps1 -Full`，耗时较长。新结果只适用于当前检出版本。若源码检查报告漂移，先执行 `.\.venv\Scripts\python.exe -B -m checks.freeze`，检查版本差异和额外文件。Git 忽略的 `.md/` 预览缓存也会进入源码核对，可在干净副本复验。不要复制旧电脑的虚拟环境、构建缓存、会话数据库、凭据或崩溃转储。可选的 Mathlib 桥接环境见[形式化说明](../../formal/README.md)。Windows 恢复流程不启动 WSL，S17 的 Linux 进程树内存限制测试仍暂停。
+
+**macOS 开发环境。** 在 Apple Silicon 上使用 Python 3.11 虚拟环境，将 Lean 4.19.0 的 `bin` 加入 `PATH`。三个 PowerShell 脚本分别调用 `python -I -B -X utf8 scripts/portable.py` 的 `setup`、`doctor` 和 `verify` 子命令。三者均要求历史 Windows 解释器。本机可以分别核对源码、运行回归和重放 Lean 声明，不能将这些结果登记为 Windows 历史重放成功。
+
+若 [Mathlib 桥接](../../formal/README.md#4-可选-mathlib-扩展)的原生缓存程序在 macOS 上报告 `SG_READ_ONLY` 错误，在已有依赖源码及缓存工具构建产物的 `formal/bridge` 目录中改由 Lean 解释器运行同一工具。
+
+```sh
+MATHLIB_CACHE_DIR="$PWD/../../.tools/mathlib-cache" lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Algebra.BigOperators.Group.List.Basic Mathlib.Data.Real.Basic Mathlib.Order.Bounds.Basic Mathlib.Algebra.Order.Field.Basic
+lake build Bridge
+```
 
 ## 2. 当前开发入口
 
@@ -816,6 +825,16 @@ python -B -m unittest -v tests.test_strict_bound
 在可信本地环境中，`frontends.task` 成功时仍返回完整任务结果。失败诊断只包含 `code`、`path` 和 `redacted`。未知键、重复键和自定义标识符不会作为定位信息返回。按结构前缀在本地原文中排查，例如 `/imports` 表示检查导入清单。文件或运行时错误返回 `open` 和异常类别。非法参数以退出码 2 在标准错误中返回 `E_ARGUMENT`。进程内调用仍能得到完整的 `Diagnostic`，不得把原始异常或成功报告直接转发到外部系统。
 
 [输入限额](../../core/wire.py)按每份 UTF-8 文件或每条消息分别计算，根值深度为 1。对象键不计节点，容器及其每个值各计 1 个。超过限额返回 `E_BUDGET`。请按诊断路径缩小对应输入，保留原契约和证书内容。
+
+**检查模型定义域。** 在可信本地环境运行以下命令。首次保管返回的 `digest`，重验时用 `--expect` 传入该摘要。更换实例、契约或修订须另存结果。
+
+```powershell
+python -B -m frontends.task domains examples/tasks/schedule.json
+python -B -m frontends.task domains examples/tasks/pack.json
+python -B -m frontends.task domains examples/tasks/pack.json --changes examples/tasks/pack-changes.json
+```
+
+`goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
 Table 2-60-1. 统一入口使用的输入上限。
 

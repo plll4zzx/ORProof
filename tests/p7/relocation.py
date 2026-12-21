@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
+CURRENT = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
+HANDOFF_PIN = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
 BRANCH_CLIENT_PIN = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
 TASK_DIAGNOSTIC_PIN = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
 AGENT_HOST_PIN = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
@@ -129,7 +130,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "cee17d8d5eceac268f0c387c86328a4afeffe23870ee112e0fb6d604bf7a0124"
+    "aecf0fe77f8a721efcb3aab744aa6ac5632fac9cef8e275f46782fcc1c139c9d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1695,8 +1696,30 @@ HANDOFF_SOURCES = {
 }
 
 
-def branch_client_inventory(files):
+DOMAIN_SOURCES = {
+    "core/problem/definedness.py": "62c3de994eabc1b338ba49e7656227626918a073e347dba512f1a3739b5fefad",
+    "tests/test_definedness.py": "36409a6697df574495c5c81efc46ac399e8fec34ff65b2a8a478a6bd0401f04c"
+}
+DOMAIN_EDITS = {
+    "frontends/task.py": (
+        "06fe1fedd0012787ee01daf31f453839a3626b3976f4e8acccd7515f5606e7a7",
+        "29bd5a359d4c67394fd31bf30687d99cf5b7dd4745ab6e1c9a713b141ad5e1cb",
+    )
+}
+
+
+def handoff_inventory(files):
     previous = dict(files)
+    for name, expected in DOMAIN_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/domain/"+name, "missing or changed domain source")
+    for name, (old, current) in DOMAIN_EDITS.items():
+        require(previous.get(name) == current, "/domain/"+name, "unreviewed task domain change")
+        previous[name] = old
+    return previous
+
+
+def branch_client_inventory(files):
+    previous = handoff_inventory(files)
     for name, expected in HANDOFF_SOURCES.items():
         require(previous.pop(name, None) == expected, "/handoff/"+name, "missing or changed handoff source")
     return previous

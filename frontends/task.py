@@ -19,7 +19,7 @@ _STRUCTURE = frozenset(ROLES) | frozenset("""
     imports schema editable units transforms changes change target trace inspect transfer
     candidate map replay run report compiled task_ref revision_ref history execution proof
     task base patch edits node expression body procedures path sha256 parameters decisions
-    assumptions constraints direction objective guarantees reference columns order rows
+    assumptions constraints direction objective guarantees reference columns order rows domains bound
     scenarios coverage clauses rules limits arguments quantifier source point coefficients
 """.split())
 
@@ -92,10 +92,14 @@ def match(expected, actual, path):
         raise Diagnostic("E_EVIDENCE", path, "independently reconstructed", "different")
 
 
-def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False):
+def check_changes(changes):
     require(type(changes) is list and len(changes) <= 32, "E_BUDGET", "/changes", "up to 32 edits", "invalid")
     # Embedded edits must pass the same budget as a standalone changes file.
     MODULE.encode(changes, "/changes")
+
+
+def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False):
+    check_changes(changes)
     if saved is not None:
         REPORT_LIMITS.encode(saved, "/report")
     current = compile_task(root, manifest)
@@ -165,12 +169,12 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
 
 def main(argv=None):
     parser = _Parser(description=__doc__)
-    parser.add_argument("op", choices=("compile", "run", "replay", "transfer", "inspect"))
+    parser.add_argument("op", choices=("compile", "domains", "run", "replay", "transfer", "inspect"))
     parser.add_argument("task", type=Path, help="host-supplied declaration")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="host-supplied import directory")
     parser.add_argument("--changes", type=Path, help="ordered, parent-bound changes")
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--expect", help="independently retained report digest for replay")
+    parser.add_argument("--expect", help="independently retained report or domain digest")
     parser.add_argument("--prove", action="store_true", help="require a Lean instance proof")
     parser.add_argument("--require-trace-proof", action="store_true",
                         help="require Lean replay of a supported program's events and answer")
@@ -207,6 +211,19 @@ def main(argv=None):
             require(row.get("output", {}).get("kind") == "solution", "E_EVIDENCE",
                     "/transfer", "source solution", row["status"])
             result = check(before, after, mapping, row["output"]["point"])
+        elif args.op == "domains":
+            from core.problem.definedness import audit
+            require(not (args.report or args.prove), "E_SCOPE", "/domains",
+                    "finite model domain check", "unexpected option")
+            changes = MODULE.load(args.changes, "/changes") if args.changes else []
+            check_changes(changes)
+            current = compile_task(args.root, manifest)
+            for change in changes:
+                current = current.revise(change)
+            result = audit(current)
+            if args.expect is not None:
+                match(args.expect, result["digest"], "/report")
+            REPORT_LIMITS.encode(result, "/report")
         elif args.op == "compile":
             require(not (args.changes or args.report or args.expect or args.prove), "E_SCOPE", "/compile",
                     "task only", "unexpected option")

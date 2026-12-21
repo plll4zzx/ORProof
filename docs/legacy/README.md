@@ -689,9 +689,18 @@ python -B -m unittest tests.test_agent tests.test_wire tests.test_m1 tests.test_
 
 ## 62. 换机与复核工具集成
 
-[集成清单](../../checks/p7.lock.json)保护 766 项。完整保留 `bcee359` 的 654 项受保护文件，新增 112 项，包括独立复核工具、证据、环境脚本和交接入口。[版本对照](../../tests/p7/relocation.py)核对每项新增文件的摘要，逐项还原[冻结清单](../../tests/p7/p7-branch-client.lock.json)。缺失或修改任一新增项时重建应失败。原候选的结论继续绑定原提交。使用[换机指南](../guides/commands.md#11-在新电脑恢复工作区)在完整克隆中重放。
+[集成清单](../../tests/p7/p7-handoff.lock.json)保护 766 项。完整保留 `bcee359` 的 654 项受保护文件，新增 112 项，包括独立复核工具、证据、环境脚本和交接入口。[版本对照](../../tests/p7/relocation.py)核对每项新增文件的摘要，逐项还原[冻结清单](../../tests/p7/p7-branch-client.lock.json)。缺失或修改任一新增项时重建应失败。原候选的结论继续绑定原提交。使用[换机指南](../guides/commands.md#11-在新电脑恢复工作区)在完整克隆中重放。
 
 ```powershell
 python -B -m checks.freeze --expect 2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33
 python -B -m unittest tests.test_p7_relocation tests.test_m1 tests.test_traceability
+```
+
+## 63. 有限实例的定义域义务
+
+[定义域清单](../../checks/p7.lock.json)保护 768 项。相对[集成清单](../../tests/p7/p7-handoff.lock.json)增加定义域生成器及其测试，修改统一任务入口。[迁移测试](../../tests/test_p7_relocation.py)要求三项摘要逐一匹配，再重建上版清单。缺失任一项、改用第三个摘要或跨修订使用定义域结果都会失败。该版本未作为新的 M1 候选签发。
+
+```powershell
+python -B -m checks.freeze --expect 33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230
+python -B -m unittest tests.test_definedness tests.test_p7_relocation tests.test_m1 tests.test_traceability
 ```

@@ -10,6 +10,21 @@ from tests.p7.unweighted import PIN, ROOT
 
 
 class DocumentationMigration(TestCase):
+    def test_domain_migration_requires_exact_handoff_sources(self):
+        lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        previous = moved.handoff_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(previous), moved.HANDOFF_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-handoff.lock.json").read_bytes()),
+                         dict(lock, files=previous, id=moved.HANDOFF_PIN))
+        for name in (*moved.DOMAIN_SOURCES, *moved.DOMAIN_EDITS):
+            changed = dict(lock["files"])
+            del changed[name]
+            with self.subTest(missing=name), self.assertRaises(Mismatch):
+                moved.predecessor(changed)
+            changed[name] = "0"*64
+            with self.subTest(changed=name), self.assertRaises(Mismatch):
+                moved.predecessor(changed)
+
     def test_original_baseline_diff_is_just_the_requirement_index(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         self.assertEqual(PIN, moved.CURRENT)
