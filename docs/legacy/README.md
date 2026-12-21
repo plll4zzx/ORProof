@@ -763,9 +763,18 @@ python -B -m unittest tests.test_finite tests.test_definedness tests.test_p7_rel
 
 ## 70. 逐项核对产能记录
 
-[观测记录清单](../../checks/p7.lock.json)保护 788 项。相对[有限集合清单](../../tests/p7/p7-finite.lock.json)新增[向量核对](../../core/measurements.py)、[合成分析入口](../../frontends/capacity.py)、[记录清单](../../examples/production/capacities.json)和[边界测试](../../tests/test_measurements.py)。[迁移核对](../../tests/p7/relocation.py)要求新增内容逐项匹配。原有分配模型和快照身份规则保持不变，附加记录、决策时刻及情景绑定在[新回执](../guides/commands.md#24-排程模型对照和知识检索)中。
+[观测记录清单](../../tests/p7/p7-measurements.lock.json)保护 788 项。相对[有限集合清单](../../tests/p7/p7-finite.lock.json)新增[向量核对](../../core/measurements.py)、[合成分析入口](../../frontends/capacity.py)、[记录清单](../../examples/production/capacities.json)和[边界测试](../../tests/test_measurements.py)。[迁移核对](../../tests/p7/relocation.py)要求新增内容逐项匹配。原有分配模型和快照身份规则保持不变，附加记录、决策时刻及情景绑定在[新回执](../guides/commands.md#24-排程模型对照和知识检索)中。
 
 ```powershell
 python -B -m checks.freeze --expect c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242
 python -B -m unittest tests.test_measurements tests.test_production tests.test_dispatch tests.test_p7_relocation
+```
+
+## 71. 跨平台重新核验分支证明
+
+[平台复核清单](../../checks/p7.lock.json)保护 790 项。相对[观测记录清单](../../tests/p7/p7-measurements.lock.json)新增[重建入口](../../checks/branch_platform.py)和[重建测试](../../tests/test_branch_platform.py)。[迁移核对](../../tests/p7/relocation.py)核对两处新增项，原始分支核验器、严格重放断言和 Windows 回执均保持原样。新证据使用[独立目录](../guides/commands.md#252-按原目标选择整数分支)。
+
+```powershell
+python -B -m checks.freeze --expect 8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5
+python -B -m unittest tests.test_branch_platform tests.test_p7_relocation
 ```

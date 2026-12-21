@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242
+python -B -m checks.freeze --expect 8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -601,6 +601,21 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#71-跨平台重新核验分支证明)分别来自独立保存的记录。目录须为新路径。
+
+```powershell
+$parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
+$core = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
+$folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
+$inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
+$proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "本机重建失败" }
+python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --replay $folder --expect-link $proof.link
+python -B -m frontends.branch_bound @inputs --replay (Join-Path $folder "local.json")
+```
+
+`local.json` 是新生成的严格回执。`link.json` 记录两个平台的来源、工具链、模块和摘要。重放时从独立保管处提供 `--expect-link`。只有目标平台一项可改变，回执标识随之重新计算。版本、提交、证明模块或任一其他字段改变均拒绝。原回执的严格重放结论单独保留。
+
 若已安装 Z3，可先执行第一个动作，再以新进程延续。沿用上段的三个文件变量。`--resume` 重验证据并执行新增动作，`--save` 只创建新文件。若求解器超时或返回了不同的乘子，新记录可能有不同的摘要。
 
 ```powershell
@@ -876,10 +891,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#70-逐项核对产能记录)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#71-跨平台重新核验分支证明)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
+$pin = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json

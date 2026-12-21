@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
+CURRENT = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
+MEASUREMENT_PIN = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
 FINITE_PIN = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
 REACH_PIN = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
 SINGLE_OPEN_PIN = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
@@ -137,7 +138,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3a471cfa023c14aa1e4590f237296fc207d07196c90c608a2aa8442bb03d5ebc"
+    "cab9beec15d90094f1cdf295bc37cfe5587cfb96f562a2f23a64223a40da1b63"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1807,8 +1808,21 @@ MEASUREMENT_SOURCES = {
 }
 
 
-def finite_inventory(files):
+PLATFORM_SOURCES = {
+    "checks/branch_platform.py": "e016d799ae9a88c8877f376621f26081790ee6485cbe3e76085a3188821ee49d",
+    "tests/test_branch_platform.py": "ce531d5d4454473d8296fa059c708a4fe825e7b6d56cd6718c2a6ea3e6fc9cec"
+}
+
+
+def measurement_inventory(files):
     previous = dict(files)
+    for name, expected in PLATFORM_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/branch-platform/"+name, "missing or changed branch recheck")
+    return previous
+
+
+def finite_inventory(files):
+    previous = measurement_inventory(files)
     for name, expected in MEASUREMENT_SOURCES.items():
         require(previous.pop(name, None) == expected, "/measurements/"+name, "missing or changed observation source")
     return previous
