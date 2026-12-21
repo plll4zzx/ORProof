@@ -160,14 +160,14 @@ def accounting(execution, proof, work, counts):
                 finite_optimization_calls=passes["core.contracts.check.check_exit"]+passes["core.analysis.evidence.compare"])
 
 
-def observe(root, manifest, changes, mode, period_ms, *, retain=False):
+def observe(root, manifest, changes, mode, period_ms, *, retain=False, emit=None):
     check_changes(changes)
     require(mode in MODES and changes, "expected changes and a review mode")
     rows, work = [], []
     remaining = SAMPLE_LIMIT
     prove = revision.verifier(cold=mode == "cold", work=work)
     for i, change in enumerate([None]+changes):
-        peak = None
+        peak = counts = execution = None
         stage = "compile"
         start = monotonic_ns()
         try:
@@ -201,8 +201,19 @@ def observe(root, manifest, changes, mode, period_ms, *, retain=False):
                              compile_ns=compiled-start, execute_ns=executed-compiled, verify_ns=verified-executed,
                              wall_ns=verified-start, memory=peak.report(), status="observed" if measured else "partial"))
         except (ValueError, OSError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
-            rows.append(dict(index=i, status="failed", stage=stage, reason=type(exc).__name__,
-                             wall_ns=monotonic_ns()-start, memory=peak.report() if peak else None))
+            failed = dict(index=i, status="failed", stage=stage, reason=type(exc).__name__,
+                          prefix=identity("cost-input", [manifest, changes[:i]]),
+                          wall_ns=monotonic_ns()-start, memory=peak.report() if peak else None)
+            if stage != "compile":
+                failed.update(task=current.task_ref, revision=current.id, program=current.revision.program.id)
+            if counts is not None:
+                failed["started"] = dict(counts)
+            if execution is not None:
+                failed["execution"] = identity("execution", execution)
+            rows.append(failed)
+        if emit is not None:
+            emit(rows[-1])
+        if rows[-1]["status"] == "failed":
             break
     return rows
 
@@ -220,11 +231,89 @@ def pair(attempts, length):
     return results
 
 
+def _start(request):
+    return identity("cost-stream.v1", [request[k] for k in ("manifest","changes","mode","period_ms")])
+
+
+def _frame(previous, row):
+    return dict(row=row, head=identity("cost-step.v1", [previous,row]))
+
+
 def worker():
     request = loads(sys.stdin.buffer.read().decode("utf8"))
+    head = _start(request)
+
+    def send(record):
+        sys.stdout.buffer.write(REPORT.encode(record, "/frame", newline=True))
+        sys.stdout.buffer.flush()
+
+    def emit(row):
+        nonlocal head
+        frame = _frame(head, row)
+        send(frame)
+        head = frame["head"]
+
     rows = observe(Path(request["root"]), request["manifest"], request["changes"],
-                   request["mode"], request["period_ms"], retain=True)
-    sys.stdout.buffer.write(REPORT.encode(rows, "/rows"))
+                   request["mode"], request["period_ms"], retain=True, emit=emit)
+    send(dict(end=len(rows), head=head))
+
+
+def recover(request, result):
+    """Retain only contiguous flushed rows. No worker failure can complete a study."""
+    rows = []
+    head = _start(request)
+    total = len(request["changes"])+1
+    closed = False
+    reason = "missing_end"
+    for raw in result.stdout.splitlines(keepends=True):
+        try:
+            require(not closed and raw.endswith(b"\n"), "trailing or torn frame")
+            frame = REPORT.parse(REPORT.text(raw, "/frame"), "/frame")
+            if type(frame) is dict and "end" in frame:
+                require(type(frame["end"]) is int and frame == dict(end=len(rows),head=head) and
+                        (len(rows) == total or rows and rows[-1]["status"] == "failed"), "invalid end")
+                closed = True
+                continue
+            row = frame["row"]
+            require(type(row) is dict and type(row["index"]) is int and row["index"] == len(rows) < total
+                    and row["status"] in ("observed","partial","failed")
+                    and (not rows or rows[-1]["status"] != "failed") and frame == _frame(head,row),
+                    "invalid ordering or content")
+            if row["status"] == "failed":
+                require(row["prefix"] == identity("cost-input", [request["manifest"],
+                                                                 request["changes"][:len(rows)]])
+                        and row["stage"] in ("compile", "execute", "verify", "account"), "wrong failure scope")
+            else:
+                keys = ("revision","task","program","execution","proof","toolchain","verdict")
+                require(all(type(row[k]) is str and row[k] for k in keys) and
+                        type(row["counts"]) is dict and type(row["counts"]["lake_commands"]) is int and
+                        row["counts"]["lake_commands"] >= 0 and type(row["memory"]) is dict and
+                        all(type(row[k]) is int and row[k] >= 0 for k in
+                            ("compile_ns","execute_ns","verify_ns","wall_ns")) and
+                        row["compile_ns"]+row["execute_ns"]+row["verify_ns"] == row["wall_ns"],
+                        "incomplete comparison")
+                if row["status"] == "observed":
+                    mem = row["memory"]
+                    require(mem["truncated"] is False and type(mem["scans"]) is list and
+                            len(mem["scans"]) == mem["samples"]+mem["missed"] and mem["samples"] > 0 and
+                            (not row["counts"]["lake_commands"] or mem["lean_samples"] > 0),
+                            "missing observations")
+            head = frame["head"]
+            rows.append(row)
+        except (ValueError, KeyError, TypeError, RecursionError):
+            reason = "invalid_frame"
+            break
+    else:
+        if closed and not result.returncode:
+            return rows, None
+        if closed:
+            reason = "exit_after_end"
+    index = len(rows)
+    failure = dict(exit_code=result.returncode, reason=reason, retained=index, head=head)
+    if index < total and (not rows or rows[-1]["status"] != "failed"):
+        rows.append(dict(index=index, status="failed", stage="worker", exit_code=result.returncode,
+                         prefix=identity("cost-input", [request["manifest"],request["changes"][:index]])))
+    return rows, failure
 
 
 def collect(root, manifest, changes, period_ms):
@@ -234,19 +323,24 @@ def collect(root, manifest, changes, period_ms):
             "expected edits and a sampling interval of 1 to 1000 ms")
     source = verify()
     require(source["status"] == "unchanged", "protected source drift")
-    attempts = {}
+    attempts, failures = {}, {}
     for mode in MODES:
         request = dict(root=str(root), manifest=manifest, changes=changes, mode=mode, period_ms=period_ms)
-        result = subprocess.run([sys.executable, "-B", "-c", "from checks.task_cost import worker; worker()"],
-                                cwd=kernel.ROOT.parent, input=REPORT.encode(request, "/request"),
-                                capture_output=True)
-        if result.returncode:
-            attempts[mode] = [dict(index=0, status="failed", stage="worker", exit_code=result.returncode)]
+        try:
+            result = subprocess.run([sys.executable, "-B", "-c", "from checks.task_cost import worker; worker()"],
+                                    cwd=kernel.ROOT.parent, input=REPORT.encode(request, "/request"),
+                                    capture_output=True)
+        except OSError:
+            attempts[mode] = [dict(index=0, status="failed", stage="launch",
+                                   prefix=identity("cost-input", [manifest, []]))]
+            failures[mode] = dict(reason="launch", retained=0, head=_start(request))
             continue
-        attempts[mode] = REPORT.parse(result.stdout.decode("utf8"), "/rows")
+        attempts[mode], failure = recover(request, result)
+        if failure is not None:
+            failures[mode] = failure
     pairs = pair(attempts, len(changes)+1)
     stable = verify(expect=source["baseline"])["current"] == source["current"]
-    measured = stable and all(row["status"] == "observed" for rows in attempts.values() for row in rows)
+    measured = stable and not failures and all(row["status"] == "observed" for rows in attempts.values() for row in rows)
     report = dict(schema=SCHEMA, attempts=attempts, comparisons=pairs,
                   status="mismatch" if "mismatch" in pairs else
                          "incomplete" if "incomplete" in pairs or not measured else "observed",
@@ -256,6 +350,8 @@ def collect(root, manifest, changes, period_ms):
                   profiler=kernel.digest(Path(__file__).read_text(encoding="utf8")),
                   memory="timed_sum_rss_bytes", cache="in_process_proof_only",
                   scope="local_integer_vector", acceptance="open")
+    if failures:
+        report["worker_failures"] = failures
     return dict(report, id=identity(SCHEMA, report))
 
 

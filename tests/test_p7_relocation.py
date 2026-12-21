@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        measurement_rates = moved.measurement_rates_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(measurement_rates), moved.MEASUREMENT_RATES_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-measurement-rates.lock.json").read_bytes()),
+                         dict(lock, files=measurement_rates, id=moved.MEASUREMENT_RATES_PIN))
         training_contacts = moved.training_contacts_inventory(lock["files"])
         self.assertEqual(freeze._stamp(training_contacts), moved.TRAINING_CONTACTS_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-training-contacts.lock.json").read_bytes()),
@@ -269,7 +273,8 @@ class DocumentationMigration(TestCase):
                      *moved.KEYED_OPTIMUM_SOURCES, *moved.KEYED_OPTIMUM_EDITS,
                      *moved.EMPTY_KEYS_EDITS,
                      *moved.TRAINING_CONTACTS_EDITS,
-                     *moved.MEASUREMENT_RATES_SOURCES, *moved.MEASUREMENT_RATES_EDITS):
+                     *moved.MEASUREMENT_RATES_SOURCES, *moved.MEASUREMENT_RATES_EDITS,
+                     *moved.COST_PREFIX_SOURCES, *moved.COST_PREFIX_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

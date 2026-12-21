@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
+CURRENT = "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
+MEASUREMENT_RATES_PIN = "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
 TRAINING_CONTACTS_PIN = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
 EMPTY_KEYS_PIN = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
 KEYED_OPTIMUM_PIN = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
@@ -182,7 +183,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3f3e6156c1e0bc4dd70c3bd0914d56b897f8dab85c41698ca8510fa1c3f960c6"
+    "508ac4e9cf7c68c20e242353205b99571cc7c819851bf21c7c72762cf8311bc9"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2598,8 +2599,29 @@ MEASUREMENT_RATES_EDITS = {
 }
 
 
-def training_contacts_inventory(files):
+COST_PREFIX_SOURCES = {
+    "tests/test_cost_prefix.py": "855838df29847cbc3d003e32e086ba00e90d0495568022de85cbf18d2c78975e"
+}
+COST_PREFIX_EDITS = {
+    "checks/task_cost.py": [
+        "2063a1d7dbdcef11a7d108babe336dd430603e60b98b711d52495ff3498f29f3",
+        "40a5007ccd478f619e0a3bd18055e31d8ce771a43de048c1c987619afeb70ee0"
+    ]
+}
+
+
+def measurement_rates_inventory(files):
     previous = dict(files)
+    for name, expected in COST_PREFIX_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/cost_prefix/"+name, "missing or changed cost_prefix source")
+    for name, (old, current) in COST_PREFIX_EDITS.items():
+        require(previous.get(name) == current, "/cost_prefix/"+name, "unreviewed cost_prefix change")
+        previous[name] = old
+    return previous
+
+
+def training_contacts_inventory(files):
+    previous = measurement_rates_inventory(files)
     for name, expected in MEASUREMENT_RATES_SOURCES.items():
         require(previous.pop(name, None) == expected, "/measurement_rates/"+name, "missing or changed measurement_rates source")
     for name, (old, current) in MEASUREMENT_RATES_EDITS.items():
