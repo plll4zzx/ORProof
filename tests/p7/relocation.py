@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
+CURRENT = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
+MATHLIB_TEST_PIN = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
 NAMED_PIN = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
 EXTENSION_PIN = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
 REPAIR_PIN = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
@@ -149,7 +150,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3e9ebbfead2056c470ae429e73ef2ca68fc50cc0092302cad06f343b22d9c904"
+    "1554f541b187f35e5d64ff5f10bdaded82db1dbe2a9dcd97498c00b9cd50211f"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1949,8 +1950,34 @@ MATHLIB_TEST_EDITS = {
 }
 
 
-def named_inventory(files):
+LIVE_GRANT_SOURCES = {
+    "tests/shared_storage.py": "51f95aff515e6e91fe63e8ff996dfa61e82e06736135380a3946d2c10630538e",
+    "tests/test_live_grant.py": "47bc8ef87f93a5128d1d27b1f5e6faf8ced1a4ed8376133848adbfb5a63f1e4c"
+}
+LIVE_GRANT_EDITS = {
+    "core/admission.py": [
+        "1fc2a5287c82ae65ed51a734ef9a2e5537190867c340f4648bf63b691e815116",
+        "398230fe562578f6a1623bf892f780ea50d68858df8d75f57f7c69b760be32ea"
+    ],
+    "frontends/guarded.py": [
+        "1c3fa2fc30f0a8743fabdec47de6a4e3eec90ab7fb656198b5e7626d11b5ea05",
+        "fbf22573ca1cc5b30252c56a9705662ef88dd5c93cf8b79700e6b9254f457a34"
+    ]
+}
+
+
+def mathlib_test_inventory(files):
     previous = dict(files)
+    for name, expected in LIVE_GRANT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/live_grant/"+name, "missing or changed live_grant source")
+    for name, (old, current) in LIVE_GRANT_EDITS.items():
+        require(previous.get(name) == current, "/live_grant/"+name, "unreviewed live_grant change")
+        previous[name] = old
+    return previous
+
+
+def named_inventory(files):
+    previous = mathlib_test_inventory(files)
     for name, (old, current) in MATHLIB_TEST_EDITS.items():
         require(previous.get(name) == current, "/mathlib_test/"+name, "unreviewed mathlib_test change")
         previous[name] = old

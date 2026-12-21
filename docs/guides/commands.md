@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b
+python -B -m checks.freeze --expect 4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -671,11 +671,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#82-独立运行极值复核测试)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#83-复查运行中的数据授权)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
+$core = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -961,10 +961,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#82-独立运行极值复核测试)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#83-复查运行中的数据授权)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
+$pin = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1079,7 +1079,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#82-独立运行极值复核测试)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#83-复查运行中的数据授权)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1204,7 +1204,16 @@ export ORPROOF_LINUX_LEAN
 
 测试应执行 13 项且无跳过。示例创建一次性密钥，退出子进程后删除，仅在本次演示中重放。跨次重放须另行安全保管同一密钥。成功时两次输出的 `evidence` 和 `case_ref` 相同，`request_ref` 不同。`status` 依次为 `verified` 和 `replayed`。`claim` 仅适用于这个决策，`family` 仍为 `open`，`publication` 始终为 `withheld`。
 
-授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归只执行四项跨平台测试。九项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
+授权过期、额外字段、文件或清单变更及回执不符均返回非零状态。保留拒绝码和可用的请求标识，禁止改用无隔离入口绕过。受限接口不写完整报告。可信宿主负责记录脱敏输出。常规回归执行四项原有跨平台准入测试和五项授权复查测试。九项 Linux 集成测试须单独执行，缺少环境会报错。详见[执行边界](../detailed-design.md#993-受限实例核验)。
+
+**共享数据目录。** 上述示例使用单独的数据根目录。若宿主为多个项目提供同一根目录，在宿主参数中另传 `--shared-project orproof`。宿主独立核实项目与主体后，把合成输入放在 `<root>/orproof/research/` 下，保留原相对路径。任务声明、六项导入和修订均从该目录读取。目录须区分大小写且由宿主管理。不得混用共享和独占模式的回执。授权文件与密钥保存在数据根目录之外。
+
+在核验中更改本项授权或撤销本项时，宿主在下一次读取、通信或交付检查时拒绝继续。已启动的单次调用可能仍在运行。执行以下命令分别核对模拟通信与 POSIX 文件访问。两组测试不启动原生隔离进程。
+
+```bash
+python -B -m unittest tests.test_live_grant
+python -B -m unittest tests.shared_storage
+```
 
 **宿主停机与恢复。** 默认使用宿主的 `~/.local/state/orproof`，仅所有者可访问。可由宿主用 `--state-dir` 指定固定的私有目录，核验、查询和复位须使用同一路径，不能按请求临时换目录。测试用例使用独立临时目录。部署时请将状态目录放在源码、数据和 SDK 之外，并确认父目录受信。
 

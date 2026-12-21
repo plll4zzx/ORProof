@@ -92,6 +92,8 @@
 
 **R19、Q05 与 S19 的扩展复查。** [扩展清单](legacy/README.md#80-核对扩展程序的执行范围)上的 59 项相关测试通过。按[受限入口](guides/commands.md#233-冻结核心后的无权顶点覆盖)模拟宿主批准。无权路径的精确法与匹配法分别选出 2、4 个点，独立枚举最优值为 2。加权单边的原始对偶法代价与最优值均为 1。首轮比对把有理数记录直接与整数比较而失败，改为解析分子和分母后在新目录重跑三例。三例在新进程中重放均一致，撤回模型后均返回 `E_WITHDRAWN`。本机记录保留在 `.tools/extension-01/` 与 `.tools/extension-02/`。本次未核实外部批准来源、其他加载入口和独立未见题。
 
+**S21 与 S22 开发复查。** 按[授权复查清单](legacy/README.md#83-复查运行中的数据授权)运行 5 项可移植测试和 3 项 POSIX 测试，均通过。两项目、两主体间的目录和回执不能互换。撤销授权后，后续输入读取、工具调用、响应或最终交付被拒绝。实际文件测试覆盖原子替换、缺目录、符号链接与硬链接。工作进程和工具响应使用模拟，未测原生 Linux 隔离、正在执行的单次调用中断或真实多租户。扩大回归到 63 项时有 1 项失败，后端检查发现新增的采购证明入口未登记。
+
 **R26 条款复核。** 在[条款复核清单](legacy/README.md#78-复核合成条款的来源与解释)上，75 项相关测试通过。[合成演练](guides/commands.md#24-排程模型对照和知识检索)核对 6 条规则、35 条约束和两级目标。删除交期限制的松弛模型报告缺少 BR03。按订单与班次另行计算，H 有 1 件晚交。仅据松弛证据，原问题状态仍为 `unknown`。基础情形的松弛解没有违例，仍报告缺少 BR03。原文、责任人、解释、优先级、条款或快照变动时，旧记录不可沿用。跨进程重放回执 `ff9f9b310afd43f1967c681d652a223ea8fc1427da206bd412dc41300c3035ca` 一致。BR05 仍待确认，未核验真实责任人身份与业务授权。
 
 **R27 逐项观测。** 在[观测记录清单](legacy/README.md#70-逐项核对产能记录)上，62 项相关测试通过。按[演练命令](guides/commands.md#24-排程模型对照和知识检索)新建并重放三份记录。合成基础情形在东八区 07:00 指定 `normal` 后得到费用 6、变动量 0，条件有效至 07:30 之前。未指定情景或恰好到期均在求解前阻断。另以整数秒表对照 72 种时区与边界组合，核对明确零、缺报、未知、过期和事后才取得的观测。未验证真实来源、单位转换和生产授权，发布保持关闭。
@@ -714,7 +716,7 @@ Table 5-1-5. 数据安全与隐私。
 | 编号 | 控制项 | 首验 | 已有证据入口 | 缺口与复核记录 | 验收 |
 | --- | --- | --- | --- | --- | --- |
 | S21 | 数据准入 | M1 | [test_grant_scope_and_dates](../tests/test_guarded.py)、[test_data_links_drift_and_extra_fields](../tests/guarded_linux.py) | [复核记录](../checks/acceptance/evidence/bcee359/review.zip)。复核独立授权来源、字段必要性和动态撤权 | 通过 |
-| S22 | 数据隔离 | M3 | 待补 | 用两组隔离身份核对共享存储 | 待验收 |
+| S22 | 数据隔离 | M3 | [test_project_actor_paths_and_evidence_are_disjoint](../tests/test_live_grant.py)、[test_no_fallback_and_no_aliases](../tests/shared_storage.py) | 合成共享目录已测，待核对原生隔离、私有缓存与授权主体 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
 | S24 | 日志最小化 | M1 | [test_json_repair_check_undo_restart](../tests/test_branch_agent.py)、[test_task_rejections_hide_input_paths_and_fields](../tests/test_wire.py)、[test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | [复核记录](../checks/acceptance/evidence/bcee359/review.zip)。普通工作区和任务入口的拒绝诊断已复测，待核对宿主保管及导出行为 | 通过 |
 | S25 | 保留与删除 | M5 | 待补 | 核对删除、备份恢复和证据失效 | 待验收 |

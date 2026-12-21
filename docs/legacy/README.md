@@ -871,9 +871,19 @@ python -B -m unittest tests.test_named tests.test_reachability tests.test_vector
 
 ## 82. 独立运行极值复核测试
 
-[极值测试清单](../../checks/p7.lock.json)保护 818 项。相对[变量绑定清单](../../tests/p7/p7-named.lock.json)仅更新[Mathlib 集成测试](../../tests/mathlib_order.py)，显式构建两个项目依赖并加入等值下标错位反例。[迁移核对](../../tests/p7/relocation.py)检查测试文件前后两个版本。
+[极值测试清单](../../tests/p7/p7-mathlib-test.lock.json)保护 818 项。相对[变量绑定清单](../../tests/p7/p7-named.lock.json)仅更新[Mathlib 集成测试](../../tests/mathlib_order.py)，显式构建两个项目依赖并加入等值下标错位反例。[迁移核对](../../tests/p7/relocation.py)检查测试文件前后两个版本。
 
 ```powershell
 python -B -m checks.freeze --expect e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b
 python -B -m unittest tests.mathlib_order tests.test_named tests.test_vector_order tests.test_p7_relocation
+```
+
+## 83. 复查运行中的数据授权
+
+[授权复查清单](../../checks/p7.lock.json)保护 820 项。相对[极值测试清单](../../tests/p7/p7-mathlib-test.lock.json)更新[数据准入](../../core/admission.py)与[受限宿主](../../frontends/guarded.py)，新增[运行中撤权测试](../../tests/test_live_grant.py)和[共享目录测试](../../tests/shared_storage.py)。[迁移核对](../../tests/p7/relocation.py)确认新增的两份文件和修改前后各项摘要。下列第二条测试命令须在支持目录描述符的 POSIX 环境中执行。
+
+```powershell
+python -B -m checks.freeze --expect 4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5
+python -B -m unittest tests.test_live_grant tests.test_guarded tests.test_p7_relocation
+python -B -m unittest tests.shared_storage
 ```

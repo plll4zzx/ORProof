@@ -1,5 +1,6 @@
 """Offline Linux host. Only stdin is supplied by the requesting Agent."""
 import argparse
+from copy import deepcopy
 from datetime import datetime, timezone
 from hashlib import sha256
 import hmac
@@ -64,16 +65,18 @@ def stage(base, pin, inputs):
         target.write_bytes(content)
 
 
-def verify(base, sdk, operation, deadline):
+def verify(base, sdk, operation, deadline, recheck=lambda: None):
     host = LeanHost(sdk, base/"pkg/formal", base/"objects", deadline)
     mounts = python_runtime()
     for folder in ("pkg", "data", "ticket"):
         mounts.extend(mount(base/folder, "/"+folder))
     args = ["/usr/bin/python3", "-I", "-B", "-S", "/pkg/frontends/guard_worker.py", operation]
+    recheck()
     with sandbox(args, mounts, deadline) as pipe:
         for _ in range(256):
             msg = decode(pipe.receive(line=True), MAX_FRAME, "worker")
             need(type(msg) is dict and type(msg.get("op")) is list, "protocol")
+            recheck()
             op = msg["op"]
             need(op != ["failure"], "worker")
             if op == ["result"]:
@@ -85,6 +88,7 @@ def verify(base, sdk, operation, deadline):
                 return msg["claim"], msg["digest"]
             exact(msg, ("op", "source"), "protocol")
             answer = host.handle(op, msg["source"])
+            recheck()
             pipe.send(json.dumps(answer).encode()+b"\n")
         raise Denied("budget")
 
@@ -93,16 +97,37 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None):
+def read_policy(path):
+    return decode(read_at(path.parent, path.name), LIMIT, "policy")
+
+
+def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None,
+            shared_project=None, refresh=None):
     need(type(key) is bytes and len(key) == 32, "key")
     request = decode(raw, REQUEST_LIMIT, "request")
-    grant = authorize(policy, actor, request, now())
+    # Freeze the initial host view even if an in-process provider mutates it.
+    initial = deepcopy(policy)
+    grant = authorize(initial, actor, request, now())
+    project = initial["project"]
+    namespace = None
+    if shared_project is not None:
+        need(shared_project == project and refresh is not None, "policy")
+        namespace = (project, actor)
+
+    def recheck():
+        if refresh is not None:
+            latest = refresh()
+            active = authorize(latest, actor, request, now())
+            need(latest["project"] == project and active == grant, "policy")
+
     need(sys.platform == "linux", "isolation")
     deadline = time.monotonic()+240
     operation = request["operation"]
     with TemporaryDirectory(dir="/tmp", prefix="orproof-") as tmp:
         base = Path(tmp)
-        stage(base, baseline, snapshot(root, grant))
+        inputs = snapshot(root, grant, namespace=namespace, recheck=recheck)
+        recheck()
+        stage(base, baseline, inputs)
         start = time.monotonic()
         current = now()
         window(grant, current)
@@ -110,11 +135,15 @@ def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None):
         with supervise(state_dir):
             need(time.monotonic() < deadline, "timeout")
             window(grant, now())
-            claim, digest = verify(base, sdk, operation, deadline)
-    scope = [policy["project"], actor, request["case"], grant, baseline]
+            recheck()
+            claim, digest = verify(base, sdk, operation, deadline, recheck)
+    scope = [project, actor, request["case"], grant, baseline]
+    if namespace is not None:
+        scope.append("shared_project_actor")
     evidence = tagged(key, "evidence", [scope, claim, digest])
     if operation == "replay":
         need(hmac.compare_digest(evidence, request["expect"]), "replay")
+    recheck()
     need(time.monotonic() < deadline, "timeout")
     window(grant, now())
     return dict(schema=SCHEMA, status="replayed" if operation == "replay" else "verified",
@@ -146,15 +175,17 @@ def main(argv=None):
         parser.add_argument("--actor", required=True)
         parser.add_argument("--baseline", required=True)
         parser.add_argument("--state-dir", type=Path)
+        parser.add_argument("--shared-project")
         args = parser.parse_args(argv)
         key = key_bytes(args.key_file)
-        with args.policy.open("rb") as stream:
-            policy = decode(stream.read(LIMIT+1), LIMIT, "policy")
+        policy = read_policy(args.policy)
         raw = sys.stdin.buffer.read(REQUEST_LIMIT+1)
         if len(raw) <= REQUEST_LIMIT:
-            request_ref = tagged(key, "request", raw.hex())
+            label = raw.hex() if args.shared_project is None else [args.shared_project, args.actor, raw.hex()]
+            request_ref = tagged(key, "request", label)
         result = process(raw, policy, args.actor, args.root, key, args.sdk.resolve(), args.baseline,
-                         state_dir=args.state_dir)
+                         state_dir=args.state_dir, shared_project=args.shared_project,
+                         refresh=lambda: read_policy(args.policy))
     except Exception as error:
         result = rejected(error)
     if request_ref:

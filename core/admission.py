@@ -78,7 +78,7 @@ def authorize(policy, actor, request, now):
     return grant
 
 
-def read_at(root, name, limit=LIMIT):
+def read_at(root, name, limit=LIMIT, *, exclusive=False):
     """Resolve every component against an open directory, rejecting links and devices."""
     need(type(name) is str and len(name) <= 512 and
          all(re.fullmatch(r"[A-Za-z0-9_.-]+", p) and p not in (".","..")
@@ -95,6 +95,7 @@ def read_at(root, name, limit=LIMIT):
         with os.fdopen(f, "rb") as stream:
             meta = os.fstat(stream.fileno())
             need(stat.S_ISREG(meta.st_mode) and meta.st_size <= limit, "file")
+            need(not exclusive or meta.st_nlink == 1, "file")
             raw = stream.read(limit+1)
             need(len(raw) <= limit, "file")
             return raw.replace(b"\r\n", b"\n")
@@ -102,9 +103,15 @@ def read_at(root, name, limit=LIMIT):
         os.close(fd)
 
 
-def approved(root, ref):
+def approved(root, ref, *, namespace=None):
     exact(ref, ("path","sha256"), "binding")
-    raw = read_at(root, ref["path"])
+    if namespace is None:
+        raw = read_at(root, ref["path"])
+    else:
+        project, actor = namespace
+        need(all(type(k) is str and LABEL.fullmatch(k) for k in (project, actor)), "policy")
+        need(type(ref["path"]) is str, "path")
+        raw = read_at(root, project+"/"+actor+"/"+ref["path"], exclusive=True)
     need(sha256(raw).hexdigest() == ref["sha256"], "binding")
     return raw
 
@@ -124,9 +131,16 @@ def leaf_fields(value, at="", depth=0):
         yield at
 
 
-def snapshot(root, grant):
+def snapshot(root, grant, *, namespace=None, recheck=None):
     """Copy only the approved immutable bytes. Never mount the host data root."""
-    raw = approved(root, grant["task"])
+    def admit(ref):
+        if recheck is not None:
+            recheck()
+        if namespace is None:
+            return approved(root, ref)
+        return approved(root, ref, namespace=namespace)
+
+    raw = admit(grant["task"])
     task = decode(raw, LIMIT, "task")
     exact(task, ("schema","imports","editable","units","transforms"), "task")
     need(task["schema"] == "orproof.task.v1", "task")
@@ -137,13 +151,13 @@ def snapshot(root, grant):
     files = {}
     for role in ROLES:
         ref = task["imports"][role]
-        data = approved(root, ref)
+        data = admit(ref)
         name = ref["path"]
         need(name not in files, "binding")
         if role == "instance":
             obj = decode(data, LIMIT, "fields")
             need(type(obj) is dict and set(leaf_fields(obj)) == set(fields), "fields")
         files[name] = data
-    changes = b"[]" if grant["changes"] is None else approved(root, grant["changes"])
+    changes = b"[]" if grant["changes"] is None else admit(grant["changes"])
     need(type(decode(changes, LIMIT, "changes")) is list, "changes")
     return raw, changes, files
