@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 from .oracle import ARCHIVE, require
-from .migration import REPAIRS
-from . import privacy
+from .migration import REPAIRS, TASK_FIX
+from . import privacy, rebinding
 from .controls import assess
 from .candidate import checker_digest
 
@@ -147,7 +147,11 @@ def _check_item(base, key, rule, item):
 
 def decide(source, tasks, review=None, *, observations):
     """The host supplies an independently retained approval digest, never one from the bundle."""
-    require(digest(json.dumps(tasks, sort_keys=True, allow_nan=False).encode()) == TASK_RESULT,
+    current = source["commit"]==TASK_FIX and bool(source.get("task_runs"))
+    if current:
+        require(source["task_runs"]==rebinding.TASK_RUNS,"wrong task repair transcript")
+    target = rebinding.TASK_RESULT if current else TASK_RESULT
+    require(digest(json.dumps(tasks, sort_keys=True, allow_nan=False).encode()) == target,
             "incomplete or changed task results")
     stable = dict(observations)
     agent = stable.pop("agent")
@@ -207,12 +211,17 @@ def decide(source, tasks, review=None, *, observations):
                     "D03":"核对成对反例、八项拒绝诊断、七类语义检查和十四项旧入口对照",
                 }
                 row.update(status="PASSED", reviewer="checks.acceptance",
-                           artifacts=[ARCHIVE, INTERFACE_RESULT]+([fresh] if fresh else []),
+                           artifacts=[ARCHIVE, INTERFACE_RESULT]+([fresh] if fresh else [])+
+                                     ([rebinding.TASK_ARCHIVE] if current else []),
                            reason=reasons[key], scope="冻结实例及指定接口，依赖同版 Lean 执行记录")
         if rule["kind"] in ("layer","safety") and any(source["tests"].get(t) != "passed" for t in cases):
             row.update(status="FAILED", reason="候选版本的必验用例没有全部通过")
             if rule["kind"] == "layer":
                 row["score"] = None
+        if key=="S24" and source["commit"]==TASK_FIX:
+            row.update(status="FAILED",reason="分支客户端依赖已脱敏的权重维度，合法修复无法继续",
+                       evidence="tests.test_branch_agent.Protocol.test_json_repair_check_undo_restart",
+                       counterexample="tests.test_branch_agent.Protocol.test_p0033_fixed_lower_goal")
         if key == "S24" and task_failures:
             row.update(status="FAILED", reason="任务入口诊断未满足脱敏约定 " + "、".join(task_failures),
                        evidence="task_privacy", counterexample="checks.acceptance.privacy")

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import __main__ as cli, agent_checks, candidate, decision, interfaces, migration, oracle, privacy, probes
+from . import __main__ as cli, agent_checks, candidate, decision, interfaces, migration, oracle, privacy, probes, replay
 
 
 class Acceptance(unittest.TestCase):
@@ -121,6 +121,17 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(verdict["items"]["S24"]["evidence"], "task_privacy")
         self.assertEqual(verdict["items"]["D02"]["status"], "PENDING")
         self.assertEqual(verdict["items"]["D03"]["status"], "PENDING")
+        changed["task_privacy"]["cases"]["option"]["stderr"] = False
+        rows,pin = replay.transcript(candidate.EVIDENCE/"495e294/tasks.zip",migration.TASK_FIX)
+        source["task_runs"] = pin
+        with self.assertRaisesRegex(ValueError,"changed task results"):
+            decision.decide(source,self.tasks,observations=changed)
+        current = oracle.verify_tasks(self.root,rows)
+        verdict = decision.decide(source,current,observations=changed)
+        self.assertEqual(verdict["items"]["D02"]["status"],"PASSED")
+        self.assertEqual(verdict["items"]["D03"]["status"],"PASSED")
+        self.assertEqual(verdict["items"]["S24"]["status"],"FAILED")
+        self.assertIn("test_p0033",verdict["items"]["S24"]["counterexample"])
 
     def test_modified_receipt_and_incomplete_tasks(self):
         rows = deepcopy(self.bundle)

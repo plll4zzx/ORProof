@@ -10,10 +10,16 @@ FILES = {task+suffix for task in TASKS for suffix in ("","-index","-run","-repla
 
 
 def transcript(directory, commit):
-    paths = list(directory.glob("*.json"))
-    if {p.stem for p in paths} != FILES or len(paths) != len(FILES):
-        raise ValueError("replay requires exactly 25 records")
-    rows = {p.stem:json.loads(p.read_bytes()) for p in paths}
+    if directory.is_file():
+        from . import migration, oracle, rebinding
+        if commit!=migration.TASK_FIX:
+            raise ValueError("task repair archive on different candidate")
+        rows = oracle.pinned_bundle(directory,rebinding.TASK_ARCHIVE)
+    else:
+        paths = list(directory.glob("*.json"))
+        if {p.stem for p in paths} != FILES or len(paths) != len(FILES):
+            raise ValueError("replay requires exactly 25 records")
+        rows = {p.stem:json.loads(p.read_bytes()) for p in paths}
     raw = json.dumps(["orproof.m1-task-runs.v1",commit,rows], sort_keys=True,
                      separators=(",",":"), allow_nan=False).encode("ascii")
     return rows, sha256(raw).hexdigest()

@@ -23,8 +23,12 @@ def identity(kind, obj):
 
 
 def read_bundle():
-    raw = (EVIDENCE/"tasks.zip").read_bytes()
-    require(sha256(raw).hexdigest() == ARCHIVE, "task bundle")
+    return pinned_bundle(EVIDENCE/"tasks.zip", ARCHIVE)
+
+
+def pinned_bundle(path, pin):
+    raw = path.read_bytes()
+    require(sha256(raw).hexdigest() == pin, "task bundle")
     with ZipFile(BytesIO(raw)) as archive:
         expected = [n+s+".json" for n in TASKS for s in ("","-index","-run","-replay")]+["transfer.json"]
         require(sorted(archive.namelist()) == sorted(expected), "task inventory")

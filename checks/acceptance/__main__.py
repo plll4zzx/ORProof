@@ -7,7 +7,7 @@ import sys
 from zipfile import BadZipFile
 
 from .candidate import checkout, inspect_candidate
-from . import agent_checks, candidate, interfaces, migration, privacy
+from . import agent_checks, candidate, interfaces, migration, privacy, rebinding
 from .decision import decide, template
 from .oracle import read_bundle, verify_tasks
 from .probes import run as probe
@@ -34,8 +34,7 @@ def evaluate(args):
             fresh, digest = transcript(args.rerun or Path(args.task_runs[0]), commit)
             if args.task_runs and digest != args.task_runs[1]:
                 raise ValueError("wrong task transcript or candidate")
-            if verify_tasks(root, fresh) != tasks:
-                raise ValueError("fresh task conclusions differ from pinned replay")
+            tasks = rebinding.verify_fresh(root,commit,bundle,fresh,digest)
             source = dict(source, task_runs=digest)
     if args.template:
         return template(source)
@@ -65,7 +64,7 @@ def main(argv=None):
                           help="inspect the task CLI repair (495e294)")
     tasks = p.add_mutually_exclusive_group()
     tasks.add_argument("--rerun", type=Path, help="record six fresh CLI runs and replays under a new directory")
-    tasks.add_argument("--task-runs", nargs=2, metavar=("DIRECTORY","DIGEST"),
+    tasks.add_argument("--task-runs", nargs=2, metavar=("DIRECTORY_OR_ARCHIVE","DIGEST"),
                        help="bind CLI replays collected for this exact candidate")
     p.add_argument("--output", type=Path, help="new JSON file, never replace an existing verdict")
     args = p.parse_args(argv)
