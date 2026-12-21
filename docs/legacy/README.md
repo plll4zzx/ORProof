@@ -1191,9 +1191,18 @@ python -B -m unittest checks.test_close_review checks.test_protocol_review check
 
 ## 118. 复核冻结候选的条款与试验
 
-[第二轮收尾清单](../../checks/p7.lock.json)保护 913 项。相对[首轮收尾清单](../../tests/p7/p7-close-one.lock.json)新增[第二轮台账](../../checks/close_business.py)、[条款与快照](../../checks/business_review.py)、[交付对应](../../checks/delivery_review.py)、[试验核对](../../checks/scale_review.py)、三个观察程序、[拒绝测试](../../checks/test_close_business.py)和[五份记录](../../checks/acceptance/evidence/bcee359/close-02/)。
+[第二轮收尾清单](../../tests/p7/p7-close-two.lock.json)保护 913 项。相对[首轮收尾清单](../../tests/p7/p7-close-one.lock.json)新增[第二轮台账](../../checks/close_business.py)、[条款与快照](../../checks/business_review.py)、[交付对应](../../checks/delivery_review.py)、[试验核对](../../checks/scale_review.py)、三个观察程序、[拒绝测试](../../checks/test_close_business.py)和[五份记录](../../checks/acceptance/evidence/bcee359/close-02/)。
 
 ```powershell
 python -B -m checks.freeze --expect 0b0d688ec285045fdb63d21e7841a1d5ee07c43743e71acfd6d5bfd1fb1e2e64
 python -B -m unittest checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 119. 复核冻结候选的模拟采用
+
+[第三轮收尾清单](../../checks/p7.lock.json)保护 917 项。相对[第二轮收尾清单](../../tests/p7/p7-close-two.lock.json)新增[模拟采用观察](../../checks/gate_observations.py)、[复核器](../../checks/gate_review.py)、[拒绝测试](../../checks/test_gate_review.py)和[实际记录](../../checks/acceptance/evidence/bcee359/close-03/gates.observations.json)。
+
+```powershell
+python -B -m checks.freeze --expect e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159
+python -B -m unittest checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

@@ -46,6 +46,7 @@
     "checks/acceptance/evidence/bcee359/close-02/full-scale.observations.json": "2cb4765d70afc2977b765c3a5142dd85adcbbbe438b6a3bb03ae6aa843315c72",
     "checks/acceptance/evidence/bcee359/close-02/intent-tests.json": "c95521d0ab9db96215b6c0b07f2c318ba5c895775260ca65370ee667b4654e7b",
     "checks/acceptance/evidence/bcee359/close-02/trust-tests.json": "3fe52b006c240df0a63672dafba82995bc7b454663d100a2a5f4ffe54e6d72ab",
+    "checks/acceptance/evidence/bcee359/close-03/gates.observations.json": "7164165ea5e9c516a94d1c95d3322048676ac8ea343bd4a9d395c03656a0751e",
     "checks/acceptance/evidence/bcee359/combine.json": "548741b16cac6ee06e002aa6a65b08b3d5585658d99ad34281eb83ecfa459e05",
     "checks/acceptance/evidence/bcee359/inputs.json": "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a",
     "checks/acceptance/evidence/bcee359/joint.json": "71c092d027089ea81e27bf125fe6afbb0b6774cc0ab99f93bec0f0af1944f04d",
@@ -100,6 +101,8 @@
     "checks/extension.py": "780c7706b35cef56898aae62ec03382675b1ef016fbadbef4232f6f8d3c220c9",
     "checks/finite_semantics.py": "e742b9242a36b1e0afb8bca9ed1b264ff39daa58654b50b38f5d9cb203afe258",
     "checks/freeze.py": "3e500e5063f44f34035488278015615c92d02f506df394f0f9dbce48539b0ab2",
+    "checks/gate_observations.py": "d02bb4e3af89743d65998988b4d27a3988331d23120f083786c3a3a1de395c7d",
+    "checks/gate_review.py": "e46ed3318e8fe2c45c21a2ad53ceec7b8ddfbdc7a3d976ceedfed7a255759234",
     "checks/input_ledger.py": "2402ef2301c61e25e4ac9760a2607b17c3a1a8ef4ca0dfd26f342ca5435b744b",
     "checks/input_review.py": "3c848873bc6456d26ada4685b591f8577976bbc36e6666fa2291830f45b1ed1d",
     "checks/isolation_review.py": "9171752f23fb4fe174f0ce05a98b9993b549dcb97181cc576cd8af5a8b2271e1",
@@ -142,6 +145,7 @@
     "checks/test_bound_review.py": "ef43206a5a859c01e91f7e32eea7a3edbbc0ec798a23ca3405be7dc9081c490b",
     "checks/test_close_business.py": "d442c7976caf0dae78ba2a10498a8ba5aa082ad251da809a2598492e3b06db13",
     "checks/test_close_review.py": "47ac9dddf6b6d000b19a4eb0c9e28a1029c98465c19e7c89f8a1e56d534ca01b",
+    "checks/test_gate_review.py": "a10c0e89afa6f3e23bd30d8733a534399bfb4aea2021f1a4af61a3940e0208c4",
     "checks/test_input_review.py": "c8fa328629f27096b9d64ba4a20e2b25e067df576a7b42281992544a9bbe232e",
     "checks/test_joint_review.py": "9ad790fb20c1b34417fea20e2551f6a7f0eea64d433913f9394dc03797000fbc",
     "checks/test_layer_review.py": "be5893a0f421e63f60b32996d0dfcdeefb3f2d5e13e001319404f7dbde88e716",
@@ -914,6 +918,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "0b0d688ec285045fdb63d21e7841a1d5ee07c43743e71acfd6d5bfd1fb1e2e64",
+  "id": "e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159",
   "schema": "orproof.freeze.v1"
 }

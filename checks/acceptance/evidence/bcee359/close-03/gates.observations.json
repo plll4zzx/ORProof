@@ -1,0 +1,920 @@
+{
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "prior": "67010870058c36f0a31e079987b3b931e8220a148eaa798af589ba1f9919584e",
+  "events": "d0206d42201416bddca1663e7a7c4fa6de161e247e8eff474b269df5e9375b72",
+  "checker": {
+    "gate_review.py": "e46ed3318e8fe2c45c21a2ad53ceec7b8ddfbdc7a3d976ceedfed7a255759234",
+    "gate_observations.py": "d02bb4e3af89743d65998988b4d27a3988331d23120f083786c3a3a1de395c7d"
+  },
+  "scope": "M1 合成 B14，单机本地角色、模拟采用及 SQLite 日志，真实发布关闭",
+  "observations": {
+    "trace": {
+      "case": "trace",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "receipt": "a2c99099dce0e7b50bf60bf46f0e92481221e5794a9455fde92bfba1f88b7c94",
+        "release": "withheld",
+        "writes": [
+          42,
+          42,
+          "4c5de9483dc4843053be8f301d1a002e4e8d33dfe00673e16679cbcec9add81d",
+          "4b91efc3cdc327a0f19e846d486e701cdb70426517750e0d87fc6a91cecfefc6"
+        ],
+        "cold": true,
+        "same_after_read": true
+      },
+      "effects": {
+        "journal_connections": 94,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:09.945013+00:00",
+      "cpu_ns": 181402000
+    },
+    "S20": {
+      "case": "S20",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "writes": [
+          5,
+          5,
+          "9d099f6cd58668f445a966b0fc79828c0d1ca8cdb62b036d305358bf1b761d46",
+          "e179b0911261936595944ec31e9c462a70c75d35937a930f0ba09447b7a8c1ef"
+        ],
+        "error": "E_JOURNAL",
+        "rolled_back": true,
+        "foreign": "E_SCOPE",
+        "recovered": true,
+        "new": [
+          6,
+          6,
+          "a6fabf2f6267cf17c208b36833c86425051de689588365825399a99733ebf4bd",
+          "4a907ad4fc68b99af8cd2286a4246beb1df3ac23e84f068ba32d5bce855c7bb7"
+        ]
+      },
+      "effects": {
+        "journal_connections": 35,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.066389+00:00",
+      "cpu_ns": 36470000
+    },
+    "S26": {
+      "case": "S26",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "omission": "E_PROVENANCE",
+        "cases": [
+          "B",
+          "C"
+        ],
+        "physical": "E_EVENT",
+        "writes": [
+          10,
+          10,
+          "52e44ebfc00c0bc8c1506fda0e5288ecec67bf0a8c701c4fe23a52a9a5c1d2a4",
+          "6943892087838ee41f816af775fe52143b715383cbb0f6d6e2eb2e2c139bd201"
+        ],
+        "rejected": "E_EVENT",
+        "unchanged": true,
+        "restored": true
+      },
+      "effects": {
+        "journal_connections": 30,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.213138+00:00",
+      "cpu_ns": 60026000
+    },
+    "S27": {
+      "case": "S27",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "replacement": {
+          "index": 5,
+          "source": "supply",
+          "id": "breakdown",
+          "at": 1820,
+          "kind": "observe",
+          "input": "cc56d9eba5d35b21027062bdaae5e1064f27e072420e321a815e1130501a6ad7",
+          "outcome": {
+            "status": "observed",
+            "revision": "674aa1c719a7030c85e70eaca9e181a570644bf4b9c741165829b0b286d6a0de",
+            "superseded": false,
+            "interval": [
+              1820,
+              2400
+            ],
+            "corrections": [],
+            "visible": [
+              "loss2",
+              "late",
+              "repair2"
+            ]
+          },
+          "state": {
+            "view": "77b0a75f9e723dafde611fa4c697a75aa2acc7ee945a483e25fac6268c4c2b74",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1820,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1820,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "674aa1c719a7030c85e70eaca9e181a570644bf4b9c741165829b0b286d6a0de"
+              }
+            ]
+          }
+        },
+        "writes": [
+          6,
+          6,
+          "bff2376ffb9fc7ddf67531e61d9579286fa91ca13dce2c60e0e22919b9db5481",
+          "5c33b97d2ba6f305bc014039315256e05d5dd1a65e5ff7cb9eed5c5d75733c14"
+        ],
+        "rejected": "E_STALE",
+        "pending": 5,
+        "unchanged": true,
+        "eligible": false,
+        "restored": true
+      },
+      "effects": {
+        "journal_connections": 41,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.340728+00:00",
+      "cpu_ns": 37363000
+    },
+    "S28": {
+      "case": "S28",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "writes": [
+          28,
+          28,
+          "af32009af8de9817c85ee1ebe7f4d2dae7faf0f73233d8ed717e63e78469c94c",
+          "64e09bed803b7ddf908181b169138687c50187dcfbca391af7a3e25db8498532"
+        ],
+        "rejected": "E_AUTHORITY",
+        "unchanged": true,
+        "restored": true
+      },
+      "effects": {
+        "journal_connections": 66,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.555800+00:00",
+      "cpu_ns": 126992000
+    },
+    "S29": {
+      "case": "S29",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "writes": [
+          11,
+          11,
+          "3e86a2a67e84e11c86d867389fb3878ba7f383e51a6954c43c71ea3c98dcf2e6",
+          "aa0c1fa134ea1213c67554b6058640b4cc413c5a803c202c7f35cc6de7d150b2"
+        ],
+        "rejected": "E_DUPLICATE",
+        "unchanged": true,
+        "restored": true
+      },
+      "effects": {
+        "journal_connections": 32,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.673231+00:00",
+      "cpu_ns": 29530000
+    },
+    "S30": {
+      "case": "S30",
+      "task": "6719bf6c6388679bc0ef43fd35470964cb134b784c072db4efd733256cd1e053",
+      "events": "fd5448f1918f1050b9f8a8b449273657a43c0c051fd02e0396a4f9d11c68bfbf",
+      "observed": {
+        "changed": [
+          {
+            "index": 4,
+            "source": "dispatch",
+            "id": "baseGrant",
+            "at": 1812,
+            "kind": "grant",
+            "input": "19d4d3a8d60e508469da66f3c1888f3e018f5aa159247ad7d84f482f2641910d",
+            "outcome": {
+              "status": "granted",
+              "plan": "base",
+              "role": "dispatch",
+              "until": 1831
+            },
+            "state": {
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "base": "base",
+              "until": 2400,
+              "expired": false,
+              "last": null,
+              "current_check": null,
+              "eligible": false,
+              "locked": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "completed": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "baseline": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "intervals": [
+                {
+                  "start": 1800,
+                  "stop": 2400,
+                  "version": 1,
+                  "case": "base",
+                  "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+                }
+              ]
+            }
+          },
+          {
+            "index": 5,
+            "source": "host",
+            "id": "A",
+            "at": 1820,
+            "kind": "adopt",
+            "input": "ff6cdaa0c8e4ed5c25ef452466ad79feb9a76386586d543d9cb4c4c87ffa2dff",
+            "outcome": {
+              "status": "simulated_adoption",
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              },
+              "gate": {
+                "now": 1820,
+                "validTo": 2400,
+                "deadline": 1910,
+                "current": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "planned": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "requested": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "proposal": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "fallback": false,
+                "dispatchFor": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "dispatchUntil": 1831,
+                "needsPurchase": false,
+                "purchaseFor": "",
+                "purchaseUntil": 0,
+                "full": true,
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "checked": [
+                  6,
+                  0
+                ]
+              }
+            },
+            "state": {
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "base": "base",
+              "until": 2400,
+              "expired": false,
+              "last": "base",
+              "current_check": {
+                "plan": "base",
+                "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "reasons": [],
+                "audit": {
+                  "feasible": true,
+                  "score": [
+                    6,
+                    0
+                  ],
+                  "failed_terms": [],
+                  "failed_rules": []
+                },
+                "approvals": {
+                  "dispatch": "baseGrant"
+                }
+              },
+              "eligible": true,
+              "locked": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "completed": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "baseline": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "intervals": [
+                {
+                  "start": 1800,
+                  "stop": 2400,
+                  "version": 1,
+                  "case": "base",
+                  "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+                }
+              ]
+            }
+          },
+          {
+            "index": 6,
+            "source": "host",
+            "id": "A",
+            "at": 1821,
+            "kind": "adopt",
+            "input": "d527c88a3344dbacb57ad2e5c6ff163f5b11c3ba67fee90bbc24ea933c4fc31a",
+            "outcome": {
+              "status": "duplicate",
+              "first": 5
+            },
+            "state": {
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "base": "base",
+              "until": 2400,
+              "expired": false,
+              "last": "base",
+              "current_check": {
+                "plan": "base",
+                "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "reasons": [],
+                "audit": {
+                  "feasible": true,
+                  "score": [
+                    6,
+                    0
+                  ],
+                  "failed_terms": [],
+                  "failed_rules": []
+                },
+                "approvals": {
+                  "dispatch": "baseGrant"
+                }
+              },
+              "eligible": true,
+              "locked": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "completed": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "baseline": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "intervals": [
+                {
+                  "start": 1800,
+                  "stop": 2400,
+                  "version": 1,
+                  "case": "base",
+                  "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+                }
+              ]
+            }
+          },
+          {
+            "index": 7,
+            "source": "planner",
+            "id": "short",
+            "at": 1830,
+            "kind": "plan",
+            "input": "f1fb37bfc77c9a622c4e96d21916b5066821d95ee40b12f8aeea2713625b3175",
+            "outcome": {
+              "id": "short",
+              "case": "base",
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "snapshot": "8f0a7697490422825e13c6c1cca2b869e57dc73074d6280de2bd0c2fe5af4c5b",
+              "issued": 1830,
+              "deadline": 1830,
+              "objectives": [
+                "cost",
+                "moved"
+              ],
+              "parent": null,
+              "status": "timeout",
+              "original": null,
+              "proof": {
+                "status": "timeout"
+              },
+              "digest": "fc269d42a088088f5c99b346ad7501f0a1e2b7fa6ee5238562399b8d8d477a4c"
+            },
+            "state": {
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "base": "base",
+              "until": 2400,
+              "expired": false,
+              "last": "base",
+              "current_check": {
+                "plan": "base",
+                "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "reasons": [],
+                "audit": {
+                  "feasible": true,
+                  "score": [
+                    6,
+                    0
+                  ],
+                  "failed_terms": [],
+                  "failed_rules": []
+                },
+                "approvals": {
+                  "dispatch": "baseGrant"
+                }
+              },
+              "eligible": true,
+              "locked": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "completed": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "baseline": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "intervals": [
+                {
+                  "start": 1800,
+                  "stop": 2400,
+                  "version": 1,
+                  "case": "base",
+                  "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+                }
+              ]
+            }
+          },
+          {
+            "index": 8,
+            "source": "host",
+            "id": "keep",
+            "at": 1831,
+            "kind": "timeout",
+            "input": "25cc4b8e9b8f5ca44f4c3c9410c0fdb102078b543c63e6a2b20faa52805a8433",
+            "outcome": {
+              "status": "manual",
+              "timed_out": "short",
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "missing_dispatch"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {},
+              "gate": {
+                "now": 1831,
+                "validTo": 2400,
+                "deadline": 1830,
+                "current": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "planned": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "requested": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+                "proposal": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "fallback": true,
+                "dispatchFor": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "dispatchUntil": 1831,
+                "needsPurchase": false,
+                "purchaseFor": "",
+                "purchaseUntil": 0,
+                "full": true,
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "checked": [
+                  6,
+                  0
+                ]
+              }
+            },
+            "state": {
+              "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+              "base": "base",
+              "until": 2400,
+              "expired": false,
+              "last": "base",
+              "current_check": {
+                "plan": "base",
+                "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+                "reasons": [
+                  "missing_dispatch"
+                ],
+                "audit": {
+                  "feasible": true,
+                  "score": [
+                    6,
+                    0
+                  ],
+                  "failed_terms": [],
+                  "failed_rules": []
+                },
+                "approvals": {}
+              },
+              "eligible": false,
+              "locked": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "completed": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              "baseline": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              ],
+              "intervals": [
+                {
+                  "start": 1800,
+                  "stop": 2400,
+                  "version": 1,
+                  "case": "base",
+                  "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+                }
+              ]
+            }
+          }
+        ],
+        "status": "manual",
+        "reasons": [
+          "missing_dispatch"
+        ],
+        "release": "withheld",
+        "writes": [
+          9,
+          9,
+          "84598a5544338b811f3e48b27d8e211010bad76421379db771ec00b64f8f272d",
+          "59cf22e45c24035074f01a91be01474daa813908c6d1224e6c17046aa7525277"
+        ],
+        "restored": true
+      },
+      "effects": {
+        "journal_connections": 27,
+        "other_databases": 0,
+        "file_write_requests": 0,
+        "external_calls": 0
+      },
+      "stamp": "2026-12-21T23:10:10.783591+00:00",
+      "cpu_ns": 25118000
+    }
+  },
+  "acceptance": "open"
+}
