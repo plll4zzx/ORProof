@@ -1,0 +1,5086 @@
+{
+  "schema": "orproof.modeling-review.v1",
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "prior": "ee3c3d86b2712456daf04bc3496629e1e582ed60d72f625dbde16fa7c9876129",
+  "source": {
+    "modeling_review.py": "42e818778bca6127f1aae1c3af657ef327fe1802d903ecd921d5e3be131bcd71",
+    "model_observations.py": "a956a10147418bc3287d60dad146910c6e8a5d6432167b9a8a202fcbe2926cef",
+    "Nonattainment.lean": "e8ddb48770f1cfe2b444b569c37d4dd633e91bb3a1465a08ed2e6f98573a0c33"
+  },
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P1-01": [
+        "tests.compat.test_legacy.LegacyInterface.test_fixtures",
+        "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired"
+      ],
+      "P1-02": [
+        "tests.test_math.MathTests.test_alpha_equivalence_and_shadowing",
+        "tests.test_math.MathTests.test_no_capture",
+        "tests.test_math.MathTests.test_strict_input"
+      ],
+      "P1-03": [
+        "tests.test_problem.ProblemTests.test_immutable_multi_binding",
+        "tests.test_problem.ProblemTests.test_bad_inputs",
+        "tests.test_problem.ProblemTests.test_empty_dimension"
+      ],
+      "P1-04": [
+        "tests.test_frontends.FrontendTests.test_evaluate_cli",
+        "tests.differential.test_replay.CrossCheck.test_knapsack",
+        "tests.test_frontends.FrontendTests.test_reject_outside_fragment"
+      ],
+      "P1-05": [
+        "tests.test_contracts.ContractTests.test_reference_changes_outcome",
+        "tests.test_contracts.ContractTests.test_cannot_change_host",
+        "tests.test_contracts.ContractTests.test_partial_without_lost_points"
+      ],
+      "P1-06": [
+        "tests.differential.test_replay.CrossCheck.test_all_points",
+        "tests.differential.test_replay.CrossCheck.test_knapsack",
+        "tests.test_problem.ProblemTests.test_bad_inputs"
+      ],
+      "P1-07": [
+        "tests.test_structures.StructureTests.test_generic_and_applied_proofs",
+        "tests.test_structures.StructureTests.test_law_failure_and_replay",
+        "tests.test_structures.StructureTests.test_existence_is_not_a_solver"
+      ],
+      "P1-08": [
+        "tests.test_production.AllocationTests.test_registration",
+        "tests.test_production.AllocationTests.test_independent_encoding_all_feasible",
+        "tests.test_reformulation.AllocationStructure.test_cost_domain_and_secondary_are_obligations"
+      ],
+      "P1-09": [
+        "tests.test_knowledge.KnowledgeTests.test_forward_matching_and_directions",
+        "tests.test_knowledge.KnowledgeTests.test_reverse_and_instance_isolation",
+        "tests.test_knowledge.KnowledgeTests.test_method_has_no_proof_authority"
+      ],
+      "P1-10": [
+        "tests.test_analysis.TaskTests.test_three_references",
+        "tests.test_analysis.TaskTests.test_independent_identities",
+        "tests.test_analysis.TaskTests.test_single_bad_exit_cannot_prove_class_lower"
+      ],
+      "R01": [
+        "tests.test_problem.ProblemTests.test_immutable_multi_binding",
+        "tests.test_problem.ProblemTests.test_bad_inputs"
+      ],
+      "R02": [
+        "tests.test_math.MathTests.test_index_and_short_circuit",
+        "tests.differential.test_replay.CrossCheck.test_knapsack"
+      ],
+      "R03": [
+        "tests.test_contracts.ContractTests.test_cannot_change_host",
+        "tests.test_contracts.ContractTests.test_finite_preconditions",
+        "tests.test_semantics.TranslationTests.test_refuse_upgrade"
+      ],
+      "R04": [
+        "tests.test_contracts.ContractTests.test_zero_and_negative",
+        "tests.test_contracts.ContractTests.test_nonworse_is_pointwise",
+        "tests.test_contracts.ContractTests.test_neighborhood_changes"
+      ],
+      "R20": [
+        "tests.compat.test_legacy.LegacyInterface.test_fixtures",
+        "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired"
+      ],
+      "R21": [
+        "tests.test_structures.StructureTests.test_uninterpreted_law_not_needed_for_execution",
+        "tests.test_structures.StructureTests.test_law_failure_and_replay"
+      ],
+      "R25": [
+        "tests.test_analysis.TaskTests.test_invalid_reference_and_empty",
+        "tests.test_structures.StructureTests.test_existence_is_not_a_solver"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 35,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.compat.test_legacy.LegacyInterface.test_fixtures": "passed",
+        "tests.differential.test_replay.CrossCheck.test_all_points": "passed",
+        "tests.differential.test_replay.CrossCheck.test_knapsack": "passed",
+        "tests.test_analysis.TaskTests.test_independent_identities": "passed",
+        "tests.test_analysis.TaskTests.test_invalid_reference_and_empty": "passed",
+        "tests.test_analysis.TaskTests.test_single_bad_exit_cannot_prove_class_lower": "passed",
+        "tests.test_analysis.TaskTests.test_three_references": "passed",
+        "tests.test_contracts.ContractTests.test_cannot_change_host": "passed",
+        "tests.test_contracts.ContractTests.test_finite_preconditions": "passed",
+        "tests.test_contracts.ContractTests.test_neighborhood_changes": "passed",
+        "tests.test_contracts.ContractTests.test_nonworse_is_pointwise": "passed",
+        "tests.test_contracts.ContractTests.test_partial_without_lost_points": "passed",
+        "tests.test_contracts.ContractTests.test_reference_changes_outcome": "passed",
+        "tests.test_contracts.ContractTests.test_zero_and_negative": "passed",
+        "tests.test_frontends.FrontendTests.test_evaluate_cli": "passed",
+        "tests.test_frontends.FrontendTests.test_reject_outside_fragment": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_forward_matching_and_directions": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_method_has_no_proof_authority": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_reverse_and_instance_isolation": "passed",
+        "tests.test_math.MathTests.test_alpha_equivalence_and_shadowing": "passed",
+        "tests.test_math.MathTests.test_index_and_short_circuit": "passed",
+        "tests.test_math.MathTests.test_no_capture": "passed",
+        "tests.test_math.MathTests.test_strict_input": "passed",
+        "tests.test_problem.ProblemTests.test_bad_inputs": "passed",
+        "tests.test_problem.ProblemTests.test_empty_dimension": "passed",
+        "tests.test_problem.ProblemTests.test_immutable_multi_binding": "passed",
+        "tests.test_production.AllocationTests.test_independent_encoding_all_feasible": "passed",
+        "tests.test_production.AllocationTests.test_registration": "passed",
+        "tests.test_reformulation.AllocationStructure.test_cost_domain_and_secondary_are_obligations": "passed",
+        "tests.test_regions.Regions.test_legacy_malformed_nodes_are_not_repaired": "passed",
+        "tests.test_semantics.TranslationTests.test_refuse_upgrade": "passed",
+        "tests.test_structures.StructureTests.test_existence_is_not_a_solver": "passed",
+        "tests.test_structures.StructureTests.test_generic_and_applied_proofs": "passed",
+        "tests.test_structures.StructureTests.test_law_failure_and_replay": "passed",
+        "tests.test_structures.StructureTests.test_uninterpreted_law_not_needed_for_execution": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "tests_sha256": "edd810386195a7548210c29d23b2ec0f1c1ebeeb70c6de239d89f295b103ea38",
+  "facts": {
+    "terms": {
+      "alpha": [
+        true,
+        true,
+        8,
+        8,
+        0
+      ],
+      "capture": [
+        "E_CAPTURE",
+        "/term/3"
+      ],
+      "number": [
+        "E_EXACT",
+        "/v/0"
+      ],
+      "duplicate": [
+        "E_DUPLICATE",
+        "/v/x"
+      ],
+      "independent": 21,
+      "models": [
+        true,
+        true,
+        true,
+        7,
+        10,
+        "sum"
+      ],
+      "shape": [
+        "E_SHAPE",
+        "/data/p"
+      ],
+      "empty": [
+        0,
+        7
+      ],
+      "index": [
+        "E_INDEX",
+        "/term/2"
+      ],
+      "zero": [
+        "E_ZERO",
+        "/term/2"
+      ],
+      "legacy": [
+        "E_LEGACY_UNSUPPORTED",
+        "/legacy/2"
+      ]
+    },
+    "contracts": {
+      "preconditions": [
+        "proved",
+        "refuted",
+        true
+      ],
+      "programs": [
+        true,
+        [
+          [
+            "/body/1/2/0",
+            "/body/6"
+          ],
+          true,
+          "counterexample"
+        ],
+        [
+          [
+            "/body/1/2/0",
+            "/body/6"
+          ],
+          true,
+          "counterexample"
+        ]
+      ],
+      "references": [
+        [
+          "3",
+          "3",
+          "4"
+        ],
+        [
+          "5/2",
+          "4",
+          "4"
+        ]
+      ],
+      "identities": [
+        3,
+        3
+      ],
+      "class_check": [
+        "violated",
+        "decision_only",
+        {
+          "rat": [
+            1,
+            1
+          ]
+        },
+        "open"
+      ],
+      "class_error": [
+        "E_MISSING",
+        "/evidence/schema"
+      ],
+      "zero": "exit_checked",
+      "negative": "blocked",
+      "additive": "exit_checked",
+      "local": [
+        "proved",
+        "refuted"
+      ],
+      "individual": [
+        "refuted",
+        "refuted",
+        "exit_checked"
+      ]
+    },
+    "allocation": {
+      "forms": {
+        "allocation": [
+          "exact",
+          [
+            "cost",
+            "changed"
+          ]
+        ],
+        "flow": [
+          "exact",
+          [
+            "div 7",
+            "mod 7 after normalization"
+          ]
+        ],
+        "no_deadline": [
+          "relaxation",
+          [
+            "div 7",
+            "mod 7 after normalization"
+          ]
+        ]
+      },
+      "links": {
+        "allocation": {
+          "BR01": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR02": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR03": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR04": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR05": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR06": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ]
+        },
+        "flow": {
+          "BR01": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR02": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR03": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR04": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR05": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR06": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ]
+        },
+        "no_deadline": {
+          "BR01": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR02": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR03": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "relaxed"
+          ],
+          "BR04": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR05": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ],
+          "BR06": [
+            "docs/legacy/p5/production-case.md#Table 1-1-1",
+            "encoded"
+          ]
+        }
+      },
+      "roots": 1,
+      "transfer": [
+        "E_TRANSFER",
+        "/goal"
+      ],
+      "loss": [
+        [
+          10,
+          2
+        ],
+        "unknown",
+        [
+          "BR03"
+        ]
+      ],
+      "forward": [
+        [
+          "residual_flow@1",
+          "requires_replay"
+        ]
+      ],
+      "solved": [
+        14,
+        2
+      ],
+      "wrong": [],
+      "reverse": {
+        "aggregate_capacity@1": "proposal_only",
+        "historical_routes@1": "suggestion_only",
+        "reserve_floor@1": "requires_replay"
+      },
+      "kernel": [
+        "kernel_checked",
+        1,
+        true
+      ]
+    },
+    "structures": {
+      "version": "Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)",
+      "order": "accepted",
+      "axioms": {
+        "chainOrder": [
+          "Quot.sound",
+          "propext"
+        ],
+        "chainInfimum": [],
+        "chainFeasibleUnattained": [
+          "propext"
+        ],
+        "chainInfeasible": [
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "false_optimum": [
+        "open",
+        true
+      ],
+      "triangle": [
+        2,
+        "instantiated",
+        false,
+        "refuted_law"
+      ],
+      "missing": [
+        "E_MISSING_LAW",
+        "/uses/0/law"
+      ],
+      "pareto": [
+        [
+          {
+            "rat": [
+              0,
+              1
+            ]
+          },
+          {
+            "rat": [
+              1,
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "rat": [
+              1,
+              2
+            ]
+          },
+          {
+            "rat": [
+              1,
+              2
+            ]
+          }
+        ],
+        [
+          {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          {
+            "rat": [
+              0,
+              1
+            ]
+          }
+        ]
+      ],
+      "dominated": [
+        "E_DOMINATED",
+        "/candidate/policies/0"
+      ]
+    },
+    "baseline": {
+      "semantics": "orproof.math.v1",
+      "cases": [
+        {
+          "source": "three_jobs.json",
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "instance": "b002cd8d0cbae22167ccbcd69c96a74ca926d2fd537bdac33f9aff6915fb971e",
+          "legacy": "00f310d0dce6d0882efd5e4d80db396f7fb8b88771b16d264cda3bc1d89793c5",
+          "data": {
+            "n": 3,
+            "p": [
+              2,
+              2,
+              2
+            ]
+          },
+          "rows": [
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "diagnostic": null
+            }
+          ]
+        },
+        {
+          "source": "five_jobs.json",
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "instance": "27ed89ab9cc161a269c8c8ef450d284e0fbc7e058511a104905e5a2c97606a17",
+          "legacy": "c261f6216eba08b6402a134cec43b7b8653ec8daf4e06725bac222e430f1d55b",
+          "data": {
+            "n": 5,
+            "p": [
+              3,
+              3,
+              2,
+              2,
+              2
+            ]
+          },
+          "rows": [
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  0,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 9
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 6
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "m": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "adapter": {
+                "direction": "minimize",
+                "feasible": true,
+                "constraints": [],
+                "objective": 12
+              },
+              "diagnostic": null
+            }
+          ]
+        },
+        {
+          "source": "items.json",
+          "problem": "bcc0814a6d9bc59982a55032ecff1b44c6d9dc0c84f4cc29109b9fa9ec8da5ed",
+          "instance": "343fae99f7da40f5bd24c280726d0ebfb9b2c4342d5e1c50ce5c2521e2b4db2e",
+          "legacy": "7e14adcbcf16da4d9f82d77608acaffa28d87a9f5b0465c9bd62b3126efbbd91",
+          "data": {
+            "n": 5,
+            "capacity": 10,
+            "w": [
+              2,
+              3,
+              4,
+              5,
+              9
+            ],
+            "v": [
+              3,
+              4,
+              5,
+              8,
+              10
+            ]
+          },
+          "rows": [
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 10
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 10
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 10
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 10
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 15
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 15
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 15
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 15
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 13
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 13
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 13
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 13
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 23
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 23
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 23
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 23
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 14
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 14
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 14
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 14
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 9
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 9
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 9
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 9
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 19
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 19
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 19
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 19
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 27
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 27
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 27
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 27
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 3
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 3
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 3
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 3
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 11
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 11
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 11
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 11
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 21
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 21
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 21
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 21
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 8
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 18
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 16
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 16
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 16
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 16
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 26
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 26
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 26
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 26
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 7
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 7
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 17
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 15
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 15
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 15
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 15
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 25
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 25
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 25
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 25
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 12
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 22
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 20
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 20
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 20
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 20
+              },
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 30
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 30
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 30
+              },
+              "adapter": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 30
+              },
+              "diagnostic": null
+            }
+          ]
+        },
+        {
+          "source": "empty",
+          "problem": "bcc0814a6d9bc59982a55032ecff1b44c6d9dc0c84f4cc29109b9fa9ec8da5ed",
+          "instance": "a8a3cf0829d079c4bc2022a568702d0e83b089dd904053588f7a89aa8140105b",
+          "legacy": null,
+          "data": {
+            "n": 0,
+            "w": [],
+            "v": [],
+            "capacity": 1
+          },
+          "rows": [
+            {
+              "point": {
+                "x": []
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "adapter": null,
+              "diagnostic": null
+            }
+          ]
+        },
+        {
+          "source": "zero-capacity",
+          "problem": "bcc0814a6d9bc59982a55032ecff1b44c6d9dc0c84f4cc29109b9fa9ec8da5ed",
+          "instance": "c292ff6c346d09a5a1b208f0cdd1e83e7d91e8bb5e636650c62aa261926e03a7",
+          "legacy": null,
+          "data": {
+            "n": 2,
+            "w": [
+              1,
+              2
+            ],
+            "v": [
+              5,
+              7
+            ],
+            "capacity": 0
+          },
+          "rows": [
+            {
+              "point": {
+                "x": [
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 5
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 5
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 5
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "adapter": null,
+              "diagnostic": null
+            }
+          ]
+        },
+        {
+          "source": "zero-weight",
+          "problem": "bcc0814a6d9bc59982a55032ecff1b44c6d9dc0c84f4cc29109b9fa9ec8da5ed",
+          "instance": "11fead412ea7d3a013e78491a7a3d2b00fa47b1554a81c61cd4811bea6bb9d40",
+          "legacy": null,
+          "data": {
+            "n": 3,
+            "w": [
+              0,
+              0,
+              2
+            ],
+            "v": [
+              5,
+              -1,
+              8
+            ],
+            "capacity": 0
+          },
+          "rows": [
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 0
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 8
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 8
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 8
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": -1
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": -1
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": -1
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  0,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 7
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 5
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 13
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  0
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": true,
+                "constraints": [
+                  true
+                ],
+                "objective": 4
+              },
+              "adapter": null,
+              "diagnostic": null
+            },
+            {
+              "point": {
+                "x": [
+                  1,
+                  1,
+                  1
+                ]
+              },
+              "expected": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "actual": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "independent": {
+                "direction": "maximize",
+                "feasible": false,
+                "constraints": [
+                  false
+                ],
+                "objective": 12
+              },
+              "adapter": null,
+              "diagnostic": null
+            }
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "instance": null,
+          "data": {
+            "n": 3,
+            "p": [
+              2,
+              2
+            ]
+          },
+          "point": null,
+          "expected": {
+            "code": "E_SHAPE",
+            "path": "/data/p"
+          },
+          "actual": {
+            "code": "E_SHAPE",
+            "path": "/data/p",
+            "expected": 3,
+            "actual": 2
+          },
+          "matched": true
+        },
+        {
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "instance": null,
+          "data": {
+            "n": 1,
+            "p": [
+              true
+            ]
+          },
+          "point": null,
+          "expected": {
+            "code": "E_TYPE",
+            "path": "/data/p/0"
+          },
+          "actual": {
+            "code": "E_TYPE",
+            "path": "/data/p/0",
+            "expected": "Nat",
+            "actual": "bool"
+          },
+          "matched": true
+        },
+        {
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "instance": "956e4e713ba9df94129f8e2845dbbcae6eec6222dbbee6c9dd8096133f2e962c",
+          "data": {
+            "n": 1,
+            "p": [
+              2
+            ]
+          },
+          "point": {
+            "m": [
+              2
+            ]
+          },
+          "expected": {
+            "code": "E_DOMAIN",
+            "path": "/point/m/0"
+          },
+          "actual": {
+            "code": "E_DOMAIN",
+            "path": "/point/m/0",
+            "expected": [
+              0,
+              1
+            ],
+            "actual": 2
+          },
+          "matched": true
+        }
+      ],
+      "failed": 0
+    },
+    "legacy": [
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "c182e703de1a172d571772a63c329309682bce423551b00a27a8fdead64a75ec"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-exact.json",
+          "--decide"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "dbc4ae3dd54a085566aa0ed49b5f9a202fd045b5c3c4f65313f27fe19509e172"
+      },
+      {
+        "args": [
+          "verify",
+          "models/impossible.orp",
+          "results/impossible-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "cdcf85142501b01882ad1d390bd9b7310a3a738f65787975dbb641fe6aeec395"
+      },
+      {
+        "args": [
+          "verify",
+          "models/knapsack.orp",
+          "results/knapsack-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41a54276e4406bfa485e56104904f0939089064ef981f7b841f7026c13aaf7fe"
+      },
+      {
+        "args": [
+          "verify",
+          "models/tsp.orp",
+          "results/tsp-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41b82ebfb306c4c12f584c794fc76e5e2b1d18189f3da2de2bd90e8a89c4371e"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-combined.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_SCOPE",
+        "sha256": "b395230409fafde229116423e944379e042ea9de11df5300a4a1afbbf1172aa2"
+      },
+      {
+        "args": [
+          "run",
+          "models/two_machines.orp",
+          "algorithms/exact.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "7b8613e566787a10625d6ea78307d6320122fcf8330f1f9e94042d91e34ac7c1"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/invalid.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "f7c80d10b086af6e9598f411fb5e976568e355159b8847699a146a232bf7a98c"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/exact.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_DATA",
+        "sha256": "47f1e4ef167897d250646ba738cf9867804191a0bc9edd0e70ac5ca4dee10d78"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/place.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "58b2d7ff0070ec9177322d48d6db40660b4928db1c8988375040c6eefa8fde4d"
+      },
+      {
+        "args": [
+          "replay",
+          "models/two_machines.orp",
+          "algorithms/place-unguarded.json",
+          "results/unguarded-replay.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "098ac68b3a73081fd2104eb0aece76bbcad9b33e487be953b85c4c3406a67f30"
+      },
+      {
+        "args": [
+          "derive",
+          "tasks/derive.json",
+          "--verify",
+          "results/derived-conditions.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "09b69a459dddb1eea92ce15098f92abbb50a042c5b1472c5798c778127d75290"
+      },
+      {
+        "args": [
+          "lp",
+          "models/cover.lp.json",
+          "models/cover.witness.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "974428fa7556b51c84ebab385e97ef9215f987f00692b63e6336ff8775a6f5d4"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json",
+          "--decide"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "112223f25400586d4d8b055fded5354a3d6d9e59d3f68499fa2a1e47a5b4c58a"
+      }
+    ],
+    "limits": {
+      "expected": [
+        "open",
+        "not_compiled"
+      ],
+      "quadratic": [
+        "open",
+        "not_compiled"
+      ]
+    }
+  },
+  "results": {
+    "P1-01": {
+      "reason": "十个旧版正例和四个拒绝结果按原始输出重放",
+      "observations": {
+        "positive": [
+          10,
+          10
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_GOAL",
+            "E_DATA",
+            "E_GOAL"
+          ],
+          [
+            "E_SCOPE",
+            "E_GOAL",
+            "E_DATA",
+            "E_GOAL"
+          ]
+        ],
+        "independent": [
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ],
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ]
+        ]
+      }
+    },
+    "P1-02": {
+      "reason": "改名保留语义，遮蔽改变绑定，拒绝捕获、浮点与重复字段",
+      "observations": {
+        "positive": [
+          [
+            true,
+            true,
+            8,
+            8,
+            0
+          ],
+          [
+            true,
+            true,
+            8,
+            8,
+            0
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_CAPTURE",
+              "/term/3"
+            ],
+            [
+              "E_EXACT",
+              "/v/0"
+            ],
+            [
+              "E_DUPLICATE",
+              "/v/x"
+            ]
+          ],
+          [
+            [
+              "E_CAPTURE",
+              "/term/3"
+            ],
+            [
+              "E_EXACT",
+              "/v/0"
+            ],
+            [
+              "E_DUPLICATE",
+              "/v/x"
+            ]
+          ]
+        ],
+        "independent": [
+          21,
+          21
+        ]
+      }
+    },
+    "P1-03": {
+      "reason": "同一符号求和绑定不同规模，变更外部输入不改写声明",
+      "observations": {
+        "positive": [
+          [
+            true,
+            true,
+            true,
+            7,
+            10,
+            "sum"
+          ],
+          [
+            true,
+            true,
+            true,
+            7,
+            10,
+            "sum"
+          ]
+        ],
+        "negative": [
+          [
+            "E_SHAPE",
+            "/data/p"
+          ],
+          [
+            "E_SHAPE",
+            "/data/p"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "P1-04": {
+      "reason": "新旧模型共有的七十二个决策逐项比较方向、可行性与费用",
+      "observations": {
+        "positive": [
+          72,
+          72
+        ],
+        "negative": [
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ],
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "P1-05": {
+      "reason": "区分相对下界与最优值，一项过强前提在宿主输入上被反驳",
+      "observations": {
+        "positive": [
+          "proved",
+          "proved"
+        ],
+        "negative": [
+          [
+            "refuted",
+            true
+          ],
+          [
+            "refuted",
+            true
+          ]
+        ],
+        "independent": [
+          [
+            "3",
+            "3",
+            "4"
+          ],
+          [
+            "3",
+            "3",
+            "4"
+          ]
+        ]
+      }
+    },
+    "P1-06": {
+      "reason": "完整枚举八十五个决策，三种无效输入均有错误类别和路径",
+      "observations": {
+        "positive": [
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_SHAPE",
+              "/data/p"
+            ],
+            [
+              "E_TYPE",
+              "/data/p/0"
+            ],
+            [
+              "E_DOMAIN",
+              "/point/m/0"
+            ]
+          ],
+          [
+            [
+              "E_SHAPE",
+              "/data/p"
+            ],
+            [
+              "E_TYPE",
+              "/data/p/0"
+            ],
+            [
+              "E_DOMAIN",
+              "/point/m/0"
+            ]
+          ]
+        ],
+        "independent": [
+          85,
+          85
+        ]
+      }
+    },
+    "P1-07": {
+      "reason": "结构定理需要性质，存在性不能执行，Lean 核对可行但下确界未取得的例子",
+      "observations": {
+        "positive": [
+          [
+            "instantiated",
+            false
+          ],
+          [
+            "instantiated",
+            false
+          ]
+        ],
+        "negative": [
+          [
+            "E_MISSING_LAW",
+            "/uses/0/law"
+          ],
+          [
+            "E_MISSING_LAW",
+            "/uses/0/law"
+          ]
+        ],
+        "independent": [
+          "accepted",
+          "accepted"
+        ]
+      }
+    },
+    "P1-08": {
+      "reason": "两个精确表示和一个松弛保留次目标及六条来源，松弛解违反交期",
+      "observations": {
+        "positive": [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "negative": [
+          [
+            "E_TRANSFER",
+            "/goal"
+          ],
+          [
+            "E_TRANSFER",
+            "/goal"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              10,
+              2
+            ],
+            "unknown",
+            [
+              "BR03"
+            ]
+          ],
+          [
+            [
+              10,
+              2
+            ],
+            "unknown",
+            [
+              "BR03"
+            ]
+          ]
+        ]
+      }
+    },
+    "P1-09": {
+      "reason": "正向检索网络算法，反向检索容量引理，建议项不能签发结论",
+      "observations": {
+        "positive": [
+          [
+            [
+              "residual_flow@1",
+              "requires_replay"
+            ]
+          ],
+          [
+            [
+              "residual_flow@1",
+              "requires_replay"
+            ]
+          ]
+        ],
+        "negative": [
+          [],
+          []
+        ],
+        "independent": [
+          [
+            [
+              14,
+              2
+            ],
+            [
+              "kernel_checked",
+              1,
+              true
+            ]
+          ],
+          [
+            [
+              14,
+              2
+            ],
+            [
+              "kernel_checked",
+              1,
+              true
+            ]
+          ]
+        ]
+      }
+    },
+    "P1-10": {
+      "reason": "同值参照保留不同身份，单个决策的坏例不能冒充全类下界",
+      "observations": {
+        "positive": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "negative": [
+          [
+            "E_MISSING",
+            "/evidence/schema"
+          ],
+          [
+            "E_MISSING",
+            "/evidence/schema"
+          ]
+        ],
+        "independent": [
+          [
+            "5/2",
+            "4",
+            "4"
+          ],
+          [
+            "5/2",
+            "4",
+            "4"
+          ]
+        ]
+      }
+    },
+    "R01": {
+      "reason": "检查不同实例身份和不可变绑定，拒绝维度不符",
+      "observations": {
+        "positive": [
+          [
+            true,
+            true,
+            true,
+            7,
+            10,
+            "sum"
+          ],
+          [
+            true,
+            true,
+            true,
+            7,
+            10,
+            "sum"
+          ]
+        ],
+        "negative": [
+          [
+            "E_SHAPE",
+            "/data/p"
+          ],
+          [
+            "E_SHAPE",
+            "/data/p"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "R03": {
+      "reason": "清空子过程后置条件后，两个出口仍执行宿主契约检查",
+      "observations": {
+        "positive": [
+          [
+            [
+              "/body/1/2/0",
+              "/body/6"
+            ],
+            true,
+            "counterexample"
+          ],
+          [
+            [
+              "/body/1/2/0",
+              "/body/6"
+            ],
+            true,
+            "counterexample"
+          ]
+        ],
+        "negative": [
+          [
+            "refuted",
+            true
+          ],
+          [
+            "refuted",
+            true
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "/body/1/2/0",
+              "/body/6"
+            ],
+            true,
+            "counterexample"
+          ],
+          [
+            [
+              "/body/1/2/0",
+              "/body/6"
+            ],
+            true,
+            "counterexample"
+          ]
+        ]
+      }
+    },
+    "R04": {
+      "reason": "原方向下检查零基准、负值、邻域及逐例不劣，拒绝以总和改善替代逐例比较",
+      "observations": {
+        "positive": [
+          [
+            "exit_checked",
+            "exit_checked"
+          ],
+          [
+            "exit_checked",
+            "exit_checked"
+          ]
+        ],
+        "negative": [
+          [
+            "blocked",
+            [
+              "refuted",
+              "refuted",
+              "exit_checked"
+            ]
+          ],
+          [
+            "blocked",
+            [
+              "refuted",
+              "refuted",
+              "exit_checked"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            "proved",
+            "refuted"
+          ],
+          [
+            "proved",
+            "refuted"
+          ]
+        ]
+      }
+    },
+    "R20": {
+      "reason": "保留旧版命令和拒绝语义，不支持的模型迁移显式失败",
+      "observations": {
+        "positive": [
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          [
+            [
+              8,
+              4
+            ],
+            [
+              32,
+              6
+            ],
+            [
+              32,
+              15
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              8,
+              5
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ],
+          [
+            "E_LEGACY_UNSUPPORTED",
+            "/legacy/2"
+          ]
+        ],
+        "independent": [
+          [
+            "E_SCOPE",
+            "E_GOAL",
+            "E_DATA",
+            "E_GOAL"
+          ],
+          [
+            "E_SCOPE",
+            "E_GOAL",
+            "E_DATA",
+            "E_GOAL"
+          ]
+        ]
+      }
+    },
+    "R21": {
+      "reason": "移除三角不等式后距离函数可执行，依赖该性质的定理无法实例化",
+      "observations": {
+        "positive": [
+          2,
+          2
+        ],
+        "negative": [
+          [
+            "E_MISSING_LAW",
+            "/uses/0/law"
+          ],
+          [
+            "E_MISSING_LAW",
+            "/uses/0/law"
+          ]
+        ],
+        "independent": [
+          "refuted_law",
+          "refuted_law"
+        ]
+      }
+    },
+    "R25": {
+      "reason": "分别检查不可行与未取得、有效点与支配关系，收敛和概率证明保持开放",
+      "observations": {
+        "positive": [
+          "accepted",
+          "accepted"
+        ],
+        "negative": [
+          [
+            "E_DOMINATED",
+            "/candidate/policies/0"
+          ],
+          [
+            "E_DOMINATED",
+            "/candidate/policies/0"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "rat": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "rat": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rat": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rat": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "rat": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "rat": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            [
+              {
+                "rat": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "rat": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            [
+              {
+                "rat": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "rat": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "pending": {
+    "R02": "已测空归约和非法索引、除零的求值诊断，尚缺这些表达式在所有可达分支上的定义域义务核验。"
+  },
+  "acceptance": "open"
+}

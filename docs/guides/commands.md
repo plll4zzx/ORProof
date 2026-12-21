@@ -1202,6 +1202,28 @@ python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools
 
 按 `items.L01` 至 `items.L09` 读取 M1 各格得分，按 `items.D04` 读取交付阻断项。该步骤最多核对前四级。第五级需要另一次预先隔离的迁移复核。整列状态以主入口的 `status` 为准。
 
+#### 2.64.9 复核 P1 建模和需求
+
+沿用第 2.64.8 节的 `$candidateArgs` 和独立保存的 `ORPROOF_LAYERS_SHA256`。所有输出文件须使用新路径。先由[登记测试入口](../../checks/criteria_tests.py)从冻结提交提取十个工作包和七条需求的用例，去重后运行。成功退出时把 `sha256` 独立保存为 `ORPROOF_MODEL_TEST_SHA256`。
+
+```powershell
+python -B -X utf8 -m checks.criteria_tests --output .tools/model-tests-bcee359.json
+```
+
+[建模复核入口](../../checks/modeling_review.py)重建前一步的候选范围，在干净副本中执行[独立检查](../../checks/model_observations.py)。该步骤需要本机 Lean。核对六个实例的全部决策、三项负例的诊断、三种建模形式、宿主契约、引理权限和下确界案例。正例、拒绝记录和独立结果保存在同目录的 `.observations.json` 文件中。
+
+```powershell
+python -B -X utf8 -m checks.modeling_review @candidateArgs --review .tools/layers-bcee359.json $env:ORPROOF_LAYERS_SHA256 --tests .tools/model-tests-bcee359.json $env:ORPROOF_MODEL_TEST_SHA256 --output .tools/modeling-bcee359.json
+```
+
+独立保存 `observations_sha256` 和 `partial_sha256`，将后者设置为 `ORPROOF_MODEL_REVIEW_SHA256`。正式复核时，上一步和下一步都须传入与模板相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/modeling-bcee359.json $env:ORPROOF_MODEL_REVIEW_SHA256 --output .tools/modeling-verdict-bcee359.json
+```
+
+预览中，主入口的 `observed` 只反映已绑定的 M1 清单。另行运行的用例见证据文件的 `registered.result.tests`。逐项结果见 `results`，未满足的条件见 `pending`。R02 的求值反例不能替代所有可达分支的定义域义务，仍须待验。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
