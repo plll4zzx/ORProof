@@ -8,7 +8,7 @@ ORProof 是面向 Agent 的运筹优化研究语言。研究者从数学保证�
 
 ## 1. 在 Windows 上开始
 
-完整克隆仓库，在仓库根目录用 PowerShell 运行以下命令。需要 Git 和 64 位 Python，推荐 Python 3.11。
+完整克隆仓库，在仓库根目录用 PowerShell 运行以下命令。需要 Git 和 64 位 Python，推荐 Python 3.11。请在可运行 Conda 的 PowerShell 中操作，脚本会为历史验收单独恢复指定版本的 Python。
 
 ```powershell
 .\scripts\setup.ps1

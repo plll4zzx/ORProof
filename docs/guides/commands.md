@@ -28,12 +28,12 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 3cdc1806d68775920279c83353503aab28e94c0f394cc2c3d3447ffa4d0b53f4
+python -B -m checks.freeze --expect 74dda55e545b621af2a2bacc5fcc84c6e911555321674cfa40bd59ab6c95268e
 ```
 
 ### 1.1 在新电脑恢复工作区
 
-在 Windows x64 上安装 Git 和 64 位 Python 3.9 或更高版本，推荐 Python 3.11。使用有仓库读取权限的账号完整克隆。保留 Git 历史，复核工具会从历史提交重建候选。以下命令从准备存放仓库的父目录开始。
+在 Windows x64 上安装 Git、Conda 和 64 位 Python 3.9 或更高版本，推荐 Python 3.11。使用有仓库读取权限的账号完整克隆。保留 Git 历史，复核工具会从历史提交重建候选。以下命令在能找到 `conda.exe` 的 PowerShell 中执行，从准备存放仓库的父目录开始。
 
 ```powershell
 git clone https://github.com/plll4zzx/ORProof.git
@@ -45,7 +45,9 @@ Set-Location ORProof
 
 首次安装在仓库中建立 `.venv`，按[求解器版本](../../requirements-backend.txt)安装 Z3。脚本优先使用版本匹配的 Lean 和 Lake，否则下载并校验 Lean 4.19.0 的 Windows 压缩包，约 479 MB。脚本按[输入登记](../../examples/miplib/p0033.json)下载并校验 MIPLIB 的 p0033。单独恢复输入可运行 `.\scripts\benchmark.ps1`。环境变量仅在脚本子进程内生效。
 
-离线时可在完整克隆上指定本地安装文件。下例假定同级的 `offline` 目录已有官方 Lean 压缩包、原始 p0033 压缩文件和 Windows x64 的 Z3 安装包。可用 `python -m pip download --only-binary=:all: -r requirements-backend.txt -d ..\offline\wheels` 提前准备安装包。需要指定解释器时，首次安装传入 `-Python` 和解释器完整路径。
+**历史复核依赖 Python 的完整构建标识。** 冻结候选将解释器版本和源码摘要计入工作区身份。用 3.9.13 代替原版 3.9.12 会导致 S11 和 S15 身份校验失败。若开发环境与原构建不同，脚本通过 Conda 按[安装清单](../../scripts/m1-python-win64.txt)从 Anaconda 仓库恢复 `.tools/m1-runtime`。此环境仅供重放 `bcee359`，日常开发、Lean 核验和当前源码回归继续使用 `.venv`。若已使用原构建，脚本直接复用。
+
+离线时需预先缓存清单中的 Conda 包，并在当前 PowerShell 中设置 `$env:CONDA_OFFLINE = 'true'`。下例假定同级的 `offline` 目录已有官方 Lean 压缩包、原始 p0033 压缩文件和 Windows x64 的 Z3 安装包。可用 `python -m pip download --only-binary=:all: -r requirements-backend.txt -d ..\offline\wheels` 提前准备安装包。需要指定解释器时，首次安装传入 `-Python` 和解释器完整路径。
 
 ```powershell
 .\scripts\setup.ps1 -LeanArchive ..\offline\lean-4.19.0-windows.zip -Wheelhouse ..\offline\wheels -P0033 ..\offline\p0033.mps.gz

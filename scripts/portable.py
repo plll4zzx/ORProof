@@ -23,6 +23,7 @@ LEAN = TOOLS / ("lean-"+VERSION+"-windows")
 LEAN_ZIP = "2c197a74b6d9c4d46363e34e06591165ed848237ba66de849f8b8d5539eb3895"
 CANDIDATE = "bcee35988864dc4b3b4f9e65c129322ebd96f443"
 REVIEW = ROOT/"checks/acceptance/evidence/bcee359"
+REVIEW_VERSION = "3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)]"
 
 
 def require(test, error):
@@ -30,8 +31,8 @@ def require(test, error):
         raise ValueError(error)
 
 
-def run(*cmd, capture=False):
-    result = subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.PIPE if capture else None)
+def run(*cmd, capture=False, env=None):
+    result = subprocess.run(cmd, cwd=ROOT, env=env, check=True, stdout=subprocess.PIPE if capture else None)
     return result.stdout.decode("utf8", "replace").strip() if capture else None
 
 
@@ -109,7 +110,26 @@ def backend_ready():
         return False
 
 
-def doctor():
+def review_runtime(install):
+    # The frozen Agent manifest includes the literal sys.version, including build time.
+    if sys.version == REVIEW_VERSION:
+        return sys.executable, os.environ.copy()
+    prefix = TOOLS / "m1-runtime"
+    exe = prefix / "python.exe"
+    if install and not exe.exists():
+        conda = os.getenv("CONDA_EXE") or shutil.which("conda.exe")
+        require(conda, "Historical review requires Conda on PATH. Run setup in a Conda PowerShell.")
+        run(conda, "create", "--yes", "--no-default-packages", "--prefix", prefix,
+            "--file", ROOT / "scripts/m1-python-win64.txt")
+    require(exe.is_file(), "Missing historical review runtime. Run setup in a Conda PowerShell.")
+    env = os.environ.copy()
+    env["PATH"] = os.pathsep.join([str(prefix), str(prefix/"Library/bin"), env["PATH"]])
+    version = run(exe, "-I", "-B", "-c", "import sqlite3,sys; print(sys.version)", env=env, capture=True)
+    require(version == REVIEW_VERSION, "Wrong build in .tools/m1-runtime for frozen M1 workspace")
+    return exe, env
+
+
+def doctor(install=False):
     require(sys.version_info >= (3,9) and sys.maxsize>2**32, "64-bit Python 3.9+ required")
     require(sys.prefix!=sys.base_prefix, "Use the project's virtual environment")
     print("Python", sys.version.split()[0], sys.executable, flush=True)
@@ -136,9 +156,12 @@ def doctor():
         "require(digest((BASE/'review.zip').read_bytes())==ARCHIVE,'M1 review archive'); "
         "require(replay.transcript(BASE/'tasks.zip',migration.CLIENT_FIX)[1]==TASKS,'M1 task transcript')")
     print("Review and task archives verified",flush=True)
+    runtime = review_runtime(install)
+    print("M1 review Python", REVIEW_VERSION, runtime[0], flush=True)
+    return runtime
 
 
-def verify(full):
+def verify(full, runtime):
     output = Path(tempfile.mkdtemp(prefix="verify-",dir=TOOLS))
     print("New verification output:",output,flush=True)
     run(*PYTHON,"-m","checks.trace","--require-current")
@@ -149,7 +172,8 @@ def verify(full):
     run(*PYTHON,"-m","checks.theorem_replay","--record",REVIEW/"theorems.json",
         "d4e40bdc6a15036a9f0c1143d608847f09156207e251318576cf5617c96d7acd",
         "--output",output/"lean.json")
-    run(*PYTHON,"-m","checks.bound_review","--output",output/"verdict.json")
+    exe, env = runtime
+    run(exe,"-E","-s","-B","-X","utf8","-m","checks.bound_review","--output",output/"verdict.json",env=env)
     verdict = json.loads((output/"verdict.json").read_bytes())
     require(verdict["binding"]["commit"]==CANDIDATE and verdict["status"]=="PENDING" and
             verdict["counts"]=={"PASSED":104,"PENDING":36}, "Archived M1 result differs")
@@ -181,9 +205,9 @@ def main():
             run(*PYTHON,"-m","pip","install","--only-binary=:all:",*options,"-r","requirements-backend.txt")
         benchmark(True,args.p0033)
     configure_lean(install,args.lean_archive)
-    doctor()
+    runtime = doctor(install)
     if args.command=="verify":
-        verify(args.full)
+        verify(args.full, runtime)
 
 
 if __name__=="__main__":

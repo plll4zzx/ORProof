@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "3cdc1806d68775920279c83353503aab28e94c0f394cc2c3d3447ffa4d0b53f4"
+CURRENT = "74dda55e545b621af2a2bacc5fcc84c6e911555321674cfa40bd59ab6c95268e"
 BRANCH_CLIENT_PIN = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
 TASK_DIAGNOSTIC_PIN = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
 AGENT_HOST_PIN = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
@@ -129,7 +129,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "05175f164a7b4661565c6e165a79702e070f87f02051e8cef27ca814892e5dbb"
+    "ef5db57ed258823e4a07a5427717d7bbc7593f2278dcf87bc6bf37246f29f682"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1581,7 +1581,7 @@ BRANCH_CLIENT_EDITS = {
 
 HANDOFF_SOURCES = {
     "AGENTS.md": "ea0f2e32e54f259223ad7339185354813cfae74e679ea3fac4408abc3a68dcde",
-    "README.md": "752cbe127df3d4c7917c1cb715c67ea522e6ef419f3eabb933f4217a64e08702",
+    "README.md": "31cfd5a25b78cb643ccc32618c8aaa0fa11c642e89d622f8f3cdabc0ebbd44bd",
     "checks/Nonattainment.lean": "e8ddb48770f1cfe2b444b569c37d4dd633e91bb3a1465a08ed2e6f98573a0c33",
     "checks/acceptance/__init__.py": "83321c8331bdadc96ea1a9f286b7a873634547f6b02196125d6e2eeb309e8752",
     "checks/acceptance/__main__.py": "914f2dbe7653d9665ffb8132d801b3804432ac98ef2958490a12b22060b97b90",
@@ -1688,7 +1688,8 @@ HANDOFF_SOURCES = {
     "checks/transfer_review.py": "84b38368c08b65301d2b4f70a7283928908f6d5aca1826c6f81726e63e7222f5",
     "scripts/benchmark.ps1": "2f2ccff8c55a47c268d85b0ee94852457c8a8ec5e7f450a9979ef043b9e8b42a",
     "scripts/doctor.ps1": "ac6f1b6f3607b87260ade33fe3914fa4f17bc97eedddaf11dd38949445e96d6a",
-    "scripts/portable.py": "769cdcbd9fd9f7bc0a5f89eb1753e53e1ff24ae30c52e0696aa0ce77ac7519ae",
+    "scripts/m1-python-win64.txt": "6cdb7826912047ded777d085f73e0f189b4f566d2c880e634de83cbf9f26180d",
+    "scripts/portable.py": "e2002397dcbcadb2f86dd83f276e9afa97e28cefced3bef8d42c63828a72a5d0",
     "scripts/setup.ps1": "2fbab16f218ac7b2136cb828f4eb592dc51b1019728122251aedc360c0fc6ec1",
     "scripts/verify.ps1": "d6f8627cf8590cd123c2f3e50d8f09a30c019aff21b4c6f8d07176a054738484"
 }

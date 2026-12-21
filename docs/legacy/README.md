@@ -689,9 +689,9 @@ python -B -m unittest tests.test_agent tests.test_wire tests.test_m1 tests.test_
 
 ## 62. 换机与复核工具集成
 
-[集成清单](../../checks/p7.lock.json)保护 765 项。完整保留 `bcee359` 的 654 项受保护文件，新增 111 项，包括独立复核工具、证据、环境脚本和交接入口。[版本对照](../../tests/p7/relocation.py)核对每项新增文件的摘要，逐项还原[冻结清单](../../tests/p7/p7-branch-client.lock.json)。缺失或修改任一新增项时重建应失败。原候选的结论继续绑定原提交。使用[换机指南](../guides/commands.md#11-在新电脑恢复工作区)在完整克隆中重放。
+[集成清单](../../checks/p7.lock.json)保护 766 项。完整保留 `bcee359` 的 654 项受保护文件，新增 112 项，包括独立复核工具、证据、环境脚本和交接入口。[版本对照](../../tests/p7/relocation.py)核对每项新增文件的摘要，逐项还原[冻结清单](../../tests/p7/p7-branch-client.lock.json)。缺失或修改任一新增项时重建应失败。原候选的结论继续绑定原提交。使用[换机指南](../guides/commands.md#11-在新电脑恢复工作区)在完整克隆中重放。
 
 ```powershell
-python -B -m checks.freeze --expect 3cdc1806d68775920279c83353503aab28e94c0f394cc2c3d3447ffa4d0b53f4
+python -B -m checks.freeze --expect 74dda55e545b621af2a2bacc5fcc84c6e911555321674cfa40bd59ab6c95268e
 python -B -m unittest tests.test_p7_relocation tests.test_m1 tests.test_traceability
 ```
