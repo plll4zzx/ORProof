@@ -12,7 +12,8 @@ from formal import kernel, keyed
 from tests.test_backend_gate import FAULTS, simulated
 
 ROOT = Path(__file__).resolve().parents[1]/"examples/finite"
-REQUIRED = (*keyed.AUDITS, *keyed.VISITS, "host_matchingVisits", "host_allReadsPresent",
+REQUIRED = (*keyed.AUDITS, *keyed.VISITS, *keyed.DOMAINS, "host_reachedDomains",
+            "host_matchingVisits", "host_allReadsPresent",
             "host_alignedData", "host_decisionBox", "host_sameObservations",
             "host_pointwiseTranslation")
 
@@ -45,6 +46,41 @@ class KeyedTranslation(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits").check_returncode()
+
+    def test_reached_operations_require_valid_operands_in_both_representations(self):
+        code = Path(__file__).with_name("KeyedDomain.lean").read_text(encoding="utf8")
+        names = ("missingAllowed", "readDenied", "slotDenied", "negativeDenied", "divisorDenied",
+                 "guarded", "nested", "suffixSkipped", "earlierRequired", "laterRequired",
+                 "emptyProduct", "sumStrict", "zeroProductStrict")
+        code += "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
+        status, audit, log = kernel.audited_module(kernel.ROOT, code, names)
+        self.assertEqual(status, "accepted", log)
+        self.assertEqual(set(audit), set(names))
+        bad = code.replace('(.binary "or" (.lit 1) broken)', '(.binary "or" (.lit 0) broken)')
+        self.assertNotEqual(code, bad)
+        status, _, log = kernel.audited_module(kernel.ROOT, bad, names)
+        self.assertNotEqual(status,"accepted")
+        self.assertIn("Replay.lean:",log)
+
+    def test_omitting_dense_domain_fails_the_host_claim(self):
+        pair = guarded()
+        expected = receipt(*pair)["receipt"]
+        backend = kernel.check_module
+
+        def one_sided(root, code, names):
+            start = code.index("theorem reachedDomains")
+            end = code.index("run_cmd", start)
+            body = code[start:end].replace(" ∧ ModelDomain true ir p","").replace(
+                "bothDomains sameObservations p hp", "(bothDomains sameObservations p hp).1")
+            self.assertNotEqual(body, code[start:end])
+            status, axioms, log = backend(root, code[:start]+body+code[end:], names)
+            self.assertIn("type mismatch", log)
+            return status, axioms, log
+
+        with patch.object(kernel,"check_module",side_effect=one_sided) as check:
+            with self.assertRaisesRegex(Diagnostic,"E_PROOF"):
+                keyed.certify(*pair, expected)
+            check.assert_called_once()
 
     def test_nested_short_circuits_and_copies_have_source_histograms(self):
         pair = inputs("assignment")
@@ -112,6 +148,8 @@ class KeyedTranslation(TestCase):
                 self.assertEqual(set(report["proof"]["axioms"]), set(REQUIRED))
                 self.assertEqual(report["proof"]["status"], "proved")
                 self.assertEqual(report["proof"]["decisions"], count)
+                self.assertEqual(report["proof"]["domains"], dict(theorem="reachedDomains",
+                                 scope="all_assignments", source=True, dense=True))
                 self.assertEqual(report["comparison"]["feasible"], 2)
                 self.assertEqual(report["proof"]["family"], "open")
                 self.assertEqual(verify(*pair, r, r["receipt"], saved=report, pin=report["id"]), report)

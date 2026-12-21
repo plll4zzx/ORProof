@@ -1,4 +1,4 @@
-import ORProof.Keyed
+import ORProof.KeyedDomain
 
 namespace ORProof.Keyed
 open Lean ORProof.Semantics

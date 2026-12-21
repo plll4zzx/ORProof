@@ -10,7 +10,9 @@ from formal import expected as obligations, kernel
 AUDITS = ("ORProof.Semantics.coverage", "ORProof.Keyed.preserves", "alignedData",
           "decisionBox", "sameObservations", "pointwiseTranslation")
 VISITS = ("ORProof.Keyed.present", "matchingVisits", "allReadsPresent")
-LIBS = ("Keyed", "KeyedVisits", "Semantics", "Optimization", "Loop", "Transform", "Audit", "Expected")
+DOMAINS = ("ORProof.Keyed.evalDomain", "ORProof.Keyed.observeDomain", "ORProof.Keyed.bothDomains",
+           "reachedDomains")
+LIBS = ("Keyed", "KeyedDomain", "KeyedVisits", "Semantics", "Optimization", "Loop", "Transform", "Audit", "Expected")
 
 
 def visit_rows(result):
@@ -112,7 +114,12 @@ def certify(problem, data, expected):
     checks = obligations.keyed(problem, data, result, visits)
     ir, values = reify(result)
     module = generate(problem, data, ir, values, result["decisions"])
-    module, names = checks.attach(add_visits(module, visits), (*AUDITS, *VISITS))
+    module = add_visits(module, visits) + """theorem reachedDomains (p : Point) (hp : inside (vars src) p) :
+    ModelDomain false src p ∧ ModelDomain true ir p :=
+  bothDomains sameObservations p hp
+"""
+    module += "".join(f"run_cmd ORProof.audit `{n}\n" for n in DOMAINS)
+    module, names = checks.attach(module, (*AUDITS, *VISITS, *DOMAINS))
     version = kernel.build(kernel.ROOT)
     build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.Expected")
     if build.returncode:
@@ -125,4 +132,5 @@ def certify(problem, data, expected):
                 inputs=result["inputs"], expansion=expected, typed=identity("keyed-ir", [ir, values]),
                 instance=result["instance"], decisions=result["decisions"], toolchain=version,
                 axioms=axioms, libraries=libs, trust=["host_type_check", "lean_json_decoder", "ir_reification"],
+                domains=dict(theorem="reachedDomains", scope="all_assignments", source=True, dense=True),
                 family="open", execution="open", visit_counts="source_recomputed", visits=visits)

@@ -42,7 +42,7 @@ def literal(text):
 def keyed(problem, data, expansion, visits):
     checks = Expectations()
     checks.require("Semantics", "coverage")
-    checks.require("Keyed", "preserves", "present")
+    checks.require("Keyed", "preserves", "present", "evalDomain", "observeDomain", "bothDomains")
     model = declare(expansion["problem"])
     # Declarations and values come directly from the pinned expansion. Take
     # the term keys from a separate elaboration, not the proposed serialization.
@@ -58,6 +58,8 @@ def keyed(problem, data, expansion, visits):
     checks.theorem("matchingVisits", "visitTable src = some visitData")
     checks.theorem("allReadsPresent", """∀ r : Visit, r ∈ visitData → ∀ k n : Nat, (k,n) ∈ r.hits →
         ∃ a ks, src.layout.lookup r.field = some (a,ks) ∧ k ∈ ks ∧ 0 < n""")
+    checks.theorem("reachedDomains", """∀ p : Point, inside (vars src) p →
+        ModelDomain false src p ∧ ModelDomain true ir p""")
     checks.theorem("alignedData", "aligned src ir")
     checks.theorem("decisionBox", "src.choices = ir.choices ∧ (box (vars src)).length = "+str(expansion["decisions"]))
     checks.theorem("sameObservations", "agrees src ir = true")

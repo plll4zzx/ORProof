@@ -1074,9 +1074,18 @@ python -B -m unittest tests.test_vector_claims tests.test_vector_order tests.tes
 
 ## 105. 登记运行环境并复核配对退化
 
-[规模登记清单](../../checks/p7.lock.json)保护 874 项。相对[向量出口清单](../../tests/p7/p7-vector-claims.lock.json)新增[登记与核对](../../library/allocation/registration.py)、[命令](../../frontends/scale_review.py)和[反例](../../tests/test_registered_scale.py)，修改[配对实验](../../library/allocation/replication.py)以区分历史位置与已登记位置。[清单迁移](../../tests/p7/relocation.py)核对三项新增和一项修改。
+[规模登记清单](../../tests/p7/p7-scale-registration.lock.json)保护 874 项。相对[向量出口清单](../../tests/p7/p7-vector-claims.lock.json)新增[登记与核对](../../library/allocation/registration.py)、[命令](../../frontends/scale_review.py)和[反例](../../tests/test_registered_scale.py)，修改[配对实验](../../library/allocation/replication.py)以区分历史位置与已登记位置。[清单迁移](../../tests/p7/relocation.py)核对三项新增和一项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e
 python -B -m unittest tests.test_registered_scale tests.test_replication tests.test_wire tests.test_p7_relocation tests.test_m1 tests.test_preflight tests.test_traceability tests.test_audit
+```
+
+## 106. 证明映射与向量的可达定义域
+
+[映射定义域清单](../../checks/p7.lock.json)保护 876 项。相对[规模登记清单](../../tests/p7/p7-scale-registration.lock.json)新增[定义域定理](../../formal/ORProof/KeyedDomain.lean)及[内核样例](../../tests/KeyedDomain.lean)。提取[读取和归约规则](../../formal/ORProof/Keyed.lean)，修改[读键依赖](../../formal/ORProof/KeyedVisits.lean)、[预期命题](../../formal/expected.py)、[向量翻译核验](../../formal/keyed.py)及[测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对两项新增和五项修改。
+
+```powershell
+python -B -m checks.freeze --expect 73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67
+python -B -m unittest tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

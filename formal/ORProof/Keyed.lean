@@ -63,7 +63,7 @@ def bindPoint (dense : Bool) : List Choice → Point → Option Context
 
 private def bit (b : Bool) : Int := if b then 1 else 0
 
-private def applyOp (op : String) (left right : Option Int) : Option Int := do
+def applyOp (op : String) (left right : Option Int) : Option Int := do
   let a ← left
   if op == "and" && a == 0 then return 0
   if op == "or" && a == 1 then return 1
@@ -81,6 +81,19 @@ private def applyOp (op : String) (left right : Option Int) : Option Int := do
   | "ceil_div" => if a ≥ 0 && b > 0 then return (a + b - 1) / b else none
   | _ => none
 
+def access (op : String) (i : Nat) : Value → Option Int
+  | .table xs => if op = "get" then xs.lookup i else
+      if op = "has" then some (bit (xs.lookup i).isSome) else none
+  | .vector xs => if op = "at" then xs[i]? else none
+  | .scalar _ => none
+
+def foldRule : String → Option (String × Int)
+  | "forall" => some ("and", 1)
+  | "exists" => some ("or", 0)
+  | "sum_over" => some ("+", 0)
+  | "product_over" => some ("*", 1)
+  | _ => none
+
 def eval (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr → Option Int
   | .lit x => some x
   | .ref name => do
@@ -90,20 +103,11 @@ def eval (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr �
   | .read op name key => do
     let i ← eval axes env locals key
     guard (i ≥ 0)
-    match op, ← env.lookup name with
-    | "get", .table xs => xs.lookup i.toNat
-    | "has", .table xs => return bit (xs.lookup i.toNat).isSome
-    | "at", .vector xs => xs[i.toNat]?
-    | _, _ => none
+    access op i.toNat (← env.lookup name)
   | .binary op a b => applyOp op (eval axes env locals a) (eval axes env locals b)
   | .fold op name axis body => do
     let keys ← axes.lookup axis
-    let (bin, init) ← match op with
-      | "forall" => pure ("and", (1 : Int))
-      | "exists" => pure ("or", 0)
-      | "sum_over" => pure ("+", 0)
-      | "product_over" => pure ("*", 1)
-      | _ => none
+    let (bin, init) ← foldRule op
     keys.foldr (fun k rest => applyOp bin (eval axes env ((name,k)::locals) body) rest) (some init)
 
 /-- An observation retains individual predicate values even if an earlier

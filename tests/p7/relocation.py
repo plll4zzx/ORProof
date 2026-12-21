@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
+CURRENT = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
+SCALE_REGISTRATION_PIN = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
 VECTOR_CLAIMS_PIN = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
 TRANSLATION_FIELDS_PIN = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
 REPLAY_DIFF_PIN = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
@@ -172,7 +173,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "dade3bbe70e00d29e46ce37a78af9d0b3dcecc3a324d459c23cc5c34d5dd69a3"
+    "09f92f6238bf6ba5092b86beeee0452bce97e570dd7480ea9c1fbd8b23be4aed"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2342,8 +2343,46 @@ SCALE_REGISTRATION_EDITS = {
 }
 
 
-def vector_claims_inventory(files):
+KEYED_DOMAIN_SOURCES = {
+    "formal/ORProof/KeyedDomain.lean": "4615e3cfb752ccb98d74e5a53428d89400a4d96ed2b0d523bd8156e799d746d5",
+    "tests/KeyedDomain.lean": "b651e6e53df9845b443cc685a115d960dce38038cdc1d59a6f9b2dded13ef6df"
+}
+KEYED_DOMAIN_EDITS = {
+    "formal/ORProof/Keyed.lean": [
+        "df7c6a160fd83d01cc444a1be24c26ded4767b5ddb27dcf65e016f4ad06151c3",
+        "5a7c6fb2e7a1974177a4aa44ce6a23c319a87566afdd423235e2694302f98d40"
+    ],
+    "formal/ORProof/KeyedVisits.lean": [
+        "d4d9ccb132bee98eb6acfc9cef1294a4a753dcc3a1380562cc0e0f4828cd5d54",
+        "34ec95978d4a01a4ffbd0c88c4ad2a03f7612371f7de018d8d4a079b799a912b"
+    ],
+    "formal/expected.py": [
+        "0fe4d151ddd31efcccdcd0f5b848b13dbef25ca947d87e2fdaadc5d46ee5c31a",
+        "577a161f5afff60164c3b95d0918cf2ea5015403b1c801afae0b3316c67702dd"
+    ],
+    "formal/keyed.py": [
+        "8b5e3c7bd41e3094b5334c4e47311a86708820d163342e45eed889e61cbc3397",
+        "50ea0e06ed13dab26c95a367bff7411deec4ff535aef4585f2e311e21b581b11"
+    ],
+    "tests/test_keyed.py": [
+        "c68d10339013f9bb5cac2868947f1e22f223f36137ea6fe5f7fb604cfe0e1be5",
+        "4f052f9a111824093cc01cf47a569df8862e8872acbbe038d025763b4fb8447d"
+    ]
+}
+
+
+def scale_registration_inventory(files):
     previous = dict(files)
+    for name, expected in KEYED_DOMAIN_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/keyed_domain/"+name, "missing or changed keyed_domain source")
+    for name, (old, current) in KEYED_DOMAIN_EDITS.items():
+        require(previous.get(name) == current, "/keyed_domain/"+name, "unreviewed keyed_domain change")
+        previous[name] = old
+    return previous
+
+
+def vector_claims_inventory(files):
+    previous = scale_registration_inventory(files)
     for name, expected in SCALE_REGISTRATION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/scale_registration/"+name, "missing or changed scale_registration source")
     for name, (old, current) in SCALE_REGISTRATION_EDITS.items():
