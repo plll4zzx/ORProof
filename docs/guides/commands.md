@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22
+python -B -m checks.freeze --expect 43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -861,11 +861,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#121-复核冻结候选的受限入口)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#122-复核冻结候选的定义域和顺序)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22"
+$core = "43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1151,10 +1151,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#121-复核冻结候选的受限入口)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#122-复核冻结候选的定义域和顺序)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22"
+$pin = "43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1275,7 +1275,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#121-复核冻结候选的受限入口)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#122-复核冻结候选的定义域和顺序)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1943,6 +1943,16 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=true python
 ```
 
 第五轮台账摘要为 `56afe11216e9710edf28b339a9932299ee97dbf85a68bd41f9846204f58a6b26`。整体退出码仍为 1。重新采集时将 `--review` 及后续参数换为 `--capture .tools/host-new.json`，在新目录用新材料和新摘要复核。采集在临时归档中测试依赖替换。版本请求通过本地传输调用 Lean，未重跑原生 Linux 隔离。
+
+#### 2.64.22 复核冻结实例的定义域和顺序
+
+按[数学库说明](../../formal/README.md#4-可选-mathlib-扩展)准备本地依赖。[外部复核](../../checks/frozen_terms.py)核对冻结版及本机桥接配置、九个依赖仓库的版本和工作区。重新编译的 ORProof 语义只从冻结归档加载。六次核验均检查原始决定证明、具名项翻译、定义域、极值、依赖及公理。
+
+```sh
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=true python -B -X utf8 -m checks.frozen_terms --review checks/acceptance/evidence/bcee359/close-06/terms.json 8e40512d4250d83d4e9075d23c92f829ecda66d77a889724e8bf1141f359d70a --directory .tools/m1-terms-replay
+```
+
+第六轮台账摘要为 `5dd79aaf2f8898a0b1a509b83a8ed7fb640b2ed114ebb2fb267b501403945273`。整体仍有失败，退出码为 1。重新采集时将 `--review` 及后续参数换为 `--capture .tools/terms-new.json`，保留新文件和独立摘要，再在新目录复核。重放会重跑 Lean 并比对每个实际导入的编译文件，换工具链或平台需要独立记录。
 
 ### 2.65 重放三类算法修改
 
