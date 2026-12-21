@@ -1092,9 +1092,18 @@ python -B -m unittest tests.test_keyed tests.test_dynamic_keys tests.test_finite
 
 ## 107. 逐点核对有理数映射
 
-[有理数映射清单](../../checks/p7.lock.json)保护 879 项。相对[映射定义域清单](../../tests/p7/p7-keyed-domain.lock.json)新增[原料选择模型](../../examples/finite/blend.json)、[输入](../../examples/finite/blend-data.json)和[有理数测试](../../tests/test_keyed_rational.py)。修改[核验入口](../../checks/keyed.py)、[实例证明](../../formal/keyed.py)、[预期声明](../../formal/expected.py)、[源语义](../../formal/ORProof/Keyed.lean)、[定义域](../../formal/ORProof/KeyedDomain.lean)、[逐键次数](../../formal/ORProof/KeyedVisits.lean)、[内核样例](../../tests/KeyedDomain.lean)及[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)校验三项新增和八项修改。
+[有理数映射清单](../../tests/p7/p7-keyed-rational.lock.json)保护 879 项。相对[映射定义域清单](../../tests/p7/p7-keyed-domain.lock.json)新增[原料选择模型](../../examples/finite/blend.json)、[输入](../../examples/finite/blend-data.json)和[有理数测试](../../tests/test_keyed_rational.py)。修改[核验入口](../../checks/keyed.py)、[实例证明](../../formal/keyed.py)、[预期声明](../../formal/expected.py)、[源语义](../../formal/ORProof/Keyed.lean)、[定义域](../../formal/ORProof/KeyedDomain.lean)、[逐键次数](../../formal/ORProof/KeyedVisits.lean)、[内核样例](../../tests/KeyedDomain.lean)及[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)校验三项新增和八项修改。
 
 ```powershell
 python -B -m checks.freeze --expect af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86
 python -B -m unittest tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 108. 从修订归档重建决策证明
+
+[归档重建清单](../../checks/p7.lock.json)保护 882 项。相对[有理数映射清单](../../tests/p7/p7-keyed-rational.lock.json)新增[逐版复核](../../checks/revision_source.py)、[反例修订](../../examples/tasks/schedule-longest-changes.json)和[相应测试](../../tests/test_revision_source.py)，调整[依赖重建](../../checks/source_order.py)及[向量极值核验](../../checks/vector_order.py)以接受内存中完整的导入文本。[清单迁移](../../tests/p7/relocation.py)核对三项新增和两项修改。
+
+```powershell
+python -B -m checks.freeze --expect 4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094
+python -B -m unittest tests.test_revision_source tests.test_source_order tests.test_vector_order tests.test_revision_archive tests.test_cost_review tests.test_task_cost tests.test_cost_scans tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

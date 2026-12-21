@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
+CURRENT = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
+KEYED_RATIONAL_PIN = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
 KEYED_DOMAIN_PIN = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
 SCALE_REGISTRATION_PIN = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
 VECTOR_CLAIMS_PIN = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
@@ -174,7 +175,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4b93bf35c1058b56d4aeb67831646ecc0025508a45fb5482358d33dee0c0d38f"
+    "417061fbff51830d8eb76e555ed9b8d82b43ca47a51962dd512bc87cab1f3710"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2413,8 +2414,35 @@ KEYED_RATIONAL_EDITS = {
 }
 
 
-def keyed_domain_inventory(files):
+REVISION_SOURCE_SOURCES = {
+    "checks/revision_source.py": "d7bc330c12e367612eadeaefb2cd42cfbb24cbaf246ad8a3c73565d719965353",
+    "examples/tasks/schedule-longest-changes.json": "fb54ce15ed0508dfb9d883a46e6af1c9cd34ba1c7bbcdd4fd32c978185bcbf79",
+    "tests/test_revision_source.py": "2b8ecb5263fd7b04cd1f1b93eb2cb6d888411ce3998818dcfdf99cdf8ff78a00"
+}
+REVISION_SOURCE_EDITS = {
+    "checks/source_order.py": [
+        "4979a949b46788e91be28fb3a0396c2399704c47dc0c1dc96ecffcb3b1a48ae8",
+        "256fa6c6b82f4eec0bf55e5888371ed55050a8c8a8e1b9d56cfb8da5817ec38f"
+    ],
+    "checks/vector_order.py": [
+        "5b6f7d862d95de69d3366af6a9902466e14b0a82728ef8eab79bbe32496bd75c",
+        "df4b3d3128ae3adbfafd2e179ae9dfb5f0b4a40fe29bcf65cf5ba7db2861c167"
+    ]
+}
+
+
+def keyed_rational_inventory(files):
     previous = dict(files)
+    for name, expected in REVISION_SOURCE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/revision_source/"+name, "missing or changed revision_source source")
+    for name, (old, current) in REVISION_SOURCE_EDITS.items():
+        require(previous.get(name) == current, "/revision_source/"+name, "unreviewed revision_source change")
+        previous[name] = old
+    return previous
+
+
+def keyed_domain_inventory(files):
+    previous = keyed_rational_inventory(files)
     for name, expected in KEYED_RATIONAL_SOURCES.items():
         require(previous.pop(name, None) == expected, "/keyed_rational/"+name, "missing or changed keyed_rational source")
     for name, (old, current) in KEYED_RATIONAL_EDITS.items():

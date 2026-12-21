@@ -158,7 +158,7 @@ def verify_imports(built, imported):
         require(all(dep in imported for dep in row["imports"]), "missing imported dependency")
 
 
-def audit(cases, baseline):
+def audit(cases, baseline, *, embedded=False):
     require(bool(cases) and len(cases) <= 16, "case count")
     require(verify(expect=baseline)["status"] == "unchanged", "source baseline")
     inventory = load(ROOT/LOCK)
@@ -170,10 +170,15 @@ def audit(cases, baseline):
         compiler = Rebuild(work, pins, inventory["files"])
         tasks = {}
         for i, args in enumerate(cases):
-            require(len(args) in (1, 2), "task and optional changes")
-            manifest = MODULE.load(args[0], "/task")
-            changes = MODULE.load(args[1], "/changes") if len(args) == 2 else []
-            code, names, subject = order.prepare(ROOT, manifest, changes)
+            if embedded:
+                manifest, changes, documents = args
+                require(type(documents) is dict, "complete embedded sources")
+                code, names, subject = order.prepare(None, manifest, changes, documents=documents)
+            else:
+                require(len(args) in (1, 2), "task and optional changes")
+                manifest = MODULE.load(args[0], "/task")
+                changes = MODULE.load(args[1], "/changes") if len(args) == 2 else []
+                code, names, subject = order.prepare(ROOT, manifest, changes)
             require(not any(x["revision"] == subject["revision"] for _, x in tasks.values()), "duplicate revision")
             file = f"Review{i}.lean"
             (work/file).write_bytes(code.encode("utf8"))

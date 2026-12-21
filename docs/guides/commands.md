@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86
+python -B -m checks.freeze --expect 4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -816,11 +816,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#107-逐点核对有理数映射)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#108-从修订归档重建决策证明)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
+$core = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1106,10 +1106,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#107-逐点核对有理数映射)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#108-从修订归档重建决策证明)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
+$pin = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1228,7 +1228,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#107-逐点核对有理数映射)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#108-从修订归档重建决策证明)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1249,6 +1249,18 @@ python -B -m checks.revision_archive --replay $archive --expect $expected --base
 ```
 
 检查每版 `compiled.origin_map`、`execution`、`proof` 和 `work`。`order` 给出复核时二元决策的枚举顺序。重放仍需与归档匹配的源码、依赖和工具链。含完整程序及输入的归档不应进入受限接口的公开日志。原观测不完整时保留原报告，不生成成功归档。
+
+**从修订归档重建决策证明。** 配置上文从锁定源码重建依赖所需的 Lean 与 Mathlib。用[逐版复核器](../../checks/revision_source.py)在同一基线上重验两条成本路径，再编译依赖并检查每个版本的决策证明。导入文件全部来自归档。按需重复传入 `--archive`、文件路径和外存标识。一次最多 8 份归档，含初始版共计不超过 16 个不同修订。
+
+```powershell
+$chain = @("--baseline", $pin, "--archive", $archive, $expected)
+$rebuilt = Join-Path ".tools" ("rebuilt-" + [Guid]::NewGuid() + ".json")
+python -B -m checks.revision_source @chain --output $rebuilt
+$rebuiltId = Read-Host "独立保存的逐版复核标识"
+python -B -m checks.revision_source @chain --replay $rebuilt --expect $rebuiltId
+```
+
+按 `links` 顺序核对归档、测量、修订位置和判定。每行对应 `rebuild.cases` 中相同位置的一份内核审计。用 [schedule-longest](../../examples/tasks/schedule-longest.json) 与[修订](../../examples/tasks/schedule-longest-changes.json)重复成本采样、归档和逐版复核。两版都应为 `refuted`。复核成功只说明反例经重算一致。
 
 ### 2.61 核对共同排程
 

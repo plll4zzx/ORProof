@@ -11,7 +11,7 @@ from core.problem.definedness import audit as audit_domains
 from core.program import run
 from core.wire import MODULE, REPORT
 from formal import kernel, named, revision, vector_task
-from frontends.task import check_changes, compile_task, source
+from frontends.task import _checked_text, check_changes, compile_task, source
 
 BRIDGE = kernel.ROOT / "bridge"
 SCHEMA = "orproof.vector-order.v4"
@@ -99,9 +99,12 @@ def literal_sites(report):
     return "["+",".join(literals)+"]"
 
 
-def expected(root, manifest, current, execution):
+def expected(root, manifest, current, execution, *, documents=None):
     """Derive the expected type without consulting the proof producer's source or metadata."""
-    docs = {k: source(root, k, manifest["imports"][k]) for k in ("problem", "instance", "contract")}
+    docs = {}
+    for k in ("problem", "instance", "contract"):
+        ref = manifest["imports"][k]
+        docs[k] = source(root, k, ref) if documents is None else _checked_text(k, ref, documents[k])
     raw = " ".join(json.dumps(text, ensure_ascii=False) for text in docs.values())
     point = execution["output"]["point"]
     xs = point[current.instance.problem.decisions[0].name]
@@ -170,16 +173,16 @@ def environment(baseline):
                 packages=pins, toolchain=version.stdout.strip()), roots
 
 
-def prepare(root, manifest, changes):
+def prepare(root, manifest, changes, *, documents=None):
     check_changes(changes)
-    current = compile_task(root, manifest)
+    current = compile_task(root, manifest, documents=documents)
     for change in changes:
         current = current.revise(change)
     require(vector_task.applies(current) and not current.analysis.computation.oracles,
             "expected a local integer vector task")
     execution = run(current.revision.program, current.analysis, current.instance)
     require(execution.get("output", {}).get("kind") == "solution", "expected a returned point")
-    appendix, claim = expected(root, manifest, current, execution)
+    appendix, claim = expected(root, manifest, current, execution, documents=documents)
     code, names, result = revision.decision_module(current, execution)
     combined, declarations = compose(code, names, appendix)
     subject = dict(task=current.task_ref, revision=current.id, program=current.revision.program.id,
