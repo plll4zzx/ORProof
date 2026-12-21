@@ -17,6 +17,7 @@ from formal import kernel, revision, vector_task
 from frontends.task import check_changes, compile_task
 
 SOURCE = "orproof.task-cost.v1"
+TIMED = "orproof.task-cost.v2"
 SCHEMA = "orproof.task-cost-review.v1"
 MODES = ("cold", "incremental")
 
@@ -48,6 +49,44 @@ def measurements(row):
     times = [row[k] for k in ("compile_ns", "execute_ns", "verify_ns", "wall_ns")]
     require(all(map(natural, times)) and sum(times[:3]) == times[-1] > 0, "inconsistent durations")
     samples(row["memory"], row["counts"]["lake_commands"])
+
+
+def reduce_scans(row):
+    """Recompute the peak over actual simultaneous readings, including missed scans."""
+    memory = row["memory"]
+    require(type(memory) is dict, "missing observations")
+    summary = {k:v for k,v in memory.items() if k not in ("scans", "window_ns", "truncated")}
+    measurements(dict(row, memory=summary))
+    scans, window = memory["scans"], memory["window_ns"]
+    require(memory["truncated"] is False and type(scans) is list and natural(window) and
+            window >= row["wall_ns"] and len(scans) == summary["samples"] + summary["missed"],
+            "missing or truncated scans")
+    end = valid = hits = lean_peak = host_peak = tree_peak = peak = 0
+    witness = None
+    during = 0
+    for i, scan in enumerate(scans):
+        require(type(scan) is list and len(scan) in (2,5) and all(map(natural, scan))
+                and end <= scan[0] < scan[1] <= window, "scan interval")
+        begin, end = scan[:2]
+        if len(scan) == 2:
+            continue
+        host, children, lean = scan[2:]
+        require(host > 0 and lean <= children, "scan RSS")
+        valid += 1
+        hits += int(lean > 0)
+        during += int(lean > 0 and begin < row["wall_ns"] and end > row["compile_ns"]+row["execute_ns"])
+        host_peak = max(host_peak, host)
+        tree_peak = max(tree_peak, children)
+        lean_peak = max(lean_peak, lean)
+        if host + children > peak:
+            peak, witness = host + children, i
+    require(valid == summary["samples"] and hits == summary["lean_samples"]
+            and (not row["counts"]["lake_commands"] or during > 0), "scan coverage")
+    require((peak, host_peak, tree_peak or None, lean_peak or None) ==
+            tuple(summary[k] for k in ("sampled_rss_bytes","host_rss_bytes","descendants_rss_bytes","lean_rss_bytes")),
+            "different scan peaks")
+    return dict(peak_scan=witness, peak_bytes=peak, verification_lean_scans=during,
+                samples=valid, missed=len(scans)-valid)
 
 
 @contextmanager
@@ -136,15 +175,19 @@ def regenerate(current, prove, work, mode, index, *, record=None):
 
 
 def validate(report, pin, baseline, sources, manifest, changes):
-    require(report.get("id") == pin == identity(SOURCE, {k: v for k,v in report.items() if k != "id"}),
+    require(type(report) is dict, "measurement object")
+    schema = report.get("schema")
+    require(schema in (SOURCE, TIMED) and
+            report.get("id") == pin == identity(schema, {k: v for k,v in report.items() if k != "id"}),
             "measurement identity")
     n = len(changes)+1
     require(type(report["period_ms"]) is int and 1 <= report["period_ms"] <= 1000, "sampling interval")
-    expected = dict(schema=SOURCE, status="observed", comparisons=["equal"]*n, stable=True,
+    expected = dict(schema=schema, status="observed", comparisons=["equal"]*n, stable=True,
                     request=identity("cost-input", [manifest, changes]), baseline=baseline, sources=sources,
                     python=sys.version, platform=sys.platform, psutil=version("psutil"),
                     profiler=kernel.digest(Path(__file__).with_name("task_cost.py").read_text(encoding="utf8")),
-                    memory="sampled_sum_rss_bytes", cache="in_process_proof_only",
+                    memory="timed_sum_rss_bytes" if schema == TIMED else "sampled_sum_rss_bytes",
+                    cache="in_process_proof_only",
                     scope="local_integer_vector", acceptance="open")
     metadata = {k: v for k,v in report.items() if k not in ("id", "period_ms", "attempts")}
     require(identity(SCHEMA, metadata) == identity(SCHEMA, expected), "study scope or incomplete measurement")
@@ -153,9 +196,15 @@ def validate(report, pin, baseline, sources, manifest, changes):
     for mode in MODES:
         rows = attempts[mode]
         require(type(rows) is list and len(rows) == n, "missing or additional revision")
+        scans = 0
         for index, row in enumerate(rows):
             require(row["status"] == "observed" and row["index"] == index, "failed or out of order")
-            measurements(row)
+            if schema == TIMED:
+                reduce_scans(row)
+                scans += len(row["memory"]["scans"])
+                require(scans <= 24000, "sample capacity")
+            else:
+                measurements(row)
     return attempts
 
 
@@ -190,6 +239,9 @@ def review(root, manifest, changes, report, pin, baseline, *, documents=None, re
     result = dict(schema=SCHEMA, status="rechecked", report=pin, baseline=baseline, checked=checked,
                   durations="consistency_only", memory="sample_consistency_only",
                   enumerations="all_binary_decisions_per_route", acceptance="open")
+    if report.get("schema") == TIMED:
+        result.update(memory="sample_peaks_recomputed",
+                      reductions={mode:[reduce_scans(row) for row in attempts[mode]] for mode in MODES})
     return dict(result, id=identity(SCHEMA, result))
 
 

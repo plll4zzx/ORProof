@@ -47,7 +47,7 @@ def reconstruct(inputs, measurement, pin, baseline):
                                   proof_cache="per_mode", inputs="embedded_utf8", records="reconstructed"),
                 trust=dict(decoding="host_and_lean_json", runtime="trusted_interpreter",
                            modules="installed_lean_and_local_build", duration="consistency_only",
-                           memory="sample_consistency_only", family="open"),
+                           memory=audit.get("memory", "sample_consistency_only"), family="open"),
                 publication="withheld", acceptance="open")
     return dict(body, id=identity(SCHEMA, body))
 

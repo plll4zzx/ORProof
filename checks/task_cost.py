@@ -17,8 +17,9 @@ from core.wire import MODULE, REPORT
 from formal import kernel, revision, vector_task
 from frontends.task import check_changes, compile_task
 
-SCHEMA = "orproof.task-cost.v1"
+SCHEMA = "orproof.task-cost.v2"
 MODES = ("incremental", "cold")
+SAMPLE_LIMIT = 24000  # Per worker, across revisions. Never silently truncate a complete observation.
 
 
 def require(ok, message):
@@ -50,14 +51,37 @@ class Peak:
                     descendants_rss_bytes=self.children or None, lean_rss_bytes=self.lean or None)
 
 
+class Timeline(Peak):
+    """Keep relative scan intervals and three RSS readings, never OS identities."""
+    def __init__(self, start, capacity):
+        super().__init__()
+        self.start, self.capacity = start, capacity
+        self.rows = []
+        self.truncated = False
+
+    def covered(self, commands):
+        return not self.truncated and super().covered(commands)
+
+    def report(self):
+        return dict(super().report(), scans=self.rows, truncated=self.truncated,
+                    window_ns=monotonic_ns()-self.start)
+
+
 @contextmanager
-def sample(period_ms):
+def sample(period_ms, *, start=None, capacity=None):
     import psutil
-    stats, stop = Peak(), Event()
+    require(start is None or type(capacity) is int and capacity >= 0, "sample capacity")
+    stats = Peak() if start is None else Timeline(start, capacity)
+    stop = Event()
     host = psutil.Process()
 
     def collect():
         while True:
+            if start is not None and len(stats.rows) >= capacity:
+                stats.truncated = True
+                break
+            began = monotonic_ns()
+            readings = []
             try:
                 own = host.memory_info().rss
                 lean = total = 0
@@ -67,12 +91,22 @@ def sample(period_ms):
                     if child.name().lower() in ("lean", "lean.exe"):
                         lean += resident
                 stats.observe(own, total, lean)
-            except (OSError, psutil.Error):
+                readings = [own, total, lean]
+            except (OSError, psutil.Error, ValueError):
                 stats.missed += 1
+            if start is not None:
+                stats.rows.append([began-start, monotonic_ns()-start, *readings])
             if stop.wait(period_ms/1000):
                 break
 
-    sampler = Thread(target=collect, daemon=True)
+    def monitor():
+        try:
+            collect()
+        finally:
+            if start is not None and not stop.is_set():
+                stats.truncated = True
+
+    sampler = Thread(target=monitor, daemon=True)
     sampler.start()
     try:
         yield stats
@@ -126,17 +160,19 @@ def accounting(execution, proof, work, counts):
                 finite_optimization_calls=passes["core.contracts.check.check_exit"]+passes["core.analysis.evidence.compare"])
 
 
-def observe(root, manifest, changes, mode, period_ms):
+def observe(root, manifest, changes, mode, period_ms, *, retain=False):
     check_changes(changes)
     require(mode in MODES and changes, "expected changes and a review mode")
     rows, work = [], []
+    remaining = SAMPLE_LIMIT
     prove = revision.verifier(cold=mode == "cold", work=work)
     for i, change in enumerate([None]+changes):
         peak = None
         stage = "compile"
         start = monotonic_ns()
         try:
-            with sample(period_ms) as peak:
+            options = dict(start=start, capacity=remaining) if retain else {}
+            with sample(period_ms, **options) as peak:
                 current = compile_task(root, manifest) if not i else current.revise(change)
                 require(vector_task.applies(current) and not current.analysis.computation.oracles and
                         not any(b.op == "frontier" for p in current.revision.program.procedures for b in p.blocks),
@@ -152,7 +188,13 @@ def observe(root, manifest, changes, mode, period_ms):
                 stage = "account"
                 require(len(work) == i+1, "missing local proof accounting")
                 costs = accounting(execution, proof, work[-1], counts)
+            if retain:
+                remaining -= len(peak.rows)
             measured = peak.covered(costs["lake_commands"])
+            if retain and costs["lake_commands"]:
+                measured = measured and any(len(scan) == 5 and scan[4] > 0 and
+                                            scan[0] < verified-start and scan[1] > executed-start
+                                            for scan in peak.rows)
             rows.append(dict(index=i, task=current.task_ref, revision=current.id, program=current.revision.program.id,
                              execution=identity("execution", execution), proof=identity("proof", proof),
                              verdict=proof["status"], toolchain=proof["toolchain"], counts=costs,
@@ -181,14 +223,15 @@ def pair(attempts, length):
 def worker():
     request = loads(sys.stdin.buffer.read().decode("utf8"))
     rows = observe(Path(request["root"]), request["manifest"], request["changes"],
-                   request["mode"], request["period_ms"])
+                   request["mode"], request["period_ms"], retain=True)
     sys.stdout.buffer.write(REPORT.encode(rows, "/rows"))
 
 
 def collect(root, manifest, changes, period_ms):
     import psutil
     check_changes(changes)
-    require(changes and 1 <= period_ms <= 1000, "expected edits and a sampling interval of 1 to 1000 ms")
+    require(changes and type(period_ms) is int and 1 <= period_ms <= 1000,
+            "expected edits and a sampling interval of 1 to 1000 ms")
     source = verify()
     require(source["status"] == "unchanged", "protected source drift")
     attempts = {}
@@ -211,7 +254,7 @@ def collect(root, manifest, changes, period_ms):
                   baseline=source["baseline"], sources=source["current"], stable=stable,
                   python=sys.version, platform=sys.platform, psutil=psutil.__version__,
                   profiler=kernel.digest(Path(__file__).read_text(encoding="utf8")),
-                  memory="sampled_sum_rss_bytes", cache="in_process_proof_only",
+                  memory="timed_sum_rss_bytes", cache="in_process_proof_only",
                   scope="local_integer_vector", acceptance="open")
     return dict(report, id=identity(SCHEMA, report))
 

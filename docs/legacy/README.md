@@ -980,9 +980,18 @@ python -B -m unittest tests.test_metered tests.test_paired tests.test_single_ope
 
 ## 94. 保留容量耗尽前的界和决策
 
-[证据容量清单](../../checks/p7.lock.json)保护 854 项。相对[配对调用清单](../../tests/p7/p7-metered.lock.json)修改[协同核验](../../core/backends/exchange.py)和[命令入口](../../frontends/exchange.py)，新增[容量计划](../../examples/portfolio/boxes-limited.json)及[反例测试](../../tests/test_exchange_limits.py)。[迁移检查](../../tests/p7/relocation.py)复原两份源文件并核对两项新增。
+[证据容量清单](../../tests/p7/p7-exchange-limits.lock.json)保护 854 项。相对[配对调用清单](../../tests/p7/p7-metered.lock.json)修改[协同核验](../../core/backends/exchange.py)和[命令入口](../../frontends/exchange.py)，新增[容量计划](../../examples/portfolio/boxes-limited.json)及[反例测试](../../tests/test_exchange_limits.py)。[迁移检查](../../tests/p7/relocation.py)复原两份源文件并核对两项新增。
 
 ```powershell
 python -B -m checks.freeze --expect 8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e
 python -B -m unittest tests.test_exchange_limits tests.test_box_exchange tests.test_wire tests.test_p7_relocation
+```
+
+## 95. 逐次复算驻留内存采样峰值
+
+[采样复算清单](../../checks/p7.lock.json)保护 855 项。相对[证据容量清单](../../tests/p7/p7-exchange-limits.lock.json)修改[成本观测](../../checks/task_cost.py)、[成本复核](../../checks/cost_review.py)和[任务归档](../../checks/revision_archive.py)，新增[采样反例](../../tests/test_cost_scans.py)。[迁移检查](../../tests/p7/relocation.py)核对一项新增与三项修改，原始报告仍按对应清单重放。
+
+```powershell
+python -B -m checks.freeze --expect 49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b
+python -B -m unittest tests.test_cost_scans tests.test_task_cost tests.test_cost_review tests.test_revision_archive tests.test_p7_relocation
 ```
