@@ -736,9 +736,18 @@ python -B -m unittest tests.test_task_cost tests.test_p7_relocation
 
 ## 67. 单次读取留出输入
 
-[单次读取清单](../../checks/p7.lock.json)保护 775 项。相对[资源观测清单](../../tests/p7/p7-task-cost.lock.json)修改了[轮次管理](../../core/synthesis/rounds.py)和[选型入口](../../frontends/select.py)，新增[并发和失败测试](../../tests/test_single_open.py)。[迁移核对](../../tests/p7/relocation.py)逐项验证新增文件和两处修订，只有精确匹配才能还原前一版。原公开样本仍按原协议重放，不能用它读取[单次评价](../guides/commands.md#224-冻结选型与留出评价)的轮次。
+[单次读取清单](../../tests/p7/p7-single-open.lock.json)保护 775 项。相对[资源观测清单](../../tests/p7/p7-task-cost.lock.json)修改了[轮次管理](../../core/synthesis/rounds.py)和[选型入口](../../frontends/select.py)，新增[并发和失败测试](../../tests/test_single_open.py)。[迁移核对](../../tests/p7/relocation.py)逐项验证新增文件和两处修订，只有精确匹配才能还原前一版。原公开样本仍按原协议重放，不能用它读取[单次评价](../guides/commands.md#224-冻结选型与留出评价)的轮次。
 
 ```powershell
 python -B -m checks.freeze --expect bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89
 python -B -m unittest tests.test_single_open tests.test_selection tests.test_p7_relocation
+```
+
+## 68. 由源模型重算定义域记录
+
+[到达次数清单](../../checks/p7.lock.json)保护 777 项。相对[单次读取清单](../../tests/p7/p7-single-open.lock.json)，新增 [Lean 重算](../../formal/ORProof/Reachability.lean)和[嵌套绑定反例](../../tests/test_reachability.py)，修改[极值复核器](../../checks/vector_order.py)及其[宿主](../../tests/test_vector_order.py)和[内核测试](../../tests/mathlib_order.py)。[迁移核对](../../tests/p7/relocation.py)要求全部五项摘要匹配。按[复核指南](../guides/commands.md#260-编译修订和重放统一任务)建立第二版回执，原有任务证明和第一版回执不继承此项核对。
+
+```powershell
+python -B -m checks.freeze --expect ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae
+python -B -m unittest tests.test_reachability tests.test_vector_order tests.mathlib_order tests.test_p7_relocation
 ```

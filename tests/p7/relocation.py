@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
+CURRENT = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
+SINGLE_OPEN_PIN = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
 COST_PIN = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
 ORDER_PIN = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
 VECTOR_DOMAIN_PIN = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
@@ -134,7 +135,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "98992bf709b6a5ee5523fbf1fee2598fa2c2e0bfcc2ce59cac6305f71e2eaf86"
+    "1117b9cf0842dd2daf14f9b3e72d4a44c86efcb58c4f2355ce0aee74bc2639b7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1765,8 +1766,38 @@ SINGLE_OPEN_EDITS = {
 }
 
 
-def cost_inventory(files):
+REACH_SOURCES = {
+    "formal/ORProof/Reachability.lean": "75430e9be1c1fb3652f85d220ae9a40d862910b2869720f3cd6a5e54c3c2458c",
+    "tests/test_reachability.py": "2cbc07a62a8930804341a80c64fb4776579df63126516c338bf4a4e369154b69"
+}
+REACH_EDITS = {
+    "checks/vector_order.py": [
+        "021b68b631f5cf3ffc0f51bb277de2ce957ca83e41982e8f1d1684e4e65c5faa",
+        "176d05c6d2b46d21946bd2ac230717296d32ae6f057867427e33352899018cc0"
+    ],
+    "tests/mathlib_order.py": [
+        "3aebc1a4daa584ab2fe57e3afc0d56ba200b30a6bf3bf5524f3da15260dcff05",
+        "43887f02bfec315ab67a2e9c734d5ac13c327f1ddf69a71587fd0cf1e24ff762"
+    ],
+    "tests/test_vector_order.py": [
+        "af933ac31a69e671c3af0530efe55ffb269a70442953b1ff396a46ee2b17a657",
+        "fadd2660f54db91b9d84fb369e6cfa6bc768cb762563381038203bb34336eed3"
+    ]
+}
+
+
+def single_open_inventory(files):
     previous = dict(files)
+    for name, expected in REACH_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/reachability/"+name, "missing or changed domain checker")
+    for name, (old, current) in REACH_EDITS.items():
+        require(previous.get(name) == current, "/reachability/"+name, "unreviewed order checker change")
+        previous[name] = old
+    return previous
+
+
+def cost_inventory(files):
+    previous = single_open_inventory(files)
     for name, expected in SINGLE_OPEN_SOURCES.items():
         require(previous.pop(name, None) == expected, "/single-open/"+name, "missing or changed evaluation test")
     for name, (old, current) in SINGLE_OPEN_EDITS.items():

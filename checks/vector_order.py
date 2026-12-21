@@ -7,16 +7,18 @@ import subprocess
 
 from core.analysis import compare
 from core.math import identity, load
+from core.problem.definedness import audit as audit_domains
 from core.program import run
 from core.wire import MODULE, REPORT
 from formal import kernel, revision, vector_task
 from frontends.task import check_changes, compile_task, source
 
 BRIDGE = kernel.ROOT / "bridge"
-SCHEMA = "orproof.vector-order.v1"
+SCHEMA = "orproof.vector-order.v2"
 MANIFEST = "bf676ed85dd14ee37778ba5ab37959d7a6083d97ce5435c4ebc8076e2e12a2e8"
 CONFIG = "bb0e66ae283f45ab5f91f1e49c1d5452158f7e8811a8a5b18c90fc455114b397"
 THEOREMS = ("ORProof.VectorTask.exitLeast", "ORProof.VectorTask.exitGreatest",
+            "ORProof.VectorTask.totalDomain", "reviewAllDomains", "reviewDecisions", "reviewSites",
             "reviewExit", "reviewOrder", "reviewSize", "reviewDomain", "reviewReferenceDomain")
 MODULES = """
 run_cmd do
@@ -73,9 +75,28 @@ def imported(log, roots):
         modules[name] = dict(package=owners[0], sha256=sha256(path.read_bytes()).hexdigest())
     require(counts == [len(modules)], "incomplete module list")
     for name, package in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
+                          ("ORProof.Reachability", "ORProofF0"),
                           ("Mathlib.Order.Bounds.Basic", "mathlib"), ("Mathlib.Data.Int.Order.Basic", "mathlib")):
         require(modules.get(name, {}).get("package") == package, "missing or misplaced dependency")
     return modules
+
+
+def literal_sites(report):
+    """Translate only the fields independently computed by Lean."""
+    literals = []
+    for row in report["goals"]:
+        path, rule, count = row["path"], row["rule"], row["reached"]
+        require(type(count) is int and count >= 0 and type(path) is str and
+                row["module"] == ("contract" if path.startswith("/contract/") else "problem"),
+                "invalid domain row")
+        if rule == "natural_extent":
+            rule = row["empty"]
+            require(rule in ("zero", "default"), "unknown empty reduction")
+        else:
+            require(rule in ("positive_divisor", "index") and "empty" not in row, "unknown rule")
+        guards = ",".join(f'({json.dumps(g["when"])},{json.dumps(g["path"])})' for g in row["context"])
+        literals.append(f'⟨{json.dumps(path)},{json.dumps(rule)},[{guards}],{count}⟩')
+    return "["+",".join(literals)+"]"
 
 
 def expected(root, manifest, current, execution):
@@ -96,6 +117,8 @@ def expected(root, manifest, current, execution):
     indices = " ".join(f"i{i}" for i in range(len(xs)))
     forall = f"∀ ({indices} : Fin 2), " if indices else ""
     bits = ",".join(f"(i{i}.val : Int)" for i in range(len(xs)))
+    report = audit_domains(current)
+    require(type(report["decisions"]) is int and report["decisions"] > 0, "decision count")
     appendix = f"""
 open ORProof.VectorTask
 def reviewed : Model := readVectorModel {raw}
@@ -107,8 +130,15 @@ theorem reviewSize : reviewed.size = {len(xs)} := by decide +kernel
 theorem reviewDomain : {forall}ModelDomain reviewed [{bits}] := sourceDomain
 theorem reviewReferenceDomain : ∀ t, reviewed.bound = some t → Domain reviewed [] [] t :=
   sourceReferenceDomain
+theorem reviewAllDomains : ∀ p, ORProof.Semantics.inside (ORProof.VectorTask.variables reviewed) p →
+    ModelDomain reviewed p := totalDomain (v := ({opt})) (by decide +kernel)
+theorem reviewDecisions : (ORProof.Semantics.box (ORProof.VectorTask.variables reviewed)).length =
+    {report["decisions"]} := by decide +kernel
+theorem reviewSites : domainSites reviewed = some {literal_sites(report)} := by decide +kernel
 """
     return appendix, dict(point=point, objective=v, optimum=opt, benchmark=ref,
+                          domain_report=report["digest"], sites=len(report["goals"]),
+                          decisions=report["decisions"],
                           order="Is"+order, contract_met=ok, direction=evaluation.direction)
 
 
@@ -117,7 +147,8 @@ def compose(code, names, appendix):
     imports, body = bridge.split("\n\n", 1)
     # Import the math library in the same kernel session as the actual decision proof.
     audit = "".join(f"run_cmd ORProof.audit `{name}\n" for name in THEOREMS)
-    return (imports+"\n"+code+"\n"+body+appendix+audit+MODULES, [*names, *THEOREMS])
+    return (imports+"\nimport ORProof.Reachability\n"+code+"\n"+body+appendix+audit+MODULES,
+            [*names, *THEOREMS])
 
 
 def environment(baseline):
@@ -151,7 +182,7 @@ def certify(root, manifest, changes, baseline):
     code, names, _ = revision.render(current, execution)
     combined, declarations = compose(code, names, appendix)
     env, roots = environment(baseline)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.Reachability")
     require(built.returncode == 0, "vector library build")
     status, axioms, log = kernel.audited_module(BRIDGE, combined, declarations)
     require(status == "accepted", "Lean order review "+status)

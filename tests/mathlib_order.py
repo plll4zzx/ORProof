@@ -20,7 +20,7 @@ class KernelOrder(TestCase):
     @classmethod
     def setUpClass(cls):
         review.packages(review.BRIDGE)
-        review.kernel.lake(review.kernel.ROOT, "build", "ORProof.VectorTask").check_returncode()
+        review.kernel.lake(review.kernel.ROOT, "build", "ORProof.Reachability").check_returncode()
 
     def test_real_mathlib_orders(self):
         for name in ("schedule", "schedule-longest", "pack"):

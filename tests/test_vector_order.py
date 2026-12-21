@@ -23,6 +23,20 @@ class VectorOrder(TestCase):
             self.assertIn("reviewExit : Exit reviewed", appendix)
             self.assertIn(f"reviewOrder : {order} (values reviewed) ({optimum})", appendix)
             self.assertIn("reviewDomain", appendix)
+            report = review.audit_domains(current)
+            self.assertEqual(claim["domain_report"], report["digest"])
+            self.assertEqual((claim["decisions"], claim["sites"]), (report["decisions"], len(report["goals"])))
+            self.assertIn("reviewAllDomains", appendix)
+            self.assertIn("reviewSites", appendix)
+
+    def test_invalid_domain_metadata(self):
+        current = review.compile_task(ROOT, example("schedule"))
+        report = review.audit_domains(current)
+        row = report["goals"][0]
+        for change in (dict(reached=True), dict(reached=-1), dict(module="problem"), dict(empty="other"),
+                       dict(rule="index"), dict(rule="unchecked")):
+            with self.assertRaises(ValueError):
+                review.literal_sites(dict(report, goals=[dict(row, **change)]))
 
     def test_lock_checked_before_loading_packages(self):
         with TemporaryDirectory() as tmp:
@@ -46,18 +60,20 @@ class VectorOrder(TestCase):
     def test_import_coverage_and_receipt(self):
         with TemporaryDirectory() as tmp:
             roots = {name: Path(tmp).resolve()/name for name in ("lean", "mathlib", "ORProofF0")}
-            lines = ["ORPROOF_COUNT 4"]
+            lines = ["ORPROOF_COUNT 5"]
             for name, owner in (("Init.Prelude", "lean"), ("ORProof.VectorTask", "ORProofF0"),
+                                ("ORProof.Reachability", "ORProofF0"),
                                 ("Mathlib.Order.Bounds.Basic", "mathlib"),
                                 ("Mathlib.Data.Int.Order.Basic", "mathlib")):
                 path = roots[owner]/(name.replace(".", "/")+".olean")
-                path.parent.mkdir(parents=True)
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(name.encode())
                 lines.append(f"ORPROOF_IMPORT {name} {path}")
             def read(rows):
                 return review.imported("\n".join(rows), roots)
             modules = read(lines)
-            for rows in (lines[:-1], lines[1:], lines+lines[-1:], ["ORPROOF_COUNT 3", *lines[2:]],
+            for rows in (lines[:-1], lines[1:], lines+lines[-1:], ["ORPROOF_COUNT 4", *lines[2:]],
+                         ["ORPROOF_COUNT 4", *lines[1:3], *lines[4:]],
                          [*lines[:-1], lines[-1].replace("Int.Order", "Nat.Order")]):
                 with self.assertRaises(ValueError):
                     read(rows)
