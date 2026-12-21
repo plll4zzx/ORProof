@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e
+python -B -m checks.freeze --expect f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -466,7 +466,9 @@ python -B -m frontends.semantics examples/semantics/production.json --require-pr
 python -B -m unittest tests.test_semantics
 ```
 
-前两条预期退出码为 1。`E_WITNESS` 会指出旧点在 `d12` 的供给 10 小于 12。`E_PROVENANCE` 表示数值对照未发现差异但缺少一致的规则来源。`E_TRUST` 表示输入翻译仍有待证环节。内核拒绝产生 `E_KERNEL`。文件或工具链不可用、超时等返回 2。成功返回 0，包括已证不可行。
+前两条预期退出码为 1。首条返回 `E_WITNESS`，在 `diagnostic.path` 指出 `/scenarios/1`，`reason` 为 `missing`。在可信进程内查看异常的 `expected`，可见旧点在 `d12` 的供给 10 小于 12。若将原文件第一行约束的 `sense` 从 `ge` 改为 `le` 后作为候选提交，`path` 指向 `/scenarios/0/rows/0/sense`，`target` 指向 `/constraints/0`，`relation` 为 `reversed`。
+
+`E_PROVENANCE` 表示数值对照未发现差异但缺少一致的规则来源。`E_TRUST` 表示输入翻译仍有待证环节。内核拒绝产生 `E_KERNEL`。文件或工具链不可用、超时等返回 2。成功返回 0，包括已证不可行。
 
 把成功输出保存为 UTF-8 JSON，原命令追加 `--replay 文件路径` 即可重建并逐字段比对。重放时仍须给出相同的原输入与 `--prior` 参数。
 
@@ -778,11 +780,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#102-定位重放的首个差异)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#103-定位固定决策的翻译差异)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
+$core = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1068,10 +1070,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#102-定位重放的首个差异)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#103-定位固定决策的翻译差异)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
+$pin = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1188,7 +1190,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#102-定位重放的首个差异)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#103-定位固定决策的翻译差异)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

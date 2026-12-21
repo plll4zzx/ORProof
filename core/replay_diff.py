@@ -23,11 +23,11 @@ TABLES = frozenset("""
 SOURCE = re.compile(r"/(?:direction|objective|(?:constraints|assumptions|guarantees)/[0-9]+|scenarios/[0-9]+/rows/[0-9]+)")
 
 
-def _first(left, right, parts=()):
+def first_difference(left, right, parts=()):
     """Compare JSON kinds exactly. Python tuples and lists encode the same JSON arrays."""
     if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
         for i, (a,b) in enumerate(zip(left, right)):
-            found = _first(a, b, parts+(i,))
+            found = first_difference(a, b, parts+(i,))
             if found:
                 return found
         if len(left) != len(right):
@@ -39,7 +39,7 @@ def _first(left, right, parts=()):
         for key in sorted(left, key=lambda k: (k in ("id", "digest"), k)):
             if key not in right:
                 return parts+(key,), "missing"
-            found = _first(left[key], right[key], parts+(key,))
+            found = first_difference(left[key], right[key], parts+(key,))
             if found:
                 return found
         if len(right) > len(left):
@@ -106,7 +106,7 @@ class ReplayMismatch(Diagnostic):
     """Trusted callers receive an escaped JSON pointer. CLI callers receive its safe prefix."""
 
     def __init__(self, root, rebuilt, saved, compiled=None):
-        parts, reason = _first(rebuilt, saved) or ((), "encoding")
+        parts, reason = first_difference(rebuilt, saved) or ((), "encoding")
         suffix = "".join("/"+str(k).replace("~","~0").replace("/","~1") for k in parts)
         super().__init__("E_EVIDENCE", root+suffix, "independently reconstructed", reason)
         self.public = dict(code=self.code, path=root+_public(parts, reason), reason=reason, redacted=True)

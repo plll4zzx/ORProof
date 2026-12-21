@@ -1047,9 +1047,18 @@ python -B -m unittest tests.test_keyed tests.test_expected tests.test_finite tes
 
 ## 102. 定位重放的首个差异
 
-[重放定位清单](../../checks/p7.lock.json)保护 868 项。相对[读键次数清单](../../tests/p7/p7-key-visits.lock.json)新增[差异定位](../../core/replay_diff.py)及[脱敏反例](../../tests/test_replay_diff.py)，更新[任务入口](../../frontends/task.py)。[清单迁移](../../tests/p7/relocation.py)核对两项新增与一项修改。
+[重放定位清单](../../tests/p7/p7-replay-diff.lock.json)保护 868 项。相对[读键次数清单](../../tests/p7/p7-key-visits.lock.json)新增[差异定位](../../core/replay_diff.py)及[脱敏反例](../../tests/test_replay_diff.py)，更新[任务入口](../../frontends/task.py)。[清单迁移](../../tests/p7/relocation.py)核对两项新增与一项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e
 python -B -m unittest tests.test_replay_diff tests.test_wire tests.test_revision tests.test_fixed_binding tests.test_delivery_archive tests.test_p7_relocation
+```
+
+## 103. 定位固定决策的翻译差异
+
+[翻译定位清单](../../checks/p7.lock.json)保护 869 项。相对[重放定位清单](../../tests/p7/p7-replay-diff.lock.json)修改[结构比较](../../core/replay_diff.py)、[固定语义](../../core/semantics.py)和[固定决策](../../frontends/semantics.py)与[任务](../../frontends/task.py)两个入口，新增[定位反例](../../tests/test_translation_fields.py)。[迁移](../../tests/p7/relocation.py)逐项核对四处修改与一项新增。
+
+```powershell
+python -B -m checks.freeze --expect f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d
+python -B -m unittest tests.test_translation_fields tests.test_semantics tests.test_information tests.test_replay_diff tests.test_wire tests.test_fixed_binding tests.test_expected tests.test_delivery_archive tests.test_p7_relocation
 ```

@@ -7,6 +7,7 @@ import re
 from core.contracts import Contract, declare_contract
 from core.math import Diagnostic, fields, identity, loads
 from core.problem import declare
+from core.replay_diff import first_difference
 
 
 def require(ok, path, expected, got):
@@ -207,11 +208,37 @@ def source_value(data, point):
     return failed, dot(data["objective"])+data["constant"]
 
 
+HEADER = ("variables", "unit", "direction", "quantifier", "coverage", "guarantee")
+BODY = ("scenarios", "objective", "constant")
+
+
+class TranslationMismatch(Diagnostic):
+    """Keep the numerical witness private. Locate the first discrepancy in two closed schemas."""
+
+    def __init__(self, code, path, expected, actual, data, view):
+        super().__init__(code, path, expected, actual)
+        self.public = dict(code=code, path=path, redacted=True)
+        for field in HEADER + BODY:
+            difference = first_difference(data[field], view[field], (field,))
+            if difference:
+                parts, reason = difference
+                # Both sides have fixed field names. Names supplied by users occur only as values.
+                self.public.update(path="/"+"/".join(map(str, parts)), reason=reason)
+                if field == "scenarios" and len(parts) >= 5 and parts[2] == "rows":
+                    i, j = parts[1], parts[3]
+                    index = sum(len(s["rows"]) for s in view["scenarios"][:i]) + j
+                    self.public["target"] = f"/constraints/{index}"
+                    if parts[4] == "sense":
+                        self.public["relation"] = "reversed"
+                break
+
+
 def inspect(raw, ir):
     data = read(raw)
     view = reify(ir)
-    for k in ("variables", "unit", "direction", "quantifier", "coverage", "guarantee"):
-        require(data[k]==view[k], "/"+k, data[k], view[k])
+    for k in HEADER:
+        if data[k] != view[k]:
+            raise TranslationMismatch("E_CORRESPONDENCE", "/"+k, data[k], view[k], data, view)
     count = feasible = 0
     mismatch = None
     single = {s["name"]:0 for s in data["scenarios"]}
@@ -228,7 +255,7 @@ def inspect(raw, ir):
             # Prefer a falsely accepted decision with the strongest claimed objective.
             score = (not result.feasible, result.objective if data["direction"]=="minimize" else -result.objective)
             if mismatch is None or score < mismatch[0]:
-                mismatch = score, Diagnostic(
+                mismatch = score, (
                     "E_WITNESS", "/objective" if cost!=result.objective else "/scenarios",
                     dict(point=point,failed=failed,objective=cost),
                     dict(feasible=result.feasible,objective=result.objective))
@@ -238,9 +265,9 @@ def inspect(raw, ir):
             if best is None or (cost < best["value"] if data["direction"]=="minimize" else cost > best["value"]):
                 best = dict(point=list(p),value=cost)
     if mismatch:
-        raise mismatch[1]
+        raise TranslationMismatch(*mismatch[1], data, view)
     # Equal cost and feasibility do not prove clause coverage, e.g. a redundant row.
-    for k in ("scenarios","objective","constant"):
+    for k in BODY:
         if data[k]!=view[k]:
-            raise Diagnostic("E_PROVENANCE","/"+k, data[k], view[k])
+            raise TranslationMismatch("E_PROVENANCE", "/"+k, data[k], view[k], data, view)
     return dict(points=count, feasible=feasible, by_scenario=single, best=best)

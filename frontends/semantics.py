@@ -5,7 +5,7 @@ from pathlib import Path
 from subprocess import TimeoutExpired
 
 from core.math import Diagnostic, identity
-from core.semantics import require
+from core.semantics import TranslationMismatch, require
 from core.wire import FRAME, REPORT
 from formal.semantics import certify
 from library.allocation.fixed import crosscheck, project
@@ -18,6 +18,8 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _rejection(exc):
+    if isinstance(exc, TranslationMismatch):
+        return dict(status="rejected", diagnostic=exc.public)
     # Paths can contain arbitrary JSON keys. Keep only a known input category.
     root = exc.path.split("/", 2)[1] if exc.path.startswith("/") else ""
     trusted = {"arguments", "task", "allocation", "candidate", "prior", "information",

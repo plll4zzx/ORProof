@@ -12,6 +12,7 @@ from core.math import Diagnostic, fields, identity
 from core.wire import MODULE, REPORT as REPORT_LIMITS
 from core.program import run
 from core.replay_diff import ReplayMismatch
+from core.semantics import TranslationMismatch
 from core.revision import SCHEMA, assemble, require
 from formal import kernel
 from frontends.program_text import parse
@@ -303,7 +304,7 @@ def main(argv=None):
             if args.withdraw:
                 result["withdrawal_check"] = dict(report=args.expect, withdrawn=sorted(args.withdraw))
                 result["withdrawal_check"]["id"] = identity("task-withdrawal.v1", result["withdrawal_check"])
-    except ReplayMismatch as exc:
+    except (ReplayMismatch, TranslationMismatch) as exc:
         print(json.dumps(dict(status="rejected", diagnostic=exc.public)))
         return 1
     except Diagnostic as exc:

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
+CURRENT = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
+REPLAY_DIFF_PIN = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
 KEY_VISITS_PIN = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
 CONTACTS_PIN = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
 DELIVERY_JSON_PIN = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
@@ -169,7 +170,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "e154f0fc0da6bb001994b128a39d530e761e740413f138f679692e970ad11094"
+    "39b9b77b0f18dd234bad1c176e74993b343fa3809b642d08f68212529bc7c599"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2267,8 +2268,41 @@ REPLAY_DIFF_EDITS = {
 }
 
 
-def key_visits_inventory(files):
+TRANSLATION_FIELDS_SOURCES = {
+    "tests/test_translation_fields.py": "bc6222562e827eebe304de73ce6c9594f5e740f61ff797bd97ff2dc10cac475d"
+}
+TRANSLATION_FIELDS_EDITS = {
+    "core/replay_diff.py": [
+        "57860f8e96222452345c959b7ae55ef9c2603d6dd9cd770ede5b46c8ada31249",
+        "527afb3554b937a52ec42f3684dedc0a1ac4e324c7937912659dee1c12446c62"
+    ],
+    "core/semantics.py": [
+        "df82217195b368803a4a382f0782cb4ff931e6ae7fb466877878fb630204145e",
+        "1685cb18aea4cb3ac17849121521668858aba067fd916489e0cec77fa5785bc3"
+    ],
+    "frontends/semantics.py": [
+        "dff4906d6ec9a2bf1480ab036e0592cfbfb91283017bf0ff488f7911ff053896",
+        "8d6e3153bf21f534614db22189fce1973894c280787176698ccadce81a66822a"
+    ],
+    "frontends/task.py": [
+        "706f3fccc4e444a01986244bc6dc1aeb4ccb71cbf453d8497293f78f1be92f05",
+        "44bac75ef8027d815f0d7bc47261c82bf81d182768266b55d47b6b25dfb0c804"
+    ]
+}
+
+
+def replay_diff_inventory(files):
     previous = dict(files)
+    for name, expected in TRANSLATION_FIELDS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/translation_fields/"+name, "missing or changed translation_fields source")
+    for name, (old, current) in TRANSLATION_FIELDS_EDITS.items():
+        require(previous.get(name) == current, "/translation_fields/"+name, "unreviewed translation_fields change")
+        previous[name] = old
+    return previous
+
+
+def key_visits_inventory(files):
+    previous = replay_diff_inventory(files)
     for name, expected in REPLAY_DIFF_SOURCES.items():
         require(previous.pop(name, None) == expected, "/replay_diff/"+name, "missing or changed replay_diff source")
     for name, (old, current) in REPLAY_DIFF_EDITS.items():
