@@ -3,7 +3,7 @@ import json
 
 from core.math import Diagnostic, identity
 from core.revision import require
-from formal import kernel
+from formal import kernel, output_claims
 from formal.semantics import _typed
 
 
@@ -63,16 +63,18 @@ theorem originalExit : ∃ a, Common originalData a ∧ a.flatten = {output} :=
 
 
 def certify(binding, point, decision):
+    checks = output_claims.delivery(binding, point, decision)
     source, names = generate(binding, point, decision)
+    source, names = checks.attach(source, names)
     version = kernel.build(kernel.ROOT)
-    build = kernel.lake(kernel.ROOT, "build", "ORProof.Delivery")
+    build = kernel.lake(kernel.ROOT, "build", "ORProof.Delivery", "ORProof.Expected")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
     if status != "accepted":
         raise Diagnostic("E_KERNEL", "/delivery", "source equivalence and original exit", log[-1800:])
     libs = {k: kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))
-            for k in ("Delivery", "Semantics", "Optimization", "Transform", "Loop", "Audit")}
+            for k in ("Delivery", "Semantics", "Optimization", "Transform", "Loop", "Audit", "Expected")}
     result = dict(schema="orproof.delivery-receipt.v1", module=kernel.digest(source),
                   libraries=libs, toolchain=version, axioms=axioms, binding=binding.id,
                   allocation=kernel.digest(binding.allocation_text), manifest=kernel.digest(binding.manifest_text),

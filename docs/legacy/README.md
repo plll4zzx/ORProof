@@ -998,9 +998,18 @@ python -B -m unittest tests.test_cost_scans tests.test_task_cost tests.test_cost
 
 ## 96. 从宿主输入核对声明类型
 
-[声明核对清单](../../checks/p7.lock.json)保护 858 项。相对[采样复算清单](../../tests/p7/p7-cost-scans.lock.json)新增[宿主命题](../../formal/expected.py)、[声明核对](../../formal/ORProof/Expected.lean)和[替换反例](../../tests/test_expected.py)，修改[固定决策](../../formal/semantics.py)、[映射证明](../../formal/keyed.py)和[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)逐项还原上一版，拒绝缺失、改写和跨版重放。
+[声明核对清单](../../tests/p7/p7-expected.lock.json)保护 858 项。相对[采样复算清单](../../tests/p7/p7-cost-scans.lock.json)新增[宿主命题](../../formal/expected.py)、[声明核对](../../formal/ORProof/Expected.lean)和[替换反例](../../tests/test_expected.py)，修改[固定决策](../../formal/semantics.py)、[映射证明](../../formal/keyed.py)和[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)逐项还原上一版，拒绝缺失、改写和跨版重放。
 
 ```powershell
 python -B -m checks.freeze --expect 620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91
 python -B -m unittest tests.test_expected tests.test_keyed tests.test_semantics tests.test_transition tests.test_conflict tests.test_information tests.test_recourse tests.test_p7_relocation
+```
+
+## 97. 核对共同排程和修复网络
+
+[交付声明清单](../../checks/p7.lock.json)保护 860 项。相对[声明核对清单](../../tests/p7/p7-expected.lock.json)新增[交付和修复声明](../../formal/output_claims.py)与[反例](../../tests/test_output_claims.py)，修改[原排程入口](../../formal/delivery.py)、[网络修复入口](../../formal/repair.py)和[共同决策测试](../../tests/test_fixed_binding.py)。[迁移检查](../../tests/p7/relocation.py)还原两项新增与三项修改前的完整清单。
+
+```powershell
+python -B -m checks.freeze --expect 5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26
+python -B -m unittest tests.test_output_claims tests.test_fixed_binding tests.test_delivery_link tests.test_capacity_repair tests.test_backend_gate tests.test_p7_relocation
 ```

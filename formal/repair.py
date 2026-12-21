@@ -1,6 +1,6 @@
 """Kernel review of the encoded transshipment, independent of the optimizer's verdict."""
 from core.math import Diagnostic
-from formal import kernel
+from formal import kernel, output_claims
 
 RULES = ["ORProof.Repair."+n for n in ("weakDual", "minimumRepair", "shortage")]
 
@@ -55,17 +55,21 @@ theorem scores : total Arc.fee edges solution = {result["priority"]} ∧
 
 
 def check(network, fees, report):
+    checks = output_claims.repair(network, fees, report)
     code, names = render(network, fees, report)
+    code, names = checks.attach(code, names)
     version = kernel.lake(kernel.ROOT, "env", "lean", "--version")
     version.check_returncode()
     pin = (kernel.ROOT/"lean-toolchain").read_text().strip().split(":v")[-1]
     if not version.stdout.startswith(f"Lean (version {pin},"):
         raise Diagnostic("E_VERSION", "/toolchain", pin, "mismatch")
-    kernel.lake(kernel.ROOT, "build", "ORProof.Repair").check_returncode()
+    kernel.lake(kernel.ROOT, "build", "ORProof.Repair", "ORProof.Expected").check_returncode()
     status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
     if status != "accepted":
         raise Diagnostic("E_PROOF", "/repair", "accepted", status)
     return dict(module=kernel.digest(code), axioms=axioms, status="kernel_checked",
                 scope="encoded_network", translation="open",
                 theory=kernel.digest((kernel.ROOT/"ORProof/Repair.lean").read_text(encoding="utf8")),
+                libraries={k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8"))
+                           for k in ("Audit", "Expected")},
                 toolchain=version.stdout.strip())

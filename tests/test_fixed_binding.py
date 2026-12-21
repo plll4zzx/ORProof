@@ -58,10 +58,12 @@ class FixedBindingTests(TestCase):
             self.assertEqual(original["decision"], checked["decision"])
             self.assertEqual(original["conclusion"], checked["status"])
             self.assertEqual(original["trust"]["publication"], "withheld")
-            self.assertEqual(len(original["axioms"]), 14)
+            self.assertEqual(len(original["axioms"]), 22)
             for key in ("rowsMatch","orderMatches","termsMatch","termMeaning","scenariosMatch",
                         "ORProof.Delivery.exactProjection","originalDomain","actualPoint","originalExit"):
                 self.assertIn(key, original["axioms"])
+                if "." not in key:
+                    self.assertIn("host_"+key, original["axioms"])
             if not common:
                 self.assertIsNone(checked["decision"])
                 self.assertEqual(r["proof"]["correspondence"]["status"], "instance_infeasible")

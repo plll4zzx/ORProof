@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
+CURRENT = "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
+EXPECTED_PIN = "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
 COST_SCANS_PIN = "49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b"
 EXCHANGE_LIMITS_PIN = "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e"
 METERED_PIN = "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
@@ -163,7 +164,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "73680ce88b07a8013b6349c89f4321b6cc66eefc5bb3148e259d7796b577ef90"
+    "c96ab77c706dcaaaa83d8bb649308df27a714bbafde3f4a6a4f1d15a9f6d3099"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2165,8 +2166,38 @@ EXPECTED_EDITS = {
 }
 
 
-def cost_scans_inventory(files):
+OUTPUT_CLAIMS_SOURCES = {
+    "formal/output_claims.py": "2cfbe18683752ab5138b815bfffe79be13ce75f37094d29ac96cc3dc4f48e6c3",
+    "tests/test_output_claims.py": "99e86b833a0feba71ef80d644b5cd1e07fe4e7d6674f70d51eed5c64d039aed3"
+}
+OUTPUT_CLAIMS_EDITS = {
+    "formal/delivery.py": [
+        "fc53df3f799f5a8b5982259a4c077fc639a0788f0383dea8475dcbc963454c7e",
+        "4c854815f0e3344414da51e82537516aad16eca4ce75ea6d2270cb6f10dd14d9"
+    ],
+    "formal/repair.py": [
+        "27516cafc7049028767f2483e793036174f835c03a4c404922864811a4d7deb3",
+        "182e6f90d6417c671b028f498679cfa8e526f41f513b90718c30378664e6414f"
+    ],
+    "tests/test_fixed_binding.py": [
+        "91afab849e639ef16573f81d1b0516df8cb40aa8d88828c6dd107228e9d235d7",
+        "3634b4b749382924200eb2254bdcf2b10508ae118dc0e5b7ba7a338bec621530"
+    ]
+}
+
+
+def expected_inventory(files):
     previous = dict(files)
+    for name, expected in OUTPUT_CLAIMS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/output_claims/"+name, "missing or changed output_claims source")
+    for name, (old, current) in OUTPUT_CLAIMS_EDITS.items():
+        require(previous.get(name) == current, "/output_claims/"+name, "unreviewed output_claims change")
+        previous[name] = old
+    return previous
+
+
+def cost_scans_inventory(files):
+    previous = expected_inventory(files)
     for name, expected in EXPECTED_SOURCES.items():
         require(previous.pop(name, None) == expected, "/expected/"+name, "missing or changed expected source")
     for name, (old, current) in EXPECTED_EDITS.items():
