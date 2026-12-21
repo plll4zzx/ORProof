@@ -11,7 +11,7 @@ from unittest.mock import patch
 from core.agent import SCHEMA
 from core.math import Diagnostic
 from core.synthesis.branch_policy import POLICY, validate
-from examples.agent.branch import connect, run
+from examples.agent.branch import check_repair, connect, run
 from frontends.branch_agent import BranchWorkspace
 from frontends.mps import PILOT
 from tests.test_branch_bound import BASE, RAW, SOLVER, plan
@@ -47,6 +47,22 @@ class Contracts(TestCase):
 
 
 class Protocol(TestCase):
+    def test_client_uses_authorized_leaf_after_redaction(self):
+        diagnostic = dict(code="E_CORRESPONDENCE", path="/patch/weights", expected="integer", actual="string")
+        actions = [dict(path="", left=[0], right=[0]), dict(path="L", left=[0,0], right=[0,0,0])]
+        start = dict(result=dict(request=dict(actions=actions)))
+        leaf = dict(path="LR",source="/request/actions/1/right")
+        check_repair(start,leaf,diagnostic,[1,2,3])
+        for target, error, weights in (
+                (leaf,dict(diagnostic,expected=2),[1,2]),
+                (leaf,dict(diagnostic,code="E_PERMISSION"),[1,2,3]),
+                (leaf,dict(diagnostic,path="/patch"),[1,2,3]),
+                (dict(leaf,source="/request/actions/0/right"),diagnostic,[1]),
+                (dict(leaf,path="LL"),diagnostic,[1,2]),
+                (leaf,diagnostic,"123")):
+            with self.assertRaises(RuntimeError):
+                check_repair(start,target,error,weights)
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -64,6 +80,8 @@ class Protocol(TestCase):
                 "--state", self.path]
         with connect(args) as agent:
             start, bad, repaired, checked, undone = run(agent, FIX["weights"])
+            self.assertEqual(bad["result"]["diagnostic"], dict(code="E_CORRESPONDENCE",
+                             path="/patch/weights",expected="integer",actual="string"))
             leaf, = start["obligations"]
             self.assertEqual((leaf["source"], leaf["current"]["value"], leaf["missing"]["value"]),
                              ("/request/actions/0/left", 2, 3))
@@ -90,6 +108,11 @@ class Protocol(TestCase):
         h = self.host(spec)
         spec["permissions"]["weights"].append("R")
         a = send(h)
+        marker = "ORPROOF_SYNTHETIC_UNKNOWN_OPERATION_417"
+        invalid = send(h, marker)
+        self.assertEqual(invalid["result"]["diagnostic"]["code"], "E_OPERATION")
+        self.assertNotIn(marker, json.dumps(invalid))
+        self.assertEqual(invalid["checkpoint"], a["checkpoint"])
         a["result"]["request"]["goal"]["value"] = 100
         a["result"]["policy"]["attempts"] = 100
         for data in [dict(patch=FIX, goal=0), dict(patch=dict(FIX, budget={})), dict(patch=FIX, rule="other"),

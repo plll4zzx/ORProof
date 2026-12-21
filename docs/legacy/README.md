@@ -671,9 +671,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_regression_audit tests
 
 ## 60. 从保证发现加权覆盖路线
 
-[当前清单](../../checks/p7.lock.json)保护 654 项。相较上一版，新增通用方法检索、覆盖生成器、目录、目标及测试。四处修改涉及研究入口、分支检索和两组实验的源码绑定。历史指定路线仍按原登记范围解读。新增开发案例不计入未见题验收。
+[加权覆盖版本清单](../../tests/p7/p7-discovery.lock.json)保护 654 项。相较上一版，新增通用方法检索、覆盖生成器、目录、目标及测试。四处修改涉及研究入口、分支检索和两组实验的源码绑定。历史指定路线仍按原登记范围解读。新增开发案例不计入未见题验收。
 
 ```powershell
 python -B -m checks.freeze --expect 62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d
 python -B -m unittest tests.test_p7_relocation tests.test_cover_discovery tests.test_research tests.test_branch_methods
+```
+
+## 61. 工作区请求拒绝诊断
+
+[拒绝诊断清单](../../tests/p7/p7-agent-privacy.lock.json)仍保护 654 项。四处修改涉及普通工作区的拒绝响应、请求保密和修复测试、S24 必验清单以及计数测试。[版本对照](../../tests/p7/relocation.py)逐项检查新摘要后重建上一版清单。[宿主清单](../../tests/p7/p7-agent-host.lock.json)另记录普通与分支搜索宿主的启动错误和拒绝诊断修复，变更七项。[本地任务诊断清单](../../tests/p7/p7-task-diagnostics.lock.json)核对任务入口、输入边界测试、验收清单和计数测试的四项变化，原宿主清单可从摘要对照逐项重建。[分支客户端清单](../../checks/p7.lock.json)核对示例客户端、分支测试、S24 用例和计数测试四项变化。原候选 `9ab37ba` 的失败记录保留在复核分支，修复分支仍须独立验收。
+
+```powershell
+python -B -m checks.freeze --expect c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d
+python -B -m unittest tests.test_agent tests.test_wire tests.test_m1 tests.test_p7_relocation tests.test_traceability
 ```

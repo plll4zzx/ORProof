@@ -15,6 +15,33 @@ from frontends.program_text import parse
 
 REPORT = "orproof.task-report.v1"
 ROLES = ("problem", "instance", "contract", "analysis", "program", "library")
+_STRUCTURE = frozenset(ROLES) | frozenset("""
+    imports schema editable units transforms changes change target trace inspect transfer
+    candidate map replay run report compiled task_ref revision_ref history execution proof
+    task base patch edits node expression body procedures path sha256 parameters decisions
+    assumptions constraints direction objective guarantees reference columns order rows
+    scenarios coverage clauses rules limits arguments quantifier source point coefficients
+""".split())
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, json.dumps(dict(status="rejected", diagnostic=dict(
+            code="E_ARGUMENT", path="/arguments", redacted=True)))+"\n")
+
+
+def _public_path(exc):
+    # An unknown field may itself be sensitive. Never retain that key, even when
+    # its spelling happens to be another valid structural name.
+    parts = exc.path.split("/")[1:]
+    if exc.code in ("E_UNKNOWN", "E_DUPLICATE"):
+        parts = parts[:-1]
+    safe = []
+    for part in parts:
+        if part not in _STRUCTURE and not re.fullmatch(r"0|[1-9][0-9]{0,5}", part):
+            break
+        safe.append(part)
+    return "/"+"/".join(safe)
 
 
 def source(root, role, ref):
@@ -137,7 +164,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _Parser(description=__doc__)
     parser.add_argument("op", choices=("compile", "run", "replay", "transfer", "inspect"))
     parser.add_argument("task", type=Path, help="host-supplied declaration")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="host-supplied import directory")
@@ -211,10 +238,11 @@ def main(argv=None):
             if "projection" in row:
                 result["projection"] = row["projection"]
     except Diagnostic as exc:
-        print(json.dumps(dict(status="rejected", diagnostic=exc.record())))
+        print(json.dumps(dict(status="rejected", diagnostic=dict(
+            code=exc.code, path=_public_path(exc), redacted=True))))
         return 1
     except (OSError, ValueError, RuntimeError, TimeoutExpired, RecursionError) as exc:
-        print(json.dumps(dict(status="open", error=str(exc))))
+        print(json.dumps(dict(status="open", error=type(exc).__name__)))
         return 1
     print(json.dumps(result))
     return 0

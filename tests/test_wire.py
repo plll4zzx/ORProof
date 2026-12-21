@@ -1,5 +1,5 @@
 """M1 S16. Exercise actual command boundaries and check failure before side effects."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
 from io import BytesIO, StringIO
 import json
@@ -68,6 +68,47 @@ class Boundary(TestCase):
         self.assertLess(MODULE.parse("-"+"1"*INTEGER_DIGITS, "/x"), 0)
         with self.assertRaisesRegex(Diagnostic, "E_BUDGET"):
             MODULE.parse("-"+"1"*(INTEGER_DIGITS+1), "/x")
+
+    def test_task_rejections_hide_input_paths_and_fields(self):
+        marker = "ORProof_Source_Private_58240"
+        private = self.root/(marker+".json")
+
+        def observe(*args, exit_code=1):
+            out, err = StringIO(), StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                if exit_code == 2:
+                    with self.assertRaises(SystemExit) as failure:
+                        task.main(args)
+                    self.assertEqual(failure.exception.code, exit_code)
+                else:
+                    self.assertEqual(task.main(args), exit_code)
+            raw = err.getvalue() if exit_code == 2 else out.getvalue()
+            self.assertEqual(out.getvalue() if exit_code == 2 else err.getvalue(), "")
+            self.assertNotIn(marker, raw)
+            self.assertNotIn(str(self.root).replace("\\","\\\\"), raw)
+            self.assertFalse(self.out.exists())
+            return json.loads(raw)
+
+        command = ["run",str(private),"--report",str(self.out),"--root",str(ROOT)]
+        self.assertEqual(observe(*command),dict(status="open",error="FileNotFoundError"))
+        self.assertEqual(observe(*command,"--"+marker,exit_code=2)["diagnostic"]["code"],"E_ARGUMENT")
+        original = load(self.src)
+        for data, code, path in (
+                (json.dumps(dict(original, **{marker:42})), "E_UNKNOWN", "/"),
+                (json.dumps(dict(original, schema=marker)), "E_SCHEMA", "/schema"),
+                ('{"'+marker+'":0,"'+marker+'":1}', "E_DUPLICATE", "/task"),
+                (json.dumps(dict(original,imports=dict(original["imports"], **{marker:1}))),
+                 "E_UNKNOWN", "/imports")):
+            private.write_text(data, encoding="utf8")
+            row = observe(*command)
+            self.assertEqual(row, dict(status="rejected",diagnostic=dict(code=code,path=path,redacted=True)))
+        private.write_bytes(self.src.read_bytes())
+        with patch.object(task, "execute", side_effect=RuntimeError(marker)):
+            self.assertEqual(observe(*command), dict(status="open",error="RuntimeError"))
+        # A trusted in-process caller still receives the original location.
+        with self.assertRaises(Diagnostic) as issue:
+            task.compile_task(ROOT,dict(original,**{marker:42}))
+        self.assertEqual(issue.exception.path,"/"+marker)
 
     def test_file_roles_before_dispatch(self):
         data = self.root/"large.json"

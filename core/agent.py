@@ -17,6 +17,47 @@ from core.synthesis.inspection import compare, goals, inspect_sites, signatures
 SCHEMA = "orproof.agent.v1"
 MAX_BYTES, MAX_DEPTH, MAX_NODES = FRAME.size, FRAME.depth, FRAME.nodes
 DIAGNOSTICS = 64
+# Paths can contain arbitrary user keys, including keys in malformed JSON.
+# Keep structural locations only. Never use a submitted name as a log label.
+_LOCATION_FIELDS = frozenset("""
+    schema op cursor revision task base head patch edits node expression body procedures
+    params result requires ensures decreases name reads writes command state report request
+    index case limits mode ticket goal digest checks submissions revisions rules controls
+    reason status type value args arguments statements observation condition domains
+    selector contract reference analysis data program input output actions problem
+    arguments policy permissions proposal plan weights right left method splits attempts
+    kind parent operation checkpoint writable budget
+""".split())
+
+
+def _location(path):
+    if path in ("", "/"):
+        return path
+    if not path.startswith("/"):
+        return None
+    for field in path[1:].split("/"):
+        if field in _LOCATION_FIELDS:
+            continue
+        if not (field.isascii() and field.isdigit() and len(field) <= len(str(MAX_NODES))
+                and int(field) <= MAX_NODES and str(int(field)) == field):
+            return None
+    return path
+
+
+def _summary(value):
+    # Only type tags from the public vocabulary can be copied verbatim.
+    if type(value) is str and value in ("Bool", "Nat", "Int", "Rat"):
+        return value
+    return {str:"string", bool:"boolean", int:"integer", list:"array", dict:"object",
+            type(None):"null"}.get(type(value), "redacted")
+
+
+def public_diagnostic(exc):
+    """Only expose protocol fields, never request values, exception text or host paths."""
+    return dict(code=exc.code, path=_location(exc.path),
+                expected=_summary(exc.expected), actual=_summary(exc.actual))
+
+
 REQUESTS = {
     **research.REQUESTS,
     "research_report": (("ref",), ()),
@@ -279,6 +320,7 @@ class Workspace:
     def _reject(self, data, exc):
         rev = self._versions[self._head]
         pointer = getattr(exc, "patch_path", exc.path if exc.path.startswith("/patch") else None)
+        pointer = _location(pointer) if pointer else None
         editable = sorted(self._writable)
         if pointer is None and type(data) is dict and data.get("op") == "apply":
             patch = data.get("patch")
@@ -298,11 +340,13 @@ class Workspace:
                 name = edit.get("node") if type(edit) is dict else None
                 if type(name) is str and name in self._writable:
                     editable = [name]
-        goal = identity("agent-rejection.v1", [self._cursor, data, exc.record()])
-        row = dict(schema="orproof.diagnostic.v1", task=self._task.id, revision=rev.id,
-                   status="rejected", scope="request", goal=goal, source=exc.path,
+        # The session cursor and ordinal identify this rejection without hashing a secret.
+        goal = identity("agent-rejection.v2", [self._cursor, self._rejected])
+        diagnostic = public_diagnostic(exc)
+        row = dict(schema="orproof.diagnostic.v2", task=self._task.id, revision=rev.id,
+                   status="rejected", scope="request", goal=goal, source=diagnostic["path"],
                    pointer=pointer, editable=editable, dependencies=self._dependencies(rev),
-                   request=data, **exc.record())
+                   **diagnostic)
         self._rejected += 1
         self._failures.append(row)
         return dict(diagnostic=row)

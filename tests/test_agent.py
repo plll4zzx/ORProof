@@ -5,6 +5,8 @@ from io import BytesIO, StringIO
 import json
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from core.agent import MAX_BYTES, SCHEMA, Workspace
@@ -47,7 +49,7 @@ class Agent(TestCase):
             self.assertEqual(report[key], current[key])
         diagnostic = report["result"]["diagnostic"]
         self.assertEqual(diagnostic["code"], code)
-        self.assertEqual(diagnostic["schema"], "orproof.diagnostic.v1")
+        self.assertEqual(diagnostic["schema"], "orproof.diagnostic.v2")
         return diagnostic
 
     def test_dynamic_context_and_goal_sources(self):
@@ -150,7 +152,8 @@ class Agent(TestCase):
         self.assertEqual(issue["source"], "/body/9/4/3/4/2")
         self.assertEqual(issue["pointer"], "/patch/edits/2/expression/2")
         self.assertEqual(issue["editable"], ["preference"])
-        correction = deepcopy(issue["request"])
+        self.assertNotIn("request", issue)
+        correction = deepcopy(request)
         path = issue["pointer"].split("/")[1:]
         target = correction
         for k in path[:-1]:
@@ -190,7 +193,7 @@ class Agent(TestCase):
                       decreases=None, body=[["return", ["at", "p", 0]]])
         req = submit(start, fill("helpers", [helper]), fill("setup", [["call", "x", "Read", []]]))
         error = host.handle(req)["result"]["diagnostic"]
-        self.assertEqual((error["code"], error["actual"]), ("E_PERMISSION", "p"))
+        self.assertEqual((error["code"], error["actual"]), ("E_PERMISSION", "string"))
         self.assertEqual(error["pointer"], "/patch/edits/1/body/0")
         helper["body"] = [["return", "n"]]
         self.assertEqual(host.handle(req)["status"], "ok")
@@ -208,6 +211,54 @@ class Agent(TestCase):
         restored = other.handle(undo(again))
         self.assertEqual(restored["head"], start["head"])
         self.assertEqual(other.handle(submit(restored, score(0)))["status"], "rejected")
+
+    def test_rejected_data_never_enters_diagnostics_history_or_explain(self):
+        marker = "ORPROOF_SYNTHETIC_DATA_497185"
+        requests = [
+            message("inspect", private_note=marker),
+            message("inspect", **{marker: True}),
+            message(marker),
+            message("inspect", revision=marker),
+            submit(self.seed, score(marker)),
+            submit(self.seed, score({"name":marker})),
+            ('{"'+marker+'":0,"'+marker+'":1}').encode(),
+        ]
+        ids = set()
+        for request in requests:
+            row = self.send(request)
+            self.assertEqual(row["status"], "rejected")
+            failure = row["result"]["diagnostic"]
+            self.assertNotIn("request", failure)
+            self.assertNotIn(marker, json.dumps(row))
+            ids.add(failure["goal"])
+            detail = self.send(message("explain", revision=row["head"], goal=failure["goal"]))
+            self.assertEqual(detail["result"]["diagnostic"], failure)
+            self.assertNotIn(marker, json.dumps(detail))
+        history = self.send(message("history"))
+        self.assertEqual(len(ids), len(requests))
+        self.assertEqual(history["result"]["rejected"], len(requests))
+        self.assertNotIn(marker, json.dumps(history))
+        self.assertEqual(self.send(message("inspect")), self.seed)
+
+    def test_host_failures_hide_private_paths_and_arguments(self):
+        marker = "ORPROOF_SYNTHETIC_PRIVATE_PATH_92870"
+        with TemporaryDirectory() as tmp:
+            source = str(Path(tmp)/(marker+".json"))
+            state = Path(tmp)/"unused.sqlite"
+            for module, args in (
+                    ("agent", ["--problem",source]),
+                    ("branch_agent", [source,"--proposal",source,"--policy",source])):
+                for extra, expected in (([],1), (["--"+marker],2)):
+                    with self.subTest(module=module, exit=expected):
+                        cmd = [sys.executable,"-B","-X","utf8","-m","frontends."+module,
+                               *args,"--state",str(state),*extra]
+                        proc = subprocess.run(cmd,capture_output=True,timeout=60,cwd=ROOT)
+                        self.assertEqual(proc.returncode, expected)
+                        self.assertNotIn(marker.encode(),proc.stdout+proc.stderr)
+                        self.assertNotIn(tmp.encode(),proc.stdout+proc.stderr)
+                        if expected == 2:
+                            self.assertEqual(json.loads(proc.stderr)["diagnostic"]["code"], "E_ARGUMENT")
+                        self.assertFalse(state.exists())
 
     def test_bad_frames_do_not_pollute_stream(self):
         valid = json.dumps(message("inspect")).encode()+b"\n"

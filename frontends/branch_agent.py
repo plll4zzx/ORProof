@@ -1,5 +1,4 @@
 """Serve constrained, replayable edits on one host-owned integer branch contract."""
-import argparse
 from copy import copy, deepcopy
 from dataclasses import dataclass, replace
 import json
@@ -9,7 +8,7 @@ from subprocess import TimeoutExpired
 import sys
 from threading import Lock
 
-from core.agent import MAX_BYTES, SCHEMA, _decode
+from core.agent import MAX_BYTES, SCHEMA, _decode, public_diagnostic
 from core.math import Diagnostic, fields, identity
 from core.mps import fingerprint
 from core.semantics import reify
@@ -19,7 +18,7 @@ from core.verified_journal import VerifiedJournal, checkpoint
 from formal import kernel
 from formal.branch_bound import certify
 from formal.branch_cache import Session
-from frontends.agent import serve
+from frontends.agent import AgentParser, serve
 from frontends.mps import read_file, record, registered
 
 WRITES = ("apply", "check", "undo")
@@ -170,7 +169,7 @@ class BranchWorkspace:
                 result = self._dispatch(_decode(line))
                 status = "ok"
             except Diagnostic as exc:
-                status, result = "rejected", dict(diagnostic=exc.record())
+                status, result = "rejected", dict(diagnostic=public_diagnostic(exc))
             except (TimeoutExpired, RuntimeError, OSError, ValueError, RecursionError) as exc:
                 status, result = "open", dict(diagnostic=dict(code="E_INTERRUPTED", path="",
                                                             actual=type(exc).__name__))
@@ -185,7 +184,7 @@ class BranchWorkspace:
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = AgentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("source", type=Path, nargs="?")
     source.add_argument("--p0033", type=Path)
@@ -200,10 +199,10 @@ def main(argv=None):
         workspace = BranchWorkspace(raw, record(args.proposal), record(args.policy), args.state,
                                     recipe=read_file(args.plan) if args.plan else None, expected=args.expect_state)
     except Diagnostic as exc:
-        print(json.dumps(dict(status="rejected", diagnostic=exc.record())))
+        print(json.dumps(dict(status="rejected", diagnostic=public_diagnostic(exc))))
         return 1
     except (TimeoutExpired, OSError, RuntimeError, ValueError) as exc:
-        print(json.dumps(dict(status="open", error=str(exc))))
+        print(json.dumps(dict(status="open", error=type(exc).__name__)))
         return 1
     serve(workspace, sys.stdin.buffer, sys.stdout)
     return 0

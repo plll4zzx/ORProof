@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from core.agent import MAX_BYTES, SCHEMA, Workspace
+from core.agent import MAX_BYTES, SCHEMA, Workspace, public_diagnostic
 from core.agent_worker import bind
 from core.knowledge import Catalog
 from core.math import Diagnostic
@@ -74,8 +74,15 @@ def serve(workspace, stream, output):
               file=output, flush=True)
 
 
+class AgentParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse's default error may echo a filename or an entire private argument.
+        self.exit(2, json.dumps(dict(status="invalid_host", diagnostic=dict(
+            code="E_ARGUMENT", path="/arguments")))+"\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = AgentParser(description=__doc__)
     parser.add_argument("--problem", type=Path)
     parser.add_argument("--contract", type=Path)
     parser.add_argument("--analysis", type=Path)
@@ -95,8 +102,8 @@ def main():
     args = parser.parse_args()
     try:
         workspace = create(args)
-    except (Diagnostic, OSError, UnicodeError, RecursionError) as exc:
-        error = exc.record() if isinstance(exc, Diagnostic) else dict(code="E_HOST", detail=str(exc))
+    except (OSError, ValueError, RecursionError) as exc:
+        error = public_diagnostic(exc) if isinstance(exc, Diagnostic) else dict(code="E_HOST", detail=type(exc).__name__)
         print(json.dumps(dict(schema=SCHEMA, status="invalid_host", diagnostic=error)))
         return 1
     serve(workspace, sys.stdin.buffer, sys.stdout)

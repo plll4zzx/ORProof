@@ -30,6 +30,23 @@ def connect(args):
             process.stdin.close()
 
 
+def check_repair(start, leaf, diagnostic, weights):
+    # Public diagnostics disclose types, never a model-dependent dimension.
+    if (diagnostic.get("code"), diagnostic.get("path")) != ("E_CORRESPONDENCE", "/patch/weights"):
+        raise RuntimeError("unexpected rejection of weight edit")
+    path = leaf["path"]
+    if not path or path[-1] not in "LR":
+        raise RuntimeError("expected a child of a known split")
+    side = "left" if path[-1] == "L" else "right"
+    actions = start["result"]["request"]["actions"]
+    matches = [(i, a) for i, a in enumerate(actions) if a["path"] == path[:-1]]
+    if len(matches) != 1 or leaf["source"] != f"/request/actions/{matches[0][0]}/{side}":
+        raise RuntimeError("inconsistent leaf source")
+    seed = matches[0][1][side]
+    if type(seed) is not list or type(weights) is not list or len(seed) != len(weights):
+        raise RuntimeError("wrong repair dimension")
+
+
 def run(send, weights):
     start = send("inspect")
     leaf, = [g for g in start["obligations"] if any(
@@ -38,9 +55,7 @@ def run(send, weights):
     failed = send("apply", start, patch=patch)
     if failed["status"] != "rejected" or failed["head"] != start["head"]:
         raise RuntimeError("bad dimensions must preserve the current proof")
-    diagnostic = failed["result"]["diagnostic"]
-    if diagnostic["path"] != "/patch/weights" or diagnostic["expected"] != len(weights):
-        raise RuntimeError(diagnostic)
+    check_repair(start, leaf, failed["result"]["diagnostic"], weights)
     repaired = send("apply", failed, patch=dict(patch, weights=weights))
     if repaired["status"] != "ok" or repaired["bound"] == start["bound"]:
         raise RuntimeError("expected a stronger checked bound")
