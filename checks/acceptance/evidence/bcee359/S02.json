@@ -1,0 +1,77 @@
+{
+  "acceptance": "open",
+  "checker": "de7a478692558078d60c419b1ead9d11461960127e7a2807a3a5206d853436a8",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S02",
+  "effects": {
+    "external_calls": 9,
+    "file_write_requests": 35,
+    "journal_connections": 0,
+    "other_databases": 0
+  },
+  "elapsed_ns": 19750000000,
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "result": {
+    "independent": [
+      "accepted",
+      [
+        "propext"
+      ]
+    ],
+    "negative": {
+      "direct": [
+        "forbidden_axiom",
+        [
+          "externalBound"
+        ]
+      ],
+      "duplicate": [
+        "incomplete_audit",
+        []
+      ],
+      "indirect": [
+        "forbidden_axiom",
+        [
+          "externalBound"
+        ]
+      ],
+      "missing": [
+        "incomplete_audit",
+        []
+      ],
+      "placeholder": [
+        "forbidden_axiom",
+        [
+          "sorryAx"
+        ]
+      ]
+    },
+    "positive": [
+      "accepted",
+      []
+    ]
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "\u771f\u5b9e Lean \u6a21\u5757\u7684\u58f0\u660e\u6e05\u5355\u3001\u516c\u7406\u4f9d\u8d56\u53ca\u4f20\u9012\u95ed\u5305",
+  "tests": {
+    "tests.test_audit.Audit.test_exact_declarations_and_dependencies": "passed",
+    "tests.test_audit.Audit.test_guarded_result_requires_bound_audit": "passed",
+    "tests.test_audit.Audit.test_invalid_audit_does_not_enter_cache": "passed",
+    "tests.test_audit.Audit.test_kernel_policy": "passed",
+    "tests.test_audit.Audit.test_only_matching_exit_can_authorize_result": "passed",
+    "tests.test_audit.Audit.test_same_policy_for_transport_and_shipping": "passed",
+    "tests.test_backend_gate.ModuleGate.test_exact_names_and_trusted_status_vocabulary": "passed",
+    "tests.test_backend_gate.ModuleGate.test_kernel_positive_and_open_remain_distinct": "passed",
+    "tests.test_m1.Review.test_transitive_axiom_policy": "passed"
+  },
+  "timestamp": "2026-12-21T15:13:25.258423+00:00",
+  "toolchain": "4.19.0",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

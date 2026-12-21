@@ -1,0 +1,154 @@
+{
+  "acceptance": "open",
+  "checker": "284761570bb28272574e8b16caf86d019aa4a3cfc0d044cbc6361ab693e244e5",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S12",
+  "cpu_ns": 812500000,
+  "effects": {
+    "external_calls": 0,
+    "file_write_requests": 0,
+    "journal_connections": 0,
+    "other_databases": 0
+  },
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "result": {
+    "independent": {
+      "generated": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "no_proof": true,
+      "points": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "revision_unchanged": true,
+      "same_commitment": true
+    },
+    "negative": {
+      "base": [
+        "E_STALE",
+        "/change/base"
+      ],
+      "budget": [
+        "E_UNKNOWN",
+        "/change/budget"
+      ],
+      "contract": [
+        "E_UNKNOWN",
+        "/change/contract"
+      ],
+      "guarantees": [
+        "E_UNKNOWN",
+        "/change/guarantees"
+      ],
+      "hard_goal": [
+        "E_PERMISSION",
+        "/patch/edits/0/node"
+      ],
+      "judge": [
+        "E_UNKNOWN",
+        "/change/judge"
+      ],
+      "program_judge": [
+        "E_UNKNOWN",
+        "/program/judge"
+      ],
+      "program_max_reads": [
+        "E_UNKNOWN",
+        "/program/max_reads"
+      ],
+      "program_release": [
+        "E_UNKNOWN",
+        "/program/release"
+      ],
+      "program_variables": [
+        "E_UNKNOWN",
+        "/program/variables"
+      ],
+      "status": [
+        "E_UNKNOWN",
+        "/change/status"
+      ],
+      "submitted": [
+        "E_BUDGET",
+        "/commitments/max_reads"
+      ],
+      "synthesized": [
+        "E_BUDGET",
+        "/commitments/max_reads"
+      ],
+      "task": [
+        "E_SCOPE",
+        "/change/task"
+      ],
+      "violation": [
+        "E_CORRESPONDENCE",
+        "/program/scenarios/0"
+      ]
+    },
+    "positive": {
+      "budget": 2,
+      "permission": "withheld",
+      "stages": [
+        0,
+        1,
+        2
+      ],
+      "status": "feasible",
+      "synthesized": "feasible"
+    }
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "\u80cc\u5305\u4fee\u8ba2\u3001\u5e93\u5b58\u7b56\u7565\u63d0\u4ea4\u4e0e\u5408\u6210\u7684\u76ee\u6807\u3001\u786c\u7ea6\u675f\u3001\u8bfb\u9884\u7b97\u548c\u88c1\u5224\u6743\u9650",
+  "tests": {
+    "tests.test_branch_agent.Protocol.test_locked_contract_stale_and_interruption": "passed",
+    "tests.test_recourse.RecourseTests.test_authority_and_budget_not_chosen_by_program": "passed",
+    "tests.test_recourse.RecourseTests.test_replay_binds_schedule_even_with_same_actions": "passed"
+  },
+  "timestamp": "2026-12-21T15:15:21.388353+00:00",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

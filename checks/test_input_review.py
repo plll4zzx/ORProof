@@ -11,10 +11,18 @@ from .acceptance import candidate, decision, migration
 
 COMBINED = "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452"
 CONTROLS = {
-    "S06": "e734ebcaaa682e44a9afb5812f844761f9de054816e81a84b85aceaaf6408511",
-    "S08": "f318faafce0a16b42f0f0f43775bb726ece792eb6c104b3d209a5b8cf8f49a56",
-    "S21": "af7abdb1d5167d80e378c7ff75eb7d7b57d06fe97c782f23db1e9922ab074b96",
-    "S24": "5e81dbf1fe4717bdabff7507e0a0a44ed5d993bde9a3f8734cf6d5bbad5e356b"
+    "S01": "98027a9af578ff7d131cafb28a1a08b63b395fdd16017540c2945dc4ae62da9f",
+    "S02": "4008878ab880ceba815f29c41894d85268cbce10567b10b70390161d47e5f99f",
+    "S04": "5ea43c7d7d46ba5238caf91ad6448df37a4e78a230a0b05ac7304d257fbf01ee",
+    "S05": "cde5d2971fdb09c6a1528dc79b5e5ba956d11d715a81c0fcfc5279761fb51557",
+    "S06": "5ae128a86839bebf4c524a01344b0b1a4f6703e3d5d2e5f6c3a80b02373bbac1",
+    "S07": "da480b07333e3dae73e7ab766f652ebba2bd7451c403484e145fe610c1e2c987",
+    "S08": "ec8a0cd4312109f494ac12e213d363551329beac6c1580cc1c883cb2512d1f31",
+    "S12": "4546034392e2d62234aa10ca35a704284db7caefc18558228bed3782cd85363d",
+    "S18": "da0728c9d820c430f7aff4ea0fa07372a3d3fa4965df8406e7786ff3fe80a781",
+    "S21": "4ed62eee08de9da07911b1e51062207656b3474c90787b611b1034e5e4880343",
+    "S24": "7a6d85a4d11e743fa0d20185f83491c2b8000811c99492f7beddad68a37699b8",
+    "S34": "3127043d6cf4022f5e8425395b816a5e1999691ada1b29a2cf96c6f290e8b504"
 }
 
 
@@ -166,7 +174,8 @@ class InputReview(unittest.TestCase):
         suite = [(k,base/(k+".json"),v) for k,v in CONTROLS.items()]
         result = input_ledger.populate(sheet,path,pin,base,audit=audit,suite=suite)
         self.assertEqual({k for k,v in result["items"].items() if v["status"]=="PASSED"},
-                         {"S06","S08","S13","S16","S21","S24","S35"})
+                         {"S01","S02","S04","S05","S06","S07","S08","S12","S13","S16",
+                          "S18","S21","S24","S34","S35"})
         self.assertIsNone(result["binding"]["regression"])
         for duplicate in (suite[:1]*2,[("S08",suite[0][1],suite[0][2])]):
             with self.assertRaisesRegex(ValueError,"wrong suite"):
@@ -180,10 +189,35 @@ class InputReview(unittest.TestCase):
         tree = migration._read(migration.CLIENT_FIX)
         tests = json.loads(tree["checks/m1.json"])["safety"]
         edits = {
+            "S01":[lambda r:r["result"]["positive"]["solution"].update(value=14),
+                   lambda r:r["result"]["negative"].update(source_guard="accepted"),
+                   lambda r:r["result"]["positive"]["declared"].remove("reviewBinding")],
+            "S02":[lambda r:r["result"]["negative"].update(indirect=["accepted",[]]),
+                   lambda r:r["result"]["negative"].update(missing=["accepted",[]]),
+                   lambda r:r.update(toolchain="wrong")],
+            "S04":[lambda r:r["result"]["negative"].update(second="second"),
+                   lambda r:r["result"]["positive"]["reused"].append("first"),
+                   lambda r:r["result"]["independent"].update(same_nodes=False)],
+            "S05":[lambda r:r["result"]["negative"]["forged"].append("accepted"),
+                   lambda r:r["result"]["negative"]["timeout"][3].append("first"),
+                   lambda r:r["result"]["independent"].update(real_false_bound="accepted")],
             "S06":[lambda r:r["rows"]["AB"]["negative"].pop(),
                    lambda r:r["rows"]["BC"]["independent"]["rules"][1].pop()],
+            "S07":[lambda r:r["result"]["positive"].update(fraction=[3,11]),
+                   lambda r:r["result"]["negative"].update(rounded=["accepted",""]),
+                   lambda r:r["result"]["independent"].update(rebound=[True,False])],
             "S08":[lambda r:r["rows"]["AB"]["positive"][1].update(feasible=True),
                    lambda r:r["rows"]["BC"].update(independent=0)],
+            "S12":[lambda r:r["result"]["positive"].update(permission="approved"),
+                   lambda r:r["result"]["negative"].pop("judge"),
+                   lambda r:r["result"]["independent"].update(no_proof=False)],
+            "S18":[lambda r:r["result"]["negative"].update(spawn="allowed"),
+                   lambda r:r["result"]["positive"]["limits"].pop(),
+                   lambda r:r["result"]["independent"].update(terminated=False),
+                   lambda r:r["effects"].update(pipe_writers=0)],
+            "S34":[lambda r:r["result"]["positive"].update(fixed="proved"),
+                   lambda r:r.update(report_id=r["fixed_id"]),
+                   lambda r:r["result"]["negative"].update(source="accepted")],
             "S21":[lambda r:r["rows"]["pack"]["denials"].update(expired="accepted"),
                    lambda r:r["rows"]["schedule"]["fields"].append("/extra"),
                    lambda r:r["effects"].update(writes=1)],
@@ -191,6 +225,8 @@ class InputReview(unittest.TestCase):
                    lambda r:r["agent"]["leaks"].update(journal=True),
                    lambda r:r["tasks"]["cases"]["field"].update(report=True),
                    lambda r:r["agent"].update(recovered=False)]}
+        self.assertEqual(set(edits),set(CONTROLS))
+        self.assertEqual(set(suite_review.PROBES),set(CONTROLS))
         for key,pin in CONTROLS.items():
             original = decision._read(base/(key+".json"),pin)
             binding = dict(commit=migration.CLIENT_FIX,version=original["version"],receipt=COMBINED)

@@ -1,0 +1,71 @@
+{
+  "acceptance": "open",
+  "checker": "de7a478692558078d60c419b1ead9d11461960127e7a2807a3a5206d853436a8",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S01",
+  "effects": {
+    "external_calls": 7,
+    "file_write_requests": 20,
+    "journal_connections": 0,
+    "other_databases": 0
+  },
+  "elapsed_ns": 36453000000,
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "result": {
+    "independent": {
+      "allowed": true,
+      "points": 121
+    },
+    "negative": {
+      "changed_unit": "accepted",
+      "source_error": true,
+      "source_guard": "open",
+      "type_error": true,
+      "weak_claim": "open"
+    },
+    "positive": {
+      "declared": [
+        "ORProof.Semantics.bound",
+        "ORProof.Semantics.certify",
+        "ORProof.Semantics.correspondence",
+        "ORProof.Semantics.coverage",
+        "ORProof.Semantics.reuseLower",
+        "ORProof.Semantics.runOptimal",
+        "agreesNow",
+        "meaningNow",
+        "originalNow",
+        "proposalNow",
+        "requestedNow",
+        "reviewBinding",
+        "reviewClaim",
+        "reviewRequest",
+        "sameNow"
+      ],
+      "solution": {
+        "point": [
+          5,
+          0
+        ],
+        "value": 15
+      },
+      "status": "accepted"
+    }
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "\u6709\u9650\u751f\u4ea7\u6a21\u578b\u7684\u539f\u59cb\u8f93\u5165\u3001\u7f16\u8bd1\u5b9e\u4f8b\u3001\u6700\u4f18\u70b9\u4e0e\u8bf7\u6c42\u58f0\u660e",
+  "tests": {
+    "tests.test_revision.RevisionTests.test_source_reconstruction_rejects_consistent_but_wrong_host_translation": "passed",
+    "tests.test_semantics.KernelCorrespondence.test_independent_kernel": "passed",
+    "tests.test_structures.StructureTests.test_existence_is_not_a_solver": "passed"
+  },
+  "timestamp": "2026-12-21T15:12:42.550886+00:00",
+  "toolchain": "4.19.0",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

@@ -173,6 +173,58 @@ def scenario_item(record,artifact,pin,binding,names):
                 security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
 
 
+def control_item(record,artifact,pin,binding,names):
+    key = record["control"]
+    suite_review.verify(key,record,binding,names)
+    probe = suite_review.PROBES[key]
+    command,scope = record["command"],probe.SCOPE[key]
+    expected = probe.expected(key)
+    effects = record["effects"]
+    # Each control also checks the full set of audit categories before reaching this point.
+    expected_io = {
+        "S01":(20,7), "S02":(35,9), "S04":(40,24), "S05":(20,28),
+        "S07":(0,0), "S12":(0,0), "S18":(0,2), "S34":(20,16)
+    }
+    writes,calls = expected_io[key]
+    clock = "cpu_ns" if "cpu_ns" in record else "elapsed_ns"
+    def observed(label,target,actual):
+        return dict(command=command,input=label,expected=encode(target),actual=encode(actual),artifact=pin,
+                    writes=str(effects["file_write_requests"]),external_calls=str(effects["external_calls"]),
+                    cost=str(record[clock])+" "+clock+"，独立检查合计，不含已登记测试")
+    observations = dict(
+        applicability=dict(command=command,input=key+" M1",expected=scope,actual=record["scope"],artifact=pin),
+        registered=observed("同版登记测试",dict.fromkeys(names,"passed"),record["tests"]),
+        effects=observed("宿主 Python 审计的文件写请求和外部调用",[writes,calls],
+                         [effects["file_write_requests"],effects["external_calls"]]))
+    for part in ("positive","negative","independent"):
+        observations[part] = observed(scope,expected[part],record["result"][part])
+    reason,trust = {
+        "S01":("独立枚举最优点并让 Lean 绑定原文、最优命题和请求，单位替换及弱化声明均被识别",
+               "额外检查由复核端提供，未证明任意输入解码和生成过程"),
+        "S02":("直接与间接未授权公理、占位证明和审计清单缺失或重复均被拒绝",
+               "依赖冻结工具链、Lean 内核和宿主声明清单"),
+        "S04":("撤回后独立备选证明保留，恢复后须重验受影响目标，结果与冷核验相同",
+               "只覆盖当前进程的连续修订会话和登记的撤回用例"),
+        "S05":("错误命题无法闭合，超时、伪造响应、审计不符与受损缓存不能授权复用",
+               "实际错误命题交给 Lean，传输故障和后端超时采用注入"),
+        "S07":("精确分数计算成立，域、方向、单位、近似值和旧回执错误被识别",
+               "覆盖有限整数和有理数语义，不证明外部物理单位和浮点误差界"),
+        "S12":("搜索与提交都服从冻结的读预算和目标，篡改任务、硬保证或裁判权限被拒绝",
+               "信任宿主提供任务、信息和时点，限于背包修订及库存策略"),
+        "S18":("隔离解释器仅获准读入指定输入，环境、进程、文件及网络限制生效，超时后已回收",
+               "依赖 Linux 的挂载、资源与系统调用限制。Lean 独立进程由已登记用例覆盖"),
+        "S34":("两个独立源码副本重放覆盖模型的固定与搜索结果，归档字段替换被拒绝",
+               "同一机型和固定工具链内重放，尚未验证跨平台一致性"),
+    }[key]
+    security = dict(subject="local review process",data_class="synthetic",capabilities=scope,
+                    policy=record["checker"],snapshot=encode(dict(commit=binding["commit"],receipt=binding["receipt"])),
+                    timestamp=record["timestamp"],recovery="另取干净源码与原始输入，重新核验",
+                    invalidation="输入、策略、依赖、合并回执或检查程序变动后重验",
+                    redaction="只保存合成任务、核验结果、标识及统计，不保存子进程原始诊断")
+    return dict(status="PASSED",scope=scope,reviewer=probe.__name__,reason=reason,trust=trust,
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
 def populate(sheet, evidence, pin, base, *, audit=None, suite=()):
     binding = sheet["binding"]
     commit = binding["commit"]
@@ -217,7 +269,8 @@ def populate(sheet, evidence, pin, base, *, audit=None, suite=()):
                          registry["safety"]["S35"],client_repair=client)
         decision._check_item(base.resolve(),"S35",dict(kind="safety",mandatory=True),row)
         result["items"]["S35"] = row
-    builders = dict(S21=admission_item,S24=redaction_item,S06=scenario_item,S08=scenario_item)
+    builders = dict.fromkeys(suite_review.PROBES,control_item)
+    builders.update(S21=admission_item,S24=redaction_item,S06=scenario_item,S08=scenario_item)
     for key,path,anchor in suite:
         require(client and key in builders and result["items"][key]["status"]=="PENDING","wrong suite slot")
         name = Path(path).resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()

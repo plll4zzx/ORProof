@@ -1,0 +1,80 @@
+{
+  "acceptance": "open",
+  "checker": "de7a478692558078d60c419b1ead9d11461960127e7a2807a3a5206d853436a8",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S05",
+  "effects": {
+    "external_calls": 28,
+    "file_write_requests": 20,
+    "journal_connections": 0,
+    "other_databases": 0
+  },
+  "elapsed_ns": 38234000000,
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "result": {
+    "independent": {
+      "corrupted": "invalid_evidence",
+      "real_false_bound": "open",
+      "retry": []
+    },
+    "negative": {
+      "conflict": [
+        "incomplete",
+        "invalid_evidence",
+        "unknown",
+        []
+      ],
+      "forged": [
+        "incomplete",
+        "invalid_evidence",
+        "unknown",
+        []
+      ],
+      "io": [
+        "incomplete",
+        "backend_error",
+        "unknown",
+        []
+      ],
+      "timeout": [
+        "incomplete",
+        "backend_timeout",
+        "unknown",
+        []
+      ]
+    },
+    "positive": "proved"
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "\u5b9e\u4f8b\u6838\u9a8c\u7684\u5931\u8d25\u3001\u8d85\u65f6\u3001\u8bc1\u636e\u5206\u6b67\u53ca\u5931\u8d25\u540e\u7684\u590d\u7528\u9650\u5236",
+  "tests": {
+    "tests.test_backend_gate.ModuleGate.test_adapter_inventory_has_no_unchecked_runner_calls": "passed",
+    "tests.test_backend_gate.ModuleGate.test_exit_status_and_transport_failure": "passed",
+    "tests.test_backend_gate.ModuleGate.test_invalid_backend_cannot_close_domain_results": "passed",
+    "tests.test_backend_gate.ModuleGate.test_unreadable_output_on_direct_audit_paths": "passed",
+    "tests.test_local_proofs.LocalProofTests.test_interruption_scope_and_report_mutation": "passed",
+    "tests.test_refinement.Refinement.test_timeout_and_forged_receipt": "passed",
+    "tests.test_revocation.AgentEvidence.test_backend_timeout_disables_agent_reuse_until_reproved": "passed",
+    "tests.test_revocation.AgentEvidence.test_cold_failure_and_damaged_live_receipt": "passed",
+    "tests.test_revocation.AgentEvidence.test_forged_backend_report_never_authorizes_reuse": "passed",
+    "tests.test_revocation.AgentEvidence.test_success_without_transcript_fails_cold_audit": "passed",
+    "tests.test_revocation.DependenciesAndReplay.test_batch_rejects_incomplete_audit_and_backend_failures": "passed",
+    "tests.test_revocation.DependenciesAndReplay.test_history_mismatch_is_top_level_conflict": "passed",
+    "tests.test_revocation.DependenciesAndReplay.test_unavailable_sources_and_backend_have_explicit_reasons": "passed",
+    "tests.test_revocation.PathEvidence.test_false_success_cannot_publish_leaf_or_composition": "passed",
+    "tests.test_revocation.PathEvidence.test_inconsistent_composition_keeps_no_new_entries": "passed",
+    "tests.test_revocation.PathEvidence.test_interrupted_path_audit_requires_fresh_module": "passed",
+    "tests.test_revocation.PathEvidence.test_local_lemmas_use_the_same_audit": "passed",
+    "tests.test_revocation.PathEvidence.test_path_cli_reports_backend_failure_without_claim": "passed"
+  },
+  "timestamp": "2026-12-21T15:14:22.014971+00:00",
+  "toolchain": "4.19.0",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

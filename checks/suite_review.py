@@ -6,11 +6,13 @@ import json
 from pathlib import Path
 import re
 
-from . import admission_review, redaction_review, scenario_review
+from . import (admission_review, archive_review, isolation_review, model_review,
+               proof_review, redaction_review, scenario_review)
 from .acceptance import candidate, decision, migration
 from .acceptance.oracle import require
 
-PROBES = {"S06":scenario_review,"S08":scenario_review,"S21":admission_review, "S24":redaction_review}
+PROBES = {key:module for module in (proof_review,scenario_review,model_review,isolation_review,
+                                   admission_review,redaction_review,archive_review) for key in module.COUNT}
 COMMAND = "python -B -X utf8 -m checks.suite_review"
 SCHEMA = "orproof.m1-suite-review.v1"
 
@@ -59,7 +61,7 @@ def main():
     parser.add_argument("--only",nargs="+",choices=sorted(PROBES))
     args = parser.parse_args()
     args.output.mkdir(exist_ok=False)
-    for row in collect(args.suite,dict.fromkeys(args.only or PROBES)):
+    for row in collect(args.suite,dict.fromkeys(args.only or sorted(PROBES))):
         key = row["control"]
         raw = (json.dumps(row,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
         with (args.output/(key+".json")).open("xb") as f:

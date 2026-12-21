@@ -1129,7 +1129,7 @@ python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json
 
 #### 2.64.6 复核规则、信息时点与数据安全
 
-在 `review/m1-bcee359` 分支执行。先按第 2.64.3 节取得 `bcee359` 的两份运行记录、合并记录与运行端输出的合并摘要。[专项入口](../../checks/suite_review.py)先在候选副本中重建合并结果，再为每项独立检查提取一份干净源码。输出目录须尚未存在。Windows 上的 S21 使用 WSL 的 Ubuntu 和系统 Python 读取真实目录句柄，无须启动 Lean。其余三项可用 `--only S06 S08 S24` 单独复核。
+在 `review/m1-bcee359` 分支执行。先按第 2.64.3 节取得 `bcee359` 的两份运行记录、合并记录与运行端输出的合并摘要。[专项入口](../../checks/suite_review.py)先在候选副本中重建合并结果，再为每项独立检查提取一份干净源码。输出目录须尚未存在。Windows 上的 S18、S21 使用 WSL 的 Ubuntu 和系统 Python，S18 另需隔离运行时。两项均不启动 WSL 中的 Lean。S01、S02、S04、S05、S34 使用本机已登记的 Lean 工具链。用 `--only S07 S12` 等参数可单独复核选定条目。每次执行都选用新目录。
 
 ```powershell
 python -B -X utf8 -m checks.suite_review --suite .tools/suite-bcee359 $env:ORPROOF_COMBINE_DIGEST --output .tools/controls-bcee359
@@ -1137,20 +1137,28 @@ python -B -X utf8 -m checks.suite_review --suite .tools/suite-bcee359 $env:ORPRO
 
 | 要求 | 复核范围 |
 | --- | --- |
+| **S01** | 独立枚举生产模型，在 Lean 中以原始输入重建命题，拒绝整体替换单位和弱化声明 |
+| **S02** | 核对直接及传递依赖、占位证明、遗漏与重复审计记录 |
+| **S04** | 撤回共享规则，中断修订后再恢复，核对独立备选证明与冷核验结果 |
+| **S05** | 检查真实错误命题、受损缓存及注入的后端超时、传输失败与伪造回执 |
 | **S06** | 在两份排程模型中逐处删除硬规则，同时重新编译并更新源摘要，检查宿主清单能否识别遗漏 |
+| **S07** | 核对整数域、目标方向、精确分数、量纲及单位变动后的旧回执 |
 | **S08** | 对照能区分与始终不能区分的信号，独立枚举各时点允许采用的行动组合 |
+| **S12** | 核对任务修订和库存策略的预算、硬保证及审批权限 |
+| **S18** | 用真实受限解释器检查只读授权、环境、网络、进程、资源限额和超时回收 |
 | **S21** | 核对调度和背包的来源、用途、时间窗、实例字段与新请求的撤权效果 |
 | **S24** | 检查语义命令、任务命令、工作区与日志的拒绝输出，核对同版受限回执冷重放用例 |
+| **S34** | 在两个独立副本重算加权覆盖的固定与搜索结果，核对源文件和归档替换反例 |
 
-分别保管每项成功输出的 `sha256`。使用同一合并回执生成第 2.64.4 节的空白模板。下列命令从空白模板写入七项复核记录。未核对的条目保持原状。S11、S15 由主入口在复核时独立执行。若只取得部分专项凭据，仅传入对应的 `--suite-review` 参数。
+分别保管每项成功输出的 `sha256`，例如将 S01 的值保存为环境变量 `ORPROOF_S01_SHA256`。使用同一合并回执生成第 2.64.4 节的空白模板。下列命令从空白模板写入十五项复核记录。未核对的条目保持原状。S11、S15 由主入口在复核时独立执行。若只取得部分专项凭据，仅传入对应的 `--suite-review` 参数。
 
 ```powershell
-$controls = @(
-  '--suite-review', 'S06', '.tools/controls-bcee359/S06.json', $env:ORPROOF_S06_SHA256,
-  '--suite-review', 'S08', '.tools/controls-bcee359/S08.json', $env:ORPROOF_S08_SHA256,
-  '--suite-review', 'S21', '.tools/controls-bcee359/S21.json', $env:ORPROOF_S21_SHA256,
-  '--suite-review', 'S24', '.tools/controls-bcee359/S24.json', $env:ORPROOF_S24_SHA256
-)
+$controls = @()
+foreach ($key in 'S01','S02','S04','S05','S06','S07','S08','S12','S18','S21','S24','S34') {
+    $pin = [Environment]::GetEnvironmentVariable("ORPROOF_${key}_SHA256")
+    if (-not $pin) { throw "缺少 $key 的独立摘要" }
+    $controls += @('--suite-review', $key, ".tools/controls-bcee359/$key.json", $pin)
+}
 python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-bcee359.json $env:ORPROOF_AUDIT_REVIEW_SHA256 @controls --output .tools/review-bcee359.json
 ```
 
