@@ -67,6 +67,10 @@ def populate(spec, sheet, report, path, pin):
         same(sheet["items"][key],dict(status="PENDING",reason=""),key+"/already reviewed")
         rule = report["items"][key]
         require(rule["status"]=="PENDING",key+"/existing result")
+        if "gap" in row:
+            require(isinstance(row["gap"],str) and row["gap"].strip(),key+"/empty evidence gap")
+            updated["items"][key]["reason"] = row["gap"]
+            continue
         is_package = rule["kind"]=="package"
         criterion = report["criteria"]["packages" if is_package else "requirements"][key]
         scope = criterion["criterion"].split("|")[-2].strip() if is_package else criterion["source"]["requirement"][1]
@@ -105,5 +109,6 @@ def main(spec):
     verify(spec,record,report)
     pin = write(artifact,record)
     updated = populate(spec,sheet,report,artifact,pin)
-    print(encode(dict(populated=sorted(record["results"]),observations_sha256=pin,
+    pending = sorted(k for k,r in record["results"].items() if "gap" in r)
+    print(encode(dict(populated=sorted(set(record["results"])-set(pending)),pending=pending,observations_sha256=pin,
                       partial_sha256=write(args.output,updated),acceptance="open")))

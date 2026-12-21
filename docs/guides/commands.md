@@ -1247,6 +1247,32 @@ python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools
 
 证据文件的 `facts.pack.programs` 分开记录执行与核验耗时、求解调用次数和复杂度状态。运行时间只用于复核该次执行。对固定容量测得的更新次数不能推出输入位长多项式界。
 
+#### 2.64.11 复核 P3 定理和实现对应
+
+沿用第 2.64.10 节的 `$candidateArgs` 和独立保存的 `ORPROOF_PROGRAM_REVIEW_SHA256`。先运行五个工作包和八条需求所用的登记测试。保管成功退出时的 `sha256` 并设置为 `ORPROOF_THEOREM_TEST_SHA256`。
+
+```powershell
+$theoremItems = 'P3-01 P3-02 P3-03 P3-04 P3-05 R08 R09 R10 R22 R38 R39 R40 R41'.Split(' ')
+python -B -X utf8 -m checks.criteria_tests --items @theoremItems --output .tools/theorem-tests-bcee359.json
+```
+
+[专项入口](../../checks/theorem_review.py)提取干净的候选源码，重新编译双机调度程序，核对实际控制流、任务量词和定理声明。[观察程序](../../checks/theorem_observations.py)还会替换导出文件、撤回引理、删减目标、注入后端超时并尝试重放过期结果。使用新路径保存台账和证据。
+
+```powershell
+python -B -X utf8 -m checks.theorem_review @candidateArgs --review .tools/programs-bcee359.json $env:ORPROOF_PROGRAM_REVIEW_SHA256 --tests .tools/theorem-tests-bcee359.json $env:ORPROOF_THEOREM_TEST_SHA256 --output .tools/theorems-bcee359.json
+```
+
+将 `observations_sha256` 和 `partial_sha256` 分别保存为 `ORPROOF_THEOREM_OBSERVATIONS_SHA256` 和 `ORPROOF_THEOREM_REVIEW_SHA256`。使用[独立重放入口](../../checks/theorem_replay.py)核对所存 Lean 模块，再用主入口查看各项结果。正式复核时，专项入口与主入口都须使用与模板相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.theorem_replay --record .tools/theorems-bcee359.observations.json $env:ORPROOF_THEOREM_OBSERVATIONS_SHA256 --output .tools/lean-replay-bcee359.json
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/theorems-bcee359.json $env:ORPROOF_THEOREM_REVIEW_SHA256 --output .tools/theorems-verdict-bcee359.json
+```
+
+独立入口只接收预先登记的模块。它先核对文件、候选和模块的摘要，再从 Git 提取候选，调用 Lake 和 Lean 重新检查 `facts.proof.source` 与 `facts.proof.appendix` 拼成的源码。它不运行候选的 Python 证明生成器。检查覆盖完整声明清单和传递公理，仍需信任原程序到 Lean 命题的翻译。检查结果中的 `implementation=open` 表示本次重放没有证明实际解释器或二进制实现对应。
+
+在 `results` 中查阅正例、拒绝结果和独立核对值。带 `gap` 的项目仍为待验。R22 的公理审计通过后仍须单独核对 Mathlib 依赖。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。

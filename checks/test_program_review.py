@@ -11,7 +11,7 @@ class ProgramReview(unittest.TestCase):
     def setUpClass(cls):
         path = candidate.EVIDENCE/"bcee359"/"programs.json"
         cls.path = path
-        cls.pin = "7a89b56f0097b2606f1d9b59defa6ae858feec8be8f8848eaf9c47ea53cac17e"
+        cls.pin = "c1593fe25bd705a1c1a5594731e272d08dff37ddfc625bc58ecbfdc17be05476"
         cls.record = decision._read(path,cls.pin)
         registry = {k:dict(tests=tests) for k,tests in cls.record["registered"]["groups"].items()}
         cls.report = dict(binding=cls.record["binding"],review_sha256=cls.record["prior"],

@@ -1,0 +1,163 @@
+{
+  "acceptance": "open",
+  "axioms": {
+    "Witness.checkedFloor": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Witness.checkedOptimum": [],
+    "Witness.checkedReference": [],
+    "Witness.checkedWitness": [],
+    "abstractUpper": [
+      "Quot.sound",
+      "propext"
+    ],
+    "boundLink": [],
+    "callOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "capacityOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "checkedLoop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "checkedPerformance": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "choicesOK": [],
+    "classFloor": [
+      "Quot.sound",
+      "propext"
+    ],
+    "coverageOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "dominationOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "emptyBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "executionOK": [
+      "Quot.sound"
+    ],
+    "existsRun": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "firstBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "firstOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "initOK": [],
+    "largeLeftBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "largeRightBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ledgerOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "machineOK": [],
+    "memberOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "monotoneOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "objectiveLink": [
+      "Quot.sound",
+      "propext"
+    ],
+    "orderOK": [],
+    "packOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "pathCoverage": [
+      "propext"
+    ],
+    "permutationOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "postOK": [],
+    "preserveOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "referenceOK": [
+      "Quot.sound",
+      "propext"
+    ],
+    "scanOK": [],
+    "smallBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "tightRatio": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "transferOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "updateOK": [],
+    "workOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "worstInput": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "zeroBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "zeroOK": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "implementation": "open",
+  "module": "c74ef41967add5d6459d272f3eadea5f8c55d25e913db723c8089153196b65c4",
+  "record": "d4e40bdc6a15036a9f0c1143d608847f09156207e251318576cf5617c96d7acd",
+  "schema": "orproof.lean-replay.v1",
+  "scope": "archived_lean_module",
+  "status": "kernel_checked",
+  "toolchain": "Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)"
+}

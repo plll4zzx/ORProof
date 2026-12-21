@@ -1,0 +1,4099 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.theorem_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "theorem_review.py": "f940c494ee2a3ecca9b2e15afc0c1ed768b4bea22f696b0a6b24e0d9aaf051b1",
+    "theorem_observations.py": "2525de392016da40f8e1d88303e85264dbdca0cf0103e0044d77108f9ab9ff89"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "prior": "ba30a7f2fcf6e830ed0c2dadcabc960153fa9bf008fc85ca6a2468d15398217d",
+  "acceptance": "open",
+  "tests_sha256": "e5b92366d1f14fc2db881a5ce7f0f164eeaec23ab98c01d07966dabba5884e7f",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P3-01": [
+        "tests.test_loop_kernel.LoopKernel.test_universal_optimality_with_all_choices",
+        "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope",
+        "tests.test_refinement.Refinement.test_timeout_and_forged_receipt"
+      ],
+      "P3-02": [
+        "tests.test_move_first.MoveFirst.test_universal_and_edge_executions",
+        "tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean",
+        "tests.test_move_first.MoveFirst.test_replay_binding_and_missing_premises"
+      ],
+      "P3-03": [
+        "tests.test_refinement.Refinement.test_vector_export_host_and_runtime_replay",
+        "tests.test_refinement.Refinement.test_replaced_artifact_never_checked_as_the_current_one",
+        "tests.test_refinement.Refinement.test_interpreter_replacement_and_legacy_record"
+      ],
+      "P3-04": [
+        "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay",
+        "tests.test_instances.Instances.test_changed_input_same_bound_and_missing_fact",
+        "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal"
+      ],
+      "P3-05": [
+        "tests.test_performance.Performance.test_kernel_checks_upper_lower_and_attainment",
+        "tests.test_performance.Performance.test_missing_paths_origins_and_swapped_scope",
+        "tests.test_performance.Performance.test_no_single_execution_or_limit_claim_as_class_floor"
+      ],
+      "R08": [
+        "tests.test_loop_kernel.LoopKernel.test_universal_optimality_with_all_choices",
+        "tests.test_move_first.MoveFirst.test_universal_and_edge_executions",
+        "tests.test_vector_loop.VectorProof.test_generated_loop_and_scope",
+        "tests.test_vector_loop.VectorProof.test_renaming_and_total_unused_bindings_preserve_goals",
+        "tests.test_vector_loop.VectorProof.test_rational_parallel_writes_and_conditional_readback"
+      ],
+      "R09": [
+        "tests.test_regions.Regions.test_five_jobs_without_search",
+        "tests.test_regions.Regions.test_scope_no_upward_inheritance_and_no_scores",
+        "tests.test_two_opt.TwoOpt.test_reject_wrong_center_instance_and_neighborhood"
+      ],
+      "R10": [
+        "tests.test_refinement.Refinement.test_replaced_artifact_never_checked_as_the_current_one",
+        "tests.test_refinement.Refinement.test_equal_cost_does_not_hide_a_different_decision"
+      ],
+      "R22": [
+        "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope",
+        "tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean",
+        "tests.test_vector_loop.VectorProof.test_cli_replays_host_source_not_cached_result",
+        "tests.test_p7_unweighted.Unweighted.test_score_edit_keeps_preservation_but_invalidates_saved_scope"
+      ],
+      "R38": [
+        "tests.test_analysis.TaskTests.test_independent_identities",
+        "tests.test_analysis_bounds.Bounds.test_changed_source_threshold_basis_and_rule",
+        "tests.test_agent_research.Research.test_failed_projection_keeps_the_actual_program_open",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions"
+      ],
+      "R39": [
+        "tests.test_analysis_bounds.Bounds.test_valid_refinement_requires_parent_and_has_new_identity",
+        "tests.test_performance.Performance.test_kernel_refuses_missing_case_and_wrong_dominance",
+        "tests.test_agent_research.Research.test_child_requires_a_checked_consequence_and_fresh_bounds"
+      ],
+      "R40": [
+        "tests.test_performance.Performance.test_kernel_checks_upper_lower_and_attainment",
+        "tests.test_schedule_rewrites.ScheduleRewrites.test_original_locations_and_lean_recheck",
+        "tests.test_performance.Performance.test_zero_cost_does_not_count_as_attainment",
+        "tests.test_investigation.Investigation.test_composed_tightness_uses_projected_rows",
+        "tests.test_investigation.Investigation.test_template_cannot_claim_class",
+        "tests.test_investigation.Investigation.test_scope_before_simulation",
+        "tests.test_agent_research.Research.test_lower_is_independent_of_the_training_trace",
+        "tests.test_agent_research.Research.test_wrong_metric_class_and_unverified_bounds",
+        "tests.test_agent_research.Research.test_strictly_weaker_class_lower_leaves_a_gap",
+        "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart"
+      ],
+      "R41": [
+        "tests.test_analysis_bounds.Bounds.test_reject_untrusted_rows_broken_weights_or_missing_path",
+        "tests.test_parameter_projection.Threshold.test_invalid_elimination_origin_scope_or_conclusion",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions",
+        "tests.test_agent_research.Research.test_child_requires_a_checked_consequence_and_fresh_bounds"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 42,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_agent_research.Research.test_child_requires_a_checked_consequence_and_fresh_bounds": "passed",
+        "tests.test_agent_research.Research.test_failed_projection_keeps_the_actual_program_open": "passed",
+        "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart": "passed",
+        "tests.test_agent_research.Research.test_lower_is_independent_of_the_training_trace": "passed",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions": "passed",
+        "tests.test_agent_research.Research.test_strictly_weaker_class_lower_leaves_a_gap": "passed",
+        "tests.test_agent_research.Research.test_wrong_metric_class_and_unverified_bounds": "passed",
+        "tests.test_analysis.TaskTests.test_independent_identities": "passed",
+        "tests.test_analysis_bounds.Bounds.test_changed_source_threshold_basis_and_rule": "passed",
+        "tests.test_analysis_bounds.Bounds.test_reject_untrusted_rows_broken_weights_or_missing_path": "passed",
+        "tests.test_analysis_bounds.Bounds.test_valid_refinement_requires_parent_and_has_new_identity": "passed",
+        "tests.test_instances.Instances.test_changed_input_same_bound_and_missing_fact": "passed",
+        "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal": "passed",
+        "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay": "passed",
+        "tests.test_investigation.Investigation.test_composed_tightness_uses_projected_rows": "passed",
+        "tests.test_investigation.Investigation.test_scope_before_simulation": "passed",
+        "tests.test_investigation.Investigation.test_template_cannot_claim_class": "passed",
+        "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope": "passed",
+        "tests.test_loop_kernel.LoopKernel.test_universal_optimality_with_all_choices": "passed",
+        "tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean": "passed",
+        "tests.test_move_first.MoveFirst.test_replay_binding_and_missing_premises": "passed",
+        "tests.test_move_first.MoveFirst.test_universal_and_edge_executions": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_score_edit_keeps_preservation_but_invalidates_saved_scope": "passed",
+        "tests.test_parameter_projection.Threshold.test_invalid_elimination_origin_scope_or_conclusion": "passed",
+        "tests.test_performance.Performance.test_kernel_checks_upper_lower_and_attainment": "passed",
+        "tests.test_performance.Performance.test_kernel_refuses_missing_case_and_wrong_dominance": "passed",
+        "tests.test_performance.Performance.test_missing_paths_origins_and_swapped_scope": "passed",
+        "tests.test_performance.Performance.test_no_single_execution_or_limit_claim_as_class_floor": "passed",
+        "tests.test_performance.Performance.test_zero_cost_does_not_count_as_attainment": "passed",
+        "tests.test_refinement.Refinement.test_equal_cost_does_not_hide_a_different_decision": "passed",
+        "tests.test_refinement.Refinement.test_interpreter_replacement_and_legacy_record": "passed",
+        "tests.test_refinement.Refinement.test_replaced_artifact_never_checked_as_the_current_one": "passed",
+        "tests.test_refinement.Refinement.test_timeout_and_forged_receipt": "passed",
+        "tests.test_refinement.Refinement.test_vector_export_host_and_runtime_replay": "passed",
+        "tests.test_regions.Regions.test_five_jobs_without_search": "passed",
+        "tests.test_regions.Regions.test_scope_no_upward_inheritance_and_no_scores": "passed",
+        "tests.test_schedule_rewrites.ScheduleRewrites.test_original_locations_and_lean_recheck": "passed",
+        "tests.test_two_opt.TwoOpt.test_reject_wrong_center_instance_and_neighborhood": "passed",
+        "tests.test_vector_loop.VectorProof.test_cli_replays_host_source_not_cached_result": "passed",
+        "tests.test_vector_loop.VectorProof.test_generated_loop_and_scope": "passed",
+        "tests.test_vector_loop.VectorProof.test_rational_parallel_writes_and_conditional_readback": "passed",
+        "tests.test_vector_loop.VectorProof.test_renaming_and_total_unused_bindings_preserve_goals": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "proof": {
+      "status": "kernel_tight_checked",
+      "coverage": [
+        "proved",
+        "proved",
+        "proved",
+        "proved",
+        "proved"
+      ],
+      "upper": {
+        "rat": [
+          4,
+          3
+        ]
+      },
+      "lower": {
+        "rat": [
+          4,
+          3
+        ]
+      },
+      "worst": {
+        "instance": "b002cd8d0cbae22167ccbcd69c96a74ca926d2fd537bdac33f9aff6915fb971e",
+        "actions": "all",
+        "status": "attained"
+      },
+      "floor": [
+        "all_feasible_decisions",
+        8
+      ],
+      "trust": {
+        "translation": "trusted",
+        "proof": "lean_kernel",
+        "implementation_refinement": "open",
+        "complexity": "open",
+        "membership": "total_solution_relation",
+        "selector": "all_allowed_actions"
+      },
+      "toolchain": "Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)",
+      "graph": {
+        "schema": "orproof.loop-graph.v1",
+        "scope": {
+          "rule": "orproof.move-first-analysis.v1",
+          "subject": "bb9e00189ae3ffbb4bc2a27ee914187c210d1adb340ded24ecbf5ceb61172fa5",
+          "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+          "contract": "e90b1e9e2f3e640948499094c2d5079dd5dd403464bab4c828cc278f4e7ac2a0",
+          "program": "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381",
+          "problem": "dfd16ef7bf597f91cc0092921d59e1d54978d37fb1186f7dfb80756d6aa33ec0",
+          "domain": "family",
+          "actions": "all",
+          "trust": "lean",
+          "computation": "3ae4db88a66971ff3175aebfbef9b94e7ff1c0b2956b3694962f133d4593238f",
+          "flow": {
+            "roles": {
+              "plan": 0,
+              "empty": 1,
+              "early": 2,
+              "load": 3,
+              "cursor": 4,
+              "machine": 5,
+              "bound": 6,
+              "first": 7,
+              "index": 8,
+              "scan": 9,
+              "compare": 10,
+              "hit": 11,
+              "skip": 12,
+              "pack": 13,
+              "position": 14,
+              "front": 15,
+              "promote": 16,
+              "least": 19,
+              "choice": 20,
+              "place": 21,
+              "shift": 17,
+              "move": 18,
+              "answer": 22
+            },
+            "reductions": []
+          },
+          "helper_flow": {
+            "roles": {
+              "test": 0,
+              "yes": 1,
+              "no": 2
+            },
+            "reductions": []
+          },
+          "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369",
+          "target_sha256": "5a3d3e84dd379ef64233203349daf080949f51f870d9a943522c735aaa602502",
+          "sources": {
+            "ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
+            "ORProof/Indexed.lean": "be9c5ce214b433333f2e7ace28a973df3f3039bea7cd9ab7db09f1a513f272ee",
+            "ORProof/Allocation.lean": "ee7ed22c5fc1611902f114c344476eb6f17efcb0c71d6024cf866a4beac666c8",
+            "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+            "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
+            "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
+            "kernel.py": "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3",
+            "loops.py": "ae03eb30b88cd77983b1d282c022ad59004cb5cc3ff82225b13a71a9324a5ea1",
+            "indexed.py": "537f6b4e054e03387ba0d94640ca7137e6ddc216e9a4a2b39d2be00cdccc976e",
+            "receipts.py": "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5",
+            "../library/move_first.py": "9844b994562bc25ba9f3846b0c31aba60acdfde64b5b16ed6e97863764ff459b",
+            "../library/schedule_flow.py": "10bf71cbb5074c186c707796b3dea79b1eeb1ddf11f501efae7f3440bf3de7cd",
+            "../core/analysis/flow.py": "78879c144b38722bbed8b4d5ceea3c6e8ab59a3063cb93f5f869a065acafde27",
+            "../core/program/lower.py": "359662b529831e40c08c64e3756ed46930d33df08e6a2c6f33508dfa1640380f",
+            "../core/math/terms.py": "be5c156aef804929be84238137c4e6d7908fee3ead6122f6d00e6753d733d8e0",
+            "../core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
+            "../core/contracts/spec.py": "64f9feab96bd7b9289462ec57f4093e0d0191625fba61e43e06581679c99cecd",
+            "../core/analysis/spec.py": "d4e1927d90438ebb01c80fcbaa02da48c652b850811b7ae60efc5ee74936018d",
+            "../frontends/program_text.py": "a3784d7dcbd5836771f4f2ac8422075d75a53ebb6015629503bcb64d53c19889",
+            "ORProof/Performance.lean": "98b3e66769e00c8bb03e82fb5f7d3691bc531560a358deb1f1a5707a4f4c8787",
+            "ORProof/Analysis.lean": "922751c15034b6d6257d4111858f68c97e1a42304070824ab67186be43ba5547",
+            "../library/performance.py": "be12ebe385d395b4bfe10eef4774a4c287d75944d31dc7991ebffdecb27e7766",
+            "../core/math/data.py": "83d45b3a0889645446045c544c144ca34a6139f3c6061dc7639c08d4c9b80a42",
+            "../core/contracts/check.py": "feec04a01e1fa5c7d898ac8dd93d67ca320c8be08d1582f7ff560e5bbffe6d9e"
+          },
+          "selector": null,
+          "algorithm_class": "5ea956234a7f9fe128b909cf3feac89ee55911f6c9384c47e98df24748e1a4b4",
+          "parent_graph": "1e2a87fc53fe0770fbae415d7e2c5e392bc15811c6b21e498aa1a11918a6d540",
+          "paths": [
+            {
+              "branch": "empty",
+              "guard": "n = 0",
+              "origins": [
+                "/body/1",
+                "/body/1/2/0"
+              ],
+              "theorem": "emptyBound"
+            },
+            {
+              "branch": "zero",
+              "guard": "0 < n and B = 0",
+              "origins": [
+                "/body/5",
+                "/body/10"
+              ],
+              "theorem": "zeroBound"
+            },
+            {
+              "branch": "first",
+              "guard": "B > 0 and i = 0",
+              "origins": [
+                "/body/2",
+                "/body/9/4/1",
+                "/body/9/4/1/2/0",
+                "/body/9/4/3",
+                "/body/9/4/4"
+              ],
+              "theorem": "firstBound"
+            },
+            {
+              "branch": "small",
+              "guard": "B > 0 and i > 0 and 3*q <= 2*B",
+              "origins": [
+                "/body/8/4/0",
+                "/body/9/4/2",
+                "/body/9/4/3",
+                "/body/9/4/4"
+              ],
+              "theorem": "smallBound"
+            },
+            {
+              "branch": "largeLeft",
+              "guard": "B > 0 and i > 0 and 3*q > 2*B and 3*a > 2*B",
+              "origins": [
+                "/body/8/4/0",
+                "/body/8/4/0/2/0",
+                "/body/9/4/1/2/0",
+                "/body/9/4/3",
+                "/body/9/4/4"
+              ],
+              "theorem": "largeLeftBound"
+            },
+            {
+              "branch": "largeRight",
+              "guard": "B > 0 and i > 0 and 3*q > 2*B and 3*b > 2*B",
+              "origins": [
+                "/body/8/4/0",
+                "/body/8/4/0/2/0",
+                "/body/9/4/1/2/0",
+                "/body/9/4/3",
+                "/body/9/4/4"
+              ],
+              "theorem": "largeRightBound"
+            }
+          ]
+        },
+        "root": "checkedPerformance",
+        "nodes": [
+          {
+            "name": "referenceOK",
+            "formula": "∀ n p m, binary n m → lowerBound n p ≤ objective n p m",
+            "path": "/contract/guarantees/0/bound",
+            "line": 39,
+            "dependencies": [],
+            "id": "c2f722267535d2660580be8a020d39478206a65011027cb67076bdc61ee88e10"
+          },
+          {
+            "name": "postOK",
+            "formula": "post = quality",
+            "path": "/contract/guarantees/0",
+            "line": 41,
+            "dependencies": [],
+            "id": "73b0cc87f46fdd33676ca3803d063fdd1f958932f7e62b9d3d8f975d2a4bb7a5"
+          },
+          {
+            "name": "initOK",
+            "formula": "∀ n p, startState n p = initial ∧ startScan n p = ⟨0, 0⟩",
+            "path": "/body/0",
+            "line": 43,
+            "dependencies": [],
+            "id": "cb48cb45a3dc97c48e1c8f429334a7301457237db78bad823ba3b9d9ec5d496c"
+          },
+          {
+            "name": "scanOK",
+            "formula": "search = scan",
+            "path": "/body/8/4/0",
+            "line": 45,
+            "dependencies": [],
+            "id": "5cdb893a0d079feaf386d76fad4183bfbbf43262ba79ac000e8693476cb9be1a"
+          },
+          {
+            "name": "callOK",
+            "formula": "∀ x y, validCall x y",
+            "path": "/procedures/0/body/0",
+            "line": 47,
+            "dependencies": [],
+            "id": "b17ebe2b4bc2daf78433307ac6857747d447a81536e4ca930652631d5765b1fe"
+          },
+          {
+            "name": "orderOK",
+            "formula": "job = front",
+            "path": "/body/9/4/1/3/0",
+            "line": 49,
+            "dependencies": [],
+            "id": "1120c9696c3bcb09090f0c6e654992e2f7814fd61ac8bafdd5e8d10964ad65ad"
+          },
+          {
+            "name": "permutationOK",
+            "formula": "∀ n f, f < n → (∀ i, i < n → job f i < n ∧ position f (job f i) = i) ∧ (∀ j, j < n → position f j < n ∧ job f (position f j) = j)",
+            "path": "/body/9/4/0",
+            "line": 51,
+            "dependencies": [
+              "orderOK"
+            ],
+            "id": "370c92ee17c3fec87c9e68e34264b0bdc89ad566daf923fd26bf3f235d1e5d0f"
+          },
+          {
+            "name": "choicesOK",
+            "formula": "∀ n p f s a, (schedule n p f).allowed s a = (pack n p f).allowed s a",
+            "path": "/body/9/4/3",
+            "line": 53,
+            "dependencies": [
+              "callOK"
+            ],
+            "id": "1739d97b9c25673a2a17b6e643218ce6dccb07d13f18924a369cf7d9720a3370"
+          },
+          {
+            "name": "updateOK",
+            "formula": "∀ n p f, (schedule n p f).step = place p f",
+            "path": "/body/9/4/4",
+            "line": 55,
+            "dependencies": [
+              "orderOK"
+            ],
+            "id": "3c7cf4f96a030acb2ac5542e1cf79e8afe7452d1b196ab4b470ebf59f016d399"
+          },
+          {
+            "name": "machineOK",
+            "formula": "schedule = pack",
+            "path": "/body/9",
+            "line": 57,
+            "dependencies": [
+              "choicesOK",
+              "updateOK"
+            ],
+            "id": "be6e6bb57652d314abecf851d3f1bf70605596768f014dd066e01e4f55deb1ab"
+          },
+          {
+            "name": "ledgerOK",
+            "formula": "∀ n p f s a, f < n → s.i < n → accounts n p f s → accounts n p f ((schedule n p f).step s a)",
+            "path": "/body/9/4/4",
+            "line": 59,
+            "dependencies": [
+              "updateOK",
+              "permutationOK"
+            ],
+            "id": "73701d35108cb3c08fe670fc4d4ea6114bd4274f16c6e840040ba1ec539d2698"
+          },
+          {
+            "name": "monotoneOK",
+            "formula": "∀ n p f s a d, s.load d ≤ ((schedule n p f).step s a).load d",
+            "path": "/body/9/4/4",
+            "line": 61,
+            "dependencies": [
+              "updateOK"
+            ],
+            "id": "5d79a57c57744ac7b4bef49b855df3608b677b28039e0c871524483d57353ec8"
+          },
+          {
+            "name": "firstOK",
+            "formula": "∀ n p f s a, selected n p f → Ledger n p f s → a < 2 → let t := (schedule n p f).step s a; small n p n ∨ 2 * base n p < 3 * t.load 0 ∨ 2 * base n p < 3 * t.load 1",
+            "path": "/body/9/4/1/2/0",
+            "line": 63,
+            "dependencies": [
+              "scanOK",
+              "monotoneOK",
+              "orderOK"
+            ],
+            "id": "7d5c0851611657050021d567b33f0fa1d7378824ffb4b26ef9e7a8e70806102a"
+          },
+          {
+            "name": "workOK",
+            "formula": "∀ n p f s, f < n → Ledger n p f s → s.i < n → s.load 0 + s.load 1 + p (job f s.i) ≤ 2 * base n p",
+            "path": "/body/9/4/4",
+            "line": 65,
+            "dependencies": [
+              "ledgerOK",
+              "orderOK"
+            ],
+            "id": "6dd938903767885e8c5eb1db6cf5d6b75f04305961f4e417e8c2d413bb05e339"
+          },
+          {
+            "name": "capacityOK",
+            "formula": "∀ a b q B z : Nat, q ≤ B → a+b+q ≤ 2*B → z ≤ a+q → z ≤ b+q → (a = 0 ∨ 3*q ≤ 2*B ∨ 2*B < 3*a ∨ 2*B < 3*b) → 3*z ≤ 4*B",
+            "path": "/body/9/4/3",
+            "line": 67,
+            "dependencies": [],
+            "id": "fa89d0067901a83c871f8cf84066bed7f2fca515f01d662b87637ad8a43b30df"
+          },
+          {
+            "name": "preserveOK",
+            "formula": "∀ n p f s a, selected n p f → Inv n p f s → s.i < n → (schedule n p f).allowed s a → Inv n p f ((schedule n p f).step s a)",
+            "path": "/body/9/4/4",
+            "line": 69,
+            "dependencies": [
+              "choicesOK",
+              "capacityOK",
+              "workOK",
+              "firstOK"
+            ],
+            "id": "bd3a2753ecf72ae753f4c5dfb7f6efb3660ef06b879f140f31a8da57c6892294"
+          },
+          {
+            "name": "packOK",
+            "formula": "∀ n p f, selected n p f → Within (schedule n p f) (post n p) (packRank n (startState n p) + 1) (startState n p)",
+            "path": "/body/9",
+            "line": 71,
+            "dependencies": [
+              "machineOK",
+              "postOK",
+              "initOK",
+              "preserveOK"
+            ],
+            "id": "812e743ab68188d92b29f47f115eeb3dc3b88b29338f06ab3e3d809b4df4d0a8"
+          },
+          {
+            "name": "checkedLoop",
+            "formula": "∀ (n : Nat) (p : Vec), (∀ m, binary n m → lowerBound n p ≤ objective n p m) ∧ (∀ x y, validCall x y) ∧ runFamily n p",
+            "path": "/body",
+            "line": 73,
+            "dependencies": [
+              "referenceOK",
+              "callOK",
+              "scanOK",
+              "packOK"
+            ],
+            "id": "676d5f4613187b79a3419e44be9952286dd2c33b7bf3038b4fa1d053bb22f6c0"
+          },
+          {
+            "name": "executionOK",
+            "formula": "actual = execution",
+            "path": "/body",
+            "line": 102,
+            "dependencies": [
+              "scanOK",
+              "machineOK",
+              "initOK"
+            ],
+            "id": "1e2968d7c1fff07473f048bee2a97ad4a2297e6281af4d3a8762317e90c68a9b"
+          },
+          {
+            "name": "existsRun",
+            "formula": "∀ n p, ∃ r, actual n p r",
+            "path": "/body",
+            "line": 106,
+            "dependencies": [
+              "checkedLoop"
+            ],
+            "id": "f2285a8d5bec69a8d3448960dbef41cd4a0749817b46c27bf60443a205983cb8"
+          },
+          {
+            "name": "pathCoverage",
+            "formula": "∀ tag : Branch, tag ∈ branches",
+            "path": "/abstraction/branches",
+            "line": 117,
+            "dependencies": [],
+            "id": "02f95bb51678eadbe040d14657e8b8c8a60a227ee6eb987cd10a598368a70954"
+          },
+          {
+            "name": "coverageOK",
+            "formula": "∀ n p, Covers (actual n p) abstractSet (relation n p)",
+            "path": "/abstraction/coverage",
+            "line": 119,
+            "dependencies": [
+              "executionOK",
+              "pathCoverage",
+              "permutationOK",
+              "firstOK",
+              "workOK"
+            ],
+            "id": "4f391173f03fddb9d346ab61c6077a3233614dc39b4f00a98bf341281c592a44"
+          },
+          {
+            "name": "dominationOK",
+            "formula": "∀ n p, Dominates (actual n p) abstractSet (relation n p) (violation n p) abstractGap",
+            "path": "/abstraction/domination",
+            "line": 124,
+            "dependencies": [
+              "executionOK",
+              "postOK"
+            ],
+            "id": "1a853275353b34fa8bca484bd40ddb88460d1ed48d85a8acf6f88d1cee0207b5"
+          },
+          {
+            "name": "zeroOK",
+            "formula": "∀ n p r, actual n p r → lowerBound n p = 0 → objective n p r.plan = 0",
+            "path": "/body/1/2/0",
+            "line": 128,
+            "dependencies": [
+              "executionOK",
+              "postOK"
+            ],
+            "id": "65e840943625c76e9e88b87dbb885717b87e0a595f0074d7b0e9c752b966834e"
+          },
+          {
+            "name": "emptyBound",
+            "formula": "∀ x : Point, x.branch = .empty → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/0",
+            "line": 132,
+            "dependencies": [],
+            "id": "bd12730d679d33c3bfc54a0a14e97cf990a0d93a20f51784dd04e282746d0434"
+          },
+          {
+            "name": "zeroBound",
+            "formula": "∀ x : Point, x.branch = .zero → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/1",
+            "line": 137,
+            "dependencies": [],
+            "id": "801d2bdb3dd5a5db79b6c8f37020b027c6838d101e85c2376c5d0503ac0a51b6"
+          },
+          {
+            "name": "firstBound",
+            "formula": "∀ x : Point, x.branch = .first → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/2",
+            "line": 142,
+            "dependencies": [],
+            "id": "140f80a627a44d72bc74e2f0958aa3090f16aa415c1bc172a9b8aa5c962b4825"
+          },
+          {
+            "name": "smallBound",
+            "formula": "∀ x : Point, x.branch = .small → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/3",
+            "line": 147,
+            "dependencies": [],
+            "id": "9d0122f95a8dd3088b8db355318960257ee4667899facc0443b819074e5f4f84"
+          },
+          {
+            "name": "largeLeftBound",
+            "formula": "∀ x : Point, x.branch = .largeLeft → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/4",
+            "line": 152,
+            "dependencies": [],
+            "id": "8b3f58c3a898944525e16a6b46133d426c5bab1b3a61a803dfd361151ade449d"
+          },
+          {
+            "name": "largeRightBound",
+            "formula": "∀ x : Point, x.branch = .largeRight → region x → abstractGap x ≤ 0",
+            "path": "/abstraction/branches/5",
+            "line": 157,
+            "dependencies": [],
+            "id": "1b4c462c7ca74d23af8a0ff541433490c1bbfdef57cccbf0b092824cf0c90d26"
+          },
+          {
+            "name": "abstractUpper",
+            "formula": "∀ x, abstractSet x → abstractGap x ≤ 0",
+            "path": "/abstraction/upper",
+            "line": 162,
+            "dependencies": [
+              "emptyBound",
+              "zeroBound",
+              "firstBound",
+              "smallBound",
+              "largeLeftBound",
+              "largeRightBound"
+            ],
+            "id": "bbc18f010f01660f9f0d02f8cbe8de993b54d60808b904b54760eacb50906117"
+          },
+          {
+            "name": "transferOK",
+            "formula": "∀ n p r, actual n p r → violation n p r ≤ 0",
+            "path": "/body/10",
+            "line": 171,
+            "dependencies": [
+              "coverageOK",
+              "dominationOK",
+              "abstractUpper"
+            ],
+            "id": "5c22211673242afa803e7da71e2456f91f8af0fe581a18f729ae2ce494b5f85e"
+          },
+          {
+            "name": "memberOK",
+            "formula": "totalSolutions allOutputs",
+            "path": "/analysis/algorithm_class",
+            "line": 173,
+            "dependencies": [
+              "existsRun",
+              "executionOK"
+            ],
+            "id": "616102f727d830df054056240fc5deef959761245b5d2ad275fb56347f1e378a"
+          },
+          {
+            "name": "checkedPerformance",
+            "formula": "totalSolutions allOutputs ∧ satisfiesRatio allOutputs 4 3 ∧ (∀ n p m, binary n m → lowerBound n p ≤ objective n p m) ∧ (∀ n p r, actual n p r → lowerBound n p = 0 → objective n p r.plan = 0)",
+            "path": "/analysis",
+            "line": 180,
+            "dependencies": [
+              "memberOK",
+              "transferOK",
+              "referenceOK",
+              "zeroOK"
+            ],
+            "id": "1d256679520ae2b54ae27ea19b54ad444fe3719c957671c5991bf55633210b80"
+          }
+        ]
+      },
+      "source": "import ORProof.Performance\nimport ORProof.Allocation\nimport ORProof.Audit\nopen ORProof.Indexed ORProof.Loop ORProof.Allocation\n\ndef lowerBound (n : Nat) (p : Vec) := (max (peak n (fun k => (p k))) (((sumN n (fun k => (p k))) + 1) / 2))\ndef objective (n : Nat) (p m : Vec) := (max (sumN n (fun k => ((p k) * (m k)))) (sumN n (fun k => ((p k) * (1 - (m k))))))\ndef post (n : Nat) (p m : Vec) :=\n  binary n m ∧ 3 * objective n p m ≤ 4 * lowerBound n p ∧\n    (lowerBound n p = 0 → objective n p m = 0)\ndef startState (n : Nat) (p : Vec) : State :=\n  ⟨fun _ => 0, fun _ => 0, 0⟩\ndef startScan (n : Nat) (p : Vec) : Cursor := ⟨0, 0⟩\ndef threshold (n : Nat) (p : Vec) := (max (peak n (fun k => (p k))) (((sumN n (fun k => (p k))) + 1) / 2))\ndef scanRank (n : Nat) (s : Cursor) := (n - s.k)\ndef search (n : Nat) (p : Vec) : Machine Cursor Unit Nat where\n  safe s := (s.k ≤ n)\n  guard s := (s.k < n)\n  allowed _ _ := True\n  step s _ := if ((2 * (threshold n p)) < (3 * (p s.k))) then ⟨s.k, n⟩ else ⟨s.first, (s.k + 1)⟩\n  answer s := s.first\ndef pick (x y : Nat) := if (x ≤ y) then x else y\ndef validCall (x y : Nat) := ((0 ≤ x) ∧ (0 ≤ y)) ∧ (((pick x y) ≤ x) ∧ ((pick x y) ≤ y)) ∧ (((pick x y) = x) ∨ ((pick x y) = y))\ndef job (f i : Nat) := if (i = 0) then f else if (i ≤ f) then (i - 1) else (i - 0)\ndef packRank (n : Nat) (s : State) := (n - s.i)\ndef schedule (n : Nat) (p : Vec) (f : Nat) : Machine State Nat Vec where\n  safe s := (s.i ≤ n) ∧ ((s.i < n) → job f s.i < n ∧ (s.i ≠ 0 → 1 ≤ s.i))\n  guard s := (s.i < n)\n  allowed s a := a < 2 ∧ ((s.load a) = (pick (s.load 0) (s.load 1)))\n  step s a := ⟨put s.plan (job f s.i) a,\n    put s.load a ((s.load a) + (p (job f s.i))), (s.i + 1)⟩\n  answer s := s.plan\ndef runFamily (n : Nat) (p : Vec) : Prop :=\n  if (n = 0) then post n p (startState n p).plan\n  else Within (search n p)\n    (fun f => Within (schedule n p f) (post n p) (packRank n (startState n p) + 1) (startState n p))\n    (scanRank n (startScan n p) + 1) (startScan n p)\n\ntheorem referenceOK : ∀ n p m, binary n m → lowerBound n p ≤ objective n p m := by\n  intro n p m h; exact reference p h\ntheorem postOK : post = quality := by\n  exact rfl\ntheorem initOK : ∀ n p, startState n p = initial ∧ startScan n p = ⟨0, 0⟩ := by\n  intro n p; exact ⟨rfl, rfl⟩\ntheorem scanOK : search = scan := by\n  exact rfl\ntheorem callOK : ∀ x y, validCall x y := by\n  intro x y; unfold validCall pick; split <;> omega\ntheorem orderOK : job = front := by\n  exact rfl\ntheorem permutationOK : ∀ n f, f < n → (∀ i, i < n → job f i < n ∧ position f (job f i) = i) ∧ (∀ j, j < n → position f j < n ∧ job f (position f j) = j) := by\n  intro n f hf; rw [orderOK]; exact permutation hf\ntheorem choicesOK : ∀ n p f s a, (schedule n p f).allowed s a = (pack n p f).allowed s a := by\n  intros; exact rfl\ntheorem updateOK : ∀ n p f, (schedule n p f).step = place p f := by\n  intros; exact rfl\ntheorem machineOK : schedule = pack := by\n  exact rfl\ntheorem ledgerOK : ∀ n p f s a, f < n → s.i < n → accounts n p f s → accounts n p f ((schedule n p f).step s a) := by\n  intro n p f s a hf hi h; rw [updateOK]; exact record hf hi h a\ntheorem monotoneOK : ∀ n p f s a d, s.load d ≤ ((schedule n p f).step s a).load d := by\n  intros; rw [updateOK]; exact monotone _ _ _ _ _\ntheorem firstOK : ∀ n p f s a, selected n p f → Ledger n p f s → a < 2 → let t := (schedule n p f).step s a; small n p n ∨ 2 * base n p < 3 * t.load 0 ∨ 2 * base n p < 3 * t.load 1 := by\n  intro n p f s a hf hs ha; rw [updateOK]; exact carried hf hs ha\ntheorem workOK : ∀ n p f s, f < n → Ledger n p f s → s.i < n → s.load 0 + s.load 1 + p (job f s.i) ≤ 2 * base n p := by\n  intro n p f s hf hs hi; rw [orderOK]; exact remaining hf hs hi\ntheorem capacityOK : ∀ a b q B z : Nat, q ≤ B → a+b+q ≤ 2*B → z ≤ a+q → z ≤ b+q → (a = 0 ∨ 3*q ≤ 2*B ∨ 2*B < 3*a ∨ 2*B < 3*b) → 3*z ≤ 4*B := by\n  exact capacity\ntheorem preserveOK : ∀ n p f s a, selected n p f → Inv n p f s → s.i < n → (schedule n p f).allowed s a → Inv n p f ((schedule n p f).step s a) := by\n  intro n p f s a hf hs hi ha; rw [choicesOK] at ha; rw [updateOK]; exact advance hf hs hi ha.1 ha.2\ntheorem packOK : ∀ n p f, selected n p f → Within (schedule n p f) (post n p) (packRank n (startState n p) + 1) (startState n p) := by\n  intro n p f hf; rw [machineOK, postOK, (initOK n p).1]; exact packSound hf\ntheorem checkedLoop : ∀ (n : Nat) (p : Vec), (∀ m, binary n m → lowerBound n p ≤ objective n p m) ∧ (∀ x y, validCall x y) ∧ runFamily n p := by\n  intro n p\n  refine ⟨referenceOK n p, callOK, ?_⟩\n  unfold runFamily\n  split\n  · have hz : n = 0 := by omega\n    subst n\n    rw [postOK, (initOK 0 p).1]\n    exact empty p\n  · rw [scanOK, (initOK n p).2]\n    exact scanSound (by omega) _ (packOK n p)\nopen ORProof.Analysis ORProof.Performance\ndef actual (n : Nat) (p : Vec) (r : Run) : Prop :=\n  if (n = 0) then r.scans = [] ∧ r.first = 0 ∧ r.actions = [] ∧ r.plan = (startState n p).plan\n  else Trace (search n p) (startScan n p) r.scans r.first ∧\n       Trace (schedule n p r.first) (startState n p) r.actions r.plan\n\ndef branches : List Branch := [.empty, .zero, .first, .small, .largeLeft, .largeRight]\ndef abstractSet (x : Point) := x.branch ∈ branches ∧ region x\ndef violation (n : Nat) (p : Vec) (r : Run) : Int :=\n  3 * (objective n p r.plan : Int) - 4 * (lowerBound n p : Int)\ndef abstractGap (x : Point) : Int := 3 * (x.z : Int) - 4 * (x.B : Int)\n\nabbrev Outputs := Nat → Vec → Vec → Prop\ndef allOutputs (n : Nat) (p m : Vec) := ∃ r, actual n p r ∧ r.plan = m\ndef totalSolutions (A : Outputs) :=\n  ∀ n p, (∃ m, A n p m) ∧ ∀ m, A n p m → binary n m\ndef satisfiesRatio (A : Outputs) (num den : Int) :=\n  ∀ n p m, A n p m → den * (objective n p m : Int) ≤ num * (lowerBound n p : Int)\ntheorem executionOK : actual = execution := by\n  funext n p r\n  unfold actual execution\n  rw [scanOK, machineOK, (initOK n p).1, (initOK n p).2]\ntheorem existsRun : ∀ n p, ∃ r, actual n p r := by\n  intro n p\n  have h := (checkedLoop n p).2.2\n  unfold runFamily at h\n  by_cases hz : n = 0\n  · exact ⟨⟨[], 0, [], (startState n p).plan⟩, by simp [actual, hz]⟩\n  · rw [if_neg hz] at h\n    obtain ⟨xs, f, hs⟩ := realizes h\n    have next := exitPost h hs\n    obtain ⟨ys, m, hp⟩ := realizes next\n    exact ⟨⟨xs, f, ys, m⟩, by rw [actual, if_neg hz]; exact ⟨hs, hp⟩⟩\ntheorem pathCoverage : ∀ tag : Branch, tag ∈ branches := by\n  intro tag; cases tag <;> decide\ntheorem coverageOK : ∀ n p, Covers (actual n p) abstractSet (relation n p) := by\n  intro n p r tr\n  rw [executionOK] at tr\n  obtain ⟨x, hx, link⟩ := (coverage n p r tr).2\n  exact ⟨x, ⟨pathCoverage _, hx⟩, link⟩\ntheorem dominationOK : ∀ n p, Dominates (actual n p) abstractSet (relation n p) (violation n p) abstractGap := by\n  intro n p r x tr hx link\n  rw [executionOK] at tr\n  exact domination n p r x tr hx.2 link\ntheorem zeroOK : ∀ n p r, actual n p r → lowerBound n p = 0 → objective n p r.plan = 0 := by\n  intro n p r tr hz\n  rw [executionOK] at tr\n  exact zeroCost (coverage n p r tr).1 hz\ntheorem emptyBound : ∀ x : Point, x.branch = .empty → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem zeroBound : ∀ x : Point, x.branch = .zero → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem firstBound : ∀ x : Point, x.branch = .first → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem smallBound : ∀ x : Point, x.branch = .small → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem largeLeftBound : ∀ x : Point, x.branch = .largeLeft → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem largeRightBound : ∀ x : Point, x.branch = .largeRight → region x → abstractGap x ≤ 0 := by\n  intro x branch hx\n  simp only [region, branch, common] at hx\n  unfold abstractGap\n  omega\ntheorem abstractUpper : ∀ x, abstractSet x → abstractGap x ≤ 0 := by\n  intro x hx\n  cases h : x.branch with\n  | empty => exact emptyBound x h hx.2\n  | zero => exact zeroBound x h hx.2\n  | first => exact firstBound x h hx.2\n  | small => exact smallBound x h hx.2\n  | largeLeft => exact largeLeftBound x h hx.2\n  | largeRight => exact largeRightBound x h hx.2\ntheorem transferOK : ∀ n p r, actual n p r → violation n p r ≤ 0 := by\n  intro n p; exact transfer (coverageOK n p) (dominationOK n p) abstractUpper\ntheorem memberOK : totalSolutions allOutputs := by\n  intro n p\n  obtain ⟨r, tr⟩ := existsRun n p\n  refine ⟨⟨r.plan, r, tr, rfl⟩, ?_⟩\n  rintro m ⟨t, ht, rfl⟩\n  rw [executionOK] at ht\n  exact (coverage n p t ht).1\ntheorem checkedPerformance : totalSolutions allOutputs ∧ satisfiesRatio allOutputs 4 3 ∧ (∀ n p m, binary n m → lowerBound n p ≤ objective n p m) ∧ (∀ n p r, actual n p r → lowerBound n p = 0 → objective n p r.plan = 0) := by\n  refine ⟨memberOK, ?_, referenceOK, zeroOK⟩\n  rintro n p m ⟨r, h, rfl⟩\n  have bound := transferOK n p r h\n  unfold violation at bound\n  omega\nrun_cmd ORProof.audit `referenceOK\nrun_cmd ORProof.audit `postOK\nrun_cmd ORProof.audit `initOK\nrun_cmd ORProof.audit `scanOK\nrun_cmd ORProof.audit `callOK\nrun_cmd ORProof.audit `orderOK\nrun_cmd ORProof.audit `permutationOK\nrun_cmd ORProof.audit `choicesOK\nrun_cmd ORProof.audit `updateOK\nrun_cmd ORProof.audit `machineOK\nrun_cmd ORProof.audit `ledgerOK\nrun_cmd ORProof.audit `monotoneOK\nrun_cmd ORProof.audit `firstOK\nrun_cmd ORProof.audit `workOK\nrun_cmd ORProof.audit `capacityOK\nrun_cmd ORProof.audit `preserveOK\nrun_cmd ORProof.audit `packOK\nrun_cmd ORProof.audit `checkedLoop\nrun_cmd ORProof.audit `executionOK\nrun_cmd ORProof.audit `existsRun\nrun_cmd ORProof.audit `pathCoverage\nrun_cmd ORProof.audit `coverageOK\nrun_cmd ORProof.audit `dominationOK\nrun_cmd ORProof.audit `zeroOK\nrun_cmd ORProof.audit `emptyBound\nrun_cmd ORProof.audit `zeroBound\nrun_cmd ORProof.audit `firstBound\nrun_cmd ORProof.audit `smallBound\nrun_cmd ORProof.audit `largeLeftBound\nrun_cmd ORProof.audit `largeRightBound\nrun_cmd ORProof.audit `abstractUpper\nrun_cmd ORProof.audit `transferOK\nrun_cmd ORProof.audit `memberOK\nrun_cmd ORProof.audit `checkedPerformance\n",
+      "appendix": "\nnamespace Witness\nset_option maxHeartbeats 2000000\ndef feasible (x0 : Fin 2) (x1 : Fin 2) (x2 : Fin 2) : Bool := true\ndef cost (x0 : Fin 2) (x1 : Fin 2) (x2 : Fin 2) : Int := (max ((((2 : Int) * ((0 : Int) + (x0.val : Int))) + ((2 : Int) * ((0 : Int) + (x1.val : Int)))) + ((2 : Int) * ((0 : Int) + (x2.val : Int)))) ((((2 : Int) * ((1 : Int) - ((0 : Int) + (x0.val : Int)))) + ((2 : Int) * ((1 : Int) - ((0 : Int) + (x1.val : Int))))) + ((2 : Int) * ((1 : Int) - ((0 : Int) + (x2.val : Int))))))\ntheorem checkedReference : (max (max (max (2 : Int) (2 : Int)) (2 : Int)) (((((2 : Int) + (2 : Int)) + (2 : Int)) + 1) / 2)) = 3 ∧ 0 ≤ (3 : Int) ∧ (3 ≤ 4 : Prop) := by decide\ntheorem checkedWitness : feasible ⟨1, by decide⟩ ⟨0, by decide⟩ ⟨0, by decide⟩ = true ∧ cost ⟨1, by decide⟩ ⟨0, by decide⟩ ⟨0, by decide⟩ = 4 := by decide\ntheorem checkedOptimum : ∀ (x0 : Fin 2) (x1 : Fin 2) (x2 : Fin 2), feasible x0 x1 x2 = true → 0 ≤ (cost x0 x1 x2) ∧ 4 ≤ (cost x0 x1 x2) := by decide\n\ntheorem checkedFloor (x0 : Fin 2) (x1 : Fin 2) (x2 : Fin 2) (num den : Int) (positive : 0 < den) (factor : den ≤ num)\n    (hf : feasible x0 x1 x2 = true) (hq : den * (cost x0 x1 x2) ≤ num * 3) : 4 * den ≤ 3 * num := by\n  have best := (checkedOptimum x0 x1 x2 hf).2\n  have scaled := Int.mul_le_mul_of_nonneg_left best (show 0 ≤ den by omega)\n  have necessary := Int.le_trans scaled hq\n  omega\nend Witness\n\ndef witnessJobs : Vec := fun j => ([2, 2, 2] : List Nat)[j]?.getD 0\n\ntheorem boundLink : lowerBound 3 witnessJobs = 3 := by decide\n\ntheorem objectiveLink (m : Vec) (hm : binary 3 m) :\n    Witness.cost ⟨m 0, hm 0 (by decide)⟩ ⟨m 1, hm 1 (by decide)⟩ ⟨m 2, hm 2 (by decide)⟩ = (objective 3 witnessJobs m : Int) := by\n  have bit0 := hm 0 (by decide)\n  have bit1 := hm 1 (by decide)\n  have bit2 := hm 2 (by decide)\n  simp [Witness.cost, objective, witnessJobs, sumN] <;> omega\n\ntheorem classFloor (A : Outputs) (num den : Int)\n    (positive : 0 < den) (factor : den ≤ num)\n    (total : totalSolutions A) (guarantee : satisfiesRatio A num den) :\n    4 * den ≤ 3 * num := by\n  obtain ⟨⟨m, out⟩, valid⟩ := total 3 witnessJobs\n  have hm := valid m out\n  have h := guarantee 3 witnessJobs m out\n  rw [boundLink, ← objectiveLink m hm] at h\n  exact Witness.checkedFloor ⟨m 0, hm 0 (by decide)⟩ ⟨m 1, hm 1 (by decide)⟩ ⟨m 2, hm 2 (by decide)⟩ num den positive factor rfl h\n\ntheorem worstInput :\n    (∃ r, actual 3 witnessJobs r) ∧ 0 < lowerBound 3 witnessJobs ∧\n    ∀ r, actual 3 witnessJobs r → violation 3 witnessJobs r = 0 := by\n  refine ⟨existsRun _ _, by rw [boundLink]; decide, ?_⟩\n  intro r tr\n  have upper := transferOK _ _ _ tr\n  let m := r.plan\n  have hm : binary 3 m := (memberOK _ _).2 m ⟨r, tr, rfl⟩\n  have lo := (Witness.checkedOptimum ⟨m 0, hm 0 (by decide)⟩ ⟨m 1, hm 1 (by decide)⟩ ⟨m 2, hm 2 (by decide)⟩ rfl).2\n  rw [objectiveLink m hm] at lo\n  unfold violation at upper ⊢\n  rw [boundLink] at upper ⊢\n  unfold m at lo\n  omega\n\ntheorem tightRatio :\n    (∃ A, totalSolutions A ∧ satisfiesRatio A 4 3) ∧\n    (∀ A num den, 0 < den → den ≤ num → totalSolutions A → satisfiesRatio A num den →\n      4 * den ≤ 3 * num) := by\n  exact ⟨⟨allOutputs, checkedPerformance.1, checkedPerformance.2.1⟩, classFloor⟩\nrun_cmd ORProof.audit `Witness.checkedReference\nrun_cmd ORProof.audit `Witness.checkedWitness\nrun_cmd ORProof.audit `Witness.checkedOptimum\nrun_cmd ORProof.audit `Witness.checkedFloor\nrun_cmd ORProof.audit `boundLink\nrun_cmd ORProof.audit `objectiveLink\nrun_cmd ORProof.audit `classFloor\nrun_cmd ORProof.audit `worstInput\nrun_cmd ORProof.audit `tightRatio\n",
+      "digest": "c74ef41967add5d6459d272f3eadea5f8c55d25e913db723c8089153196b65c4",
+      "axioms": {
+        "referenceOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "postOK": [],
+        "initOK": [],
+        "scanOK": [],
+        "callOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "orderOK": [],
+        "permutationOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "choicesOK": [],
+        "updateOK": [],
+        "machineOK": [],
+        "ledgerOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "monotoneOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "firstOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "workOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "capacityOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "preserveOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "packOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "checkedLoop": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "executionOK": [
+          "Quot.sound"
+        ],
+        "existsRun": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "pathCoverage": [
+          "propext"
+        ],
+        "coverageOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "dominationOK": [
+          "Quot.sound",
+          "propext"
+        ],
+        "zeroOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "emptyBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "zeroBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "firstBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "smallBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "largeLeftBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "largeRightBound": [
+          "Quot.sound",
+          "propext"
+        ],
+        "abstractUpper": [
+          "Quot.sound",
+          "propext"
+        ],
+        "transferOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "memberOK": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "checkedPerformance": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "Witness.checkedReference": [],
+        "Witness.checkedWitness": [],
+        "Witness.checkedOptimum": [],
+        "Witness.checkedFloor": [
+          "Quot.sound",
+          "propext"
+        ],
+        "boundLink": [],
+        "objectiveLink": [
+          "Quot.sound",
+          "propext"
+        ],
+        "classFloor": [
+          "Quot.sound",
+          "propext"
+        ],
+        "worstInput": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "tightRatio": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      },
+      "denials": {
+        "selector": [
+          "E_SCOPE",
+          "/certificate/upper/scope/selector"
+        ],
+        "reference": [
+          "E_SCOPE",
+          "/certificate/upper/scope/reference"
+        ],
+        "algorithm_class": [
+          "E_SCOPE",
+          "/certificate/upper/scope/algorithm_class"
+        ],
+        "path": [
+          "E_COVERAGE",
+          "/certificate/upper/scope/paths"
+        ],
+        "program": [
+          "E_SCOPE",
+          "/certificate/upper/scope/program"
+        ],
+        "limit": [
+          "E_UNKNOWN",
+          "/evidence/attainment"
+        ]
+      },
+      "samples": [
+        [
+          [],
+          "instance_checked",
+          [
+            [
+              [],
+              [],
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          "instance_checked",
+          [
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              0
+            ],
+            [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              0
+            ],
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ],
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            2,
+            2,
+            2
+          ],
+          "instance_checked",
+          [
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              4
+            ],
+            [
+              [
+                0,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1
+              ],
+              4
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              4
+            ],
+            [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            1,
+            4
+          ],
+          "instance_checked",
+          [
+            [
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                1,
+                0
+              ],
+              4
+            ],
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ],
+              4
+            ]
+          ]
+        ],
+        [
+          [
+            3,
+            2,
+            3,
+            1
+          ],
+          "instance_checked",
+          [
+            [
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                0
+              ],
+              5
+            ],
+            [
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0,
+                1
+              ],
+              5
+            ]
+          ]
+        ],
+        [
+          [
+            1208925819614629174706176
+          ],
+          "instance_checked",
+          [
+            [
+              [
+                0
+              ],
+              [
+                0
+              ],
+              1208925819614629174706176
+            ],
+            [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              1208925819614629174706176
+            ]
+          ]
+        ]
+      ],
+      "bindings": {
+        "program": "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "contract": "e90b1e9e2f3e640948499094c2d5079dd5dd403464bab4c828cc278f4e7ac2a0",
+        "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369",
+        "instance": "b002cd8d0cbae22167ccbcd69c96a74ca926d2fd537bdac33f9aff6915fb971e"
+      }
+    },
+    "graph": {
+      "refusals": {
+        "permutationOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "ledgerOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "monotoneOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "firstOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "workOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "capacityOK": [
+          "E_COVERAGE",
+          "/graph/nodes"
+        ],
+        "dependencies": [
+          "E_CYCLE",
+          "/graph/nodes"
+        ],
+        "status": [
+          "E_UNKNOWN",
+          "/graph/nodes/0/status"
+        ],
+        "formula": [
+          "E_EVIDENCE",
+          "/graph"
+        ],
+        "program": [
+          "E_EVIDENCE",
+          "/graph"
+        ]
+      },
+      "timeout": [
+        "unknown",
+        "backend_timeout",
+        "open"
+      ],
+      "export": [
+        "kernel_export_checked",
+        "proved",
+        "proved",
+        "open",
+        "open",
+        "matched"
+      ],
+      "replacement": [
+        "export_mismatch",
+        true,
+        "open",
+        true,
+        "open"
+      ],
+      "audit": {
+        "external": [
+          "forbidden_axiom",
+          [
+            "untrusted"
+          ]
+        ],
+        "placeholder": [
+          "forbidden_axiom",
+          [
+            "sorryAx"
+          ]
+        ]
+      }
+    },
+    "five": {
+      "bounds": [
+        {
+          "lower": 3,
+          "upper": 7
+        },
+        {
+          "lower": 6,
+          "upper": 7
+        },
+        {
+          "lower": 6,
+          "upper": 6
+        }
+      ],
+      "point": {
+        "m": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      "objective": 6,
+      "wrong": [
+        "E_SCOPE",
+        "/scope"
+      ],
+      "substitution": [
+        "E_EXIT",
+        "/exit/point"
+      ]
+    },
+    "paths": {
+      "initial": [
+        "proved",
+        {
+          "checked": [
+            "apply/distance/three_leg_shortcut@1",
+            "apply/factory/reserve_floor@1",
+            "apply/warehouse/direct_sum",
+            "apply/warehouse/reserve_floor@1"
+          ],
+          "blocked": [],
+          "reused": []
+        }
+      ],
+      "revoked": [
+        "incomplete",
+        {
+          "checked": [],
+          "blocked": [
+            "apply/factory/reserve_floor@1",
+            "apply/warehouse/reserve_floor@1"
+          ],
+          "reused": [
+            "apply/distance/three_leg_shortcut@1",
+            "apply/warehouse/direct_sum"
+          ]
+        },
+        "open",
+        "apply/warehouse/direct_sum"
+      ],
+      "cold": [
+        true,
+        true
+      ],
+      "restored": [
+        "proved",
+        {
+          "checked": [
+            "apply/factory/reserve_floor@1",
+            "apply/warehouse/reserve_floor@1"
+          ],
+          "blocked": [],
+          "reused": [
+            "apply/distance/three_leg_shortcut@1",
+            "apply/warehouse/direct_sum"
+          ]
+        }
+      ],
+      "changed": [
+        true,
+        {
+          "checked": [
+            "apply/warehouse/direct_sum",
+            "apply/warehouse/reserve_floor@1"
+          ],
+          "blocked": [],
+          "reused": [
+            "apply/distance/three_leg_shortcut@1",
+            "apply/factory/reserve_floor@1"
+          ]
+        },
+        3
+      ],
+      "missing": [
+        "open",
+        {
+          "checked": [],
+          "blocked": [
+            "apply/warehouse/direct_sum",
+            "apply/warehouse/reserve_floor@1"
+          ],
+          "reused": [
+            "apply/distance/three_leg_shortcut@1",
+            "apply/factory/reserve_floor@1"
+          ]
+        },
+        "regular_capacity"
+      ]
+    },
+    "linear": {
+      "certificate": {
+        "schema": "orproof.schedule-bounds.v1",
+        "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+        "refinements": [],
+        "bounds": {
+          "empty": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "empty",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "zeroB",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "zeroOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "zeroZ",
+                  "terms": {
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "zeroOK",
+                    "origins": [
+                      {
+                        "block": 2,
+                        "path": "/body/1/2/0",
+                        "op": "return"
+                      },
+                      {
+                        "block": 22,
+                        "path": "/body/10",
+                        "op": "return"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 4,
+              "zeroB": 0,
+              "zeroZ": 3
+            }
+          },
+          "zero": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "zero",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "zeroB",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "zeroOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "zeroZ",
+                  "terms": {
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "zeroOK",
+                    "origins": [
+                      {
+                        "block": 2,
+                        "path": "/body/1/2/0",
+                        "op": "return"
+                      },
+                      {
+                        "block": 22,
+                        "path": "/body/10",
+                        "op": "return"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 4,
+              "zeroB": 0,
+              "zeroZ": 3
+            }
+          },
+          "first": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "first",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "positive",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "coverageOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "peak",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "referenceOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      },
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "work",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "b": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "workOK",
+                    "origins": [
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "left",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "right",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "idleA",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "initOK",
+                    "origins": [
+                      {
+                        "block": 3,
+                        "path": "/body/2",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "idleB",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "initOK",
+                    "origins": [
+                      {
+                        "block": 3,
+                        "path": "/body/2",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 1,
+              "positive": 0,
+              "peak": 3,
+              "work": 0,
+              "left": 3,
+              "right": 0,
+              "idleA": 3,
+              "idleB": 0
+            }
+          },
+          "small": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "small",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "positive",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "coverageOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "peak",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "referenceOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      },
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "work",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "b": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "workOK",
+                    "origins": [
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "left",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "right",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "small",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        2,
+                        3
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "scanOK",
+                    "origins": [
+                      {
+                        "block": 10,
+                        "path": "/body/8/4/0",
+                        "op": "if"
+                      }
+                    ],
+                    "parameter": {
+                      "axis": "base",
+                      "factor": 1,
+                      "guard": "369e5d7822a05a61e51e54ee07d29f8232925284f052b576718628ddddfb1893"
+                    }
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 0,
+              "positive": 0,
+              "peak": 0,
+              "work": {
+                "rat": [
+                  3,
+                  2
+                ]
+              },
+              "left": {
+                "rat": [
+                  3,
+                  2
+                ]
+              },
+              "right": {
+                "rat": [
+                  3,
+                  2
+                ]
+              },
+              "small": {
+                "rat": [
+                  3,
+                  2
+                ]
+              }
+            }
+          },
+          "largeLeft": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "largeLeft",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "positive",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "coverageOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "peak",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "referenceOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      },
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "work",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "b": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "workOK",
+                    "origins": [
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "left",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "right",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "large",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        -2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        3,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "scanOK",
+                    "origins": [
+                      {
+                        "block": 10,
+                        "path": "/body/8/4/0",
+                        "op": "if"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "carried",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        -2,
+                        3
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "firstOK",
+                    "origins": [
+                      {
+                        "block": 10,
+                        "path": "/body/8/4/0",
+                        "op": "if"
+                      },
+                      {
+                        "block": 11,
+                        "path": "/body/8/4/0/2/0",
+                        "op": "update"
+                      },
+                      {
+                        "block": 16,
+                        "path": "/body/9/4/1/2/0",
+                        "op": "update"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ],
+                    "parameter": {
+                      "axis": "base",
+                      "factor": -1,
+                      "guard": "369e5d7822a05a61e51e54ee07d29f8232925284f052b576718628ddddfb1893"
+                    }
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 0,
+              "positive": 0,
+              "peak": 0,
+              "work": 3,
+              "left": 0,
+              "right": 3,
+              "large": 0,
+              "carried": 3
+            }
+          },
+          "largeRight": {
+            "schema": "orproof.linear-bound.v1",
+            "model": "84557e47957606347424b3283f9f4b5b5b01149223e398099c1c47f5ed699672",
+            "branch": {
+              "branch": "largeRight",
+              "variables": [
+                "base",
+                "a",
+                "b",
+                "q",
+                "z"
+              ],
+              "orientation": "nonnegative",
+              "rows": [
+                {
+                  "name": "base",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "Nat",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "positive",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "coverageOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "peak",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "referenceOK",
+                    "origins": [
+                      {
+                        "block": 6,
+                        "path": "/body/5",
+                        "op": "let"
+                      },
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "work",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "b": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "workOK",
+                    "origins": [
+                      {
+                        "block": 14,
+                        "path": "/body/9/4/0",
+                        "op": "state"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "left",
+                  "terms": {
+                    "a": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "right",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "z": {
+                      "rat": [
+                        -1,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "choicesOK",
+                    "origins": [
+                      {
+                        "block": 19,
+                        "path": "/body/9/4/2",
+                        "op": "call"
+                      },
+                      {
+                        "block": 20,
+                        "path": "/body/9/4/3",
+                        "op": "choose"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "large",
+                  "terms": {
+                    "base": {
+                      "rat": [
+                        -2,
+                        1
+                      ]
+                    },
+                    "q": {
+                      "rat": [
+                        3,
+                        1
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      -1,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "scanOK",
+                    "origins": [
+                      {
+                        "block": 10,
+                        "path": "/body/8/4/0",
+                        "op": "if"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "carried",
+                  "terms": {
+                    "b": {
+                      "rat": [
+                        1,
+                        1
+                      ]
+                    },
+                    "base": {
+                      "rat": [
+                        -2,
+                        3
+                      ]
+                    }
+                  },
+                  "constant": {
+                    "rat": [
+                      0,
+                      1
+                    ]
+                  },
+                  "origin": {
+                    "lemma": "firstOK",
+                    "origins": [
+                      {
+                        "block": 10,
+                        "path": "/body/8/4/0",
+                        "op": "if"
+                      },
+                      {
+                        "block": 11,
+                        "path": "/body/8/4/0/2/0",
+                        "op": "update"
+                      },
+                      {
+                        "block": 16,
+                        "path": "/body/9/4/1/2/0",
+                        "op": "update"
+                      },
+                      {
+                        "block": 21,
+                        "path": "/body/9/4/4",
+                        "op": "update"
+                      }
+                    ],
+                    "parameter": {
+                      "axis": "base",
+                      "factor": -1,
+                      "guard": "369e5d7822a05a61e51e54ee07d29f8232925284f052b576718628ddddfb1893"
+                    }
+                  }
+                }
+              ],
+              "goal": {
+                "name": "quality",
+                "terms": {
+                  "base": {
+                    "rat": [
+                      4,
+                      1
+                    ]
+                  },
+                  "z": {
+                    "rat": [
+                      -3,
+                      1
+                    ]
+                  }
+                },
+                "constant": {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                "origin": {
+                  "guarantee": 0,
+                  "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+                  "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369"
+                }
+              }
+            },
+            "multipliers": {
+              "base": 0,
+              "positive": 0,
+              "peak": 0,
+              "work": 3,
+              "left": 3,
+              "right": 0,
+              "large": 0,
+              "carried": 3
+            }
+          }
+        }
+      },
+      "changes": {
+        "goals": [
+          {
+            "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+            "selector": null,
+            "id": "bb9e00189ae3ffbb4bc2a27ee914187c210d1adb340ded24ecbf5ceb61172fa5",
+            "goals": [
+              {
+                "kind": "initial",
+                "id": "bb52e53b56bbf9435db39b6f6a90db66681e6f1d13d23ec19888de7e2b6473ac",
+                "status": "open"
+              },
+              {
+                "kind": "definedness",
+                "id": "ccd7fa751a4e46b9ca16ee2fd6e641f7da07f4238f5ec90c1055b12bbf45fa96",
+                "status": "open"
+              },
+              {
+                "kind": "progress",
+                "id": "cb87241f7bd213e174646fb3b95fcf50738825282e3bf63e1ab836bf2970c016",
+                "status": "open"
+              },
+              {
+                "kind": "termination",
+                "id": "b33bf14e865f0f7429584aad9582b74e215cf5bd3903fda3db7add74e825d764",
+                "status": "open"
+              },
+              {
+                "kind": "observation_permissions",
+                "id": "39e846b04a056578dd17a6c7ad178af58757953a9e6db1efa48f44ccd9a2eeb9",
+                "status": "open"
+              },
+              {
+                "kind": "budget",
+                "id": "2f06022162f93256ddc1a098d96549a7701545cd8933b41596cecaf0633c2c37",
+                "status": "open"
+              },
+              {
+                "kind": "membership",
+                "id": "2f4b4ec84835ad9feeb0d84376e565df4839426457afd1aa3fd029d103c501c5",
+                "status": "open"
+              },
+              {
+                "kind": "exit_coverage",
+                "id": "ba0eaaaff3850ab78b499ea11f301114a258bd37c288ea06a04d9db990ad6256",
+                "status": "open"
+              },
+              {
+                "kind": "feasibility",
+                "id": "f7906ac8914ff4356bd287d560c22410a9b0cf9a4f5e7a400987edca20339783",
+                "status": "open"
+              },
+              {
+                "kind": "reference_validity",
+                "id": "0bc976452206631a4ab55b3d00b1d3bb731513cb4200abc1a348fe50e6480ad8",
+                "status": "open"
+              },
+              {
+                "kind": "quality",
+                "id": "bb72d258103f9c5cbca630c5d9399c9d9a3e0509ea5bfcb83a0badd5046f327b",
+                "status": "open"
+              }
+            ]
+          },
+          {
+            "task": "84acd2a3c6a2987dbdf0446f1fe17c86fad71807f7c1f1df81c95c703744b38d",
+            "selector": "low",
+            "id": "7ec1039a9710724b13830a1d3f832f33cc631bc5791652029516fcca5643b486",
+            "goals": [
+              {
+                "kind": "initial",
+                "id": "da4c39236b525a423777ca7abbb67dd2d7cc667402c090db34dd8a2a329fdcb2",
+                "status": "open"
+              },
+              {
+                "kind": "definedness",
+                "id": "bd405ff301a95abdbc8fdc246c9487868e03579f299388f648181b6aa5bc0324",
+                "status": "open"
+              },
+              {
+                "kind": "progress",
+                "id": "b091345c88028346162ab3ba1c8ca268dbc0b5f4a22c8d1fd119a628ea914c66",
+                "status": "open"
+              },
+              {
+                "kind": "termination",
+                "id": "07c3272887cfb423fdff34235f3a45f2cec0cfa1fdc9d8c9e387b471f6906496",
+                "status": "open"
+              },
+              {
+                "kind": "observation_permissions",
+                "id": "35793d57937ebd16ac3183a5039e7ba1beeeb9c95ff4ee11affc158c95ea7381",
+                "status": "open"
+              },
+              {
+                "kind": "budget",
+                "id": "4ebd91ba64251fba27324453f648204e58a46220ce8bdebee8cdcd3b9d8604c3",
+                "status": "open"
+              },
+              {
+                "kind": "membership",
+                "id": "c5b11d1d167a40f9b12d6fce26db58838ddbb34bcd6c6699987b29a0c73ae063",
+                "status": "open"
+              },
+              {
+                "kind": "exit_coverage",
+                "id": "8d8aa58c1e4a0220dcf3fe35b152f5ab5b93a5ec136231db2ea7b1ac2c623915",
+                "status": "open"
+              },
+              {
+                "kind": "feasibility",
+                "id": "687e5d43e376bf65237a4c0d4767bf1dc38dc6cc0aba4e3a07a0c9ebb40eec14",
+                "status": "open"
+              },
+              {
+                "kind": "reference_validity",
+                "id": "75bd0ff0a45f434f8899a9b8ae67598b3b57cd22bed62628603c532d7f4a4868",
+                "status": "open"
+              },
+              {
+                "kind": "quality",
+                "id": "6642ead8e4ed295d0e414aea8b5937a05573c0da431a19aab50cd14843c92ae9",
+                "status": "open"
+              }
+            ]
+          },
+          {
+            "task": "84acd2a3c6a2987dbdf0446f1fe17c86fad71807f7c1f1df81c95c703744b38d",
+            "selector": "high",
+            "id": "89380aeae2620f133ddd13444b45a42d067f02bb989d7e33784202dcaeed10ed",
+            "goals": [
+              {
+                "kind": "initial",
+                "id": "e848aaecba8ca39311952230c400d77cdbc8cffdaf2ce5efb4a52c6a0ea21323",
+                "status": "open"
+              },
+              {
+                "kind": "definedness",
+                "id": "0990b6028b04701c26317dd6581b992bfae440df3719594266fbd792cc247f94",
+                "status": "open"
+              },
+              {
+                "kind": "progress",
+                "id": "d2d82f56552c75f9f0f0f5b919af26cd9b3373af74c2859941c01070322b4e6d",
+                "status": "open"
+              },
+              {
+                "kind": "termination",
+                "id": "588e1ad633671c1e90544ac6967790620716ecc6c824dbff43a6025ef7d65901",
+                "status": "open"
+              },
+              {
+                "kind": "observation_permissions",
+                "id": "d054fba991b47a97fcccf844737da9cf9f46908707ecc879b6aadf7f498f8ec3",
+                "status": "open"
+              },
+              {
+                "kind": "budget",
+                "id": "25b48ad8fab47f944eacf0262787a77811afdf1b1af293c28d1da372e78bef99",
+                "status": "open"
+              },
+              {
+                "kind": "membership",
+                "id": "ecfc5dc061e04bc30197ff4f645909ff64518091d956c9edf238e995c38afda1",
+                "status": "open"
+              },
+              {
+                "kind": "exit_coverage",
+                "id": "0f32e87f0a1e44e8a45fc0e873d2d5e3b72e422736e1a16594edcf31d6d8c28f",
+                "status": "open"
+              },
+              {
+                "kind": "feasibility",
+                "id": "b239d3f4e42d7756f3f2a0f06677f8325b017188cbe096d24a1e9e62fb8451d6",
+                "status": "open"
+              },
+              {
+                "kind": "reference_validity",
+                "id": "c66bcd885f92d3a1369636cdf9a290db6e90c052db24c040c6af6bec73206be2",
+                "status": "open"
+              },
+              {
+                "kind": "quality",
+                "id": "0387a0a9ae10b082d186e0a9ab04b34d7b14b2f54d01d5b512b8ca33ffbc3d26",
+                "status": "open"
+              }
+            ]
+          },
+          {
+            "task": "bba1ce620739576480288edb475ed6570223e7039606bbebef4acd79dffeba40",
+            "selector": null,
+            "id": "bed630a19c6c44789dbbc8762355b7a1c9c918f09fb5d1284c3974fcfb1323c6",
+            "goals": [
+              {
+                "kind": "initial",
+                "id": "ef00487c9aa1dc8cff35a07ebe955111e1064f07d117f1efaedc64d8a1adde98",
+                "status": "open"
+              },
+              {
+                "kind": "definedness",
+                "id": "344ae664b759d0d878cbb8b9b3669710f9560fa985e12b3093078a0ae0337078",
+                "status": "open"
+              },
+              {
+                "kind": "progress",
+                "id": "bfe246e5efa71631f514252d8f594e82e6d96448e659e648a5010540d02c0031",
+                "status": "open"
+              },
+              {
+                "kind": "termination",
+                "id": "1c55986cf6bb3a120698c0833a415a378ff6d83e0263d97e104af698abcf8d79",
+                "status": "open"
+              },
+              {
+                "kind": "observation_permissions",
+                "id": "b217fd668e064e90476e417bd4acf558d7fabefc4a058b0e854bb2c05535b6ba",
+                "status": "open"
+              },
+              {
+                "kind": "budget",
+                "id": "d1cb88b0ab45b247a036f7b34a1e2a7ba899fdc0c55274d8ba200678923890ef",
+                "status": "open"
+              },
+              {
+                "kind": "membership",
+                "id": "72c6032f43fb49535911135dee7fbb1b0adcee4464ed1ac68d6f25036ddba73a",
+                "status": "open"
+              },
+              {
+                "kind": "exit_coverage",
+                "id": "c2845a486c67fcba587d224ebf63131232e0120d545a8ee5f119428af507ec03",
+                "status": "open"
+              },
+              {
+                "kind": "feasibility",
+                "id": "91fafb8e611f657adfdffffd6bc2303a5e037a1471ec1fa9817bae53e29c1397",
+                "status": "open"
+              },
+              {
+                "kind": "reference_validity",
+                "id": "bf94d11a931a2c0f2a53bc34d2b285afa885f910c097bc57f58a8ffab3faf81a",
+                "status": "open"
+              },
+              {
+                "kind": "quality",
+                "id": "fbbcd95f6980f5f22288fd471234f353f3846ad6c74fe6c9aed03407bbaa4844",
+                "status": "open"
+              }
+            ]
+          },
+          {
+            "task": "acfab831aa3318186b4f8976b8a8d10338bcfe57abca2d38776fe7ee48804de9",
+            "selector": null,
+            "id": "bad3e4d1b9923324165742fe381d254d3e5f828483bd68c65070677776e60a7b",
+            "goals": [
+              {
+                "kind": "initial",
+                "id": "176a6ff1589e4a0ebee6b59cc3f2889130e4f52f72c872bf5de23537a88d94a1",
+                "status": "open"
+              },
+              {
+                "kind": "definedness",
+                "id": "38572d7f75e9015edde8325c301c807d9f2b928a8cfbcc3104fadd0f65cb918c",
+                "status": "open"
+              },
+              {
+                "kind": "progress",
+                "id": "9efee73e96ddf1e2551b7ee7258823accc183d6d339b5979d0fb610989417625",
+                "status": "open"
+              },
+              {
+                "kind": "termination",
+                "id": "2561f9bc353b17ca517b5352dc08e787a081e27d67df749f5fa3dc07d7fd1b13",
+                "status": "open"
+              },
+              {
+                "kind": "observation_permissions",
+                "id": "11dc135af3ea22c737a8105fe6e14df72d97a7bd41112a20298e6012dde648c5",
+                "status": "open"
+              },
+              {
+                "kind": "budget",
+                "id": "d2a61c3d598b41d297a3aae393a22a3e348f85033a060954b55b6eb3bc29818b",
+                "status": "open"
+              },
+              {
+                "kind": "membership",
+                "id": "c61c5303b1552ee03371d61f3c4389c3a07270621d08ddd8ac55e35aa03ac225",
+                "status": "open"
+              },
+              {
+                "kind": "exit_coverage",
+                "id": "5bee6a0035b898b9786a2b369cac428937ee07115124159f27b45bd2cde33c36",
+                "status": "open"
+              },
+              {
+                "kind": "feasibility",
+                "id": "395a4ce57feefe18ddb24399c7140f06ba3def00c37a13a47ffff78fe77512e7",
+                "status": "open"
+              },
+              {
+                "kind": "reference_validity",
+                "id": "4ce1324228c3e7bb54d26b97a35ab2e9041b710018777b81c645541f997caa58",
+                "status": "open"
+              },
+              {
+                "kind": "quality",
+                "id": "42834b91b9a1df5ccefb7516529e343d955032a3e15fe2bf0b95b0e18d9ac995",
+                "status": "open"
+              }
+            ]
+          }
+        ],
+        "early": [
+          "E_ENCODING",
+          "/body/1"
+        ],
+        "region": [
+          "E_SCOPE",
+          "/certificate/model"
+        ],
+        "reference": [
+          "E_SCOPE",
+          "/certificate/model"
+        ],
+        "invalid_origin": [
+          "E_ORIGIN",
+          "/rows/pair"
+        ]
+      },
+      "subject": {
+        "normalization": "undivided",
+        "direction": "minimize",
+        "violation": "C - rho * B",
+        "reference": "83f29238a464a9c3ba79277048de1ee67722ab4d03f188bc3602a8fd09406369",
+        "program": "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "domain": "Nat"
+      },
+      "result": [
+        "kernel_transfer_checked",
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        "open"
+      ],
+      "denials": {
+        "multiplier": [
+          "E_COMBINATION",
+          "/bounds/small"
+        ],
+        "orientation": [
+          "E_ROW",
+          "/bounds/small/branch"
+        ],
+        "normalization": [
+          "E_ROW",
+          "/bounds/small/branch"
+        ],
+        "origin": [
+          "E_ROW",
+          "/bounds/first/branch"
+        ],
+        "empty": [
+          "E_MISSING",
+          "/bounds/empty"
+        ],
+        "threshold": [
+          "E_SCOPE",
+          "/certificate/model"
+        ],
+        "witness": [
+          "E_SCOPE",
+          "/witness"
+        ]
+      },
+      "abstract": [
+        {
+          "rat": [
+            1,
+            3
+          ]
+        },
+        false,
+        "needs_concretization",
+        false
+      ],
+      "witness": [
+        true,
+        "open",
+        true,
+        {
+          "n": 3,
+          "p": [
+            1,
+            1,
+            2
+          ]
+        },
+        [
+          0,
+          1,
+          0
+        ],
+        {
+          "rat": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    "program_sha256": "fec5e423e42c416dd98a45ca47a489b340682827cf13012f5cb527ad66b65075"
+  },
+  "results": {
+    "P3-01": {
+      "reason": "逐项重建目标标识和依赖，拒绝循环、伪造结论和错误实例，注入超时后保持开放",
+      "checks": {
+        "positive": [
+          "kernel_tight_checked",
+          "kernel_tight_checked"
+        ],
+        "negative": [
+          [
+            [
+              "E_CYCLE",
+              "/graph/nodes"
+            ],
+            [
+              "E_UNKNOWN",
+              "/graph/nodes/0/status"
+            ],
+            [
+              "E_SCOPE",
+              "/scope"
+            ]
+          ],
+          [
+            [
+              "E_CYCLE",
+              "/graph/nodes"
+            ],
+            [
+              "E_UNKNOWN",
+              "/graph/nodes/0/status"
+            ],
+            [
+              "E_SCOPE",
+              "/scope"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            "unknown",
+            "backend_timeout",
+            "open"
+          ],
+          [
+            "unknown",
+            "backend_timeout",
+            "open"
+          ]
+        ]
+      }
+    },
+    "P3-02": {
+      "reason": "任意规模的非负整数工时，覆盖合法并列选择、空输入、零参照和阈值相等",
+      "checks": {
+        "positive": [
+          "kernel_tight_checked",
+          "kernel_tight_checked"
+        ],
+        "negative": [
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ],
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ]
+        ],
+        "independent": [
+          [
+            1,
+            8,
+            4,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            8,
+            4,
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    "P3-03": {
+      "reason": "保留抽象证明，拒绝替换的导出文件，解释器和二进制实现对应均开放",
+      "checks": {
+        "positive": [
+          [
+            "kernel_export_checked",
+            "proved",
+            "proved",
+            "open",
+            "open",
+            "matched"
+          ],
+          [
+            "kernel_export_checked",
+            "proved",
+            "proved",
+            "open",
+            "open",
+            "matched"
+          ]
+        ],
+        "negative": [
+          [
+            "export_mismatch",
+            true,
+            "open",
+            true,
+            "open"
+          ],
+          [
+            "export_mismatch",
+            true,
+            "open",
+            true,
+            "open"
+          ]
+        ],
+        "independent": [
+          "open",
+          "open"
+        ]
+      }
+    },
+    "P3-04": {
+      "reason": "撤销后选择独立路径，恢复和同界换输入分别重验，缺前提时阻止复用",
+      "checks": {
+        "positive": [
+          "proved",
+          "proved"
+        ],
+        "negative": [
+          "open",
+          "open"
+        ],
+        "independent": [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ]
+      }
+    },
+    "P3-05": {
+      "reason": "同一程序合成上界和独立类下界，重查覆盖、支配、零分母和实际取等",
+      "checks": {
+        "positive": [
+          [
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ],
+          [
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ],
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ]
+        ],
+        "independent": [
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            3
+          ]
+        ]
+      }
+    },
+    "R08": {
+      "reason": "核对带全称量词的实际程序定理和对应 Lean 声明清单",
+      "checks": {
+        "positive": [
+          "kernel_tight_checked",
+          "kernel_tight_checked"
+        ],
+        "negative": [
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ],
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ]
+        ],
+        "independent": [
+          "all_allowed_actions",
+          "all_allowed_actions"
+        ]
+      }
+    },
+    "R09": {
+      "reason": "关闭执行和枚举入口后重放五作业证书，跨实例和替换决策均失败",
+      "checks": {
+        "positive": [
+          [
+            {
+              "lower": 3,
+              "upper": 7
+            },
+            {
+              "lower": 6,
+              "upper": 7
+            },
+            {
+              "lower": 6,
+              "upper": 6
+            }
+          ],
+          [
+            {
+              "lower": 3,
+              "upper": 7
+            },
+            {
+              "lower": 6,
+              "upper": 7
+            },
+            {
+              "lower": 6,
+              "upper": 6
+            }
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "/scope"
+          ],
+          [
+            "E_SCOPE",
+            "/scope"
+          ]
+        ],
+        "independent": [
+          6,
+          6
+        ]
+      }
+    },
+    "R10": {
+      "reason": "导出文件变更不撤销原定理，未经核验的实现不能沿用对应结论",
+      "checks": {
+        "positive": [
+          [
+            "kernel_export_checked",
+            "proved",
+            "proved",
+            "open",
+            "open",
+            "matched"
+          ],
+          [
+            "kernel_export_checked",
+            "proved",
+            "proved",
+            "open",
+            "open",
+            "matched"
+          ]
+        ],
+        "negative": [
+          [
+            "export_mismatch",
+            true,
+            "open",
+            true,
+            "open"
+          ],
+          [
+            "export_mismatch",
+            true,
+            "open",
+            true,
+            "open"
+          ]
+        ],
+        "independent": [
+          "open",
+          "open"
+        ]
+      }
+    },
+    "R22": {
+      "reason": "改写程序、漏分支、未授权公理和占位证明均无法通过",
+      "checks": {
+        "positive": [
+          "kernel_tight_checked",
+          "kernel_tight_checked"
+        ],
+        "negative": [
+          [
+            "forbidden_axiom",
+            "forbidden_axiom"
+          ],
+          [
+            "forbidden_axiom",
+            "forbidden_axiom"
+          ]
+        ],
+        "independent": [
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ],
+          [
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE",
+            "E_COVERAGE"
+          ]
+        ]
+      },
+      "gap": "Lean 4 的公理与占位证明检查通过。候选尚未接入完整 Mathlib 依赖，翻译过程仍需信任宿主。"
+    },
+    "R38": {
+      "reason": "按最小化方向重建违反量，选择器、参照、区域或输入域改变时拒绝旧绑定",
+      "checks": {
+        "positive": [
+          55,
+          55
+        ],
+        "negative": [
+          [
+            "E_ENCODING",
+            "/body/1"
+          ],
+          [
+            "E_ENCODING",
+            "/body/1"
+          ]
+        ],
+        "independent": [
+          "C - rho * B",
+          "C - rho * B"
+        ]
+      }
+    },
+    "R39": {
+      "reason": "未具体化的反例不淘汰程序，实际轨迹重放后确认违规，缺分支和无来源的约束被拒",
+      "checks": {
+        "positive": [
+          [
+            true,
+            "open",
+            true
+          ],
+          [
+            true,
+            "open",
+            true
+          ]
+        ],
+        "negative": [
+          false,
+          false
+        ],
+        "independent": [
+          "E_COVERAGE",
+          "E_COVERAGE"
+        ]
+      }
+    },
+    "R40": {
+      "reason": "双机程序相对指定下界的紧性为 4/3，取等实例为三个等长作业",
+      "checks": {
+        "positive": [
+          [
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ],
+          [
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ],
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ]
+        ],
+        "independent": [
+          {
+            "rat": [
+              4,
+              3
+            ]
+          },
+          {
+            "rat": [
+              4,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    "R41": {
+      "reason": "禁用提议器后核验六个分支的乘子，独立复算原方向的精确线性组合",
+      "checks": {
+        "positive": [
+          [
+            "kernel_transfer_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            "open"
+          ],
+          [
+            "kernel_transfer_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            "E_COMBINATION",
+            "E_ROW",
+            "E_ROW"
+          ],
+          [
+            "E_COMBINATION",
+            "E_ROW",
+            "E_ROW"
+          ]
+        ],
+        "independent": [
+          [
+            3,
+            3,
+            8,
+            7,
+            8,
+            8
+          ],
+          [
+            3,
+            3,
+            8,
+            7,
+            8,
+            8
+          ]
+        ]
+      }
+    }
+  }
+}

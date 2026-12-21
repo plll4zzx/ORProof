@@ -2,7 +2,7 @@
   "schema": "orproof.criteria-review.v1",
   "reviewer": "checks.program_review",
   "source": {
-    "criteria_review.py": "be0c6c7430a245cfa1b5f11f0b2aeca668256fbd74d4a60c6a60c679f744ee4b",
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
     "program_review.py": "97a43fed6f7cdb0fbd536d9b399bf5536d0311272cb4289086e5b4a31c9f212a",
     "program_observations.py": "3701d8447119c9df29319bcd8d034b957f9ba5a1104806c4de133e67ebbbb62a"
   },
@@ -286,8 +286,8 @@
           "replayed": true,
           "solver_calls": 0,
           "wall_ns": {
-            "execute": 7947900,
-            "check_exit": 3045800
+            "execute": 6639600,
+            "check_exit": 2697300
           },
           "complexity": "open"
         },
@@ -307,8 +307,8 @@
           "replayed": true,
           "solver_calls": 0,
           "wall_ns": {
-            "execute": 9785800,
-            "check_exit": 4447900
+            "execute": 7387500,
+            "check_exit": 2749100
           },
           "complexity": "open"
         },
@@ -328,8 +328,8 @@
           "replayed": true,
           "solver_calls": 0,
           "wall_ns": {
-            "execute": 41606400,
-            "check_exit": 15347100
+            "execute": 18004100,
+            "check_exit": 9878800
           },
           "complexity": "open"
         }
