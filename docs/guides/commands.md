@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9
+python -B -m checks.freeze --expect 633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -601,11 +601,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#73-固定单位声明的键序)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#74-重放时检查出口引理撤回)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
+$core = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -891,10 +891,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#73-固定单位声明的键序)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#74-重放时检查出口引理撤回)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
+$pin = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -960,6 +960,18 @@ python -B -m unittest -v tests.test_revision tests.test_local_proofs
 
 首两项分别修改评分与递归过程。后两项更换参照和数据。`schedule-longest` 应返回 `refuted`，此处重放成功表明原违例得到复核。`transfer` 核对新的决策顺序并报告 `unchanged_feasible=false`。`--prove` 核验单个实例的决定，省略后只运行解释器及其出口检查。四份声明都应返回 `lean_vector_instance`。检查[源输入回执](../language/proofs.md#9-统一任务的源输入回执)中的输入摘要及 `sourceExit`。完整的程序族结论仍待证明。详见[编辑接口](agent.md#14-用任务声明提交修订)与[核验范围](../detailed-design.md#271-现行任务装配接口)。
 
+**重放时撤回引理。** 使用上一步新建的调度报告及单独保存的摘要。第一条重放命令撤回无关的最优性引理，仍应通过。第二条撤回实际使用的比例引理，应在 `/imports/library` 返回 `E_WITHDRAWN`。
+
+```powershell
+$task = "examples/tasks/schedule.json"
+$report = "$dir/schedule.json"
+$digest = (Get-Content -Raw "$dir/schedule.digest").Trim()
+python -B -m frontends.task replay $task --report $report --expect $digest --withdraw close@1
+python -B -m frontends.task replay $task --report $report --expect $digest --withdraw ratio_of_lower@1
+```
+
+`--withdraw` 可重复指定不同版本，只用于含证明的直接模型重放。宿主重新读取已绑定的库并核对完整修订链。重放成功时 `withdrawal_check.id` 绑定原报告与撤回集合。撤回只对本次核验生效。未知条目或重复版本均被拒绝，原报告保持不变。
+
 **核对实际复用。** 调度的第二次运行应复用 14 条引理，重验 1 条。背包应复用 24 条，重验 2 条。冷重放每次分别重验 15 条和 26 条。检查保存的 `history[0].local.changed` 可定位变化的路径和所依赖的源码。`proof.local.status=local_only` 只覆盖[列明的局部命题](../language/proofs.md#10-局部引理与失效范围)。
 
 **重算执行事件。** 对表格和贪心扫描任务使用 [`--require-trace-proof`](../examples/knapsack.md#8-执行正确的程序也可能给出次优解)。该选项包含 `--prove`。必须同时查看 `proof.structured_trace.guarantee` 与 `proof.status`。扫描示例的执行证明通过，最优契约被反驳。超出[支持范围](../language/proofs.md#14-执行事件与求解保证)或漏审声明时命令失败。
@@ -978,7 +990,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#73-固定单位声明的键序)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#74-重放时检查出口引理撤回)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

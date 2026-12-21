@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
+CURRENT = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+UNIT_ORDER_PIN = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
 COST_REVIEW_PIN = "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
 PLATFORM_PIN = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
 MEASUREMENT_PIN = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
@@ -140,7 +141,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ffbe0f5c02c4e4c915a484ea9d36e8cd22bbed6894e22cf4949d1f93522e7014"
+    "59ff3e30ba5a853e94a547b6d0a1c64c4bb20cb417c7e383b31827697a27c75a"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1834,8 +1835,33 @@ UNIT_ORDER_EDITS = {
 }
 
 
-def cost_review_inventory(files):
+WITHDRAWAL_SOURCES = {
+    "tests/test_lemma_withdrawal.py": "ad21cf6c53ef8f9d70556b3bc87608997878c54ce31280f93bfe1888fb89348e"
+}
+WITHDRAWAL_EDITS = {
+    "formal/revision.py": [
+        "8e9d11c00f13e248812c596d913e8399b239b60b7c57fb42049a60d100264cea",
+        "c8ed452848c55795bec1b47d7e44f6fc16fbab78fbf556fc0c2914b0bb1db29b"
+    ],
+    "frontends/task.py": [
+        "29bd5a359d4c67394fd31bf30687d99cf5b7dd4745ab6e1c9a713b141ad5e1cb",
+        "356f3a277a4f92c35a5e9b9ae071e61eccf5bafebda9a44891e7d61bf16096c0"
+    ]
+}
+
+
+def unit_order_inventory(files):
     previous = dict(files)
+    for name, expected in WITHDRAWAL_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/withdrawal/"+name, "missing or changed withdrawal test")
+    for name, (old, current) in WITHDRAWAL_EDITS.items():
+        require(previous.get(name) == current, "/withdrawal/"+name, "unreviewed theorem binding change")
+        previous[name] = old
+    return previous
+
+
+def cost_review_inventory(files):
+    previous = unit_order_inventory(files)
     for name, (old, current) in UNIT_ORDER_EDITS.items():
         require(previous.get(name) == current, "/unit-order/"+name, "unreviewed unit serialization change")
         previous[name] = old

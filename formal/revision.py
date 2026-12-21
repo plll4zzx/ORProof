@@ -27,6 +27,14 @@ def apply_lemma(current, encoder, optimum, lines, names):
     ref = current.id
     match = current.catalog.bind_lemma(rule+"@1", "finite_exit", theorem, [[p, ref] for p in premises],
                                        [conclusion, ref], {"$g": ref})
+    # A signature match can also describe a withdrawn theorem. Recheck before
+    # rendering, including on a hit in the verifier's local declaration cache.
+    require(match["status"] == "requires_replay" and not match["blockers"],
+            "E_WITHDRAWN", "/imports/library", "active exit lemma", match["entry"])
+    require(match["source"] == "formal/ORProof/Optimization.lean" and
+            (match["entry"], match["revision"]) in current.library_refs and
+            all(current.catalog.signatures[p] == ("InstanceGoal",) for p in (*premises, conclusion)),
+            "E_BINDING", "/imports/library", "compiled instance theorem and source", match["entry"])
     if goal.kind == "optimal":
         # Encode the complete Cartesian box, including a zero-dimensional decision.
         domain, point = "Unit", "()"

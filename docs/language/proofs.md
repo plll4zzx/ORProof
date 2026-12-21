@@ -125,9 +125,11 @@ Table 9-1-1. 源输入回执中的关键证据。
 
 向量任务的 `translation=lean_vector_instance` 和排程任务的 `source_relation=lean_exact_projection` 只覆盖各自声明的范围。排程的 `proof.correspondence` 仍保留固定模型的证明。判断原分配时同时核对 `proof.original`。旧版回执应按[原基线](../legacy/README.md#33-从源输入核验实例命题的基线)重放。
 
-**Mathlib 复核回执。** [复核命令](../guides/commands.md#260-编译修订和重放统一任务)将最后一次修订的实例判定与[可行费用集合的极值](../detailed-design.md#551-从二元向量模型重建实例命题)写入 `orproof.vector-order.v1`。读取 `decision.contract_met` 判断程序返回点是否达标。`decision.optimum` 和 `decision.order` 只描述最优值及其方向。`kernel_checked` 也可出现在已经证明违反保证的回执中。
+**Mathlib 复核回执。** [复核命令](../guides/commands.md#260-编译修订和重放统一任务)将最后一次修订的实例判定与[可行费用集合的极值](../detailed-design.md#551-从二元向量模型重建实例命题)写入 `orproof.vector-order.v2`。其中 `decision.domain_report` 绑定到单独的定义域报告，`reviewSites` 核对有序位置、守卫、规则和计数。读取 `decision.contract_met` 判断程序返回点是否达标。`decision.optimum` 和 `decision.order` 只描述最优值及其方向。`kernel_checked` 也可出现在已经证明违反保证的回执中。
 
 `producer`、`expected` 和 `module` 分别标识原证明文本、另行构造的预期类型与最终核验文本。`environment` 记录源码基线、桥接清单、工具链、九个外部包版本以及每个导入模块的归属和编译对象摘要。依赖变化后须另存新证据。重放核对全份内容和另存的身份，首轮仍信任宿主的装配、解码、编译缓存和程序执行。
+
+**出口引理的有效性。** [实例证明生成器](../../formal/revision.py)在查找缓存之前核对所用引理的版本、来源、谓词类型、已编译条目摘要和撤回状态。目录检索给出的匹配只用于定位声明，仍须由内核检查实例化后的定理。违例回执若不使用该引理，可以独立重放。可按[命令示例](../guides/commands.md#260-编译修订和重放统一任务)核对撤回影响。
 
 ## 10. 局部引理与失效范围
 

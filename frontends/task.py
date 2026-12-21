@@ -1,11 +1,13 @@
 """Compile a frozen task, apply authorized changes, execute and cold-replay the revision."""
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path, PurePosixPath
 import re
 from subprocess import TimeoutExpired
 
 from core.dependencies import compare_graphs, compare_local
+from core.knowledge import Catalog
 from core.math import Diagnostic, fields, identity
 from core.wire import MODULE, REPORT as REPORT_LIMITS
 from core.program import run
@@ -98,11 +100,20 @@ def check_changes(changes):
     MODULE.encode(changes, "/changes")
 
 
-def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False):
+def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False,
+            withdrawn=()):
     check_changes(changes)
     if saved is not None:
         REPORT_LIMITS.encode(saved, "/report")
     current = compile_task(root, manifest)
+    if withdrawn:
+        require(type(withdrawn) in (tuple, list) and all(type(k) is str and k for k in withdrawn)
+                and len(withdrawn) == len(set(withdrawn)) and not current.projection and prove
+                and type(saved) is dict and type(saved.get("proof")) is dict,
+                "E_SCOPE", "/imports/library", "direct proved replay and unique withdrawals", "invalid")
+        text = source(Path(root).resolve(), "library", manifest["imports"]["library"])
+        catalog = Catalog(MODULE.parse(text, "/imports/library"), withdrawn=withdrawn)
+        current = replace(current, catalog=catalog)
     if saved is not None:
         fields(saved, "/report", ("schema", "compiled", "changes", "history", "execution", "proof"))
         match(REPORT, saved["schema"], "/schema")
@@ -175,6 +186,7 @@ def main(argv=None):
     parser.add_argument("--changes", type=Path, help="ordered, parent-bound changes")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--expect", help="independently retained report or domain digest")
+    parser.add_argument("--withdraw", action="append", default=[], help="replay with this library version disabled")
     parser.add_argument("--prove", action="store_true", help="require a Lean instance proof")
     parser.add_argument("--require-trace-proof", action="store_true",
                         help="require Lean replay of a supported program's events and answer")
@@ -183,6 +195,8 @@ def main(argv=None):
     parser.add_argument("--candidate", type=Path, help="finite witness for semantic inspection")
     args = parser.parse_args(argv)
     try:
+        require(not args.withdraw or args.op == "replay", "E_SCOPE", "/imports/library",
+                "host withdrawals on proof replay", args.op)
         require(not args.require_trace_proof or args.op in ("run","replay"),
                 "E_SCOPE", "/trace", "run or replay", args.op)
         manifest = MODULE.load(args.task, "/task")
@@ -242,6 +256,7 @@ def main(argv=None):
                 changes = MODULE.load(args.changes, "/changes") if args.changes else []
             work = []
             report = execute(args.root, manifest, changes, saved=saved, work=work, trace=args.require_trace_proof,
+                             withdrawn=args.withdraw,
                              prove=args.prove or saved is not None and saved.get("proof") is not None)
             if saved is None and args.report:
                 payload = REPORT_LIMITS.encode(report, "/report", newline=True)
@@ -254,6 +269,9 @@ def main(argv=None):
                           proof=report["proof"], family="open", local_work=work)
             if "projection" in row:
                 result["projection"] = row["projection"]
+            if args.withdraw:
+                result["withdrawal_check"] = dict(report=args.expect, withdrawn=sorted(args.withdraw))
+                result["withdrawal_check"]["id"] = identity("task-withdrawal.v1", result["withdrawal_check"])
     except Diagnostic as exc:
         print(json.dumps(dict(status="rejected", diagnostic=dict(
             code=exc.code, path=_public_path(exc), redacted=True))))

@@ -790,9 +790,18 @@ python -B -m unittest tests.test_cost_review tests.test_task_cost tests.test_p7_
 
 ## 73. 固定单位声明的键序
 
-[单位序列化清单](../../checks/p7.lock.json)保护 792 项。相对[成本复核清单](../../tests/p7/p7-cost-review.lock.json)修改[向量证明生成器](../../formal/vector_task.py)与[单位测试](../../tests/test_dimensions.py)。[迁移核对](../../tests/p7/relocation.py)只接受已核对的两组摘要。原文中的问题、实例和契约仍按原导入身份校验。单位声明按键排序，保留标签及数组次序。旧模块与旧摘要只在相应版本上复核。
+[单位序列化清单](../../tests/p7/p7-unit-order.lock.json)保护 792 项。相对[成本复核清单](../../tests/p7/p7-cost-review.lock.json)修改[向量证明生成器](../../formal/vector_task.py)与[单位测试](../../tests/test_dimensions.py)。[迁移核对](../../tests/p7/relocation.py)只接受已核对的两组摘要。原文中的问题、实例和契约仍按原导入身份校验。单位声明按键排序，保留标签及数组次序。旧模块与旧摘要只在相应版本上复核。
 
 ```powershell
 python -B -m checks.freeze --expect 11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9
 python -B -m unittest tests.test_dimensions tests.test_cost_review tests.test_p7_relocation
+```
+
+## 74. 重放时检查出口引理撤回
+
+[引理撤回清单](../../checks/p7.lock.json)保护 793 项。相对[单位序列化清单](../../tests/p7/p7-unit-order.lock.json)修改[任务入口](../../frontends/task.py)和[实例证明](../../formal/revision.py)，新增[撤回与替换测试](../../tests/test_lemma_withdrawal.py)。[迁移核对](../../tests/p7/relocation.py)要求三项摘要匹配。新版本改变核验环境，重新生成证明后再按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)重放，保留旧版本记录。
+
+```powershell
+python -B -m checks.freeze --expect 633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3
+python -B -m unittest tests.test_lemma_withdrawal tests.test_knowledge tests.test_instances tests.test_p7_relocation
 ```
