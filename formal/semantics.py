@@ -2,12 +2,12 @@
 from hashlib import sha256
 import json
 
-from core import conflict as conflicts
+from core import conflict as conflicts, transition as snapshots
 from core.information import analyze
 from core.recourse import plan
 from core.math import Diagnostic, identity
 from core.semantics import inspect, lower, read, reify, require, source_value
-from formal import kernel, recourse
+from formal import kernel, recourse, transition
 
 BASE = ["coverage", "bound", "certify", "reuseLower", "runOptimal", "correspondence"]
 
@@ -155,7 +155,7 @@ theorem conflictNow : Conflict.Irreducible sourceNow conflictRows :=
     return source, ["ORProof.Conflict.downward", "ORProof.Conflict.check", "conflictNow"]
 
 
-def generate(raw, ir, best, previous=None, *, timing=None, staged=None, conflict=None):
+def generate(raw, ir, best, previous=None, *, timing=None, staged=None, conflict=None, comparison=None):
     body, target = _declarations("Now", raw, ir, best)
     names = ["ORProof.Semantics."+n for n in BASE] + ["agreesNow","meaningNow","proposalNow","sameNow","originalNow","requestedNow"]
     if previous is not None:
@@ -190,6 +190,14 @@ set_option maxRecDepth 12000
         body += proof
         names.extend(declarations)
         header = "import ORProof.Recourse\n"+header
+    if comparison is not None:
+        prior, report = comparison
+        body += _declarations("Old", *prior)[0]
+        names.extend(["agreesOld","meaningOld","proposalOld","sameOld","originalOld","requestedOld"])
+        proof, declarations = transition.declarations(report, prior[2])
+        body += proof
+        names.extend(declarations)
+        header = "import ORProof.Transition\n"+header
     if conflict is not None and best is None:
         proof, declarations = _conflict(conflict)
         body += proof
@@ -215,7 +223,8 @@ def _transfer(raw, prior, best):
 
 
 def certify(raw, *, candidate=None, prior=None, replay=None, information=None, policy=None,
-            commitments=None, program=None, conflict=False):
+            commitments=None, program=None, conflict=False, compare_with=None):
+    require(compare_with is None or prior is None, "/transition", "one predecessor", "mixed modes")
     require(program is None or commitments is not None, "/program", "host commitments", "missing")
     require(commitments is None or (information is not None and policy is None),
             "/commitments", "signals without a single-stage action table", "invalid")
@@ -234,10 +243,14 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
     diagnosis = conflicts.diagnose(raw) if conflict else None
     if conflict:
         conflicts.verify(ir, diagnosis, best)
-    source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged, conflict=diagnosis)
+    comparison = snapshots.analyze(compare_with, raw) if compare_with is not None else None
+    source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged,
+                                     conflict=diagnosis, comparison=comparison)
     version = kernel.build(kernel.ROOT)
     library = "Semantics" if timing is None else "Information" if staged is None else "Recourse"
     extra = ["ORProof.Conflict"] if conflict and best is None else []
+    if comparison is not None:
+        extra.append("ORProof.Transition")
     built = kernel.lake(kernel.ROOT,"build","ORProof."+library,*extra)
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
@@ -274,6 +287,9 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
             libs["Conflict"] = kernel.digest((kernel.ROOT/"ORProof/Conflict.lean").read_text(encoding="utf8"))
             receipt["evidence"]["conflict"] = "conflictNow"
         receipt["conflict"] = diagnosis
+    if comparison is not None:
+        libs["Transition"] = kernel.digest((kernel.ROOT/"ORProof/Transition.lean").read_text(encoding="utf8"))
+        receipt["transition"] = comparison[1]
     receipt["id"] = identity("fixed-receipt",receipt)
     if replay is not None:
         require(identity("replay", replay)==identity("replay", receipt),

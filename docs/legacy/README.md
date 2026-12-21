@@ -926,9 +926,18 @@ python -B -m unittest tests.test_run_correspondence tests.test_branch_platform t
 
 ## 88. 核验不可约冲突
 
-[不可约冲突清单](../../checks/p7.lock.json)保护 833 项。相对[执行对照清单](../../tests/p7/p7-jsp-platform.lock.json)修订[固定决策证明](../../formal/semantics.py)与[命令入口](../../frontends/semantics.py)，新增[冲突诊断](../../core/conflict.py)、[不可约性定理](../../formal/ORProof/Conflict.lean)和[反例](../../tests/test_conflict.py)。[迁移核对](../../tests/p7/relocation.py)检查三项新增与两项修订。未请求诊断时不生成额外声明。
+[不可约冲突清单](../../tests/p7/p7-conflict.lock.json)保护 833 项。相对[执行对照清单](../../tests/p7/p7-jsp-platform.lock.json)修订[固定决策证明](../../formal/semantics.py)与[命令入口](../../frontends/semantics.py)，新增[冲突诊断](../../core/conflict.py)、[不可约性定理](../../formal/ORProof/Conflict.lean)和[反例](../../tests/test_conflict.py)。[迁移核对](../../tests/p7/relocation.py)检查三项新增与两项修订。未请求诊断时不生成额外声明。
 
 ```powershell
 python -B -m checks.freeze --expect 9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5
 python -B -m unittest tests.test_conflict tests.test_semantics tests.test_information tests.test_recourse tests.test_backend_gate tests.test_p7_relocation
+```
+
+## 89. 核对两个快照间的界和决策
+
+[快照对照清单](../../checks/p7.lock.json)保护 837 项。相对[不可约冲突清单](../../tests/p7/p7-conflict.lock.json)修订[证明入口](../../formal/semantics.py)与[命令](../../frontends/semantics.py)，新增[快照分析](../../core/transition.py)、[命题生成](../../formal/transition.py)、[传递定理](../../formal/ORProof/Transition.lean)与[错绑反例](../../tests/test_transition.py)。[迁移核对](../../tests/p7/relocation.py)检查四项新增和两项修订。原有仅追加情景的下界重放仍使用原参数。
+
+```powershell
+python -B -m checks.freeze --expect eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60
+python -B -m unittest tests.test_transition tests.test_conflict tests.test_semantics tests.test_information tests.test_recourse tests.test_backend_gate tests.test_p7_relocation
 ```

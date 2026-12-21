@@ -21,7 +21,7 @@ def _rejection(exc):
     # Paths can contain arbitrary JSON keys. Keep only a known input category.
     root = exc.path.split("/", 2)[1] if exc.path.startswith("/") else ""
     trusted = {"arguments", "task", "allocation", "candidate", "prior", "information",
-               "policy", "replay", "translation", "declaration", "commitments", "program"}
+               "policy", "replay", "translation", "transition", "declaration", "commitments", "program"}
     path = "/" + root if root in trusted else "/"
     if exc.code == "E_FUTURE":
         # Only generated indices for action rows and guard references.
@@ -39,12 +39,13 @@ def run(args):
         FRAME.parse(text, loc)
         return text.encode("utf8")
 
-    options = dict(conflict=args.conflict, information=document(args.information, "/information"),
+    options = dict(conflict=args.conflict, compare_with=document(args.transition, "/transition"),
+                   information=document(args.information, "/information"),
                    commitments=document(args.commitments, "/commitments"),
                    program=document(args.program, "/program"),
                    policy=document(args.policy, "/policy"))
     if args.allocation:
-        require(not (args.prior or args.candidate), "/allocation", "fixed projection", "override")
+        require(not (args.prior or args.transition or args.candidate), "/allocation", "fixed projection", "override")
         raw = project(args.allocation)
         checked = crosscheck(args.allocation, raw)
         report = dict(schema="orproof.allocation.fixed.v1", projection=checked, receipt=certify(raw, **options))
@@ -63,7 +64,9 @@ def main(argv=None):
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("task", type=Path, nargs="?")
     group.add_argument("--allocation", choices=["A","B","C"], nargs="+")
-    parser.add_argument("--prior", type=Path, help="reprove a predecessor's minimum bound")
+    previous = parser.add_mutually_exclusive_group()
+    previous.add_argument("--prior", type=Path, help="reprove a predecessor's minimum bound")
+    previous.add_argument("--transition", type=Path, help="compare an earlier fixed task with this snapshot")
     parser.add_argument("--information", type=Path, help="prove the earliest feasible observation stage")
     parser.add_argument("--commitments", type=Path, help="synthesize irrevocable decisions at given stages")
     parser.add_argument("--program", type=Path, help="verify submitted staged selectors with their read limits")

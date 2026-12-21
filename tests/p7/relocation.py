@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
+CURRENT = "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
+CONFLICT_PIN = "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
 JSP_PLATFORM_PIN = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
 BOX_EXCHANGE_PIN = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
 REVISION_ARCHIVE_PIN = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
@@ -155,7 +156,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "06dc5bf673306bb6ee9b17dd1902e60a38482346fd5a632cd9f5a10711d55e7b"
+    "ca8b1553761d006875b785250d539e98c08c6b923b4bc0c1e3558d954c8ae60b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2034,8 +2035,36 @@ CONFLICT_EDITS = {
 }
 
 
-def jsp_platform_inventory(files):
+TRANSITION_SOURCES = {
+    "core/transition.py": "e584ff0296be090dba212b3edd245a71fe9e46fee37920357bfc6f8d9f2f9074",
+    "formal/ORProof/Transition.lean": "8eb6fdea950f8768e08bb9bb243d284ffb082b449053fec22fe64b9ee2234ce7",
+    "formal/transition.py": "0c70e33212db2619f695cd86093d4313cd88d561d408a319f4fe78789881d23a",
+    "tests/test_transition.py": "84682af3e94da27e25572c2dfe54b7dadb59672e4aa436d2201f1052161ab974"
+}
+TRANSITION_EDITS = {
+    "formal/semantics.py": [
+        "9c0104d4716899fd9cc5ae5c686948991a807930d3afcad16dbc142656717094",
+        "74c09bd92a4fd06ff55a9d2fa1bf9a2bc1e17f6488992819759c605590a4232d"
+    ],
+    "frontends/semantics.py": [
+        "9740da6bed24b82852b05dddcbe4d45dec70db54a242b2e5f36e6800408850cf",
+        "dff4906d6ec9a2bf1480ab036e0592cfbfb91283017bf0ff488f7911ff053896"
+    ]
+}
+
+
+def conflict_inventory(files):
     previous = dict(files)
+    for name, expected in TRANSITION_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/transition/"+name, "missing or changed transition source")
+    for name, (old, current) in TRANSITION_EDITS.items():
+        require(previous.get(name) == current, "/transition/"+name, "unreviewed transition change")
+        previous[name] = old
+    return previous
+
+
+def jsp_platform_inventory(files):
+    previous = conflict_inventory(files)
     for name, expected in CONFLICT_SOURCES.items():
         require(previous.pop(name, None) == expected, "/conflict/"+name, "missing or changed conflict source")
     for name, (old, current) in CONFLICT_EDITS.items():

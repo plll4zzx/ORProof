@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        conflict = moved.conflict_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(conflict), moved.CONFLICT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-conflict.lock.json").read_bytes()),
+                         dict(lock, files=conflict, id=moved.CONFLICT_PIN))
         jsp_platform = moved.jsp_platform_inventory(lock["files"])
         self.assertEqual(freeze._stamp(jsp_platform), moved.JSP_PLATFORM_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-jsp-platform.lock.json").read_bytes()),
@@ -134,7 +138,8 @@ class DocumentationMigration(TestCase):
                      *moved.REVISION_ARCHIVE_SOURCES, *moved.REVISION_ARCHIVE_EDITS,
                      *moved.BOX_EXCHANGE_SOURCES, *moved.BOX_EXCHANGE_EDITS,
                      *moved.JSP_PLATFORM_SOURCES,
-                     *moved.CONFLICT_SOURCES, *moved.CONFLICT_EDITS):
+                     *moved.CONFLICT_SOURCES, *moved.CONFLICT_EDITS,
+                     *moved.TRANSITION_SOURCES, *moved.TRANSITION_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
