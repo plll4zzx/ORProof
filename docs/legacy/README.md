@@ -1128,9 +1128,18 @@ python -B -m unittest tests.test_keyed_rational tests.test_keyed tests.test_dyna
 
 ## 111. 重验旧方案的最优性
 
-[旧方案最优性清单](../../checks/p7.lock.json)保护 885 项。相对[向量项类型清单](../../tests/p7/p7-keyed-types.lock.json)修改[快照比较](../../core/transition.py)、[数学证明](../../formal/ORProof/Transition.lean)、[命题生成](../../formal/transition.py)、[宿主要求](../../formal/expected.py)、[证明入口](../../formal/semantics.py)、[快照测试](../../tests/test_transition.py)与[事件重放](../../tests/test_fixed_events.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对七处修改。
+[旧方案最优性清单](../../tests/p7/p7-prior-status.lock.json)保护 885 项。相对[向量项类型清单](../../tests/p7/p7-keyed-types.lock.json)修改[快照比较](../../core/transition.py)、[数学证明](../../formal/ORProof/Transition.lean)、[命题生成](../../formal/transition.py)、[宿主要求](../../formal/expected.py)、[证明入口](../../formal/semantics.py)、[快照测试](../../tests/test_transition.py)与[事件重放](../../tests/test_fixed_events.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对七处修改。
 
 ```powershell
 python -B -m checks.freeze --expect 69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4
 python -B -m unittest tests.test_transition tests.test_fixed_events tests.test_expected tests.test_semantics tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 112. 核对有限映射的实例最优解
+
+[映射最优性清单](../../checks/p7.lock.json)保护 887 项。相对[旧方案最优性清单](../../tests/p7/p7-prior-status.lock.json)新增[最优性证明](../../formal/ORProof/KeyedOptimal.lean)与[专项测试](../../tests/test_keyed_optimum.py)。修改[证明入口](../../formal/keyed.py)、[宿主要求](../../formal/expected.py)、[独立解释器](../../checks/finite_semantics.py)与[核验命令](../../checks/keyed.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对两项新增和四项修改。
+
+```powershell
+python -B -m checks.freeze --expect f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75
+python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

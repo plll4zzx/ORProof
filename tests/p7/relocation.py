@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
+CURRENT = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
+PRIOR_STATUS_PIN = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
 KEYED_TYPES_PIN = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
 PAIRED_TIME_PIN = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
 REVISION_SOURCE_PIN = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
@@ -178,7 +179,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ff65cbd7d8486f9a5a3dbd2a5b09139258f301ebcd5fbbc7a2b502f11a8ee0b0"
+    "34f77f02dedd409cc779c053364c73c5e711e065cd0b81b4bd2390974da690a4"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2513,8 +2514,42 @@ PRIOR_STATUS_EDITS = {
 }
 
 
-def keyed_types_inventory(files):
+KEYED_OPTIMUM_SOURCES = {
+    "formal/ORProof/KeyedOptimal.lean": "b58d304bca02538fd39b0c10b7480fb6066e8b822607133d8bb6353e4ccdca9a",
+    "tests/test_keyed_optimum.py": "c2510c20cec418a6e2daeab36a7b0807f62718376c3da81d37b3ffbab46230b7"
+}
+KEYED_OPTIMUM_EDITS = {
+    "checks/finite_semantics.py": [
+        "9e6257fb2c7fcbc6c377c5900df0287c58f57f557b9f276a0d8df4ce574ee4aa",
+        "ba031672a0aed799aa20129bb60dff040b3c8ca29eb341141251b6075c0de5ec"
+    ],
+    "checks/keyed.py": [
+        "120388ae533b73886244a95bbab95bd02259e54da2f0a6f771a8ac537973724a",
+        "b11886f7537f806ca0ae4c9e7a650318027cc7d46e1aaf9da0ece7441f8f363f"
+    ],
+    "formal/expected.py": [
+        "521c21bfd01eb3e2afd0645f7a90dde08c4dfa7b00bc27216e23cfb2e989660a",
+        "bacd6c8a62b9fce86ab4d909ea0bf5572a9e01c69e065e96e47bd81087632467"
+    ],
+    "formal/keyed.py": [
+        "6bd60044c5096048a1fa11a4f21bf59910836d829df112a3601e0fdaa8cb236f",
+        "071bbaccd021c4a0fd55eca11b1114b67c7a896c765a9a99b8a5c9be7ffd3ac1"
+    ]
+}
+
+
+def prior_status_inventory(files):
     previous = dict(files)
+    for name, expected in KEYED_OPTIMUM_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/keyed_optimum/"+name, "missing or changed keyed_optimum source")
+    for name, (old, current) in KEYED_OPTIMUM_EDITS.items():
+        require(previous.get(name) == current, "/keyed_optimum/"+name, "unreviewed keyed_optimum change")
+        previous[name] = old
+    return previous
+
+
+def keyed_types_inventory(files):
+    previous = prior_status_inventory(files)
     for name, (old, current) in PRIOR_STATUS_EDITS.items():
         require(previous.get(name) == current, "/prior_status/"+name, "unreviewed prior_status change")
         previous[name] = old

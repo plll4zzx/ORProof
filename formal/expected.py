@@ -121,6 +121,19 @@ def fixed(checks, tag, raw, best):
     return target
 
 
+def keyed_optimum(checks, answer):
+    checks.require("Keyed", "exactAnswer")
+    if answer == {"status":"infeasible"}:
+        target = "none"
+    else:
+        n, d = answer["numerator"], answer["denominator"]
+        if answer["status"] != "optimal" or type(n) is not int or type(d) is not int or d < 1:
+            raise Diagnostic("E_TYPE", "/answer", "exact objective", "invalid")
+        target = f'(some ({_coords(answer["point"])}, ({n} : Int), ({d} : Nat)))'
+    checks.theorem("sourceAnswer", "Exact false src "+target)
+    checks.theorem("denseAnswer", "Exact true ir "+target)
+
+
 def _coords(p):
     if type(p) is not list or not all(type(x) is int for x in p):
         raise Diagnostic("E_TYPE", "/point", "integer list", "invalid")

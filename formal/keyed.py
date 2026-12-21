@@ -1,4 +1,5 @@
 """Instance translation proof for ordered finite numeric maps."""
+from fractions import Fraction
 import json
 
 from core.finite import REPORT_SCHEMA, expand
@@ -118,6 +119,33 @@ run_cmd ORProof.audit `exactResults
 """
 
 
+def optimum_answer(rows, direction):
+    """Rows are sorted in box order, so a tie keeps the first decision."""
+    compare = min if direction == "minimize" else max
+    best = compare((r for r in rows if all(r["flags"])), default=None,
+                   key=lambda r: Fraction(r["numerator"], r["denominator"]))
+    if best is None:
+        return dict(status="infeasible")
+    return dict(status="optimal", point=best["point"],
+                numerator=best["numerator"], denominator=best["denominator"])
+
+
+OPTIMAL = ("ORProof.Keyed.exactAnswer", "sourceAnswer", "denseAnswer")
+
+
+def add_optimum(module, answer):
+    value = "none"
+    if answer["status"] == "optimal":
+        p, n, d = answer["point"], answer["numerator"], answer["denominator"]
+        value = f"(some ({p}, ({n} : Int), ({d} : Nat)))"
+    return ("import ORProof.KeyedOptimal\n" + module + f"""
+theorem sourceAnswer : Exact false src {value} :=
+  exactAnswer _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+theorem denseAnswer : Exact true ir {value} :=
+  exactAnswer _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+""" + "".join(f"run_cmd ORProof.audit `{n}\n" for n in OPTIMAL))
+
+
 def generate(problem, data, ir, values, count):
     def literal(text):
         return json.dumps(text, ensure_ascii=False)
@@ -145,7 +173,9 @@ theorem pointwiseTranslation (p : Point) (hp : inside (vars src) p) :
     return body + "".join(f"run_cmd ORProof.audit `{n}\n" for n in AUDITS)
 
 
-def certify(problem, data, expected, *, rational=False):
+def certify(problem, data, expected, *, rational=False, optimum=False):
+    if type(optimum) is not bool:
+        raise Diagnostic("E_SCOPE", "/optimum", "Boolean flag", "invalid")
     spec = MODULE.parse(problem, "/problem")
     result = expand(spec, MODULE.parse(data, "/data"), points=256)
     result["inputs"] = [kernel.digest(t) for t in (problem, data)]
@@ -162,8 +192,11 @@ def certify(problem, data, expected, *, rational=False):
                 pending.extend(expr[1:])
     visits = visit_rows(result)
     ir, values = reify(result, rational=rational)
-    outcomes = outcome_rows(result) if rational else None
+    outcomes = outcome_rows(result) if rational or optimum else None
     checks = obligations.keyed(problem, data, result, visits, outcomes)
+    if optimum:
+        answer = optimum_answer(outcomes, spec["direction"])
+        obligations.keyed_optimum(checks, answer)
     module = generate(problem, data, ir, values, result["decisions"])
     module = add_visits(module, visits) + """theorem reachedDomains (p : Point) (hp : inside (vars src) p) :
     ModelDomain false src p ∧ ModelDomain true ir p :=
@@ -171,18 +204,24 @@ def certify(problem, data, expected, *, rational=False):
 """
     module += "".join(f"run_cmd ORProof.audit `{n}\n" for n in DOMAINS)
     audits = (*AUDITS, *VISITS, *DOMAINS)
-    if rational:
+    if outcomes is not None:
         module = add_outcomes(module, outcomes)
         audits += ("exactResults",)
+    extra = ()
+    if optimum:
+        module = add_optimum(module, answer)
+        audits += OPTIMAL
+        extra = ("KeyedOptimal",)
     module, names = checks.attach(module, audits)
     version = kernel.build(kernel.ROOT)
-    build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes", "ORProof.Expected")
+    build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes", "ORProof.Expected",
+                        *("ORProof."+name for name in extra))
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
     status, axioms, _ = kernel.audited_module(kernel.ROOT, module, names)
     if status != "accepted":
         raise Diagnostic("E_PROOF", "/translation", "complete kernel audit", status)
-    libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8")) for k in LIBS}
+    libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8")) for k in LIBS+extra}
     scope = "rational_instance" if rational else "integer_instance"
     return dict(status="proved", scope=scope, module=kernel.digest(module),
                 inputs=result["inputs"], expansion=expected, typed=identity("keyed-ir", [ir, values]),
@@ -191,4 +230,5 @@ def certify(problem, data, expected, *, rational=False):
                 types=dict(theorem="termTypes", scope="dense_terms", documents="exact_utf8"),
                 domains=dict(theorem="reachedDomains", scope="all_assignments", source=True, dense=True),
                 family="open", execution="open", visit_counts="source_recomputed", visits=visits,
-                **({"outcomes": outcomes} if rational else {}))
+                **({"outcomes": outcomes} if outcomes is not None else {}),
+                **({"answer": answer} if optimum else {}))

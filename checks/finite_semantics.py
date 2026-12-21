@@ -28,7 +28,7 @@ def number(value):
     return Fraction(*value["rat"]) if isinstance(value, dict) else value
 
 
-def review(spec, data, result, *, work=1_000_000):
+def review(spec, data, result, *, work=1_000_000, optimum=False):
     """Independent interpreter for the source after syntax and type validation.
     Never use the compiler's slots, expansion tree or Cartesian enumeration for
     the expected values. Check every predicate, including on infeasible points.
@@ -106,6 +106,7 @@ def review(spec, data, result, *, work=1_000_000):
     for i, term in enumerate(spec["assumptions"]):
         require(evaluate(term, f"/assumptions/{i}", params) is True, "assumption")
     seen = feasible = 0
+    incumbent = None
     for assignment in product(*ranges):
         source = dict(params)
         point = {}
@@ -122,6 +123,14 @@ def review(spec, data, result, *, work=1_000_000):
         require(flags == actual.constraints and cost == actual.objective, "predicate or objective")
         seen += 1
         feasible += int(all(flags))
+        if optimum and all(flags):
+            # The source enumerates in document order. Only the final point
+            # uses the canonical order of names, then the declared key order.
+            coords = [x for k in sorted(point) for x in
+                      (point[k] if k in layouts else [point[k]])]
+            rank = (cost if spec["direction"] == "minimize" else -cost, coords)
+            if incumbent is None or rank < incumbent[0]:
+                incumbent = rank, cost
     require(seen == count, "incomplete decisions")
     rows = {g["path"]: g["reached"] for g in result["goals"] if g["rule"] == "index"}
     require(rows.keys() == result["reads"].keys(), "missing read")
@@ -162,8 +171,16 @@ def review(spec, data, result, *, work=1_000_000):
             walk(expr, f"/{group}/{i}")
     walk(spec["objective"], "/objective")
     require(sites == indexed, "read origin or multiplicity")
-    return dict(schema=SCHEMA, status="instance_compared", decisions=seen, feasible=feasible,
-                reads=len(rows), family="open", translation_proof="open", acceptance="open")
+    report = dict(schema=SCHEMA, status="instance_compared", decisions=seen, feasible=feasible,
+                  reads=len(rows), family="open", translation_proof="open", acceptance="open")
+    if optimum:
+        if incumbent is None:
+            report["answer"] = dict(status="infeasible")
+        else:
+            (_, coords), cost = incumbent
+            report["answer"] = dict(status="optimal", point=coords,
+                                    numerator=cost.numerator, denominator=cost.denominator)
+    return report
 
 
 def main(argv=None):
