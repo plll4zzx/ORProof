@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
+CURRENT = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
+LIVE_GRANT_PIN = "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
 MATHLIB_TEST_PIN = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
 NAMED_PIN = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
 EXTENSION_PIN = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
@@ -150,7 +151,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "1554f541b187f35e5d64ff5f10bdaded82db1dbe2a9dcd97498c00b9cd50211f"
+    "d2de01d56c945402c9512789dfc3ce6a1b641b2b4aeb135ed9e7aa1a3defe4f9"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1966,8 +1967,24 @@ LIVE_GRANT_EDITS = {
 }
 
 
-def mathlib_test_inventory(files):
+GATE_REPAIR_EDITS = {
+    "tests/test_backend_gate.py": [
+        "07ba9032438e2fc1397eff2792c0a8185b53da52897bbcb7fe751e89f349d260",
+        "20d2701b0b0de4e257c15baae1bfd036cefa853701e2453837347aa34bb2e689"
+    ]
+}
+
+
+def live_grant_inventory(files):
     previous = dict(files)
+    for name, (old, current) in GATE_REPAIR_EDITS.items():
+        require(previous.get(name) == current, "/gate_repair/"+name, "unreviewed gate_repair change")
+        previous[name] = old
+    return previous
+
+
+def mathlib_test_inventory(files):
+    previous = live_grant_inventory(files)
     for name, expected in LIVE_GRANT_SOURCES.items():
         require(previous.pop(name, None) == expected, "/live_grant/"+name, "missing or changed live_grant source")
     for name, (old, current) in LIVE_GRANT_EDITS.items():

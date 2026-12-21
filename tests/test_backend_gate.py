@@ -6,12 +6,14 @@ from unittest.mock import Mock, patch
 
 from checks import freeze
 from core.math import Diagnostic, load
-from formal import branch_cache, capacity, f0, kernel
+from formal import branch_cache, capacity, f0, kernel, repair
 from formal.isolated import Denied, LeanHost
 from formal.revision import verifier
 from frontends.task import compile_task, execute
 from library import performance
 from library.capacity import Capacity
+from library.flow import Arc, Network
+from library.flow_priority import assess
 from tests.test_revision import example
 
 
@@ -40,11 +42,30 @@ def simulated(names, fault):
 FAULTS = ("missing", "forbidden", "disagreement", "duplicate", "no_transcript", "domain_status", "malformed")
 
 
+# File and enclosing function both matter. Another caller must never be
+# able to replace a missing one merely by preserving the aggregate count.
+ORIGINAL_CALLERS = """
+formal/allocation.py:verify formal/analysis.py:verify_floor formal/backend.py:verify
+formal/box_trace.py:check formal/branch_bound.py:certify formal/capacity.py:verify
+formal/cutpoints.py:verify formal/delivery.py:certify formal/dispatch.py:certify
+formal/f0.py:verify formal/face.py:certify formal/face_link.py:certify
+formal/fixed_map.py:certify formal/frontier.py:audit formal/gap.py:_certify
+formal/instances.py:application formal/loops.py:_check formal/mps.py:certify
+formal/obligations.py:_batch formal/projection.py:verify formal/queue_proof.py:certify
+formal/refinement.py:_artifact formal/refinement.py:_sample formal/relaxation.py:_audit
+formal/reversal.py:verify formal/revision.py:verify formal/semantics.py:certify
+formal/separation.py:prove formal/strict_bound.py:certify formal/structures.py:check_rule
+formal/symbolic_map.py:certify formal/transform.py:verify library/knapsack.py:verify_table
+library/pack_trace.py:check library/performance.py:_link library/table_program.py:check_translation
+library/table_program.py:_check_source
+""".split()
+
+
 class ModuleGate(TestCase):
     def test_adapter_inventory_has_no_unchecked_runner_calls(self):
         # Also reject rebinding the raw checker to a local alias. Only the
         # central gate may invoke it. Isolated and branch builds consume raw logs.
-        sites = {}
+        sites, callers = {}, []
         for folder in ("core", "frontends", "formal", "library"):
             for _, path in freeze._walk(ROOT, ROOT/folder):
                 if path.suffix != ".py" or path == kernel.ROOT/"kernel.py":
@@ -65,7 +86,15 @@ class ModuleGate(TestCase):
                     if name == "audited_module":
                         self.assertIsInstance(parents[node], ast.Call, path)
                         key = path.relative_to(ROOT).as_posix()
+                        owner = parents[node]
+                        self.assertIs(owner.func, node)
+                        while owner in parents and not isinstance(owner, ast.FunctionDef):
+                            owner = parents[owner]
+                        self.assertIsInstance(owner, ast.FunctionDef, path)
+                        callers.append(key+":"+owner.name)
                         sites[key] = sites.get(key, 0)+1
+        self.assertCountEqual(callers, [*ORIGINAL_CALLERS, "formal/repair.py:check"])
+        self.assertEqual(sites.pop("formal/repair.py"), 1)
         self.assertEqual(sum(sites.values()), 37, sites)
         self.assertEqual(len(sites), 35, sites)
         self.assertEqual(sites["formal/refinement.py"], 2)
@@ -137,6 +166,22 @@ class ModuleGate(TestCase):
                 for row in (bound, f0.verify(f0.ROOT, ""), performance._link(None, None, proof, floor, {})):
                     self.assertEqual(row["status"], "unknown")
                     self.assertEqual(row["axioms"], {})
+
+    def test_repair_requires_a_complete_audit_for_both_certificates(self):
+        for cap, theorem in ((0, "noPlan"), (1, "minimumPlan")):
+            network = Network((1, -1), (Arc(0, 1, 0, cap, 1),))
+            report = assess(network, [1])
+            for fault in FAULTS:
+                def backend(root, source, names):
+                    self.assertIn(theorem, names)
+                    self.assertTrue(set(repair.RULES) <= set(names))
+                    return simulated(names, fault)
+
+                with self.subTest(theorem=theorem, fault=fault), \
+                     patch.object(kernel, "check_module", side_effect=backend) as runner, \
+                     self.assertRaisesRegex(Diagnostic, "E_PROOF"):
+                    repair.check(network, [1], report)
+                runner.assert_called_once()
 
     def test_failed_followup_cannot_seed_instance_cache(self):
         manifest = example("schedule")
