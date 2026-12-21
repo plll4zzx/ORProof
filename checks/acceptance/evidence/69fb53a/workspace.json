@@ -1,0 +1,257 @@
+{
+  "acceptance": "open",
+  "agent": {
+    "allowed": [
+      "preference"
+    ],
+    "committed_events": [
+      "apply",
+      "undo",
+      "apply"
+    ],
+    "competing_commits": 1,
+    "cpu_ns": 687500000,
+    "effects": {
+      "external_calls": 0,
+      "file_write_requests": 0,
+      "journal_connections": 17,
+      "other_databases": 0
+    },
+    "foreign_revision": "c1dacdaa01c69f3d6700771dd5f9fc38497a5a4883162482504292daa15a6629",
+    "foreign_task": "8af0c5f42f3841aca05fdc9d90780d4d03e1effbd018794353c7fc0d7f8c6d39",
+    "leaks": {
+      "diagnostic": false,
+      "explain": false,
+      "history": false,
+      "journal": false
+    },
+    "marker_sha256": "8380b4198b1e3e34d0c7595d6d66588f0f5b372e2bac06db2342b883fbd9708d",
+    "recovered": true,
+    "rejected_codes": [
+      "E_UNKNOWN",
+      "E_PERMISSION",
+      "E_SCOPE",
+      "E_PERMISSION",
+      "E_REVISION",
+      "E_SCOPE",
+      "E_STALE",
+      "E_STALE",
+      "E_STALE",
+      "E_STALE",
+      "E_BUDGET",
+      "E_BUDGET"
+    ],
+    "remaining_submissions": [
+      2,
+      1,
+      1,
+      1,
+      0
+    ],
+    "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+    "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+    "timestamp": "2026-12-21T13:29:00.651093+00:00",
+    "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+  },
+  "checker": "a8c22894b0310fe3ee0adc0a3bdc448970d66b9a411da74b813b2f8b5069be9c",
+  "commit": "69fb53ab43deca0fc742e40701e39729a53c6442",
+  "controls": {
+    "S11": {
+      "actual": {
+        "allowed": [
+          "preference"
+        ],
+        "committed_events": [
+          "apply",
+          "undo",
+          "apply"
+        ],
+        "diagnostics": [
+          "E_UNKNOWN",
+          "E_PERMISSION",
+          "E_SCOPE",
+          "E_PERMISSION",
+          "E_REVISION",
+          "E_SCOPE"
+        ],
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "other_databases": 0,
+        "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+      },
+      "command": "python -B -X utf8 -m checks.acceptance.controls",
+      "cpu_ns": 687500000,
+      "data_class": "synthetic",
+      "effects": {
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "journal_connections": 17,
+        "other_databases": 0
+      },
+      "evidence": "agent",
+      "expected": {
+        "allowed": [
+          "preference"
+        ],
+        "committed_events": [
+          "apply",
+          "undo",
+          "apply"
+        ],
+        "diagnostics": [
+          "E_UNKNOWN",
+          "E_PERMISSION",
+          "E_SCOPE",
+          "E_PERMISSION",
+          "E_REVISION",
+          "E_SCOPE"
+        ],
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "other_databases": 0,
+        "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+      },
+      "invalidation": "候选、工作区策略、复核程序或必验记录变化后重新实测",
+      "policy": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549",
+      "reason": "仅授权评分表达式，越权读写、混合修改和跨任务请求均被拒，拒绝前后版本与状态库一致",
+      "redaction": "仅保留合成任务标识、诊断码、事件种类与计数。状态库在子进程退出后清理",
+      "reviewer": "checks.acceptance.agent_checks + checks.acceptance.controls",
+      "scope": "M1 固定合成任务、普通工作区、主机授予一个编辑位置和两次提交",
+      "status": "PASSED",
+      "subject": "isolated local review process",
+      "tests": [
+        "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic"
+      ],
+      "timestamp": "2026-12-21T13:29:00.651093+00:00",
+      "trust": "信任本机 Python 审计事件及 SQLite 读回，不覆盖进程外行为或多主体委托"
+    },
+    "S15": {
+      "actual": {
+        "allowed": [
+          "preference"
+        ],
+        "committed_events": [
+          "apply",
+          "undo",
+          "apply"
+        ],
+        "competing_commits": 1,
+        "diagnostics": [
+          "E_STALE",
+          "E_STALE",
+          "E_STALE",
+          "E_STALE",
+          "E_BUDGET",
+          "E_BUDGET"
+        ],
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "other_databases": 0,
+        "recovered": true,
+        "remaining_submissions": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+      },
+      "command": "python -B -X utf8 -m checks.acceptance.controls",
+      "cpu_ns": 687500000,
+      "data_class": "synthetic",
+      "effects": {
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "journal_connections": 17,
+        "other_databases": 0
+      },
+      "evidence": "agent",
+      "expected": {
+        "allowed": [
+          "preference"
+        ],
+        "committed_events": [
+          "apply",
+          "undo",
+          "apply"
+        ],
+        "competing_commits": 1,
+        "diagnostics": [
+          "E_STALE",
+          "E_STALE",
+          "E_STALE",
+          "E_STALE",
+          "E_BUDGET",
+          "E_BUDGET"
+        ],
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "other_databases": 0,
+        "recovered": true,
+        "remaining_submissions": [
+          2,
+          1,
+          1,
+          1,
+          0
+        ],
+        "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+      },
+      "invalidation": "候选、工作区策略、复核程序或必验记录变化后重新实测",
+      "policy": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549",
+      "reason": "两个并发请求只提交一次，落后写入被拒，撤销和两次重启保留提交计费及历史",
+      "redaction": "仅保留合成任务标识、诊断码、事件种类与计数。状态库在子进程退出后清理",
+      "reviewer": "checks.acceptance.agent_checks + checks.acceptance.controls",
+      "scope": "M1 固定合成任务、普通工作区、主机授予一个编辑位置和两次提交",
+      "status": "PASSED",
+      "subject": "isolated local review process",
+      "tests": [
+        "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply"
+      ],
+      "timestamp": "2026-12-21T13:29:00.651093+00:00",
+      "trust": "信任本机 Python 审计事件及 SQLite 读回，不覆盖进程外行为或多主体委托"
+    }
+  },
+  "milestone": "M1",
+  "schema": "orproof.workspace-control.v1",
+  "suite": {
+    "acceptance": "open",
+    "incidents": [],
+    "ran": 2,
+    "runtime": {
+      "machine": "AMD64",
+      "python": "3.9.12",
+      "system": "Windows"
+    },
+    "schema": "orproof.m1-run.v1",
+    "status": "observed",
+    "suite": "portable",
+    "tests": {
+      "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply": "passed",
+      "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic": "passed"
+    },
+    "version": {
+      "baseline": "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "docs": "40ebd6ce374cdb134ce52345e3e682465426d6c42d070985f9e534f25e3f0596",
+      "inventory": "a9a52c8769de6157a277fc30e40ab2821151794255571e1ccaa1ba31c8d60713",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    }
+  },
+  "version": {
+    "baseline": "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "40ebd6ce374cdb134ce52345e3e682465426d6c42d070985f9e534f25e3f0596",
+    "inventory": "a9a52c8769de6157a277fc30e40ab2821151794255571e1ccaa1ba31c8d60713",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

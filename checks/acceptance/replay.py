@@ -1,10 +1,34 @@
 """Run the frozen task CLI in fresh processes. Never load a proof into this process."""
 import json
+from hashlib import sha256
 from pathlib import Path
 import subprocess
 import sys
 
 TASKS = ("schedule", "pack", "schedule-longest", "pack-swapped", "periods-ab", "periods-bc")
+FILES = {task+suffix for task in TASKS for suffix in ("","-index","-run","-replay")} | {"transfer"}
+
+
+def transcript(directory, commit):
+    paths = list(directory.glob("*.json"))
+    if {p.stem for p in paths} != FILES or len(paths) != len(FILES):
+        raise ValueError("replay requires exactly 25 records")
+    rows = {p.stem:json.loads(p.read_bytes()) for p in paths}
+    raw = json.dumps(["orproof.m1-task-runs.v1",commit,rows], sort_keys=True,
+                     separators=(",",":"), allow_nan=False).encode("ascii")
+    return rows, sha256(raw).hexdigest()
+
+
+def capture(output):
+    """Collect a new run against the registered repair, independently of the test suites."""
+    from .candidate import checkout
+    from .migration import REPAIRED
+    from .oracle import verify_tasks
+    with checkout(REPAIRED) as root:
+        collect(root, output)
+        rows, digest = transcript(output, REPAIRED)
+        verified = verify_tasks(root, rows)
+    return dict(commit=REPAIRED, digest=digest, files=len(rows), tasks=len(verified))
 
 
 def collect(candidate, output):
@@ -36,4 +60,7 @@ def collect(candidate, output):
 
 
 if __name__ == "__main__":
-    collect(Path(sys.argv[1]), Path(sys.argv[2]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new directory for the repaired candidate")
+    print(json.dumps(capture(parser.parse_args().output)))

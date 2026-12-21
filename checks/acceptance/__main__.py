@@ -7,16 +7,17 @@ import sys
 from zipfile import BadZipFile
 
 from .candidate import checkout, inspect_candidate
-from . import agent_checks, interfaces
+from . import agent_checks, candidate, interfaces, migration
 from .decision import decide, template
 from .oracle import read_bundle, verify_tasks
 from .probes import run as probe
-from .replay import collect
+from .replay import collect, transcript
 
 
 def evaluate(args):
-    with checkout() as root:
-        source = inspect_candidate(root, args.regression, args.audit_log, args.runner_id)
+    commit = migration.REPAIRED if args.repaired else candidate.COMMIT
+    with checkout(commit) as root:
+        source = inspect_candidate(root, args.regression, args.audit_log, args.runner_id, repaired=args.repaired)
         bundle = read_bundle()
         tasks = verify_tasks(root, bundle)
         observations = interfaces.check(root, bundle)
@@ -25,14 +26,20 @@ def evaluate(args):
         observations["legacy"] = interfaces.compatibility(root)
         if args.rerun:
             collect(root, args.rerun)
-            fresh = {p.stem:json.loads(p.read_bytes()) for p in args.rerun.glob("*.json")}
+        if args.rerun or args.task_runs:
+            fresh, digest = transcript(args.rerun or Path(args.task_runs[0]), commit)
+            if args.task_runs and digest != args.task_runs[1]:
+                raise ValueError("wrong task transcript or candidate")
             if verify_tasks(root, fresh) != tasks:
                 raise ValueError("fresh task conclusions differ from pinned replay")
+            source = dict(source, task_runs=digest)
     if args.template:
         return template(source)
     row = decide(source, tasks, args.review, observations=observations)
     if args.op == "inspect":
         row["criteria"] = {k: source[k] for k in ("layers","requirements","packages","safety","deliverables")}
+        if "migration" in source:
+            row["migration"] = source["migration"]
     if args.op == "release" and row["status"] != "PASSED":
         raise ValueError("M1 not signed off, unresolved items: "+str(len(row["unresolved"])))
     return row
@@ -47,7 +54,12 @@ def main(argv=None):
     p.add_argument("--runner-id", help="runner identity registered independently before regression")
     p.add_argument("--review", nargs=2, metavar=("LEDGER","INDEPENDENT_SHA256"))
     p.add_argument("--template", action="store_true", help="write an unsigned pending review for this exact scope")
-    p.add_argument("--rerun", type=Path, help="record six fresh CLI runs and replays under a new directory")
+    p.add_argument("--repaired", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
+                   help="inspect the registered privacy repair with independently pinned suite results")
+    tasks = p.add_mutually_exclusive_group()
+    tasks.add_argument("--rerun", type=Path, help="record six fresh CLI runs and replays under a new directory")
+    tasks.add_argument("--task-runs", nargs=2, metavar=("DIRECTORY","DIGEST"),
+                       help="bind CLI replays collected for this exact candidate")
     p.add_argument("--output", type=Path, help="new JSON file, never replace an existing verdict")
     args = p.parse_args(argv)
     if args.template and (args.op != "inspect" or args.review):

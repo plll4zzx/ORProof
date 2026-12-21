@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 
 from .oracle import ARCHIVE, require
+from .migration import REPAIRED
+from .controls import assess
+from .candidate import checker_digest
 
 TASK_RESULT = "a869a788af1bfc6600c0037505b265981a96776bb7cb70f5f114bc8ff0b5911b"
 INTERFACE_RESULT = "f30d24cdf00671cca8041a0ec8c2877d2e3d2afd8ddb0d8ee8429546705ee0e4"
@@ -40,11 +43,9 @@ def _text(value):
 
 
 def binding(source):
-    code = {p.name:digest(p.read_bytes().replace(b"\r\n", b"\n"))
-            for p in Path(__file__).parent.glob("*.py") if not p.name.startswith("test_")}
     return dict(commit=source["commit"], version=source["version"], receipt=source["receipt"],
-                checker=digest(json.dumps(code, sort_keys=True).encode()),
-                tasks=ARCHIVE, regression=source["regression"])
+                checker=checker_digest(),
+                tasks=ARCHIVE, task_runs=source.get("task_runs"), regression=source["regression"])
 
 
 def inventory(source):
@@ -181,7 +182,18 @@ def decide(source, tasks, review=None, *, observations):
             row["observed"] = {t:source["tests"].get(t, "unobserved") for t in cases}
             if source["regression"] and rule["kind"] in ("requirement","package"):
                 row["observed"] = dict.fromkeys(cases, "passed")
+        if key in ("S11","S15") and source["commit"] == REPAIRED:
+            result = assess(key, agent, source)
+            row["independent_check"] = result
+            if result["status"] == "FAILED" or (row["status"] == "PENDING" and not sheet["items"][key]["reason"]):
+                row.update({k:result[k] for k in ("status","reason","scope","reviewer","evidence")})
         if key in ("D01","D02","D03"):
+            fresh = source.get("task_runs")
+            if key in ("D02","D03") and source["commit"] == REPAIRED and not fresh:
+                if row["status"] in ("PENDING","PASSED"):
+                    row.update(status="PENDING", reason="缺少修复提交的独立执行与冷重放记录")
+                results[key] = dict(row, title=rule["title"], kind=rule["kind"], mandatory=True)
+                continue
             row["checked_tasks"] = list(tasks)
             if row["status"] == "PENDING" and not sheet["items"][key]["reason"]:
                 reasons = {
@@ -189,8 +201,9 @@ def decide(source, tasks, review=None, *, observations):
                     "D02":"独立核对六份回执、修订前后义务与冷重放，枚举原空间复查保证及共同决策",
                     "D03":"核对成对反例、八项拒绝诊断、七类语义检查和十四项旧入口对照",
                 }
-                row.update(status="PASSED", reviewer="checks.acceptance", artifacts=[ARCHIVE, INTERFACE_RESULT],
-                           reason=reasons[key], scope="冻结实例及指定接口，依赖存档的 Lean 执行记录")
+                row.update(status="PASSED", reviewer="checks.acceptance",
+                           artifacts=[ARCHIVE, INTERFACE_RESULT]+([fresh] if fresh else []),
+                           reason=reasons[key], scope="冻结实例及指定接口，依赖同版 Lean 执行记录")
         if rule["kind"] in ("layer","safety") and any(source["tests"].get(t) != "passed" for t in cases):
             row.update(status="FAILED", reason="候选版本的必验用例没有全部通过")
             if rule["kind"] == "layer":

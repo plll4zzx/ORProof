@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import __main__ as cli, agent_checks, candidate, decision, interfaces, oracle, probes
+from . import __main__ as cli, agent_checks, candidate, decision, interfaces, migration, oracle, probes
 
 
 class Acceptance(unittest.TestCase):
@@ -87,6 +87,26 @@ class Acceptance(unittest.TestCase):
         results = self.observations["rejections"]
         self.assertEqual(len(results), 8)
         self.assertTrue(all(row["writes"] == row["external_calls"] == 0 for row in results.values()))
+
+    def test_repaired_policy_requires_fresh_evidence_even_with_external_pass(self):
+        # Policy fixture only. A real report obtains source and observations from a fresh checkout.
+        source = dict(self.source, commit=migration.REPAIRED)
+        sheet = decision.template(source)
+        for key in ("D02","D03"):
+            sheet["items"][key] = self.item("delivery")
+        prior = self.review(sheet)
+        verdict = self.decide(source, self.tasks, prior)
+        for key in ("D02","D03"):
+            self.assertEqual(verdict["items"][key]["status"],"PENDING")
+        self.assertEqual(verdict["items"]["S24"]["status"],"FAILED")
+        source["task_runs"] = "1"*64
+        with self.assertRaisesRegex(ValueError,"obsolete"):
+            self.decide(source, self.tasks, prior)
+        changed = deepcopy(self.observations)
+        changed["agent"]["remaining_submissions"][-1] = 1
+        invalid = decision.decide(source, self.tasks, observations=changed)
+        self.assertEqual(invalid["items"]["S15"]["status"],"FAILED")
+        self.assertEqual(invalid["items"]["S11"]["status"],"PASSED")
 
     def test_modified_receipt_and_incomplete_tasks(self):
         rows = deepcopy(self.bundle)
