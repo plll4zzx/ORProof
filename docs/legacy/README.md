@@ -1065,9 +1065,18 @@ python -B -m unittest tests.test_translation_fields tests.test_semantics tests.t
 
 ## 104. 核对二元向量的实际出口
 
-[向量出口清单](../../checks/p7.lock.json)保护 871 项。相对[翻译定位清单](../../tests/p7/p7-translation-fields.lock.json)新增[向量声明核对](../../formal/vector_claims.py)及其[反例](../../tests/test_vector_claims.py)。修改[向量库导入](../../formal/ORProof/VectorTask.lean)、[隔离审计名单](../../formal/isolated.py)、[实例核验](../../formal/revision.py)、[来源记录](../../formal/vector_task.py)、[极值核验](../../checks/vector_order.py)、[源码重建](../../checks/source_order.py)和[极值测试](../../tests/test_vector_order.py)。[迁移](../../tests/p7/relocation.py)核对两项新增及七项修改。
+[向量出口清单](../../tests/p7/p7-vector-claims.lock.json)保护 871 项。相对[翻译定位清单](../../tests/p7/p7-translation-fields.lock.json)新增[向量声明核对](../../formal/vector_claims.py)及其[反例](../../tests/test_vector_claims.py)。修改[向量库导入](../../formal/ORProof/VectorTask.lean)、[隔离审计名单](../../formal/isolated.py)、[实例核验](../../formal/revision.py)、[来源记录](../../formal/vector_task.py)、[极值核验](../../checks/vector_order.py)、[源码重建](../../checks/source_order.py)和[极值测试](../../tests/test_vector_order.py)。[迁移](../../tests/p7/relocation.py)核对两项新增及七项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c
 python -B -m unittest tests.test_vector_claims tests.test_vector_order tests.test_source_order tests.test_named tests.test_revision tests.test_dimensions tests.test_expected tests.test_audit tests.test_guarded tests.test_local_proofs tests.test_lemma_withdrawal tests.test_backend_gate tests.test_task_cost tests.test_cost_review tests.test_revision_archive tests.test_replay_diff tests.test_p7_relocation tests.test_m1 tests.test_preflight tests.test_traceability
+```
+
+## 105. 登记运行环境并复核配对退化
+
+[规模登记清单](../../checks/p7.lock.json)保护 874 项。相对[向量出口清单](../../tests/p7/p7-vector-claims.lock.json)新增[登记与核对](../../library/allocation/registration.py)、[命令](../../frontends/scale_review.py)和[反例](../../tests/test_registered_scale.py)，修改[配对实验](../../library/allocation/replication.py)以区分历史位置与已登记位置。[清单迁移](../../tests/p7/relocation.py)核对三项新增和一项修改。
+
+```powershell
+python -B -m checks.freeze --expect 3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e
+python -B -m unittest tests.test_registered_scale tests.test_replication tests.test_wire tests.test_p7_relocation tests.test_m1 tests.test_preflight tests.test_traceability tests.test_audit
 ```

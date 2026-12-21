@@ -218,20 +218,29 @@ def summarize(manifest, rows):
                 calibrated=all(r["passed"] for r in calibration), tiers=results)
 
 
-def repeated(plan, saved=None, *, expected=None):
+def repeated(plan, saved=None, *, expected=None, registration=None):
     manifest, specs = prepare(plan)
     if expected is not None:
         require(expected == manifest["id"], "/schedule", expected, manifest["id"])
     env = study.environment()
     if saved is not None:
-        fields(saved, "/archive", ("schema", "manifest", "environment", "runs", "rows", "summary", "digest"))
+        keys = ("schema", "manifest", "environment", "runs", "rows", "summary", "digest")
+        if registration is not None:
+            keys += ("registration",)
+        fields(saved, "/archive", keys)
         require(identity("schedule", saved["manifest"]) == identity("schedule", manifest) and
                 type(saved["runs"]) is list and len(saved["runs"]) == len(manifest["schedule"]),
                 "/schedule", "same complete schedule", "changed archive")
         env = saved["environment"]
+    if registration is not None:
+        require(registration["schedule"] == manifest["id"] and
+                identity("environment", env) == identity("environment", registration["environment"]),
+                "/environment", "registered implementation and hardware", "different")
     runs, rows = [], []
     for i, slot in enumerate(manifest["schedule"]):
         tag = identity("allocation.slot.v2", [manifest["id"], i])
+        if registration is not None:
+            tag = identity("allocation.registered-slot.v1", [registration["id"], tag])
         request = _request(plan, specs[slot["input"]], slot["mode"], tag)
         archived = None if saved is None else saved["runs"][i]
         if saved is not None:
@@ -243,6 +252,8 @@ def repeated(plan, saved=None, *, expected=None):
         require(env == study.environment(), "/environment", "frozen implementation and hardware", "changed")
     archive = dict(schema="orproof.allocation-repetitions.v1", manifest=manifest, environment=env,
                    runs=runs, rows=rows, summary=summarize(manifest, rows))
+    if registration is not None:
+        archive.update(schema="orproof.allocation-repetitions.v2", registration=registration["id"])
     archive["digest"] = identity("allocation.repetitions", archive)
     if saved is not None and identity("report", archive) != identity("report", saved):
         raise Diagnostic("E_REPLAY", "/study", "regenerated trial matrix and comparisons", "mismatch")

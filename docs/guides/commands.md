@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c
+python -B -m checks.freeze --expect 3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -730,6 +730,30 @@ python -B -m frontends.cooperate --study --plan $plan --expect-schedule $schedul
 
 `calibrated` 表示小档穷举与费用流的最优值配对校准是否通过。`admitted` 表示时限内达标或最优的次数，`feasible` 包括超时前得到的可行解。配对差值为箭头右侧减左侧，`worse` 表示共同达标中的字典序退化。`first_feasible_ns`、`elapsed_ns` 等以纳秒计。参见[计费与配对规则](../detailed-design.md#119-分级规模实验与重复测量)。
 
+**核对历史分母。** [独立入口](../../frontends/scale_review.py)要求另行保管的计划标识和测量摘要。下例使用仓库中的旧档，核对结果只能标记为 `historical_only`。
+
+```powershell
+$planId = "855993a3c45591162d5d5ecc7ecd9cb7fa818f2cd480cdd7ca9bb04cd538ed2a"
+$observed = "ff7d7c42e617e3eba580a8971390ba18b560512c906a536ac80c104458669c7d"
+$h = python -B -m frontends.scale_review history --plan $plan --expect $planId --archive $archive --digest $observed | ConvertFrom-Json
+$h.contrasts.'flow -> cooperative'.worst_regression
+$h.contrasts.'cooperative -> no_rewrite'.lost
+```
+
+**登记新实验。** 先保存登记文件和标识。正式评估时交由独立保管方记录标识与时间，再启动测量。使用支持原工作进程限额的环境。已有路径不覆盖。
+
+```powershell
+$base = Join-Path $env:TEMP ("scale-" + [guid]::NewGuid().ToString())
+python -B -m frontends.scale_review register --plan $plan --output "$base-plan.json"
+$pin = Read-Host "测量前另存的登记 id"
+python -B -m frontends.scale_review run --registration "$base-plan.json" --expect $pin --output "$base-results.json"
+$digest = Read-Host "测量后另存的 digest"
+python -B -m frontends.scale_review review --registration "$base-plan.json" --expect $pin --archive "$base-results.json" --digest $digest --output "$base-review.json"
+python -B -m unittest tests.test_registered_scale tests.test_replication
+```
+
+`rechecked` 表示核对完成。检查 `calibrated`、`outcomes` 和 `admitted` 判定校准和达标情况。配对中的 `worst_regression` 给出共同达标时最差的两级增量。没有共同达标或没有退化时为 `null`，须结合 `counts` 与 `lost` 判断。旧版报告不能补登为新实验。
+
 ### 2.50 核对有界整数 MPS 输入
 
 首次验收采用 MIPLIB 3.0 的 `p0033`。从[登记文件](../../examples/miplib/p0033.json)读取[官方归档](https://miplib2010.zib.de/miplib3/miplib3.html)所列文件的地址。选择时要求纯二元、整数系数、至多 64 列和 64 条约束。归档索引未列明实例的再分发许可，仓库只提供获取说明、摘要和本地求出的见证。
@@ -780,11 +804,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#104-核对二元向量的实际出口)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#105-登记运行环境并复核配对退化)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
+$core = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1070,10 +1094,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#104-核对二元向量的实际出口)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#105-登记运行环境并复核配对退化)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
+$pin = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1192,7 +1216,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#104-核对二元向量的实际出口)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#105-登记运行环境并复核配对退化)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

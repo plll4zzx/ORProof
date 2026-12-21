@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
+CURRENT = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
+VECTOR_CLAIMS_PIN = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
 TRANSLATION_FIELDS_PIN = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
 REPLAY_DIFF_PIN = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
 KEY_VISITS_PIN = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
@@ -171,7 +172,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "77a5647a5f9a5ef4ffa340d4df614d72974e7d738e231be4e131268d9884ad6c"
+    "dade3bbe70e00d29e46ce37a78af9d0b3dcecc3a324d459c23cc5c34d5dd69a3"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2328,8 +2329,31 @@ VECTOR_CLAIMS_EDITS = {
 }
 
 
-def translation_fields_inventory(files):
+SCALE_REGISTRATION_SOURCES = {
+    "frontends/scale_review.py": "f612f6124f74b2887e8453aa9bc834b0fc2a2cd3eeb4c087f8253ecc4ef0a01e",
+    "library/allocation/registration.py": "ee5ad3fc0f88579c91b96a3b586c90585cbb89136843da3b9e49f8f27a66171a",
+    "tests/test_registered_scale.py": "9b5c117daec6e0a6c90eede55a46991a2b0e1fe1278608ed73877454d19e2f51"
+}
+SCALE_REGISTRATION_EDITS = {
+    "library/allocation/replication.py": [
+        "e93b618edea1cc4dc2dad7f8481c271b80645bdba8fcd37bfdf96923d26820d2",
+        "469bf76b4a04a7b82429e13f6a5b008580e7ca2a466cbb929b707f171eff61ff"
+    ]
+}
+
+
+def vector_claims_inventory(files):
     previous = dict(files)
+    for name, expected in SCALE_REGISTRATION_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/scale_registration/"+name, "missing or changed scale_registration source")
+    for name, (old, current) in SCALE_REGISTRATION_EDITS.items():
+        require(previous.get(name) == current, "/scale_registration/"+name, "unreviewed scale_registration change")
+        previous[name] = old
+    return previous
+
+
+def translation_fields_inventory(files):
+    previous = vector_claims_inventory(files)
     for name, expected in VECTOR_CLAIMS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/vector_claims/"+name, "missing or changed vector_claims source")
     for name, (old, current) in VECTOR_CLAIMS_EDITS.items():
