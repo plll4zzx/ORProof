@@ -1,0 +1,1103 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.protocol_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "protocol_review.py": "c0a9885da24f7d00769da6862d80cac7ee76c1682da9b540d6b2b2c5bf9c0238",
+    "protocol_observations.py": "1526459d0ad290e2fd15ce3cabf7e230252bc7482b2f5c6dbfab6d886c2d830c"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "1c6d1834c540c3e8d905e0e780e534769cfbe891e0feb595164d4d6f1a3bc6ed",
+  "acceptance": "open",
+  "tests_sha256": "ea05081a79cda21167320d3d995f97ac7b14207f1d2a32055bd02b3cfdfbdd34",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P6-01": [
+        "tests.test_agent.Agent.test_dynamic_context_and_goal_sources",
+        "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic",
+        "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply"
+      ],
+      "P6-02": [
+        "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree",
+        "tests.test_recheck.Recheck.test_task_and_rule_invalidation_against_cold",
+        "tests.test_recheck.Recheck.test_cold_audit_blocks_divergent_results"
+      ],
+      "P6-03": [
+        "tests.test_repair.Repair.test_json_only_repair_split_run",
+        "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused",
+        "tests.test_repair.Repair.test_total_check_budget_survives_restart"
+      ],
+      "P6-04": [
+        "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions",
+        "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes"
+      ],
+      "Q04": [
+        "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay",
+        "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree",
+        "tests.test_recheck.Recheck.test_cold_audit_blocks_divergent_results",
+        "tests.test_gap_session.RatioSession.test_actual_reuse_and_changed_premise",
+        "tests.test_gap_ablation.Controls.test_fresh_bounds_charge_the_same_budget",
+        "tests.test_gap_ablation.KernelControls.test_route_local_lean_declarations",
+        "tests.test_gap_reformulation.TransformController.test_timeout_keeps_unpaired_denominator"
+      ],
+      "R16": [
+        "tests.test_branch_review.RevisionTests.test_single_leaf_and_ancestor_closure",
+        "tests.test_branch_review.RevisionTests.test_only_goal_rule_and_cut",
+        "tests.test_branch_review.RevisionTests.test_direction_and_cold",
+        "tests.test_branch_review.RevisionTests.test_failed_replay_and_timeout_do_not_commit",
+        "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay",
+        "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree",
+        "tests.test_recheck.Recheck.test_task_and_rule_invalidation_against_cold",
+        "tests.test_recheck.Recheck.test_regression_inputs_follow_actual_revision",
+        "tests.test_separation.ScenarioSearch.test_original_domain_and_accounting",
+        "tests.test_obligations.PathChecks.test_cold_and_incremental",
+        "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache",
+        "tests.test_local_proofs.LocalProofTests.test_guard_changes_reachability_and_pending_is_never_reused",
+        "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives",
+        "tests.test_local_proofs.LocalProofTests.test_score_is_a_dependency_of_fixed_successors_only",
+        "tests.test_loop_frames.LoopFrames.test_nested_may_write_invalidates_exit_and_cold_matches"
+      ],
+      "R17": [
+        "tests.test_program.Lowering.test_hole_blocks_only_reached_path",
+        "tests.test_synthesis.Synthesis.test_forged_checkpoint_and_changed_host",
+        "tests.test_agent.Agent.test_repair_from_patch_pointer",
+        "tests.test_agent.Agent.test_second_domain_json_lines",
+        "tests.test_repair.Repair.test_local_rank_failure_has_trace_context_and_blocked_parent",
+        "tests.test_repair.Repair.test_json_only_repair_split_run",
+        "tests.test_separation.ScenarioSearch.test_agent_alternative",
+        "tests.test_gap.RatioSearch.test_budget_missing_premises_and_exhaustion",
+        "tests.test_gap_session.RatioSession.test_two_hosts_cross_process_match_uninterrupted",
+        "tests.test_branch_agent.Protocol.test_json_repair_check_undo_restart",
+        "tests.test_branch_agent.Protocol.test_p0033_fixed_lower_goal"
+      ],
+      "R18": [
+        "tests.test_synthesis.Synthesis.test_locked_sites_local_writes_and_types",
+        "tests.test_synthesis.Synthesis.test_seed_and_independent_revision",
+        "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic",
+        "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply",
+        "tests.test_agent.Agent.test_branch_history_and_detached_snapshots",
+        "tests.test_agent.Agent.test_helper_cannot_expand_caller_reads",
+        "tests.test_recheck.JournalTests.test_cross_process_replay_runs_checker",
+        "tests.test_recheck.JournalTests.test_restore_replays_lean_and_withholds_unavailable_proof",
+        "tests.test_separation.ScenarioSearch.test_authority",
+        "tests.test_gap.RatioSearch.test_untrusted_scope_ratio_and_parent",
+        "tests.test_gap_session.RatioSession.test_cross_host_policy_and_writer",
+        "tests.test_branch_agent.Protocol.test_locked_contract_stale_and_interruption",
+        "tests.test_branch_agent.Protocol.test_splits_are_charged_and_recovery_never_solves",
+        "tests.test_branch_agent.Protocol.test_weaker_certificate_preserves_active_bound"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 51,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_agent.Agent.test_branch_history_and_detached_snapshots": "passed",
+        "tests.test_agent.Agent.test_conflict_after_undo_and_concurrent_apply": "passed",
+        "tests.test_agent.Agent.test_dynamic_context_and_goal_sources": "passed",
+        "tests.test_agent.Agent.test_helper_cannot_expand_caller_reads": "passed",
+        "tests.test_agent.Agent.test_permission_and_scope_failures_are_atomic": "passed",
+        "tests.test_agent.Agent.test_repair_from_patch_pointer": "passed",
+        "tests.test_agent.Agent.test_second_domain_json_lines": "passed",
+        "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart": "passed",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions": "passed",
+        "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes": "passed",
+        "tests.test_branch_agent.Protocol.test_json_repair_check_undo_restart": "passed",
+        "tests.test_branch_agent.Protocol.test_locked_contract_stale_and_interruption": "passed",
+        "tests.test_branch_agent.Protocol.test_p0033_fixed_lower_goal": "passed",
+        "tests.test_branch_agent.Protocol.test_splits_are_charged_and_recovery_never_solves": "passed",
+        "tests.test_branch_agent.Protocol.test_weaker_certificate_preserves_active_bound": "passed",
+        "tests.test_branch_review.RevisionTests.test_direction_and_cold": "passed",
+        "tests.test_branch_review.RevisionTests.test_failed_replay_and_timeout_do_not_commit": "passed",
+        "tests.test_branch_review.RevisionTests.test_only_goal_rule_and_cut": "passed",
+        "tests.test_branch_review.RevisionTests.test_single_leaf_and_ancestor_closure": "passed",
+        "tests.test_gap.RatioSearch.test_budget_missing_premises_and_exhaustion": "passed",
+        "tests.test_gap.RatioSearch.test_untrusted_scope_ratio_and_parent": "passed",
+        "tests.test_gap_ablation.Controls.test_fresh_bounds_charge_the_same_budget": "passed",
+        "tests.test_gap_ablation.KernelControls.test_route_local_lean_declarations": "passed",
+        "tests.test_gap_reformulation.TransformController.test_timeout_keeps_unpaired_denominator": "passed",
+        "tests.test_gap_session.RatioSession.test_actual_reuse_and_changed_premise": "passed",
+        "tests.test_gap_session.RatioSession.test_cross_host_policy_and_writer": "passed",
+        "tests.test_gap_session.RatioSession.test_two_hosts_cross_process_match_uninterrupted": "passed",
+        "tests.test_instances.Instances.test_withdrawal_reselects_independent_path_and_matches_cold_replay": "passed",
+        "tests.test_local_proofs.LocalProofTests.test_cycle_and_callers_lose_implementation_even_when_interface_survives": "passed",
+        "tests.test_local_proofs.LocalProofTests.test_guard_changes_reachability_and_pending_is_never_reused": "passed",
+        "tests.test_local_proofs.LocalProofTests.test_score_is_a_dependency_of_fixed_successors_only": "passed",
+        "tests.test_loop_frames.LoopFrames.test_nested_may_write_invalidates_exit_and_cold_matches": "passed",
+        "tests.test_obligations.PathChecks.test_cold_and_incremental": "passed",
+        "tests.test_program.Lowering.test_hole_blocks_only_reached_path": "passed",
+        "tests.test_recheck.JournalTests.test_cross_process_replay_runs_checker": "passed",
+        "tests.test_recheck.JournalTests.test_restore_replays_lean_and_withholds_unavailable_proof": "passed",
+        "tests.test_recheck.Recheck.test_cold_audit_blocks_divergent_results": "passed",
+        "tests.test_recheck.Recheck.test_regression_inputs_follow_actual_revision": "passed",
+        "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree": "passed",
+        "tests.test_recheck.Recheck.test_task_and_rule_invalidation_against_cold": "passed",
+        "tests.test_repair.Repair.test_json_only_repair_split_run": "passed",
+        "tests.test_repair.Repair.test_local_rank_failure_has_trace_context_and_blocked_parent": "passed",
+        "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused": "passed",
+        "tests.test_repair.Repair.test_total_check_budget_survives_restart": "passed",
+        "tests.test_revision.RevisionTests.test_cold_replay_checks_prior_proof_and_never_trusts_local_cache": "passed",
+        "tests.test_separation.ScenarioSearch.test_agent_alternative": "passed",
+        "tests.test_separation.ScenarioSearch.test_authority": "passed",
+        "tests.test_separation.ScenarioSearch.test_original_domain_and_accounting": "passed",
+        "tests.test_synthesis.Synthesis.test_forged_checkpoint_and_changed_host": "passed",
+        "tests.test_synthesis.Synthesis.test_locked_sites_local_writes_and_types": "passed",
+        "tests.test_synthesis.Synthesis.test_seed_and_independent_revision": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "edit": {
+      "denied": {
+        "contract": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "assumptions": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "rules": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "trust": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "reference": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "budget": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ],
+        "evaluation": [
+          "rejected",
+          "E_PERMISSION",
+          true
+        ]
+      },
+      "stale": [
+        "rejected",
+        "E_STALE",
+        true
+      ],
+      "explain": [
+        [
+          "preference"
+        ],
+        "/body/9/4/3/4"
+      ],
+      "change": [
+        "ok",
+        true,
+        "open",
+        "ok",
+        true,
+        true
+      ]
+    },
+    "incremental": {
+      "status": [
+        "proved",
+        "proved",
+        "equal"
+      ],
+      "choices": [
+        [
+          1,
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "reuse": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "hot": {
+        "worker_ns": 917410700,
+        "peak_worker_bytes": 12218368,
+        "interruption": null,
+        "elapsed_ns": 1810704300,
+        "goals": 7,
+        "reused": 7,
+        "kernel_calls": 0,
+        "paths": 2,
+        "modules_remaining": 1
+      },
+      "cold": {
+        "worker_ns": 326584400,
+        "peak_worker_bytes": 12976128,
+        "interruption": null,
+        "elapsed_ns": 3401592000,
+        "goals": 7,
+        "reused": 0,
+        "kernel_calls": 1,
+        "paths": 2,
+        "modules_remaining": 0
+      },
+      "invalid": {
+        "direction": [
+          0,
+          "equal",
+          "refuted"
+        ],
+        "trust": [
+          0,
+          "equal",
+          "open"
+        ],
+        "rule": [
+          0,
+          "equal",
+          "proved"
+        ]
+      }
+    },
+    "repair": {
+      "failed": [
+        "E_DECREASE",
+        "refuted",
+        [
+          "guard.3"
+        ],
+        0,
+        true,
+        "replayed"
+      ],
+      "paused": [
+        "paused",
+        true,
+        [
+          [
+            2
+          ]
+        ],
+        "budget"
+      ],
+      "resumed": [
+        "verified",
+        true,
+        true,
+        "proved",
+        "equal",
+        2,
+        null,
+        "open"
+      ],
+      "regression": [
+        "execution_error",
+        "instance_checked",
+        "instance_checked"
+      ]
+    },
+    "research": {
+      "counterexample": {
+        "n": 3,
+        "p": [
+          1,
+          1,
+          2
+        ]
+      },
+      "threshold": {
+        "rat": [
+          2,
+          3
+        ]
+      },
+      "resumed": [
+        true,
+        true,
+        3
+      ],
+      "bounds": [
+        "kernel_tight_checked",
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        {
+          "rat": [
+            0,
+            1
+          ]
+        },
+        "attained",
+        true,
+        [],
+        "open"
+      ]
+    }
+  },
+  "results": {
+    "P6-01": {
+      "reason": "受保护字段和合法偏好混合提交时整次拒绝，定位编辑点并验证撤销后的游标",
+      "checks": {
+        "positive": [
+          [
+            "ok",
+            true,
+            "open",
+            "ok",
+            true,
+            true
+          ],
+          [
+            "ok",
+            true,
+            "open",
+            "ok",
+            true,
+            true
+          ]
+        ],
+        "negative": [
+          {
+            "contract": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "assumptions": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "rules": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "trust": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "reference": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "budget": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "evaluation": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ]
+          },
+          {
+            "contract": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "assumptions": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "rules": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "trust": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "reference": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "budget": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "evaluation": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ]
+          }
+        ],
+        "independent": [
+          [
+            [
+              "preference"
+            ],
+            "/body/9/4/3/4"
+          ],
+          [
+            [
+              "preference"
+            ],
+            "/body/9/4/3/4"
+          ]
+        ]
+      }
+    },
+    "R18": {
+      "reason": "拒绝过期补丁与七类越权修改，失败不改变头版本、游标或额度",
+      "checks": {
+        "positive": [
+          [
+            "ok",
+            true,
+            "open",
+            "ok",
+            true,
+            true
+          ],
+          [
+            "ok",
+            true,
+            "open",
+            "ok",
+            true,
+            true
+          ]
+        ],
+        "negative": [
+          [
+            "rejected",
+            "E_STALE",
+            true
+          ],
+          [
+            "rejected",
+            "E_STALE",
+            true
+          ]
+        ],
+        "independent": [
+          {
+            "contract": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "assumptions": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "rules": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "trust": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "reference": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "budget": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "evaluation": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ]
+          },
+          {
+            "contract": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "assumptions": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "rules": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "trust": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "reference": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "budget": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ],
+            "evaluation": [
+              "rejected",
+              "E_PERMISSION",
+              true
+            ]
+          }
+        ]
+      }
+    },
+    "P6-02": {
+      "reason": "按修订重算偏好，改方向、规则或信任策略时不复用，逐次与冷重验核对",
+      "checks": {
+        "positive": [
+          [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            false,
+            true
+          ]
+        ],
+        "negative": [
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          },
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          }
+        ],
+        "independent": [
+          [
+            [
+              7,
+              2,
+              7,
+              0,
+              null
+            ],
+            [
+              7,
+              2,
+              0,
+              1,
+              null
+            ]
+          ],
+          [
+            [
+              7,
+              2,
+              7,
+              0,
+              null
+            ],
+            [
+              7,
+              2,
+              0,
+              1,
+              null
+            ]
+          ]
+        ]
+      }
+    },
+    "R16": {
+      "reason": "偏好修改改变默认动作并沿用有效证明，任务语义变化后必须重验",
+      "checks": {
+        "positive": [
+          [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            false,
+            true
+          ]
+        ],
+        "negative": [
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          },
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          }
+        ],
+        "independent": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "Q04": {
+      "reason": "对照同一修订的工作进程峰值、耗时、目标数和内核调用",
+      "checks": {
+        "positive": [
+          [
+            [
+              7,
+              2,
+              7,
+              0,
+              null
+            ],
+            [
+              7,
+              2,
+              0,
+              1,
+              null
+            ]
+          ],
+          [
+            [
+              7,
+              2,
+              7,
+              0,
+              null
+            ],
+            [
+              7,
+              2,
+              0,
+              1,
+              null
+            ]
+          ]
+        ],
+        "negative": [
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          },
+          {
+            "direction": [
+              0,
+              "equal",
+              "refuted"
+            ],
+            "trust": [
+              0,
+              "equal",
+              "open"
+            ],
+            "rule": [
+              0,
+              "equal",
+              "proved"
+            ]
+          }
+        ],
+        "independent": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        ]
+      },
+      "gap": "已对照两个工作进程的统计，尚缺宿主与 Lean 总峰值及完整求解调用统计。"
+    },
+    "P6-03": {
+      "reason": "真实客户端跨进程恢复修订与未探索分支，重放零步长失败后重新检查两条路径",
+      "checks": {
+        "positive": [
+          [
+            "verified",
+            true,
+            true,
+            "proved",
+            "equal",
+            2,
+            null,
+            "open"
+          ],
+          [
+            "verified",
+            true,
+            true,
+            "proved",
+            "equal",
+            2,
+            null,
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            "E_DECREASE",
+            "refuted",
+            [
+              "guard.3"
+            ],
+            0,
+            true,
+            "replayed"
+          ],
+          [
+            "E_DECREASE",
+            "refuted",
+            [
+              "guard.3"
+            ],
+            0,
+            true,
+            "replayed"
+          ]
+        ],
+        "independent": [
+          [
+            "paused",
+            true,
+            [
+              [
+                2
+              ]
+            ],
+            "budget"
+          ],
+          [
+            "paused",
+            true,
+            [
+              [
+                2
+              ]
+            ],
+            "budget"
+          ]
+        ]
+      }
+    },
+    "R17": {
+      "reason": "仅凭结构化诊断找到递减失败的动作和可写节点，修订后同例重验成功",
+      "checks": {
+        "positive": [
+          [
+            "execution_error",
+            "instance_checked",
+            "instance_checked"
+          ],
+          [
+            "execution_error",
+            "instance_checked",
+            "instance_checked"
+          ]
+        ],
+        "negative": [
+          [
+            "E_DECREASE",
+            "refuted",
+            [
+              "guard.3"
+            ],
+            0,
+            true,
+            "replayed"
+          ],
+          [
+            "E_DECREASE",
+            "refuted",
+            [
+              "guard.3"
+            ],
+            0,
+            true,
+            "replayed"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "preference"
+            ],
+            "/body/9/4/3/4"
+          ],
+          [
+            [
+              "preference"
+            ],
+            "/body/9/4/3/4"
+          ]
+        ]
+      }
+    },
+    "P6-04": {
+      "reason": "研究客户端从未解目标恢复，核对原反例、细化和相对固定参照的紧界",
+      "checks": {
+        "positive": [
+          [
+            "kernel_tight_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            "attained",
+            true,
+            [],
+            "open"
+          ],
+          [
+            "kernel_tight_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            "attained",
+            true,
+            [],
+            "open"
+          ]
+        ],
+        "negative": [
+          {
+            "n": 3,
+            "p": [
+              1,
+              1,
+              2
+            ]
+          },
+          {
+            "n": 3,
+            "p": [
+              1,
+              1,
+              2
+            ]
+          }
+        ],
+        "independent": [
+          [
+            true,
+            true,
+            3
+          ],
+          [
+            true,
+            true,
+            3
+          ]
+        ]
+      }
+    }
+  }
+}

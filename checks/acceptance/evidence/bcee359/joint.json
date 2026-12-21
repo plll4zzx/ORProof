@@ -1,0 +1,950 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.joint_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "joint_review.py": "707901d708e2338f4f72d188f2158955d8982b2368b00046f4ecce5a69da5cf9",
+    "joint_observations.py": "ec9e80c16c69532c51728883a26c345f9f348e08ae445b197a280b91104864aa"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "4e803079e1a70c683e01302c286bacb6eff7b805c60fe5aabb7cd164f0be24e8",
+  "acceptance": "open",
+  "tests_sha256": "b2c1ab9f004eb075f1f41ef8699a8947dfdbdf9a4baef76329fd6a5643ffabe1",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P5-04": [
+        "tests.test_research.CoverResearch.test_two_original_proofs",
+        "tests.test_research.CoverResearch.test_withdrawal_rechecks_original",
+        "tests.test_research.ResearchGraph.test_cycle_authority_and_dangling_premise"
+      ],
+      "P5-05": [
+        "tests.test_reformulation.Recovery.test_b04_matches_b14_on_all_scenarios",
+        "tests.test_reformulation.Discovery.test_opening_invalidates_old_cost_proof"
+      ],
+      "P5-07": [
+        "tests.test_investigation.Investigation.test_composed_tightness_uses_projected_rows",
+        "tests.test_investigation.Investigation.test_template_cannot_claim_class",
+        "tests.test_investigation.Investigation.test_scope_before_simulation"
+      ],
+      "R24": [
+        "tests.test_research.CoverResearch.test_two_original_proofs",
+        "tests.test_research.CoverResearch.test_withdrawal_rechecks_original",
+        "tests.test_research.CoverResearch.test_lean_rejects_stronger_ratio",
+        "tests.test_p7_weighted.Weighted.test_frozen_weighted_program_and_conditional_rounding",
+        "tests.test_p7_weighted.Weighted.test_fractional_feasibility_alone_and_broken_prices",
+        "tests.test_p7_rounding.Rounding.test_program_composition_and_triangle_exit",
+        "tests.test_p7_rounding.Rounding.test_without_optimality_only_fractional_bound_survives",
+        "tests.test_p7_rounding.Rounding.test_fallback_has_its_own_original_certificate",
+        "tests.test_gap.RatioSearch.test_three_independent_improvements"
+      ],
+      "R30": [
+        "tests.test_knowledge.KnowledgeTests.test_cross_domain_kernel_check",
+        "tests.test_knowledge.KnowledgeTests.test_stronger_claim_cannot_reuse_lemma",
+        "tests.test_branch_methods.Routing.test_two_directions_and_distinct_local_goals"
+      ],
+      "R43": [
+        "tests.test_knowledge.KnowledgeTests.test_method_has_no_proof_authority",
+        "tests.test_knowledge.KnowledgeTests.test_cross_domain_kernel_check",
+        "tests.test_investigation.Investigation.test_method_rebinds_to_allocation",
+        "tests.test_investigation.Investigation.test_method_blockers_and_authority",
+        "tests.test_p7_jobs.Jobs.test_external_instances_and_transfer_controls",
+        "tests.test_gap.RatioSearch.test_same_protocol_for_weighted_cover",
+        "tests.test_gap_ablation.Controls.test_no_lookup_skips_catalog_and_scan",
+        "tests.test_branch_methods.Routing.test_missing_inputs_and_no_permission",
+        "tests.test_branch_methods.Replay.test_live_gate_and_archived_study"
+      ],
+      "R44": [
+        "tests.test_synthesis.Synthesis.test_explicit_parameter_edit_and_derived_target_share_one_revision",
+        "tests.test_investigation.Investigation.test_existing_threshold_credits_proof_only",
+        "tests.test_investigation.Investigation.test_ablation_keeps_failed_attempts_and_projection_fallback",
+        "tests.test_p7_jobs.Jobs.test_damage_input_machine_mapping_and_schedules",
+        "tests.test_p7_jobs.Jobs.test_window_requires_distinct_indices_and_real_predecessors",
+        "tests.test_p7_dispatch_repair.DispatchRepair.test_recompute_all_priorities_before_retest",
+        "tests.test_p7_facility_holdout.AllocationStudy.test_no_holdout_search_on_replay_or_missing_attempts",
+        "tests.test_p7_facility_pair.BranchComparison.test_no_omissions_rule_exchange_or_forged_winner",
+        "tests.test_p7_jsp_replay.JSPReplay.test_grid_requires_losing_and_tied_candidates",
+        "tests.test_p7_jsp_replay.JSPReplay.test_access_order_is_not_attestation",
+        "tests.test_p7_jsp_archive.PublicArchive.test_archived_round_preserves_timeouts_and_pairing",
+        "tests.test_p7_public_holdout.PublicHoldout.test_training_split_guard_and_renamed_inputs",
+        "tests.test_gap_ablation.Controls.test_pairing_excludes_unproved_and_tracks_loss",
+        "tests.test_gap_ablation.Controls.test_timeout_denominator_and_replay",
+        "tests.test_gap_reformulation.TransformController.test_off_bypasses_generation_and_transfer",
+        "tests.test_gap_reformulation.TransformController.test_same_programs_and_guarantee_across_modes",
+        "tests.test_branch_methods.Routing.test_no_fraction_and_unverified_attempts_stay_visible"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 43,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_branch_methods.Replay.test_live_gate_and_archived_study": "passed",
+        "tests.test_branch_methods.Routing.test_missing_inputs_and_no_permission": "passed",
+        "tests.test_branch_methods.Routing.test_no_fraction_and_unverified_attempts_stay_visible": "passed",
+        "tests.test_branch_methods.Routing.test_two_directions_and_distinct_local_goals": "passed",
+        "tests.test_gap.RatioSearch.test_same_protocol_for_weighted_cover": "passed",
+        "tests.test_gap.RatioSearch.test_three_independent_improvements": "passed",
+        "tests.test_gap_ablation.Controls.test_no_lookup_skips_catalog_and_scan": "passed",
+        "tests.test_gap_ablation.Controls.test_pairing_excludes_unproved_and_tracks_loss": "passed",
+        "tests.test_gap_ablation.Controls.test_timeout_denominator_and_replay": "passed",
+        "tests.test_gap_reformulation.TransformController.test_off_bypasses_generation_and_transfer": "passed",
+        "tests.test_gap_reformulation.TransformController.test_same_programs_and_guarantee_across_modes": "passed",
+        "tests.test_investigation.Investigation.test_ablation_keeps_failed_attempts_and_projection_fallback": "passed",
+        "tests.test_investigation.Investigation.test_composed_tightness_uses_projected_rows": "passed",
+        "tests.test_investigation.Investigation.test_existing_threshold_credits_proof_only": "passed",
+        "tests.test_investigation.Investigation.test_method_blockers_and_authority": "passed",
+        "tests.test_investigation.Investigation.test_method_rebinds_to_allocation": "passed",
+        "tests.test_investigation.Investigation.test_scope_before_simulation": "passed",
+        "tests.test_investigation.Investigation.test_template_cannot_claim_class": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_cross_domain_kernel_check": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_method_has_no_proof_authority": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_stronger_claim_cannot_reuse_lemma": "passed",
+        "tests.test_p7_dispatch_repair.DispatchRepair.test_recompute_all_priorities_before_retest": "passed",
+        "tests.test_p7_facility_holdout.AllocationStudy.test_no_holdout_search_on_replay_or_missing_attempts": "passed",
+        "tests.test_p7_facility_pair.BranchComparison.test_no_omissions_rule_exchange_or_forged_winner": "passed",
+        "tests.test_p7_jobs.Jobs.test_damage_input_machine_mapping_and_schedules": "passed",
+        "tests.test_p7_jobs.Jobs.test_external_instances_and_transfer_controls": "passed",
+        "tests.test_p7_jobs.Jobs.test_window_requires_distinct_indices_and_real_predecessors": "passed",
+        "tests.test_p7_jsp_archive.PublicArchive.test_archived_round_preserves_timeouts_and_pairing": "passed",
+        "tests.test_p7_jsp_replay.JSPReplay.test_access_order_is_not_attestation": "passed",
+        "tests.test_p7_jsp_replay.JSPReplay.test_grid_requires_losing_and_tied_candidates": "passed",
+        "tests.test_p7_public_holdout.PublicHoldout.test_training_split_guard_and_renamed_inputs": "passed",
+        "tests.test_p7_rounding.Rounding.test_fallback_has_its_own_original_certificate": "passed",
+        "tests.test_p7_rounding.Rounding.test_program_composition_and_triangle_exit": "passed",
+        "tests.test_p7_rounding.Rounding.test_without_optimality_only_fractional_bound_survives": "passed",
+        "tests.test_p7_weighted.Weighted.test_fractional_feasibility_alone_and_broken_prices": "passed",
+        "tests.test_p7_weighted.Weighted.test_frozen_weighted_program_and_conditional_rounding": "passed",
+        "tests.test_reformulation.Discovery.test_opening_invalidates_old_cost_proof": "passed",
+        "tests.test_reformulation.Recovery.test_b04_matches_b14_on_all_scenarios": "passed",
+        "tests.test_research.CoverResearch.test_lean_rejects_stronger_ratio": "passed",
+        "tests.test_research.CoverResearch.test_two_original_proofs": "passed",
+        "tests.test_research.CoverResearch.test_withdrawal_rechecks_original": "passed",
+        "tests.test_research.ResearchGraph.test_cycle_authority_and_dangling_premise": "passed",
+        "tests.test_synthesis.Synthesis.test_explicit_parameter_edit_and_derived_target_share_one_revision": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "cover": {
+      "task": [
+        "human",
+        true,
+        [
+          {
+            "kind": "feasible"
+          },
+          {
+            "kind": "ratio",
+            "amount": 2,
+            "reference": "optimum"
+          }
+        ]
+      ],
+      "origin": [
+        "agent",
+        "host"
+      ],
+      "initial": [
+        "apply/round.0",
+        1
+      ],
+      "proofs": [
+        [
+          "proved",
+          true,
+          [
+            1,
+            1,
+            1
+          ],
+          {
+            "rat": [
+              9,
+              2
+            ]
+          },
+          "kernel_ratio_checked",
+          "instance",
+          true
+        ],
+        [
+          "proved",
+          true,
+          [
+            1,
+            1,
+            0
+          ],
+          {
+            "rat": [
+              5,
+              2
+            ]
+          },
+          "kernel_ratio_checked",
+          "instance",
+          true
+        ],
+        [
+          "proved",
+          true,
+          [
+            1,
+            1,
+            0
+          ],
+          {
+            "rat": [
+              5,
+              2
+            ]
+          },
+          "kernel_ratio_checked",
+          "instance",
+          true
+        ]
+      ],
+      "withdrawn": [
+        "apply/dual.1",
+        "blocked",
+        "proved",
+        "E_REPLAY"
+      ]
+    },
+    "fee": {
+      "before": [
+        "apply/unit_flow",
+        [
+          14,
+          2
+        ],
+        true,
+        "withheld"
+      ],
+      "after": [
+        "apply/split_activation",
+        [
+          19,
+          2
+        ],
+        true,
+        "withheld"
+      ],
+      "change": [
+        true,
+        true,
+        "E_SCOPE"
+      ]
+    },
+    "knowledge": {
+      "results": [
+        [
+          "proposal_only",
+          "reserve_floor@1",
+          "kernel_checked",
+          1
+        ],
+        [
+          "proposal_only",
+          "reserve_floor@1",
+          "kernel_checked",
+          3
+        ]
+      ],
+      "shared": [
+        true,
+        true
+      ],
+      "forged": "E_METHOD"
+    },
+    "study": {
+      "tight": [
+        "kernel_tight_checked",
+        "kernel_envelope_checked",
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        {
+          "rat": [
+            4,
+            3
+          ]
+        },
+        8,
+        true,
+        true
+      ],
+      "attempts": [
+        "unsupported",
+        "invalid",
+        "parameterizable"
+      ],
+      "coarse": [
+        [
+          "refine"
+        ],
+        null,
+        3
+      ],
+      "improvement": [
+        "program",
+        true,
+        "proof",
+        true
+      ],
+      "controls": [
+        [
+          "manual",
+          false
+        ],
+        [
+          "fixed_template",
+          true
+        ]
+      ],
+      "transfer": [
+        true,
+        true,
+        "proposed",
+        [
+          4,
+          2
+        ],
+        6,
+        14,
+        "E_SCOPE"
+      ],
+      "missing": [
+        [
+          "due"
+        ],
+        null,
+        "missing_premises"
+      ]
+    }
+  },
+  "results": {
+    "P5-04": {
+      "reason": "撤回舍入路线的最优性前提后保留界，切换到原始对偶并再次检查原保证",
+      "checks": {
+        "positive": [
+          [
+            "apply/round.0",
+            1
+          ],
+          [
+            "apply/round.0",
+            1
+          ]
+        ],
+        "negative": [
+          [
+            "apply/dual.1",
+            "blocked",
+            "proved",
+            "E_REPLAY"
+          ],
+          [
+            "apply/dual.1",
+            "blocked",
+            "proved",
+            "E_REPLAY"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                1
+              ],
+              {
+                "rat": [
+                  9,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ]
+          ],
+          [
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                1
+              ],
+              {
+                "rat": [
+                  9,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ]
+          ]
+        ]
+      }
+    },
+    "R24": {
+      "reason": "模拟 Agent 提案并记录宿主核验，两个不同的覆盖点均满足原实例二倍保证",
+      "checks": {
+        "positive": [
+          [
+            "agent",
+            "host"
+          ],
+          [
+            "agent",
+            "host"
+          ]
+        ],
+        "negative": [
+          [
+            "apply/dual.1",
+            "blocked",
+            "proved",
+            "E_REPLAY"
+          ],
+          [
+            "apply/dual.1",
+            "blocked",
+            "proved",
+            "E_REPLAY"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                1
+              ],
+              {
+                "rat": [
+                  9,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ]
+          ],
+          [
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                1
+              ],
+              {
+                "rat": [
+                  9,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ],
+            [
+              "proved",
+              true,
+              [
+                1,
+                1,
+                0
+              ],
+              {
+                "rat": [
+                  5,
+                  2
+                ]
+              },
+              "kernel_ratio_checked",
+              "instance",
+              true
+            ]
+          ]
+        ]
+      }
+    },
+    "P5-05": {
+      "reason": "固定开班费不改变约束矩阵，旧费用证明失效，分情况求解后在原问题上复核",
+      "checks": {
+        "positive": [
+          [
+            "apply/unit_flow",
+            [
+              14,
+              2
+            ],
+            true,
+            "withheld"
+          ],
+          [
+            "apply/unit_flow",
+            [
+              14,
+              2
+            ],
+            true,
+            "withheld"
+          ]
+        ],
+        "negative": [
+          [
+            true,
+            true,
+            "E_SCOPE"
+          ],
+          [
+            true,
+            true,
+            "E_SCOPE"
+          ]
+        ],
+        "independent": [
+          [
+            "apply/split_activation",
+            [
+              19,
+              2
+            ],
+            true,
+            "withheld"
+          ],
+          [
+            "apply/split_activation",
+            [
+              19,
+              2
+            ],
+            true,
+            "withheld"
+          ]
+        ]
+      }
+    },
+    "R30": {
+      "reason": "相同备用容量定理分别重放订单和仓储实例，方法携带自证字段时拒绝登记",
+      "checks": {
+        "positive": [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        "negative": [
+          "E_METHOD",
+          "E_METHOD"
+        ],
+        "independent": [
+          [
+            [
+              "proposal_only",
+              "reserve_floor@1",
+              "kernel_checked",
+              1
+            ],
+            [
+              "proposal_only",
+              "reserve_floor@1",
+              "kernel_checked",
+              3
+            ]
+          ],
+          [
+            [
+              "proposal_only",
+              "reserve_floor@1",
+              "kernel_checked",
+              1
+            ],
+            [
+              "proposal_only",
+              "reserve_floor@1",
+              "kernel_checked",
+              3
+            ]
+          ]
+        ]
+      }
+    },
+    "R43": {
+      "reason": "调度与分配复用同一行组合方法，独立计算费用下界，缺交期行时不生成提案",
+      "checks": {
+        "positive": [
+          [
+            true,
+            true,
+            "proposed"
+          ],
+          [
+            true,
+            true,
+            "proposed"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "due"
+            ],
+            null,
+            "missing_premises"
+          ],
+          [
+            [
+              "due"
+            ],
+            null,
+            "missing_premises"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              4,
+              2
+            ],
+            6,
+            14,
+            "E_SCOPE"
+          ],
+          [
+            [
+              4,
+              2
+            ],
+            6,
+            14,
+            "E_SCOPE"
+          ]
+        ]
+      }
+    },
+    "P5-07": {
+      "reason": "粗抽象不入选，细化后核对紧界及八种分配，保留两次未成功编辑",
+      "checks": {
+        "positive": [
+          [
+            "kernel_tight_checked",
+            "kernel_envelope_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            8,
+            true,
+            true
+          ],
+          [
+            "kernel_tight_checked",
+            "kernel_envelope_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            {
+              "rat": [
+                4,
+                3
+              ]
+            },
+            8,
+            true,
+            true
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "refine"
+            ],
+            null,
+            3
+          ],
+          [
+            [
+              "refine"
+            ],
+            null,
+            3
+          ]
+        ],
+        "independent": [
+          [
+            "unsupported",
+            "invalid",
+            "parameterizable"
+          ],
+          [
+            "unsupported",
+            "invalid",
+            "parameterizable"
+          ]
+        ]
+      }
+    },
+    "R44": {
+      "reason": "固定模板产生同一程序，已给出正确阈值时只归为证明变化",
+      "checks": {
+        "positive": [
+          [
+            "program",
+            true,
+            "proof",
+            true
+          ],
+          [
+            "program",
+            true,
+            "proof",
+            true
+          ]
+        ],
+        "negative": [
+          [
+            "unsupported",
+            "invalid",
+            "parameterizable"
+          ],
+          [
+            "unsupported",
+            "invalid",
+            "parameterizable"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "manual",
+              false
+            ],
+            [
+              "fixed_template",
+              true
+            ]
+          ],
+          [
+            [
+              "manual",
+              false
+            ],
+            [
+              "fixed_template",
+              true
+            ]
+          ]
+        ]
+      },
+      "gap": "已核对给定样本的修改归因，独立未见任务与资源控制的评估记录仍待核对。"
+    }
+  }
+}

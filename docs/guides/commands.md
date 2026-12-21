@@ -1319,6 +1319,75 @@ python -B -X utf8 -m checks.synthesis_review @candidateArgs --review .tools/algo
 python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/synthesis-bcee359.json $env:ORPROOF_SYNTHESIS_REVIEW_SHA256 --output .tools/synthesis-verdict-bcee359.json
 ```
 
+#### 2.64.14 复核 P5 的联合搜索和研究方法复用
+
+沿用第 2.64.10 节的 `$candidateArgs` 和第 2.64.13 节保存的 `ORPROOF_SYNTHESIS_REVIEW_SHA256`。本组登记测试不含 P5-06 的协同与预算验收。
+
+Windows 的临时路径可能同时出现短目录名和完整用户名，导致源码清单按相对路径核对时失败。以下命令在当前 PowerShell 会话中临时展开路径，测试结束后恢复原值。若首次失败，保留原回执，使用新路径重跑整组测试。
+
+```powershell
+$jointItems = 'P5-04 P5-05 P5-07 R24 R30 R43 R44'.Split(' ')
+$oldTmp = $env:TMP
+$oldTemp = $env:TEMP
+try {
+    $path = python -I -B -X utf8 -c "from pathlib import Path; import tempfile; print(Path(tempfile.gettempdir()).resolve())"
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $path -PathType Container)) { throw 'Invalid temporary path' }
+    $env:TMP = $path
+    $env:TEMP = $path
+    python -B -X utf8 -m checks.criteria_tests --items @jointItems --output .tools/joint-tests-bcee359.json
+} finally {
+    $env:TMP = $oldTmp
+    $env:TEMP = $oldTemp
+}
+```
+
+把成功退出时的 `sha256` 保存为 `ORPROOF_JOINT_TEST_SHA256`。[观察程序](../../checks/joint_observations.py)把[给定路线](../../examples/research/routes.json)作为 Agent 输入，检查提案和宿主核验的权限。来源标签仅用于测试协议，不能据此认定实际作者。
+
+```powershell
+python -B -X utf8 -m checks.joint_review @candidateArgs --review .tools/synthesis-bcee359.json $env:ORPROOF_SYNTHESIS_REVIEW_SHA256 --tests .tools/joint-tests-bcee359.json $env:ORPROOF_JOINT_TEST_SHA256 --output .tools/joint-bcee359.json
+```
+
+[独立复核](../../checks/joint_review.py)枚举加权覆盖、生产分配和双机调度。检查 `facts.cover.withdrawn` 中的路线切换、`facts.fee.change` 中的旧证据失效和 `facts.study.transfer` 中的方法复用。保留 `observations_sha256`，把 `partial_sha256` 保存为 `ORPROOF_JOINT_REVIEW_SHA256`。正式复核时沿用相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/joint-bcee359.json $env:ORPROOF_JOINT_REVIEW_SHA256 --output .tools/joint-verdict-bcee359.json
+```
+
+带 `gap` 的结果继续待验。比较 `facts.study.improvement` 和 `facts.study.controls` 可以区分程序改变、仅改进证明和已有模板复现。还需独立证据才能评价未见任务上的表现。
+
+#### 2.64.15 复核 P6 的 Agent 协议与增量重验
+
+沿用第 2.64.10 节的 `$candidateArgs` 和第 2.64.14 节独立保存的 `ORPROOF_JOINT_REVIEW_SHA256`。在 Windows 上按第 2.64.14 节展开临时路径，运行以下登记测试。
+
+```powershell
+$protocolItems = 'P6-01 P6-02 P6-03 P6-04 R16 R17 R18 Q04'.Split(' ')
+python -B -X utf8 -m checks.criteria_tests --items @protocolItems --output .tools/protocol-tests-bcee359.json
+```
+
+将成功退出时的 `sha256` 保存为 `ORPROOF_PROTOCOL_TEST_SHA256`。[观察程序](../../checks/protocol_observations.py)分别执行越权编辑、偏好修订和两个 JSON 客户端。查看 `facts.repair` 中的原始诊断、未解动作和跨进程恢复结果，在 `facts.research` 中核对紧界与实现对应的范围。
+
+```powershell
+python -B -X utf8 -m checks.protocol_review @candidateArgs --review .tools/joint-bcee359.json $env:ORPROOF_JOINT_REVIEW_SHA256 --tests .tools/protocol-tests-bcee359.json $env:ORPROOF_PROTOCOL_TEST_SHA256 --output .tools/protocol-bcee359.json
+```
+
+[独立复核](../../checks/protocol_review.py)枚举容量约束允许的动作与两台机器的作业分配，检查热启动与冷启动的数学结论。保存 `observations_sha256`，把 `partial_sha256` 保存为 `ORPROOF_PROTOCOL_REVIEW_SHA256`。绑定正式回归时两次核验均使用相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/protocol-bcee359.json $env:ORPROOF_PROTOCOL_REVIEW_SHA256 --output .tools/protocol-verdict-bcee359.json
+```
+
+`facts.incremental` 中的 `peak_worker_bytes` 只统计回归工作进程，`kernel_calls` 统计内核调用。不能从这两个字段得出整棵进程树的内存峰值和全部求解器调用数。
+
+#### 2.64.16 在新环境重建已绑定回归的台账
+
+[归档重放入口](../../checks/bound_review.py)先核对包外固定摘要，再从归档恢复 215 条审计事件和回归报告。它逐步重建安全、九层、建模、程序、定理、算法、联合研究及协议记录，最后调用 M1 主入口。归档中的旧回归包含 844 项主测试、52 项旧版测试及 6 项 F0 测试。重放不会重新执行这 902 项测试。
+
+```powershell
+python -B -X utf8 -m checks.bound_review --output .tools/m1-replay.json
+```
+
+每次使用新的输出路径。预期状态为 `PENDING`，104 条通过，36 条待验。命令成功仅表示记录可复现。查看输出的 `unresolved` 和 `items` 决定下一步，保留之前的失败记录和待验原因。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
