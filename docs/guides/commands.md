@@ -1111,6 +1111,20 @@ python -B -X utf8 -m checks.input_ledger --template .tools/template-495e294.json
 
 [填表程序](../../checks/input_ledger.py)核对来源版本、清单编号、登记测试、预期行为和实测副作用。缺项、跳过、摘要不符或已有复核结论时拒绝填表。同一安全项的各个观察字段共享一次测量，不重复累计用时。完整回归由最终核验器单独判定。复核者仍需核对其余条目并按第 2.64.2 节独立交付完整记录摘要。
 
+#### 2.64.5 复核回归审计
+
+[审计复核程序](../../checks/audit_review.py)在 `495e294` 临时副本中执行 S35 登记用例，再输入错误基线。程序按预定清单重建事件和报告，通过另一个进程复核。成功时 `S35` 为 `PASSED`，试验本身为 `aborted`，里程碑仍为 `open`。保留输出的独立摘要供复核者使用。
+
+```powershell
+python -B -X utf8 -m checks.audit_review --output .tools/audit-495e294.json
+```
+
+如需合并 S13、S16 和 S35，使用第 2.64.4 节的空白模板，另选新的输出文件。将审计试验的外部摘要设为 `ORPROOF_AUDIT_REVIEW_SHA256`。完整回归日志仍按第 2.64.1 节单独核对。
+
+```powershell
+python -B -X utf8 -m checks.input_ledger --template .tools/template-495e294.json --evidence .tools/inputs-495e294.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-495e294.json $env:ORPROOF_AUDIT_REVIEW_SHA256 --output .tools/partial-audit-495e294.json
+```
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。

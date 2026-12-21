@@ -1,10 +1,11 @@
-"""Populate only S13 and S16 in a fresh M1 review. No authority to release."""
+"""Populate independently checked input and audit rows in a fresh M1 review."""
 import argparse
 from copy import deepcopy
 from datetime import datetime
 import json
 from pathlib import Path
 
+from . import audit_review
 from .acceptance import candidate, decision, migration
 from .input_review import SCOPES, COMMAND, checker, encode, expected, require, status
 
@@ -50,7 +51,40 @@ def item(data, key, artifact, pin):
                 observations=observations)
 
 
-def populate(sheet, evidence, pin, base):
+def audit_item(record, artifact, pin, version, tests):
+    audit_review.verify(record, version, tests)
+    scope = audit_review.SCOPE
+    command = audit_review.COMMAND
+    def observation(label, desired, observed, phase="reader"):
+        counts = record[phase]["effects"]
+        return dict(command=command, input=label, expected=encode(desired), actual=encode(observed),
+                    artifact=pin, writes=str(counts["file_write_requests"]),
+                    external_calls=str(counts["external_calls"]), cost=str(record[phase]["cpu_ns"])+" ns CPU")
+
+    ref, _, _ = audit_review.reference(version,tests,record["anchors"]["run"])
+    observations = dict(
+        applicability=dict(command=command,input="S35 M1",expected=scope,actual=record["scope"],artifact=pin),
+        registered=observation("S35 registered tests",dict.fromkeys(tests,"passed"),
+                               record["report"]["tests"],"writer"),
+        positive=observation("retained failure",audit_review.expected(),record["replay"]["result"]),
+        negative=observation("mutations and missing credentials",audit_review.MUTATIONS,
+                             record["replay"]["rejected"]),
+        independent=observation("reconstructed final checkpoint",ref,record["anchors"]["head"]),
+        publication=observation("written files",["events","report"],sorted(record["published"]),"writer"),
+        effects=observation("read-only replay",True,record["unchanged"]))
+    security = dict(subject=record["actor"],data_class="synthetic",capabilities=scope,
+                    policy="固定运行标识，排他创建日志，独立保管摘要，重放只读",
+                    snapshot=encode(record["anchors"]),timestamp=record["timestamp"],
+                    recovery="用新运行标识和新路径重跑。不得从残缺日志自取末端摘要",
+                    invalidation="程序、候选、登记清单、身份或外部凭据变化后重验",
+                    redaction="仅留任务与测试标识、事件、运行环境查询类别、摘要和计数")
+    return dict(status="PASSED", reviewer="checks.audit_review", scope=scope,
+                reason="独立重建九条事件，识别预设基线错误，拒绝十一种篡改或无效凭据",
+                trust="信任本机 Python 审计、宿主身份登记和独立凭据保管。试验不签收整次回归",
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
+def populate(sheet, evidence, pin, base, *, audit=None):
     binding = sheet["binding"]
     require(sheet["schema"]==decision.SCHEMA and sheet["milestone"]=="M1" and
             binding["commit"]==migration.TASK_FIX and binding["checker"]==candidate.checker_digest(),
@@ -80,6 +114,12 @@ def populate(sheet, evidence, pin, base):
         row = item(data,key,name,pin)
         decision._check_item(base.resolve(), key, dict(kind="safety",mandatory=True),row)
         result["items"][key] = row
+    if audit:
+        path, anchor = audit
+        name = Path(path).resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()
+        row = audit_item(decision._read(Path(path),anchor),name,anchor,binding["version"],registry["safety"]["S35"])
+        decision._check_item(base.resolve(),"S35",dict(kind="safety",mandatory=True),row)
+        result["items"]["S35"] = row
     return result
 
 
@@ -87,15 +127,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--template",type=Path,required=True)
     parser.add_argument("--evidence",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"),required=True)
+    parser.add_argument("--audit-review",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"))
     parser.add_argument("--output",type=Path,required=True)
     args = parser.parse_args()
     sheet = json.loads(args.template.read_bytes(),object_pairs_hook=decision._unique)
     evidence,pin = args.evidence
-    updated = populate(sheet,Path(evidence),pin,args.output.parent)
+    updated = populate(sheet,Path(evidence),pin,args.output.parent,audit=args.audit_review)
     with args.output.open("x",encoding="utf8",newline="\n") as f:
         json.dump(updated,f,ensure_ascii=False,indent=2,allow_nan=False)
         f.write("\n")
-    print(encode(dict(populated=sorted(SCOPES),acceptance="open")))
+    print(encode(dict(populated=sorted(k for k,v in updated["items"].items() if v["status"]=="PASSED"),
+                      acceptance="open")))
 
 
 if __name__=="__main__":

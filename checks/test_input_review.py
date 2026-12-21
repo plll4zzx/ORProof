@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import input_ledger, input_review
+from . import audit_review, input_ledger, input_review
 from .acceptance import candidate, decision, migration
 
 
@@ -13,6 +13,8 @@ class InputReview(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.record = candidate.EVIDENCE/"495e294"/"inputs.json"
+        cls.audit = cls.record.with_name("audit.json")
+        cls.audit_pin = "43d0bdb352807f1261d7be3a539c62a92aed1c16e3ff32552b7aae762c66e053"
         cls.pin = "6627e7aa65fde17eb6990fabbf8384eb620da525dc27944e6b875ee0524982e5"
         cls.data = decision._read(cls.record,cls.pin)
         cls._tree = migration._read(migration.TASK_FIX)
@@ -26,6 +28,42 @@ class InputReview(unittest.TestCase):
                       packages=json.loads(cls._tree["checks/packages.json"]),
                       deliverables=["fixture"]*4)
         cls.sheet = decision.template(source)
+
+    def test_audit_reconstructs_external_checkpoint_and_retains_failure(self):
+        result = input_ledger.populate(self.sheet,self.record,self.pin,self.record.parent,
+                                       audit=(self.audit,self.audit_pin))
+        self.assertEqual({k for k,r in result["items"].items() if r["status"]!="PENDING"},
+                         {"S13","S16","S35"})
+        observed = result["items"]["S35"]["observations"]
+        self.assertEqual(json.loads(observed["positive"]["actual"])["outcome"],"aborted")
+        self.assertEqual(observed["effects"]["writes"],"0")
+        self.assertEqual(observed["effects"]["external_calls"],"0")
+        self.assertIsNone(result["binding"]["regression"])
+        with self.assertRaisesRegex(ValueError,"changed evidence"):
+            input_ledger.populate(self.sheet,self.record,self.pin,self.record.parent,
+                                  audit=(self.audit,"0"*64))
+
+    def test_audit_rejects_tampering_and_unaccounted_side_effects(self):
+        original = decision._read(self.audit,self.audit_pin)
+        for field, change in (
+                ("runner",lambda r:r.update(actor="0"*64)),
+                ("failure",lambda r:r["journal"].pop(-2)),
+                ("reported result",lambda r:r["report"].update(status="passed")),
+                ("head",lambda r:r["anchors"].update(head="0"*64)),
+                ("missing negative",lambda r:r["replay"]["rejected"].pop()),
+                ("replay write",lambda r:r["reader"]["effects"].update(file_write_requests=1)),
+                ("unknown call",lambda r:r["writer"]["effects"].update(external_calls=3)),
+                ("wrong command",lambda r:r["writer"].update(runtime_queries=["other","other"])),
+                ("modified outputs",lambda r:r.update(unchanged=False))):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                record = deepcopy(original)
+                change(record)
+                audit_review.verify(record,self.data["version"],self.registry["safety"]["S35"])
+
+    def test_command_text_alone_is_not_runtime_provenance(self):
+        watch = audit_review.RuntimeCalls()
+        watch("subprocess.Popen",(None,'C:\\WINDOWS\\System32\\cmd.exe /c "ver"',None,None))
+        self.assertEqual(watch.queries,[])
 
     def test_archive_populates_only_input_controls(self):
         sheet = input_ledger.populate(self.sheet,self.record,self.pin,self.record.parent)
