@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
+CURRENT = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
+FINITE_PIN = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
 REACH_PIN = "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
 SINGLE_OPEN_PIN = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
 COST_PIN = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
@@ -136,7 +137,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "efea9c040518ccee018737a9c750ae968740a59043e9f5c285322694245772cd"
+    "3a471cfa023c14aa1e4590f237296fc207d07196c90c608a2aa8442bb03d5ebc"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1798,8 +1799,23 @@ FINITE_SOURCES = {
 }
 
 
-def reach_inventory(files):
+MEASUREMENT_SOURCES = {
+    "core/measurements.py": "82ac3ecbbcfa051cc82beae30bf0ba6ada289dd50173f950c460edb53d1c4474",
+    "examples/production/capacities.json": "f85b9535027190b74450777a9d48aa5d692565e774230bd921b717fbda279659",
+    "frontends/capacity.py": "ab9a8c6233a8e68b385e3a10957a790508862615f22c07ef93e85d19c031fc1a",
+    "tests/test_measurements.py": "ea0f2eac394fbb7f74539bd64e99d3fac8b7875f60a16b412ef05da5d3ed3ce4"
+}
+
+
+def finite_inventory(files):
     previous = dict(files)
+    for name, expected in MEASUREMENT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/measurements/"+name, "missing or changed observation source")
+    return previous
+
+
+def reach_inventory(files):
+    previous = finite_inventory(files)
     for name, expected in FINITE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/finite/"+name, "missing or changed finite expansion")
     return previous

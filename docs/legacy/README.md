@@ -754,9 +754,18 @@ python -B -m unittest tests.test_reachability tests.test_vector_order tests.math
 
 ## 69. 有限集合与部分映射
 
-[有限集合清单](../../checks/p7.lock.json)保护 784 项。相对[到达次数清单](../../tests/p7/p7-reachability.lock.json)新增七项，分别为[展开器](../../core/finite.py)、[命令入口](../../frontends/finite.py)、[差分核对](../../checks/finite_semantics.py)、[通用定理](../../formal/ORProof/Finite.lean)、[测试](../../tests/test_finite.py)、[模型](../../examples/finite/selection.json)和[输入](../../examples/finite/selection-data.json)。[迁移核对](../../tests/p7/relocation.py)验证每项内容，重建前一版清单时拒绝缺失或改写的文件。
+[有限集合清单](../../tests/p7/p7-finite.lock.json)保护 784 项。相对[到达次数清单](../../tests/p7/p7-reachability.lock.json)新增七项，分别为[展开器](../../core/finite.py)、[命令入口](../../frontends/finite.py)、[差分核对](../../checks/finite_semantics.py)、[通用定理](../../formal/ORProof/Finite.lean)、[测试](../../tests/test_finite.py)、[模型](../../examples/finite/selection.json)和[输入](../../examples/finite/selection-data.json)。[迁移核对](../../tests/p7/relocation.py)验证每项内容，重建前一版清单时拒绝缺失或改写的文件。
 
 ```powershell
 python -B -m checks.freeze --expect 845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2
 python -B -m unittest tests.test_finite tests.test_definedness tests.test_p7_relocation
+```
+
+## 70. 逐项核对产能记录
+
+[观测记录清单](../../checks/p7.lock.json)保护 788 项。相对[有限集合清单](../../tests/p7/p7-finite.lock.json)新增[向量核对](../../core/measurements.py)、[合成分析入口](../../frontends/capacity.py)、[记录清单](../../examples/production/capacities.json)和[边界测试](../../tests/test_measurements.py)。[迁移核对](../../tests/p7/relocation.py)要求新增内容逐项匹配。原有分配模型和快照身份规则保持不变，附加记录、决策时刻及情景绑定在[新回执](../guides/commands.md#24-排程模型对照和知识检索)中。
+
+```powershell
+python -B -m checks.freeze --expect c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242
+python -B -m unittest tests.test_measurements tests.test_production tests.test_dispatch tests.test_p7_relocation
 ```

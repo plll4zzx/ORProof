@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2
+python -B -m checks.freeze --expect c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -137,6 +137,20 @@ python -B -m frontends.structure examples/structures/distance.json examples/stru
 python -B -m frontends.production examples/production/task.json --case late
 python -B -m frontends.knowledge --task examples/production/task.json --case repair2 --group H B C --verify
 ```
+
+**逐项检查合成产能。** [记录清单](../../examples/production/capacities.json)给出四个桶的模拟读数。第二桶采用情景 `normal` 的预测。下列入口在历史时刻复核[合成快照](../../examples/production/task.json)，只接受没有采购提案的基础情形。
+
+```powershell
+$task = "examples/production/task.json"
+$records = "examples/production/capacities.json"
+$file = Join-Path ".tools" ("capacity-" + [Guid]::NewGuid() + ".json")
+$when = "2026-12-20T07:00:00+08:00"
+$r = python -B -m frontends.capacity $task $records --case base --now $when --scenario normal --output $file | ConvertFrom-Json
+if ($LASTEXITCODE) { throw "未取得条件性分析结果" }
+python -B -m frontends.capacity $task $records --case base --now $when --scenario normal --replay $file --expect $r.receipt
+```
+
+重放时另行保管并提供回执摘要。退出码 0 表示完成分析，1 表示有阻断记录，2 表示输入或回执无效。去掉 `--scenario normal` 或把时间改到当日东八区 07:30:00，分别另存新文件，在 `measurements.checks` 查看第二桶的原因。前者缺少预测情景，后者刚好到期。两次都应得到 `analysis=null`。重放同一阻断时仍返回 1。所有输出都禁止发布。
 
 ### 2.5 分析任务与系数下界
 
@@ -862,10 +876,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#69-有限集合与部分映射)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#70-逐项核对产能记录)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
+$pin = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
