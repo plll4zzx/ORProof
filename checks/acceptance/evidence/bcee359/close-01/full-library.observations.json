@@ -1,0 +1,522 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.library_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "library_review.py": "fe77c3908487b825bbdf0e2004267ac72d1d166b80008c24c30acdeef92c8d1b",
+    "library_observations.py": "c82f95a9f3cc29660727633a9576a72b705d2f8f7402880e841cc5cc2fbe181e"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "7ca983f64456dc3cab5184581a87215c8946bc3da1b54e9c5006e69875b9221c",
+  "acceptance": "open",
+  "tests_sha256": "62cd48d1714b01b61fd74b05ddf1020316825d4efcb34108a8a00e88d532bf58",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "Q05": [
+        "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope",
+        "tests.test_preflight.Inventory.test_changed_removed_and_untracked_files",
+        "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining",
+        "tests.test_preflight.Preflight.test_changed_or_missing_criterion_is_rejected"
+      ],
+      "R19": [
+        "tests.test_p7_unweighted.Unweighted.test_exact_and_matching_all_graphs_against_frozen_oracle",
+        "tests.test_p7_unweighted.Unweighted.test_bad_guard_repeats_edge_and_breaks_rank",
+        "tests.test_p7_unweighted.Unweighted.test_mathematical_step_missing_endpoint_fails_lean",
+        "tests.test_p7_unweighted.Unweighted.test_search_preferred_runs_with_universal_proofs",
+        "tests.test_p7_unweighted.Unweighted.test_wrong_update_or_stronger_bound_cannot_use_matching_rules",
+        "tests.test_p7_weighted.Weighted.test_min_to_max_breaks_balance_and_generated_theorem"
+      ],
+      "R31": [
+        "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal",
+        "tests.test_knowledge.KnowledgeTests.test_withdrawal_and_cycle",
+        "tests.test_reformulation.Discovery.test_relaxation_rechecks_original_lower",
+        "tests.test_reformulation.Recovery.test_reuse_network_requires_new_transfer",
+        "tests.test_branch_methods.Routing.test_exact_impact_without_destroying_alternatives"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 15,
+      "runtime": {
+        "machine": "arm64",
+        "python": "3.11.18",
+        "system": "Darwin"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_branch_methods.Routing.test_exact_impact_without_destroying_alternatives": "passed",
+        "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal": "passed",
+        "tests.test_knowledge.KnowledgeTests.test_withdrawal_and_cycle": "passed",
+        "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_bad_guard_repeats_edge_and_breaks_rank": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_exact_and_matching_all_graphs_against_frozen_oracle": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_mathematical_step_missing_endpoint_fails_lean": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_search_preferred_runs_with_universal_proofs": "passed",
+        "tests.test_p7_unweighted.Unweighted.test_wrong_update_or_stronger_bound_cannot_use_matching_rules": "passed",
+        "tests.test_p7_weighted.Weighted.test_min_to_max_breaks_balance_and_generated_theorem": "passed",
+        "tests.test_preflight.Inventory.test_changed_removed_and_untracked_files": "passed",
+        "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining": "passed",
+        "tests.test_preflight.Preflight.test_changed_or_missing_criterion_is_rejected": "passed",
+        "tests.test_reformulation.Discovery.test_relaxation_rechecks_original_lower": "passed",
+        "tests.test_reformulation.Recovery.test_reuse_network_requires_new_transfer": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "sample": {
+      "n": 4,
+      "m": 3,
+      "left": [
+        0,
+        1,
+        2
+      ],
+      "right": [
+        1,
+        2,
+        3
+      ]
+    },
+    "model": [
+      "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+      "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+      "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20"
+    ],
+    "executions": [
+      [
+        "execution_checked",
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        2
+      ],
+      [
+        "execution_checked",
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        4
+      ]
+    ],
+    "proof": [
+      "proved",
+      true,
+      "open",
+      {
+        "vectorData": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorInit": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorSafe": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorEnabled": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorPreserve": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorDecrease": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "vectorExit": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "checkedVector": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    ],
+    "refused": [
+      "E_EVIDENCE",
+      "open"
+    ],
+    "freeze": [
+      "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "unchanged",
+      {},
+      {},
+      []
+    ],
+    "forged": "E_UNKNOWN",
+    "denied": "E_REPLAY",
+    "entries": {
+      "aggregate_capacity@1": "proposal_only",
+      "historical_routes@1": "suggestion_only",
+      "reserve_floor@1": "requires_replay"
+    },
+    "dependency": {
+      "residual_flow@1": {
+        "kind": "entry",
+        "revision": "e98b112fd46275dfcf1c0127a383d14478e4cf547860bcf152768d2e3794926d",
+        "requires": []
+      },
+      "reserve_floor@1": {
+        "kind": "entry",
+        "revision": "7a423e9dd6b1b5280fde144bbbe5be65a5a45a013ed3c3f69d10ab752c44b086",
+        "requires": []
+      },
+      "aggregate_capacity@1": {
+        "kind": "entry",
+        "revision": "80dbebab4f5c9e5549f25cc9eaab4d0a7dc6c8285f9b59d033f1cd142f813dac",
+        "requires": [
+          "reserve_floor@1"
+        ]
+      },
+      "historical_routes@1": {
+        "kind": "entry",
+        "revision": "b8ea32fa0cca887b5b36bcbb9a8db195e88c73182fafa1ece695889fa4c4186d",
+        "requires": []
+      },
+      "three_leg_shortcut@1": {
+        "kind": "entry",
+        "revision": "00ad32f019026dc89a3084aaf4428d6f3ef1c72f372ee6e5ce97b900e8f39a7f",
+        "requires": []
+      },
+      "unit_flow@1": {
+        "kind": "entry",
+        "revision": "25b9867a01735b7e540bc8781f9ca6fc8983e0304a0b3356d38293a42440df7f",
+        "requires": [
+          "residual_flow@1"
+        ]
+      },
+      "omit_deadlines@1": {
+        "kind": "entry",
+        "revision": "24a9deec455d709154ac5d10415b146b597194a75b2c164833395ca9ffa0038f",
+        "requires": [
+          "residual_flow@1"
+        ]
+      },
+      "split_activation@1": {
+        "kind": "entry",
+        "revision": "2f5a2726c7d6f58c2fabd3dca0c309231f2fe5a507586d1e519d7dc9dc1a2a87",
+        "requires": [
+          "residual_flow@1"
+        ]
+      },
+      "omit_activation@1": {
+        "kind": "entry",
+        "revision": "afc169bb44d4762ac24acb5e862996ec7d40d7bdc33567830f794fdbf695f141",
+        "requires": [
+          "residual_flow@1"
+        ]
+      },
+      "restrict_routes@1": {
+        "kind": "entry",
+        "revision": "c40073c166fb411ce5880b657df9603d4a503a78e4c14b53b955ee3fe2820623",
+        "requires": [
+          "residual_flow@1"
+        ]
+      },
+      "left": {
+        "kind": "proof",
+        "revision": "a",
+        "requires": [
+          "reserve_floor@1"
+        ]
+      },
+      "right": {
+        "kind": "proof",
+        "revision": "b",
+        "requires": [
+          "reserve_floor@1"
+        ]
+      },
+      "joined": {
+        "kind": "instance",
+        "revision": "both",
+        "requires": [
+          "left",
+          "right"
+        ]
+      },
+      "second": {
+        "kind": "instance",
+        "revision": "one",
+        "requires": [
+          "right"
+        ]
+      },
+      "independent": {
+        "kind": "instance",
+        "revision": "other",
+        "requires": [
+          "residual_flow@1"
+        ]
+      }
+    },
+    "lost": {
+      "invalidated": [
+        "joined",
+        "second"
+      ],
+      "retained": [
+        "independent"
+      ],
+      "causes": {
+        "reserve_floor@1": [
+          "reserve_floor@1"
+        ],
+        "aggregate_capacity@1": [
+          "reserve_floor@1"
+        ],
+        "left": [
+          "reserve_floor@1"
+        ],
+        "right": [
+          "reserve_floor@1"
+        ],
+        "joined": [
+          "reserve_floor@1"
+        ],
+        "second": [
+          "reserve_floor@1"
+        ]
+      }
+    },
+    "unchanged": true
+  },
+  "results": {
+    "R19": {
+      "reason": "精确与匹配程序共用覆盖模型，改写端点更新后旧证明被拒，重新核验仍开放",
+      "checks": {
+        "positive": [
+          [
+            [
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20"
+            ],
+            [
+              "proved",
+              true,
+              "open"
+            ]
+          ],
+          [
+            [
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20",
+              "50ce1f447b12aebb949051c5210894a7ba5684e33cbf118961f9b0f72b827b20"
+            ],
+            [
+              "proved",
+              true,
+              "open"
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            "E_EVIDENCE",
+            "open"
+          ],
+          [
+            "E_EVIDENCE",
+            "open"
+          ]
+        ],
+        "independent": [
+          [
+            2,
+            true
+          ],
+          [
+            2,
+            true
+          ]
+        ]
+      }
+    },
+    "Q05": {
+      "reason": "逐次对照两个冻结窗口，核对覆盖扩展、测试与依赖版本，保留中间核心变更",
+      "checks": {
+        "positive": [
+          [
+            "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+            "unchanged",
+            {},
+            {},
+            []
+          ],
+          [
+            "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+            "unchanged",
+            {},
+            {},
+            []
+          ]
+        ],
+        "negative": [
+          "E_UNKNOWN",
+          "E_UNKNOWN"
+        ],
+        "independent": [
+          [
+            "e989361bf9e0b8742677028e7e21cf055b511342fc535db4c875935931509af7",
+            "a8414b541931337c08df3a3c7cfd84ad3e7a200a941a927a08adb37c697ac3b2",
+            "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+          ],
+          [
+            "e989361bf9e0b8742677028e7e21cf055b511342fc535db4c875935931509af7",
+            "a8414b541931337c08df3a3c7cfd84ad3e7a200a941a927a08adb37c697ac3b2",
+            "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+          ]
+        ]
+      }
+    },
+    "R31": {
+      "reason": "经验条目只作建议，撤销引理后沿全部依赖边核对受影响实例与独立候选",
+      "checks": {
+        "positive": [
+          {
+            "aggregate_capacity@1": "proposal_only",
+            "historical_routes@1": "suggestion_only",
+            "reserve_floor@1": "requires_replay"
+          },
+          {
+            "aggregate_capacity@1": "proposal_only",
+            "historical_routes@1": "suggestion_only",
+            "reserve_floor@1": "requires_replay"
+          }
+        ],
+        "negative": [
+          "E_REPLAY",
+          "E_REPLAY"
+        ],
+        "independent": [
+          [
+            {
+              "invalidated": [
+                "joined",
+                "second"
+              ],
+              "retained": [
+                "independent"
+              ],
+              "causes": {
+                "right": [
+                  "reserve_floor@1"
+                ],
+                "reserve_floor@1": [
+                  "reserve_floor@1"
+                ],
+                "second": [
+                  "reserve_floor@1"
+                ],
+                "aggregate_capacity@1": [
+                  "reserve_floor@1"
+                ],
+                "left": [
+                  "reserve_floor@1"
+                ],
+                "joined": [
+                  "reserve_floor@1"
+                ]
+              }
+            },
+            true
+          ],
+          [
+            {
+              "invalidated": [
+                "joined",
+                "second"
+              ],
+              "retained": [
+                "independent"
+              ],
+              "causes": {
+                "reserve_floor@1": [
+                  "reserve_floor@1"
+                ],
+                "aggregate_capacity@1": [
+                  "reserve_floor@1"
+                ],
+                "left": [
+                  "reserve_floor@1"
+                ],
+                "right": [
+                  "reserve_floor@1"
+                ],
+                "joined": [
+                  "reserve_floor@1"
+                ],
+                "second": [
+                  "reserve_floor@1"
+                ]
+              }
+            },
+            true
+          ]
+        ]
+      }
+    }
+  }
+}

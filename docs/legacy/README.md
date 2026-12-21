@@ -1173,9 +1173,18 @@ python -B -m unittest tests.test_rates tests.test_measurements tests.test_dimens
 
 ## 116. 保留中断前的修订观测
 
-[中断观测清单](../../checks/p7.lock.json)保护 891 项。相对[产能换算清单](../../tests/p7/p7-measurement-rates.lock.json)修改[修订成本观测](../../checks/task_cost.py)，新增[中断测试](../../tests/test_cost_prefix.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对变更和新增文件。
+[中断观测清单](../../tests/p7/p7-cost-prefix.lock.json)保护 891 项。相对[产能换算清单](../../tests/p7/p7-measurement-rates.lock.json)修改[修订成本观测](../../checks/task_cost.py)，新增[中断测试](../../tests/test_cost_prefix.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对变更和新增文件。
 
 ```powershell
 python -B -m checks.freeze --expect 9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8
 python -B -m unittest tests.test_cost_prefix tests.test_task_cost tests.test_cost_scans tests.test_cost_review tests.test_revision_archive tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 117. 复核冻结候选的事件与扩展
+
+[首轮收尾清单](../../checks/p7.lock.json)保护 900 项。相对[中断观测清单](../../tests/p7/p7-cost-prefix.lock.json)新增[台账重建](../../checks/close_review.py)、[事件核对](../../checks/dispatch_review.py)、[扩展核对](../../checks/library_review.py)、各自的观察程序、[拒绝测试](../../checks/test_close_review.py)和[三份记录](../../checks/acceptance/evidence/bcee359/close-01/)。不变更冻结提交或原检查器。
+
+```powershell
+python -B -m checks.freeze --expect 9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32
+python -B -m unittest checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

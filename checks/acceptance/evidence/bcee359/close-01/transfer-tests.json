@@ -1,0 +1,82 @@
+{
+  "acceptance": "open",
+  "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "groups": {
+    "Q05": [
+      "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope",
+      "tests.test_preflight.Inventory.test_changed_removed_and_untracked_files",
+      "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining",
+      "tests.test_preflight.Preflight.test_changed_or_missing_criterion_is_rejected"
+    ],
+    "R19": [
+      "tests.test_p7_unweighted.Unweighted.test_exact_and_matching_all_graphs_against_frozen_oracle",
+      "tests.test_p7_unweighted.Unweighted.test_bad_guard_repeats_edge_and_breaks_rank",
+      "tests.test_p7_unweighted.Unweighted.test_mathematical_step_missing_endpoint_fails_lean",
+      "tests.test_p7_unweighted.Unweighted.test_search_preferred_runs_with_universal_proofs",
+      "tests.test_p7_unweighted.Unweighted.test_wrong_update_or_stronger_bound_cannot_use_matching_rules",
+      "tests.test_p7_weighted.Weighted.test_min_to_max_breaks_balance_and_generated_theorem"
+    ],
+    "R31": [
+      "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal",
+      "tests.test_knowledge.KnowledgeTests.test_withdrawal_and_cycle",
+      "tests.test_reformulation.Discovery.test_relaxation_rechecks_original_lower",
+      "tests.test_reformulation.Recovery.test_reuse_network_requires_new_transfer",
+      "tests.test_branch_methods.Routing.test_exact_impact_without_destroying_alternatives"
+    ],
+    "R34": [
+      "tests.test_p7_merge.BoundExchange.test_whole_tree_replay_blocks_local_bound_and_missing_cost",
+      "tests.test_p7_merge.BoundExchange.test_two_sources_rational_scale_and_all_attempts_charged",
+      "tests.test_portfolio.AllocationPortfolio.test_distinct_sources_can_stop_before_network",
+      "tests.test_portfolio.Exchange.test_reference_changes_stop_and_replay",
+      "tests.test_portfolio.Exchange.test_reserve_and_slow_verification",
+      "tests.test_portfolio.Exchange.test_cancelled_foreign_and_rejected_messages",
+      "tests.test_portfolio.AllocationPortfolio.test_worker_memory_preflight_before_dense_expansion"
+    ]
+  },
+  "result": {
+    "acceptance": "open",
+    "incidents": [],
+    "ran": 22,
+    "runtime": {
+      "machine": "arm64",
+      "python": "3.11.18",
+      "system": "Darwin"
+    },
+    "schema": "orproof.m1-run.v1",
+    "status": "failed",
+    "suite": "portable",
+    "tests": {
+      "tests.test_branch_methods.Routing.test_exact_impact_without_destroying_alternatives": "passed",
+      "tests.test_instances.Instances.test_user_theorem_substitution_changed_rule_and_removal": "passed",
+      "tests.test_knowledge.KnowledgeTests.test_withdrawal_and_cycle": "passed",
+      "tests.test_loop_kernel.LoopKernel.test_missing_goal_cycles_false_verdict_and_scope": "passed",
+      "tests.test_p7_merge.BoundExchange.test_two_sources_rational_scale_and_all_attempts_charged": "passed",
+      "tests.test_p7_merge.BoundExchange.test_whole_tree_replay_blocks_local_bound_and_missing_cost": "passed",
+      "tests.test_p7_unweighted.Unweighted.test_bad_guard_repeats_edge_and_breaks_rank": "passed",
+      "tests.test_p7_unweighted.Unweighted.test_exact_and_matching_all_graphs_against_frozen_oracle": "passed",
+      "tests.test_p7_unweighted.Unweighted.test_mathematical_step_missing_endpoint_fails_lean": "passed",
+      "tests.test_p7_unweighted.Unweighted.test_search_preferred_runs_with_universal_proofs": "passed",
+      "tests.test_p7_unweighted.Unweighted.test_wrong_update_or_stronger_bound_cannot_use_matching_rules": "passed",
+      "tests.test_p7_weighted.Weighted.test_min_to_max_breaks_balance_and_generated_theorem": "passed",
+      "tests.test_portfolio.AllocationPortfolio.test_distinct_sources_can_stop_before_network": "failed",
+      "tests.test_portfolio.AllocationPortfolio.test_worker_memory_preflight_before_dense_expansion": "failed",
+      "tests.test_portfolio.Exchange.test_cancelled_foreign_and_rejected_messages": "passed",
+      "tests.test_portfolio.Exchange.test_reference_changes_stop_and_replay": "passed",
+      "tests.test_portfolio.Exchange.test_reserve_and_slow_verification": "passed",
+      "tests.test_preflight.Inventory.test_changed_removed_and_untracked_files": "passed",
+      "tests.test_preflight.Inventory.test_independent_pin_detects_rebaselining": "passed",
+      "tests.test_preflight.Preflight.test_changed_or_missing_criterion_is_rejected": "passed",
+      "tests.test_reformulation.Discovery.test_relaxation_rechecks_original_lower": "passed",
+      "tests.test_reformulation.Recovery.test_reuse_network_requires_new_transfer": "passed"
+    },
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    }
+  },
+  "schema": "orproof.criteria-tests.v1"
+}

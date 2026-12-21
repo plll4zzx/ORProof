@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
+CURRENT = "9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32"
+COST_PREFIX_PIN = "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
 MEASUREMENT_RATES_PIN = "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
 TRAINING_CONTACTS_PIN = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
 EMPTY_KEYS_PIN = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
@@ -183,7 +184,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "508ac4e9cf7c68c20e242353205b99571cc7c819851bf21c7c72762cf8311bc9"
+    "25d88588fe7909cde0593f2bfdabfcfe092b63e211b2ba1d137d7227c8c69d44"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2610,8 +2611,28 @@ COST_PREFIX_EDITS = {
 }
 
 
-def measurement_rates_inventory(files):
+CLOSE_ONE_SOURCES = {
+    "checks/acceptance/evidence/bcee359/close-01/full-events.observations.json": "d0206d42201416bddca1663e7a7c4fa6de161e247e8eff474b269df5e9375b72",
+    "checks/acceptance/evidence/bcee359/close-01/full-library.observations.json": "876da2d4f67e47f46ea85b75a0d9ae97d194d6e52677f74d818a825b5b271007",
+    "checks/acceptance/evidence/bcee359/close-01/transfer-tests.json": "e020b95bb9a77682610e03b9bebe0182a224ce1c634d0f0fb50049ea26b2bf70",
+    "checks/close_review.py": "9312404afc9baae273cf9008f6ec40d90954d58befa41501e9daa4db60f6742e",
+    "checks/dispatch_observations.py": "a675e0d627343192603201dedde93d18a45809d1e06a00119733f3636f69dba7",
+    "checks/dispatch_review.py": "d7fa7a3bd5c9541e78860ba6391925cae498b2ffdee3f56c9fcf83f53ad8996c",
+    "checks/library_observations.py": "c82f95a9f3cc29660727633a9576a72b705d2f8f7402880e841cc5cc2fbe181e",
+    "checks/library_review.py": "fe77c3908487b825bbdf0e2004267ac72d1d166b80008c24c30acdeef92c8d1b",
+    "checks/test_close_review.py": "47ac9dddf6b6d000b19a4eb0c9e28a1029c98465c19e7c89f8a1e56d534ca01b"
+}
+
+
+def cost_prefix_inventory(files):
     previous = dict(files)
+    for name, expected in CLOSE_ONE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/close_one/"+name, "missing or changed close_one source")
+    return previous
+
+
+def measurement_rates_inventory(files):
+    previous = cost_prefix_inventory(files)
     for name, expected in COST_PREFIX_SOURCES.items():
         require(previous.pop(name, None) == expected, "/cost_prefix/"+name, "missing or changed cost_prefix source")
     for name, (old, current) in COST_PREFIX_EDITS.items():

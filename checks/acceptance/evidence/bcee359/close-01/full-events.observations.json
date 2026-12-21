@@ -1,0 +1,7391 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.dispatch_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "dispatch_review.py": "d7fa7a3bd5c9541e78860ba6391925cae498b2ffdee3f56c9fcf83f53ad8996c",
+    "dispatch_observations.py": "a675e0d627343192603201dedde93d18a45809d1e06a00119733f3636f69dba7"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "801ec26821daab91e2bf83c7db89fad7d906afcc653163ee4b08333295253f22",
+  "acceptance": "open",
+  "tests_sha256": "784fa1cf76a00924a99020127c75b0d2b465bc83d23c9070958512804d004253",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "Q07": [
+        "tests.test_dispatch.HostEvents.test_duplicate_confirmation_and_effective_order",
+        "tests.test_dispatch.HostEvents.test_restart_replays_only_the_trusted_prefix",
+        "tests.test_dispatch.HostEvents.test_atomic_compare_and_commit",
+        "tests.test_dispatch.HostEvents.test_repair_isolation_and_two_authorities"
+      ],
+      "R35": [
+        "tests.test_production.AllocationTests.test_all_cases",
+        "tests.test_production.AllocationTests.test_shape_units_lock_and_permission",
+        "tests.test_dispatch.HostEvents.test_repair_isolation_and_two_authorities"
+      ],
+      "R36": [
+        "tests.test_production.AllocationTests.test_snapshot_scope_and_repricing",
+        "tests.test_dispatch.HostEvents.test_commitments_and_retained_bound",
+        "tests.test_dispatch.HostEvents.test_late_execution_above_reference",
+        "tests.test_dispatch.HostEvents.test_future_cases_hidden_and_prefix_independent"
+      ],
+      "R37": [
+        "tests.test_dispatch.HostEvents.test_deadline_expiry_and_safe_fallback",
+        "tests.test_dispatch.HostEvents.test_timeout_must_not_continue_another_repair",
+        "tests.test_dispatch.HostEvents.test_role_binding_retries_and_conflicting_id",
+        "tests.test_dispatch.AdmissionProof.test_lean_rejects_false_adoption_and_continuation"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 14,
+      "runtime": {
+        "machine": "arm64",
+        "python": "3.11.18",
+        "system": "Darwin"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_dispatch.AdmissionProof.test_lean_rejects_false_adoption_and_continuation": "passed",
+        "tests.test_dispatch.HostEvents.test_atomic_compare_and_commit": "passed",
+        "tests.test_dispatch.HostEvents.test_commitments_and_retained_bound": "passed",
+        "tests.test_dispatch.HostEvents.test_deadline_expiry_and_safe_fallback": "passed",
+        "tests.test_dispatch.HostEvents.test_duplicate_confirmation_and_effective_order": "passed",
+        "tests.test_dispatch.HostEvents.test_future_cases_hidden_and_prefix_independent": "passed",
+        "tests.test_dispatch.HostEvents.test_late_execution_above_reference": "passed",
+        "tests.test_dispatch.HostEvents.test_repair_isolation_and_two_authorities": "passed",
+        "tests.test_dispatch.HostEvents.test_restart_replays_only_the_trusted_prefix": "passed",
+        "tests.test_dispatch.HostEvents.test_role_binding_retries_and_conflicting_id": "passed",
+        "tests.test_dispatch.HostEvents.test_timeout_must_not_continue_another_repair": "passed",
+        "tests.test_production.AllocationTests.test_all_cases": "passed",
+        "tests.test_production.AllocationTests.test_shape_units_lock_and_permission": "passed",
+        "tests.test_production.AllocationTests.test_snapshot_scope_and_repricing": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "task": {
+      "schema": "orproof.allocation.v1",
+      "revision": "b14-v1",
+      "rules": {
+        "BR01": {
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每笔订单按需求件数完整交货",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR02": {
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR03": {
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "完成班次不得晚于订单交期",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR04": {
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每条锁定分配为下限，不另扣容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR05": {
+          "revision": "1",
+          "owner": "采购负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR06": {
+          "revision": "1",
+          "owner": "计划负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "先最小化费用，同价时最小化变动件数",
+          "hardness": "objective",
+          "priority": 2,
+          "approval": "synthetic"
+        }
+      },
+      "roles": {
+        "delivery": "BR01",
+        "capacity": "BR02",
+        "deadline": "BR03",
+        "lock": "BR04",
+        "procurement": "BR05",
+        "objective": "BR06"
+      },
+      "orders": [
+        "H",
+        "B",
+        "C"
+      ],
+      "buckets": [
+        "N1",
+        "N2",
+        "X1",
+        "X2"
+      ],
+      "shifts": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "deadlines": [
+        1,
+        2,
+        2
+      ],
+      "demand": [
+        2,
+        2,
+        2
+      ],
+      "baseline": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "locked": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "purchase_limits": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "units": {
+        "demand": "piece",
+        "capacity": "piece",
+        "baseline": "piece",
+        "locked": "piece",
+        "purchase_limits": "piece",
+        "price": "CNY/piece",
+        "shifts": "shift",
+        "deadlines": "shift"
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+        "observed_at": "2026-12-20T06:00:00+08:00",
+        "valid_until": "2026-12-20T08:00:00+08:00"
+      },
+      "scenarios": {
+        "base": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "loss1": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            2,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "repair1": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss1",
+          "authorization": "pending",
+          "capacity": [
+            2,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "loss2": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            1,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "late": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "repair2": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "reprice": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            8
+          ]
+        }
+      }
+    },
+    "stream": {
+      "schema": "orproof.allocation-events.v1",
+      "events": [
+        {
+          "at": 1800,
+          "source": "supply",
+          "id": "start",
+          "kind": "observe",
+          "data": {
+            "case": "base",
+            "repairs": [],
+            "effective": 1800,
+            "version": 1,
+            "until": 2400
+          }
+        },
+        {
+          "at": 1805,
+          "source": "planner",
+          "id": "early",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 1810,
+          "source": "planner",
+          "id": "base",
+          "kind": "plan",
+          "data": {
+            "case": "base",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 1811,
+          "source": "host",
+          "id": "noGrant",
+          "kind": "adopt",
+          "data": {
+            "plan": "base"
+          }
+        },
+        {
+          "at": 1812,
+          "source": "dispatch",
+          "id": "baseGrant",
+          "kind": "grant",
+          "data": {
+            "plan": "base",
+            "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+            "until": 2400
+          }
+        },
+        {
+          "at": 1820,
+          "source": "host",
+          "id": "A",
+          "kind": "adopt",
+          "data": {
+            "plan": "base"
+          }
+        },
+        {
+          "at": 1821,
+          "source": "host",
+          "id": "A",
+          "kind": "adopt",
+          "data": {
+            "plan": "base"
+          }
+        },
+        {
+          "at": 1830,
+          "source": "planner",
+          "id": "short",
+          "kind": "plan",
+          "data": {
+            "case": "base",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 0
+          }
+        },
+        {
+          "at": 1831,
+          "source": "host",
+          "id": "keep",
+          "kind": "timeout",
+          "data": {
+            "plan": "short"
+          }
+        },
+        {
+          "at": 1840,
+          "source": "host",
+          "id": "reserve",
+          "kind": "freeze",
+          "data": {
+            "adoption": "A",
+            "order": "C",
+            "bucket": "N2",
+            "quantity": 1
+          }
+        },
+        {
+          "at": 1841,
+          "source": "floor",
+          "id": "made",
+          "kind": "complete",
+          "data": {
+            "adoption": "A",
+            "order": "H",
+            "bucket": "N1",
+            "quantity": 1
+          }
+        },
+        {
+          "at": 1842,
+          "source": "floor",
+          "id": "made",
+          "kind": "complete",
+          "data": {
+            "adoption": "A",
+            "order": "H",
+            "bucket": "N1",
+            "quantity": 1
+          }
+        },
+        {
+          "at": 1850,
+          "source": "planner",
+          "id": "updated",
+          "kind": "plan",
+          "data": {
+            "case": "base",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 1851,
+          "source": "dispatch",
+          "id": "confirm",
+          "kind": "grant",
+          "data": {
+            "plan": "updated",
+            "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+            "until": 2400
+          }
+        },
+        {
+          "at": 1852,
+          "source": "host",
+          "id": "B",
+          "kind": "adopt",
+          "data": {
+            "plan": "updated"
+          }
+        },
+        {
+          "at": 2000,
+          "source": "planner",
+          "id": "inFlight",
+          "kind": "plan",
+          "data": {
+            "case": "base",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 220
+          }
+        },
+        {
+          "at": 2001,
+          "source": "dispatch",
+          "id": "oldApproval",
+          "kind": "grant",
+          "data": {
+            "plan": "inFlight",
+            "digest": "ffa1fb69dfdac27c2756c76104ebb574ef629c7a497044766882c47987cc4241",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2100,
+          "source": "supply",
+          "id": "breakdown",
+          "kind": "observe",
+          "data": {
+            "case": "loss2",
+            "repairs": [
+              "late",
+              "repair2"
+            ],
+            "effective": 2050,
+            "version": 1,
+            "until": 2400
+          }
+        },
+        {
+          "at": 2101,
+          "source": "host",
+          "id": "old",
+          "kind": "adopt",
+          "data": {
+            "plan": "inFlight"
+          }
+        },
+        {
+          "at": 2102,
+          "source": "planner",
+          "id": "lateResult",
+          "kind": "plan",
+          "data": {
+            "case": "loss2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 0
+          }
+        },
+        {
+          "at": 2103,
+          "source": "host",
+          "id": "stop",
+          "kind": "timeout",
+          "data": {
+            "plan": "lateResult"
+          }
+        },
+        {
+          "at": 2110,
+          "source": "supply",
+          "id": "earlier",
+          "kind": "observe",
+          "data": {
+            "case": "loss1",
+            "repairs": [
+              "repair1"
+            ],
+            "effective": 1950,
+            "version": 1,
+            "until": 2400
+          }
+        },
+        {
+          "at": 2111,
+          "source": "planner",
+          "id": "original",
+          "kind": "plan",
+          "data": {
+            "case": "loss2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 2112,
+          "source": "planner",
+          "id": "secondOnly",
+          "kind": "plan",
+          "data": {
+            "case": "late",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 2113,
+          "source": "planner",
+          "id": "weaker",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost"
+            ],
+            "budget": 100
+          }
+        },
+        {
+          "at": 2120,
+          "source": "planner",
+          "id": "new",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 180
+          }
+        },
+        {
+          "at": 2121,
+          "source": "dispatch",
+          "id": "repairGrant",
+          "kind": "grant",
+          "data": {
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2122,
+          "source": "host",
+          "id": "pending",
+          "kind": "adopt",
+          "data": {
+            "plan": "new"
+          }
+        },
+        {
+          "at": 2123,
+          "source": "procurement",
+          "id": "buy",
+          "kind": "grant",
+          "data": {
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2124,
+          "source": "host",
+          "id": "C",
+          "kind": "adopt",
+          "data": {
+            "plan": "new"
+          }
+        },
+        {
+          "at": 2130,
+          "source": "planner",
+          "id": "slow",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 10
+          }
+        },
+        {
+          "at": 2132,
+          "source": "dispatch",
+          "id": "slowGrant",
+          "kind": "grant",
+          "data": {
+            "plan": "slow",
+            "digest": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2133,
+          "source": "procurement",
+          "id": "slowBuy",
+          "kind": "grant",
+          "data": {
+            "plan": "slow",
+            "digest": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2140,
+          "source": "host",
+          "id": "tooLate",
+          "kind": "adopt",
+          "data": {
+            "plan": "slow"
+          }
+        },
+        {
+          "at": 2141,
+          "source": "host",
+          "id": "keepRepair",
+          "kind": "timeout",
+          "data": {
+            "plan": "slow"
+          }
+        },
+        {
+          "at": 2150,
+          "source": "procurement",
+          "id": "retract",
+          "kind": "revoke",
+          "data": {
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd"
+          }
+        },
+        {
+          "at": 2151,
+          "source": "planner",
+          "id": "blocked",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 0
+          }
+        },
+        {
+          "at": 2152,
+          "source": "host",
+          "id": "manual",
+          "kind": "timeout",
+          "data": {
+            "plan": "blocked"
+          }
+        },
+        {
+          "at": 2320,
+          "source": "planner",
+          "id": "end",
+          "kind": "plan",
+          "data": {
+            "case": "repair2",
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "budget": 300
+          }
+        },
+        {
+          "at": 2321,
+          "source": "dispatch",
+          "id": "lastGrant",
+          "kind": "grant",
+          "data": {
+            "plan": "end",
+            "digest": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2322,
+          "source": "procurement",
+          "id": "lastBuy",
+          "kind": "grant",
+          "data": {
+            "plan": "end",
+            "digest": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+            "until": 2400
+          }
+        },
+        {
+          "at": 2400,
+          "source": "host",
+          "id": "expired",
+          "kind": "adopt",
+          "data": {
+            "plan": "end"
+          }
+        }
+      ]
+    },
+    "report": {
+      "schema": "orproof.decision-replay.v1",
+      "manifest": {
+        "schema": "orproof.dispatch.v1",
+        "objectives": [
+          "cost",
+          "moved"
+        ],
+        "context": "30e8b659c6d33b71598dd11b8eb9d21f926f2ed1b1dbf4df468babe4a5f8eba9"
+      },
+      "checkpoint": "4c5de9483dc4843053be8f301d1a002e4e8d33dfe00673e16679cbcec9add81d",
+      "consumed": 42,
+      "results": [
+        {
+          "index": 0,
+          "source": "supply",
+          "id": "start",
+          "at": 1800,
+          "kind": "observe",
+          "input": "6983445b0ab1b0d39d536108843ab94340e2591e50fcbef41ae2e1cb4016621d",
+          "outcome": {
+            "status": "observed",
+            "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9",
+            "superseded": false,
+            "interval": [
+              1800,
+              2400
+            ],
+            "corrections": [],
+            "visible": [
+              "base"
+            ]
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 1,
+          "source": "planner",
+          "id": "early",
+          "at": 1805,
+          "kind": "plan",
+          "input": "e5a10e1ac54814f712f72e4dc22d2939ca6b2c1b99e088a45795fe1354681073",
+          "outcome": {
+            "status": "withheld",
+            "reasons": [
+              "not_visible"
+            ]
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "source": "planner",
+          "id": "base",
+          "at": 1810,
+          "kind": "plan",
+          "input": "7f090d9737adb5ce70367b5ec1446572d80cea92cfa049a0727de49635645dd1",
+          "outcome": {
+            "id": "base",
+            "case": "base",
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "snapshot": "8f0a7697490422825e13c6c1cca2b869e57dc73074d6280de2bd0c2fe5af4c5b",
+            "issued": 1810,
+            "deadline": 1910,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "optimal",
+            "original": null,
+            "proof": {
+              "snapshot": "8f0a7697490422825e13c6c1cca2b869e57dc73074d6280de2bd0c2fe5af4c5b",
+              "root": "ac8a3675b4b0cf80ed0a83868353714f1db12b0159d68bf09d50165450d9861b",
+              "method": "exact_flow",
+              "status": "optimal",
+              "retained": null,
+              "certificate": {
+                "formulation": "dcb67d096e83df78fa0a8547c4f57de7bee894d60bbab6eadb5b659ac0ad8dbb",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "9be63acb1a3fa319dde859b575ac2390c774526066c9673d46c1dbbdc3adcecc",
+                  "kind": "potential",
+                  "flow": [
+                    3,
+                    3,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "potential": [
+                    -7,
+                    -7,
+                    -7,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "point": {
+                "x": [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                6,
+                0
+              ]
+            },
+            "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56"
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "source": "host",
+          "id": "noGrant",
+          "at": 1811,
+          "kind": "adopt",
+          "input": "18adf67d8d4a66c0202ea8b6fe49d961b9bceda5bcb436846cb6cd7bb4acb542",
+          "outcome": {
+            "status": "withheld",
+            "plan": "base",
+            "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+            "reasons": [
+              "missing_dispatch"
+            ],
+            "audit": {
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {},
+            "gate": {
+              "now": 1811,
+              "validTo": 2400,
+              "deadline": 1910,
+              "current": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "planned": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "requested": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "proposal": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "fallback": false,
+              "dispatchFor": "",
+              "dispatchUntil": 0,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "source": "dispatch",
+          "id": "baseGrant",
+          "at": 1812,
+          "kind": "grant",
+          "input": "6761bb27015ed1f32442a034fe859a22874a28810d997c253ae7828107e84356",
+          "outcome": {
+            "status": "granted",
+            "plan": "base",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": null,
+            "current_check": null,
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 5,
+          "source": "host",
+          "id": "A",
+          "at": 1820,
+          "kind": "adopt",
+          "input": "ff6cdaa0c8e4ed5c25ef452466ad79feb9a76386586d543d9cb4c4c87ffa2dff",
+          "outcome": {
+            "status": "simulated_adoption",
+            "plan": "base",
+            "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+            "reasons": [],
+            "audit": {
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "baseGrant"
+            },
+            "gate": {
+              "now": 1820,
+              "validTo": 2400,
+              "deadline": 1910,
+              "current": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "planned": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "requested": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "proposal": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "fallback": false,
+              "dispatchFor": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "dispatchUntil": 2400,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 6,
+          "source": "host",
+          "id": "A",
+          "at": 1821,
+          "kind": "adopt",
+          "input": "d527c88a3344dbacb57ad2e5c6ff163f5b11c3ba67fee90bbc24ea933c4fc31a",
+          "outcome": {
+            "status": "duplicate",
+            "first": 5
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 7,
+          "source": "planner",
+          "id": "short",
+          "at": 1830,
+          "kind": "plan",
+          "input": "f1fb37bfc77c9a622c4e96d21916b5066821d95ee40b12f8aeea2713625b3175",
+          "outcome": {
+            "id": "short",
+            "case": "base",
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "snapshot": "8f0a7697490422825e13c6c1cca2b869e57dc73074d6280de2bd0c2fe5af4c5b",
+            "issued": 1830,
+            "deadline": 1830,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "timeout",
+            "original": null,
+            "proof": {
+              "status": "timeout"
+            },
+            "digest": "fc269d42a088088f5c99b346ad7501f0a1e2b7fa6ee5238562399b8d8d477a4c"
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 8,
+          "source": "host",
+          "id": "keep",
+          "at": 1831,
+          "kind": "timeout",
+          "input": "25cc4b8e9b8f5ca44f4c3c9410c0fdb102078b543c63e6a2b20faa52805a8433",
+          "outcome": {
+            "status": "continue_previous",
+            "timed_out": "short",
+            "plan": "base",
+            "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+            "reasons": [],
+            "audit": {
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "baseGrant"
+            },
+            "gate": {
+              "now": 1831,
+              "validTo": 2400,
+              "deadline": 1830,
+              "current": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "planned": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "requested": "6254bcb590799535ae38206308645b0cb392393e77117c29cce53316166fc818",
+              "proposal": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "fallback": true,
+              "dispatchFor": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "dispatchUntil": 2400,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "7706046a6d02144d35626b0111c985e63a6610be93880652facd25eedd0da8b5",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 9,
+          "source": "host",
+          "id": "reserve",
+          "at": 1840,
+          "kind": "freeze",
+          "input": "6f7c8beedeb8f87a2168a9c87757ccbd85bc4d8b830c6702bbbc9253e7b9c275",
+          "outcome": {
+            "status": "recorded",
+            "adoption": "A",
+            "order": "C",
+            "bucket": "N2",
+            "completed": 0,
+            "frozen": 1
+          },
+          "state": {
+            "view": "4d2f6348b07c97d1b812e0cc1bfed6359371b5ac39501b0e10d72ab72f96298f",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "stale_snapshot"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 10,
+          "source": "floor",
+          "id": "made",
+          "at": 1841,
+          "kind": "complete",
+          "input": "026b485514e21bb80432f8d6edc9bdc422ff6c8adb7758eb43519f5f3233c6d9",
+          "outcome": {
+            "status": "recorded",
+            "adoption": "A",
+            "order": "H",
+            "bucket": "N1",
+            "completed": 1,
+            "frozen": 1
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "stale_snapshot"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 11,
+          "source": "floor",
+          "id": "made",
+          "at": 1842,
+          "kind": "complete",
+          "input": "eb6c5a05ab57d9d437fd6a411a2a2edd7f474d22bb9f41af65c0ed9c9dd86dc5",
+          "outcome": {
+            "status": "duplicate",
+            "first": 10
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "stale_snapshot"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 12,
+          "source": "planner",
+          "id": "updated",
+          "at": 1850,
+          "kind": "plan",
+          "input": "3a9174a93d45caa31665bb678d5cf3890fffe18941d3d8eaecb1c3246f262d6f",
+          "outcome": {
+            "id": "updated",
+            "case": "base",
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "snapshot": "c5d313765c1d9e597243ffb78f6e3f48c4cdc1920e58f017cd3df2b059699f39",
+            "issued": 1850,
+            "deadline": 1950,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "optimal",
+            "original": null,
+            "proof": {
+              "status": "optimal",
+              "point": {
+                "x": [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                6,
+                0
+              ],
+              "root": "f08c818a3768848797d32a5c584ab8964ca1d18da60417de194066cadf95edec",
+              "method": "retained_bound",
+              "retained": {
+                "plan": "base",
+                "lower": [
+                  6,
+                  0
+                ]
+              },
+              "snapshot": "c5d313765c1d9e597243ffb78f6e3f48c4cdc1920e58f017cd3df2b059699f39"
+            },
+            "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0"
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "stale_snapshot"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 13,
+          "source": "dispatch",
+          "id": "confirm",
+          "at": 1851,
+          "kind": "grant",
+          "input": "dcc66def74bd958716974c89afa9868afe9a3c4275e2fe8944047e3f1955adbc",
+          "outcome": {
+            "status": "granted",
+            "plan": "updated",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "base",
+            "current_check": {
+              "plan": "base",
+              "digest": "b3ae566dcf21f37e5d7074230516a2e0ae9cf0a81e672b98068208e9d091df56",
+              "reasons": [
+                "stale_snapshot"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "baseGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 14,
+          "source": "host",
+          "id": "B",
+          "at": 1852,
+          "kind": "adopt",
+          "input": "833efa0b4ecdf5dd9172047c7426edc19ee87f6a69b0d5226ea6c5ee2c85ed94",
+          "outcome": {
+            "status": "simulated_adoption",
+            "plan": "updated",
+            "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+            "reasons": [],
+            "audit": {
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "confirm"
+            },
+            "gate": {
+              "now": 1852,
+              "validTo": 2400,
+              "deadline": 1950,
+              "current": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "planned": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "requested": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "proposal": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "fallback": false,
+              "dispatchFor": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "dispatchUntil": 2400,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 15,
+          "source": "planner",
+          "id": "inFlight",
+          "at": 2000,
+          "kind": "plan",
+          "input": "0596dcd09f9a68ef9c243fc30a1a6194286eab827160d647ab1532cb7f5dab3c",
+          "outcome": {
+            "id": "inFlight",
+            "case": "base",
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "snapshot": "c5d313765c1d9e597243ffb78f6e3f48c4cdc1920e58f017cd3df2b059699f39",
+            "issued": 2000,
+            "deadline": 2220,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "optimal",
+            "original": null,
+            "proof": {
+              "status": "optimal",
+              "point": {
+                "x": [
+                  2,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                6,
+                0
+              ],
+              "root": "f08c818a3768848797d32a5c584ab8964ca1d18da60417de194066cadf95edec",
+              "method": "retained_bound",
+              "retained": {
+                "plan": "updated",
+                "lower": [
+                  6,
+                  0
+                ]
+              },
+              "snapshot": "c5d313765c1d9e597243ffb78f6e3f48c4cdc1920e58f017cd3df2b059699f39"
+            },
+            "digest": "ffa1fb69dfdac27c2756c76104ebb574ef629c7a497044766882c47987cc4241"
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 16,
+          "source": "dispatch",
+          "id": "oldApproval",
+          "at": 2001,
+          "kind": "grant",
+          "input": "4841075ddd382732ed14a31e0f442343af1b48f114103905ab2da89afe189d41",
+          "outcome": {
+            "status": "granted",
+            "plan": "inFlight",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "0a0aba7249a8ab658bb5ee6998561f9fa2ce10d079e8fa61ec8efa931eaef5e1",
+            "base": "base",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2400,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 17,
+          "source": "supply",
+          "id": "breakdown",
+          "at": 2100,
+          "kind": "observe",
+          "input": "c4fb3141778e2ef49bea6aa5f08f0d278afbdbedbbe68d1fd2b74af259b1bd20",
+          "outcome": {
+            "status": "observed",
+            "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9",
+            "superseded": false,
+            "interval": [
+              2050,
+              2400
+            ],
+            "corrections": [],
+            "visible": [
+              "loss2",
+              "late",
+              "repair2"
+            ]
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2050,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 18,
+          "source": "host",
+          "id": "old",
+          "at": 2101,
+          "kind": "adopt",
+          "input": "ea9aea9930adcd0ee700d7c51eb24cc7be76e9a3fdae4398a1cf700e75a2729a",
+          "outcome": {
+            "status": "withheld",
+            "plan": "inFlight",
+            "digest": "ffa1fb69dfdac27c2756c76104ebb574ef629c7a497044766882c47987cc4241",
+            "reasons": [
+              "stale_snapshot",
+              "infeasible_now"
+            ],
+            "audit": {
+              "feasible": false,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [
+                "/constraints/3"
+              ],
+              "failed_rules": [
+                "BR02"
+              ]
+            },
+            "approvals": {
+              "dispatch": "oldApproval"
+            },
+            "gate": {
+              "now": 2101,
+              "validTo": 2400,
+              "deadline": 2220,
+              "current": "9b0820b925c023871c06f4aacf0f1b06c8a376b2c10431f79e61a047c5d0e0a8",
+              "planned": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "requested": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "proposal": "ffa1fb69dfdac27c2756c76104ebb574ef629c7a497044766882c47987cc4241",
+              "fallback": false,
+              "dispatchFor": "ffa1fb69dfdac27c2756c76104ebb574ef629c7a497044766882c47987cc4241",
+              "dispatchUntil": 2400,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": false,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2050,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 19,
+          "source": "planner",
+          "id": "lateResult",
+          "at": 2102,
+          "kind": "plan",
+          "input": "66875ded5ee84897d5b82b48210d775a82e230d71426c6cc674a9ea36a3dfd3b",
+          "outcome": {
+            "id": "lateResult",
+            "case": "loss2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+            "issued": 2102,
+            "deadline": 2102,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "timeout",
+            "original": null,
+            "proof": {
+              "status": "timeout"
+            },
+            "digest": "13cca4b7f545d1a9c57c643a54f33812df617ce173bf41b04db4b047c2aca2ab"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2050,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 20,
+          "source": "host",
+          "id": "stop",
+          "at": 2103,
+          "kind": "timeout",
+          "input": "c2338ef353b713f2593f8f380de6a8b65e63810bcaa1892466257911b3e5ece4",
+          "outcome": {
+            "status": "manual",
+            "timed_out": "lateResult",
+            "plan": "updated",
+            "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+            "reasons": [
+              "stale_snapshot",
+              "infeasible_now",
+              "different_task"
+            ],
+            "audit": {
+              "feasible": false,
+              "score": [
+                6,
+                0
+              ],
+              "failed_terms": [
+                "/constraints/3"
+              ],
+              "failed_rules": [
+                "BR02"
+              ]
+            },
+            "approvals": {
+              "dispatch": "confirm"
+            },
+            "gate": {
+              "now": 2103,
+              "validTo": 2400,
+              "deadline": 2102,
+              "current": "9b0820b925c023871c06f4aacf0f1b06c8a376b2c10431f79e61a047c5d0e0a8",
+              "planned": "242842d44db73bbe15c8de439d9de96ecd655e23f3d8154a1cafff4911164a02",
+              "requested": "a20c6a26aa8780e7639071d5dfbf76c350103bf2fb82e54ae2a57def36e114b2",
+              "proposal": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "fallback": true,
+              "dispatchFor": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "dispatchUntil": 2400,
+              "needsPurchase": false,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": false,
+              "score": [
+                6,
+                0
+              ],
+              "checked": [
+                6,
+                0
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 2050,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 21,
+          "source": "supply",
+          "id": "earlier",
+          "at": 2110,
+          "kind": "observe",
+          "input": "c220b6a388f9973d5718d6448e96e864fec1f84e5467f7ee892d9e32024b7401",
+          "outcome": {
+            "status": "observed",
+            "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa",
+            "superseded": true,
+            "interval": [
+              1950,
+              2050
+            ],
+            "corrections": [
+              {
+                "plan": "inFlight",
+                "prior": "c5d313765c1d9e597243ffb78f6e3f48c4cdc1920e58f017cd3df2b059699f39",
+                "case": "loss1",
+                "expired": false,
+                "audit": {
+                  "feasible": false,
+                  "score": [
+                    6,
+                    0
+                  ],
+                  "failed_terms": [
+                    "/constraints/3"
+                  ],
+                  "failed_rules": [
+                    "BR02"
+                  ]
+                }
+              }
+            ],
+            "visible": [
+              "loss1",
+              "repair1"
+            ]
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 22,
+          "source": "planner",
+          "id": "original",
+          "at": 2111,
+          "kind": "plan",
+          "input": "bd1968c02992189c2cb1d47f53f7206e7ee45a471df88da939a7cc298e384435",
+          "outcome": {
+            "id": "original",
+            "case": "loss2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+            "issued": 2111,
+            "deadline": 2211,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": null,
+            "status": "infeasible",
+            "original": null,
+            "proof": {
+              "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+              "root": "50b8bf908cc8ff37ff93a79e5d599bdac16a61d9034d14d4a44c365d5fc4ad09",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "fc510df948d8098a966b263026728ba22b36c5256a8b6037d712b1284b727957",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "f6b1b0d2930a0b1c13c7c9fecf53b2b655721b85270ffde36eeb85ac0203de22",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              "shortage": 2
+            },
+            "digest": "892c86b7ba8ca54c5ffc6cf4af91805daaf97209db2d9168ec2652c94dc783a7"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 23,
+          "source": "planner",
+          "id": "secondOnly",
+          "at": 2112,
+          "kind": "plan",
+          "input": "e01fd0faa721563d5e270819d5225632c740010b686703ca4c24d9d8f196a242",
+          "outcome": {
+            "id": "secondOnly",
+            "case": "late",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "0fcd2356c6f2757de29a1891dc65b190303adaa5b5d9d019176b376880f7dfac",
+            "issued": 2112,
+            "deadline": 2212,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": "loss2",
+            "status": "infeasible",
+            "original": {
+              "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+              "root": "50b8bf908cc8ff37ff93a79e5d599bdac16a61d9034d14d4a44c365d5fc4ad09",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "fc510df948d8098a966b263026728ba22b36c5256a8b6037d712b1284b727957",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "f6b1b0d2930a0b1c13c7c9fecf53b2b655721b85270ffde36eeb85ac0203de22",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              "shortage": 2
+            },
+            "proof": {
+              "snapshot": "0fcd2356c6f2757de29a1891dc65b190303adaa5b5d9d019176b376880f7dfac",
+              "root": "179a1962a0809921ffffc9ab62b4e7bd5523718aa2dc98c8af24dadfc4b048a8",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "0aa48de04a697ee348d1d573265df18117ff7e20e405003c50ce97579377078f",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "0af3c8092296fa03599197b3e2d6f71888508b8da97ce0f06796954097173973",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    3,
+                    5
+                  ]
+                }
+              },
+              "shortage": 1
+            },
+            "digest": "e74c6345989ddaadd4dace9f366430792c544b3002a94e4a9fc2fda7944d8483"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 24,
+          "source": "planner",
+          "id": "weaker",
+          "at": 2113,
+          "kind": "plan",
+          "input": "7ddd8139c6a93a0122d9cc6ef0d597ec82421dede2636d3b62698f95afa04fb3",
+          "outcome": {
+            "status": "withheld",
+            "reasons": [
+              "objective_mismatch"
+            ]
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 25,
+          "source": "planner",
+          "id": "new",
+          "at": 2120,
+          "kind": "plan",
+          "input": "0edd1c20535fcabf3b3f362e0c814c67aff8e2f23b7892e802308d3289ae1600",
+          "outcome": {
+            "id": "new",
+            "case": "repair2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29",
+            "issued": 2120,
+            "deadline": 2300,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": "loss2",
+            "status": "optimal",
+            "original": {
+              "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+              "root": "50b8bf908cc8ff37ff93a79e5d599bdac16a61d9034d14d4a44c365d5fc4ad09",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "fc510df948d8098a966b263026728ba22b36c5256a8b6037d712b1284b727957",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "f6b1b0d2930a0b1c13c7c9fecf53b2b655721b85270ffde36eeb85ac0203de22",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              "shortage": 2
+            },
+            "proof": {
+              "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29",
+              "root": "0994864d27b75b15dbe8d3b3f3836a5adb892af406ea60e83513b6d64f2abef1",
+              "method": "exact_flow",
+              "status": "optimal",
+              "retained": null,
+              "certificate": {
+                "formulation": "b9b029abffb810cc67df35a73ed5f5fc6e6c0b5071f8f7ef7b9ba3e831a24e8d",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "884421822ad5c6bd4bd7b291d431c5916304edae011413425db6fb8b79fec52f",
+                  "kind": "potential",
+                  "flow": [
+                    1,
+                    3,
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "potential": [
+                    -50,
+                    -22,
+                    -21,
+                    -43,
+                    -14,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                14,
+                2
+              ]
+            },
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 26,
+          "source": "dispatch",
+          "id": "repairGrant",
+          "at": 2121,
+          "kind": "grant",
+          "input": "b3b977c657e50e8002331604ef9ce99797ff39060b19fb687f97f824b9b0a539",
+          "outcome": {
+            "status": "granted",
+            "plan": "new",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 27,
+          "source": "host",
+          "id": "pending",
+          "at": 2122,
+          "kind": "adopt",
+          "input": "ba39ba48f18ff42c568732cbcec0d711767ef04acda1aa6f5c2078943918eff7",
+          "outcome": {
+            "status": "withheld",
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "reasons": [
+              "missing_procurement"
+            ],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "repairGrant"
+            },
+            "gate": {
+              "now": 2122,
+              "validTo": 2400,
+              "deadline": 2300,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "fallback": false,
+              "dispatchFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 28,
+          "source": "procurement",
+          "id": "buy",
+          "at": 2123,
+          "kind": "grant",
+          "input": "1841d91dfdef9ebf920892c8be32156c136e57f608b6ee24c1a838c3e494ff8b",
+          "outcome": {
+            "status": "granted",
+            "plan": "new",
+            "role": "procurement",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "updated",
+            "current_check": {
+              "plan": "updated",
+              "digest": "5b217c0205bb18f35a044bb088f8af52124204da69855e5b902926008f0977c0",
+              "reasons": [
+                "stale_snapshot",
+                "infeasible_now"
+              ],
+              "audit": {
+                "feasible": false,
+                "score": [
+                  6,
+                  0
+                ],
+                "failed_terms": [
+                  "/constraints/3"
+                ],
+                "failed_rules": [
+                  "BR02"
+                ]
+              },
+              "approvals": {
+                "dispatch": "confirm"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 29,
+          "source": "host",
+          "id": "C",
+          "at": 2124,
+          "kind": "adopt",
+          "input": "08d5bd31cbd08c3e1a5a4e29f24fa9c42ec9cc285b5a82da07022a510641c56e",
+          "outcome": {
+            "status": "simulated_adoption",
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "reasons": [],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "repairGrant",
+              "procurement": "buy"
+            },
+            "gate": {
+              "now": 2124,
+              "validTo": 2400,
+              "deadline": 2300,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "fallback": false,
+              "dispatchFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "purchaseUntil": 2400,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 30,
+          "source": "planner",
+          "id": "slow",
+          "at": 2130,
+          "kind": "plan",
+          "input": "c2a1226239ef4da7e401fc5cc938558956fdf405a96d09ecf53e7a6a61da2083",
+          "outcome": {
+            "id": "slow",
+            "case": "repair2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29",
+            "issued": 2130,
+            "deadline": 2140,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": "loss2",
+            "status": "optimal",
+            "original": {
+              "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+              "root": "50b8bf908cc8ff37ff93a79e5d599bdac16a61d9034d14d4a44c365d5fc4ad09",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "fc510df948d8098a966b263026728ba22b36c5256a8b6037d712b1284b727957",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "f6b1b0d2930a0b1c13c7c9fecf53b2b655721b85270ffde36eeb85ac0203de22",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              "shortage": 2
+            },
+            "proof": {
+              "status": "optimal",
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                14,
+                2
+              ],
+              "root": "0994864d27b75b15dbe8d3b3f3836a5adb892af406ea60e83513b6d64f2abef1",
+              "method": "retained_bound",
+              "retained": {
+                "plan": "new",
+                "lower": [
+                  14,
+                  2
+                ]
+              },
+              "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29"
+            },
+            "digest": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 31,
+          "source": "dispatch",
+          "id": "slowGrant",
+          "at": 2132,
+          "kind": "grant",
+          "input": "10dc638e4d33ec0361335569a44e16c2c44c755de53e200e9037013dec84f859",
+          "outcome": {
+            "status": "granted",
+            "plan": "slow",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 32,
+          "source": "procurement",
+          "id": "slowBuy",
+          "at": 2133,
+          "kind": "grant",
+          "input": "d25ec7ae12258e00288fc011176182ce8307a20abcaf4d502637c72a9c98c4ad",
+          "outcome": {
+            "status": "granted",
+            "plan": "slow",
+            "role": "procurement",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 33,
+          "source": "host",
+          "id": "tooLate",
+          "at": 2140,
+          "kind": "adopt",
+          "input": "836c664dbcb599f7de94ca836d961d78cc665fbdf7acd295d98591dc647ca8bc",
+          "outcome": {
+            "status": "withheld",
+            "plan": "slow",
+            "digest": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+            "reasons": [
+              "timed_out"
+            ],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "slowGrant",
+              "procurement": "slowBuy"
+            },
+            "gate": {
+              "now": 2140,
+              "validTo": 2400,
+              "deadline": 2140,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+              "fallback": false,
+              "dispatchFor": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "3f1d466b6ba532db6399281e767bde5ffe88dacb9f41259444a76b1443417a8a",
+              "purchaseUntil": 2400,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 34,
+          "source": "host",
+          "id": "keepRepair",
+          "at": 2141,
+          "kind": "timeout",
+          "input": "d2aff19c563a9426f88ae8bf553a97c2b77408a855a182909db53434d08c1533",
+          "outcome": {
+            "status": "continue_previous",
+            "timed_out": "slow",
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "reasons": [],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "repairGrant",
+              "procurement": "buy"
+            },
+            "gate": {
+              "now": 2141,
+              "validTo": 2400,
+              "deadline": 2140,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "fallback": true,
+              "dispatchFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "purchaseUntil": 2400,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant",
+                "procurement": "buy"
+              }
+            },
+            "eligible": true,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 35,
+          "source": "procurement",
+          "id": "retract",
+          "at": 2150,
+          "kind": "revoke",
+          "input": "206de31ba7354bed219c696b17fa80e85f17155beb40eedf4faa2c8e6ddff209",
+          "outcome": {
+            "status": "revoked",
+            "plan": "new",
+            "role": "procurement"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 36,
+          "source": "planner",
+          "id": "blocked",
+          "at": 2151,
+          "kind": "plan",
+          "input": "a5dcdd1e357a3b091605eec6685ced54c68d3ea51a3f05143e8a446af0955a26",
+          "outcome": {
+            "id": "blocked",
+            "case": "repair2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29",
+            "issued": 2151,
+            "deadline": 2151,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": "loss2",
+            "status": "timeout",
+            "original": null,
+            "proof": {
+              "status": "timeout"
+            },
+            "digest": "09627cc4b2cbb5c71e20f7994e9fa8bbda1b0c807c47214b4ef857c8dff3f807"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 37,
+          "source": "host",
+          "id": "manual",
+          "at": 2152,
+          "kind": "timeout",
+          "input": "6d8f26d81af7b66a7020314081fb9fcc4b7517db0ab939c9f9d846fb0d56f325",
+          "outcome": {
+            "status": "manual",
+            "timed_out": "blocked",
+            "plan": "new",
+            "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+            "reasons": [
+              "missing_procurement"
+            ],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {
+              "dispatch": "repairGrant"
+            },
+            "gate": {
+              "now": 2152,
+              "validTo": 2400,
+              "deadline": 2151,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "fallback": true,
+              "dispatchFor": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "",
+              "purchaseUntil": 0,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 38,
+          "source": "planner",
+          "id": "end",
+          "at": 2320,
+          "kind": "plan",
+          "input": "2b4265cb03b813ce47368ebb8d39750dde924655dd7a0cf40a2b8b68e9b5a8fb",
+          "outcome": {
+            "id": "end",
+            "case": "repair2",
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29",
+            "issued": 2320,
+            "deadline": 2620,
+            "objectives": [
+              "cost",
+              "moved"
+            ],
+            "parent": "loss2",
+            "status": "optimal",
+            "original": {
+              "snapshot": "8948267caa5ac6adcbd2e7f4422d2d5af723f5023693c79265ce5bb8c18e4032",
+              "root": "50b8bf908cc8ff37ff93a79e5d599bdac16a61d9034d14d4a44c365d5fc4ad09",
+              "method": "exact_flow",
+              "status": "infeasible",
+              "retained": null,
+              "certificate": {
+                "formulation": "fc510df948d8098a966b263026728ba22b36c5256a8b6037d712b1284b727957",
+                "parameters": {
+                  "orders": [
+                    "H",
+                    "B",
+                    "C"
+                  ],
+                  "buckets": [
+                    "N1",
+                    "N2",
+                    "X1",
+                    "X2"
+                  ]
+                },
+                "evidence": {
+                  "network": "f6b1b0d2930a0b1c13c7c9fecf53b2b655721b85270ffde36eeb85ac0203de22",
+                  "kind": "cut",
+                  "cut": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              "shortage": 2
+            },
+            "proof": {
+              "status": "optimal",
+              "point": {
+                "x": [
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ]
+              },
+              "score": [
+                14,
+                2
+              ],
+              "root": "0994864d27b75b15dbe8d3b3f3836a5adb892af406ea60e83513b6d64f2abef1",
+              "method": "retained_bound",
+              "retained": {
+                "plan": "slow",
+                "lower": [
+                  14,
+                  2
+                ]
+              },
+              "snapshot": "921c1c55d65e75897eccce4e9f58d2e7e8d6274fd8ad208e58e4b19c92707d29"
+            },
+            "digest": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754"
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 39,
+          "source": "dispatch",
+          "id": "lastGrant",
+          "at": 2321,
+          "kind": "grant",
+          "input": "510e26f303ffb4c8a04390c097259e8b57a8ae5f20135a39cb10f3cf23513896",
+          "outcome": {
+            "status": "granted",
+            "plan": "end",
+            "role": "dispatch",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 40,
+          "source": "procurement",
+          "id": "lastBuy",
+          "at": 2322,
+          "kind": "grant",
+          "input": "dedec93eeb947847853ce9385c7b1894ac6e2b41e20e20d7cece789583260951",
+          "outcome": {
+            "status": "granted",
+            "plan": "end",
+            "role": "procurement",
+            "until": 2400
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": false,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {
+                "dispatch": "repairGrant"
+              }
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        },
+        {
+          "index": 41,
+          "source": "host",
+          "id": "expired",
+          "at": 2400,
+          "kind": "adopt",
+          "input": "d921d9dac4dfc3454812aae7ad13b215d32627b310e1ce4e181278348341cedb",
+          "outcome": {
+            "status": "withheld",
+            "plan": "end",
+            "digest": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+            "reasons": [
+              "expired_snapshot",
+              "missing_dispatch",
+              "missing_procurement"
+            ],
+            "audit": {
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "failed_terms": [],
+              "failed_rules": []
+            },
+            "approvals": {},
+            "gate": {
+              "now": 2400,
+              "validTo": 2400,
+              "deadline": 2620,
+              "current": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "planned": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "requested": "8af01f3838609e4b8c99defee713b41d9d5058f0735e27bc5fc814b03c3a4c1f",
+              "proposal": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+              "fallback": false,
+              "dispatchFor": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+              "dispatchUntil": 2400,
+              "needsPurchase": true,
+              "purchaseFor": "3f565807fbd61fa8fa2af17fb7176c5a17efa951f0bb97d63d74d202bc602754",
+              "purchaseUntil": 2400,
+              "full": true,
+              "feasible": true,
+              "score": [
+                14,
+                2
+              ],
+              "checked": [
+                14,
+                2
+              ]
+            }
+          },
+          "state": {
+            "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+            "base": "loss2",
+            "until": 2400,
+            "expired": true,
+            "last": "new",
+            "current_check": {
+              "plan": "new",
+              "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+              "reasons": [
+                "expired_snapshot",
+                "missing_dispatch",
+                "missing_procurement"
+              ],
+              "audit": {
+                "feasible": true,
+                "score": [
+                  14,
+                  2
+                ],
+                "failed_terms": [],
+                "failed_rules": []
+              },
+              "approvals": {}
+            },
+            "eligible": false,
+            "locked": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            "completed": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "baseline": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                0,
+                0
+              ]
+            ],
+            "intervals": [
+              {
+                "start": 1800,
+                "stop": 1950,
+                "version": 1,
+                "case": "base",
+                "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+              },
+              {
+                "start": 1950,
+                "stop": 2050,
+                "version": 1,
+                "case": "loss1",
+                "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+              },
+              {
+                "start": 2050,
+                "stop": 2400,
+                "version": 1,
+                "case": "loss2",
+                "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+              }
+            ]
+          }
+        }
+      ],
+      "state": {
+        "view": "606a39a2cbcdf15ebf890b783ceb729ddff7facab8d14fc88db00a8341cd38fc",
+        "base": "loss2",
+        "until": 2400,
+        "expired": true,
+        "last": "new",
+        "current_check": {
+          "plan": "new",
+          "digest": "1ea0b15695e39482d7213c11c6d83d148ccd20cd66f604f57cae56a4dc9e2bdd",
+          "reasons": [
+            "expired_snapshot",
+            "missing_dispatch",
+            "missing_procurement"
+          ],
+          "audit": {
+            "feasible": true,
+            "score": [
+              14,
+              2
+            ],
+            "failed_terms": [],
+            "failed_rules": []
+          },
+          "approvals": {}
+        },
+        "eligible": false,
+        "locked": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "completed": [
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "baseline": [
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ]
+        ],
+        "intervals": [
+          {
+            "start": 1800,
+            "stop": 1950,
+            "version": 1,
+            "case": "base",
+            "revision": "cec079523b3a11b1bde8238db273bc623eb1549b7228c470ae794bf5461090c9"
+          },
+          {
+            "start": 1950,
+            "stop": 2050,
+            "version": 1,
+            "case": "loss1",
+            "revision": "0ec73a973a7e789bdcd7e0f675ab58cae3103ba16ff8460ff6e19e67e1b0d3aa"
+          },
+          {
+            "start": 2050,
+            "stop": 2400,
+            "version": 1,
+            "case": "loss2",
+            "revision": "c0b457f0576d948276ce2c31a4efdfca666f9959c9b499767e617da322650ac9"
+          }
+        ]
+      },
+      "release": "withheld",
+      "proof": {
+        "scope": "synthetic_admission_trace",
+        "toolchain": "Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)",
+        "module": "f6b1b56ab57a32f17f79afb6f0497f2867eb0b8fe769adcca8edf5f71c5a37ca",
+        "axioms": {
+          "ORProof.Dispatch.admitted": [
+            "Quot.sound",
+            "propext"
+          ],
+          "ORProof.Dispatch.sound": [
+            "Quot.sound",
+            "propext"
+          ],
+          "ORProof.Dispatch.retain": [],
+          "gateChecks": [
+            "propext"
+          ],
+          "traceSafety": [
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "trusted": [
+          "host_clock_and_roles",
+          "observed_prefix",
+          "python_snapshot",
+          "flow_certificate_checker",
+          "gate_projection",
+          "journal_storage"
+        ],
+        "sources": {
+          "ORProof/Dispatch.lean": "230ef64a4d908c4a41ea21b358a3775b2deb23854c2a00471b2ed4884e1807bc",
+          "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+          "dispatch.py": "964a0cd0052b8954bec924ef23cb10de0c07fc6531b26547c7ef8e9f06bb897c",
+          "../core/decision.py": "af70443270739260f82845394e8a6a418156928a9a77089fa327b650c29d22e8",
+          "../library/allocation/dispatch.py": "8b832e575d5ab75a35bc1fa831a68b3cdd55623c3dc896ce4079b6dcb0f780f4",
+          "../library/allocation/model.py": "98398ea80e24ee386c1477946d5d1fb5117de07ab021cc89b4316a64a649b49d",
+          "../library/flow.py": "2aa4dca2ce25b3d219f559b4e8c515e378dfebc5f0d4abe23bc3f8018fdb124a"
+        }
+      },
+      "id": "f57fa7bf42870358c289a1fbaa461f7fa74736612db2a6b24d5b63ba64fd132f"
+    },
+    "prefix": "271e50973fe8549a8a8c016d7b5502f69235726c829785eabd6f869e8dcf2c8f",
+    "restart": true,
+    "rejected": [
+      "E_STALE",
+      "E_EVIDENCE",
+      "E_DUPLICATE",
+      "E_AUTHORITY"
+    ],
+    "forged": [
+      [
+        "unbound_grant"
+      ],
+      [
+        "missing_procurement"
+      ]
+    ]
+  },
+  "results": {
+    "R35": {
+      "reason": "原任务缺产能，延后采购仍误交期。枚举修复成本，两项授权分开核对",
+      "checks": {
+        "positive": [
+          [
+            "infeasible",
+            "infeasible",
+            "optimal"
+          ],
+          [
+            "infeasible",
+            "infeasible",
+            "optimal"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "missing_procurement"
+            ],
+            [
+              [
+                "unbound_grant"
+              ],
+              [
+                "missing_procurement"
+              ]
+            ]
+          ],
+          [
+            [
+              "missing_procurement"
+            ],
+            [
+              [
+                "unbound_grant"
+              ],
+              [
+                "missing_procurement"
+              ]
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            2,
+            1,
+            [
+              14,
+              2
+            ]
+          ],
+          [
+            2,
+            1,
+            [
+              14,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "R36": {
+      "reason": "新承诺收紧分配，保留下界并重验旧解。迟到的产能事件只更正对应时段",
+      "checks": {
+        "positive": [
+          [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            true,
+            [
+              1950,
+              2050
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ]
+            ],
+            true,
+            [
+              1950,
+              2050
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            "withheld",
+            [
+              "stale_snapshot",
+              "infeasible_now"
+            ]
+          ],
+          [
+            "withheld",
+            [
+              "stale_snapshot",
+              "infeasible_now"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            [
+              6,
+              0
+            ],
+            {
+              "plan": "base",
+              "lower": [
+                6,
+                0
+              ]
+            }
+          ],
+          [
+            [
+              6,
+              0
+            ],
+            {
+              "plan": "base",
+              "lower": [
+                6,
+                0
+              ]
+            }
+          ]
+        ]
+      }
+    },
+    "R37": {
+      "reason": "合成授权后模拟采用，超时重验旧解，失效时转人工，撤销采购后停止沿用",
+      "checks": {
+        "positive": [
+          [
+            "continue_previous",
+            "manual",
+            "continue_previous",
+            "manual"
+          ],
+          [
+            "continue_previous",
+            "manual",
+            "continue_previous",
+            "manual"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "missing_dispatch"
+            ],
+            [
+              "timed_out"
+            ],
+            [
+              "missing_procurement"
+            ],
+            "expired_snapshot"
+          ],
+          [
+            [
+              "missing_dispatch"
+            ],
+            [
+              "timed_out"
+            ],
+            [
+              "missing_procurement"
+            ],
+            "expired_snapshot"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              5,
+              14,
+              29
+            ],
+            {
+              "dispatch": "repairGrant",
+              "procurement": "buy"
+            },
+            1
+          ],
+          [
+            [
+              5,
+              14,
+              29
+            ],
+            {
+              "dispatch": "repairGrant",
+              "procurement": "buy"
+            },
+            1
+          ]
+        ]
+      }
+    },
+    "Q07": {
+      "reason": "从第十七个事件的检查点恢复，逐行重算日志链，重复确认不重复执行",
+      "checks": {
+        "positive": [
+          [
+            true,
+            "withheld"
+          ],
+          [
+            true,
+            "withheld"
+          ]
+        ],
+        "negative": [
+          [
+            "E_STALE",
+            "E_EVIDENCE",
+            "E_DUPLICATE",
+            "E_AUTHORITY"
+          ],
+          [
+            "E_STALE",
+            "E_EVIDENCE",
+            "E_DUPLICATE",
+            "E_AUTHORITY"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              6,
+              11
+            ],
+            1,
+            true
+          ],
+          [
+            [
+              6,
+              11
+            ],
+            1,
+            true
+          ]
+        ]
+      }
+    }
+  }
+}
