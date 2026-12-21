@@ -11,6 +11,7 @@ from core.knowledge import Catalog
 from core.math import Diagnostic, fields, identity
 from core.wire import MODULE, REPORT as REPORT_LIMITS
 from core.program import run
+from core.replay_diff import ReplayMismatch
 from core.revision import SCHEMA, assemble, require
 from formal import kernel
 from frontends.program_text import parse
@@ -113,9 +114,9 @@ def compile_task(root, manifest, *, documents=None):
                     documents=tuple((k, sources[k]) for k in ("problem", "instance", "contract")))
 
 
-def match(expected, actual, path):
+def match(expected, actual, path, *, compiled=None):
     if identity(REPORT, expected) != identity(REPORT, actual):
-        raise Diagnostic("E_EVIDENCE", path, "independently reconstructed", "different")
+        raise ReplayMismatch(path, expected, actual, compiled)
 
 
 def check_changes(changes):
@@ -172,7 +173,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
                             unchanged=sorted(before & after)))
     compiled = current.index()
     if saved is not None:
-        match(compiled, saved["compiled"], "/compiled")
+        match(compiled, saved["compiled"], "/compiled", compiled=compiled)
     task = current.analysis
     require(not task.computation.oracles, "E_CAPABILITY", "/analysis/oracles", "local computation", "external")
     # Re-execute the selector from the source. Actions in the report are not hints.
@@ -199,11 +200,11 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
         prior = proof
     if saved is not None:
         match(history, saved["history"], "/history")
-        match(execution, saved["execution"], "/execution")
+        match(execution, saved["execution"], "/execution", compiled=compiled)
     report = dict(schema=REPORT, compiled=compiled, changes=changes, history=history,
                   execution=execution, proof=proof)
     if saved is not None:
-        match(proof, saved["proof"], "/proof")
+        match(proof, saved["proof"], "/proof", compiled=compiled)
         match(report, saved, "/report")
     return report
 
@@ -302,6 +303,9 @@ def main(argv=None):
             if args.withdraw:
                 result["withdrawal_check"] = dict(report=args.expect, withdrawn=sorted(args.withdraw))
                 result["withdrawal_check"]["id"] = identity("task-withdrawal.v1", result["withdrawal_check"])
+    except ReplayMismatch as exc:
+        print(json.dumps(dict(status="rejected", diagnostic=exc.public)))
+        return 1
     except Diagnostic as exc:
         print(json.dumps(dict(status="rejected", diagnostic=dict(
             code=exc.code, path=_public_path(exc), redacted=True))))

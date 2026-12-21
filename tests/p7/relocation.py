@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
+CURRENT = "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
+KEY_VISITS_PIN = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
 CONTACTS_PIN = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
 DELIVERY_JSON_PIN = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
 DELIVERY_ARCHIVE_PIN = "3c0760daf7eda9177b7138d2e86c5d2798dc08ef7603a0e34f94219f578abeb2"
@@ -168,7 +169,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "e710951a01ab01e57e3dc22b6619ee1a88941e323d4ead375f5521edc332e686"
+    "e154f0fc0da6bb001994b128a39d530e761e740413f138f679692e970ad11094"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2254,8 +2255,30 @@ KEY_VISITS_EDITS = {
 }
 
 
-def contacts_inventory(files):
+REPLAY_DIFF_SOURCES = {
+    "core/replay_diff.py": "57860f8e96222452345c959b7ae55ef9c2603d6dd9cd770ede5b46c8ada31249",
+    "tests/test_replay_diff.py": "cabac4e6b691ed18e90d976bb9cab99c7a360c99131c263e5df3735afbd8bd44"
+}
+REPLAY_DIFF_EDITS = {
+    "frontends/task.py": [
+        "c8104f98eeba20608c255e70ef2aaa500067d9c883e4452b7191057205d3e581",
+        "706f3fccc4e444a01986244bc6dc1aeb4ccb71cbf453d8497293f78f1be92f05"
+    ]
+}
+
+
+def key_visits_inventory(files):
     previous = dict(files)
+    for name, expected in REPLAY_DIFF_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/replay_diff/"+name, "missing or changed replay_diff source")
+    for name, (old, current) in REPLAY_DIFF_EDITS.items():
+        require(previous.get(name) == current, "/replay_diff/"+name, "unreviewed replay_diff change")
+        previous[name] = old
+    return previous
+
+
+def contacts_inventory(files):
+    previous = key_visits_inventory(files)
     for name, expected in KEY_VISITS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/key_visits/"+name, "missing or changed key_visits source")
     for name, (old, current) in KEY_VISITS_EDITS.items():
