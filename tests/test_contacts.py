@@ -12,6 +12,7 @@ from unittest.mock import patch
 from core.math import Diagnostic, identity
 from core.problem import declare
 from core.synthesis.contacts import GENESIS, ScreenedComparison, ScreenedRound, signature
+from core.synthesis.queue import FRESH
 from frontends import contact_panel, paired
 from tests.test_paired import TASK, ARMS, DATA, LIMITS
 
@@ -21,9 +22,9 @@ def contacts(data):
 
 
 def session(path, name, data, history=GENESIS, *, population="held_out", arms=ARMS,
-            head=None, supplied=None, seen=()):
+            head=None, supplied=None, seen=(), training=FRESH):
     policy = dict(population=population, size=len(data), limits=LIMITS, seen=list(seen))
-    plan = ScreenedComparison(name, TASK, arms, policy, 50, history)
+    plan = ScreenedComparison(name, TASK, arms, policy, 50, history, training=training)
     panel = plan.assign(contacts(data) if supplied is None else supplied, expected=plan.pin)
     return ScreenedRound(path, name, panel, head=head)
 
@@ -66,7 +67,10 @@ class Exposure(TestCase):
         self.assertEqual(replayed, dict(result, replayed=True))
 
     def test_prior_declared_training_ids_and_history_capacity(self):
-        first = session(self.file, "one", DATA[:1], seen=[contacts(DATA[1:2])[0]["instance"]]).start()
+        seen = [contacts(DATA[1:2])[0]["instance"]]
+        with self.assertRaisesRegex(Diagnostic, "/training"):
+            session(self.file, "one", DATA[:1], seen=seen).start()
+        first = session(self.file, "one", DATA[:1], seen=seen, training=DATA[1:2]).start()
         with self.assertRaisesRegex(Diagnostic, "E_SPLIT"):
             session(self.file, "two", DATA[1:2], first["history"]).start()
         with patch("core.synthesis.contacts.MAX_SAMPLES", 2):
@@ -74,6 +78,72 @@ class Exposure(TestCase):
                 session(self.file, "two", DATA[2:3], first["history"]).start()
         with sqlite3.connect(self.file) as db:
             self.assertEqual(db.execute("SELECT name FROM rounds").fetchall(), [("one",)])
+
+    def test_training_permutations_block_first_and_future_panels(self):
+        raw = DATA[0]
+        other = dict(raw, p=raw["p"][::-1])
+        params = dict(seen=[contacts([raw])[0]["instance"]], training=[raw])
+        with self.assertRaisesRegex(Diagnostic, "/history"):
+            session(self.file, "one", [other], **params).start()
+        first = session(self.file, "one", DATA[1:2], **params).start()
+        with self.assertRaisesRegex(Diagnostic, "/history"):
+            session(self.file, "two", [other], first["history"]).start()
+        with sqlite3.connect(self.file) as db:
+            self.assertEqual(db.execute("SELECT seq,name FROM exposures").fetchall(), [(1,"one")])
+            saved = json.loads(db.execute("SELECT decision FROM rounds").fetchone()[0])
+            self.assertEqual(saved["plan"]["training"], contacts([raw]))
+        self.assertEqual(session(self.file, "one", DATA[1:2], head=first["history"], **params)
+                         .audit(expected=first["pin"])["stage"], "frozen")
+
+    def test_public_id_only_history_requires_backfill_and_protects_reserved_inputs(self):
+        seen = [contacts(DATA[:1])[0]["instance"]]
+        first = session(self.file, "public", DATA[1:2], population="public", seen=seen).start()
+        with self.assertRaisesRegex(Diagnostic, "/training"):
+            session(self.file, "next", DATA[2:3], first["history"]).start()
+        second = session(self.file, "next", DATA[2:3], first["history"], seen=seen,
+                         training=DATA[:1]).start()
+        raw = DATA[2]
+        for item in (raw, dict(raw, p=raw["p"][::-1])):
+            with self.assertRaisesRegex(Diagnostic, "/training"):
+                session(self.file, "leak", DATA[3:4], second["history"], population="public",
+                        training=[item], seen=[contacts([item])[0]["instance"]]).start()
+        session(self.file, "last", DATA[3:4], second["history"], seen=seen).start()
+
+    def test_training_must_bind_all_declared_ids_in_order(self):
+        rows = contacts(DATA[:2])
+        seen = [r["instance"] for r in rows]
+        for samples in (None, [], DATA[:1], DATA[:3], DATA[:2][::-1], DATA[:1]*2, rows):
+            with self.subTest(samples=samples), self.assertRaises(Diagnostic):
+                session(self.file, "one", DATA[2:3], seen=seen, training=samples)
+        self.assertFalse(self.file.exists())
+
+    def test_training_registration_is_pinned_in_both_cli_modes(self):
+        root = Path(__file__).resolve().parents[1]/"examples"
+        policy = self.file.with_suffix(".json")
+        known = self.file.with_name("known.json")
+        seen = [contacts(DATA[:1])[0]["instance"]]
+        policy.write_text(json.dumps(dict(population="public", size=1, limits=LIMITS, seen=seen)))
+        known.write_text(json.dumps(DATA[:1]))
+        base = ["freeze","--round","new","--problem",root/"two_machines.json",
+                "--contract",root/"analysis/b01.json","--analysis",root/"analysis/offline.json",
+                "--policy",policy,"--calls",50,"--arm","first",root/"program/greedy.orp",
+                "--arm","second",root/"program/move_first.orp"]
+
+        def freeze(*args, code=0):
+            log = StringIO()
+            with redirect_stdout(log):
+                self.assertEqual(paired.main(list(map(str,[*base,*args]))), code)
+            return json.loads(log.getvalue())
+
+        self.assertEqual(freeze("--training",known,code=1)["code"], "E_SCOPE")
+        base.extend(["--history","initial"])
+        for extra in ([], ["--slot-ms",1000]):
+            report = freeze(*extra, "--training", known)
+            self.assertNotEqual(report["registration"], freeze(*extra)["registration"])
+            self.assertEqual(report["plan"]["training"], contacts(DATA[:1]))
+            self.assertEqual(report["independent_access"], "unverified")
+        known.write_text(json.dumps(DATA[1:2]))
+        self.assertEqual(freeze("--training", known,code=1)["code"], "E_SPLIT")
 
     def test_public_and_permuted_contacts_block_renamed_trials(self):
         first = session(self.file, "public", DATA[:1], population="public").start()

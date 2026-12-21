@@ -14,6 +14,7 @@ from core.synthesis.contacts import GENESIS, ScreenedComparison, ScreenedRound
 from core.synthesis.metered import MeteredComparison
 from core.synthesis.timed import TimedComparison, TimedRound
 from core.synthesis.paired import Comparison, PairedRound, RESULT, require
+from core.synthesis.queue import FRESH
 from core.wire import MODULE
 from frontends.program_text import parse
 
@@ -28,13 +29,18 @@ def comparison(args):
         spec = MODULE.parse(text, "/program") if text.lstrip().startswith("{") else parse(text)[0]
         arms.append((label, sha256(text.encode()).hexdigest(), lower(problem, spec)))
     policy = MODULE.load(args.policy, "/policy")
+    training = FRESH
+    if args.training is not None:
+        require(args.history is not None, "E_SCOPE", "/training")
+        training = MODULE.load(args.training, "/training")
     if args.slot_ms is not None:
         require(args.history is not None, "E_SCOPE", "/history")
         history = GENESIS if args.history == "initial" else args.history
-        return TimedComparison(args.round, task, arms, policy, args.calls, history, args.slot_ms)
+        return TimedComparison(args.round, task, arms, policy, args.calls, history, args.slot_ms,
+                               training=training)
     if args.history is not None:
         return ScreenedComparison(args.round, task, arms, policy, args.calls,
-                                  GENESIS if args.history == "initial" else args.history)
+                                  GENESIS if args.history == "initial" else args.history, training=training)
     if args.calls is not None:
         return MeteredComparison(args.round, task, arms, policy, args.calls)
     return Comparison(args.round, task, arms, policy)
@@ -107,6 +113,7 @@ def main(argv=None):
     p.add_argument("--calls", type=int, help="interpreter entries per instance and arm, including replay")
     p.add_argument("--slot-ms", type=int, help="soft per-slot deadline checked after each interpreter call")
     p.add_argument("--history", help="pre-registration exposure head or initial, requires a metered plan")
+    p.add_argument("--training", type=Path, help="known inputs in policy.seen order for screened comparisons")
     p.add_argument("--head", help="independently retained current exposure head")
     p.add_argument("--result", help="independently held outcome digest for replay")
     args = p.parse_args(argv)

@@ -1146,9 +1146,18 @@ python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.t
 
 ## 113. 保留空归约作为键的来源
 
-[空归约键清单](../../checks/p7.lock.json)保护 887 项。相对[映射最优性清单](../../tests/p7/p7-keyed-optimum.lock.json)修改[键展开](../../core/finite.py)、[差分解释器](../../checks/finite_semantics.py)、[动态键测试](../../tests/test_dynamic_keys.py)及[内核测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。原内核的读键核对条件保持不变。
+[空归约键清单](../../tests/p7/p7-empty-keys.lock.json)保护 887 项。相对[映射最优性清单](../../tests/p7/p7-keyed-optimum.lock.json)修改[键展开](../../core/finite.py)、[差分解释器](../../checks/finite_semantics.py)、[动态键测试](../../tests/test_dynamic_keys.py)及[内核测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。原内核的读键核对条件保持不变。
 
 ```powershell
 python -B -m checks.freeze --expect cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f
 python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 114. 核对配对评价前的已见输入
+
+[已见输入清单](../../checks/p7.lock.json)保护 887 项。相对[空归约键清单](../../tests/p7/p7-empty-keys.lock.json)修改[跨轮登记](../../core/synthesis/contacts.py)、[计时入口](../../core/synthesis/timed.py)、[评价命令](../../frontends/paired.py)及[跨轮测试](../../tests/test_contacts.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。仅凭标识登记训练记录的旧演练保留原版本。
+
+```powershell
+python -B -m checks.freeze --expect a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0
+python -B -m unittest tests.test_contacts tests.test_timed tests.test_metered tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

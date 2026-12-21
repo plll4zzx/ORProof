@@ -6,7 +6,7 @@ from pathlib import Path
 import sqlite3
 
 from core.math import Vector, canonical, fields, identity
-from core.wire import REPORT
+from core.wire import MODULE, REPORT
 from .metered import MeteredComparison, MeteredPanel
 from .paired import PLAN, PairedRound, refs, require
 from .queue import FRESH
@@ -41,8 +41,13 @@ def _contacts(rows):
 
 
 class ScreenedComparison(MeteredComparison):
-    def __init__(self, name, task, arms, policy, calls, history):
+    def __init__(self, name, task, arms, policy, calls, history, *, training=FRESH):
         self.history = history
+        self.training = FRESH
+        if training is not FRESH:
+            MODULE.encode(training, "/training")
+            require(type(training) is list and 0 < len(training) <= 10000, "E_SPLIT", "/training")
+            self.training = deepcopy(training)
         super().__init__(name, task, arms, policy, calls)
 
     def _plan(self):
@@ -50,6 +55,10 @@ class ScreenedComparison(MeteredComparison):
         require(refs([self.history]), "E_EVIDENCE", "/history")
         plan["evaluator"]["contacts.py"] = sha256(Path(__file__).read_bytes()).hexdigest()
         plan["history"] = self.history
+        if self.training is not FRESH:
+            training = [signature(self.task.contract.problem.bind(item)) for item in self.training]
+            require(_contacts(training)[0] == self.policy["seen"], "E_SPLIT", "/training")
+            plan["training"] = training
         return plan
 
     def assign(self, panel, *, expected):
@@ -81,7 +90,7 @@ class ScreenedPanel(MeteredPanel):
         return instances
 
 
-def _extend(frozen, previous, known, protected):
+def _extend(frozen, previous, known, protected, missing):
     plan = frozen["plan"]
     policy = plan["policy"]
     ids, shapes = frozen["panel"], frozen["profiles"]
@@ -91,10 +100,24 @@ def _extend(frozen, previous, known, protected):
             and frozen["registration"] == identity(PLAN, plan)
             and frozen["id"] == identity(SCHEMA, [frozen["registration"], ids, shapes]),
             "E_EVIDENCE", "/history")
-    known.update(("id", x) for x in policy["seen"])
+    # A declared id alone cannot rule out a permutation. A public round
+    # may carry unresolved training ids, but they block every held-out panel.
+    seen = policy["seen"]
+    declared = {("id", x) for x in seen}
+    if "training" in plan:
+        trained, profiles = _contacts(plan["training"])
+        require(trained == seen, "E_EVIDENCE", "/training")
+        declared.update(("profile", x) for x in profiles)
+        known.update(("trained", x) for x in trained)
+        missing.difference_update(trained)
+    else:
+        missing.update(x for x in seen if ("trained", x) not in known)
+    require(protected.isdisjoint(declared), "E_SPLIT", "/training")
+    known.update(declared)
     keys = {("id", x) for x in ids} | {("profile", x) for x in shapes}
     require(protected.isdisjoint(keys), "E_SPLIT", "/history")
     if policy["population"] == "held_out":
+        require(not missing, "E_SPLIT", "/training")
         require(known.isdisjoint(keys) and len(set(shapes)) == len(shapes),
                 "E_SPLIT", "/history")
         protected.update(keys)
@@ -111,7 +134,7 @@ class ScreenedRound(PairedRound):
 
     def _history(self, db, *, append=None):
         previous, found = GENESIS, False
-        known, protected, count = set(), set(), 0
+        known, protected, missing, count = set(), set(), set(), 0
         require(db.execute("SELECT count(*) FROM rounds").fetchone() ==
                 db.execute("SELECT count(*) FROM exposures").fetchone(), "E_EVIDENCE", "/history")
         query = """SELECT e.seq,e.head,r.decision,r.scope,r.name FROM exposures e
@@ -124,7 +147,7 @@ class ScreenedRound(PairedRound):
                     and name == frozen["plan"]["name"], "E_EVIDENCE", "/round")
             count += len(frozen["panel"]) + len(frozen["plan"]["policy"]["seen"])
             require(count <= MAX_SAMPLES, "E_BUDGET", "/history")
-            previous = _extend(frozen, previous, known, protected)
+            previous = _extend(frozen, previous, known, protected, missing)
             require(previous == tip, "E_EVIDENCE", "/history")
             found |= scope == self.scope
         if append is None:
@@ -132,7 +155,7 @@ class ScreenedRound(PairedRound):
             return previous
         require(count + len(append["panel"]) + len(append["plan"]["policy"]["seen"]) <= MAX_SAMPLES,
                 "E_BUDGET", "/history")
-        return _extend(append, previous, known, protected)
+        return _extend(append, previous, known, protected, missing)
 
     def start(self):
         frozen, _ = self.experiment.freeze()

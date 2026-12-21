@@ -8,6 +8,7 @@ from core.math import identity
 from .contacts import ScreenedComparison, ScreenedPanel, ScreenedRound
 from .metered import attempt
 from .paired import PLAN, RESULT, require
+from .queue import FRESH
 
 PROTOCOL = "orproof.paired-time.v1"
 
@@ -33,9 +34,9 @@ class BoundaryClock:
 
 
 class TimedComparison(ScreenedComparison):
-    def __init__(self, name, task, arms, policy, calls, history, slot_ms):
+    def __init__(self, name, task, arms, policy, calls, history, slot_ms, *, training=FRESH):
         self.slot_ms = slot_ms
-        super().__init__(name, task, arms, policy, calls, history)
+        super().__init__(name, task, arms, policy, calls, history, training=training)
 
     def _plan(self):
         plan = super()._plan()

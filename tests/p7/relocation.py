@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
+CURRENT = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
+EMPTY_KEYS_PIN = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
 KEYED_OPTIMUM_PIN = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
 PRIOR_STATUS_PIN = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
 KEYED_TYPES_PIN = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
@@ -180,7 +181,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "5262194c037d27bc0c5e562235873d0b8e770799b81fae28d76c178c6024513b"
+    "6726384b0097d150f2319d6445763e476c96b8d9665155ba0e37bcb4956d5e30"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2559,8 +2560,36 @@ EMPTY_KEYS_EDITS = {
 }
 
 
-def keyed_optimum_inventory(files):
+TRAINING_CONTACTS_EDITS = {
+    "core/synthesis/contacts.py": [
+        "6b3bbd8bb73edb7bb391e91ebecb8c35926a346714171e3d172ebcdd82db5a8b",
+        "5d4ee7efff806e2273a10886ce582dec7b7b0ceac763adf3c337bf12bdeb0265"
+    ],
+    "core/synthesis/timed.py": [
+        "e84dc771838b8400db72fea3b48c89c4a3cb9ebcd683f5299cb327aa88936543",
+        "26d7a1e3a9b80add3fc3e4402ff5ad9d5e40501c17ddb95074e242446c7bb236"
+    ],
+    "frontends/paired.py": [
+        "84c0660b5d8eb4d71c14e3b4e91b0f556dce07438f90230fb56f369a6529869d",
+        "207395abb625b5be3f0ddff1a00e2793bc4ce7083a757bfd9e43ba4c47d54d88"
+    ],
+    "tests/test_contacts.py": [
+        "53b6a2a851423f4efc01311549702394ea800e600733b5e7c6f7d4dfe900fe74",
+        "5d88e9ec66d6f935f1bf07157aae1b0dd803dd9237dade1f94ea5e35e78eaf4f"
+    ]
+}
+
+
+def empty_keys_inventory(files):
     previous = dict(files)
+    for name, (old, current) in TRAINING_CONTACTS_EDITS.items():
+        require(previous.get(name) == current, "/training_contacts/"+name, "unreviewed training_contacts change")
+        previous[name] = old
+    return previous
+
+
+def keyed_optimum_inventory(files):
+    previous = empty_keys_inventory(files)
     for name, (old, current) in EMPTY_KEYS_EDITS.items():
         require(previous.get(name) == current, "/empty_keys/"+name, "unreviewed empty_keys change")
         previous[name] = old
