@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
+CURRENT = "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
+NAMED_PIN = "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
 EXTENSION_PIN = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
 REPAIR_PIN = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
 INTENT_PIN = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
@@ -148,7 +149,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "e721a93b8292556e213ea624570b7f4587a73949d430a2e233ef095ff8e43d0c"
+    "3e9ebbfead2056c470ae429e73ef2ca68fc50cc0092302cad06f343b22d9c904"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1940,8 +1941,24 @@ NAMED_EDITS = {
 }
 
 
-def extension_inventory(files):
+MATHLIB_TEST_EDITS = {
+    "tests/mathlib_order.py": [
+        "43887f02bfec315ab67a2e9c734d5ac13c327f1ddf69a71587fd0cf1e24ff762",
+        "220f77264f265644de6e1e7ab5d82913f3f54dbe30fef958d32988767ca1ae65"
+    ]
+}
+
+
+def named_inventory(files):
     previous = dict(files)
+    for name, (old, current) in MATHLIB_TEST_EDITS.items():
+        require(previous.get(name) == current, "/mathlib_test/"+name, "unreviewed mathlib_test change")
+        previous[name] = old
+    return previous
+
+
+def extension_inventory(files):
+    previous = named_inventory(files)
     for name, expected in NAMED_SOURCES.items():
         require(previous.pop(name, None) == expected, "/named/"+name, "missing or changed named source")
     for name, (old, current) in NAMED_EDITS.items():

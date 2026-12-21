@@ -20,7 +20,7 @@ class KernelOrder(TestCase):
     @classmethod
     def setUpClass(cls):
         review.packages(review.BRIDGE)
-        review.kernel.lake(review.kernel.ROOT, "build", "ORProof.Reachability").check_returncode()
+        review.kernel.lake(review.kernel.ROOT, "build", "ORProof.Reachability", "ORProof.Named").check_returncode()
 
     def test_real_mathlib_orders(self):
         for name in ("schedule", "schedule-longest", "pack"):
@@ -41,6 +41,20 @@ class KernelOrder(TestCase):
             status, _, log = review.kernel.audited_module(review.BRIDGE, module, required)
             self.assertNotEqual(status, "accepted")
             self.assertIn("error:", log)
+
+    def test_wrong_index_despite_constant_input_values(self):
+        code, names, appendix = prepare("schedule")
+        data = review.load(ROOT/example("schedule")["imports"]["instance"]["path"])
+        self.assertGreater(data["n"], 1)
+        self.assertEqual(len(set(data["p"])), 1)
+        # Every objective and benchmark would still agree on this instance.
+        wrong = appendix.replace('(.get "p" (.var "i"))', '(.get "p" (.lit (0)))')
+        self.assertNotEqual(wrong, appendix)
+        module, required = review.compose(code, names, wrong)
+        status, _, log = review.kernel.audited_module(review.BRIDGE, module, required)
+        self.assertNotEqual(status, "accepted")
+        self.assertIn("type mismatch", log.lower())
+        self.assertIn("originalNames", log)
 
     def test_weakened_declaration_and_forbidden_dependency(self):
         code, names, appendix = prepare("schedule")

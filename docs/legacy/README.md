@@ -862,9 +862,18 @@ python -B -m unittest tests.test_extension tests.test_program tests.test_preflig
 
 ## 81. 核对归约变量的作用域
 
-[变量绑定清单](../../checks/p7.lock.json)保护 818 项。相对[扩展清单](../../tests/p7/p7-extension.lock.json)新增[具名求值与转换定理](../../formal/ORProof/Named.lean)、[具名公式生成](../../formal/named.py)和[作用域测试](../../tests/test_named.py)，更新[极值复核器](../../checks/vector_order.py)与[导入检查](../../tests/test_vector_order.py)。[迁移核对](../../tests/p7/relocation.py)逐一检查三项新增文件和两项修订。第二版极值回执保留原基线。
+[变量绑定清单](../../tests/p7/p7-named.lock.json)保护 818 项。相对[扩展清单](../../tests/p7/p7-extension.lock.json)新增[具名求值与转换定理](../../formal/ORProof/Named.lean)、[具名公式生成](../../formal/named.py)和[作用域测试](../../tests/test_named.py)，更新[极值复核器](../../checks/vector_order.py)与[导入检查](../../tests/test_vector_order.py)。[迁移核对](../../tests/p7/relocation.py)逐一检查三项新增文件和两项修订。第二版极值回执保留原基线。
 
 ```powershell
 python -B -m checks.freeze --expect 879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb
 python -B -m unittest tests.test_named tests.test_reachability tests.test_vector_order tests.test_source_order tests.test_p7_relocation
+```
+
+## 82. 独立运行极值复核测试
+
+[极值测试清单](../../checks/p7.lock.json)保护 818 项。相对[变量绑定清单](../../tests/p7/p7-named.lock.json)仅更新[Mathlib 集成测试](../../tests/mathlib_order.py)，显式构建两个项目依赖并加入等值下标错位反例。[迁移核对](../../tests/p7/relocation.py)检查测试文件前后两个版本。
+
+```powershell
+python -B -m checks.freeze --expect e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b
+python -B -m unittest tests.mathlib_order tests.test_named tests.test_vector_order tests.test_p7_relocation
 ```
