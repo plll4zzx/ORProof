@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
+CURRENT = "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
+JSP_PLATFORM_PIN = "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
 BOX_EXCHANGE_PIN = "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
 REVISION_ARCHIVE_PIN = "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
 GATE_REPAIR_PIN = "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
@@ -154,7 +155,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "2a6bacd2a2328b9ea89a700f2c745d367500592c2e1138a1a49c118ade9cf89a"
+    "06dc5bf673306bb6ee9b17dd1902e60a38482346fd5a632cd9f5a10711d55e7b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2016,8 +2017,35 @@ JSP_PLATFORM_SOURCES = {
 }
 
 
-def box_exchange_inventory(files):
+CONFLICT_SOURCES = {
+    "core/conflict.py": "d23821f589b254b079ab4d1300836cf2fabad9788708a0ba0ef008d9ff4a8620",
+    "formal/ORProof/Conflict.lean": "d0c942d4e32690563c8fc5d41482540ec8099a0e330d0ba2f47e23651b0d0662",
+    "tests/test_conflict.py": "1b88f28dbae3f98213ed6f66f00ca0212f9396342026c1a8d0df878dad09f544"
+}
+CONFLICT_EDITS = {
+    "formal/semantics.py": [
+        "701cdf6c93ad1beb33cde874b17e431fedd6daa7c3f06de6e5730d68dadcec57",
+        "9c0104d4716899fd9cc5ae5c686948991a807930d3afcad16dbc142656717094"
+    ],
+    "frontends/semantics.py": [
+        "62fe0bec24e5bb20b6f4096ec150c47a18e0a31bef54781e66ea3912425d0f82",
+        "9740da6bed24b82852b05dddcbe4d45dec70db54a242b2e5f36e6800408850cf"
+    ]
+}
+
+
+def jsp_platform_inventory(files):
     previous = dict(files)
+    for name, expected in CONFLICT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/conflict/"+name, "missing or changed conflict source")
+    for name, (old, current) in CONFLICT_EDITS.items():
+        require(previous.get(name) == current, "/conflict/"+name, "unreviewed conflict change")
+        previous[name] = old
+    return previous
+
+
+def box_exchange_inventory(files):
+    previous = jsp_platform_inventory(files)
     for name, expected in JSP_PLATFORM_SOURCES.items():
         require(previous.pop(name, None) == expected, "/jsp_platform/"+name, "missing or changed jsp_platform source")
     return previous

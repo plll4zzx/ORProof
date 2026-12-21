@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 
+from core import conflict as conflicts
 from core.information import analyze
 from core.recourse import plan
 from core.math import Diagnostic, identity
@@ -137,7 +138,24 @@ theorem decisionNow : {verdict} {args} signals.decision_stage := by
     return body, names
 
 
-def generate(raw, ir, best, previous=None, *, timing=None, staged=None):
+def _conflict(report):
+    entries = []
+    for row in report["members"]:
+        point = row["point"]
+        require(type(point) is list and all(type(x) is int for x in point),
+                "/conflict", "integer deletion witness", "invalid")
+        key = f'({_literal(row["scenario"])}, {_literal(row["rule"])})'
+        entries.append(f"({key}, {point})")
+    source = f"""
+def conflictRows : List Conflict.Entry := [{",".join(entries)}]
+theorem conflictNow : Conflict.Irreducible sourceNow conflictRows :=
+  Conflict.check _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) (by decide +kernel)
+"""
+    return source, ["ORProof.Conflict.downward", "ORProof.Conflict.check", "conflictNow"]
+
+
+def generate(raw, ir, best, previous=None, *, timing=None, staged=None, conflict=None):
     body, target = _declarations("Now", raw, ir, best)
     names = ["ORProof.Semantics."+n for n in BASE] + ["agreesNow","meaningNow","proposalNow","sameNow","originalNow","requestedNow"]
     if previous is not None:
@@ -172,6 +190,11 @@ set_option maxRecDepth 12000
         body += proof
         names.extend(declarations)
         header = "import ORProof.Recourse\n"+header
+    if conflict is not None and best is None:
+        proof, declarations = _conflict(conflict)
+        body += proof
+        names.extend(declarations)
+        header = "import ORProof.Conflict\n"+header
     audit = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
     return header+body+audit, names, target
 
@@ -192,7 +215,7 @@ def _transfer(raw, prior, best):
 
 
 def certify(raw, *, candidate=None, prior=None, replay=None, information=None, policy=None,
-            commitments=None, program=None):
+            commitments=None, program=None, conflict=False):
     require(program is None or commitments is not None, "/program", "host commitments", "missing")
     require(commitments is None or (information is not None and policy is None),
             "/commitments", "signals without a single-stage action table", "invalid")
@@ -208,10 +231,14 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
     prev, transfer = (None, None) if prior is None else _transfer(raw, prior, best)
     timing = None if analysis is None else (information, policy, analysis)
     staged = None if schedule is None else (commitments, program, schedule)
-    source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged)
+    diagnosis = conflicts.diagnose(raw) if conflict else None
+    if conflict:
+        conflicts.verify(ir, diagnosis, best)
+    source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged, conflict=diagnosis)
     version = kernel.build(kernel.ROOT)
     library = "Semantics" if timing is None else "Information" if staged is None else "Recourse"
-    built = kernel.lake(kernel.ROOT,"build","ORProof."+library)
+    extra = ["ORProof.Conflict"] if conflict and best is None else []
+    built = kernel.lake(kernel.ROOT,"build","ORProof."+library,*extra)
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
@@ -242,6 +269,11 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
         libs["Recourse"] = kernel.digest((kernel.ROOT/"ORProof/Recourse.lean").read_text(encoding="utf8"))
         receipt["recourse"] = schedule
         receipt["trust"]["commitments"] = "host_schedule_and_signal_origin"
+    if conflict:
+        if best is None:
+            libs["Conflict"] = kernel.digest((kernel.ROOT/"ORProof/Conflict.lean").read_text(encoding="utf8"))
+            receipt["evidence"]["conflict"] = "conflictNow"
+        receipt["conflict"] = diagnosis
     receipt["id"] = identity("fixed-receipt",receipt)
     if replay is not None:
         require(identity("replay", replay)==identity("replay", receipt),

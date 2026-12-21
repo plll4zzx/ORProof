@@ -39,7 +39,7 @@ def run(args):
         FRAME.parse(text, loc)
         return text.encode("utf8")
 
-    options = dict(information=document(args.information, "/information"),
+    options = dict(conflict=args.conflict, information=document(args.information, "/information"),
                    commitments=document(args.commitments, "/commitments"),
                    program=document(args.program, "/program"),
                    policy=document(args.policy, "/policy"))
@@ -70,6 +70,7 @@ def main(argv=None):
     parser.add_argument("--policy", type=Path, help="check actions using only information visible at commitment")
     parser.add_argument("--candidate", type=Path, help="compile this input against the original task")
     parser.add_argument("--replay", type=Path, help="recompute and compare the complete JSON report")
+    parser.add_argument("--conflict", action="store_true", help="prove an irreducible row subsystem if infeasible")
     parser.add_argument("--require-proved-translation", action="store_true")
     try:
         report = run(parser.parse_args(argv))

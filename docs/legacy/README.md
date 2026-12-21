@@ -917,9 +917,18 @@ python -B -m unittest tests.test_box_exchange tests.test_portfolio.Exchange test
 
 ## 87. 跨环境核对调度观测
 
-[执行对照清单](../../checks/p7.lock.json)保护 830 项。相对[双向协同清单](../../tests/p7/p7-box-exchange.lock.json)新增[执行对照](../../checks/run_correspondence.py)、[公开调度复核](../../checks/jsp_platform.py)及[拒绝测试](../../tests/test_run_correspondence.py)。[迁移检查](../../tests/p7/relocation.py)核对三个新增文件并还原前一清单。历史重放器和两份输入回执均未修改。
+[执行对照清单](../../tests/p7/p7-jsp-platform.lock.json)保护 830 项。相对[双向协同清单](../../tests/p7/p7-box-exchange.lock.json)新增[执行对照](../../checks/run_correspondence.py)、[公开调度复核](../../checks/jsp_platform.py)及[拒绝测试](../../tests/test_run_correspondence.py)。[迁移检查](../../tests/p7/relocation.py)核对三个新增文件并还原前一清单。历史重放器和两份输入回执均未修改。
 
 ```powershell
 python -B -m checks.freeze --expect 5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a
 python -B -m unittest tests.test_run_correspondence tests.test_branch_platform tests.test_p7_relocation
+```
+
+## 88. 核验不可约冲突
+
+[不可约冲突清单](../../checks/p7.lock.json)保护 833 项。相对[执行对照清单](../../tests/p7/p7-jsp-platform.lock.json)修订[固定决策证明](../../formal/semantics.py)与[命令入口](../../frontends/semantics.py)，新增[冲突诊断](../../core/conflict.py)、[不可约性定理](../../formal/ORProof/Conflict.lean)和[反例](../../tests/test_conflict.py)。[迁移核对](../../tests/p7/relocation.py)检查三项新增与两项修订。未请求诊断时不生成额外声明。
+
+```powershell
+python -B -m checks.freeze --expect 9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5
+python -B -m unittest tests.test_conflict tests.test_semantics tests.test_information tests.test_recourse tests.test_backend_gate tests.test_p7_relocation
 ```
