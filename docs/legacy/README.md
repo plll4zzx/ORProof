@@ -826,9 +826,18 @@ python -B -m unittest tests.test_dynamic_keys tests.test_finite tests.test_defin
 
 ## 77. 从锁定源码重建极值证明依赖
 
-[依赖重建清单](../../checks/p7.lock.json)保护 804 项。相对[动态键清单](../../tests/p7/p7-dynamic.lock.json)修改[极值复核器](../../checks/vector_order.py)以共用预期命题的构造过程，新增[源码重建入口](../../checks/source_order.py)和[依赖测试](../../tests/test_source_order.py)。[迁移核对](../../tests/p7/relocation.py)核对新摘要、恢复原文件并移除两项新增记录后重算旧清单。源码重建与普通复核使用各自的回执格式。
+[依赖重建清单](../../tests/p7/p7-source-order.lock.json)保护 804 项。相对[动态键清单](../../tests/p7/p7-dynamic.lock.json)修改[极值复核器](../../checks/vector_order.py)以共用预期命题的构造过程，新增[源码重建入口](../../checks/source_order.py)和[依赖测试](../../tests/test_source_order.py)。[迁移核对](../../tests/p7/relocation.py)核对新摘要、恢复原文件并移除两项新增记录后重算旧清单。源码重建与普通复核使用各自的回执格式。
 
 ```powershell
 python -B -m checks.freeze --expect 08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae
 python -B -m unittest tests.test_source_order tests.test_vector_order tests.test_p7_relocation
+```
+
+## 78. 复核合成条款的来源与解释
+
+[条款复核清单](../../checks/p7.lock.json)保护 808 项。相对[依赖重建清单](../../tests/p7/p7-source-order.lock.json)新增[来源核对](../../core/intent.py)、[命令入口](../../frontends/intent_review.py)、[合成复核记录](../../examples/production/late-review.json)与[反例测试](../../tests/test_intent.py)。[迁移核对](../../tests/p7/relocation.py)要求四项摘要全部匹配。原有业务说明和生产排程入口保持不变，演练只复核合成数据。
+
+```powershell
+python -B -m checks.freeze --expect 536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc
+python -B -m unittest tests.test_intent tests.test_production tests.test_dispatch tests.test_p7_relocation
 ```

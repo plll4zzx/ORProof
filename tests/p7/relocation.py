@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
+CURRENT = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
+SOURCE_ORDER_PIN = "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
 DYNAMIC_PIN = "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
 PAIRED_PIN = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 WITHDRAWAL_PIN = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
@@ -144,7 +145,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ab4ca5c9eff5955e36ea96cae41ea7172a65fe077c7655173afeb8330abf0539"
+    "fb866158eedc0508474a9b34af8c144ced73870ba8ecc7be1351ab28018243f7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1896,8 +1897,23 @@ SOURCE_ORDER_EDITS = {
 }
 
 
-def dynamic_inventory(files):
+INTENT_SOURCES = {
+    "core/intent.py": "ce3eeffb5d21b630fbd9ed0d3a07aa3a4a3f05badbf0aa4b4472fca91ac8ee9f",
+    "examples/production/late-review.json": "9b62c33f9c40581c4b47d68fb8b768cc39b24bfb23d6f4abd84c29bc825040c6",
+    "frontends/intent_review.py": "42be1ed5c94be462e511d73ad032ff231331b4f5a30d8ac58a50f263b885e00a",
+    "tests/test_intent.py": "ee9f3fcf8611d43408093ac9fbfe48bd080d8edc02363db4db47793e9829cc96"
+}
+
+
+def source_order_inventory(files):
     previous = dict(files)
+    for name, expected in INTENT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/intent/"+name, "missing or changed intent source")
+    return previous
+
+
+def dynamic_inventory(files):
+    previous = source_order_inventory(files)
     for name, expected in SOURCE_ORDER_SOURCES.items():
         require(previous.pop(name, None) == expected, "/source_order/"+name, "missing or changed source_order source")
     for name, (old, current) in SOURCE_ORDER_EDITS.items():

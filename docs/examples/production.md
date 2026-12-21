@@ -15,6 +15,8 @@ python -B -m frontends.production examples/production/task.json --case late
 python -B -m frontends.production examples/production/task.json --case repair2
 ```
 
+**从违例追到原文。** 按[条款核对命令](../guides/commands.md#24-排程模型对照和知识检索)重放 `late`。松弛模型的 `missing_hard` 列出 BR03。原模型的 `/constraints/10` 指向订单 H 在第二班额外产能上的分配，返回点把 1 件安排在该位置。若更换场景，即使条款相同也要重新绑定快照。基本场景的松弛解恰好可行，仍须保留交期规则缺失的记录。
+
 ## 2. 在授权的修复任务中比较方案
 
 `repair2` 允许两班都购买额外产能。先最小化费用，再在同费方案中最小化变动。应核对最低费用 14、变动 2、两班各补一件。不能用修复任务的可行解覆盖原任务的不可行结论。

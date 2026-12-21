@@ -1,0 +1,37 @@
+{
+  "schema": "orproof.intent-review.v1",
+  "purpose": "synthetic_analysis",
+  "subject": "bbc39e11d4c257a460129fc96552147e7db2b738d4b45e691faff2822bc61c34",
+  "decisions": {
+    "BR01": {
+      "owner": "交付负责人",
+      "clause": "b1510d67de58ce48f538b93209ba66ddcfbbbb96cf044caa6a7d1f93682d0916",
+      "status": "simulated"
+    },
+    "BR02": {
+      "owner": "生产负责人",
+      "clause": "75d9255fd8539d89350a5d5207f44d1fc18072a16f5bb320867d7b2b5415f80b",
+      "status": "simulated"
+    },
+    "BR03": {
+      "owner": "交付负责人",
+      "clause": "40643990d1e636cbe70e633ea96d0972581520511e56642fc17136ff8eaeac9f",
+      "status": "simulated"
+    },
+    "BR04": {
+      "owner": "生产负责人",
+      "clause": "22d262e11aee100b2af2822036b5086816a75b72a5e10f730627528b4b4570a6",
+      "status": "simulated"
+    },
+    "BR05": {
+      "owner": "采购负责人",
+      "clause": "9514f8a232d3bc653b0823e221b42e284639f85a0f5a847979a02a711c29aad6",
+      "status": "pending"
+    },
+    "BR06": {
+      "owner": "计划负责人",
+      "clause": "9cc2ceac6437087fff7e2062dd771856503254b1182bc7d0dc090d1fc60e24a6",
+      "status": "simulated"
+    }
+  }
+}

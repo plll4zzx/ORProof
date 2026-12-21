@@ -157,6 +157,7 @@
     "core/formulations.py": "a9d04dae19c251b98b8acd4836714ab568e00928936daf99871d4f52941c1255",
     "core/guard_state.py": "62a78beec6f0ade4fd53b7f6ce3046ae49c23385ddf0dfb9261df27be98c1da4",
     "core/information.py": "b7f567bab71d97070b1d064adbc6faf382a47ef64f34d2dac82fa5981a8abe81",
+    "core/intent.py": "ce3eeffb5d21b630fbd9ed0d3a07aa3a4a3f05badbf0aa4b4472fca91ac8ee9f",
     "core/isolation.py": "f253650061b5435dce33d10c3aeac3e0a59a5859f5661c5ac40092cab7bd132f",
     "core/journal.py": "79baff8d77d245576d8779764b0158b99b269de99523a550bb800d520acddc58",
     "core/knowledge.py": "c0dfc98e982a92ccbd2af3cbdb2f758671ad9f032c24ed546711ba55f8501bfc",
@@ -292,6 +293,7 @@
     "examples/portfolio/study.json": "40e483a4a5cf9bca2fe17b04505bfd581e9e6593e0327eb763187d78f7a96515",
     "examples/production/capacities.json": "f85b9535027190b74450777a9d48aa5d692565e774230bd921b717fbda279659",
     "examples/production/events.json": "0ee9a7bc98090ffde058f8297fe2e2f213d0d81ecf1397f7757fe299cabbcd84",
+    "examples/production/late-review.json": "9b62c33f9c40581c4b47d68fb8b768cc39b24bfb23d6f4abd84c29bc825040c6",
     "examples/production/opening.json": "ca86fa7bad78a0ab98fa3658c5edafff7199379009eecce3bd0f4d16b3da82e7",
     "examples/production/task.json": "dfa090bd8c35056bf67dc9f6096aae5dd7df491c802747b1a2cafa7b3d287621",
     "examples/program/boxes-tight.orp": "910561fc6868d05a4451878ca0e5762495df2fbf473501153cf6a79b60590f9d",
@@ -555,6 +557,7 @@
     "frontends/gap_session.py": "ada84b30aecfe5f4f26137cade8da8472e2ec1d3ff06904256d535472b5fbad3",
     "frontends/guard_worker.py": "90541f80204ca29d0bafef47b56bdb57bc741630942497bf687e1a13c381b1f7",
     "frontends/guarded.py": "1c3fa2fc30f0a8743fabdec47de6a4e3eec90ab7fb656198b5e7626d11b5ea05",
+    "frontends/intent_review.py": "42be1ed5c94be462e511d73ad032ff231331b4f5a30d8ac58a50f263b885e00a",
     "frontends/investigate.py": "d77985b4696bfeb6690d121e648ddc7ad8b1a119b16d2c21e94c45f7a82c5457",
     "frontends/knowledge.py": "0f856f4c58eb9fe49bd7a259b51495815ee99035387c4a0a5af1a3096e9a5929",
     "frontends/legacy_v04.py": "9318551d16589990f9aeccd91f202ca18f265788f72ec3bedcc253bcbc93b797",
@@ -747,6 +750,7 @@
     "tests/test_guarded.py": "c082185313c05779945664985b96d5e80f2086f5386136b6a927957ae7cdc897",
     "tests/test_information.py": "95026486826ed13346799767f7a0b6b7721222393e7ea493f2dbbd0e0a717880",
     "tests/test_instances.py": "af1bcae7091db34790f5a1137c6eb05cf4150c746ec694f1aeeba3084e7ea22d",
+    "tests/test_intent.py": "ee9f3fcf8611d43408093ac9fbfe48bd080d8edc02363db4db47793e9829cc96",
     "tests/test_investigation.py": "37ba960939046717cdf113ba06401c80086d92ff77c9fa44920c04848270ef99",
     "tests/test_knapsack_proof.py": "1bde56be0496afb3e2c0663c1c0032be3ae0b9fdf848c989d0c1cff01a9feb1d",
     "tests/test_knowledge.py": "7aec3c9755850dc556e4d3e59b2ad5fcbaaece53169dcfd8b22bd58c6cffe22e",
@@ -805,6 +809,6 @@
     "tests/test_vector_order.py": "fadd2660f54db91b9d84fb369e6cfa6bc768cb762563381038203bb34336eed3",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae",
+  "id": "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc",
   "schema": "orproof.freeze.v1"
 }
