@@ -1,0 +1,1565 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.synthesis_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "synthesis_review.py": "63f8a2cc93cd76e5410c2c89dff3ba31dc492f2eef614d9bab2aebc647779bf9",
+    "synthesis_observations.py": "2d9b72e87e4c39c2191a16e507467448526f1e581675643bffb4456863802ec9"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "prior": "65f0a9a0bbf53857a4fe4d63ca8eee0d70d27f8a54a4c75fefaf0100f82f9870",
+  "acceptance": "open",
+  "tests_sha256": "f7c7031653eea1f23ddea3aa8f70428dbe1e03704070055bc47942b90209bf4f",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P5-01": [
+        "tests.test_parameter_projection.Threshold.test_new_guard_and_lean_transfer_without_scheduling_proposals",
+        "tests.test_parameter_projection.Threshold.test_withdrawn_sources_and_changed_chooser"
+      ],
+      "P5-02": [
+        "tests.test_synthesis.Synthesis.test_prefix_resume_and_replay",
+        "tests.test_synthesis.Synthesis.test_abstract_violation_cannot_reject",
+        "tests.test_synthesis.Synthesis.test_real_counterexample_does_not_transfer_to_repaired_program"
+      ],
+      "P5-03": [
+        "tests.test_selection.Selection.test_kernel_freeze_then_evaluate",
+        "tests.test_selection.Selection.test_no_retuning_or_repeated_evaluation",
+        "tests.test_selection.Selection.test_no_sufficient_parameter_keeps_class_open"
+      ],
+      "R12": [
+        "tests.test_branch_bound.GoalTests.test_direction_and_integer_threshold",
+        "tests.test_branch_bound.GoalTests.test_missing_wrong_and_gapped_children",
+        "tests.test_branch_bound.ProofTests.test_bypass_host_rejected_by_lean",
+        "tests.test_parameter_projection.Threshold.test_withdrawn_sources_and_changed_chooser",
+        "tests.test_parameter_projection.Projection.test_non_scheduling_projection_with_nonunit_coefficients",
+        "tests.test_separation.ScenarioProofs.test_transfer_and_limit",
+        "tests.test_face.Algebra.test_permutation_reverse_and_conditional_scope",
+        "tests.test_face.Algebra.test_corrupt_origins_weights_and_omitted_basis",
+        "tests.test_face.Audits.test_contradiction_never_yields_a_coordinate",
+        "tests.test_face.Audits.test_kernel_refuses_forged_conditional_even_without_host_guard",
+        "tests.test_face_link.Link.test_checked_leaf_and_exclusion",
+        "tests.test_face_link.Link.test_independent_rejection_by_the_kernel"
+      ],
+      "R13": [
+        "tests.test_synthesis.Synthesis.test_new_subroutine_and_score_without_proof_rule",
+        "tests.test_schedule_rewrites.ScheduleRewrites.test_original_locations_and_lean_recheck"
+      ],
+      "R14": [
+        "tests.test_synthesis.Synthesis.test_real_counterexample_does_not_transfer_to_repaired_program",
+        "tests.test_synthesis.Synthesis.test_abstract_violation_cannot_reject"
+      ],
+      "R15": [
+        "tests.test_selection.Selection.test_kernel_freeze_then_evaluate",
+        "tests.test_selection.Selection.test_no_retuning_or_repeated_evaluation",
+        "tests.test_selection.Selection.test_no_sufficient_parameter_keeps_class_open",
+        "tests.test_branch_trial.Choice.test_selector_blind_to_names_incumbent_and_identity",
+        "tests.test_branch_trial.Trials.test_pause_repair_cold_replay_and_goal",
+        "tests.test_branch_trial.Trials.test_registered_minimum_with_unresolved_leaves",
+        "tests.test_branch_trial.Trials.test_forged_decision_or_evidence_fails",
+        "tests.test_face.Audits.test_frozen_extension_restore_and_replay",
+        "tests.test_face.Audits.test_rank_deficient_registered_input"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 27,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_branch_bound.GoalTests.test_direction_and_integer_threshold": "passed",
+        "tests.test_branch_bound.GoalTests.test_missing_wrong_and_gapped_children": "passed",
+        "tests.test_branch_bound.ProofTests.test_bypass_host_rejected_by_lean": "passed",
+        "tests.test_branch_trial.Choice.test_selector_blind_to_names_incumbent_and_identity": "passed",
+        "tests.test_branch_trial.Trials.test_forged_decision_or_evidence_fails": "passed",
+        "tests.test_branch_trial.Trials.test_pause_repair_cold_replay_and_goal": "passed",
+        "tests.test_branch_trial.Trials.test_registered_minimum_with_unresolved_leaves": "passed",
+        "tests.test_face.Algebra.test_corrupt_origins_weights_and_omitted_basis": "passed",
+        "tests.test_face.Algebra.test_permutation_reverse_and_conditional_scope": "passed",
+        "tests.test_face.Audits.test_contradiction_never_yields_a_coordinate": "passed",
+        "tests.test_face.Audits.test_frozen_extension_restore_and_replay": "passed",
+        "tests.test_face.Audits.test_kernel_refuses_forged_conditional_even_without_host_guard": "passed",
+        "tests.test_face.Audits.test_rank_deficient_registered_input": "passed",
+        "tests.test_face_link.Link.test_checked_leaf_and_exclusion": "passed",
+        "tests.test_face_link.Link.test_independent_rejection_by_the_kernel": "passed",
+        "tests.test_parameter_projection.Projection.test_non_scheduling_projection_with_nonunit_coefficients": "passed",
+        "tests.test_parameter_projection.Threshold.test_new_guard_and_lean_transfer_without_scheduling_proposals": "passed",
+        "tests.test_parameter_projection.Threshold.test_withdrawn_sources_and_changed_chooser": "passed",
+        "tests.test_schedule_rewrites.ScheduleRewrites.test_original_locations_and_lean_recheck": "passed",
+        "tests.test_selection.Selection.test_kernel_freeze_then_evaluate": "passed",
+        "tests.test_selection.Selection.test_no_retuning_or_repeated_evaluation": "passed",
+        "tests.test_selection.Selection.test_no_sufficient_parameter_keeps_class_open": "passed",
+        "tests.test_separation.ScenarioProofs.test_transfer_and_limit": "passed",
+        "tests.test_synthesis.Synthesis.test_abstract_violation_cannot_reject": "passed",
+        "tests.test_synthesis.Synthesis.test_new_subroutine_and_score_without_proof_rule": "passed",
+        "tests.test_synthesis.Synthesis.test_prefix_resume_and_replay": "passed",
+        "tests.test_synthesis.Synthesis.test_real_counterexample_does_not_transfer_to_repaired_program": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "parameters": {
+      "points": [
+        [
+          {
+            "rat": [
+              5,
+              4
+            ]
+          },
+          "sufficient",
+          {
+            "rat": [
+              4,
+              3
+            ]
+          },
+          [],
+          "blocked",
+          false,
+          "open"
+        ],
+        [
+          {
+            "rat": [
+              4,
+              3
+            ]
+          },
+          "sufficient",
+          {
+            "rat": [
+              4,
+              3
+            ]
+          },
+          [
+            [
+              {
+                "rat": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "rat": [
+                  2,
+                  3
+                ]
+              }
+            ]
+          ],
+          "projection_checked",
+          false,
+          "open"
+        ],
+        [
+          {
+            "rat": [
+              7,
+              5
+            ]
+          },
+          "sufficient",
+          {
+            "rat": [
+              4,
+              3
+            ]
+          },
+          [
+            [
+              {
+                "rat": [
+                  3,
+                  5
+                ]
+              },
+              {
+                "rat": [
+                  4,
+                  5
+                ]
+              }
+            ]
+          ],
+          "projection_checked",
+          false,
+          "open"
+        ]
+      ],
+      "sources": {
+        "largeLeft": [
+          [
+            "firstOK",
+            "ledgerOK",
+            "monotoneOK",
+            "orderOK",
+            "permutationOK",
+            "scanOK",
+            "updateOK"
+          ],
+          8
+        ],
+        "largeRight": [
+          [
+            "firstOK",
+            "ledgerOK",
+            "monotoneOK",
+            "orderOK",
+            "permutationOK",
+            "scanOK",
+            "updateOK"
+          ],
+          8
+        ]
+      },
+      "target": "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381",
+      "withdrawn": [
+        "E_SCOPE",
+        "E_SCOPE",
+        "E_SCOPE",
+        "E_SCOPE",
+        "E_SCOPE"
+      ]
+    },
+    "queue": {
+      "path": [
+        [
+          "seed",
+          "refuted",
+          "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+          null,
+          12,
+          [
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        [
+          "agent",
+          "refuted",
+          "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+          "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+          23,
+          [
+            3,
+            3,
+            3,
+            3
+          ]
+        ],
+        [
+          "derived",
+          "screened",
+          "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+          "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+          23,
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "prefix": [
+        "paused",
+        2,
+        1,
+        true
+      ],
+      "target": "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+      "witness": [
+        [
+          0,
+          1,
+          0
+        ],
+        {
+          "rat": [
+            1,
+            3
+          ]
+        },
+        true,
+        "E_ACTION",
+        "open"
+      ],
+      "abstract": [
+        {
+          "rat": [
+            1,
+            3
+          ]
+        },
+        false,
+        null,
+        "screened",
+        "unmatched"
+      ],
+      "helper": [
+        "screened",
+        "open",
+        "open"
+      ]
+    },
+    "selection": {
+      "policy": {
+        "schema": "orproof.evaluation.v1",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+        "training": [
+          "9c7820501dfa6923317fba73ccbe5d78eb1812a9287cb41869c518ccc0379a8b",
+          "b002cd8d0cbae22167ccbcd69c96a74ca926d2fd537bdac33f9aff6915fb971e",
+          "8a67f0ba43e90a38a14071808a24056340e272aa3c1d1def1c665d979865f3eb"
+        ],
+        "held_out": [
+          "ff8cbd7b3258ac2624a7077939f383456a825a712dbf6f6d4193d52a9d650b6b",
+          "5952716b2b727d6c43af6fc5f9d04193f5d8664c0401682868dbdd69231b64ff",
+          "aaca8bbe2aa1d53a4bebc83b48f818fb73ed70a032c081dceaf7e6144139c697"
+        ],
+        "limits": {
+          "candidates": 5,
+          "paths": 1000,
+          "fuel": 100000,
+          "limit": 100000
+        },
+        "comparison": "lexicographic",
+        "metrics": [
+          "objective",
+          "reads"
+        ],
+        "aggregation": "mean_of_worst_paths"
+      },
+      "stop": [
+        "queue_exhausted",
+        5,
+        [],
+        "open"
+      ],
+      "excluded": {
+        "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33": "refuted",
+        "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b": "refuted",
+        "e3d16309bc4853f12637ba7862b0e447a38ecf4fb7cb92ac11097a6ea90d8036": "refuted"
+      },
+      "ranking": [
+        "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939",
+        "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a"
+      ],
+      "selected": [
+        "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939"
+      ],
+      "scores": {
+        "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a": {
+          "objective": {
+            "rat": [
+              2,
+              1
+            ]
+          },
+          "reads": {
+            "rat": [
+              347,
+              3
+            ]
+          }
+        },
+        "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939": {
+          "objective": {
+            "rat": [
+              2,
+              1
+            ]
+          },
+          "reads": {
+            "rat": [
+              338,
+              3
+            ]
+          }
+        }
+      },
+      "proofs": {
+        "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a": {
+          "check": [
+            "proved",
+            "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+            "513aa31cd949a5ada646f3178f3de55d0c9f3e37a03444c33c5fe74f53bd7a8b",
+            "kernel_derivation_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ],
+          "paths": [
+            [
+              [
+                2,
+                174
+              ],
+              [
+                2,
+                170
+              ]
+            ],
+            [
+              [
+                4,
+                170
+              ],
+              [
+                4,
+                170
+              ],
+              [
+                4,
+                168
+              ],
+              [
+                4,
+                168
+              ]
+            ],
+            [
+              [
+                0,
+                3
+              ]
+            ]
+          ]
+        },
+        "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939": {
+          "check": [
+            "proved",
+            "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+            "dbd580ed48abc504d7742a096b0baa2fe0e9a0da111f62c0b267c28b38b89678",
+            "kernel_derivation_checked",
+            {
+              "rat": [
+                4,
+                3
+              ]
+            }
+          ],
+          "paths": [
+            [
+              [
+                2,
+                170
+              ],
+              [
+                2,
+                166
+              ]
+            ],
+            [
+              [
+                4,
+                165
+              ],
+              [
+                4,
+                165
+              ],
+              [
+                4,
+                163
+              ],
+              [
+                4,
+                163
+              ]
+            ],
+            [
+              [
+                0,
+                3
+              ]
+            ]
+          ]
+        }
+      },
+      "inputs": [
+        {
+          "n": 4,
+          "p": [
+            4,
+            5,
+            2,
+            2
+          ]
+        },
+        {
+          "n": 4,
+          "p": [
+            0,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "n": 5,
+          "p": [
+            3,
+            1,
+            2,
+            2,
+            5
+          ]
+        }
+      ],
+      "trials": {
+        "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939": {
+          "paths": [
+            [
+              [
+                7,
+                198
+              ],
+              [
+                7,
+                196
+              ]
+            ],
+            [
+              [
+                3,
+                200
+              ],
+              [
+                3,
+                194
+              ]
+            ],
+            [
+              [
+                7,
+                272
+              ],
+              [
+                7,
+                268
+              ]
+            ]
+          ],
+          "metrics": {
+            "objective": {
+              "rat": [
+                17,
+                3
+              ]
+            },
+            "reads": {
+              "rat": [
+                670,
+                3
+              ]
+            }
+          }
+        }
+      },
+      "status": [
+        "evaluated",
+        true,
+        true,
+        "open"
+      ],
+      "blocked": [
+        "E_SCOPE",
+        "E_ROUND",
+        1
+      ]
+    }
+  },
+  "results": {
+    "P5-01": {
+      "reason": "停用预设乘子，独立求交三个比例目标的充分区间，撤回五类来源均使旧推导失效",
+      "checks": {
+        "positive": [
+          [
+            [
+              {
+                "rat": [
+                  5,
+                  4
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [],
+              "blocked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  },
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  7,
+                  5
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      3,
+                      5
+                    ]
+                  },
+                  {
+                    "rat": [
+                      4,
+                      5
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ]
+          ],
+          [
+            [
+              {
+                "rat": [
+                  5,
+                  4
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [],
+              "blocked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  },
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  7,
+                  5
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      3,
+                      5
+                    ]
+                  },
+                  {
+                    "rat": [
+                      4,
+                      5
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ],
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ]
+        ],
+        "independent": [
+          "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381",
+          "8da5eac769c403d273a6167d9ce55832ff484dcaff6c3cda6479247a38cf3381"
+        ]
+      }
+    },
+    "R12": {
+      "reason": "核对两个大作业分支的前提和义务，较强目标缺少充分条件时保留程序定理开放",
+      "checks": {
+        "positive": [
+          {
+            "largeLeft": [
+              [
+                "firstOK",
+                "ledgerOK",
+                "monotoneOK",
+                "orderOK",
+                "permutationOK",
+                "scanOK",
+                "updateOK"
+              ],
+              8
+            ],
+            "largeRight": [
+              [
+                "firstOK",
+                "ledgerOK",
+                "monotoneOK",
+                "orderOK",
+                "permutationOK",
+                "scanOK",
+                "updateOK"
+              ],
+              8
+            ]
+          },
+          {
+            "largeLeft": [
+              [
+                "firstOK",
+                "ledgerOK",
+                "monotoneOK",
+                "orderOK",
+                "permutationOK",
+                "scanOK",
+                "updateOK"
+              ],
+              8
+            ],
+            "largeRight": [
+              [
+                "firstOK",
+                "ledgerOK",
+                "monotoneOK",
+                "orderOK",
+                "permutationOK",
+                "scanOK",
+                "updateOK"
+              ],
+              8
+            ]
+          }
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ],
+          [
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE",
+            "E_SCOPE"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              {
+                "rat": [
+                  5,
+                  4
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [],
+              "blocked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  },
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  7,
+                  5
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      3,
+                      5
+                    ]
+                  },
+                  {
+                    "rat": [
+                      4,
+                      5
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ]
+          ],
+          [
+            [
+              {
+                "rat": [
+                  5,
+                  4
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [],
+              "blocked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  },
+                  {
+                    "rat": [
+                      2,
+                      3
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ],
+            [
+              {
+                "rat": [
+                  7,
+                  5
+                ]
+              },
+              "sufficient",
+              {
+                "rat": [
+                  4,
+                  3
+                ]
+              },
+              [
+                [
+                  {
+                    "rat": [
+                      3,
+                      5
+                    ]
+                  },
+                  {
+                    "rat": [
+                      4,
+                      5
+                    ]
+                  }
+                ]
+              ],
+              "projection_checked",
+              false,
+              "open"
+            ]
+          ]
+        ]
+      }
+    },
+    "P5-02": {
+      "reason": "新增预处理并修改取作业顺序，暂停后恢复与冷运行一致，抽象违例不能淘汰候选",
+      "checks": {
+        "positive": [
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            false,
+            null,
+            "screened",
+            "unmatched"
+          ],
+          [
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            false,
+            null,
+            "screened",
+            "unmatched"
+          ]
+        ],
+        "independent": [
+          [
+            "paused",
+            2,
+            1,
+            true
+          ],
+          [
+            "paused",
+            2,
+            1,
+            true
+          ]
+        ]
+      }
+    },
+    "R13": {
+      "reason": "新增传递下标的子程序并重查，未获得族证明。预处理修改改变控制流",
+      "checks": {
+        "positive": [
+          [
+            "screened",
+            "open",
+            "open"
+          ],
+          [
+            "screened",
+            "open",
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            true,
+            "E_ACTION",
+            "open"
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            true,
+            "E_ACTION",
+            "open"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "R14": {
+      "reason": "对原程序重放真实反例，修订后旧动作不可用，独立枚举新输入路径",
+      "checks": {
+        "positive": [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            true,
+            "E_ACTION",
+            "open"
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            true,
+            "E_ACTION",
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            false,
+            null,
+            "screened",
+            "unmatched"
+          ],
+          [
+            {
+              "rat": [
+                1,
+                3
+              ]
+            },
+            false,
+            null,
+            "screened",
+            "unmatched"
+          ]
+        ],
+        "independent": [
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              "seed",
+              "refuted",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              null,
+              12,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "agent",
+              "refuted",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+              23,
+              [
+                3,
+                3,
+                3,
+                3
+              ]
+            ],
+            [
+              "derived",
+              "screened",
+              "fa83557a24768cb3789f731edc99bb4cb65e8a0310f3839762b417a02f31310a",
+              "4430ef1f11131fc19d22b4ca579437c0b6fe1b773699bafceba7894f4428a17b",
+              23,
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "P5-03": {
+      "reason": "五项候选中三项被反驳，两项先通过内核再比较，队列结束仍保留算法类开放",
+      "checks": {
+        "positive": [
+          [
+            "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939"
+          ],
+          [
+            "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939"
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_ROUND",
+            1
+          ],
+          [
+            "E_SCOPE",
+            "E_ROUND",
+            1
+          ]
+        ],
+        "independent": [
+          [
+            "queue_exhausted",
+            5,
+            [],
+            "open"
+          ],
+          [
+            "queue_exhausted",
+            5,
+            [],
+            "open"
+          ]
+        ]
+      }
+    },
+    "R15": {
+      "reason": "冻结后只读取一次留出集。逐实例先取最坏路径再平均，复算排序及留出结果",
+      "checks": {
+        "positive": [
+          [
+            "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939"
+          ],
+          [
+            "bf640914c032bf129dfbf9a313f2c980f177bc8f674d8d6f18409ff44ac43939"
+          ]
+        ],
+        "negative": [
+          [
+            "E_SCOPE",
+            "E_ROUND",
+            1
+          ],
+          [
+            "E_SCOPE",
+            "E_ROUND",
+            1
+          ]
+        ],
+        "independent": [
+          {
+            "objective": {
+              "rat": [
+                17,
+                3
+              ]
+            },
+            "reads": {
+              "rat": [
+                670,
+                3
+              ]
+            }
+          },
+          {
+            "objective": {
+              "rat": [
+                17,
+                3
+              ]
+            },
+            "reads": {
+              "rat": [
+                670,
+                3
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

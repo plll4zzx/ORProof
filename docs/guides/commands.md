@@ -1296,6 +1296,29 @@ python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools
 
 在 `facts.allocation.routes` 对照各模型能传递的界，在 `facts.allocation.ns` 查看建模、求解和重验时间。重新执行会改变计时和文件摘要。使用本轮独立保存的摘要核验本轮输出。
 
+#### 2.64.13 复核 P5 的保证推导和候选选择
+
+本节只核对 P5-01 至 P5-03 与 R12 至 R15。沿用第 2.64.10 节的 `$candidateArgs` 和第 2.64.12 节保存的 `ORPROOF_ALGORITHM_REVIEW_SHA256`。
+
+```powershell
+$synthesisItems = 'P5-01 P5-02 P5-03 R12 R13 R14 R15'.Split(' ')
+python -B -X utf8 -m checks.criteria_tests --items @synthesisItems --output .tools/synthesis-tests-bcee359.json
+```
+
+将成功退出时的 `sha256` 保存为 `ORPROOF_SYNTHESIS_TEST_SHA256`。[观察程序](../../checks/synthesis_observations.py)在干净的候选副本中创建临时实验库，先固定训练输入、留出清单、候选预算与评分顺序。只有冻结入选结果后才读取留出数据。重新运行用于复核既定选择，不得把结果用于同轮调参。
+
+```powershell
+python -B -X utf8 -m checks.synthesis_review @candidateArgs --review .tools/algorithms-bcee359.json $env:ORPROOF_ALGORITHM_REVIEW_SHA256 --tests .tools/synthesis-tests-bcee359.json $env:ORPROOF_SYNTHESIS_TEST_SHA256 --output .tools/synthesis-bcee359.json
+```
+
+[独立复核](../../checks/synthesis_review.py)对 $0\le t\le 1$ 求解两个充分条件 $1+t/2\le\rho$ 和 $2-t\le\rho$。检查 `facts.parameters.points` 中的区间、`facts.queue` 中的反例及修订关系，再对照 `facts.selection` 中的程序证明、固定评分和留出集明细。按每个输入的最坏路径取值，再对输入取等权平均。
+
+单独保存 `observations_sha256`，把 `partial_sha256` 保存为 `ORPROOF_SYNTHESIS_REVIEW_SHA256`。正式复核时两次核验使用同一组 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/synthesis-bcee359.json $env:ORPROOF_SYNTHESIS_REVIEW_SHA256 --output .tools/synthesis-verdict-bcee359.json
+```
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
