@@ -169,7 +169,7 @@ def environment(baseline):
                 packages=pins, toolchain=version.stdout.strip()), roots
 
 
-def certify(root, manifest, changes, baseline):
+def prepare(root, manifest, changes):
     check_changes(changes)
     current = compile_task(root, manifest)
     for change in changes:
@@ -181,6 +181,16 @@ def certify(root, manifest, changes, baseline):
     appendix, claim = expected(root, manifest, current, execution)
     code, names, _ = revision.render(current, execution)
     combined, declarations = compose(code, names, appendix)
+    subject = dict(task=current.task_ref, revision=current.id, program=current.revision.program.id,
+                  contract=current.analysis.contract.id, reference=current.analysis.reference_id,
+                  inputs=manifest["imports"], changes=identity("ordered-changes", changes),
+                  decision=claim, producer=kernel.digest(code),
+                  module=kernel.digest(combined), expected=kernel.digest(appendix))
+    return combined, declarations, subject
+
+
+def certify(root, manifest, changes, baseline):
+    combined, declarations, subject = prepare(root, manifest, changes)
     env, roots = environment(baseline)
     built = kernel.lake(kernel.ROOT, "build", "ORProof.Reachability")
     require(built.returncode == 0, "vector library build")
@@ -189,11 +199,7 @@ def certify(root, manifest, changes, baseline):
     env["modules"] = imported(log, roots)
     require(env["packages"] == packages(BRIDGE), "dependency change during review")
     result = dict(schema=SCHEMA, status="kernel_checked", scope="instance_decision",
-                  task=current.task_ref, revision=current.id, program=current.revision.program.id,
-                  contract=current.analysis.contract.id, reference=current.analysis.reference_id,
-                  inputs=manifest["imports"], changes=identity("ordered-changes", changes),
-                  decision=claim, environment=env, axioms=axioms, producer=kernel.digest(code),
-                  module=kernel.digest(combined), expected=kernel.digest(appendix),
+                  **subject, environment=env, axioms=axioms,
                   trust=["host_assembly", "text_and_lean_json_decoding", "python_execution",
                          "lean_lake_and_compiled_dependencies", "local_filesystem"],
                   translation_proof="open", runtime_refinement="open", family="open",

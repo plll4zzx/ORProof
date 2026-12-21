@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
+CURRENT = "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
+DYNAMIC_PIN = "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
 PAIRED_PIN = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 WITHDRAWAL_PIN = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
 UNIT_ORDER_PIN = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
@@ -143,7 +144,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "6d66e4c861bf1efd43c684de9cd1aa9d23e74a4d55f7435f07a0e8811a1e9dc4"
+    "ab4ca5c9eff5955e36ea96cae41ea7172a65fe077c7655173afeb8330abf0539"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1883,8 +1884,30 @@ DYNAMIC_EDITS = {
 }
 
 
-def paired_inventory(files):
+SOURCE_ORDER_SOURCES = {
+    "checks/source_order.py": "25762156da7e058f979c41fa530840d2c76dbc21d9bb9c1bd14ac4fe64aa8a89",
+    "tests/test_source_order.py": "d494bc6916b287b2b691d1ef747aff7a92483530a157b4c366662056c4756c98"
+}
+SOURCE_ORDER_EDITS = {
+    "checks/vector_order.py": [
+        "176d05c6d2b46d21946bd2ac230717296d32ae6f057867427e33352899018cc0",
+        "0864200550a5ef4543f8f9123fc22144c96dd8627de9f89d625c5eae4b49978a"
+    ]
+}
+
+
+def dynamic_inventory(files):
     previous = dict(files)
+    for name, expected in SOURCE_ORDER_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/source_order/"+name, "missing or changed source_order source")
+    for name, (old, current) in SOURCE_ORDER_EDITS.items():
+        require(previous.get(name) == current, "/source_order/"+name, "unreviewed source_order change")
+        previous[name] = old
+    return previous
+
+
+def paired_inventory(files):
+    previous = dynamic_inventory(files)
     for name, expected in DYNAMIC_SOURCES.items():
         require(previous.pop(name, None) == expected, "/dynamic/"+name, "missing or changed dynamic source")
     for name, (old, current) in DYNAMIC_EDITS.items():

@@ -817,9 +817,18 @@ python -B -m unittest tests.test_paired tests.test_single_open tests.test_select
 
 ## 76. 按决策值读取部分映射
 
-[动态键清单](../../checks/p7.lock.json)保护 802 项。相对[配对评价清单](../../tests/p7/p7-paired.lock.json)修改[展开器](../../core/finite.py)、[按键复核器](../../checks/finite_semantics.py)和[槽位定理](../../formal/ORProof/Finite.lean)，新增[测试](../../tests/test_dynamic_keys.py)、[分配模型](../../examples/finite/assignment.json)及[输入](../../examples/finite/assignment-data.json)。[迁移核对](../../tests/p7/relocation.py)核对六个新摘要后恢复原清单。第一版仍只接受字面量与绑定变量。
+[动态键清单](../../tests/p7/p7-dynamic.lock.json)保护 802 项。相对[配对评价清单](../../tests/p7/p7-paired.lock.json)修改[展开器](../../core/finite.py)、[按键复核器](../../checks/finite_semantics.py)和[槽位定理](../../formal/ORProof/Finite.lean)，新增[测试](../../tests/test_dynamic_keys.py)、[分配模型](../../examples/finite/assignment.json)及[输入](../../examples/finite/assignment-data.json)。[迁移核对](../../tests/p7/relocation.py)核对六个新摘要后恢复原清单。第一版仍只接受字面量与绑定变量。
 
 ```powershell
 python -B -m checks.freeze --expect 6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81
 python -B -m unittest tests.test_dynamic_keys tests.test_finite tests.test_definedness tests.test_p7_relocation
+```
+
+## 77. 从锁定源码重建极值证明依赖
+
+[依赖重建清单](../../checks/p7.lock.json)保护 804 项。相对[动态键清单](../../tests/p7/p7-dynamic.lock.json)修改[极值复核器](../../checks/vector_order.py)以共用预期命题的构造过程，新增[源码重建入口](../../checks/source_order.py)和[依赖测试](../../tests/test_source_order.py)。[迁移核对](../../tests/p7/relocation.py)核对新摘要、恢复原文件并移除两项新增记录后重算旧清单。源码重建与普通复核使用各自的回执格式。
+
+```powershell
+python -B -m checks.freeze --expect 08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae
+python -B -m unittest tests.test_source_order tests.test_vector_order tests.test_p7_relocation
 ```
