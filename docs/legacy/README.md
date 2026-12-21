@@ -781,9 +781,18 @@ python -B -m unittest tests.test_branch_platform tests.test_p7_relocation
 
 ## 72. 独立复核成本报告
 
-[成本复核清单](../../checks/p7.lock.json)保护 792 项。相对[平台复核清单](../../tests/p7/p7-platform.lock.json)新增[独立复核器](../../checks/cost_review.py)和[反例](../../tests/test_cost_review.py)。[迁移核对](../../tests/p7/relocation.py)要求两个文件逐项匹配。该版本在调度和背包的直接读取与工作进程之间检出单位标签顺序差异。保留拒绝结论，重新测量需另建报告。
+[成本复核清单](../../tests/p7/p7-cost-review.lock.json)保护 792 项。相对[平台复核清单](../../tests/p7/p7-platform.lock.json)新增[独立复核器](../../checks/cost_review.py)和[反例](../../tests/test_cost_review.py)。[迁移核对](../../tests/p7/relocation.py)要求两个文件逐项匹配。该版本在调度和背包的直接读取与工作进程之间检出单位标签顺序差异。保留拒绝结论，重新测量需另建报告。
 
 ```powershell
 python -B -m checks.freeze --expect 8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931
 python -B -m unittest tests.test_cost_review tests.test_task_cost tests.test_p7_relocation
+```
+
+## 73. 固定单位声明的键序
+
+[单位序列化清单](../../checks/p7.lock.json)保护 792 项。相对[成本复核清单](../../tests/p7/p7-cost-review.lock.json)修改[向量证明生成器](../../formal/vector_task.py)与[单位测试](../../tests/test_dimensions.py)。[迁移核对](../../tests/p7/relocation.py)只接受已核对的两组摘要。原文中的问题、实例和契约仍按原导入身份校验。单位声明按键排序，保留标签及数组次序。旧模块与旧摘要只在相应版本上复核。
+
+```powershell
+python -B -m checks.freeze --expect 11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9
+python -B -m unittest tests.test_dimensions tests.test_cost_review tests.test_p7_relocation
 ```

@@ -9,6 +9,7 @@ from core.contracts import declare_contract
 from core.dimensions import check, parse
 from core.math import Diagnostic, load
 from core.problem import declare
+from core.wire import REPORT
 from formal import kernel
 from formal.revision import render
 from frontends.task import compile_task, execute
@@ -88,6 +89,31 @@ class Dimensions(TestCase):
             if name != "periods-bc":
                 derived = seed.revise(task(name+"-changes")[0])
                 self.assertEqual(derived.index()["dimensions"],index["dimensions"])
+
+    def test_ordered_wire_preserves_unit_theorem_and_real_edits_change_it(self):
+        for name in ("schedule", "pack"):
+            raw = task(name)
+            sent = REPORT.parse(REPORT.encode(raw, "/manifest").decode("utf8"), "/manifest")
+            raw["units"] = dict(reversed(list(sent["units"].items())))
+            params = sent["units"]["parameters"]
+            raw["units"]["parameters"] = dict(reversed(list(params.items())))
+            for change in (None, task(name+"-changes")[0]):
+                original, wire = (compile_task(ROOT, m) for m in (raw, sent))
+                if change:
+                    original, wire = original.revise(change), wire.revise(change)
+                execution = execute(ROOT, raw, [change] if change else [])["execution"]
+                self.assertEqual((original.id, original.documents), (wire.id, wire.documents))
+                expected = render(original, execution)
+                actual = render(wire, execution)
+                self.assertEqual(kernel.digest(expected[0]), kernel.digest(actual[0]))
+                self.assertEqual(expected[1:], actual[1:])
+            changed = deepcopy(raw)
+            changed["units"]["parameters"]["n"] = "index"
+            revised = compile_task(ROOT, changed)
+            base = compile_task(ROOT, raw)
+            self.assertNotEqual(revised.task_ref, base.task_ref)
+            self.assertNotEqual(render(revised, execute(ROOT, changed, [])["execution"])[0],
+                                render(base, execute(ROOT, raw, [])["execution"])[0])
 
     def test_lean_independently_rechecks_units(self):
         kernel.build(kernel.ROOT)

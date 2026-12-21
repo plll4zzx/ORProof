@@ -49,7 +49,9 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
     raw = " ".join(json.dumps(docs[k], ensure_ascii=False) for k in inputs)
     require("units" in docs, "E_VERSION", "/units", "original unit declaration", "unavailable")
     unit_source = json.dumps(docs["units"], ensure_ascii=False)
-    unit_ir = json.dumps(json.dumps(current.units, ensure_ascii=False), ensure_ascii=False)
+    # Re-encode the typed labels independently of the source document. Wire
+    # transports may permute object keys without changing the task identity.
+    unit_ir = json.dumps(json.dumps(current.units, ensure_ascii=False, sort_keys=True), ensure_ascii=False)
     terms = json.dumps(json.dumps(reify(current), ensure_ascii=False, separators=(",", ":")), ensure_ascii=False)
     args = " ".join(f"x{i}" for i in range(len(encoder.binders)))
     xs = ",".join(f"(x{i}.val : Int)" for i in range(len(encoder.binders)))

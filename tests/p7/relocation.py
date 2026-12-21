@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
+CURRENT = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
+COST_REVIEW_PIN = "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
 PLATFORM_PIN = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
 MEASUREMENT_PIN = "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
 FINITE_PIN = "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
@@ -139,7 +140,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "6cdb1197d7ca1948a137766b5f25a14a46d44d25a0999c2445aad45e88bf952a"
+    "ffbe0f5c02c4e4c915a484ea9d36e8cd22bbed6894e22cf4949d1f93522e7014"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1821,8 +1822,28 @@ COST_REVIEW_SOURCES = {
 }
 
 
-def platform_inventory(files):
+UNIT_ORDER_EDITS = {
+    "formal/vector_task.py": [
+        "6cf06dcf10960fc6b51546987bcf06591ca9732d6daa28e100e8e2606f8ff4df",
+        "30c1bfd8a84971307f19c84e4818a0bb931be92c13f405299fc40372fcc39db1"
+    ],
+    "tests/test_dimensions.py": [
+        "85171de43f8ef7c94122034593d052d2b4c0a2b262cd37bae6c5b5ded5a506f7",
+        "5a5283a31c18cc70e00a31416742f741b4392bd888253c503a07e92512409aa9"
+    ]
+}
+
+
+def cost_review_inventory(files):
     previous = dict(files)
+    for name, (old, current) in UNIT_ORDER_EDITS.items():
+        require(previous.get(name) == current, "/unit-order/"+name, "unreviewed unit serialization change")
+        previous[name] = old
+    return previous
+
+
+def platform_inventory(files):
+    previous = cost_review_inventory(files)
     for name, expected in COST_REVIEW_SOURCES.items():
         require(previous.pop(name, None) == expected, "/cost-review/"+name, "missing or changed cost recheck")
     return previous
