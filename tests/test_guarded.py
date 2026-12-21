@@ -70,7 +70,7 @@ class Admission(TestCase):
         def execute(req, key=b"a"*32):
             return g.process(raw(req), self.policy, "research", g.ROOT, key, ".", PIN)
         with patch.object(g.sys, "platform", "linux"), patch.object(g, "snapshot"), \
-             patch.object(g, "stage"), patch.object(g, "supervise", side_effect=lambda _: nullcontext()), \
+             patch.object(g, "stage"), patch.object(g, "supervise", side_effect=lambda _, *, scope: nullcontext()), \
              patch.object(g, "TemporaryDirectory", side_effect=lambda **kw: TemporaryDirectory()), \
              patch.object(g, "verify", return_value=("refuted","1"*64)), patch.object(g, "now", return_value=NOW) as clock:
             original = execute(REQUEST)

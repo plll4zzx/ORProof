@@ -24,6 +24,10 @@
 
 **macOS 复核记录。** 在 `e943ab8` 上用 Python 3.9.6 复核 `bcee359`。首次比对发现 `requirements-backend.txt` 与工作流的换行符不同。仅在导出子进程设置 Git 的 `core.autocrlf=true` 后，889 个原始文件摘要匹配。完整重建在 L07 的 S11 检查处停止。单独用主入口检查归档末表，得到 102 条通过、36 条待验、S11 和 S15 两条失败。两项均只有工作区身份不同，见[历史解释器依赖](guides/commands.md#11-在新电脑恢复工作区)。本机用 Lean 4.19.0 另行重放 43 个声明通过。保留原冻结记录。
 
+**S25 开发版修复，待验收。** 在 `bcee359` 的临时工作区模拟宿主中断，进程退出后仍有 6 份数据和 2 份票据。开发版改为先登记、后暂存。[中断测试](../tests/retention.py)在独立进程退出后核对残留，下次检查回收数据、票据和派生文件，保留停机状态。另测已登记目录恢复、撤回中断、旧策略重放、链接拒绝和清理失败。[暂存回收清单](legacy/README.md#125-回收受限核验的暂存副本)下 73 项相关测试通过。
+
+本次 macOS 测试使用真实文件和锁，替换了平台判断与核验器。尚未验证原生 Linux 入口、无人值守时的到期清理和外部备份恢复。需另行登记候选并完整重验，冻结台账保持第八轮结果。
+
 **M1 收尾第八轮。** 按[进程采样复核](guides/commands.md#26424-复核宿主和子进程采样)重建台账，**127 项通过、1 项不适用、5 项待验、7 项失败**。整体仍为 `FAILED`。Q04 在冻结实例范围内通过。S17 继续暂停，S25、S32、R44 和基线仍待验，失败与不适用项同第七轮。
 
 [第八轮记录](../checks/acceptance/evidence/bcee359/close-08/cost.json)在沙箱内逐层采集本次核验进程。五对执行与证明摘要一致，含一对反例。1,432 次有效采样中有 1,335 次在核验阶段观察到 Lean，另有 15 次漏采。下表只列两次编辑后的复核，每行有两次有限比较、一次证明枚举和零次外部求解。RSS 为单次扫描中宿主与后代之和的最大值，存在短峰遗漏与共享页重复计数。单次测量不用于推断普遍加速。
@@ -945,7 +949,7 @@ Table 5-1-5. 数据安全与隐私。
 | S22 | 数据隔离 | M3 | [test_project_actor_paths_and_evidence_are_disjoint](../tests/test_live_grant.py)、[test_no_fallback_and_no_aliases](../tests/shared_storage.py) | 合成共享目录已测，待核对原生隔离、私有缓存与授权主体 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
 | S24 | 日志最小化 | M1 | [test_json_repair_check_undo_restart](../tests/test_branch_agent.py)、[test_task_rejections_hide_input_paths_and_fields](../tests/test_wire.py)、[test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | [复核记录](../checks/acceptance/evidence/bcee359/review.zip)。普通工作区和任务入口的拒绝诊断已复测，待核对宿主保管及导出行为 | 通过 |
-| S25 | 保留与删除 | M5 | 待补 | 核对删除、备份恢复和证据失效 | 待验收 |
+| S25 | 保留与删除 | M5 | [test_crash_reclaims_before_reset_and_late_restore](../tests/retention.py)、[test_explicit_withdrawal_affects_all_receipts_and_prevents_replay](../tests/retention.py) | 开发版已测中断回收与撤回，待核对到期清理、外部备份和新候选 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
 

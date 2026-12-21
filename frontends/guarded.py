@@ -15,7 +15,7 @@ import time
 from checks import freeze
 from core.admission import (Denied, HEX, LIMIT, authorize, decode, exact, need, read_at,
                             snapshot, tagged, timestamp, window)
-from core.guard_state import supervise
+from core.guard_state import Withdrawn, supervise, withdraw
 from core.isolation import MAX_FRAME, mount, python_runtime, sandbox
 from formal.isolated import LeanHost, LIBS
 
@@ -117,37 +117,48 @@ def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None,
     def recheck():
         if refresh is not None:
             latest = refresh()
-            active = authorize(latest, actor, request, now())
-            need(latest["project"] == project and active == grant, "policy")
+            try:
+                active = authorize(latest, actor, request, now())
+                need(latest["project"] == project and active == grant, "policy")
+            except Denied as exc:
+                raise Withdrawn(*exc.args) from exc
 
     need(sys.platform == "linux", "isolation")
     deadline = time.monotonic()+240
     operation = request["operation"]
-    with TemporaryDirectory(dir="/tmp", prefix="orproof-") as tmp:
-        base = Path(tmp)
-        inputs = snapshot(root, grant, namespace=namespace, recheck=recheck)
-        recheck()
-        stage(base, baseline, inputs)
-        start = time.monotonic()
-        current = now()
-        window(grant, current)
-        deadline = min(deadline, start + (timestamp(grant["until"]) - current).total_seconds())
-        with supervise(state_dir):
+    scope = [project, actor, request["case"], grant, baseline]
+    if namespace is not None:
+        scope.append("shared_project_actor")
+    case_ref = tagged(key, "case", scope)
+    grant_ref = tagged(key, "retention", [project,actor,request["case"],grant])
+    with supervise(state_dir, scope=(case_ref,grant_ref)) as workspace:
+        with TemporaryDirectory(dir=workspace, prefix="orproof-") as tmp:
+            base = Path(tmp)
+            inputs = snapshot(root, grant, namespace=namespace, recheck=recheck)
+            recheck()
+            stage(base, baseline, inputs)
+            start = time.monotonic()
+            current = now()
+            window(grant, current)
+            deadline = min(deadline, start + (timestamp(grant["until"]) - current).total_seconds())
             need(time.monotonic() < deadline, "timeout")
             window(grant, now())
             recheck()
             claim, digest = verify(base, sdk, operation, deadline, recheck)
-    scope = [project, actor, request["case"], grant, baseline]
-    if namespace is not None:
-        scope.append("shared_project_actor")
-    evidence = tagged(key, "evidence", [scope, claim, digest])
-    if operation == "replay":
-        need(hmac.compare_digest(evidence, request["expect"]), "replay")
-    recheck()
+        evidence = tagged(key, "evidence", [scope, claim, digest])
+        if operation == "replay":
+            need(hmac.compare_digest(evidence, request["expect"]), "replay")
+        recheck()
+    # Cleanup and synchronous audit writes also consume the grant window.
+    try:
+        recheck()
+    except Withdrawn:
+        withdraw(state_dir,case_ref)
+        raise
     need(time.monotonic() < deadline, "timeout")
     window(grant, now())
     return dict(schema=SCHEMA, status="replayed" if operation == "replay" else "verified",
-                case_ref=tagged(key, "case", scope), evidence=evidence, claim=claim,
+                case_ref=case_ref, evidence=evidence, claim=claim,
                 scope="instance_decision", family="open", publication="withheld")
 
 
