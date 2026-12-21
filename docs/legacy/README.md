@@ -953,9 +953,18 @@ python -B -m unittest tests.test_fixed_events tests.test_dispatch tests.test_tra
 
 ## 91. 核对业务条款与实际交付决策
 
-[交付对照清单](../../checks/p7.lock.json)保护 846 项。相对[固定事件清单](../../tests/p7/p7-fixed-events.lock.json)更新[条款核对](../../core/intent.py)，新增[交付对照](../../core/delivery_link.py)、[入口](../../frontends/delivery_review.py)、[合成复核记录](../../examples/production/periods-bc-review.json)、[分配表](../../examples/production/periods-bc-submission.json)和[测试](../../tests/test_delivery_link.py)。[迁移检查](../../tests/p7/relocation.py)核对五项新增与一项修改，恢复上版清单。
+[交付对照清单](../../tests/p7/p7-delivery-link.lock.json)保护 846 项。相对[固定事件清单](../../tests/p7/p7-fixed-events.lock.json)更新[条款核对](../../core/intent.py)，新增[交付对照](../../core/delivery_link.py)、[入口](../../frontends/delivery_review.py)、[合成复核记录](../../examples/production/periods-bc-review.json)、[分配表](../../examples/production/periods-bc-submission.json)和[测试](../../tests/test_delivery_link.py)。[迁移检查](../../tests/p7/relocation.py)核对五项新增与一项修改，恢复上版清单。
 
 ```powershell
 python -B -m checks.freeze --expect 730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0
 python -B -m unittest tests.test_delivery_link tests.test_intent tests.test_fixed_binding tests.test_p7_relocation
+```
+
+## 92. 核对有限映射的实例翻译
+
+[映射翻译清单](../../checks/p7.lock.json)保护 850 项。相对[交付对照清单](../../tests/p7/p7-delivery-link.lock.json)新增[原式与向量语义](../../formal/ORProof/Keyed.lean)、[实例证明](../../formal/keyed.py)、[对照入口](../../checks/keyed.py)及[反例测试](../../tests/test_keyed.py)。更新[后端调用清单](../../tests/test_backend_gate.py)。[迁移检查](../../tests/p7/relocation.py)核对四项新增和一项修改，恢复上版文件及身份。
+
+```powershell
+python -B -m checks.freeze --expect a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad
+python -B -m unittest tests.test_keyed tests.test_finite tests.test_dynamic_keys tests.test_definedness tests.test_backend_gate tests.test_p7_relocation
 ```

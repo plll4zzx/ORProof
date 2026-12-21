@@ -93,7 +93,8 @@ class ModuleGate(TestCase):
                         self.assertIsInstance(owner, ast.FunctionDef, path)
                         callers.append(key+":"+owner.name)
                         sites[key] = sites.get(key, 0)+1
-        self.assertCountEqual(callers, [*ORIGINAL_CALLERS, "formal/repair.py:check"])
+        self.assertCountEqual(callers, [*ORIGINAL_CALLERS, "formal/repair.py:check", "formal/keyed.py:certify"])
+        self.assertEqual(sites.pop("formal/keyed.py"), 1)
         self.assertEqual(sites.pop("formal/repair.py"), 1)
         self.assertEqual(sum(sites.values()), 37, sites)
         self.assertEqual(len(sites), 35, sites)

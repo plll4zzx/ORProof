@@ -89,6 +89,7 @@
     "checks/joint_observations.py": "ec9e80c16c69532c51728883a26c345f9f348e08ae445b197a280b91104864aa",
     "checks/joint_review.py": "707901d708e2338f4f72d188f2158955d8982b2368b00046f4ecce5a69da5cf9",
     "checks/jsp_platform.py": "7a3482cf24ccc53e87e8fc33ae41d31b4f6913d6b76be7c5be035e8acf0a4cd8",
+    "checks/keyed.py": "fe7285dcaaeca5c5816511faa50f37e689df4664b24772d40a1741e877a61658",
     "checks/layer_review.py": "3970de330bf9d4b3354a56801cec5dc3177764623b5f4a03e9fe97a75cb0cfc4",
     "checks/m1.json": "21ee0827025f6349571aacb9ba9ce712851c0c5aebf51ded73d5603a268ddd6f",
     "checks/m1.py": "4cdcebd7df46288762ac674f3b66307b4a32fc2473782eca43f51eefbe6677b0",
@@ -445,6 +446,7 @@
     "formal/ORProof/Head.lean": "8f6e2d364f23a767323047b2fe37954959a9be8f67b5336a3c7e0a9fe44e43f3",
     "formal/ORProof/Indexed.lean": "be9c5ce214b433333f2e7ace28a973df3f3039bea7cd9ab7db09f1a513f272ee",
     "formal/ORProof/Information.lean": "b3393b9d0ae5a1fc3a02e602df47b0f5146ae22d53baddf29bd54354863eab5d",
+    "formal/ORProof/Keyed.lean": "bafb9ebba175d37358f89ef81168b8205df2459bff7821ee54d5911026ed0d9f",
     "formal/ORProof/Knapsack.lean": "83d033c3b0916f198498bd654d0d3f9fe2a72df228b2828d8cb2617a1bf96344",
     "formal/ORProof/KnapsackLoop.lean": "afdcb2c1f6716e3537aae6e79bbe64bc6d304db58f65f93ce1628ed0a81d6dee",
     "formal/ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
@@ -517,6 +519,7 @@
     "formal/instances.py": "fac83ead5a81ae9043466a6576609c845fa1090f5336af27b59f834f06a9dc3d",
     "formal/isolated.py": "848be81cee3cef44b3eca64564d5eae0b3f5e3c88d0e3d415917506837adf44e",
     "formal/kernel.py": "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3",
+    "formal/keyed.py": "c6e38c3699b9e299d346cfd1b4b0cd5d24dae1b500a009b164065d80b3de2a00",
     "formal/lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
     "formal/lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
     "formal/lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
@@ -746,7 +749,7 @@
     "tests/test_analysis_bounds.py": "c3c1c3618bea956b757e7657b28013955c4c3574d14f3d7bbe88aa2016b6dbde",
     "tests/test_audit.py": "f1c72fb5b56539f683ecf2991945ad821598f5cfe157f1e9c4c5ce04e90423b8",
     "tests/test_backend.py": "c5595e9bab217d7fac60c6aeef68fcb475e269c6cd43845cbfff0ab51bd27ce8",
-    "tests/test_backend_gate.py": "20d2701b0b0de4e257c15baae1bfd036cefa853701e2453837347aa34bb2e689",
+    "tests/test_backend_gate.py": "0152d3130cd7aa7cc2d5c0e803b31fd4cf42e2533043319303ddbb0817936bd8",
     "tests/test_box_exchange.py": "41aebc1e7245aca90b6a62087bc0d767d4ed8b0f98dc8a0b63c6e5feb8827355",
     "tests/test_box_search.py": "ce90ffb5c9fed548fa8e669631cd34b6d50708cabbec40b00993f431ec2c2801",
     "tests/test_branch_agent.py": "515627c85421e88940314c20ec93a947da472e0845cfa3a64638f1a89a3b4b1f",
@@ -785,6 +788,7 @@
     "tests/test_instances.py": "af1bcae7091db34790f5a1137c6eb05cf4150c746ec694f1aeeba3084e7ea22d",
     "tests/test_intent.py": "ee9f3fcf8611d43408093ac9fbfe48bd080d8edc02363db4db47793e9829cc96",
     "tests/test_investigation.py": "37ba960939046717cdf113ba06401c80086d92ff77c9fa44920c04848270ef99",
+    "tests/test_keyed.py": "d81a554a2e5c284358317364a8eda25c9e6c0d793c1b7117b1aef5be44881564",
     "tests/test_knapsack_proof.py": "1bde56be0496afb3e2c0663c1c0032be3ae0b9fdf848c989d0c1cff01a9feb1d",
     "tests/test_knowledge.py": "7aec3c9755850dc556e4d3e59b2ad5fcbaaece53169dcfd8b22bd58c6cffe22e",
     "tests/test_lemma_withdrawal.py": "ad21cf6c53ef8f9d70556b3bc87608997878c54ce31280f93bfe1888fb89348e",
@@ -847,6 +851,6 @@
     "tests/test_vector_order.py": "3a0989347cfd6f1ed97c7324c98636dd7bdad576215a650d0a88c6ee69c47d20",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0",
+  "id": "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad",
   "schema": "orproof.freeze.v1"
 }
