@@ -7,7 +7,7 @@ import sys
 
 from core.math import Diagnostic, canonical, load
 from core.synthesis.evaluation import Experiment, validate
-from core.synthesis.rounds import Round
+from core.synthesis.rounds import Round, SingleOpenRound
 from frontends.analysis import inputs
 from frontends.synthesize import DEFAULTS, prove
 from library.schedule_search import schedule_queue, schedule_space
@@ -50,6 +50,13 @@ def experiment(task, training, seed, patches, policy):
 
 
 def inspect(args):
+    if args.single_open and args.full:
+        raise Diagnostic("E_SCOPE", "/full", "single-open summary without input values", "full")
+    if args.single_open and args.action in ("manifest", "run"):
+        raise Diagnostic("E_SCOPE", "/stage", "separate freeze and evaluation", args.action)
+    pinned = args.single_open and args.action in ("evaluate", "replay", "audit")
+    if (args.expect is not None) != pinned or (args.action == "audit" and not args.single_open):
+        raise Diagnostic("E_SCOPE", "/pin", "pin for single-open evaluate, replay or audit", "invalid")
     task, training = inputs(args.problem, args.contract, args.analysis, args.data or DEFAULTS)
     if args.action == "manifest":
         raw = load(args.held_out)
@@ -63,19 +70,23 @@ def inspect(args):
     plan = experiment(task, training, load(args.seed), [load(p) for p in paths], load(args.policy))
     if args.db is None:
         Path(".tools").mkdir(exist_ok=True)
-    session = Round(args.db or ".tools/selection.sqlite", args.round, plan)
+    protocol = SingleOpenRound if args.single_open else Round
+    options = dict(expected=args.expect) if pinned else {}
+    session = protocol(args.db or ".tools/selection.sqlite", args.round, plan)
 
     def held_out():
         return load(args.held_out)
 
+    if args.action == "audit":
+        return session.audit(**options)
     if args.action == "run":
         report = session.start(held_out)
     elif args.action == "freeze":
         report = session.start()
     elif args.action == "evaluate":
-        report = session.evaluate(held_out)
+        report = session.evaluate(held_out, **options)
     else:
-        report = session.replay()
+        report = session.replay(**options)
     if args.emit_program:
         selected = report["freeze"]["selected"]
         if report["status"] != "evaluated" or len(selected) != 1:
@@ -88,6 +99,8 @@ def inspect(args):
                                       "ranking", "scores", "class_infeasibility")}
     summary["expansions"] = {row["revision"]["id"]: row["expansion"]["status"]
                              for row in frozen["checkpoint"]["records"] if row["expansion"]}
+    if args.single_open:
+        summary.update({key: report[key] for key in ("pin", "protocol", "independent_access")})
     if outcome:
         summary["held_out"] = {k: dict(status=r["status"], metrics=r.get("metrics"))
                                for k, r in outcome["results"].items()}
@@ -96,7 +109,9 @@ def inspect(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("manifest", "freeze", "run", "evaluate", "replay"))
+    parser.add_argument("action", choices=("manifest", "freeze", "run", "evaluate", "replay", "audit"))
+    parser.add_argument("--single-open", action="store_true", help="spend the round before reading held-out data")
+    parser.add_argument("--expect", help="separately retained single-open selection pin")
     parser.add_argument("--round", help="Unique name within the host ledger")
     parser.add_argument("--db", help="Host SQLite ledger, default .tools/selection.sqlite")
     parser.add_argument("--policy", default=EXAMPLES/"evaluation.json")

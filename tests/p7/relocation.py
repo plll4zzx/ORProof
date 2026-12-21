@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
+CURRENT = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
+COST_PIN = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
 ORDER_PIN = "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
 VECTOR_DOMAIN_PIN = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
 DOMAIN_PIN = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
@@ -133,7 +134,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4ca2c51f99bb6a7887aea8bc6ab036df7ef01af3cecd7ef8b988fb7ef620c7d1"
+    "98992bf709b6a5ee5523fbf1fee2598fa2c2e0bfcc2ce59cac6305f71e2eaf86"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1749,8 +1750,33 @@ COST_SOURCES = {
 }
 
 
-def order_inventory(files):
+SINGLE_OPEN_SOURCES = {
+    "tests/test_single_open.py": "db3b46047b562cfb8f84012df458a121584be1f96ffafb8435648f96ae9919e0"
+}
+SINGLE_OPEN_EDITS = {
+    "core/synthesis/rounds.py": [
+        "b9e1d17313ec938efdd32cf27d3a697e52400fdee57161484b3970dfd4ef1854",
+        "2537f9f816ba7be44f0a69541e108a359d56fd27eab1616a251efe0d2cd3def5"
+    ],
+    "frontends/select.py": [
+        "2dab89b97f96b6388e4fbf70ab396968f385ff82abeb3772042e646d7472ecc8",
+        "a182e3f24211ccb6c9b73212aecb2e1648d47ec1c1310b4e1cdb7ac68d184459"
+    ]
+}
+
+
+def cost_inventory(files):
     previous = dict(files)
+    for name, expected in SINGLE_OPEN_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/single-open/"+name, "missing or changed evaluation test")
+    for name, (old, current) in SINGLE_OPEN_EDITS.items():
+        require(previous.get(name) == current, "/single-open/"+name, "unreviewed selection host change")
+        previous[name] = old
+    return previous
+
+
+def order_inventory(files):
+    previous = cost_inventory(files)
     for name, expected in COST_SOURCES.items():
         require(previous.pop(name, None) == expected, "/task-cost/"+name, "missing or changed cost source")
     return previous

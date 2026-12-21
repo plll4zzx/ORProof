@@ -727,9 +727,18 @@ python -B -m unittest tests.test_vector_order tests.mathlib_order tests.test_p7_
 
 ## 66. 增量和冷启动的资源观测
 
-[资源观测清单](../../checks/p7.lock.json)保护 774 项。相对[极值复核清单](../../tests/p7/p7-vector-order.lock.json)新增[对照入口](../../checks/task_cost.py)和[观测测试](../../tests/test_task_cost.py)。[迁移核对](../../tests/p7/relocation.py)要求两处新增内容匹配后才能还原旧清单。未改变程序和证明缓存逻辑。按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)生成新报告，执行成本不进入证明身份。
+[资源观测清单](../../tests/p7/p7-task-cost.lock.json)保护 774 项。相对[极值复核清单](../../tests/p7/p7-vector-order.lock.json)新增[对照入口](../../checks/task_cost.py)和[观测测试](../../tests/test_task_cost.py)。[迁移核对](../../tests/p7/relocation.py)要求两处新增内容匹配后才能还原旧清单。未改变程序和证明缓存逻辑。按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)生成新报告，执行成本不进入证明身份。
 
 ```powershell
 python -B -m checks.freeze --expect 995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651
 python -B -m unittest tests.test_task_cost tests.test_p7_relocation
+```
+
+## 67. 单次读取留出输入
+
+[单次读取清单](../../checks/p7.lock.json)保护 775 项。相对[资源观测清单](../../tests/p7/p7-task-cost.lock.json)修改了[轮次管理](../../core/synthesis/rounds.py)和[选型入口](../../frontends/select.py)，新增[并发和失败测试](../../tests/test_single_open.py)。[迁移核对](../../tests/p7/relocation.py)逐项验证新增文件和两处修订，只有精确匹配才能还原前一版。原公开样本仍按原协议重放，不能用它读取[单次评价](../guides/commands.md#224-冻结选型与留出评价)的轮次。
+
+```powershell
+python -B -m checks.freeze --expect bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89
+python -B -m unittest tests.test_single_open tests.test_selection tests.test_p7_relocation
 ```

@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651
+python -B -m checks.freeze --expect bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -207,6 +207,18 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.24 冻结选型与留出评价
 
 [选型与重放指南](../legacy/p5/selection.md)在满足同一双机调度保证的两个版本间比较完工时间和读取次数，冻结入选版本后执行一次留出评价，并核对归档证据。
+
+**在首次读取前锁定轮次。** 下列演练使用公开样本。先运行第一条命令，另存选型摘要 `pin`。将示例变量改为该摘要后继续。每次演练选一个新轮次，保留已有台账。
+
+```powershell
+python -B -m frontends.select freeze --single-open --round demo01
+$pin = "独立保存的选型摘要"
+python -B -m frontends.select evaluate --single-open --round demo01 --expect $pin
+python -B -m frontends.select audit --single-open --round demo01 --expect $pin
+python -B -m frontends.select replay --single-open --round demo01 --expect $pin
+```
+
+仅 `evaluate` 通过 `--held-out` 加载留出数据。进入 `opening` 后即消耗本轮机会。失败或中断后用 `audit` 核对阶段，禁止重新读取。成功后 `replay` 从台账中的输入重算结果。数据库含成功评价的输入，须由评估者控制访问。该模式禁用 `manifest`、`run` 和 `--full`。更换数据库或轮次不会自动继承限制，独立评估仍需另行登记全部尝试和访问记录。
 
 ### 2.25 联合搜索与原问题复验
 
@@ -836,10 +848,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#66-增量和冷启动的资源观测)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#67-单次读取留出输入)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
+$pin = "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
