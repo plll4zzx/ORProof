@@ -1,0 +1,95 @@
+{
+  "acceptance": "open",
+  "checker": "ac0f682acb2a01b383f96f5e8b29665c3d6e412456e386f07690900e46645756",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S21",
+  "cpu_ns": 51259300,
+  "effects": {
+    "databases": 0,
+    "external_calls": 0,
+    "writes": 0
+  },
+  "policy": "e7804bcadc1f26f23086a2fc5c654d0256571b4a870157333e89f4008bec650f",
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "rows": {
+    "pack": {
+      "authorized": true,
+      "denials": {
+        "actor": "actor",
+        "before": "window",
+        "changed": "binding",
+        "duplicate": "fields",
+        "expired": "window",
+        "extra": "fields",
+        "grant": "purpose",
+        "omit0": "fields",
+        "omit1": "fields",
+        "omit2": "fields",
+        "omit3": "fields",
+        "owner": "source",
+        "purpose": "purpose",
+        "request": "request",
+        "revoked": "case",
+        "source": "source"
+      },
+      "fields": [
+        "/capacity",
+        "/n",
+        "/v/*",
+        "/w/*"
+      ],
+      "files": 6,
+      "grant": [
+        "/capacity",
+        "/n",
+        "/v/*",
+        "/w/*"
+      ],
+      "recovered": true
+    },
+    "schedule": {
+      "authorized": true,
+      "denials": {
+        "actor": "actor",
+        "before": "window",
+        "changed": "binding",
+        "duplicate": "fields",
+        "expired": "window",
+        "extra": "fields",
+        "grant": "purpose",
+        "omit0": "fields",
+        "omit1": "fields",
+        "owner": "source",
+        "purpose": "purpose",
+        "request": "request",
+        "revoked": "case",
+        "source": "source"
+      },
+      "fields": [
+        "/n",
+        "/p/*"
+      ],
+      "files": 6,
+      "grant": [
+        "/n",
+        "/p/*"
+      ],
+      "recovered": true
+    }
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "M1 \u5408\u6210\u8c03\u5ea6\u4e0e\u80cc\u5305\u5b9e\u4f8b\u7684\u6388\u6743\u3001\u5b57\u6bb5\u6e05\u5355\u548c\u8f93\u5165\u5feb\u7167\uff0c\u4ec5\u6838\u9a8c\u7528\u9014",
+  "tests": {
+    "tests.guarded_linux.LinuxGuard.test_data_links_drift_and_extra_fields": "passed",
+    "tests.test_guarded.Admission.test_grant_scope_and_dates": "passed"
+  },
+  "timestamp": "2026-12-21T14:59:55.448326+00:00",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

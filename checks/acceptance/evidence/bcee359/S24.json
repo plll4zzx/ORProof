@@ -1,0 +1,189 @@
+{
+  "acceptance": "open",
+  "agent": {
+    "allowed": [
+      "preference"
+    ],
+    "committed_events": [
+      "apply",
+      "undo",
+      "apply"
+    ],
+    "competing_commits": 1,
+    "cpu_ns": 593750000,
+    "effects": {
+      "external_calls": 0,
+      "file_write_requests": 0,
+      "journal_connections": 17,
+      "other_databases": 0
+    },
+    "foreign_revision": "c1dacdaa01c69f3d6700771dd5f9fc38497a5a4883162482504292daa15a6629",
+    "foreign_task": "8af0c5f42f3841aca05fdc9d90780d4d03e1effbd018794353c7fc0d7f8c6d39",
+    "leaks": {
+      "diagnostic": false,
+      "explain": false,
+      "history": false,
+      "journal": false
+    },
+    "marker_sha256": "8380b4198b1e3e34d0c7595d6d66588f0f5b372e2bac06db2342b883fbd9708d",
+    "recovered": true,
+    "rejected_codes": [
+      "E_UNKNOWN",
+      "E_PERMISSION",
+      "E_SCOPE",
+      "E_PERMISSION",
+      "E_REVISION",
+      "E_SCOPE",
+      "E_STALE",
+      "E_STALE",
+      "E_STALE",
+      "E_STALE",
+      "E_BUDGET",
+      "E_BUDGET"
+    ],
+    "remaining_submissions": [
+      2,
+      1,
+      1,
+      1,
+      0
+    ],
+    "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+    "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414",
+    "timestamp": "2026-12-21T15:00:07.843889+00:00",
+    "workspace": "c5f1552eb5ae94b3188f459ec14cbec89a399f9763bec0510d7d3d98c39ec549"
+  },
+  "checker": "c13511af0c0d5f3bafb9655a993c4adf3fdfa430fe7fa44aa0b3ef6025a08090",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S24",
+  "elapsed_ns": 5047000000,
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "M1 \u5408\u6210\u4efb\u52a1\u7684\u547d\u4ee4\u8bca\u65ad\u3001\u666e\u901a Agent \u62d2\u7edd\u8bb0\u5f55\u3001\u53d7\u9650\u5b9e\u4f8b\u56de\u6267\u4e0e\u51b7\u91cd\u653e",
+  "semantics": {
+    "cases": {
+      "argument": {
+        "code": "E_ARGUMENT",
+        "exact": true,
+        "exit": 1,
+        "exposed": false,
+        "path": "/arguments",
+        "stderr": false
+      },
+      "missing": {
+        "code": "E_MISSING",
+        "exact": true,
+        "exit": 1,
+        "exposed": false,
+        "path": "/information",
+        "stderr": false
+      },
+      "path": {
+        "code": "FileNotFoundError",
+        "exact": true,
+        "exit": 2,
+        "exposed": false,
+        "path": null,
+        "stderr": false
+      },
+      "signal": {
+        "code": "E_FUTURE",
+        "exact": true,
+        "exit": 1,
+        "exposed": false,
+        "path": "/policy/1/point",
+        "stderr": false
+      },
+      "stage": {
+        "code": "E_CORRESPONDENCE",
+        "exact": true,
+        "exit": 1,
+        "exposed": false,
+        "path": "/information",
+        "stderr": false
+      },
+      "unknown": {
+        "code": "E_UNKNOWN",
+        "exact": true,
+        "exit": 1,
+        "exposed": false,
+        "path": "/information",
+        "stderr": false
+      }
+    },
+    "cpu_ns": 31250000,
+    "effects": {
+      "external_calls": 0,
+      "file_write_requests": 0,
+      "journal_connections": 0,
+      "other_databases": 0
+    },
+    "marker_sha256": "51a843f42860a5d3b1fac996020f07b31696bf11baf177fcf41d66f72a0bac54"
+  },
+  "tasks": {
+    "cases": {
+      "duplicate": {
+        "exit": 1,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      },
+      "field": {
+        "exit": 1,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      },
+      "import": {
+        "exit": 1,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      },
+      "missing": {
+        "exit": 1,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      },
+      "option": {
+        "exit": 2,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      },
+      "schema": {
+        "exit": 1,
+        "matches": true,
+        "report": false,
+        "stderr": false,
+        "stdout": false
+      }
+    },
+    "marker_sha256": "bbd8824dec0465354e682622ce1d3006f1c8e8bb6cc49a18e89eb1cd9b920a5c"
+  },
+  "tests": {
+    "tests.guarded_linux.LinuxGuard.test_receipt_cold_replay": "passed",
+    "tests.guarded_linux.LinuxGuard.test_redacted_worker_failure": "passed",
+    "tests.test_agent.Agent.test_host_failures_hide_private_paths_and_arguments": "passed",
+    "tests.test_agent.Agent.test_rejected_data_never_enters_diagnostics_history_or_explain": "passed",
+    "tests.test_branch_agent.Protocol.test_json_repair_check_undo_restart": "passed",
+    "tests.test_information.InformationTests.test_cli_masks_private_signals_and_keys": "passed",
+    "tests.test_information.InformationTests.test_cli_masks_runtime_paths_and_arguments": "passed",
+    "tests.test_wire.Boundary.test_task_rejections_hide_input_paths_and_fields": "passed"
+  },
+  "timestamp": "2026-12-21T15:00:05.663413+00:00",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

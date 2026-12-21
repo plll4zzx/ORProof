@@ -1,0 +1,331 @@
+{
+  "acceptance": "open",
+  "checker": "fc325dfc6307a217c4ef3e7dddd89a875641d197a9a3e0f5be3c54a349609e88",
+  "command": "python -B -X utf8 -m checks.suite_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "control": "S08",
+  "cpu_ns": 156250000,
+  "effects": {
+    "external_calls": 0,
+    "file_write_requests": 0,
+    "journal_connections": 0,
+    "other_databases": 0
+  },
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "rows": {
+    "AB": {
+      "independent": 0,
+      "negative": [
+        "E_CORRESPONDENCE/quantifier",
+        "E_CORRESPONDENCE/information/scenarios"
+      ],
+      "positive": [
+        {
+          "accepted": [],
+          "earliest": 2,
+          "feasible": false,
+          "hidden": false,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 0
+        },
+        {
+          "accepted": [],
+          "earliest": 2,
+          "feasible": false,
+          "hidden": false,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 1
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                1
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2,
+                1,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 2,
+          "feasible": true,
+          "hidden": false,
+          "refused": [],
+          "release": "withheld",
+          "stage": 2
+        },
+        {
+          "accepted": [],
+          "earliest": null,
+          "feasible": false,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 0
+        },
+        {
+          "accepted": [],
+          "earliest": null,
+          "feasible": false,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 1
+        },
+        {
+          "accepted": [],
+          "earliest": null,
+          "feasible": false,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 2
+        }
+      ]
+    },
+    "BC": {
+      "independent": 1,
+      "negative": [
+        "E_CORRESPONDENCE/quantifier",
+        "E_CORRESPONDENCE/information/scenarios"
+      ],
+      "positive": [
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": false,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 0
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": false,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 1
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                1,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": false,
+          "refused": [],
+          "release": "withheld",
+          "stage": 2
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 0
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 1
+        },
+        {
+          "accepted": [
+            [
+              [
+                2,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0
+              ]
+            ]
+          ],
+          "earliest": 0,
+          "feasible": true,
+          "hidden": true,
+          "refused": [
+            "E_FUTURE/policy/1/point",
+            "E_FUTURE/policy/1/point"
+          ],
+          "release": "withheld",
+          "stage": 2
+        }
+      ]
+    }
+  },
+  "schema": "orproof.m1-suite-review.v1",
+  "scope": "B14 \u5355\u6b21\u51b3\u7b56\uff0c\u4e24\u4e2a\u60c5\u666f\u3001\u4e24\u8f6e\u4fe1\u53f7\u548c\u4e09\u4e2a\u51b3\u7b56\u65f6\u70b9",
+  "sources": {
+    "AB": "606f3a0ba0783aae9452cd2f2313323d3366a68000f53e09687455a5e21c1063",
+    "BC": "3f44c16f725581d123d82caa340a5f522a5210b49e4c5b81d4b777c011239233"
+  },
+  "tests": {
+    "tests.test_information.InformationTests.test_closed_schema_and_limits": "passed",
+    "tests.test_information.InformationTests.test_exact_scenarios_and_quantifier": "passed",
+    "tests.test_information.InformationTests.test_last_signal_and_exact_replay": "passed",
+    "tests.test_information.InformationTests.test_lean_rejects_future_and_false_cutoff": "passed",
+    "tests.test_information.InformationTests.test_never_distinguished": "passed",
+    "tests.test_information.InformationTests.test_reject_future_and_invalid_points": "passed",
+    "tests.test_information.InformationTests.test_stage_zero_with_common_decision": "passed",
+    "tests.test_recourse.RecourseTests.test_against_exhaustive_binary_policies": "passed",
+    "tests.test_recourse.RecourseTests.test_early_commitment_rules_out_every_policy": "passed",
+    "tests.test_recourse.RecourseTests.test_invalid_capabilities_and_unbound_programs": "passed",
+    "tests.test_recourse.RecourseTests.test_inventory_synthesis_and_cli_submission": "passed",
+    "tests.test_recourse.RecourseTests.test_lean_rechecks_trace_and_infeasibility": "passed",
+    "tests.test_recourse.RecourseTests.test_lean_rejects_hidden_future_read": "passed",
+    "tests.test_recourse.RecourseTests.test_reject_future_even_when_unused_or_output_unchanged": "passed",
+    "tests.test_semantics.KernelCorrespondence.test_shared_decision": "passed"
+  },
+  "timestamp": "2026-12-21T14:59:51.555558+00:00",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

@@ -5,8 +5,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import audit_review, input_ledger, input_review
+from . import audit_review, input_ledger, input_review, suite_review
 from .acceptance import candidate, decision, migration
+
+
+COMBINED = "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452"
+CONTROLS = {
+    "S06": "e734ebcaaa682e44a9afb5812f844761f9de054816e81a84b85aceaaf6408511",
+    "S08": "f318faafce0a16b42f0f0f43775bb726ece792eb6c104b3d209a5b8cf8f49a56",
+    "S21": "af7abdb1d5167d80e378c7ff75eb7d7b57d06fe97c782f23db1e9922ab074b96",
+    "S24": "5e81dbf1fe4717bdabff7507e0a0a44ed5d993bde9a3f8734cf6d5bbad5e356b"
+}
 
 
 class InputReview(unittest.TestCase):
@@ -145,3 +154,49 @@ class InputReview(unittest.TestCase):
                     changed = deepcopy(self.data)
                     changed["rows"][key][label]["actual"][field] = None
                     self.assertEqual(input_review.status(changed,key,self.names),"FAILED")
+
+    def test_suite_controls_require_matching_merged_receipt(self):
+        base = candidate.EVIDENCE/"bcee359"
+        path = base/"inputs.json"
+        pin = "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a"
+        audit = (base/"audit.json","58834b8a1fce1aba485a732193a3ccd17b99263ef5348095ba589fbd7bfb900a")
+        sheet = deepcopy(self.sheet)
+        sheet["binding"].update(commit=migration.CLIENT_FIX,version=decision._read(path,pin)["version"],
+                                receipt=COMBINED)
+        suite = [(k,base/(k+".json"),v) for k,v in CONTROLS.items()]
+        result = input_ledger.populate(sheet,path,pin,base,audit=audit,suite=suite)
+        self.assertEqual({k for k,v in result["items"].items() if v["status"]=="PASSED"},
+                         {"S06","S08","S13","S16","S21","S24","S35"})
+        self.assertIsNone(result["binding"]["regression"])
+        for duplicate in (suite[:1]*2,[("S08",suite[0][1],suite[0][2])]):
+            with self.assertRaisesRegex(ValueError,"wrong suite"):
+                input_ledger.populate(sheet,path,pin,base,suite=duplicate)
+        sheet["binding"]["receipt"] = "0"*64
+        with self.assertRaisesRegex(ValueError,"scope"):
+            input_ledger.populate(sheet,path,pin,base,suite=suite)
+
+    def test_suite_tampering_is_rejected(self):
+        base = candidate.EVIDENCE/"bcee359"
+        tree = migration._read(migration.CLIENT_FIX)
+        tests = json.loads(tree["checks/m1.json"])["safety"]
+        edits = {
+            "S06":[lambda r:r["rows"]["AB"]["negative"].pop(),
+                   lambda r:r["rows"]["BC"]["independent"]["rules"][1].pop()],
+            "S08":[lambda r:r["rows"]["AB"]["positive"][1].update(feasible=True),
+                   lambda r:r["rows"]["BC"].update(independent=0)],
+            "S21":[lambda r:r["rows"]["pack"]["denials"].update(expired="accepted"),
+                   lambda r:r["rows"]["schedule"]["fields"].append("/extra"),
+                   lambda r:r["effects"].update(writes=1)],
+            "S24":[lambda r:r["semantics"]["cases"]["signal"].update(exposed=True),
+                   lambda r:r["agent"]["leaks"].update(journal=True),
+                   lambda r:r["tasks"]["cases"]["field"].update(report=True),
+                   lambda r:r["agent"].update(recovered=False)]}
+        for key,pin in CONTROLS.items():
+            original = decision._read(base/(key+".json"),pin)
+            binding = dict(commit=migration.CLIENT_FIX,version=original["version"],receipt=COMBINED)
+            for edit in edits[key]+[lambda r:r["tests"].popitem(),lambda r:r.update(checker="0"*64),
+                                    lambda r:r.update(commit=migration.TASK_FIX)]:
+                row = deepcopy(original)
+                edit(row)
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    suite_review.verify(key,row,binding,tests[key])

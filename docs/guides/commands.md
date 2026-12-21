@@ -1127,6 +1127,37 @@ python -B -X utf8 -m checks.audit_review --client-repair --output .tools/audit-b
 python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-bcee359.json $env:ORPROOF_AUDIT_REVIEW_SHA256 --output .tools/partial-audit-bcee359.json
 ```
 
+#### 2.64.6 复核规则、信息时点与数据安全
+
+在 `review/m1-bcee359` 分支执行。先按第 2.64.3 节取得 `bcee359` 的两份运行记录、合并记录与运行端输出的合并摘要。[专项入口](../../checks/suite_review.py)先在候选副本中重建合并结果，再为每项独立检查提取一份干净源码。输出目录须尚未存在。Windows 上的 S21 使用 WSL 的 Ubuntu 和系统 Python 读取真实目录句柄，无须启动 Lean。其余三项可用 `--only S06 S08 S24` 单独复核。
+
+```powershell
+python -B -X utf8 -m checks.suite_review --suite .tools/suite-bcee359 $env:ORPROOF_COMBINE_DIGEST --output .tools/controls-bcee359
+```
+
+| 要求 | 复核范围 |
+| --- | --- |
+| **S06** | 在两份排程模型中逐处删除硬规则，同时重新编译并更新源摘要，检查宿主清单能否识别遗漏 |
+| **S08** | 对照能区分与始终不能区分的信号，独立枚举各时点允许采用的行动组合 |
+| **S21** | 核对调度和背包的来源、用途、时间窗、实例字段与新请求的撤权效果 |
+| **S24** | 检查语义命令、任务命令、工作区与日志的拒绝输出，核对同版受限回执冷重放用例 |
+
+分别保管每项成功输出的 `sha256`。使用同一合并回执生成第 2.64.4 节的空白模板。下列命令从空白模板写入七项复核记录。未核对的条目保持原状。S11、S15 由主入口在复核时独立执行。若只取得部分专项凭据，仅传入对应的 `--suite-review` 参数。
+
+```powershell
+$controls = @(
+  '--suite-review', 'S06', '.tools/controls-bcee359/S06.json', $env:ORPROOF_S06_SHA256,
+  '--suite-review', 'S08', '.tools/controls-bcee359/S08.json', $env:ORPROOF_S08_SHA256,
+  '--suite-review', 'S21', '.tools/controls-bcee359/S21.json', $env:ORPROOF_S21_SHA256,
+  '--suite-review', 'S24', '.tools/controls-bcee359/S24.json', $env:ORPROOF_S24_SHA256
+)
+python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-bcee359.json $env:ORPROOF_AUDIT_REVIEW_SHA256 @controls --output .tools/review-bcee359.json
+```
+
+填表程序输出 `partial_sha256` 和 `acceptance=open`。可以把这个摘要和刚生成的文件交给 `inspect M1` 的 `--review` 参数，检查仍然缺少哪些记录。回归尚未完成时，预览用的模板和检查命令均省略 `@audit`。正式复核需按第 2.64.2 节重新生成绑定完整回归的模板，由复核者独立交付最终摘要。
+
+登记测试和额外观察分开计量。同一项里的多个观察共享一次运行成本。新请求撤权不证明正在执行的任务可被中断。独立枚举只覆盖登记的有限实例。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。

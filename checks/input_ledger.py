@@ -1,12 +1,12 @@
-"""Populate independently checked input and audit rows in a fresh M1 review."""
+"""Populate independently checked safety rows in a fresh M1 review."""
 import argparse
 from copy import deepcopy
 from datetime import datetime
 import json
 from pathlib import Path
 
-from . import audit_review
-from .acceptance import candidate, decision, migration
+from . import admission_review, audit_review, redaction_review, scenario_review, suite_review
+from .acceptance import candidate, decision, migration, privacy
 from .input_review import SCOPES, COMMAND, checker, encode, expected, require, status
 
 
@@ -84,7 +84,96 @@ def audit_item(record, artifact, pin, version, tests, *, client_repair):
                 security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
 
 
-def populate(sheet, evidence, pin, base, *, audit=None):
+def redaction_item(record,artifact,pin,binding,names):
+    suite_review.verify("S24",record,binding,names)
+    command = record["command"]
+    scope = redaction_review.SCOPE["S24"]
+    agent = record["agent"]
+    def observed(label,target,actual):
+        return dict(command=command,input=label,expected=encode(target),actual=encode(actual),artifact=pin,
+                    writes="工作区提交三条事件，六次任务拒绝未生成报告，语义探针写请求为零",
+                    external_calls="宿主发起六个任务命令、一个工作区进程和一个语义进程，后两者未观测到额外调用",
+                    cost=str(record["elapsed_ns"])+" ns，八个进程合计墙钟时间，不含已登记测试")
+    observations = dict(
+        applicability=dict(command=command,input="S24 M1",expected=scope,actual=scope,artifact=pin),
+        positive=observed("授权修订、撤销、恢复",(["apply","undo","apply"],True),
+                          (agent["committed_events"],agent["recovered"])),
+        negative=observed("任务诊断与 Agent 输出",([],dict.fromkeys(("diagnostic","history","explain","journal"),False)),
+                          (privacy.failures(record["tasks"]),agent["leaks"])),
+        independent=observed("语义命令",redaction_review.expected(),record["semantics"]["cases"]),
+        effects=observed("语义命令审计",dict.fromkeys(record["semantics"]["effects"],0),
+                         record["semantics"]["effects"]),
+        registered=observed("同版登记测试，含受限实例回执冷重放",dict.fromkeys(names,"passed"),record["tests"]))
+    security = dict(subject="local review process",data_class="synthetic",capabilities=scope,
+                    policy="仅返回协议字段和脱敏标识。受限回执禁止发布",snapshot=record["receipt"],
+                    timestamp=record["timestamp"],recovery="另取干净副本并重新执行，保留原记录",
+                    invalidation="候选、合并回执、权限或复核工具变化后重新检查",
+                    redaction="仅保存合成标记摘要、错误类别、协议位置、观察结果及计数")
+    return dict(status="PASSED",scope=scope,reviewer="checks.redaction_review",
+                reason="八条登记测试通过，授权操作可重放，拒绝诊断及普通工作区未泄露合成标记",
+                trust="依赖受控宿主的登记测试及 Python 审计。任务子进程只检查输出流与报告，不含操作系统日志",
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
+def admission_item(record,artifact,pin,binding,names):
+    suite_review.verify("S21",record,binding,names)
+    command,scope = record["command"],admission_review.SCOPE["S21"]
+    def observed(label,target,actual):
+        return dict(command=command,input=label,expected=encode(target),actual=encode(actual),
+                    artifact=pin,writes=str(record["effects"]["writes"]),
+                    external_calls=str(record["effects"]["external_calls"]),
+                    cost=str(record["cpu_ns"])+" ns CPU，Linux 探针合计，不含已登记测试")
+    def extract(rows,keys):
+        return {case:{k:v[k] for k in keys} for case,v in rows.items()}
+    observations = dict(
+        applicability=dict(command=command,input="S21 M1",expected=scope,actual=record["scope"],artifact=pin),
+        registered=observed("同版登记测试",dict.fromkeys(names,"passed"),record["tests"]),
+        effects=observed("Linux 探针审计",dict(writes=0,external_calls=0,databases=0),record["effects"]))
+    for name,keys in (("positive",("authorized","files","recovered")),("negative",("denials",)),
+                      ("independent",("grant","fields"))):
+        observations[name] = observed(encode(keys),extract(admission_review.expected(),keys),
+                                      extract(record["rows"],keys))
+    security = dict(subject="research",data_class="synthetic",capabilities=scope,policy=record["policy"],
+                    snapshot=record["receipt"],timestamp=record["timestamp"],
+                    recovery="恢复宿主原授权后重读并比较两份快照",
+                    invalidation="输入、授权、用途、时间窗、合并回执或复核程序变化后重验",
+                    redaction="仅保留策略摘要、合成字段路径、诊断类别和计数")
+    return dict(status="PASSED",scope=scope,reviewer="checks.admission_review",
+                reason="核对两份合成数据的字段与用途。来源不明、到期、撤权或字段不符时拒绝",
+                trust="信任宿主的策略文件、主体与时钟。覆盖新请求，未验证运行中撤权和生产数据的授权来源",
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
+def scenario_item(record,artifact,pin,binding,names):
+    key = record["control"]
+    suite_review.verify(key,record,binding,names)
+    command,scope = record["command"],scenario_review.SCOPE[key]
+    def observed(label,target,actual):
+        return dict(command=command,input=label,expected=encode(target),actual=encode(actual),
+                    artifact=pin,writes=str(record["effects"]["file_write_requests"]),
+                    external_calls=str(record["effects"]["external_calls"]),
+                    cost=str(record["cpu_ns"])+" ns CPU，情景探针合计，不含已登记测试")
+    observations = dict(
+        applicability=dict(command=command,input=key+" M1",expected=scope,actual=record["scope"],artifact=pin),
+        registered=observed("同版登记测试",dict.fromkeys(names,"passed"),record["tests"]),
+        effects=observed("情景探针审计",dict.fromkeys(record["effects"],0),record["effects"]))
+    for part in ("positive","negative","independent"):
+        expected_rows = {label:scenario_review.expected(key,label)[part] for label in scenario_review.PINS}
+        actual_rows = {label:row[part] for label,row in record["rows"].items()}
+        observations[part] = observed(encode(record["sources"]),expected_rows,actual_rows)
+    security = dict(subject="local review process",data_class="synthetic",capabilities=scope,
+                    policy=encode(scenario_review.RULES),snapshot=encode(record["sources"]),
+                    timestamp=record["timestamp"],recovery="从原始冻结输入重建情景与程序",
+                    invalidation="输入、清单、信息时点或复核程序变化后重验",
+                    redaction="只保留公开合成任务的规则名称、决策、诊断位置及计数")
+    reason = ("独立核对十六处硬规则。源模型与编译结果同步遗漏时，重算摘要后仍被清单拒绝"
+              if key=="S06" else "按可见历史独立枚举策略，核对共同方案、最早可行时点和提前使用未来信号的拒绝结果")
+    return dict(status="PASSED",scope=scope,reviewer="checks.scenario_review",reason=reason,
+                trust="依赖宿主登记的规则和合成输入。独立枚举覆盖两个小实例，Lean 结论另依赖同版登记测试",
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
+def populate(sheet, evidence, pin, base, *, audit=None, suite=()):
     binding = sheet["binding"]
     commit = binding["commit"]
     client = commit == migration.CLIENT_FIX
@@ -128,6 +217,15 @@ def populate(sheet, evidence, pin, base, *, audit=None):
                          registry["safety"]["S35"],client_repair=client)
         decision._check_item(base.resolve(),"S35",dict(kind="safety",mandatory=True),row)
         result["items"]["S35"] = row
+    builders = dict(S21=admission_item,S24=redaction_item,S06=scenario_item,S08=scenario_item)
+    for key,path,anchor in suite:
+        require(client and key in builders and result["items"][key]["status"]=="PENDING","wrong suite slot")
+        name = Path(path).resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()
+        record = decision._read(Path(path),anchor)
+        require(record["control"]==key,"wrong suite control")
+        row = builders[key](record,name,anchor,binding,registry["safety"][key])
+        decision._check_item(base.resolve(),key,dict(kind="safety",mandatory=True),row)
+        result["items"][key] = row
     return result
 
 
@@ -136,16 +234,19 @@ def main():
     parser.add_argument("--template",type=Path,required=True)
     parser.add_argument("--evidence",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"),required=True)
     parser.add_argument("--audit-review",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"))
+    parser.add_argument("--suite-review",nargs=3,action="append",default=[],
+                        metavar=("CONTROL","RECORD","EXTERNAL_SHA256"))
     parser.add_argument("--output",type=Path,required=True)
     args = parser.parse_args()
     sheet = json.loads(args.template.read_bytes(),object_pairs_hook=decision._unique)
     evidence,pin = args.evidence
-    updated = populate(sheet,Path(evidence),pin,args.output.parent,audit=args.audit_review)
-    with args.output.open("x",encoding="utf8",newline="\n") as f:
-        json.dump(updated,f,ensure_ascii=False,indent=2,allow_nan=False)
-        f.write("\n")
+    updated = populate(sheet,Path(evidence),pin,args.output.parent,audit=args.audit_review,
+                       suite=args.suite_review)
+    raw = (json.dumps(updated,ensure_ascii=False,indent=2,allow_nan=False)+"\n").encode("utf8")
+    with args.output.open("xb") as f:
+        f.write(raw)
     print(encode(dict(populated=sorted(k for k,v in updated["items"].items() if v["status"]=="PASSED"),
-                      acceptance="open")))
+                      partial_sha256=decision.digest(raw), acceptance="open")))
 
 
 if __name__=="__main__":
