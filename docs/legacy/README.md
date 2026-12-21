@@ -1029,9 +1029,18 @@ python -B -m unittest tests.test_delivery_archive tests.test_delivery_link tests
 
 ## 100. 登记配对评价的跨轮接触
 
-[接触记录清单](../../checks/p7.lock.json)保护 865 项。相对[交付归档返回清单](../../tests/p7/p7-delivery-json.lock.json)新增[接触记录](../../core/synthesis/contacts.py)、[样本清单入口](../../frontends/contact_panel.py)和[跨轮测试](../../tests/test_contacts.py)，修改[配对入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)核对三项新增与一项修改。原配对协议的实现摘要保留。
+[接触记录清单](../../tests/p7/p7-contacts.lock.json)保护 865 项。相对[交付归档返回清单](../../tests/p7/p7-delivery-json.lock.json)新增[接触记录](../../core/synthesis/contacts.py)、[样本清单入口](../../frontends/contact_panel.py)和[跨轮测试](../../tests/test_contacts.py)，修改[配对入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)核对三项新增与一项修改。原配对协议的实现摘要保留。
 
 ```powershell
 python -B -m checks.freeze --expect 8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514
 python -B -m unittest tests.test_contacts tests.test_paired tests.test_metered tests.test_single_open tests.test_p7_relocation
+```
+
+## 101. 从原式复算按键读取次数
+
+[读键次数清单](../../checks/p7.lock.json)保护 866 项。相对[接触记录清单](../../tests/p7/p7-contacts.lock.json)新增[读键核验](../../formal/ORProof/KeyedVisits.lean)，修改[实例绑定](../../formal/ORProof/Keyed.lean)、[声明核对](../../formal/expected.py)、[映射入口](../../formal/keyed.py)及[测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对一项新增与四项修改，拒绝不同版本的回执。
+
+```powershell
+python -B -m checks.freeze --expect 88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c
+python -B -m unittest tests.test_keyed tests.test_expected tests.test_finite tests.test_dynamic_keys tests.test_p7_relocation
 ```

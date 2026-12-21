@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
+CURRENT = "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
+CONTACTS_PIN = "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
 DELIVERY_JSON_PIN = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
 DELIVERY_ARCHIVE_PIN = "3c0760daf7eda9177b7138d2e86c5d2798dc08ef7603a0e34f94219f578abeb2"
 OUTPUT_CLAIMS_PIN = "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
@@ -167,7 +168,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "225f061faf5745a2ef709948cd7b65ab05a66a53fefd66ddd1fd098d1d27cef8"
+    "e710951a01ab01e57e3dc22b6619ee1a88941e323d4ead375f5521edc332e686"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2230,8 +2231,41 @@ CONTACTS_EDITS = {
 }
 
 
-def delivery_json_inventory(files):
+KEY_VISITS_SOURCES = {
+    "formal/ORProof/KeyedVisits.lean": "d4d9ccb132bee98eb6acfc9cef1294a4a753dcc3a1380562cc0e0f4828cd5d54"
+}
+KEY_VISITS_EDITS = {
+    "formal/ORProof/Keyed.lean": [
+        "bafb9ebba175d37358f89ef81168b8205df2459bff7821ee54d5911026ed0d9f",
+        "df7c6a160fd83d01cc444a1be24c26ded4767b5ddb27dcf65e016f4ad06151c3"
+    ],
+    "formal/expected.py": [
+        "091607328d5231f34dfad190e0faeb09a63f18b88c95dd86fdcadfa48242a5aa",
+        "0fe4d151ddd31efcccdcd0f5b848b13dbef25ca947d87e2fdaadc5d46ee5c31a"
+    ],
+    "formal/keyed.py": [
+        "f28809bcce42da0f9eeb6071c3c987b36beef578cfa8dd632487ab11696cc2c7",
+        "8b5e3c7bd41e3094b5334c4e47311a86708820d163342e45eed889e61cbc3397"
+    ],
+    "tests/test_keyed.py": [
+        "8fe1dbbac3155f7e35e27eff555357f765e7fed17a3319dd21e6085a91c09037",
+        "c68d10339013f9bb5cac2868947f1e22f223f36137ea6fe5f7fb604cfe0e1be5"
+    ]
+}
+
+
+def contacts_inventory(files):
     previous = dict(files)
+    for name, expected in KEY_VISITS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/key_visits/"+name, "missing or changed key_visits source")
+    for name, (old, current) in KEY_VISITS_EDITS.items():
+        require(previous.get(name) == current, "/key_visits/"+name, "unreviewed key_visits change")
+        previous[name] = old
+    return previous
+
+
+def delivery_json_inventory(files):
+    previous = contacts_inventory(files)
     for name, expected in CONTACTS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/contacts/"+name, "missing or changed contacts source")
     for name, (old, current) in CONTACTS_EDITS.items():

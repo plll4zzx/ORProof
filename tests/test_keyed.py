@@ -12,7 +12,8 @@ from formal import kernel, keyed
 from tests.test_backend_gate import FAULTS, simulated
 
 ROOT = Path(__file__).resolve().parents[1]/"examples/finite"
-REQUIRED = (*keyed.AUDITS, "host_alignedData", "host_decisionBox", "host_sameObservations",
+REQUIRED = (*keyed.AUDITS, *keyed.VISITS, "host_matchingVisits", "host_allReadsPresent",
+            "host_alignedData", "host_decisionBox", "host_sameObservations",
             "host_pointwiseTranslation")
 
 
@@ -43,7 +44,64 @@ def guarded():
 class KeyedTranslation(TestCase):
     @classmethod
     def setUpClass(cls):
-        kernel.lake(kernel.ROOT, "build", "ORProof.Keyed").check_returncode()
+        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits").check_returncode()
+
+    def test_nested_short_circuits_and_copies_have_source_histograms(self):
+        pair = inputs("assignment")
+        r = receipt(*pair)
+        proof = keyed.certify(*pair, r["receipt"])
+        self.assertEqual(proof["visit_counts"], "source_recomputed")
+        rows = proof["visits"]
+        self.assertEqual((len(rows), sum(row["copies"] for row in rows)), (30, 52))
+        self.assertEqual([v["hits"] for v in rows if v["field"] == "capacity"],
+                         [[[1,3],[3,3]], [[1,1],[3,1]]])
+        self.assertEqual([v["hits"] for v in rows if v["field"] == "cost"],
+                         [[[1,3],[2,3],[3,3]]]*2)
+        self.assertEqual(rows[0]["copies"], 4)
+        path = next(path for path, row in r["reads"].items() if row["source"] == rows[0]["path"])
+        next(g for g in r["goals"] if g["path"] == path)["reached"] -= 1
+        with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
+            keyed.visit_rows(r)
+
+    def test_shadowed_binders_and_strict_key_on_empty_layout(self):
+        spec = dict(schema=DYNAMIC, sets=dict(s=dict(keys=[1,2], order="ascending")),
+                    params=dict(route=["Map","s","Nat"], price=["Map","s","Nat"]),
+                    decisions=dict(x=dict(type="Nat",domain=[1,2])), direction="maximize", assumptions=[],
+                    constraints=[["has","price",["get","route","x"]]],
+                    objective=["sum_over","i","s",["product_over","i","s",["get","route","i"]]])
+        pair = json.dumps(spec),json.dumps(dict(route=[[1,1],[2,2]], price=[]))
+        r = receipt(*pair)
+        proof = keyed.certify(*pair, r["receipt"])
+        first, *rest = proof["visits"]
+        self.assertEqual(first["hits"], [[1,1],[2,1]])
+        self.assertEqual(first["copies"], 1)
+        self.assertEqual([v["bindings"] for v in rest],
+                         [[["i",["s",a]],["i",["s",b]]] for a in (1,2) for b in (1,2)])
+        self.assertEqual([v["hits"] for v in rest], [[[1,2]],[[2,2]]]*2)
+
+    def test_kernel_rejects_false_read_reports_even_when_the_translation_holds(self):
+        for label in ("missing", "binding", "copies", "histogram", "absent"):
+            pair = guarded() if label in ("missing", "binding") else inputs("assignment")
+            r = receipt(*pair)
+            rows = keyed.visit_rows(r)
+            if label == "missing":
+                self.assertEqual(rows.pop()["hits"], [])
+            elif label == "binding":
+                rows[0]["bindings"][0][0] = "other"
+            elif label == "copies":
+                rows[0]["copies"] -= 1
+            else:
+                target = next(row for row in rows if row["field"] == "capacity")
+                target["hits"] = [[1,2],[3,4]] if label == "histogram" else [[1,3],[2,3]]
+            module = keyed.generate(*pair,*keyed.reify(r),r["decisions"])
+            text = keyed.add_visits(module, rows)
+            status, _, log = kernel.audited_module(kernel.ROOT, text, (*keyed.AUDITS, *keyed.VISITS))
+            line = next(i for i,s in enumerate(text.splitlines(),1) if s.startswith("theorem matchingVisits"))
+            with self.subTest(label=label):
+                self.assertNotEqual(status, "accepted")
+                self.assertIn(f"Replay.lean:{line}:", log)
+                if label == "absent":
+                    self.assertIn("checkedKeys src visitData", log)
 
     def test_both_profiles_and_cold_proof(self):
         for name, count in (("selection",8), ("assignment",9)):

@@ -48,7 +48,7 @@ structure Model where
 def vars (s : Model) : List Variable :=
   s.choices.flatMap fun d => List.replicate d.width ⟨d.name,d.lo,d.hi⟩
 
-private def bindPoint (dense : Bool) : List Choice → Point → Option Context
+def bindPoint (dense : Bool) : List Choice → Point → Option Context
   | [], [] => some []
   | [], _ => none
   | d :: ds, p => do
