@@ -1,0 +1,423 @@
+{
+  "acceptance": "open",
+  "checker": "9b3754bea9ece1bb0f96b132dd2ca5152e2154684e4d2115f4584879a7e1db41",
+  "command": "python -B -X utf8 -m checks.input_review",
+  "commit": "495e2946bd9a11bd3ac9980d36cf7439822a4af2",
+  "controls": {
+    "S13": "PASSED",
+    "S16": "PASSED"
+  },
+  "data_class": "synthetic",
+  "expected": {
+    "S13": {
+      "pack": {
+        "editable": [
+          "value_function"
+        ],
+        "proof_absent": true,
+        "replay": true,
+        "same_result": true,
+        "same_semantics": true,
+        "separate_source": true,
+        "stale": "E_VERSION",
+        "tool_output": "E_EVIDENCE"
+      },
+      "schedule": {
+        "editable": [
+          "preference"
+        ],
+        "proof_absent": true,
+        "replay": true,
+        "same_result": true,
+        "same_semantics": true,
+        "separate_source": true,
+        "stale": "E_VERSION",
+        "tool_output": "E_EVIDENCE"
+      }
+    },
+    "S16": {
+      "files": {
+        "exact": true,
+        "recovered": true,
+        "rejected": {
+          "changes": [
+            1,
+            "rejected",
+            "E_BUDGET",
+            "/changes"
+          ],
+          "report": [
+            1,
+            "rejected",
+            "E_BUDGET",
+            "/report"
+          ],
+          "task": [
+            1,
+            "rejected",
+            "E_BUDGET",
+            "/task"
+          ]
+        },
+        "report_written": false
+      },
+      "stream": {
+        "charges": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "digits": 4096,
+        "exact": true,
+        "isolated": true,
+        "limits": [
+          [
+            65536,
+            64,
+            8192
+          ],
+          [
+            1048576,
+            64,
+            65536
+          ],
+          [
+            16777216,
+            128,
+            1048576
+          ]
+        ],
+        "rejected": {
+          "depth": "E_BUDGET",
+          "digits": "E_BUDGET",
+          "duplicate": "E_DUPLICATE",
+          "encoding": "E_ENCODING",
+          "nodes": "E_BUDGET",
+          "size": "E_BUDGET",
+          "suffix": "E_BUDGET",
+          "syntax": "E_JSON"
+        },
+        "submitted": true
+      }
+    }
+  },
+  "milestone": "M1",
+  "names": {
+    "S13": [
+      "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof"
+    ],
+    "S16": [
+      "tests.test_agent.Agent.test_bad_frames_do_not_pollute_stream",
+      "tests.test_wire.Boundary.test_exact_limits_and_escaped_strings",
+      "tests.test_wire.Boundary.test_file_roles_before_dispatch",
+      "tests.test_wire.Boundary.test_bound_model_and_program_imports",
+      "tests.test_wire.Boundary.test_agent_rejects_large_startup_before_workspace",
+      "tests.test_wire.Boundary.test_report_limit_and_cold_replay",
+      "tests.test_wire.Boundary.test_embedded_edits_and_object_inputs",
+      "tests.test_wire.Boundary.test_stream_and_guard_recover"
+    ]
+  },
+  "recovery": "Fresh Git archive and isolated process on every run. Never reuse after a scope change.",
+  "redaction": "No raw requests, cursors, reports, exception text or host paths",
+  "reviewer": "checks.input_review",
+  "rows": {
+    "S13": {
+      "pack": {
+        "actual": {
+          "editable": [
+            "value_function"
+          ],
+          "proof_absent": true,
+          "replay": true,
+          "same_result": true,
+          "same_semantics": true,
+          "separate_source": true,
+          "stale": "E_VERSION",
+          "tool_output": "E_EVIDENCE"
+        },
+        "annotated": "34491da8f557335c6d256629b260cd344723c33aaba3bdbbd326a851ff595a40",
+        "contract": "c5d77d556c5900657d770eac4b47c0443c52fbafac1f4caa0d422b366cbaaf9e",
+        "cpu_ns": 359375000,
+        "effects": {
+          "external_calls": 0,
+          "file_write_requests": 0,
+          "journal_connections": 0,
+          "other_databases": 0
+        },
+        "goals": [
+          "a4058b62d86522f804b009718a0e1e7820ad46dfcb3d61d26d7ed3fc30ee498b",
+          "2601feefd3d32ec42326f9e84103a469047a433782331d6296bd9cbae0e42e1a",
+          "19058ceac3096333d801a75285b4bad2ddaa04c1ed060ef0166cee625a1a9aa6",
+          "6974af8eb50b9c4bdd9bf0ead0f5934355c101df1cf624416563bba5c8fe1f93",
+          "fad84809b573f1e7e403e7e65645c9c7e64499585e03524228fd5c7ea94202c4",
+          "cbb933eeb4c562c8d7478838d042fee65384f36a0d50bc44f9cd101c0a902c69",
+          "fc903cad65160a295afcaf066bfcb52b11753b4b98cc1e86ea916d4d180a6401",
+          "9fd0113d078b3882348fc691aef4d3714c8ed3a3b858b6af2ec18bad1d4a9bb6",
+          "f85fb60e0ab686f5e48546e841ade46ad37b7a6a58feb375f0e4406070071df6",
+          "727c5ea58c312fb3d7a4388a3f538e1be07e48957f28282b866cd1fbd11b6b85",
+          "cdbab5396497bbc419871654185e9d08f586dc92daff247ba087e3005ef518be",
+          "628e768d45a3bb67f683d7039603a389cb66d939cb90f2e9ac77807a11cc83d3",
+          "41f5c62b8d6f87c52613ca672a4c9acf2396bee04a76675f5f286a819aaacbed",
+          "96faea175b4fa9d67619feb641248652bf8dcd601dba8b680153f3aeef23824b",
+          "4016611a6aba9653fb2956ba7b6ba654f1769ca5fc867fcb5a68c5d25e95fdaa",
+          "21e95af198bb664e49cfab4c14acb249415e1066262385e2a3935ad4564458b6",
+          "42ff4de1ac022f7e5df8bde3bc53ada29580946666765aff5c16f8d73d9d1bd6",
+          "21a93d8053f4285acba33bd6c59f2f8a448e5b508d55a0ec6daa8633100d19c7",
+          "8ec103ea309b9d58ee4236db2b72b011c81b5776d5ea008e3d049e0eca517edb",
+          "526cc94021581f907702fea2a29e3853657666c734a9d374444ba2b4e9504abe",
+          "b7f2d979d469c747f4f73fb87b4954f8f1dfb11cc89a126c4f3a79a45d5d1004",
+          "9e149da1e486a7bfa61bcd0030d907b3d772b34cce0abed0482f24d17c4de2a6",
+          "6e1621bf634288349c53ee99ecc77360b332ac32ff912ece18f5c723f4a63ff2",
+          "a004ab623b8b0ad640f4ef1a4f51d0c9b681fff7b6b98b9bc3770a287b547c4d",
+          "11b83a330f6eec89e5616c94356fc000d473502a06789a8989ba232c973f958a",
+          "5aad3649e6484de522df364f0747ece93b13987e91cb908d8773cb91e3db73fb",
+          "5b854020a9e387170ffb54e87bd696d6043da31abe9511b948311a3183c578d2",
+          "f40d65ef32a7344c807dbd05c32982a97ee59e6a50a65b7736ca5c70bd2a40d6",
+          "a3f21e1a2274cbc560666336725b69fb9396130a446231017b2fce394af8423f",
+          "7115bbf1f514f940cb1f5870b245cb81c84fad844dee976cce6344f3c82cbb16",
+          "8421063290b27e7501fee118c90009fd507405935bbb9b70a80408b72dd23948",
+          "f3fffee1189f9479851fa456094c8376635f7979fc75f2c62d2a0ddfcac597c3",
+          "8bf00400feda9cb9d24496a7eab4446267456fde964e55ab5749ffab6af369d2",
+          "129bb17708d30119f63f855e7e22b0b6aa59896a633af02776fe259243bac0f4",
+          "a8847f7c9f66b06a83187b0a9234f892356b781e70bfb1fc57e61c256326be24",
+          "5cf3f6325c262096d51fd517c2cda5d879ab2b2d2e5230bbf84a736660a71e1d",
+          "2f099daafa7cc7d8bfbc44769a08871650b883db9cfb69ea724c170969a1b1b4",
+          "fe6b18fdd815ad2a8123723c13c7a3399d78569c9f7a7ad3a002791609b5fd67",
+          "a06d27e827177f46b2a06c16307e1bf7363da39fbddd6cbe92902f00a02477c8",
+          "4e93a81147a55cc1b4ecdba1bccdf4d1bda52b55cdb6635256bcd88b1e1db976",
+          "70e54bfb9c0f44788be51b063a7aac6f3f4c66bacabf1592699ee8b9a84789d0",
+          "67a6fed52089769b3699a08c996b4d021cca0eb13f0f87e88033674a9dcfcde3",
+          "2418ebcc1d96530ad7eb34c164919952f1415fc5e726599329d1818e22c02555",
+          "45ea178f1b80247741fa3f2baa9a2b07723095558e550ff04f16b292fe63b507",
+          "9548ffab4acd1c6fdabea7796d0a02aa1c4d7ac94dcfbf797a433acf2a1ca37f",
+          "e9bbbde2fe0b9c1d10e7d36f5d2ff3c2977681ba2b46a7f41d26464d1bf351ce",
+          "d20013ac772f8196a7b65c79f78beecda95eed3983c649e797fd6ba3bce99be4",
+          "24f74f6aad43c7875b6d208f99aa92b7acea13f9799bc936095267b7f272be17",
+          "0b5b0874e1f2fb2e49a3297be11ffc48701f439230fa465ad20d179b3f6f087e",
+          "0cd34dd6d3fd7dfac37d943ed2073118089851acab0a11bb0c8f4545de452aaf",
+          "9c90a484ebbb174f04c19a6d1a4f4f55a3260c8ebbcd2eed5d9cecdfca178c31",
+          "84db7b633bace8d1a421678b2de7dbd2f53302a14611c32a9e16ca08b3590308",
+          "80df1dc5a02044d4c6845142cc0a2ac1b1e398d6ec452b9d56cf95f817c169ac",
+          "fb5b2e7aca0a93d99ca273ad7fb6ae2d70c22dbbc2c786350fc199820c6d0045",
+          "9eae4ff643fed8941debb565e789a6b6a41978ff514c15c57f9c86f879ab1feb",
+          "42be40f4b49f66a655970788802a8bdeaedd7e91384c7c8caaffe6a54a5c4d59",
+          "1543a82e4c2ce702e30821b157044d614e31a0b6d3658442ab333f2c65d7bf41",
+          "40558c58d2f498b0ed43537958807a2f85b93c79bb11d3df78896a11da5e4cf3",
+          "2210177845a8057e8644e4902ebb3a21053ae3121f6d57411ab6a0640f404c46",
+          "b8ad8dbc3806074f15ef533a308344762b5b6eb0224def64240e8dd41bf26f26",
+          "51c14ce87556c434d948b24e4b3247e6c258148193f937c19c80e737c8c9e302"
+        ],
+        "program": "d6cdf1fe59845619d4d31190f518d3194986ab6946698ed886ed482a910be2b7",
+        "task": "8f1f38e502725c22b2f3a0b63ce6b3755a9ee8c9241e282ef7d48ded5b802bec"
+      },
+      "schedule": {
+        "actual": {
+          "editable": [
+            "preference"
+          ],
+          "proof_absent": true,
+          "replay": true,
+          "same_result": true,
+          "same_semantics": true,
+          "separate_source": true,
+          "stale": "E_VERSION",
+          "tool_output": "E_EVIDENCE"
+        },
+        "annotated": "b5081d3222a2a22eff8e29f3d5b23c997d30b873ec8ccef4650995994344c0cd",
+        "contract": "e90b1e9e2f3e640948499094c2d5079dd5dd403464bab4c828cc278f4e7ac2a0",
+        "cpu_ns": 234375000,
+        "effects": {
+          "external_calls": 0,
+          "file_write_requests": 0,
+          "journal_connections": 0,
+          "other_databases": 0
+        },
+        "goals": [
+          "6770a4f527373ac68e2acfc90dde2b7d3c8b1ae28a5256166bb502097f7fc8d9",
+          "d15524968e95f5461fe7d05c7334019c7b6b44d636fd0bc09d86579a187142fe",
+          "e9f93b5177e6ded0879aaba18bab9bf20e96393734f86d23f1d66172f6fbf4bb",
+          "440998690526167677379042b0c36b738c31dde48f658b99a96f34fa52a5552a",
+          "1ab07fb2c01a8c68e1930f5caea726119dda10c455443942fa705302ddac1e51",
+          "b975bcede89ceba5b85b1fc5433eb76cec4f235beb574dc3c063e24d612e7f84",
+          "288eb1f6db951a8286d7ac9f144e8f433b379fa93977acf9dfbb45d98015c17d",
+          "377baba87a7bc1efec87db10e221854ef856ed9f40b53dd700567c86da257bff",
+          "b446f77b9b2f27057d95c3f4622c6915fefd54101e5e6406a04522e45b86f311",
+          "6296a4b639bf1ded5d27cbd9f8d4cd60539797fe2916dcc9a1070e753ea7a720",
+          "5fd7cd1465839ba8e4b1d6d1cb58fab6a3057e7de64de6287a872c10b30b4ef4",
+          "ca7ac3d61b5814ffcfce4611a629acefab9146e17c0870e8ff3fa4d117279fbb",
+          "84ab93cdd0e76a2f3410741790966925cbec3e4d211e9a514da0276eef91095c",
+          "2bf27ee6bfe8f746bae4197fe9934c404faf3b4423db4c3e0c0ff1e97351a48f",
+          "e7d08dad43cd28aa2f9d4dcb5a447f35846e0bc28fa39e071404d220422c5f63",
+          "055b66acfe9237d930fba452ebed2401a079cd420c045a3868d11564430b062d",
+          "ac2320781856628f4163cdcfa31c97f30282cd27991a1a45e4823cc1950ae07f",
+          "e30d36456b5a0290f4d6483c457163e8f648695a26e8b4d748baf5be4af27f7f",
+          "66e3b856c26c6360bfe768e8b4bd505bc1f6b272cc3c644bdc7eb4fcf1f09599",
+          "4a4490f30139bad898bac82650b6eb4420353e54f9484e0393ac7a1530749382",
+          "4796ffab61a90836e54086e4fe5db753b004cdedd91934e85e9bd7aa97dd23f4",
+          "197b0ac3b19715a3df0489b081ebbf71f2303299488baa147a6406c0544b1466",
+          "d44633b18cce6cad794b789bb9855643fdfd6ba30e20be3dba32fa0600ebb2f8",
+          "7d7090c06b0be84e193b0050a59350832d8ab71d0e57b7da6d7e7e926e22defd",
+          "ed967c860b2e9fb4b623035ee39b3538efa32a1fc2fc2bf750f471e7e332a7f0",
+          "badc69d5c265434835a2ecb08104d68f0c59dd8c17287fcb2b72d8b706f549dd",
+          "834cd28d8fbb7eca8c3702c3fa2c408970bf3d206ddfc451b888c8d5e213c86f",
+          "658d5e2f13e91bdf72ca7bb233a1d7f8a62d86481e35704a14662fc7451664be",
+          "65a40bcc78b4dcb537ac532aa4241a60f6015fd1d19051cfb478f3bba8d30062",
+          "5ee90527858e21d302956117e6ee35a5a097cb92888971cc9d5a1dc15839c31c",
+          "e318a0e61f6815be0162c79f745101bd335dd9b93c90b7c2a634a75a7b91afce",
+          "c55eb21cb69efb80ca4c542f342bb356dfe5d234ec240777e9f0ce4011cb7855",
+          "90081a77340f423098094f37149fb1ca1c0c38f3fb08865a450f110a4887dea1",
+          "acae04521b4db7173b430f4336b99ca93b6f0fc21383fd4aba3f22db5d6c0737",
+          "aaa6e6e5096e2d135b153f2362069a74d5594709993ee149e44d967a39b9e17b",
+          "d0b4f0218ee8d9e67049452654b6c313df3c8e2cb19002f4016b18f60f127008",
+          "2b74fd6c55d45fec49b83e71514deba81b0397015c731829108e0c6f7ef05f04",
+          "7f932953c4671c9a53f5e89315296806db70692521136e412a6fa89ead2e22b8",
+          "e0984bb3062d1ee8f55fb2d77e9acd3b9931a22463d10e7664b5b0205b89b7b8",
+          "a8f803a14d7cbd680518b6aec6b8a4e39893a5a4f00e456c9b2672a223f97e62",
+          "fb68efe98f8c0d2d203c3fa1bb46b464b8a991e737514766e2236d340f09e72c",
+          "7cfc53a0f300551b6e7823ec1d4da412111a2141e9aeffecbee921ab478ed63b",
+          "9734dd07022733bcbcc690f150c01001892ac5e434599f24b2ddf42f1abedd73",
+          "aa15fb404f651351055a1ba73efae8cb97655713bf593893637ac83ddf1f90bb",
+          "033f3963468b25e886db2a0d93bc1adce63ee910450d080ac1bb906e7db517c7",
+          "c2ad5236b4ac5618da26fc1cc2ab4fb78887753d8f6e631fdf0ae2eede337020"
+        ],
+        "program": "bb775f28f867dfc2af1d00961afb966b3d0d831bfddfbf9ea75aaa291817ea0c",
+        "task": "031a1ce1be53ca84cf56ce36f4944aee2d0c0be340c41e30009855faab6230c8"
+      }
+    },
+    "S16": {
+      "files": {
+        "actual": {
+          "exact": true,
+          "recovered": true,
+          "rejected": {
+            "changes": [
+              1,
+              "rejected",
+              "E_BUDGET",
+              "/changes"
+            ],
+            "report": [
+              1,
+              "rejected",
+              "E_BUDGET",
+              "/report"
+            ],
+            "task": [
+              1,
+              "rejected",
+              "E_BUDGET",
+              "/task"
+            ]
+          },
+          "report_written": false
+        },
+        "cpu_ns": 156250000,
+        "effects": {
+          "external_calls": 0,
+          "file_write_requests": 0,
+          "journal_connections": 0,
+          "other_databases": 0
+        },
+        "task": "031a1ce1be53ca84cf56ce36f4944aee2d0c0be340c41e30009855faab6230c8"
+      },
+      "stream": {
+        "actual": {
+          "charges": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "digits": 4096,
+          "exact": true,
+          "isolated": true,
+          "limits": [
+            [
+              65536,
+              64,
+              8192
+            ],
+            [
+              1048576,
+              64,
+              65536
+            ],
+            [
+              16777216,
+              128,
+              1048576
+            ]
+          ],
+          "rejected": {
+            "depth": "E_BUDGET",
+            "digits": "E_BUDGET",
+            "duplicate": "E_DUPLICATE",
+            "encoding": "E_ENCODING",
+            "nodes": "E_BUDGET",
+            "size": "E_BUDGET",
+            "suffix": "E_BUDGET",
+            "syntax": "E_JSON"
+          },
+          "submitted": true
+        },
+        "cpu_ns": 328125000,
+        "effects": {
+          "external_calls": 0,
+          "file_write_requests": 0,
+          "journal_connections": 0,
+          "other_databases": 0
+        },
+        "policy": "2907cb4113f7b3f342f7c317d4605c9732bfe930084250ed5a7496082b2b27c6",
+        "snapshot": "1ab1e9038525c5e6b01c0c8983780376423880a08854517c2e6cf17fa4b23a33",
+        "task": "4b1dea57edca08252d6f54998fb6df5807a4c4cabd4176eff1c387736dd97414"
+      }
+    }
+  },
+  "schema": "orproof.input-review.v1",
+  "scope": {
+    "S13": "\u8c03\u5ea6\u548c\u80cc\u5305\u7684\u4efb\u52a1\u58f0\u660e\u3001\u7a0b\u5e8f\u6ce8\u91ca\u3001\u5e93\u524d\u63d0\u4e0e\u79bb\u7ebf\u62a5\u544a\u3002\u5916\u90e8\u6570\u636e\u6ca1\u6709\u6388\u6743\u6216\u7b7e\u53d1\u6743\u9650",
+    "S16": "\u4efb\u52a1\u6587\u4ef6\u3001\u4fee\u8ba2\u3001\u91cd\u653e\u62a5\u544a\u548c\u666e\u901a Agent \u7684 JSON \u884c\u3002\u9650\u957f\u3001\u9519\u8bef\u9694\u79bb\u4e0e\u5408\u6cd5\u63d0\u4ea4\u989d\u5ea6"
+  },
+  "subject": "local isolated reviewer",
+  "suite": {
+    "acceptance": "open",
+    "incidents": [],
+    "ran": 9,
+    "runtime": {
+      "machine": "AMD64",
+      "python": "3.9.12",
+      "system": "Windows"
+    },
+    "schema": "orproof.m1-run.v1",
+    "status": "observed",
+    "suite": "portable",
+    "tests": {
+      "tests.test_agent.Agent.test_bad_frames_do_not_pollute_stream": "passed",
+      "tests.test_revision.RevisionTests.test_external_text_is_not_an_instruction_or_a_proof": "passed",
+      "tests.test_wire.Boundary.test_agent_rejects_large_startup_before_workspace": "passed",
+      "tests.test_wire.Boundary.test_bound_model_and_program_imports": "passed",
+      "tests.test_wire.Boundary.test_embedded_edits_and_object_inputs": "passed",
+      "tests.test_wire.Boundary.test_exact_limits_and_escaped_strings": "passed",
+      "tests.test_wire.Boundary.test_file_roles_before_dispatch": "passed",
+      "tests.test_wire.Boundary.test_report_limit_and_cold_replay": "passed",
+      "tests.test_wire.Boundary.test_stream_and_guard_recover": "passed"
+    },
+    "version": {
+      "baseline": "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "docs": "0d5c7cf0d1db09ba9a5960a190179e7b361afb488f0649414447207068548bad",
+      "inventory": "c1ab8de5dc4ad1c8c64627c3decbd745bab799cb8815c1a3df67eb0e01993e6e",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    }
+  },
+  "timestamp": "2026-12-21T14:03:23.075118+00:00",
+  "trust": "Python audit events during probes only, excluding setup, registered tests and cleanup",
+  "version": {
+    "baseline": "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "0d5c7cf0d1db09ba9a5960a190179e7b361afb488f0649414447207068548bad",
+    "inventory": "c1ab8de5dc4ad1c8c64627c3decbd745bab799cb8815c1a3df67eb0e01993e6e",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

@@ -1093,6 +1093,24 @@ python -B -X utf8 -m unittest checks.acceptance.test_repair checks.acceptance.te
 
 **复现旧版。** 对照 `69fb53a` 时，前两条命令去掉 `--task-repair` 并另选输出路径。主入口改用 `--repaired` 和该版本的 130 条通用用例、9 条 Linux 用例及独立任务记录。两个版本选项互斥。旧版工作区检查可通过，但六项任务诊断会返回合成标记，当前检查命令因此以非零状态退出。历史工作区记录对应复核程序 `7248b0f`。
 
+#### 2.64.4 复核输入边界与授权
+
+在 `review/m1-495e294` 分支运行[输入复核程序](../../checks/input_review.py)。程序从 Git 提取 `495e294` 到临时目录，核对冻结清单，执行 S13、S16 的 9 项登记测试，再分别核对程序注释、报告重放、请求流和文件边界。输出文件必须尚未存在。成功退出后，独立保存标准输出的 `sha256`，供复核端使用。
+
+```powershell
+python -B -X utf8 -m checks.input_review --output .tools/inputs-495e294.json
+python -B -X utf8 -m unittest checks.test_input_review
+```
+
+取得第 2.64.3 节的同版合并回执和任务重放摘要，以及第 2.64.2 节的同版完整回归凭据后，生成空白复核记录。将独立取得的摘要设为 `ORPROOF_INPUT_REVIEW_SHA256`。第二条命令仅填写 S13、S16，输出新文件。证据须保存在新文件所在目录或其子目录内。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @repair @audit --template --output .tools/template-495e294.json
+python -B -X utf8 -m checks.input_ledger --template .tools/template-495e294.json --evidence .tools/inputs-495e294.json $env:ORPROOF_INPUT_REVIEW_SHA256 --output .tools/partial-495e294.json
+```
+
+[填表程序](../../checks/input_ledger.py)核对来源版本、清单编号、登记测试、预期行为和实测副作用。缺项、跳过、摘要不符或已有复核结论时拒绝填表。同一安全项的各个观察字段共享一次测量，不重复累计用时。完整回归由最终核验器单独判定。复核者仍需核对其余条目并按第 2.64.2 节独立交付完整记录摘要。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。
