@@ -1,0 +1,93 @@
+"""Register programs and a budget, then bind a panel and perform one paired evaluation."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+
+from core.analysis import declare_analysis
+from core.contracts import declare_contract
+from core.math import Diagnostic, identity
+from core.problem import declare
+from core.program import lower
+from core.synthesis.paired import Comparison, PairedRound, RESULT, require
+from core.wire import MODULE
+from frontends.program_text import parse
+
+
+def comparison(args):
+    problem = declare(MODULE.load(args.problem, "/problem"))
+    contract = declare_contract(problem, MODULE.load(args.contract, "/contract"))
+    task = declare_analysis(contract, MODULE.load(args.analysis, "/analysis"))
+    arms = []
+    for label, path in args.arm:
+        text = MODULE.read(path, "/program").replace("\r\n", "\n")
+        spec = MODULE.parse(text, "/program") if text.lstrip().startswith("{") else parse(text)[0]
+        arms.append((label, sha256(text.encode()).hexdigest(), lower(problem, spec)))
+    return Comparison(args.round, task, arms, MODULE.load(args.policy, "/policy"))
+
+
+def inspect(args):
+    action = args.action
+    for name, needed in (("expect", action != "freeze"), ("panel", action != "freeze"),
+                         ("db", action != "freeze"), ("inputs", action == "evaluate"),
+                         ("result", action == "replay")):
+        require((getattr(args, name) is not None) == needed, "E_SCOPE", "/"+name)
+    plan = comparison(args)
+    total = len(plan.arms)*plan.policy["size"]
+    info = dict(registration=plan.pin, total=total, population=plan.policy["population"],
+                acceptance="open", independent_access="unverified")
+    if action == "freeze":
+        return dict(info, status="registered", plan=plan.plan)
+    if action == "assign":
+        require(args.expect == plan.pin, "E_EVIDENCE", "/plan")
+    experiment = plan.assign(MODULE.load(args.panel, "/panel"), expected=plan.pin)
+    info["declared_overlap"] = experiment.overlap
+    session = PairedRound(args.db, args.round, experiment)
+    if action == "assign":
+        report = session.start()
+        return dict(info, status=report["status"], pin=report["pin"])
+    if action == "audit":
+        audit = session.audit(expected=args.expect)
+        return dict(info, status="audited", audit=audit,
+                    unresolved=total if audit["stage"] != "closed" else None)
+    if action == "evaluate":
+        report = session.evaluate(lambda: MODULE.load(args.inputs, "/inputs"), expected=args.expect)
+    else:
+        report = session.replay(expected=args.expect)
+    result = report["evaluation"]
+    require(result is not None, "E_ROUND", "/evaluation")
+    digest = identity(RESULT, result)
+    if action == "replay":
+        require(digest == args.result, "E_EVIDENCE", "/result")
+    reasons = {}
+    for row in result["rows"]:
+        for cell in row.values():
+            for key, n in cell["reasons"].items():
+                reasons[key] = reasons.get(key, 0) + n
+    return dict(info, status=result["status"], result=digest, pin=report["pin"],
+                summary=result["summary"], path_reasons=reasons, replayed=report["replayed"])
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action", choices=("freeze", "assign", "evaluate", "replay", "audit"))
+    for key in ("problem", "contract", "analysis", "policy", "round"):
+        p.add_argument("--"+key, required=True)
+    p.add_argument("--arm", nargs=2, action="append", required=True, metavar=("LABEL", "PROGRAM"),
+                   help="first program is the baseline")
+    for key in ("db", "panel", "inputs"):
+        p.add_argument("--"+key, type=Path)
+    p.add_argument("--expect", help="registration for assign, panel pin for evaluate, replay or audit")
+    p.add_argument("--result", help="independently held outcome digest for replay")
+    args = p.parse_args(argv)
+    try:
+        result = inspect(args)
+    except (Diagnostic, sqlite3.Error, OSError, RecursionError, UnicodeError) as exc:
+        result = dict(status="rejected", code=exc.code if isinstance(exc, Diagnostic) else "E_INPUT")
+    print(json.dumps(result, indent=2))
+    return int(result["status"] in ("rejected", "incomplete"))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

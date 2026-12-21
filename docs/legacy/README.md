@@ -799,9 +799,18 @@ python -B -m unittest tests.test_dimensions tests.test_cost_review tests.test_p7
 
 ## 74. 重放时检查出口引理撤回
 
-[引理撤回清单](../../checks/p7.lock.json)保护 793 项。相对[单位序列化清单](../../tests/p7/p7-unit-order.lock.json)修改[任务入口](../../frontends/task.py)和[实例证明](../../formal/revision.py)，新增[撤回与替换测试](../../tests/test_lemma_withdrawal.py)。[迁移核对](../../tests/p7/relocation.py)要求三项摘要匹配。新版本改变核验环境，重新生成证明后再按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)重放，保留旧版本记录。
+[引理撤回清单](../../tests/p7/p7-withdrawal.lock.json)保护 793 项。相对[单位序列化清单](../../tests/p7/p7-unit-order.lock.json)修改[任务入口](../../frontends/task.py)和[实例证明](../../formal/revision.py)，新增[撤回与替换测试](../../tests/test_lemma_withdrawal.py)。[迁移核对](../../tests/p7/relocation.py)要求三项摘要匹配。新版本改变核验环境，重新生成证明后再按[命令指南](../guides/commands.md#260-编译修订和重放统一任务)重放，保留旧版本记录。
 
 ```powershell
 python -B -m checks.freeze --expect 633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3
 python -B -m unittest tests.test_lemma_withdrawal tests.test_knowledge tests.test_instances tests.test_p7_relocation
+```
+
+## 75. 冻结程序后绑定配对样本
+
+[配对评价清单](../../checks/p7.lock.json)保护 799 项。相对[引理撤回清单](../../tests/p7/p7-withdrawal.lock.json)新增[评价器](../../core/synthesis/paired.py)、[命令入口](../../frontends/paired.py)、[测试](../../tests/test_paired.py)与三个[公开演练文件](../guides/commands.md#224-冻结选型与留出评价)。[迁移核对](../../tests/p7/relocation.py)逐项检查六个摘要后还原前一版。原单次读取协议及历史结果保持不变。
+
+```powershell
+python -B -m checks.freeze --expect 74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10
+python -B -m unittest tests.test_paired tests.test_single_open tests.test_selection tests.test_synthesis tests.test_p7_relocation
 ```

@@ -13,7 +13,7 @@ from formal import kernel, loops, vector
 from frontends.program_text import parse
 from tests.cover_oracle import covers, graphs, matching
 
-PIN = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+PIN = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/"examples/p7/cover"
 LIB = [ROOT/"library"/"p7"/name for name in ("Matching.lean", "Link.lean")]

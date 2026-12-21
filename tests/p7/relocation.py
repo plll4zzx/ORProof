@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+CURRENT = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
+WITHDRAWAL_PIN = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
 UNIT_ORDER_PIN = "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
 COST_REVIEW_PIN = "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
 PLATFORM_PIN = "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
@@ -141,7 +142,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "59ff3e30ba5a853e94a547b6d0a1c64c4bb20cb417c7e383b31827697a27c75a"
+    "76786311ce6a3dbeb9e53c4d348cc06f8976f5f5ae879cf9168913470e236783"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1850,8 +1851,25 @@ WITHDRAWAL_EDITS = {
 }
 
 
-def unit_order_inventory(files):
+PAIRED_SOURCES = {
+    "core/synthesis/paired.py": "1431bb3d82c9c4466c9548cc9d24cb541089fc4562c0ce3c32b1bfce6c129526",
+    "examples/synthesis/paired-inputs.json": "ca4e241cbb714d4f33407f8fb2dc3e443ad06f86ca8311da4e5e6d17a44dc784",
+    "examples/synthesis/paired-panel.json": "4c920dc2d7a14addd21259bd69d90c1ca26fde19a2599ab213cb86cd1b93a182",
+    "examples/synthesis/paired-policy.json": "f028b503c06de3c39a36c9c915f57d92bdeb017a9bd3ed6a4df88be78b77611f",
+    "frontends/paired.py": "d8f18c0e3d8332c0351bef37dde359164a793fe7f1fbcea6b14cbf6ee092c813",
+    "tests/test_paired.py": "d949172814bd9843650d9bf2ce71b3ca38cefbd2681825462804a89e598d079e"
+}
+
+
+def withdrawal_inventory(files):
     previous = dict(files)
+    for name, expected in PAIRED_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/paired/"+name, "missing or changed paired evaluation")
+    return previous
+
+
+def unit_order_inventory(files):
+    previous = withdrawal_inventory(files)
     for name, expected in WITHDRAWAL_SOURCES.items():
         require(previous.pop(name, None) == expected, "/withdrawal/"+name, "missing or changed withdrawal test")
     for name, (old, current) in WITHDRAWAL_EDITS.items():

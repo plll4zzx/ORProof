@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3
+python -B -m checks.freeze --expect 74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -247,6 +247,28 @@ python -B -m frontends.select replay --single-open --round demo01 --expect $pin
 ```
 
 仅 `evaluate` 通过 `--held-out` 加载留出数据。进入 `opening` 后即消耗本轮机会。失败或中断后用 `audit` 核对阶段，禁止重新读取。成功后 `replay` 从台账中的输入重算结果。数据库含成功评价的输入，须由评估者控制访问。该模式禁用 `manifest`、`run` 和 `--full`。更换数据库或轮次不会自动继承限制，独立评估仍需另行登记全部尝试和访问记录。
+
+**冻结程序后绑定配对样本。** [配对入口](../../frontends/paired.py)适用于同一输入族契约下的本地程序。首个 `--arm` 是对照。按[预算与接触记录](../../examples/synthesis/paired-policy.json)冻结程序、样本数和判据，随后绑定评估方保管的[有序实例标识](../../examples/synthesis/paired-panel.json)。评估方可用问题的 `bind(data).id` 逐项生成标识。只有 `evaluate` 读取[外部输入](../../examples/synthesis/paired-inputs.json)。请在每一步独立保留摘要，并使用新的轮次名。
+
+```powershell
+$study = @("--round", "public01", "--problem", "examples/two_machines.json",
+  "--contract", "examples/analysis/b01.json", "--analysis", "examples/analysis/offline.json",
+  "--policy", "examples/synthesis/paired-policy.json", "--arm", "greedy", "examples/program/greedy.orp",
+  "--arm", "move_first", "examples/program/move_first.orp")
+python -B -m frontends.paired freeze @study
+$registration = "冻结时的 registration"
+$study += @("--panel", "examples/synthesis/paired-panel.json", "--db", ".tools/paired.sqlite")
+python -B -m frontends.paired assign @study --expect $registration
+$study += @("--expect", "绑定时的 pin")
+python -B -m frontends.paired evaluate @study --inputs examples/synthesis/paired-inputs.json
+$result = "评价时的 result"
+python -B -m frontends.paired audit @study
+python -B -m frontends.paired replay @study --result $result
+```
+
+五个公开样本均在 `seen` 中，`population` 为 `public`。改为 `held_out` 后，与已登记样本重合的实例会被拒绝。评估方还需独立核实接触史、改名污染和登记时间。数据库保留完成轮次的原始参数，须限制访问。
+
+各程序枚举允许的动作路径，无随机抽样。仅当一对程序在同一输入上均完整通过，才比较两者最差路径的目标值。损失为正表示退化，`worst_index` 从零开始。任一程序有反例或检查未完成时，评价与重放均返回 `incomplete` 和退出码 1。重放成功还须核对 `replayed` 为真且结果摘要相同。中断后用 `audit` 核对已记录与缺失的次数。中断前的记录不能用于宣称达标。
 
 ### 2.25 联合搜索与原问题复验
 
@@ -601,11 +623,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#74-重放时检查出口引理撤回)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#75-冻结程序后绑定配对样本)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+$core = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -891,10 +913,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#74-重放时检查出口引理撤回)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#75-冻结程序后绑定配对样本)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+$pin = "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -990,7 +1012,7 @@ foreach ($name in "schedule", "pack") {
 
 `comparisons` 从初始任务开始，依次比较每次修订的程序、执行轨迹、完整证明、工具链和判定。`attempts` 保留各次耗时、目标复用、求解与核验次数、采样数及漏采数。按[成本口径](../detailed-design.md#542-统一任务的局部引理)解释各字段。没有观测到必要进程时仍保留数学比对，整份报告为 `incomplete`。数学结果冲突时为 `mismatch`。测量报告不授予证明或发布资格。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#74-重放时检查出口引理撤回)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#75-冻结程序后绑定配对样本)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
