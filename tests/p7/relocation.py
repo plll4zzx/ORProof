@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
+CURRENT = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+TASK_DIAGNOSTIC_PIN = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
 AGENT_HOST_PIN = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
 PRIVACY_PIN = "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
 DISCOVERY_PIN = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
@@ -127,7 +128,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4dd2890e3dadfa19d87d0a93554304557361e6230f51a9d1b5a30bdf5085a535"
+    "c94150f6b3eb810042a02709103a9fe1849973590b66379924e0ec7c29795a0d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1557,7 +1558,36 @@ TASK_DIAGNOSTIC_EDITS = {
 }
 
 
+BRANCH_CLIENT_EDITS = {
+    "checks/m1.json": [
+        "baf439c19b4bb735ed42128cc9322269474403ec178e0f3b5545402409ba9c57",
+        "21ee0827025f6349571aacb9ba9ce712851c0c5aebf51ded73d5603a268ddd6f"
+    ],
+    "examples/agent/branch.py": [
+        "0bb8fa0046e5210d5332d9ed8e6ca51d313ed5619494b1df570bbbe7e34ce4f8",
+        "080a625fffa101fdc39a598450dad9e0db666f5ea8731cdf0f962f8e7e942524"
+    ],
+    "tests/test_branch_agent.py": [
+        "f64057d5cf608368db4a3663c257e08ffde56f42e57424b65a2ab9c4f80547ff",
+        "515627c85421e88940314c20ec93a947da472e0845cfa3a64638f1a89a3b4b1f"
+    ],
+    "tests/test_m1.py": [
+        "e03e98226813fd3122dc847898a69f7693908de270d5aa0512d5f2fd98251332",
+        "33687f8993742d74646d9406bedc93e65f1b2751155a971d822fe693857baefb"
+    ]
+}
+
+
+def task_diagnostic_inventory(files):
+    previous = dict(files)
+    for name, (old, new) in BRANCH_CLIENT_EDITS.items():
+        require(previous.get(name) == new, "/branch-client/"+name, "unreviewed branch client change")
+        previous[name] = old
+    return previous
+
+
 def agent_host_inventory(files):
+    files = task_diagnostic_inventory(files)
     previous = dict(files)
     for name, (old, new) in TASK_DIAGNOSTIC_EDITS.items():
         require(previous.get(name) == new, "/task-diagnostics/"+name, "unreviewed task diagnostic change")
