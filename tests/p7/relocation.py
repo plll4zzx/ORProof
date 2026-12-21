@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
+CURRENT = "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
+REPAIR_PIN = "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
 INTENT_PIN = "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
 SOURCE_ORDER_PIN = "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
 DYNAMIC_PIN = "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
@@ -146,7 +147,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "df992c2e1383f1bfc0f45e1e317d6406ac01102dff6842f7c68a8d4a66089c6a"
+    "84da82c9a2ab0feb3b788bb0f9fc2ba3bf062533f723c4a1bcb30b27a2ff104c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1915,8 +1916,21 @@ REPAIR_SOURCES = {
 }
 
 
-def intent_inventory(files):
+EXTENSION_SOURCES = {
+    "checks/extension.py": "780c7706b35cef56898aae62ec03382675b1ef016fbadbef4232f6f8d3c220c9",
+    "tests/test_extension.py": "fafab379599464b928b721638db195d2f48f4424f0da0834d7f67621790eba19"
+}
+
+
+def repair_inventory(files):
     previous = dict(files)
+    for name, expected in EXTENSION_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/extension/"+name, "missing or changed extension source")
+    return previous
+
+
+def intent_inventory(files):
+    previous = repair_inventory(files)
     for name, expected in REPAIR_SOURCES.items():
         require(previous.pop(name, None) == expected, "/repair/"+name, "missing or changed repair source")
     return previous

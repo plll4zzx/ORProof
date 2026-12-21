@@ -844,9 +844,18 @@ python -B -m unittest tests.test_intent tests.test_production tests.test_dispatc
 
 ## 79. 核验最小采购代价
 
-[修复代价清单](../../checks/p7.lock.json)保护 813 项。相对[条款复核清单](../../tests/p7/p7-intent.lock.json)新增[双目标费用流](../../library/flow_priority.py)、[对偶界与字典序定理](../../formal/ORProof/Repair.lean)、[证明生成器](../../formal/repair.py)、[采购入口](../../frontends/capacity_repair.py)和[独立穷举测试](../../tests/test_capacity_repair.py)。[迁移核对](../../tests/p7/relocation.py)要求五项新增摘要完全匹配。原始快照与报价保持不变。
+[修复代价清单](../../tests/p7/p7-repair.lock.json)保护 813 项。相对[条款复核清单](../../tests/p7/p7-intent.lock.json)新增[双目标费用流](../../library/flow_priority.py)、[对偶界与字典序定理](../../formal/ORProof/Repair.lean)、[证明生成器](../../formal/repair.py)、[采购入口](../../frontends/capacity_repair.py)和[独立穷举测试](../../tests/test_capacity_repair.py)。[迁移核对](../../tests/p7/relocation.py)要求五项新增摘要完全匹配。原始快照与报价保持不变。
 
 ```powershell
 python -B -m checks.freeze --expect 26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e
 python -B -m unittest tests.test_capacity_repair tests.test_production tests.test_flow tests.test_p7_relocation
+```
+
+## 80. 核对扩展程序的执行范围
+
+[扩展清单](../../checks/p7.lock.json)保护 815 项。相对[修复代价清单](../../tests/p7/p7-repair.lock.json)新增[扩展程序入口](../../checks/extension.py)与[来源和撤回测试](../../tests/test_extension.py)。[迁移核对](../../tests/p7/relocation.py)要求两项摘要都匹配。原有 P7 程序仍按新增声明核对，未纳入受保护文件集。批准摘要另行绑定当前新增文件与本次选用的五份输入。
+
+```powershell
+python -B -m checks.freeze --expect 2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460
+python -B -m unittest tests.test_extension tests.test_program tests.test_preflight tests.test_p7_relocation
 ```
