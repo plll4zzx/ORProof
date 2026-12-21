@@ -1209,9 +1209,18 @@ python -B -m unittest checks.test_gate_review checks.test_close_business checks.
 
 ## 120. 复核冻结候选的试验登记与报告
 
-[第四轮收尾清单](../../checks/p7.lock.json)保护 921 项。相对[第三轮收尾清单](../../tests/p7/p7-close-three.lock.json)新增[试验观察](../../checks/trial_controls_probe.py)、[配对复核](../../checks/trial_controls.py)、[拒绝测试](../../checks/test_trial_controls.py)和[重放记录](../../checks/acceptance/evidence/bcee359/close-04/trial-controls.json)。
+[第四轮收尾清单](../../tests/p7/p7-close-four.lock.json)保护 921 项。相对[第三轮收尾清单](../../tests/p7/p7-close-three.lock.json)新增[试验观察](../../checks/trial_controls_probe.py)、[配对复核](../../checks/trial_controls.py)、[拒绝测试](../../checks/test_trial_controls.py)和[重放记录](../../checks/acceptance/evidence/bcee359/close-04/trial-controls.json)。
 
 ```powershell
 python -B -m checks.freeze --expect 322ba2bea508226e95828c3433e393a32ede353a8381d71923a23402fba0c0d2
 python -B -m unittest checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 121. 复核冻结候选的受限入口
+
+[第五轮收尾清单](../../checks/p7.lock.json)保护 925 项。相对[第四轮收尾清单](../../tests/p7/p7-close-four.lock.json)新增[宿主观察](../../checks/host_controls_probe.py)、[独立装配复核](../../checks/host_controls.py)、[拒绝测试](../../checks/test_host_controls.py)和[宿主记录](../../checks/acceptance/evidence/bcee359/close-05/host-controls.json)。
+
+```powershell
+python -B -m checks.freeze --expect 8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22
+python -B -m unittest checks.test_host_controls checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```
