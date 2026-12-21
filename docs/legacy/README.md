@@ -1083,9 +1083,18 @@ python -B -m unittest tests.test_registered_scale tests.test_replication tests.t
 
 ## 106. 证明映射与向量的可达定义域
 
-[映射定义域清单](../../checks/p7.lock.json)保护 876 项。相对[规模登记清单](../../tests/p7/p7-scale-registration.lock.json)新增[定义域定理](../../formal/ORProof/KeyedDomain.lean)及[内核样例](../../tests/KeyedDomain.lean)。提取[读取和归约规则](../../formal/ORProof/Keyed.lean)，修改[读键依赖](../../formal/ORProof/KeyedVisits.lean)、[预期命题](../../formal/expected.py)、[向量翻译核验](../../formal/keyed.py)及[测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对两项新增和五项修改。
+[映射定义域清单](../../tests/p7/p7-keyed-domain.lock.json)保护 876 项。相对[规模登记清单](../../tests/p7/p7-scale-registration.lock.json)新增[定义域定理](../../formal/ORProof/KeyedDomain.lean)及[内核样例](../../tests/KeyedDomain.lean)。提取[读取和归约规则](../../formal/ORProof/Keyed.lean)，修改[读键依赖](../../formal/ORProof/KeyedVisits.lean)、[预期命题](../../formal/expected.py)、[向量翻译核验](../../formal/keyed.py)及[测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对两项新增和五项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67
 python -B -m unittest tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 107. 逐点核对有理数映射
+
+[有理数映射清单](../../checks/p7.lock.json)保护 879 项。相对[映射定义域清单](../../tests/p7/p7-keyed-domain.lock.json)新增[原料选择模型](../../examples/finite/blend.json)、[输入](../../examples/finite/blend-data.json)和[有理数测试](../../tests/test_keyed_rational.py)。修改[核验入口](../../checks/keyed.py)、[实例证明](../../formal/keyed.py)、[预期声明](../../formal/expected.py)、[源语义](../../formal/ORProof/Keyed.lean)、[定义域](../../formal/ORProof/KeyedDomain.lean)、[逐键次数](../../formal/ORProof/KeyedVisits.lean)、[内核样例](../../tests/KeyedDomain.lean)及[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)校验三项新增和八项修改。
+
+```powershell
+python -B -m checks.freeze --expect af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86
+python -B -m unittest tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

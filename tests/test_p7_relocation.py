@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        keyed_domain = moved.keyed_domain_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(keyed_domain), moved.KEYED_DOMAIN_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-keyed-domain.lock.json").read_bytes()),
+                         dict(lock, files=keyed_domain, id=moved.KEYED_DOMAIN_PIN))
         scale_registration = moved.scale_registration_inventory(lock["files"])
         self.assertEqual(freeze._stamp(scale_registration), moved.SCALE_REGISTRATION_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-scale-registration.lock.json").read_bytes()),
@@ -224,7 +228,8 @@ class DocumentationMigration(TestCase):
                      *moved.TRANSLATION_FIELDS_SOURCES, *moved.TRANSLATION_FIELDS_EDITS,
                      *moved.VECTOR_CLAIMS_SOURCES, *moved.VECTOR_CLAIMS_EDITS,
                      *moved.SCALE_REGISTRATION_SOURCES, *moved.SCALE_REGISTRATION_EDITS,
-                     *moved.KEYED_DOMAIN_SOURCES, *moved.KEYED_DOMAIN_EDITS):
+                     *moved.KEYED_DOMAIN_SOURCES, *moved.KEYED_DOMAIN_EDITS,
+                     *moved.KEYED_RATIONAL_SOURCES, *moved.KEYED_RATIONAL_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

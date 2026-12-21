@@ -1,0 +1,24 @@
+{
+  "schema": "orproof.finite.v2",
+  "sets": {
+    "sources": {"keys": [2, 1, 3], "order": "descending"}
+  },
+  "params": {
+    "yield_rate": ["Map", "sources", "Rat"],
+    "fee": ["Map", "sources", "Rat"],
+    "target": "Rat"
+  },
+  "decisions": {
+    "source": {"type": "Nat", "domain": [1, 3]},
+    "units": {"type": "Nat", "domain": [1, 2]}
+  },
+  "assumptions": [
+    ["forall", "i", "sources", ["<", 0, ["get", "yield_rate", "i"]]]
+  ],
+  "constraints": [
+    ["<=", "target", ["*", "units", ["get", "yield_rate", "source"]]],
+    ["and", ["has", "fee", "source"], ["<", ["get", "fee", "source"], {"rat": [2, 3]}]]
+  ],
+  "objective": ["-", ["*", "units", ["get", "yield_rate", "source"]], "target"],
+  "direction": "minimize"
+}

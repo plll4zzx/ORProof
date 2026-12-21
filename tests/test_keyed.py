@@ -51,7 +51,8 @@ class KeyedTranslation(TestCase):
         code = Path(__file__).with_name("KeyedDomain.lean").read_text(encoding="utf8")
         names = ("missingAllowed", "readDenied", "slotDenied", "negativeDenied", "divisorDenied",
                  "guarded", "nested", "suffixSkipped", "earlierRequired", "laterRequired",
-                 "emptyProduct", "sumStrict", "zeroProductStrict")
+                 "emptyProduct", "sumStrict", "zeroProductStrict", "fractionIndexDenied",
+                 "fractionDivisorDenied", "fractionDividendDenied")
         code += "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
         status, audit, log = kernel.audited_module(kernel.ROOT, code, names)
         self.assertEqual(status, "accepted", log)

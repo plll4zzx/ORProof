@@ -1,6 +1,11 @@
 import ORProof.KeyedDomain
 import ORProof.Audit
 open ORProof.Keyed
+
+@[simp] private theorem numTwo : (2 : Number).num = 2 := rfl
+@[simp] private theorem negOneNum : (-1 : Number).num = -1 := rfl
+@[simp] private theorem oneNeZero : (1 : Number) ≠ 0 := by decide +kernel
+
 def table : Context := [("q", .table [(4,1)])]
 def vec : Context := [("q", .vector [1])]
 def absent : Expr := .read "get" "q" (.lit 2)
@@ -12,11 +17,11 @@ theorem missingAllowed : Domain [] table [] (.read "has" "q" (.lit 2)) :=
 theorem readDenied : ¬ Domain [] table [] absent := by
   simp [absent, Domain, Readable, table, eval, List.lookup]
 theorem slotDenied : ¬ Domain [] vec [] (.read "at" "q" (.lit 1)) := by
-  simp [Domain, Readable, vec, eval, List.lookup]
+  simp [Domain, Readable, vec, eval, List.lookup] <;> decide +kernel
 theorem negativeDenied : ¬ Domain [] vec [] (.read "at" "q" (.lit (-1))) := by
   simp [Domain, Readable, eval]
 theorem divisorDenied : ¬ Domain [] [] [] broken := by
-  simp [broken, Domain, Stops, eval]
+  simp [broken, Domain, Stops, eval] <;> decide +kernel
 theorem guarded : Domain [] [] [] (.binary "or" (.lit 1) broken) :=
   evalDomain (v := 1) (by decide +kernel)
 theorem nested : ¬ Domain [] table [] (.read "has" "q" absent) := by
@@ -39,3 +44,19 @@ theorem zeroProductStrict :
     ¬ Domain [("s",[4,2])] [("q",.table [(4,0)])] []
         (.fold "product_over" "k" "s" (.read "get" "q" (.ref "k"))) := by
   simp [Domain, List.lookup, foldRule, PrefixDomain, Readable, Stops, eval, access, guard]
+
+def fraction : Expr := .lit (Std.Internal.mkRat 5 2)
+theorem fractionIndexDenied : ¬ Domain [] table [] (.read "has" "q" fraction) := by
+  intro h
+  obtain ⟨_, i, hi, ⟨hd,_⟩,_⟩ := h
+  simp [fraction,eval] at hi
+  subst i
+  exact (by decide +kernel : (Std.Internal.mkRat 5 2).den ≠ 1) hd
+
+theorem fractionDivisorDenied : ¬ Domain [] [] [] (.binary "ceil_div" (.lit 1) fraction) := by
+  simp [fraction, Domain, Stops, eval]
+  decide +kernel
+
+theorem fractionDividendDenied : ¬ Domain [] [] [] (.binary "ceil_div" fraction (.lit 2)) := by
+  simp [fraction, Domain, Stops, eval]
+  decide +kernel

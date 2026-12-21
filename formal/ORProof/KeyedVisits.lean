@@ -42,7 +42,7 @@ private def visits (s : Model) (path : String) (scope : Scope)
   | .read op name key => do
     let (_, slots) ← s.layout.lookup name
     let fixed := match key with
-      | .lit v => some v.toNat
+      | .lit v => some v.num.toNat
       | .ref x => (locals scope).lookup x
       | _ => none
     let factor := if fixed.isSome then 1 else max 1 (2 * slots.length)
@@ -51,8 +51,8 @@ private def visits (s : Model) (path : String) (scope : Scope)
     guard (op == "get")
     let hits ← envs.foldlM (fun counts env => do
       let k ← eval s.axes env (locals scope) key
-      guard (k ≥ 0 && slots.contains k.toNat)
-      return tick k.toNat counts) []
+      guard (k.den == 1 && k.num ≥ 0 && slots.contains k.num.toNat)
+      return tick k.num.toNat counts) []
     return inner ++ [⟨path, name, scope, copies, fixed, hits⟩]
   | .binary op a b => do
     let left ← visits s (path ++ "/1") scope envs copies a

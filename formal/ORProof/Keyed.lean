@@ -1,18 +1,26 @@
 import ORProof.Semantics
+import Std.Internal.Rat
 
 /- The source reads an association list by natural key. The lowered program
-   reads a vector by position. Only integer arithmetic is shared. -/
+   reads a vector by position. Decisions and indices remain integral. -/
 namespace ORProof.Keyed
 open Lean
 open ORProof.Semantics (Point Variable box inside coverage)
 
 abbrev Axes := List (String × List Nat)
-abbrev Entries := List (Nat × Int)
+abbrev Number := Std.Internal.Rat
+
+/- Reconstruct exact values with the toolchain's normalizer. No floating-point literals. -/
+local instance : ToExpr Number where
+  toTypeExpr := mkConst ``Std.Internal.Rat
+  toExpr v := mkApp2 (mkConst ``Std.Internal.mkRat) (toExpr v.num) (toExpr v.den)
+
+abbrev Entries := List (Nat × Number)
 
 inductive Value where
-  | scalar (v : Int)
+  | scalar (v : Number)
   | table (values : Entries)
-  | vector (values : List Int)
+  | vector (values : List Number)
   deriving ToExpr, DecidableEq
 
 abbrev Context := List (String × Value)
@@ -27,7 +35,7 @@ structure Choice where
 def Choice.width (d : Choice) := (d.keys.map List.length).getD 1
 
 inductive Expr where
-  | lit (x : Int)
+  | lit (x : Number)
   | ref (name : String)
   | read (op name : String) (index : Expr)
   | binary (op : String) (a b : Expr)
@@ -52,7 +60,7 @@ def bindPoint (dense : Bool) : List Choice → Point → Option Context
   | [], [] => some []
   | [], _ => none
   | d :: ds, p => do
-    let xs := p.take d.width
+    let xs := (p.take d.width).map fun (v : Int) => (v : Number)
     guard (xs.length == d.width)
     let value ← match d.keys with
       | none => do
@@ -61,49 +69,52 @@ def bindPoint (dense : Bool) : List Choice → Point → Option Context
       | some ks => pure (if dense then Value.vector xs else Value.table (ks.zip xs))
     return (d.name, value) :: (← bindPoint dense ds (p.drop d.width))
 
-private def bit (b : Bool) : Int := if b then 1 else 0
+private def bit (b : Bool) : Number := if b then 1 else 0
 
-def applyOp (op : String) (left right : Option Int) : Option Int := do
+def applyOp (op : String) (left right : Option Number) : Option Number := do
   let a ← left
-  if op == "and" && a == 0 then return 0
-  if op == "or" && a == 1 then return 1
+  if op == "and" && decide (a = 0) then return 0
+  if op == "or" && decide (a = 1) then return 1
   let b ← right
   match op with
   | "and" | "or" => return b
   | "+" => return a + b
   | "-" => return a - b
   | "*" => return a * b
-  | "max" => return max a b
-  | "min" => return min a b
+  | "max" => return if a < b then b else a
+  | "min" => return if a < b then a else b
   | "==" => return bit (a == b)
   | "<" => return bit (a < b)
   | "<=" => return bit (a ≤ b)
-  | "ceil_div" => if a ≥ 0 && b > 0 then return (a + b - 1) / b else none
+  | "ceil_div" =>
+    if a.den = 1 ∧ b.den = 1 ∧ 0 ≤ a.num ∧ 0 < b.num then
+      return ((a.num + b.num - 1) / b.num : Int)
+    else none
   | _ => none
 
-def access (op : String) (i : Nat) : Value → Option Int
+def access (op : String) (i : Nat) : Value → Option Number
   | .table xs => if op = "get" then xs.lookup i else
       if op = "has" then some (bit (xs.lookup i).isSome) else none
   | .vector xs => if op = "at" then xs[i]? else none
   | .scalar _ => none
 
-def foldRule : String → Option (String × Int)
+def foldRule : String → Option (String × Number)
   | "forall" => some ("and", 1)
   | "exists" => some ("or", 0)
   | "sum_over" => some ("+", 0)
   | "product_over" => some ("*", 1)
   | _ => none
 
-def eval (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr → Option Int
+def eval (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr → Option Number
   | .lit x => some x
   | .ref name => do
-    if let some k := locals.lookup name then return k
+    if let some k := locals.lookup name then return (k : Int)
     let .scalar v ← env.lookup name | none
     return v
   | .read op name key => do
     let i ← eval axes env locals key
-    guard (i ≥ 0)
-    access op i.toNat (← env.lookup name)
+    guard (i.den = 1 ∧ 0 ≤ i.num)
+    access op i.num.toNat (← env.lookup name)
   | .binary op a b => applyOp op (eval axes env locals a) (eval axes env locals b)
   | .fold op name axis body => do
     let keys ← axes.lookup axis
@@ -112,13 +123,32 @@ def eval (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr �
 
 /-- An observation retains individual predicate values even if an earlier
     constraint or the aggregate feasibility test was false. -/
-def observe (dense : Bool) (s : Model) (p : Point) : Option (List Int × Int) := do
+def observe (dense : Bool) (s : Model) (p : Point) : Option (List Number × Number) := do
   let tests ← s.assumptions.mapM (eval s.axes s.inputs [])
   guard (tests.all (· == 1))
   let env := (← bindPoint dense s.choices p) ++ s.inputs
   let flags ← s.constraints.mapM (eval s.axes env [])
   guard (flags.all (fun v => v == 0 || v == 1))
   return (flags, ← eval s.axes env [] s.objective)
+
+/-- Canonical external observations. Retain the entire box, including infeasible points. -/
+structure Outcome where
+  point : Point
+  flags : List Bool
+  numerator : Int
+  denominator : Nat
+  deriving ToExpr, FromJson, DecidableEq
+
+def outcomes (dense : Bool) (s : Model) : Option (List Outcome) :=
+  (box (vars s)).mapM fun p => do
+    let (flags,cost) ← observe dense s p
+    guard (0 < cost.den)
+    return ⟨p, flags.map (· == 1), cost.num, cost.den⟩
+
+elab "readOutcomes " raw:str : term => do
+  match Json.parse raw.getString >>= (fromJson? (α := List Outcome)) with
+  | .ok rows => return toExpr rows
+  | .error e => throwError e
 
 private def equalAt (src ir : Model) (p : Point) : Bool :=
   match observe false src p, observe true ir p with
@@ -160,9 +190,13 @@ instance (src ir : Model) : Decidable (aligned src ir) := by unfold aligned; inf
 private def fields (obj : Json) : Except String (List (String × Json)) := do
   return ((← obj.getObj?).fold (fun rest k v => (k,v) :: rest) []).reverse
 
-private def integer (j : Json) : Except String Int := do
+private def number (j : Json) : Except String Number := do
   if let .bool b := j then return bit b
-  fromJson? j
+  if let .obj o := j then
+    let [n,d] ← j.getObjValAs? (List Int) "rat" | throw "rational pair required"
+    unless o.size == 1 && d != 0 do throw "invalid rational"
+    return Std.Internal.mkRat (if d < 0 then -n else n) d.natAbs
+  return (← fromJson? (α := Int) j)
 
 private def binary (op : String) (a b : Expr) : Except String Expr := do
   unless ["+","-","*","min","max","==","<","<=","and","or","ceil_div"].contains op do
@@ -178,11 +212,11 @@ private partial def source (j : Json) : Except String Expr := do
   | .arr #[.str op, a, b] =>
     if op == "has" || op == "get" then return .read op (← a.getStr?) (← source b)
     binary op (← source a) (← source b)
-  | _ => return .lit (← integer j)
+  | _ => return .lit (← number j)
 
 private partial def target (j : Json) : Except String Expr := do
   match j with
-  | .arr #[.str "literal", _, v, .arr #[]] => return .lit (← integer v)
+  | .arr #[.str "literal", _, v, .arr #[]] => return .lit (← number v)
   | .arr #[.str "global", _, .str x, .arr #[]] => return .ref x
   | .arr #[.str op, _, .null, .arr #[a,b]] =>
     let lhs ← target a
@@ -190,7 +224,7 @@ private partial def target (j : Json) : Except String Expr := do
       let .ref x := lhs | throw "expected a vector"
       return .read op x (← target b)
     binary op lhs (← target b)
-  | _ => throw "invalid integer term key"
+  | _ => throw "invalid numeric term key"
 
 private def axisKeys (dense : Bool) (j : Json) : Except String (List Nat) := do
   if dense then return ← fromJson? j
@@ -201,23 +235,24 @@ private def axisKeys (dense : Bool) (j : Json) : Except String (List Nat) := do
   | "descending" => return keys.mergeSort (· ≥ ·)
   | _ => throw "unknown order"
 
-private def num (kind : Json) : Bool := kind == .str "Int" || kind == .str "Nat"
+private def num (role : String) (kind : Json) : Bool :=
+  kind == .str "Int" || kind == .str "Nat" || (role == "parameter" && kind == .str "Rat")
 
 private def shape (axes : Axes) (layout : Option Json) (x role : String) (kind : Json) :
     Except String (Option (String × List Nat)) := do
-  if num kind then return none
+  if num role kind then return none
   match layout, kind with
   | none, .arr #[.str "Map", .str axis, elem] =>
     let some keys := axes.lookup axis | throw "unknown axis"
-    unless num elem do throw "integer map required"
+    unless num role elem do throw "numeric map required"
     return some (axis, keys)
   | some ls, .arr #[.str "Vec", size, elem] =>
     let item ← ls.getObjVal? x
     let keys ← item.getObjValAs? (List Nat) "keys"
-    unless num elem && (← fromJson? (α := Nat) size) == keys.length &&
+    unless num role elem && (← fromJson? (α := Nat) size) == keys.length &&
         (← item.getObjValAs? String "role") == role do throw "layout mismatch"
     return some (← item.getObjValAs? String "axis", keys)
-  | _, _ => throw "integer scalar or map required"
+  | _, _ => throw "numeric scalar or map required"
 
 private def decode (raw data : Json) (dense : Bool) : Except String Model := do
   let tag ← raw.getObjValAs? String "schema"
@@ -230,15 +265,16 @@ private def decode (raw data : Json) (dense : Bool) : Except String Model := do
   let mut inputs := #[]
   for (x,kind) in ← fields (← raw.getObjVal? "params") do
     let value ← match ← shape axes layouts x "parameter" kind with
-      | none => pure (Value.scalar (← data.getObjValAs? Int x))
+      | none => pure (Value.scalar (← number (← data.getObjVal? x)))
       | some (axis,keys) => do
         if dense then
-          let vs ← data.getObjValAs? (List Int) x
+          let vs ← (← data.getObjValAs? (List Json) x).mapM number
           unless vs.length == keys.length do throw "vector length"
           index := index.push (x,axis,keys)
           pure (Value.vector vs)
         else
-          let pairs ← data.getObjValAs? Entries x
+          let pairs ← (← data.getObjValAs? (List (Nat × Json)) x).mapM fun (k,j) => do
+            return (k, ← number j)
           unless decide (pairs.map Prod.fst).Nodup && pairs.all (fun p => keys.contains p.1) do
             throw "partial map"
           let order := keys.filter (fun k => (pairs.lookup k).isSome)

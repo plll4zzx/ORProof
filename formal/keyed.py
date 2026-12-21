@@ -1,10 +1,11 @@
-"""Instance translation proof for ordered finite integer maps."""
+"""Instance translation proof for ordered finite numeric maps."""
 import json
 
 from core.finite import REPORT_SCHEMA, expand
-from core.math import Diagnostic, Vector, identity
+from core.math import Diagnostic, Vector, canonical, identity
 from core.problem import declare
-from core.wire import MODULE, limit
+from core.problem.domain import decision_domain
+from core.wire import INTEGER_DIGITS, MODULE, limit
 from formal import expected as obligations, kernel
 
 AUDITS = ("ORProof.Semantics.coverage", "ORProof.Keyed.preserves", "alignedData",
@@ -48,22 +49,25 @@ theorem allReadsPresent (r : Visit) (hr : r ∈ visitData) (k n : Nat) (hk : (k,
             "".join(f"run_cmd ORProof.audit `{n}\n" for n in VISITS))
 
 
-def reify(result):
+def reify(result, *, rational=False):
     """Emit the actual typed term keys, with no back-translation to source syntax."""
     model = declare(result["problem"])
     instance = model.bind(result["data"])
     if instance.id != result["instance"]:
         raise Diagnostic("E_BINDING", "/instance", "same typed instance", "mismatch")
+    if type(rational) is not bool:
+        raise Diagnostic("E_SCOPE", "/rational", "Boolean flag", rational)
     size = 0
     for d in (*model.params, *model.decisions):
         kind = d.kind.element if isinstance(d.kind, Vector) else d.kind
-        if kind not in ("Nat", "Int"):
-            raise Diagnostic("E_CAPABILITY", "/declarations", "integer map profile", kind)
+        if kind not in ("Nat", "Int") and not (rational and kind == "Rat" and not d.domain):
+            raise Diagnostic("E_CAPABILITY", "/declarations", "numeric parameters and integral decisions"
+                             if rational else "integer map profile", kind)
         if d.domain:
             size += d.kind.size if isinstance(d.kind, Vector) else 1
 
     def term(t):
-        if t.kind == "Rat":
+        if t.kind == "Rat" and not rational:
             raise Diagnostic("E_CAPABILITY", t.path, "integer map profile", t.kind)
         for a in t.args:
             term(a)
@@ -77,7 +81,41 @@ def reify(result):
               decisions={d.name:dict(type=d.key()[1], domain=list(d.domain)) for d in model.decisions},
               assumptions=[t.key() for t in model.assumptions], constraints=[t.key() for t in model.constraints],
               objective=model.objective.key(), direction=model.direction)
-    return ir, dict(instance.parameters)
+    return ir, {k:canonical(v) for k,v in instance.parameters}
+
+
+def outcome_rows(result):
+    """Flatten in declaration order, then sort points in the Lean box order."""
+    instance = declare(result["problem"]).bind(result["data"])
+    domain = decision_domain(instance, 256)
+    if domain is None:
+        raise Diagnostic("E_BUDGET", "/outcomes", "at most 256 decisions", "too many")
+    count, points = domain
+    limit("/outcomes", "constraint results", MODULE.nodes, count * len(instance.problem.constraints))
+    ceiling = 10 ** INTEGER_DIGITS
+    rows = []
+    for point in points:
+        coords = []
+        for d in instance.problem.decisions:
+            v = point[d.name]
+            coords.extend(v if isinstance(d.kind, Vector) else [v])
+        value = instance.evaluate(point)
+        if abs(value.objective.numerator) >= ceiling or value.objective.denominator >= ceiling:
+            raise Diagnostic("E_BUDGET", "/outcomes", "wire-sized rational pair", "too large")
+        rows.append(dict(point=coords, flags=list(value.constraints),
+                         numerator=value.objective.numerator, denominator=value.objective.denominator))
+    if len(rows) != count or count != result["decisions"]:
+        raise Diagnostic("E_COVERAGE", "/outcomes", result["decisions"], len(rows))
+    return sorted(rows, key=lambda row: row["point"])
+
+
+def add_outcomes(module, rows):
+    text = json.dumps(MODULE.encode(rows, "/outcomes").decode(), ensure_ascii=False)
+    return module + f"""def results : List Outcome := readOutcomes {text}
+theorem exactResults : outcomes false src = some results ∧ outcomes true ir = some results :=
+  by decide +kernel
+run_cmd ORProof.audit `exactResults
+"""
 
 
 def generate(problem, data, ir, values, count):
@@ -105,21 +143,36 @@ theorem pointwiseTranslation (p : Point) (hp : inside (vars src) p) :
     return body + "".join(f"run_cmd ORProof.audit `{n}\n" for n in AUDITS)
 
 
-def certify(problem, data, expected):
-    result = expand(MODULE.parse(problem, "/problem"), MODULE.parse(data, "/data"), points=256)
+def certify(problem, data, expected, *, rational=False):
+    spec = MODULE.parse(problem, "/problem")
+    result = expand(spec, MODULE.parse(data, "/data"), points=256)
     result["inputs"] = [kernel.digest(t) for t in (problem, data)]
     if identity(REPORT_SCHEMA, result) != expected:
         raise Diagnostic("E_EVIDENCE", "/expansion", "fresh expansion", "mismatch")
+    if not rational:
+        # An empty binder may erase a rational literal from the typed vector form.
+        pending = [*spec["assumptions"], *spec["constraints"], spec["objective"]]
+        while pending:
+            expr = pending.pop()
+            if isinstance(expr, dict):
+                raise Diagnostic("E_CAPABILITY", "/problem", "integer map profile", "Rat")
+            if isinstance(expr, list):
+                pending.extend(expr[1:])
     visits = visit_rows(result)
-    checks = obligations.keyed(problem, data, result, visits)
-    ir, values = reify(result)
+    ir, values = reify(result, rational=rational)
+    outcomes = outcome_rows(result) if rational else None
+    checks = obligations.keyed(problem, data, result, visits, outcomes)
     module = generate(problem, data, ir, values, result["decisions"])
     module = add_visits(module, visits) + """theorem reachedDomains (p : Point) (hp : inside (vars src) p) :
     ModelDomain false src p ∧ ModelDomain true ir p :=
   bothDomains sameObservations p hp
 """
     module += "".join(f"run_cmd ORProof.audit `{n}\n" for n in DOMAINS)
-    module, names = checks.attach(module, (*AUDITS, *VISITS, *DOMAINS))
+    audits = (*AUDITS, *VISITS, *DOMAINS)
+    if rational:
+        module = add_outcomes(module, outcomes)
+        audits += ("exactResults",)
+    module, names = checks.attach(module, audits)
     version = kernel.build(kernel.ROOT)
     build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.Expected")
     if build.returncode:
@@ -128,9 +181,11 @@ def certify(problem, data, expected):
     if status != "accepted":
         raise Diagnostic("E_PROOF", "/translation", "complete kernel audit", status)
     libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8")) for k in LIBS}
-    return dict(status="proved", scope="integer_instance", module=kernel.digest(module),
+    scope = "rational_instance" if rational else "integer_instance"
+    return dict(status="proved", scope=scope, module=kernel.digest(module),
                 inputs=result["inputs"], expansion=expected, typed=identity("keyed-ir", [ir, values]),
                 instance=result["instance"], decisions=result["decisions"], toolchain=version,
                 axioms=axioms, libraries=libs, trust=["host_type_check", "lean_json_decoder", "ir_reification"],
                 domains=dict(theorem="reachedDomains", scope="all_assignments", source=True, dense=True),
-                family="open", execution="open", visit_counts="source_recomputed", visits=visits)
+                family="open", execution="open", visit_counts="source_recomputed", visits=visits,
+                **({"outcomes": outcomes} if rational else {}))

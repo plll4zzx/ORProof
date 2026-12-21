@@ -4,16 +4,16 @@ namespace ORProof.Keyed
 open ORProof.Semantics (Point inside)
 
 /-- A membership test may return false. A read requires the particular key or slot. -/
-def Readable (env : Context) (op name : String) (i : Int) : Prop :=
-  0 ≤ i ∧ ((op = "get" ∧ ∃ xs v, env.lookup name = some (.table xs) ∧ xs.lookup i.toNat = some v) ∨
+def Readable (env : Context) (op name : String) (i : Number) : Prop :=
+  (i.den = 1 ∧ 0 ≤ i.num) ∧ ((op = "get" ∧ ∃ xs v, env.lookup name = some (.table xs) ∧ xs.lookup i.num.toNat = some v) ∨
     (op = "has" ∧ ∃ xs, env.lookup name = some (.table xs)) ∨
-    (op = "at" ∧ ∃ xs, env.lookup name = some (.vector xs) ∧ i.toNat < xs.length))
+    (op = "at" ∧ ∃ xs, env.lookup name = some (.vector xs) ∧ i.num.toNat < xs.length))
 
-def Stops (op : String) (x : Int) : Prop :=
+def Stops (op : String) (x : Number) : Prop :=
   (op = "and" ∧ x = 0) ∨ (op = "or" ∧ x = 1)
 
 /-- A decisive element discharges the suffix, never an earlier element. -/
-def PrefixDomain (op : String) (safe : Nat → Prop) (value : Nat → Option Int) : List Nat → Prop
+def PrefixDomain (op : String) (safe : Nat → Prop) (value : Nat → Option Number) : List Nat → Prop
   | [] => True
   | k :: rest => safe k ∧ ∃ x, value k = some x ∧
       (Stops op x ∨ PrefixDomain op safe value rest)
@@ -25,15 +25,15 @@ def Domain (axes : Axes) (env : Context) (locals : List (String × Nat)) : Expr 
       ∃ i, eval axes env locals key = some i ∧ Readable env op name i
   | .binary op a b => Domain axes env locals a ∧ ∃ x, eval axes env locals a = some x ∧
       (Stops op x ∨ (Domain axes env locals b ∧ ∃ y, eval axes env locals b = some y ∧
-        (op = "ceil_div" → 0 ≤ x ∧ 0 < y)))
+        (op = "ceil_div" → x.den = 1 ∧ y.den = 1 ∧ 0 ≤ x.num ∧ 0 < y.num)))
   | .fold op name axis body => ∃ ks bin init, axes.lookup axis = some ks ∧
       foldRule op = some (bin,init) ∧
       PrefixDomain bin (fun k => Domain axes env ((name,k)::locals) body)
         (fun k => eval axes env ((name,k)::locals) body) ks
 
-private theorem operands {op : String} {a b : Option Int} {v : Int}
+private theorem operands {op : String} {a b : Option Number} {v : Number}
     (h : applyOp op a b = some v) :
-    ∃ x, a = some x ∧ (Stops op x ∨ ∃ y, b = some y ∧ (op = "ceil_div" → 0 ≤ x ∧ 0 < y)) := by
+    ∃ x, a = some x ∧ (Stops op x ∨ ∃ y, b = some y ∧ (op = "ceil_div" → x.den = 1 ∧ y.den = 1 ∧ 0 ≤ x.num ∧ 0 < y.num)) := by
   cases a with
   | none => simp [applyOp] at h
   | some x =>
@@ -50,8 +50,8 @@ private theorem operands {op : String} {a b : Option Int} {v : Int}
       simp [applyOp] at h
       exact h.1
 
-private theorem foldDomain {op : String} {safe : Nat → Prop} {value : Nat → Option Int}
-    (body : ∀ k x, value k = some x → safe k) {ks : List Nat} {init v : Int}
+private theorem foldDomain {op : String} {safe : Nat → Prop} {value : Nat → Option Number}
+    (body : ∀ k x, value k = some x → safe k) {ks : List Nat} {init v : Number}
     (h : ks.foldr (fun k rest => applyOp op (value k) rest) (some init) = some v) :
     PrefixDomain op safe value ks := by
   induction ks generalizing v with
@@ -64,7 +64,7 @@ private theorem foldDomain {op : String} {safe : Nat → Prop} {value : Nat → 
     · exact .inl stop
     · exact .inr (ih hy)
 
-theorem evalDomain {axes : Axes} {env : Context} {locals : List (String × Nat)} {e : Expr} {v : Int}
+theorem evalDomain {axes : Axes} {env : Context} {locals : List (String × Nat)} {e : Expr} {v : Number}
     (h : eval axes env locals e = some v) : Domain axes env locals e := by
   induction e generalizing locals v with
   | lit => trivial
@@ -85,7 +85,7 @@ theorem evalDomain {axes : Axes} {env : Context} {locals : List (String × Nat)}
     rename_i i
     cases he : env.lookup name <;> simp [he] at h
     rename_i val
-    by_cases nonneg : 0 ≤ i
+    by_cases nonneg : i.den = 1 ∧ 0 ≤ i.num
     case neg => simp [guard, failure, nonneg] at h
     simp [guard, nonneg] at h
     refine ⟨ih hk, i, hk, nonneg, ?_⟩
@@ -116,7 +116,7 @@ theorem evalDomain {axes : Axes} {env : Context} {locals : List (String × Nat)}
     cases hr : foldRule op <;> simp [hr] at h
     exact ⟨_,_,_,hk,hr,foldDomain (fun _ _ hv => ih hv) h⟩
 
-private theorem eachDomain {axes : Axes} {env : Context} {xs : List Expr} {ys : List Int}
+private theorem eachDomain {axes : Axes} {env : Context} {xs : List Expr} {ys : List Number}
     (h : xs.mapM (eval axes env []) = some ys) : ∀ e ∈ xs, Domain axes env [] e := by
   induction xs generalizing ys with
   | nil => simp
@@ -136,7 +136,7 @@ def ModelDomain (dense : Bool) (s : Model) (p : Point) : Prop :=
       (∀ t ∈ s.constraints, Domain s.axes (bindings ++ s.inputs) [] t) ∧
       Domain s.axes (bindings ++ s.inputs) [] s.objective
 
-theorem observeDomain {dense : Bool} {s : Model} {p : Point} {result : List Int × Int}
+theorem observeDomain {dense : Bool} {s : Model} {p : Point} {result : List Number × Number}
     (h : observe dense s p = some result) : ModelDomain dense s p := by
   unfold observe at h
   cases ha : s.assumptions.mapM (eval s.axes s.inputs []) <;> simp [ha] at h

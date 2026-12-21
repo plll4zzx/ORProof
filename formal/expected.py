@@ -39,7 +39,7 @@ def literal(text):
     return json.dumps(text, ensure_ascii=False)
 
 
-def keyed(problem, data, expansion, visits):
+def keyed(problem, data, expansion, visits, outcomes=None):
     checks = Expectations()
     checks.require("Semantics", "coverage")
     checks.require("Keyed", "preserves", "present", "evalDomain", "observeDomain", "bothDomains")
@@ -55,6 +55,10 @@ def keyed(problem, data, expansion, visits):
     checks.data("src", "Model", f"readKeyed {literal(problem)} {literal(data)}")
     checks.data("ir", "Model", f"readDense {ir} {values}")
     checks.data("visitData", "List Visit", "readVisits "+literal(json.dumps(visits, ensure_ascii=False)))
+    if outcomes is not None:
+        checks.data("results", "List Outcome", "readOutcomes "+literal(json.dumps(outcomes)))
+        checks.theorem("exactResults", """outcomes false src = some results ∧
+            outcomes true ir = some results""")
     checks.theorem("matchingVisits", "visitTable src = some visitData")
     checks.theorem("allReadsPresent", """∀ r : Visit, r ∈ visitData → ∀ k n : Nat, (k,n) ∈ r.hits →
         ∃ a ks, src.layout.lookup r.field = some (a,ks) ∧ k ∈ ks ∧ 0 < n""")

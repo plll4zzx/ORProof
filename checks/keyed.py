@@ -11,21 +11,23 @@ from core.wire import MODULE, REPORT
 from formal.keyed import certify
 
 SCHEMA = "orproof.keyed-translation.v1"
+RATIONAL = "orproof.keyed-rational-translation.v1"
 
 
-def verify(problem, data, receipt, expected, *, saved=None, pin=None):
+def verify(problem, data, receipt, expected, *, saved=None, pin=None, rational=False):
+    schema = RATIONAL if rational else SCHEMA
     if type(receipt) is not dict or receipt.get("receipt") != expected or identity(
             REPORT_SCHEMA, {k:v for k,v in receipt.items() if k != "receipt"}) != expected:
         raise Diagnostic("E_EVIDENCE", "/expansion", "external digest", "mismatch")
     if saved is not None or pin is not None:
         if type(saved) is not dict or saved.get("id") != pin or identity(
-                SCHEMA, {k:v for k,v in saved.items() if k != "id"}) != pin:
+                schema, {k:v for k,v in saved.items() if k != "id"}) != pin:
             raise Diagnostic("E_EVIDENCE", "/report", "external digest", "mismatch")
-    proof = certify(problem, data, expected)
+    proof = certify(problem, data, expected, rational=rational)
     comparison = review(MODULE.parse(problem, "/problem"), MODULE.parse(data, "/data"), receipt)
-    report = dict(schema=SCHEMA, proof=proof, comparison=comparison, acceptance="open")
-    result = dict(report, id=identity(SCHEMA, report))
-    if saved is not None and identity(SCHEMA, result) != identity(SCHEMA, saved):
+    report = dict(schema=schema, proof=proof, comparison=comparison, acceptance="open")
+    result = dict(report, id=identity(schema, report))
+    if saved is not None and identity(schema, result) != identity(schema, saved):
         raise Diagnostic("E_REPLAY", "/report", "fresh proof", "mismatch")
     return result
 
@@ -39,6 +41,7 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path)
     mode.add_argument("--replay", type=Path)
+    parser.add_argument("--rational", action="store_true", help="allow exact rational parameters and terms")
     parser.add_argument("--expect")
     args = parser.parse_args(argv)
     try:
@@ -46,7 +49,8 @@ def main(argv=None):
             raise Diagnostic("E_SCOPE", "/expect", "replay only", "mismatch")
         result = verify(MODULE.read(args.problem, "/problem"), MODULE.read(args.data, "/data"),
                         REPORT.load(args.expansion, "/expansion"), args.expect_expansion,
-                        saved=REPORT.load(args.replay, "/report") if args.replay else None, pin=args.expect)
+                        saved=REPORT.load(args.replay, "/report") if args.replay else None, pin=args.expect,
+                        rational=args.rational)
         if args.output:
             payload = REPORT.encode(result, "/report", newline=True)
             with args.output.open("xb") as stream:

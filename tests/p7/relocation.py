@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
+CURRENT = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
+KEYED_DOMAIN_PIN = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
 SCALE_REGISTRATION_PIN = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
 VECTOR_CLAIMS_PIN = "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
 TRANSLATION_FIELDS_PIN = "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
@@ -173,7 +174,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "09f92f6238bf6ba5092b86beeee0452bce97e570dd7480ea9c1fbd8b23be4aed"
+    "4b93bf35c1058b56d4aeb67831646ecc0025508a45fb5482358d33dee0c0d38f"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2371,8 +2372,59 @@ KEYED_DOMAIN_EDITS = {
 }
 
 
-def scale_registration_inventory(files):
+KEYED_RATIONAL_SOURCES = {
+    "examples/finite/blend-data.json": "07224eeb9719f994b9d033b221bebe7f317983ed7c2db077356c287006270b62",
+    "examples/finite/blend.json": "cb2593ebaf83c881dbf9671f1afcb23ade1f862706a8fa0049dcdd3eadebd7a9",
+    "tests/test_keyed_rational.py": "a564ba512d092ead44153f24388b991eeaffbb415d5c3d422359d02ebdb67256"
+}
+KEYED_RATIONAL_EDITS = {
+    "checks/keyed.py": [
+        "fe7285dcaaeca5c5816511faa50f37e689df4664b24772d40a1741e877a61658",
+        "120388ae533b73886244a95bbab95bd02259e54da2f0a6f771a8ac537973724a"
+    ],
+    "formal/ORProof/Keyed.lean": [
+        "5a7c6fb2e7a1974177a4aa44ce6a23c319a87566afdd423235e2694302f98d40",
+        "509b144079fb30a1b793fd4b41b4cb4bc7cab101f4420a4a9b27f97bd81e9c6a"
+    ],
+    "formal/ORProof/KeyedDomain.lean": [
+        "4615e3cfb752ccb98d74e5a53428d89400a4d96ed2b0d523bd8156e799d746d5",
+        "9cc673907f1b579bae424a4cb36533df22fb798c029246279fadd0519d544bc6"
+    ],
+    "formal/ORProof/KeyedVisits.lean": [
+        "34ec95978d4a01a4ffbd0c88c4ad2a03f7612371f7de018d8d4a079b799a912b",
+        "d0522aab31268362d3fd23585eed216b4b268b647ab4d27b7a909e7adfae09af"
+    ],
+    "formal/expected.py": [
+        "577a161f5afff60164c3b95d0918cf2ea5015403b1c801afae0b3316c67702dd",
+        "278e912af135c5bc8b1908bf5138609bde67a8e05dfd239116dd0c8081de4487"
+    ],
+    "formal/keyed.py": [
+        "50ea0e06ed13dab26c95a367bff7411deec4ff535aef4585f2e311e21b581b11",
+        "3e656a5e9f97286f7bd8c959fd7adab47ff061a570d8a521b331be3208dc57c4"
+    ],
+    "tests/KeyedDomain.lean": [
+        "b651e6e53df9845b443cc685a115d960dce38038cdc1d59a6f9b2dded13ef6df",
+        "b9368426b1c11d4e86327d393689228d8a6c8f8f2bf5398e8869128ccee1ca0a"
+    ],
+    "tests/test_keyed.py": [
+        "4f052f9a111824093cc01cf47a569df8862e8872acbbe038d025763b4fb8447d",
+        "d27c91d97fceae58abe1447a127ac67179fbeeef05f455a5ba4d0de5a43476db"
+    ]
+}
+
+
+def keyed_domain_inventory(files):
     previous = dict(files)
+    for name, expected in KEYED_RATIONAL_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/keyed_rational/"+name, "missing or changed keyed_rational source")
+    for name, (old, current) in KEYED_RATIONAL_EDITS.items():
+        require(previous.get(name) == current, "/keyed_rational/"+name, "unreviewed keyed_rational change")
+        previous[name] = old
+    return previous
+
+
+def scale_registration_inventory(files):
+    previous = keyed_domain_inventory(files)
     for name, expected in KEYED_DOMAIN_SOURCES.items():
         require(previous.pop(name, None) == expected, "/keyed_domain/"+name, "missing or changed keyed_domain source")
     for name, (old, current) in KEYED_DOMAIN_EDITS.items():
