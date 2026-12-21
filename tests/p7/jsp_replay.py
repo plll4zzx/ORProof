@@ -30,17 +30,24 @@ GRID = tuple(product((1, 2, 4, 8, 16, 32, 64, 128), (0, 1, 2, -1)))
 ARCHIVE_RUNTIME = "8f26cd062808b0100cba132e6ffeb2e7f6a8d65c7a235268f74a787a304da42e"
 
 
+def archive_sources(current):
+    """Only remove exact additions outside the archived JSP execution path."""
+    sources = dict(current["sources"])
+    for path, changes in (("program/draft.py", relocation.PATHS),
+                          ("analysis/scopes.py", relocation.SCOPE_SOURCES),
+                          ("problem/definedness.py", relocation.DOMAIN_SOURCES)):
+        require(sources.pop(path,None) == changes["core/"+path], "/runtime/"+path, "unreviewed source")
+    return sources
+
+
 def archive_binding(program, task, trace):
     """Re-encode a fresh run for the exact original JSP interpreter inventory."""
     current = interpreter()
     compare(trace["implementation"], binding(program,task), "/implementation")
-    sources = dict(current["sources"])
-    for path, changes in (("program/draft.py", relocation.PATHS),
-                          ("analysis/scopes.py", relocation.SCOPE_SOURCES)):
-        require(sources.pop(path,None) == changes["core/"+path], "/runtime/"+path, "unreviewed source")
+    sources = archive_sources(current)
     manifest = dict(engine=current["engine"], version=current["version"], sources=sources)
     require(identity("python-interpreter.v1",manifest) == ARCHIVE_RUNTIME,
-            "/runtime", "not the archived runtime after the two reviewed additions")
+            "/runtime", "not the archived runtime after the reviewed additions")
     scope = dict(trace["implementation"], runtime=ARCHIVE_RUNTIME)
     del scope["id"]
     return dict(scope, id=identity("execution-binding.v1",scope))

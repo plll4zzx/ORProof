@@ -700,6 +700,8 @@ python -B -m unittest tests.test_p7_relocation tests.test_m1 tests.test_traceabi
 
 [定义域清单](../../tests/p7/p7-domains.lock.json)保护 768 项。相对[集成清单](../../tests/p7/p7-handoff.lock.json)增加定义域生成器及其测试，修改统一任务入口。[迁移测试](../../tests/test_p7_relocation.py)要求三项摘要逐一匹配，再重建上版清单。缺失任一项、改用第三个摘要或跨修订使用定义域结果都会失败。该版本未作为新的 M1 候选签发。
 
+后续复查发现[历史调度](#40-m1-完整回归对照与历史调度轨迹)的解释器清单也包含新文件。相对第 40 节的两项投影，追加核对 `problem/definedness.py` 的指定摘要。该文件仅供新命令生成义务。现行执行依旧绑定全部文件。投影沿用原解释器版本要求，原报告、预期身份与失败记录均保留。
+
 ```powershell
 python -B -m checks.freeze --expect 33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230
 python -B -m unittest tests.test_definedness tests.test_p7_relocation tests.test_m1 tests.test_traceability
