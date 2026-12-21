@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
+CURRENT = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
+REVISION_SOURCE_PIN = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
 KEYED_RATIONAL_PIN = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
 KEYED_DOMAIN_PIN = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
 SCALE_REGISTRATION_PIN = "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
@@ -175,7 +176,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "417061fbff51830d8eb76e555ed9b8d82b43ca47a51962dd512bc87cab1f3710"
+    "c09031bbe9f3415ca38c33cdd3e7676ac10abd49b5e660220e33a69d42bc0920"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2431,8 +2432,34 @@ REVISION_SOURCE_EDITS = {
 }
 
 
-def keyed_rational_inventory(files):
+PAIRED_TIME_SOURCES = {
+    "core/synthesis/timed.py": "e84dc771838b8400db72fea3b48c89c4a3cb9ebcd683f5299cb327aa88936543",
+    "tests/test_timed.py": "8a089335a383702936ef2e20ccee91d99c1ca269cb98c67bb7a90991e145035b"
+}
+PAIRED_TIME_EDITS = {
+    "core/synthesis/metered.py": [
+        "0c4daf47668db660323bb61fb6ea26e9446d8a4241002de915e769f91b013d8a",
+        "200ab887a8c8b6ce7102285729e13dfb48eec83cc4e3d9d91ed60ceff9c1470b"
+    ],
+    "frontends/paired.py": [
+        "923ecf061a1a7a03d8a8dd0e4b4af5ed749905b102cc1fe72c966027417fe5ac",
+        "84c0660b5d8eb4d71c14e3b4e91b0f556dce07438f90230fb56f369a6529869d"
+    ]
+}
+
+
+def revision_source_inventory(files):
     previous = dict(files)
+    for name, expected in PAIRED_TIME_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/paired_time/"+name, "missing or changed paired_time source")
+    for name, (old, current) in PAIRED_TIME_EDITS.items():
+        require(previous.get(name) == current, "/paired_time/"+name, "unreviewed paired_time change")
+        previous[name] = old
+    return previous
+
+
+def keyed_rational_inventory(files):
+    previous = revision_source_inventory(files)
     for name, expected in REVISION_SOURCE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/revision_source/"+name, "missing or changed revision_source source")
     for name, (old, current) in REVISION_SOURCE_EDITS.items():

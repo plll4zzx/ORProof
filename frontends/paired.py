@@ -12,6 +12,7 @@ from core.problem import declare
 from core.program import lower
 from core.synthesis.contacts import GENESIS, ScreenedComparison, ScreenedRound
 from core.synthesis.metered import MeteredComparison
+from core.synthesis.timed import TimedComparison, TimedRound
 from core.synthesis.paired import Comparison, PairedRound, RESULT, require
 from core.wire import MODULE
 from frontends.program_text import parse
@@ -27,6 +28,10 @@ def comparison(args):
         spec = MODULE.parse(text, "/program") if text.lstrip().startswith("{") else parse(text)[0]
         arms.append((label, sha256(text.encode()).hexdigest(), lower(problem, spec)))
     policy = MODULE.load(args.policy, "/policy")
+    if args.slot_ms is not None:
+        require(args.history is not None, "E_SCOPE", "/history")
+        history = GENESIS if args.history == "initial" else args.history
+        return TimedComparison(args.round, task, arms, policy, args.calls, history, args.slot_ms)
     if args.history is not None:
         return ScreenedComparison(args.round, task, arms, policy, args.calls,
                                   GENESIS if args.history == "initial" else args.history)
@@ -55,8 +60,9 @@ def inspect(args):
         require(args.expect == plan.pin, "E_EVIDENCE", "/plan")
     experiment = plan.assign(MODULE.load(args.panel, "/panel"), expected=plan.pin)
     info["declared_overlap"] = experiment.overlap
+    screened = TimedRound if args.slot_ms is not None else ScreenedRound
     session = (PairedRound(args.db, args.round, experiment) if args.history is None else
-               ScreenedRound(args.db, args.round, experiment, head=args.head))
+               screened(args.db, args.round, experiment, head=args.head))
     if action == "assign":
         report = session.start()
         if args.history is not None:
@@ -68,6 +74,8 @@ def inspect(args):
                     unresolved=total if audit["stage"] != "closed" else None)
     if action == "evaluate":
         report = session.evaluate(lambda: MODULE.load(args.inputs, "/inputs"), expected=args.expect)
+    elif args.slot_ms is not None:
+        report = session.replay(expected=args.expect, result_pin=args.result)
     else:
         report = session.replay(expected=args.expect)
     result = report["evaluation"]
@@ -97,6 +105,7 @@ def main(argv=None):
         p.add_argument("--"+key, type=Path)
     p.add_argument("--expect", help="registration for assign, panel pin for evaluate, replay or audit")
     p.add_argument("--calls", type=int, help="interpreter entries per instance and arm, including replay")
+    p.add_argument("--slot-ms", type=int, help="soft per-slot deadline checked after each interpreter call")
     p.add_argument("--history", help="pre-registration exposure head or initial, requires a metered plan")
     p.add_argument("--head", help="independently retained current exposure head")
     p.add_argument("--result", help="independently held outcome digest for replay")

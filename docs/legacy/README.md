@@ -1101,9 +1101,18 @@ python -B -m unittest tests.test_keyed_rational tests.test_keyed tests.test_dyna
 
 ## 108. 从修订归档重建决策证明
 
-[归档重建清单](../../checks/p7.lock.json)保护 882 项。相对[有理数映射清单](../../tests/p7/p7-keyed-rational.lock.json)新增[逐版复核](../../checks/revision_source.py)、[反例修订](../../examples/tasks/schedule-longest-changes.json)和[相应测试](../../tests/test_revision_source.py)，调整[依赖重建](../../checks/source_order.py)及[向量极值核验](../../checks/vector_order.py)以接受内存中完整的导入文本。[清单迁移](../../tests/p7/relocation.py)核对三项新增和两项修改。
+[归档重建清单](../../tests/p7/p7-revision-source.lock.json)保护 882 项。相对[有理数映射清单](../../tests/p7/p7-keyed-rational.lock.json)新增[逐版复核](../../checks/revision_source.py)、[反例修订](../../examples/tasks/schedule-longest-changes.json)和[相应测试](../../tests/test_revision_source.py)，调整[依赖重建](../../checks/source_order.py)及[向量极值核验](../../checks/vector_order.py)以接受内存中完整的导入文本。[清单迁移](../../tests/p7/relocation.py)核对三项新增和两项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094
 python -B -m unittest tests.test_revision_source tests.test_source_order tests.test_vector_order tests.test_revision_archive tests.test_cost_review tests.test_task_cost tests.test_cost_scans tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 109. 记录配对评价的实际停止位置
+
+[配对计时清单](../../checks/p7.lock.json)保护 884 项。相对[归档重建清单](../../tests/p7/p7-revision-source.lock.json)新增[配对计时器](../../core/synthesis/timed.py)与[测试](../../tests/test_timed.py)，修改[调用计数](../../core/synthesis/metered.py)和[评价入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)验证两项新增和两项修改。计费器的文件摘要属于评价登记，旧轮次须按原源码重放。
+
+```powershell
+python -B -m checks.freeze --expect a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624
+python -B -m unittest tests.test_timed tests.test_metered tests.test_contacts tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```
