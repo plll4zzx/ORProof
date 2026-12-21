@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -73,9 +72,10 @@ def benchmark(install=False, source=None):
 
 
 def configure_lean(install=False, archive=None):
+    marker = LEAN / ".installing"
     if LEAN.exists():
-        require(all((LEAN/"bin"/(exe+".exe")).is_file() for exe in ("lean","lake")),
-                "Incomplete toolchain: "+str(LEAN))
+        require(not marker.exists() and all((LEAN/"bin"/(exe+".exe")).is_file() for exe in ("lean","lake")),
+                "Incomplete toolchain. Move this directory aside before retrying: "+str(LEAN))
         os.environ["PATH"] = str(LEAN/"bin")+os.pathsep+os.environ["PATH"]
     elif install:
         if not archive and shutil.which("lean") and shutil.which("lake"):
@@ -90,16 +90,14 @@ def configure_lean(install=False, archive=None):
         with tempfile.TemporaryDirectory(dir=TOOLS) as tmp:
             path = checked_file(Path(tmp)/"lean.zip",LEAN_ZIP,url,archive)
             with ZipFile(path) as z:
-                z.extractall(tmp)
-            # Windows scanners can hold a freshly extracted executable open.
-            for attempt in range(9):
-                try:
-                    (Path(tmp)/LEAN.name).rename(LEAN)
-                    break
-                except PermissionError:
-                    if attempt == 8 or LEAN.exists():
-                        raise
-                    time.sleep(min(0.25 * 2**attempt, 3))
+                # Windows can deny renaming a tree containing newly scanned executables.
+                # Use a new directory and refuse to run any interrupted extraction.
+                require(all(n.startswith(LEAN.name + "/") and ".." not in n.split("/")
+                            and "\\" not in n for n in z.namelist()), "Unexpected Lean archive layout")
+                LEAN.mkdir()
+                marker.touch(exist_ok=False)
+                z.extractall(TOOLS)
+                marker.unlink()
         configure_lean()
 
 

@@ -672,7 +672,7 @@
     "scripts/benchmark.ps1": "2f2ccff8c55a47c268d85b0ee94852457c8a8ec5e7f450a9979ef043b9e8b42a",
     "scripts/doctor.ps1": "ac6f1b6f3607b87260ade33fe3914fa4f17bc97eedddaf11dd38949445e96d6a",
     "scripts/m1-python-win64.txt": "6cdb7826912047ded777d085f73e0f189b4f566d2c880e634de83cbf9f26180d",
-    "scripts/portable.py": "e2002397dcbcadb2f86dd83f276e9afa97e28cefced3bef8d42c63828a72a5d0",
+    "scripts/portable.py": "42d39726b80f8f94ee1e8f405e3b025e5fa42d09df58c3346a59c308cb003c51",
     "scripts/setup.ps1": "2fbab16f218ac7b2136cb828f4eb592dc51b1019728122251aedc360c0fc6ec1",
     "scripts/verify.ps1": "d6f8627cf8590cd123c2f3e50d8f09a30c019aff21b4c6f8d07176a054738484",
     "tests/__init__.py": "6b8971499c4eb698f1ac9145e20b4f2f143c86bfafdcd9caa3dbe3896bdcc4b4",
@@ -767,6 +767,6 @@
     "tests/test_vector_loop.py": "5d978e986e879b520044970bd40a04b8ca40a77327f674473dd8a0c3ab44d59a",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "74dda55e545b621af2a2bacc5fcc84c6e911555321674cfa40bd59ab6c95268e",
+  "id": "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33",
   "schema": "orproof.freeze.v1"
 }

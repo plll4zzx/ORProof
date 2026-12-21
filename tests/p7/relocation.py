@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "74dda55e545b621af2a2bacc5fcc84c6e911555321674cfa40bd59ab6c95268e"
+CURRENT = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
 BRANCH_CLIENT_PIN = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
 TASK_DIAGNOSTIC_PIN = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
 AGENT_HOST_PIN = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
@@ -129,7 +129,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ef5db57ed258823e4a07a5427717d7bbc7593f2278dcf87bc6bf37246f29f682"
+    "cee17d8d5eceac268f0c387c86328a4afeffe23870ee112e0fb6d604bf7a0124"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1689,7 +1689,7 @@ HANDOFF_SOURCES = {
     "scripts/benchmark.ps1": "2f2ccff8c55a47c268d85b0ee94852457c8a8ec5e7f450a9979ef043b9e8b42a",
     "scripts/doctor.ps1": "ac6f1b6f3607b87260ade33fe3914fa4f17bc97eedddaf11dd38949445e96d6a",
     "scripts/m1-python-win64.txt": "6cdb7826912047ded777d085f73e0f189b4f566d2c880e634de83cbf9f26180d",
-    "scripts/portable.py": "e2002397dcbcadb2f86dd83f276e9afa97e28cefced3bef8d42c63828a72a5d0",
+    "scripts/portable.py": "42d39726b80f8f94ee1e8f405e3b025e5fa42d09df58c3346a59c308cb003c51",
     "scripts/setup.ps1": "2fbab16f218ac7b2136cb828f4eb592dc51b1019728122251aedc360c0fc6ec1",
     "scripts/verify.ps1": "d6f8627cf8590cd123c2f3e50d8f09a30c019aff21b4c6f8d07176a054738484"
 }
