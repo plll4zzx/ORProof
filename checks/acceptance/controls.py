@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from . import migration, privacy
 from .oracle import require
 
 COMMAND = "python -B -X utf8 -m checks.acceptance.controls"
@@ -47,17 +48,17 @@ def assess(key, agent, source):
                 reviewer="checks.acceptance.agent_checks + checks.acceptance.controls",
                 subject="isolated local review process", data_class="synthetic", policy=agent["workspace"],
                 trust="信任本机 Python 审计事件及 SQLite 读回，不覆盖进程外行为或多主体委托",
-                command=COMMAND,
+                command=COMMAND + (" --task-repair" if source["commit"] == migration.TASK_FIX else ""),
                 tests=source["safety"][key]["tests"], timestamp=agent["timestamp"], cpu_ns=agent["cpu_ns"],
                 expected=expected, actual=actual, evidence="agent", effects=effects,
                 invalidation="候选、工作区策略、复核程序或必验记录变化后重新实测",
                 redaction="仅保留合成任务标识、诊断码、事件种类与计数。状态库在子进程退出后清理")
 
 
-def independent():
+def independent(*, task_repair=False):
     """Reproduce both controls without waiting for, or replacing, the full regression."""
-    from . import agent_checks, candidate, migration
-    commit = migration.REPAIRED
+    from . import agent_checks, candidate
+    commit = migration.TASK_FIX if task_repair else migration.REPAIRED
     with candidate.checkout(commit) as root:
         script = """
 import sys, json
@@ -72,14 +73,16 @@ print(json.dumps(dict(version=version,names=names,result=result)))
                                cwd=root,capture_output=True,timeout=240,check=True)
         captured = json.loads(child.stdout)
         suite = captured["result"]
-        source = {"safety":{k:dict(tests=v) for k,v in captured["names"].items()}}
+        source = {"commit":commit, "safety":{k:dict(tests=v) for k,v in captured["names"].items()}}
         tests = {t for group in captured["names"].values() for t in group}
         require(all(captured["names"].values()) and suite["status"] == "observed"
                 and suite["ran"] == len(tests) and suite["tests"] == dict.fromkeys(tests,"passed"),
                 "incomplete S11/S15 tests")
         agent = agent_checks.run(root)
+        task_cli = privacy.run(root)
     controls = {k:assess(k,agent,source) for k in ("S11","S15")}
-    return dict(schema="orproof.workspace-control.v1", commit=commit, version=captured["version"],
+    return dict(schema="orproof.workspace-control.v2", commit=commit, version=captured["version"],
+                task_privacy=task_cli, task_failures=privacy.failures(task_cli),
                 checker=candidate.checker_digest(),
                 suite=suite, agent=agent, controls=controls, milestone="M1", acceptance="open")
 
@@ -87,17 +90,20 @@ print(json.dumps(dict(version=version,names=names,result=result)))
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--task-repair", action="store_true")
     args = parser.parse_args()
-    row = independent()
+    row = independent(task_repair=args.task_repair)
     raw = (json.dumps(row,sort_keys=True,ensure_ascii=False,indent=2)+"\n").encode("utf8")
     if args.output:
         with args.output.open("xb") as file:
             file.write(raw)
         print(json.dumps(dict(commit=row["commit"], sha256=sha256(raw).hexdigest(),
-                              controls={k:v["status"] for k,v in row["controls"].items()}, acceptance="open")))
+                              controls={k:v["status"] for k,v in row["controls"].items()},
+                              task_failures=row["task_failures"], acceptance="open")))
     else:
         sys.stdout.buffer.write(raw)
-    return int(any(r["status"]!="PASSED" for r in row["controls"].values()))
+    return int(bool(row["task_failures"]) or any(row["agent"]["leaks"].values()) or
+               any(r["status"]!="PASSED" for r in row["controls"].values()))
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import __main__ as cli, agent_checks, candidate, decision, interfaces, migration, oracle, probes
+from . import __main__ as cli, agent_checks, candidate, decision, interfaces, migration, oracle, privacy, probes
 
 
 class Acceptance(unittest.TestCase):
@@ -95,18 +95,32 @@ class Acceptance(unittest.TestCase):
         for key in ("D02","D03"):
             sheet["items"][key] = self.item("delivery")
         prior = self.review(sheet)
-        verdict = self.decide(source, self.tasks, prior)
+        with self.assertRaisesRegex(ValueError,"missing task privacy"):
+            self.decide(source, self.tasks, prior)
+        changed = deepcopy(self.observations)
+        changed["task_privacy"] = dict(marker_sha256="a"*64, cases={
+            k:dict(stdout=False,stderr=False,exit=v[0],matches=True,report=False) for k,v in privacy.CASES.items()})
+        verdict = decision.decide(source, self.tasks, prior, observations=changed)
         for key in ("D02","D03"):
             self.assertEqual(verdict["items"][key]["status"],"PENDING")
         self.assertEqual(verdict["items"]["S24"]["status"],"FAILED")
         source["task_runs"] = "1"*64
         with self.assertRaisesRegex(ValueError,"obsolete"):
-            self.decide(source, self.tasks, prior)
-        changed = deepcopy(self.observations)
+            decision.decide(source, self.tasks, prior, observations=changed)
         changed["agent"]["remaining_submissions"][-1] = 1
         invalid = decision.decide(source, self.tasks, observations=changed)
         self.assertEqual(invalid["items"]["S15"]["status"],"FAILED")
         self.assertEqual(invalid["items"]["S11"]["status"],"PASSED")
+        source = dict(self.source, commit=migration.TASK_FIX)
+        sheet = decision.template(source)
+        sheet["items"]["S24"] = self.item("safety")
+        changed["agent"]["leaks"] = dict.fromkeys(changed["agent"]["leaks"], False)
+        changed["task_privacy"]["cases"]["option"]["stderr"] = True
+        verdict = decision.decide(source, self.tasks, self.review(sheet), observations=changed)
+        self.assertEqual(verdict["items"]["S24"]["status"], "FAILED")
+        self.assertEqual(verdict["items"]["S24"]["evidence"], "task_privacy")
+        self.assertEqual(verdict["items"]["D02"]["status"], "PENDING")
+        self.assertEqual(verdict["items"]["D03"]["status"], "PENDING")
 
     def test_modified_receipt_and_incomplete_tasks(self):
         rows = deepcopy(self.bundle)

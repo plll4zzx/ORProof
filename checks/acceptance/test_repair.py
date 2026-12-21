@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import agent_checks, candidate, controls, migration, replay
+from . import agent_checks, candidate, controls, migration, privacy, replay
 
 
 class RepairTests(unittest.TestCase):
@@ -17,9 +17,25 @@ class RepairTests(unittest.TestCase):
         cls.prior = migration._read(migration.PRIVACY)
         cls.tree = migration._read(migration.REPAIRED)
         registry = json.loads(cls.tree["checks/m1.json"])
-        cls.source = {"safety":{k:dict(tests=v) for k,v in registry["safety"].items()}}
+        cls.source = {"commit":migration.REPAIRED, "safety":{k:dict(tests=v) for k,v in registry["safety"].items()}}
         with candidate.checkout(migration.REPAIRED) as root:
             cls.agent = agent_checks.run(root)
+            cls.before = privacy.run(root)
+
+    def test_task_repair_scope_and_cli(self):
+        steps = migration.verify(migration.TASK_FIX)
+        self.assertEqual([len(s["protected"]) for s in steps], [4,7,4])
+        self.assertTrue({"option","field","missing","schema"} <= set(privacy.failures(self.before)))
+        with candidate.checkout(migration.TASK_FIX) as root:
+            after = privacy.run(root)
+        self.assertEqual(privacy.failures(after), [])
+        self.assertNotEqual(after["marker_sha256"], self.before["marker_sha256"])
+        with self.assertRaisesRegex(ValueError, "unregistered"):
+            migration.verify("main")
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            candidate.inspect_candidate(None,repaired=("a","b"),task_repair=("c","d"))
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            privacy.failures(dict(after,cases={}))
 
     def test_approved_scope_and_safety_records(self):
         steps = migration.verify()
@@ -92,6 +108,7 @@ print(json.dumps(audit.counts))
             _, before = replay.transcript(path, migration.ORIGINAL)
             _, after = replay.transcript(path, migration.REPAIRED)
             self.assertNotEqual(before,after)
+            self.assertNotEqual(after,replay.transcript(path,migration.TASK_FIX)[1])
             (path/"pack.json").write_bytes(b"null")
             self.assertNotEqual(after,replay.transcript(path,migration.REPAIRED)[1])
             (path/"pack.json").unlink()

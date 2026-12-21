@@ -6,7 +6,8 @@ from pathlib import Path
 import re
 
 from .oracle import ARCHIVE, require
-from .migration import REPAIRED
+from .migration import REPAIRS
+from . import privacy
 from .controls import assess
 from .candidate import checker_digest
 
@@ -150,6 +151,10 @@ def decide(source, tasks, review=None, *, observations):
             "incomplete or changed task results")
     stable = dict(observations)
     agent = stable.pop("agent")
+    task_failures = []
+    if source["commit"] in REPAIRS:
+        require("task_privacy" in stable, "missing task privacy observations")
+        task_failures = privacy.failures(stable.pop("task_privacy"))
     leaks = agent["leaks"]
     require(set(leaks) == {"diagnostic","history","explain","journal"} and
             all(type(v) is bool for v in leaks.values()), "agent redaction coverage")
@@ -182,14 +187,14 @@ def decide(source, tasks, review=None, *, observations):
             row["observed"] = {t:source["tests"].get(t, "unobserved") for t in cases}
             if source["regression"] and rule["kind"] in ("requirement","package"):
                 row["observed"] = dict.fromkeys(cases, "passed")
-        if key in ("S11","S15") and source["commit"] == REPAIRED:
+        if key in ("S11","S15") and source["commit"] in REPAIRS:
             result = assess(key, agent, source)
             row["independent_check"] = result
             if result["status"] == "FAILED" or (row["status"] == "PENDING" and not sheet["items"][key]["reason"]):
                 row.update({k:result[k] for k in ("status","reason","scope","reviewer","evidence")})
         if key in ("D01","D02","D03"):
             fresh = source.get("task_runs")
-            if key in ("D02","D03") and source["commit"] == REPAIRED and not fresh:
+            if key in ("D02","D03") and source["commit"] in REPAIRS and not fresh:
                 if row["status"] in ("PENDING","PASSED"):
                     row.update(status="PENDING", reason="缺少修复提交的独立执行与冷重放记录")
                 results[key] = dict(row, title=rule["title"], kind=rule["kind"], mandatory=True)
@@ -208,6 +213,9 @@ def decide(source, tasks, review=None, *, observations):
             row.update(status="FAILED", reason="候选版本的必验用例没有全部通过")
             if rule["kind"] == "layer":
                 row["score"] = None
+        if key == "S24" and task_failures:
+            row.update(status="FAILED", reason="任务入口诊断未满足脱敏约定 " + "、".join(task_failures),
+                       evidence="task_privacy", counterexample="checks.acceptance.privacy")
         if key == "S24" and any(leaks.values()):
             row.update(status="FAILED", reason="被拒请求的合成标记在以下位置可见 " +
                        "、".join(k for k,v in leaks.items() if v), evidence="agent.leaks",

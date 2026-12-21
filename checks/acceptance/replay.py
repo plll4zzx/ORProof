@@ -19,16 +19,17 @@ def transcript(directory, commit):
     return rows, sha256(raw).hexdigest()
 
 
-def capture(output):
+def capture(output, *, task_repair=False):
     """Collect a new run against the registered repair, independently of the test suites."""
     from .candidate import checkout
-    from .migration import REPAIRED
+    from .migration import REPAIRED, TASK_FIX
     from .oracle import verify_tasks
-    with checkout(REPAIRED) as root:
+    commit = TASK_FIX if task_repair else REPAIRED
+    with checkout(commit) as root:
         collect(root, output)
-        rows, digest = transcript(output, REPAIRED)
+        rows, digest = transcript(output, commit)
         verified = verify_tasks(root, rows)
-    return dict(commit=REPAIRED, digest=digest, files=len(rows), tasks=len(verified))
+    return dict(commit=commit, digest=digest, files=len(rows), tasks=len(verified))
 
 
 def collect(candidate, output):
@@ -63,4 +64,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="new directory for the repaired candidate")
-    print(json.dumps(capture(parser.parse_args().output)))
+    parser.add_argument("--task-repair",action="store_true", help="use the repaired local task CLI")
+    args = parser.parse_args()
+    print(json.dumps(capture(args.output, task_repair=args.task_repair)))

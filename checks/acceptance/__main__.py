@@ -7,7 +7,7 @@ import sys
 from zipfile import BadZipFile
 
 from .candidate import checkout, inspect_candidate
-from . import agent_checks, candidate, interfaces, migration
+from . import agent_checks, candidate, interfaces, migration, privacy
 from .decision import decide, template
 from .oracle import read_bundle, verify_tasks
 from .probes import run as probe
@@ -15,14 +15,18 @@ from .replay import collect, transcript
 
 
 def evaluate(args):
-    commit = migration.REPAIRED if args.repaired else candidate.COMMIT
+    commit = (migration.TASK_FIX if args.task_repair else
+              migration.REPAIRED if args.repaired else candidate.COMMIT)
     with checkout(commit) as root:
-        source = inspect_candidate(root, args.regression, args.audit_log, args.runner_id, repaired=args.repaired)
+        source = inspect_candidate(root, args.regression, args.audit_log, args.runner_id,
+                                   repaired=args.repaired, task_repair=args.task_repair)
         bundle = read_bundle()
         tasks = verify_tasks(root, bundle)
         observations = interfaces.check(root, bundle)
         observations["rejections"] = probe(root, bundle)
         observations["agent"] = agent_checks.run(root)
+        if commit in migration.REPAIRS:
+            observations["task_privacy"] = privacy.run(root)
         observations["legacy"] = interfaces.compatibility(root)
         if args.rerun:
             collect(root, args.rerun)
@@ -54,8 +58,11 @@ def main(argv=None):
     p.add_argument("--runner-id", help="runner identity registered independently before regression")
     p.add_argument("--review", nargs=2, metavar=("LEDGER","INDEPENDENT_SHA256"))
     p.add_argument("--template", action="store_true", help="write an unsigned pending review for this exact scope")
-    p.add_argument("--repaired", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
-                   help="inspect the registered privacy repair with independently pinned suite results")
+    versions = p.add_mutually_exclusive_group()
+    versions.add_argument("--repaired", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
+                          help="inspect the Agent repair (69fb53a)")
+    versions.add_argument("--task-repair", nargs=2, metavar=("RECEIPT_DIR","COMBINE_DIGEST"),
+                          help="inspect the task CLI repair (495e294)")
     tasks = p.add_mutually_exclusive_group()
     tasks.add_argument("--rerun", type=Path, help="record six fresh CLI runs and replays under a new directory")
     tasks.add_argument("--task-runs", nargs=2, metavar=("DIRECTORY","DIGEST"),

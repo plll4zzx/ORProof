@@ -30,7 +30,7 @@ def checker_digest():
 
 @contextmanager
 def checkout(commit=COMMIT):
-    if commit not in (COMMIT, migration.REPAIRED):
+    if commit not in (COMMIT, *migration.REPAIRS):
         raise ValueError("candidate not registered")
     raw = subprocess.check_output(["git", "--no-replace-objects", "archive", "--format=zip", commit],
                                   cwd=HERE.parents[1])
@@ -41,14 +41,17 @@ def checkout(commit=COMMIT):
         yield Path(tmp)
 
 
-def inspect_candidate(root, regression=None, journal=None, runner=None, *, repaired=None):
+def inspect_candidate(root, regression=None, journal=None, runner=None, *, repaired=None, task_repair=None):
     if len({bool(regression), bool(journal), bool(runner)}) != 1:
         raise ValueError("provide both regression digest and audit checkpoint with the registered runner")
-    if repaired is None:
+    if repaired and task_repair:
+        raise ValueError("ambiguous candidate")
+    if not (repaired or task_repair):
         args = [COMMIT, str(EVIDENCE), MERGED]
     else:
-        directory, digest = repaired
-        args = [migration.REPAIRED, str(Path(directory).resolve(strict=True)), digest]
+        directory, digest = repaired or task_repair
+        args = [migration.TASK_FIX if task_repair else migration.REPAIRED,
+                str(Path(directory).resolve(strict=True)), digest]
     for pair in (regression, journal):
         if pair:
             args.extend([str(Path(pair[0]).resolve()), pair[1]])
@@ -59,8 +62,8 @@ def inspect_candidate(root, regression=None, journal=None, runner=None, *, repai
     if p.returncode:
         raise ValueError("candidate evidence rejected: "+p.stderr.decode("utf8","replace").splitlines()[-1][:220])
     result = json.loads(p.stdout)
-    if repaired:
-        result["migration"] = migration.verify()
+    if repaired or task_repair:
+        result["migration"] = migration.verify(args[0])
     return result
 
 

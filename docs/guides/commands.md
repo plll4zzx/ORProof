@@ -1072,24 +1072,26 @@ python -B -X utf8 -m checks.acceptance release M1 @audit --review .tools/m1-revi
 
 #### 2.64.3 复核修复提交
 
-在 `review/m1-69fb53a` 分支运行。需要本地 Git 中的 `9ab37ba`、`f07f155` 和 `69fb53a` 三个提交。提交身份和两次清单变动由[版本复核程序](../../checks/acceptance/migration.py)核对。未指定 `--repaired` 时，入口仍复核第 2.64.2 节的原候选。
+在 `review/m1-495e294` 分支运行。需要本地 Git 中的 `9ab37ba`、`f07f155`、`69fb53a` 和 `495e294` 四个提交。[版本复核程序](../../checks/acceptance/migration.py)逐次核对源码、旧清单和新增用例。主入口不指定版本时仍复核第 2.64.2 节的原候选。
 
-下列第一条命令在临时副本中执行 S11、S15 的登记测试和独立工作区检查。第二条命令为修复提交重新执行六份任务，需 Lean。输出目录必须尚未存在。记录成功退出后的标准输出，独立保管任务摘要 `digest`。
+下列第一条命令在临时副本中执行 S11、S15 的登记测试和独立工作区检查。另用[六个合成反例](../../checks/acceptance/privacy.py)检查任务命令的退出码、输出通道、脱敏诊断和报告文件。第二条命令重新执行六份任务并冷重放，需 Lean。输出目录必须尚未存在。独立保管成功退出时输出的任务摘要 `digest`。
 
 ```powershell
-python -B -X utf8 -m checks.acceptance.controls --output .tools/workspace-review.json
-python -B -X utf8 -m checks.acceptance.replay .tools/repaired-tasks
+python -B -X utf8 -m checks.acceptance.controls --task-repair --output .tools/workspace-495e294.json
+python -B -X utf8 -m checks.acceptance.replay --task-repair .tools/tasks-495e294
 ```
 
-在修复提交的干净副本中，按第 2.64 节分别运行 130 条通用用例和 9 条 Linux 用例。将 `portable.json`、`linux.json` 和合并结果 `combine.json` 存放在同一目录。复核端从运行端独立取得合并时输出的对象摘要 `ORPROOF_COMBINE_DIGEST` 和任务摘要 `ORPROOF_TASK_DIGEST`。下列命令的回执目录为示例。
+在 `495e294` 的干净副本中，使用该提交的冻结摘要，按第 2.64 节分别运行 131 条通用用例和 9 条 Linux 用例。将 `portable.json`、`linux.json` 和合并结果 `combine.json` 存放在同一目录。复核端从运行端独立取得合并时输出的对象摘要 `ORPROOF_COMBINE_DIGEST` 和任务摘要 `ORPROOF_TASK_DIGEST`。下列命令的回执目录为示例。
 
 ```powershell
-$repair = @('--repaired', '.tools/repaired', $env:ORPROOF_COMBINE_DIGEST, '--task-runs', '.tools/repaired-tasks', $env:ORPROOF_TASK_DIGEST)
-python -B -X utf8 -m checks.acceptance inspect M1 @repair --output .tools/repaired-inspection.json
+$repair = @('--task-repair', '.tools/suite-495e294', $env:ORPROOF_COMBINE_DIGEST, '--task-runs', '.tools/tasks-495e294', $env:ORPROOF_TASK_DIGEST)
+python -B -X utf8 -m checks.acceptance inspect M1 @repair --output .tools/inspection-495e294.json
 python -B -X utf8 -m unittest checks.acceptance.test_repair checks.acceptance.test_acceptance
 ```
 
-也可用 `--rerun` 指定新的目录当场重跑，不能与 `--task-runs` 同用。缺少同版任务回执时，D02 和 D03 保持待验收。完整回归、复核记录及签收仍按第 2.64.2 节执行，每条命令都要带上同一组 `@repair` 参数及修复版的独立凭据。只验证 S11 和 S15 不会签收 M1。
+也可用 `--rerun` 指定新的目录当场重跑，不能与 `--task-runs` 同用。缺少同版任务回执时，D02 和 D03 保持待验收。完整回归、复核记录及签收仍按第 2.64.2 节执行，每条命令都要带上同一组 `@repair` 参数及修复版的独立凭据。六个合成反例通过只能说明这些路径已脱敏，不能单独签收 S24。
+
+**复现旧版。** 对照 `69fb53a` 时，前两条命令去掉 `--task-repair` 并另选输出路径。主入口改用 `--repaired` 和该版本的 130 条通用用例、9 条 Linux 用例及独立任务记录。两个版本选项互斥。旧版工作区检查可通过，但六项任务诊断会返回合成标记，当前检查命令因此以非零状态退出。历史工作区记录对应复核程序 `7248b0f`。
 
 ### 2.65 重放三类算法修改
 
