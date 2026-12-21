@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        close_six = moved.close_six_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(close_six), moved.CLOSE_SIX_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-close-six.lock.json").read_bytes()),
+                         dict(lock, files=close_six, id=moved.CLOSE_SIX_PIN))
         close_five = moved.close_five_inventory(lock["files"])
         self.assertEqual(freeze._stamp(close_five), moved.CLOSE_FIVE_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-close-five.lock.json").read_bytes()),
@@ -304,7 +308,8 @@ class DocumentationMigration(TestCase):
                      *moved.CLOSE_THREE_SOURCES,
                      *moved.CLOSE_FOUR_SOURCES,
                      *moved.CLOSE_FIVE_SOURCES,
-                     *moved.CLOSE_SIX_SOURCES):
+                     *moved.CLOSE_SIX_SOURCES,
+                     *moved.CLOSE_SEVEN_SOURCES):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
