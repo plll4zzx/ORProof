@@ -24,6 +24,34 @@ def lookup(keys, pairs, target="choice", order="ascending"):
 
 
 class DynamicKeys(TestCase):
+    def test_empty_numeric_folds_are_computed_keys_even_if_never_read(self):
+        for op, key in (("sum_over",0), ("product_over",1)):
+            target = [op,"i","empty",["get","rate","i"]]
+            for pairs in ([[0,1],[1,2]], []):
+                s, d = lookup([0,1], pairs, target)
+                s["sets"]["empty"] = dict(keys=[], order="ascending")
+                r = expand(s,d)
+                self.assertEqual(review(s,d,r)["feasible"], 5 if pairs else 0)
+                row, = r["reads"].values()
+                self.assertIsNone(row["key"])
+                self.assertEqual(row.pop("observed"), [[key,5]] if pairs else [])
+                row["key"] = key
+                with self.assertRaisesRegex(ValueError, "source key"):
+                    review(s,d,r)
+
+    def test_source_key_cannot_be_relabelled_when_a_guard_skips_the_read(self):
+        for key in (0, "choice"):
+            s,d = lookup([0], [], key)
+            r = expand(s,d)
+            row, = r["reads"].values()
+            if key == 0:
+                row.update(key=None, observed=[])
+            else:
+                row.pop("observed")
+                row.update(key=0)
+            with self.assertRaisesRegex(ValueError, "source key"):
+                review(s,d,r)
+
     def test_all_subsets_orders_and_huge_keys(self):
         keys = [0, 1, 3, 10**80]
         for flags in product((0, 1), repeat=4):

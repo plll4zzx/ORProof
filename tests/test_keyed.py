@@ -43,6 +43,20 @@ def guarded():
 
 
 class KeyedTranslation(TestCase):
+    def test_empty_fold_keys_remain_dynamic_under_nested_lookups(self):
+        for op, key in (("sum_over",0), ("product_over",1)):
+            inner = ["get","a",[op,"i","empty",["get","a","i"]]]
+            spec = dict(schema=DYNAMIC, sets=dict(empty=dict(keys=[], order="descending"),
+                                                  ids=dict(keys=[0,1], order="ascending")),
+                        params=dict(a=["Map","ids","Nat"]), decisions={}, assumptions=[], constraints=[],
+                        objective=["get","a",inner], direction="minimize")
+            pair = json.dumps(spec), json.dumps(dict(a=[[0,1],[1,0]]))
+            r = receipt(*pair)
+            result = verify(*pair, r, r["receipt"], optimum=True)["proof"]
+            self.assertEqual(result["answer"]["numerator"], key)
+            self.assertEqual([(x["fixed"], x["copies"], x["hits"]) for x in result["visits"]],
+                             [(None,4,[[key,1]]), (None,1,[[1-key,1]])])
+
     @classmethod
     def setUpClass(cls):
         kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes").check_returncode()

@@ -164,7 +164,11 @@ class Expansion:
                 raise Diagnostic("E_KEY", loc, "natural literal or finite binder", expr[2])
             key = self.term(expr[2], loc, scope)
             table = self.offsets[target]
-            if self.dynamic and type(key) is not int:
+            # Empty folds can lower to a literal, but their source is still a
+            # computed key. Only literals and bound names occupy fixed slots.
+            fixed = type(expr[2]) is int or (type(expr[2]) is str and
+                                             any(expr[2] == v for v, _, _ in scope))
+            if self.dynamic and not fixed:
                 key_term = elaborate(key, self.symbols, loc)
                 require_kind(key_term, ("Nat",))
                 self.nodes += 6*len(table)+1

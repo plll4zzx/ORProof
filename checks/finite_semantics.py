@@ -135,9 +135,13 @@ def review(spec, data, result, *, work=1_000_000, optimum=False):
     rows = {g["path"]: g["reached"] for g in result["goals"] if g["rule"] == "index"}
     require(rows.keys() == result["reads"].keys(), "missing read")
     indexed = Counter()
+    reported = {}
     for path, row in result["reads"].items():
         site = row["source"], row["map"], tuple(map(tuple, row["bindings"]))
         counts = visits.get(site, {})
+        require((row["key"] is None) == ("observed" in row), "key observation mode")
+        require(row["key"] is None or type(row["key"]) is int, "key type")
+        require(reported.setdefault(site, row["key"]) == row["key"], "key copies")
         require(rows[path] == sum(counts.values()), "read count")
         if row["key"] is None:
             expected = [[k, n] for k, n in sorted(counts.items())]
@@ -159,9 +163,14 @@ def review(spec, data, result, *, work=1_000_000, optimum=False):
             for k in axes[expr[2]]:
                 walk(expr[3], path+"/3", bindings+((expr[1], expr[2], k),), copies)
         elif op in ("get", "has"):
+            key = expr[2]
+            fixed = key if type(key) is int else next(
+                (k for variable, _, k in reversed(bindings) if key == variable), None)
             if op == "get":
-                sites[path, expr[1], bindings] += copies
-            factor = max(1, 2*len(layouts[expr[1]]["keys"]))
+                site = path, expr[1], bindings
+                require(site in reported and reported[site] == fixed, "source key")
+                sites[site] += copies
+            factor = 1 if fixed is not None else max(1, 2*len(layouts[expr[1]]["keys"]))
             walk(expr[2], path+"/2", bindings, copies*factor)
         else:
             for i, arg in enumerate(expr[1:], 1):

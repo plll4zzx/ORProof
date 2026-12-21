@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
+CURRENT = "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
+KEYED_OPTIMUM_PIN = "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
 PRIOR_STATUS_PIN = "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
 KEYED_TYPES_PIN = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
 PAIRED_TIME_PIN = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
@@ -179,7 +180,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "34f77f02dedd409cc779c053364c73c5e711e065cd0b81b4bd2390974da690a4"
+    "5262194c037d27bc0c5e562235873d0b8e770799b81fae28d76c178c6024513b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2538,8 +2539,36 @@ KEYED_OPTIMUM_EDITS = {
 }
 
 
-def prior_status_inventory(files):
+EMPTY_KEYS_EDITS = {
+    "checks/finite_semantics.py": [
+        "ba031672a0aed799aa20129bb60dff040b3c8ca29eb341141251b6075c0de5ec",
+        "e742b9242a36b1e0afb8bca9ed1b264ff39daa58654b50b38f5d9cb203afe258"
+    ],
+    "core/finite.py": [
+        "f69cab369d7d79531b90e34188c7f4762c5f33551eb60be067a8bb85f2797d09",
+        "1a70476fda1ae500f49ebdf32f5db25b40eb2f6f5326c84859d65ff834ccabd5"
+    ],
+    "tests/test_dynamic_keys.py": [
+        "498f979408b9a810f2f7dc87042a2867053897fa8cbaed3d8ae90729ba182217",
+        "439ffc151253dfb4d27a190695d7d80ff341fc9eef0d7efcfc1e99428c69458e"
+    ],
+    "tests/test_keyed.py": [
+        "7b68650ba267fe7cd0d2303cf2cc50c7976c139d52babdb111445e7e2860f28c",
+        "0725160e045eb05b29c59f696e382447af6dcade52140dc63a0768c1bbef9221"
+    ]
+}
+
+
+def keyed_optimum_inventory(files):
     previous = dict(files)
+    for name, (old, current) in EMPTY_KEYS_EDITS.items():
+        require(previous.get(name) == current, "/empty_keys/"+name, "unreviewed empty_keys change")
+        previous[name] = old
+    return previous
+
+
+def prior_status_inventory(files):
+    previous = keyed_optimum_inventory(files)
     for name, expected in KEYED_OPTIMUM_SOURCES.items():
         require(previous.pop(name, None) == expected, "/keyed_optimum/"+name, "missing or changed keyed_optimum source")
     for name, (old, current) in KEYED_OPTIMUM_EDITS.items():

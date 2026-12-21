@@ -1137,9 +1137,18 @@ python -B -m unittest tests.test_transition tests.test_fixed_events tests.test_e
 
 ## 112. 核对有限映射的实例最优解
 
-[映射最优性清单](../../checks/p7.lock.json)保护 887 项。相对[旧方案最优性清单](../../tests/p7/p7-prior-status.lock.json)新增[最优性证明](../../formal/ORProof/KeyedOptimal.lean)与[专项测试](../../tests/test_keyed_optimum.py)。修改[证明入口](../../formal/keyed.py)、[宿主要求](../../formal/expected.py)、[独立解释器](../../checks/finite_semantics.py)与[核验命令](../../checks/keyed.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对两项新增和四项修改。
+[映射最优性清单](../../tests/p7/p7-keyed-optimum.lock.json)保护 887 项。相对[旧方案最优性清单](../../tests/p7/p7-prior-status.lock.json)新增[最优性证明](../../formal/ORProof/KeyedOptimal.lean)与[专项测试](../../tests/test_keyed_optimum.py)。修改[证明入口](../../formal/keyed.py)、[宿主要求](../../formal/expected.py)、[独立解释器](../../checks/finite_semantics.py)与[核验命令](../../checks/keyed.py)。[清单迁移](../../tests/p7/relocation.py)逐项核对两项新增和四项修改。
 
 ```powershell
 python -B -m checks.freeze --expect f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75
 python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 113. 保留空归约作为键的来源
+
+[空归约键清单](../../checks/p7.lock.json)保护 887 项。相对[映射最优性清单](../../tests/p7/p7-keyed-optimum.lock.json)修改[键展开](../../core/finite.py)、[差分解释器](../../checks/finite_semantics.py)、[动态键测试](../../tests/test_dynamic_keys.py)及[内核测试](../../tests/test_keyed.py)。[清单迁移](../../tests/p7/relocation.py)核对四项变更。原内核的读键核对条件保持不变。
+
+```powershell
+python -B -m checks.freeze --expect cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f
+python -B -m unittest tests.test_keyed_optimum tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```
