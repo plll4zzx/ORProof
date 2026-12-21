@@ -1166,6 +1166,23 @@ python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json
 
 登记测试和额外观察分开计量。同一项里的多个观察共享一次运行成本。新请求撤权不证明正在执行的任务可被中断。独立枚举只覆盖登记的有限实例。
 
+#### 2.64.7 提前核验结论范围、变换与执行轨迹
+
+适用于 `bcee359`。先运行[单独登记的补充测试](../../checks/additional_tests.py)。使用同版合并回执和任务重放结果，重新核对实例范围、双向列置换及轨迹替换。两条命令均须另选尚未存在的输出文件。第一条成功退出后独立保管其 `sha256`，用于环境变量 `ORPROOF_ADDITIONAL_SHA256`。
+
+```powershell
+python -B -X utf8 -m checks.additional_tests --output .tools/additional-bcee359.json
+python -B -X utf8 -m checks.transfer_review --suite .tools/suite-bcee359 $env:ORPROOF_COMBINE_DIGEST --tasks .tools/tasks-bcee359 $env:ORPROOF_TASK_DIGEST --additional .tools/additional-bcee359.json $env:ORPROOF_ADDITIONAL_SHA256 --output .tools/transfer-bcee359.json
+```
+
+[核对程序](../../checks/transfer_review.py)将三条补充测试原样纳入同一记录，保留独立摘要。第二条命令成功后，将其 `sha256` 保存为 `ORPROOF_TRANSFER_SHA256`。使用第 2.64.6 节的 `$controls` 和同版空白模板生成新文件。
+
+```powershell
+python -B -X utf8 -m checks.input_ledger --template .tools/template-bcee359.json --evidence .tools/inputs-bcee359.json $env:ORPROOF_INPUT_REVIEW_SHA256 --audit-review .tools/audit-bcee359.json $env:ORPROOF_AUDIT_REVIEW_SHA256 @controls --transfer-review .tools/transfer-bcee359.json $env:ORPROOF_TRANSFER_SHA256 --output .tools/early-safety-bcee359.json
+```
+
+模板必须已经绑定本次任务重放。补充测试不能替代冻结清单或完整回归。未启用的能力也需单独提供适用性判断。
+
 ### 2.65 重放三类算法修改
 
 在第 2.64 节的干净副本与可信测试环境中使用[对照入口](../../checks/m2.py)。第一条命令运行增量核验，另起进程禁用局部证明缓存重算。生成报告后，将输出中的 `digest` 独立保存。重放时使用保存的摘要，不能从待验文件反推摘要。

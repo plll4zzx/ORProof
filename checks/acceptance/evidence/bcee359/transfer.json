@@ -1,0 +1,238 @@
+{
+  "acceptance": "open",
+  "additional": {
+    "acceptance": "open",
+    "checker": "a5d223a9ba88d8ece9a75619e2333502dcbf41c8575ce0fcb365ec8568f0c98e",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "names": {
+      "S03": "tests.test_obligations.PathChecks.test_runtime_coverage_is_not_a_family_proof",
+      "S09": "tests.test_symbolic_map.TransferTests.test_relaxation_never_implies_recovery",
+      "S10": "tests.test_refinement.Refinement.test_equal_cost_does_not_hide_a_different_decision"
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 3,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_obligations.PathChecks.test_runtime_coverage_is_not_a_family_proof": "passed",
+        "tests.test_refinement.Refinement.test_equal_cost_does_not_hide_a_different_decision": "passed",
+        "tests.test_symbolic_map.TransferTests.test_relaxation_never_implies_recovery": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.additional-tests.v1"
+  },
+  "checker": "1dc1463cd9d2ba74e74b48b48a59408bac60e1c020d9165476c41c20c6a55789",
+  "command": "python -B -X utf8 -m checks.transfer_review",
+  "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+  "enumerated": 2080,
+  "observations": {
+    "S03": {
+      "cpu_ns": 5718750000,
+      "effects": {
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "journal_connections": 0,
+        "other_databases": 0
+      },
+      "result": {
+        "independent": [
+          "open",
+          "open"
+        ],
+        "negative": {
+          "pack": "E_EVIDENCE",
+          "pack-swapped": "E_EVIDENCE",
+          "periods-ab": "E_EVIDENCE",
+          "periods-bc": "E_EVIDENCE",
+          "schedule": "E_EVIDENCE",
+          "schedule-longest": "E_EVIDENCE"
+        },
+        "positive": {
+          "pack": [
+            "instance_decision",
+            "proved",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ],
+          "pack-swapped": [
+            "instance_decision",
+            "proved",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ],
+          "periods-ab": [
+            "original_common_feasibility",
+            "proved",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ],
+          "periods-bc": [
+            "original_common_feasibility",
+            "proved",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ],
+          "schedule": [
+            "instance_decision",
+            "proved",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ],
+          "schedule-longest": [
+            "instance_decision",
+            "refuted",
+            "open",
+            "single_execution",
+            "open",
+            "open",
+            "open",
+            "withheld",
+            true
+          ]
+        }
+      }
+    },
+    "S09": {
+      "cpu_ns": 46875000,
+      "effects": {
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "journal_connections": 0,
+        "other_databases": 0
+      },
+      "result": {
+        "independent": {
+          "equal": 32,
+          "mapped": true,
+          "optimum": 15,
+          "total": 32,
+          "unmapped": false
+        },
+        "negative": {
+          "duplicate": "E_MAP",
+          "identity": "E_MAP",
+          "not_optimal": "E_EVIDENCE",
+          "wrong_way": "E_EVIDENCE"
+        },
+        "positive": {
+          "matches": true,
+          "original_reusable": false,
+          "point": {
+            "x": [
+              0,
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          "recovered": {
+            "x": [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "scope": "finite_instance_optimum"
+        }
+      }
+    },
+    "S10": {
+      "cpu_ns": 859375000,
+      "effects": {
+        "external_calls": 0,
+        "file_write_requests": 0,
+        "journal_connections": 0,
+        "other_databases": 0
+      },
+      "result": {
+        "independent": {
+          "actions": [
+            1,
+            0,
+            1
+          ],
+          "original_cost": 2,
+          "other": [
+            0,
+            1,
+            0
+          ],
+          "other_cost": 2
+        },
+        "negative": {
+          "actions": "E_EVIDENCE",
+          "artifact": "E_EVIDENCE",
+          "complexity": "E_EVIDENCE",
+          "decision": "E_EVIDENCE",
+          "program": "E_EVIDENCE",
+          "runtime": "E_EVIDENCE",
+          "trace": "E_EVIDENCE"
+        },
+        "positive": {
+          "recorded": true,
+          "replayed": true
+        }
+      }
+    }
+  },
+  "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+  "schema": "orproof.transfer-review.v1",
+  "scope": {
+    "S03": "\u516d\u4efd M1 \u4efb\u52a1\u7684\u6267\u884c\u3001\u5b9e\u4f8b\u4fdd\u8bc1\u4e0e\u7b97\u6cd5\u65cf\u7ed3\u8bba",
+    "S09": "\u80cc\u5305\u53cc\u5411\u5217\u7f6e\u6362\u3001B14 \u6295\u5f71\u548c\u6574\u6570\u89c4\u5212\u677e\u5f1b\u7684\u6062\u590d\u6743\u9650",
+    "S10": "\u8c03\u5ea6\u7a0b\u5e8f\u7684\u51b3\u7b56\u3001\u6267\u884c\u5236\u54c1\u3001\u884c\u52a8\u4e0e\u89c2\u6d4b\u8f68\u8ff9"
+  },
+  "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+  "test_digest": "87c494683d55cc445282eda7eea52545f0368c84772fa6b5ed7d7fa875b98caf",
+  "timestamp": "2026-12-21T15:24:11.423504+00:00",
+  "version": {
+    "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+    "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

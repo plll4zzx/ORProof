@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from . import admission_review, audit_review, redaction_review, scenario_review, suite_review
+from . import transfer_review
 from .acceptance import candidate, decision, migration, privacy
 from .input_review import SCOPES, COMMAND, checker, encode, expected, require, status
 
@@ -225,7 +226,35 @@ def control_item(record,artifact,pin,binding,names):
                 security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
 
 
-def populate(sheet, evidence, pin, base, *, audit=None, suite=()):
+def transfer_item(key,record,artifact,pin):
+    probe = record["observations"][key]
+    command,scope = record["command"],record["scope"][key]
+    def observed(label,target,actual):
+        return dict(command=command,input=label,expected=encode(target),actual=encode(actual),artifact=pin,
+                    writes=str(probe["effects"]["file_write_requests"]),
+                    external_calls=str(probe["effects"]["external_calls"]),
+                    cost=str(probe["cpu_ns"])+" ns CPU，独立检查合计，不含补充登记测试与准备")
+    test = record["additional"]["names"][key]
+    observations = dict(
+        applicability=dict(command=command,input=key+" M1",expected=scope,actual=scope,artifact=pin),
+        registered=observed(test,"passed",record["additional"]["result"]["tests"][test]),
+        effects=observed("宿主审计",dict.fromkeys(probe["effects"],0),probe["effects"]))
+    for name,target in transfer_review.expected(key).items():
+        observations[name] = observed(record["task_runs"],target,probe["result"][name])
+    security = dict(subject="local review process",data_class="synthetic",capabilities=scope,
+                    policy=record["checker"],snapshot=record["task_runs"],timestamp=record["timestamp"],
+                    recovery="从原始声明和独立摘要重建实例与重放报告",
+                    invalidation="声明、程序、变换、轨迹或候选版本改变时重验",
+                    redaction="仅保存合成实例的结论、决策、拒绝码及统计")
+    reason = {"S03":"运行覆盖不能升级实例结论，六份任务均未授予算法族证明或发布权限",
+              "S09":"背包双向置换保持可行性与目标，错误恢复和松弛越权均被拒绝",
+              "S10":"同费用替换决策及制品、轨迹或程序身份变更均被重放拒绝"}[key]
+    return dict(status="PASSED",scope=scope,reviewer="checks.transfer_review",reason=reason,
+                trust="信任合成实例与冻结解释器。独立观察覆盖指定变换和轨迹，未证明任意可执行制品对应",
+                security=security,artifacts=[dict(file=artifact,sha256=pin)],observations=observations)
+
+
+def populate(sheet, evidence, pin, base, *, audit=None, suite=(), transfer=None):
     binding = sheet["binding"]
     commit = binding["commit"]
     client = commit == migration.CLIENT_FIX
@@ -279,6 +308,16 @@ def populate(sheet, evidence, pin, base, *, audit=None, suite=()):
         row = builders[key](record,name,anchor,binding,registry["safety"][key])
         decision._check_item(base.resolve(),key,dict(kind="safety",mandatory=True),row)
         result["items"][key] = row
+    if transfer:
+        path,anchor = transfer
+        name = Path(path).resolve(strict=True).relative_to(base.resolve(strict=True)).as_posix()
+        record = decision._read(Path(path),anchor)
+        transfer_review.verify(record,binding)
+        for key in transfer_review.SCOPES:
+            require(result["items"][key]["status"]=="PENDING","repeated safety control")
+            row = transfer_item(key,record,name,anchor)
+            decision._check_item(base.resolve(),key,dict(kind="safety",mandatory=True),row)
+            result["items"][key] = row
     return result
 
 
@@ -287,6 +326,7 @@ def main():
     parser.add_argument("--template",type=Path,required=True)
     parser.add_argument("--evidence",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"),required=True)
     parser.add_argument("--audit-review",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"))
+    parser.add_argument("--transfer-review",nargs=2,metavar=("RECORD","EXTERNAL_SHA256"))
     parser.add_argument("--suite-review",nargs=3,action="append",default=[],
                         metavar=("CONTROL","RECORD","EXTERNAL_SHA256"))
     parser.add_argument("--output",type=Path,required=True)
@@ -294,7 +334,7 @@ def main():
     sheet = json.loads(args.template.read_bytes(),object_pairs_hook=decision._unique)
     evidence,pin = args.evidence
     updated = populate(sheet,Path(evidence),pin,args.output.parent,audit=args.audit_review,
-                       suite=args.suite_review)
+                       suite=args.suite_review,transfer=args.transfer_review)
     raw = (json.dumps(updated,ensure_ascii=False,indent=2,allow_nan=False)+"\n").encode("utf8")
     with args.output.open("xb") as f:
         f.write(raw)

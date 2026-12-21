@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import audit_review, input_ledger, input_review, suite_review
+from . import audit_review, input_ledger, input_review, suite_review, transfer_review
+from .acceptance import rebinding
 from .acceptance import candidate, decision, migration
 
 
@@ -183,6 +184,35 @@ class InputReview(unittest.TestCase):
         sheet["binding"]["receipt"] = "0"*64
         with self.assertRaisesRegex(ValueError,"scope"):
             input_ledger.populate(sheet,path,pin,base,suite=suite)
+
+    def test_early_controls_are_bound_to_the_task_replay(self):
+        base = candidate.EVIDENCE/"bcee359"
+        path = base/"inputs.json"
+        pin = "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a"
+        extra = (base/"transfer.json","485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4")
+        sheet = deepcopy(self.sheet)
+        sheet["binding"].update(commit=migration.CLIENT_FIX,version=decision._read(path,pin)["version"],
+                                receipt=COMBINED,task_runs=rebinding.CLIENT_RUNS)
+        result = input_ledger.populate(sheet,path,pin,base,transfer=extra)
+        self.assertEqual({k for k,v in result["items"].items() if v["status"]=="PASSED"},
+                         {"S03","S09","S10","S13","S16"})
+        for k in ("S03","S09","S10"):
+            self.assertEqual(result["items"][k]["observations"]["registered"]["actual"],'"passed"')
+        for old in (rebinding.TASK_RUNS,None):
+            scope = deepcopy(sheet)
+            scope["binding"]["task_runs"] = old
+            with self.assertRaisesRegex(ValueError,"binding"):
+                input_ledger.populate(scope,path,pin,base,transfer=extra)
+        for edit in (lambda r:r.update(commit=migration.TASK_FIX),
+                     lambda r:r["observations"]["S03"]["result"]["positive"]["pack"].pop(),
+                     lambda r:r["observations"]["S09"]["result"]["negative"].pop("identity"),
+                     lambda r:r["observations"]["S10"]["result"]["independent"].update(other_cost=0),
+                     lambda r:r["observations"]["S10"]["effects"].update(file_write_requests=1),
+                     lambda r:r["additional"]["result"]["tests"].popitem()):
+            trial = decision._read(*extra)
+            edit(trial)
+            with self.assertRaises(ValueError):
+                transfer_review.verify(trial,sheet["binding"])
 
     def test_suite_tampering_is_rejected(self):
         base = candidate.EVIDENCE/"bcee359"
