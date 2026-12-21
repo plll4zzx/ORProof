@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
+CURRENT = "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
+PRIVACY_PIN = "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
 DISCOVERY_PIN = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
 REGLOG_PIN = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
 RECOURSE_PIN = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
@@ -125,7 +126,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "e697e4e56f4ad136f2863799f551fcea0a314af1580f28a2420bdf9b62a3c63d"
+    "0e4a0b40f8dc320970bcfd8f6b4ad1bdb89168b2c1687ea08199fabb99947cac"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1503,7 +1504,48 @@ PRIVACY_EDITS = {
 }
 
 
+HOST_DIAGNOSTIC_EDITS = {
+    "checks/m1.json": [
+        "e7c6df20564a6fb30a18a324c5e1a406ed2b649f25bf0e75f6336e01049ffa0d",
+        "211c7fae483295b16d9fe3bcff3c587e10d8985006cb999745feb76928adb48a"
+    ],
+    "core/agent.py": [
+        "faa574c8ba55990a937a2b0963962cd918a9ee625abd3c6b09946f737bb48145",
+        "07774cd95da66a3b574d19d3d5758c33fdc06275641c5aeec6736704c3b2ccab"
+    ],
+    "frontends/agent.py": [
+        "89243d77a67ad9f8b8174b0bd77b69adc977e7e76cbc7eaa1e5d8cf9b2c543d7",
+        "597170a31497de7dbf9e81b0e991cf8745e07358ea47a86e0a2d235c87dc50d0"
+    ],
+    "frontends/branch_agent.py": [
+        "ba3220d9b147d1ce7488fa08dd0724bf122134af67e9a7cec8905a24e156a104",
+        "e3456fe8015f33e4440f4b5e3c3112a843cab1778bc11ad0fef76688eb1501d5"
+    ],
+    "tests/test_agent.py": [
+        "0afe21b4a87f727f68fe19af1ee65551cd259a4a455082e39b0019439b0e134e",
+        "00a356d9b4875b47caa2434f1b204db3bef2dd0c12e3598c077f5e8a25053831"
+    ],
+    "tests/test_branch_agent.py": [
+        "2f3951c9ebcfabd7ba1e718152f997285d66a81fceac462767bdf8a6f457508a",
+        "f64057d5cf608368db4a3663c257e08ffde56f42e57424b65a2ab9c4f80547ff"
+    ],
+    "tests/test_m1.py": [
+        "46db388f0cacf3b0a852df3584ee56afbee89198b5374257fd58ef1f8c1e21eb",
+        "733fed92129aa3304d2bf164184287a27b45232a758aada2c1966433af502263"
+    ]
+}
+
+
+def privacy_inventory(files):
+    previous = dict(files)
+    for name, (old, new) in HOST_DIAGNOSTIC_EDITS.items():
+        require(previous.get(name) == new, "/agent-host/"+name, "missing or changed host diagnostic policy")
+        previous[name] = old
+    return previous
+
+
 def discovery_inventory(files):
+    files = privacy_inventory(files)
     previous = dict(files)
     for name, (old, new) in PRIVACY_EDITS.items():
         require(previous.get(name) == new, "/agent-privacy/"+name, "missing or changed rejection policy")

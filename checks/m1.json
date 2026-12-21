@@ -338,6 +338,7 @@
     ],
     "S24": [
       "tests.test_agent.Agent.test_rejected_data_never_enters_diagnostics_history_or_explain",
+      "tests.test_agent.Agent.test_host_failures_hide_private_paths_and_arguments",
       "tests.guarded_linux.LinuxGuard.test_redacted_worker_failure",
       "tests.guarded_linux.LinuxGuard.test_receipt_cold_replay",
       "tests.test_information.InformationTests.test_cli_masks_private_signals_and_keys",

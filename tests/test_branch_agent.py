@@ -90,6 +90,11 @@ class Protocol(TestCase):
         h = self.host(spec)
         spec["permissions"]["weights"].append("R")
         a = send(h)
+        marker = "ORPROOF_SYNTHETIC_UNKNOWN_OPERATION_417"
+        invalid = send(h, marker)
+        self.assertEqual(invalid["result"]["diagnostic"]["code"], "E_OPERATION")
+        self.assertNotIn(marker, json.dumps(invalid))
+        self.assertEqual(invalid["checkpoint"], a["checkpoint"])
         a["result"]["request"]["goal"]["value"] = 100
         a["result"]["policy"]["attempts"] = 100
         for data in [dict(patch=FIX, goal=0), dict(patch=dict(FIX, budget={})), dict(patch=FIX, rule="other"),

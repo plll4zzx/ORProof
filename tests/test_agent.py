@@ -5,6 +5,8 @@ from io import BytesIO, StringIO
 import json
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from core.agent import MAX_BYTES, SCHEMA, Workspace
@@ -237,6 +239,26 @@ class Agent(TestCase):
         self.assertEqual(history["result"]["rejected"], len(requests))
         self.assertNotIn(marker, json.dumps(history))
         self.assertEqual(self.send(message("inspect")), self.seed)
+
+    def test_host_failures_hide_private_paths_and_arguments(self):
+        marker = "ORPROOF_SYNTHETIC_PRIVATE_PATH_92870"
+        with TemporaryDirectory() as tmp:
+            source = str(Path(tmp)/(marker+".json"))
+            state = Path(tmp)/"unused.sqlite"
+            for module, args in (
+                    ("agent", ["--problem",source]),
+                    ("branch_agent", [source,"--proposal",source,"--policy",source])):
+                for extra, expected in (([],1), (["--"+marker],2)):
+                    with self.subTest(module=module, exit=expected):
+                        cmd = [sys.executable,"-B","-X","utf8","-m","frontends."+module,
+                               *args,"--state",str(state),*extra]
+                        proc = subprocess.run(cmd,capture_output=True,timeout=60,cwd=ROOT)
+                        self.assertEqual(proc.returncode, expected)
+                        self.assertNotIn(marker.encode(),proc.stdout+proc.stderr)
+                        self.assertNotIn(tmp.encode(),proc.stdout+proc.stderr)
+                        if expected == 2:
+                            self.assertEqual(json.loads(proc.stderr)["diagnostic"]["code"], "E_ARGUMENT")
+                        self.assertFalse(state.exists())
 
     def test_bad_frames_do_not_pollute_stream(self):
         valid = json.dumps(message("inspect")).encode()+b"\n"

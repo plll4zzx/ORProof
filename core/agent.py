@@ -24,7 +24,9 @@ _LOCATION_FIELDS = frozenset("""
     params result requires ensures decreases name reads writes command state report request
     index case limits mode ticket goal digest checks submissions revisions rules controls
     reason status type value args arguments statements observation condition domains
-    selector contract reference analysis data program input output actions
+    selector contract reference analysis data program input output actions problem
+    arguments policy permissions proposal plan weights right left method splits attempts
+    kind parent operation checkpoint writable budget
 """.split())
 
 
@@ -48,6 +50,12 @@ def _summary(value):
         return value
     return {str:"string", bool:"boolean", int:"integer", list:"array", dict:"object",
             type(None):"null"}.get(type(value), "redacted")
+
+
+def public_diagnostic(exc):
+    """Only expose protocol fields, never request values, exception text or host paths."""
+    return dict(code=exc.code, path=_location(exc.path),
+                expected=_summary(exc.expected), actual=_summary(exc.actual))
 
 
 REQUESTS = {
@@ -334,11 +342,11 @@ class Workspace:
                     editable = [name]
         # The session cursor and ordinal identify this rejection without hashing a secret.
         goal = identity("agent-rejection.v2", [self._cursor, self._rejected])
-        location = _location(exc.path)
+        diagnostic = public_diagnostic(exc)
         row = dict(schema="orproof.diagnostic.v2", task=self._task.id, revision=rev.id,
-                   status="rejected", scope="request", goal=goal, source=location,
+                   status="rejected", scope="request", goal=goal, source=diagnostic["path"],
                    pointer=pointer, editable=editable, dependencies=self._dependencies(rev),
-                   path=location, code=exc.code, expected=_summary(exc.expected), actual=_summary(exc.actual))
+                   **diagnostic)
         self._rejected += 1
         self._failures.append(row)
         return dict(diagnostic=row)
