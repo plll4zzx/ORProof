@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32"
+CURRENT = "0b0d688ec285045fdb63d21e7841a1d5ee07c43743e71acfd6d5bfd1fb1e2e64"
+CLOSE_ONE_PIN = "9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32"
 COST_PREFIX_PIN = "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
 MEASUREMENT_RATES_PIN = "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
 TRAINING_CONTACTS_PIN = "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
@@ -184,7 +185,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "25d88588fe7909cde0593f2bfdabfcfe092b63e211b2ba1d137d7227c8c69d44"
+    "2be1ff523336433020b089a85cd111754871a26411c454476b242da07231bee1"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2624,8 +2625,32 @@ CLOSE_ONE_SOURCES = {
 }
 
 
-def cost_prefix_inventory(files):
+CLOSE_TWO_SOURCES = {
+    "checks/acceptance/evidence/bcee359/close-02/full-business.observations.json": "0ec7b42ed8517fc6b07da7cd442baf4809ba19cbf16adae12f8f002caa35d13f",
+    "checks/acceptance/evidence/bcee359/close-02/full-delivery.observations.json": "316e712fbfe25c80cbb64f94164fe850879168ad414575129fbc9dd7be005576",
+    "checks/acceptance/evidence/bcee359/close-02/full-scale.observations.json": "2cb4765d70afc2977b765c3a5142dd85adcbbbe438b6a3bb03ae6aa843315c72",
+    "checks/acceptance/evidence/bcee359/close-02/intent-tests.json": "c95521d0ab9db96215b6c0b07f2c318ba5c895775260ca65370ee667b4654e7b",
+    "checks/acceptance/evidence/bcee359/close-02/trust-tests.json": "3fe52b006c240df0a63672dafba82995bc7b454663d100a2a5f4ffe54e6d72ab",
+    "checks/business_observations.py": "0b40ef5906ab00b9c99d2781d69663dfb9f969dd95b04282124d01505b7a0c09",
+    "checks/business_review.py": "43bfdafa2df136083d8bbb8b249935c789e0bc8e6946f805a71c9a9fab3272e9",
+    "checks/close_business.py": "cc40a3568bde8ad00d845d014029c941c6212dce09a09ef80d01a8b8165056f0",
+    "checks/delivery_observations.py": "a35971d333934b107dbcc1d97438423eb799c73e0f09a76ab9e2a344fe409ad3",
+    "checks/delivery_review.py": "067155b5dff64be304971ca099206d8da4908599173671e9fd89de4c6bdf5b6e",
+    "checks/scale_observations.py": "c2b75f788c554cfa00da30a18c3f12c100ab979ce0b4c31154da9da6df9de66b",
+    "checks/scale_review.py": "c2d153b0b5a3ac36dc1118c902edc7e42c50d82cddf6baa39d403eacc923a939",
+    "checks/test_close_business.py": "d442c7976caf0dae78ba2a10498a8ba5aa082ad251da809a2598492e3b06db13"
+}
+
+
+def close_one_inventory(files):
     previous = dict(files)
+    for name, expected in CLOSE_TWO_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/close_two/"+name, "missing or changed close_two source")
+    return previous
+
+
+def cost_prefix_inventory(files):
+    previous = close_one_inventory(files)
     for name, expected in CLOSE_ONE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/close_one/"+name, "missing or changed close_one source")
     return previous

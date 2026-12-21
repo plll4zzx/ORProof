@@ -1,0 +1,225 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.scale_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "scale_review.py": "c2d153b0b5a3ac36dc1118c902edc7e42c50d82cddf6baa39d403eacc923a939",
+    "scale_observations.py": "c2b75f788c554cfa00da30a18c3f12c100ab979ce0b4c31154da9da6df9de66b"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "8882a1bc3872d1bf95c05faedbfefcca5a3c750fd58a65f157df0149b43d53ef",
+  "acceptance": "open",
+  "tests_sha256": "7d5ad7be80a6c8a142cb47f8c08b4205cb1ed94dafa52234b0b0e64e89a019c2",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "Q06": [
+        "tests.test_replication.ArchivedStudy.test_recheck_every_registered_slot_without_search",
+        "tests.test_replication.ArchivedStudy.test_repeat_substitution_and_missing_trials",
+        "tests.test_replication.ScheduledStudy.test_rechecking_does_not_build_a_second_network",
+        "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes",
+        "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions",
+        "tests.test_portfolio.AllocationPortfolio.test_generator_size_density_and_seed"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 6,
+      "runtime": {
+        "machine": "arm64",
+        "python": "3.11.18",
+        "system": "Darwin"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_portfolio.AllocationPortfolio.test_generator_size_density_and_seed": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes": "passed",
+        "tests.test_replication.ArchivedStudy.test_recheck_every_registered_slot_without_search": "passed",
+        "tests.test_replication.ArchivedStudy.test_repeat_substitution_and_missing_trials": "passed",
+        "tests.test_replication.ScheduledStudy.test_rechecking_does_not_build_a_second_network": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "digest": "ff7d7c42e617e3eba580a8971390ba18b560512c906a536ac80c104458669c7d",
+    "schedule": "855993a3c45591162d5d5ecc7ecd9cb7fa818f2cd480cdd7ca9bb04cd538ed2a",
+    "environment": {
+      "python": "3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)]",
+      "machine": "AMD64",
+      "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+      "os": "Windows-10-10.0.26200-SP0",
+      "logical_cpus": 16,
+      "threads": 1,
+      "implementation": "c06106b679d6e36cd0d89b93a64a4343051fa824fa4c530ad29731fe9ae72572",
+      "arithmetic": "integer",
+      "memory": "job_private_commit"
+    },
+    "errors": [
+      [
+        "missing",
+        "E_STUDY",
+        "/schedule"
+      ],
+      [
+        "substitution",
+        "E_SCOPE",
+        "/task"
+      ],
+      [
+        "tolerance",
+        "E_STUDY",
+        "/schedule"
+      ],
+      [
+        "budget",
+        "E_STUDY",
+        "/schedule"
+      ]
+    ],
+    "admitted": 135,
+    "calibrated": true,
+    "trials": 162,
+    "timeouts": 27
+  },
+  "results": {
+    "Q06": {
+      "reason": "复算六种配置、九个输入和三次重复的计时与判定，保留超时并核对小档配对",
+      "checks": {
+        "positive": [
+          [
+            "ff7d7c42e617e3eba580a8971390ba18b560512c906a536ac80c104458669c7d",
+            "855993a3c45591162d5d5ecc7ecd9cb7fa818f2cd480cdd7ca9bb04cd538ed2a",
+            {
+              "python": "3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)]",
+              "machine": "AMD64",
+              "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+              "os": "Windows-10-10.0.26200-SP0",
+              "logical_cpus": 16,
+              "threads": 1,
+              "implementation": "c06106b679d6e36cd0d89b93a64a4343051fa824fa4c530ad29731fe9ae72572",
+              "arithmetic": "integer",
+              "memory": "job_private_commit"
+            }
+          ],
+          [
+            "ff7d7c42e617e3eba580a8971390ba18b560512c906a536ac80c104458669c7d",
+            "855993a3c45591162d5d5ecc7ecd9cb7fa818f2cd480cdd7ca9bb04cd538ed2a",
+            {
+              "python": "3.9.12 (main, Apr  4 2022, 05:22:27) [MSC v.1916 64 bit (AMD64)]",
+              "machine": "AMD64",
+              "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+              "os": "Windows-10-10.0.26200-SP0",
+              "logical_cpus": 16,
+              "threads": 1,
+              "implementation": "c06106b679d6e36cd0d89b93a64a4343051fa824fa4c530ad29731fe9ae72572",
+              "arithmetic": "integer",
+              "memory": "job_private_commit"
+            }
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "missing",
+              "E_STUDY",
+              "/schedule"
+            ],
+            [
+              "substitution",
+              "E_SCOPE",
+              "/task"
+            ],
+            [
+              "tolerance",
+              "E_STUDY",
+              "/schedule"
+            ],
+            [
+              "budget",
+              "E_STUDY",
+              "/schedule"
+            ]
+          ],
+          [
+            [
+              "missing",
+              "E_STUDY",
+              "/schedule"
+            ],
+            [
+              "substitution",
+              "E_SCOPE",
+              "/task"
+            ],
+            [
+              "tolerance",
+              "E_STUDY",
+              "/schedule"
+            ],
+            [
+              "budget",
+              "E_STUDY",
+              "/schedule"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            162,
+            135,
+            27,
+            true
+          ],
+          [
+            162,
+            135,
+            27,
+            true
+          ]
+        ]
+      }
+    }
+  }
+}

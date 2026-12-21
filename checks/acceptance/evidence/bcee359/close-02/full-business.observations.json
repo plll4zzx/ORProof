@@ -1,0 +1,2253 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.business_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "business_review.py": "43bfdafa2df136083d8bbb8b249935c789e0bc8e6946f805a71c9a9fab3272e9",
+    "business_observations.py": "0b40ef5906ab00b9c99d2781d69663dfb9f969dd95b04282124d01505b7a0c09"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "a566371537e2030942df4f4da7362261fc5e6012d9d4d180d14d4abff04048e8",
+  "acceptance": "open",
+  "tests_sha256": "026dabc8ad5090c0b12a97c12da6aba45c414ba320a204427fb4d6034ab946c7",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "R26": [
+        "tests.test_production.AllocationTests.test_registration",
+        "tests.test_production.AllocationTests.test_no_deadline_is_one_way",
+        "tests.test_semantics.TranslationTests.test_omissions"
+      ],
+      "R27": [
+        "tests.test_production.AllocationTests.test_shape_units_lock_and_permission"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 4,
+      "runtime": {
+        "machine": "arm64",
+        "python": "3.11.18",
+        "system": "Darwin"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_production.AllocationTests.test_no_deadline_is_one_way": "passed",
+        "tests.test_production.AllocationTests.test_registration": "passed",
+        "tests.test_production.AllocationTests.test_shape_units_lock_and_permission": "passed",
+        "tests.test_semantics.TranslationTests.test_omissions": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "task": {
+      "schema": "orproof.allocation.v1",
+      "revision": "b14-v1",
+      "rules": {
+        "BR01": {
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每笔订单按需求件数完整交货",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR02": {
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR03": {
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "完成班次不得晚于订单交期",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR04": {
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每条锁定分配为下限，不另扣容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR05": {
+          "revision": "1",
+          "owner": "采购负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "BR06": {
+          "revision": "1",
+          "owner": "计划负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "先最小化费用，同价时最小化变动件数",
+          "hardness": "objective",
+          "priority": 2,
+          "approval": "synthetic"
+        }
+      },
+      "roles": {
+        "delivery": "BR01",
+        "capacity": "BR02",
+        "deadline": "BR03",
+        "lock": "BR04",
+        "procurement": "BR05",
+        "objective": "BR06"
+      },
+      "orders": [
+        "H",
+        "B",
+        "C"
+      ],
+      "buckets": [
+        "N1",
+        "N2",
+        "X1",
+        "X2"
+      ],
+      "shifts": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "deadlines": [
+        1,
+        2,
+        2
+      ],
+      "demand": [
+        2,
+        2,
+        2
+      ],
+      "baseline": [
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0
+        ]
+      ],
+      "locked": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "purchase_limits": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "units": {
+        "demand": "piece",
+        "capacity": "piece",
+        "baseline": "piece",
+        "locked": "piece",
+        "purchase_limits": "piece",
+        "price": "CNY/piece",
+        "shifts": "shift",
+        "deadlines": "shift"
+      },
+      "provenance": {
+        "kind": "synthetic",
+        "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+        "observed_at": "2026-12-20T06:00:00+08:00",
+        "valid_until": "2026-12-20T08:00:00+08:00"
+      },
+      "scenarios": {
+        "base": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "loss1": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            2,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "repair1": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss1",
+          "authorization": "pending",
+          "capacity": [
+            2,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "loss2": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": null,
+          "authorization": "synthetic",
+          "capacity": [
+            1,
+            3,
+            0,
+            0
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "late": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            0,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "repair2": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            3
+          ]
+        },
+        "reprice": {
+          "as_of": "2026-12-20T06:30:00+08:00",
+          "parent": "loss2",
+          "authorization": "pending",
+          "capacity": [
+            1,
+            3,
+            2,
+            2
+          ],
+          "price": [
+            1,
+            1,
+            7,
+            8
+          ]
+        }
+      }
+    },
+    "binding": {
+      "schema": "orproof.allocation.two-periods.v1",
+      "purpose": "common_feasibility",
+      "base": "base",
+      "revision": "b14-v1",
+      "rules": {
+        "delivery": {
+          "key": "BR01",
+          "revision": "1",
+          "digest": "2a0c0eefe4a5ad686233ffa4c9512a7d61eae890013a414b9ad9e915c51a04dd"
+        },
+        "capacity": {
+          "key": "BR02",
+          "revision": "1",
+          "digest": "30cf2e9ad8ff4a4938eebaf2246603b96c11aa62fa626b0f0a08306b603b3779"
+        },
+        "deadline": {
+          "key": "BR03",
+          "revision": "1",
+          "digest": "a090f53debeaa2a598c16509bbe3b87ce06aa283f43e237b3ada932e727c532c"
+        },
+        "lock": {
+          "key": "BR04",
+          "revision": "1",
+          "digest": "c1c5cfae72992e81f16c7e2da4027c377ac5691fa802d876f26d2e62b7e4c1ff"
+        },
+        "procurement": {
+          "key": "BR05",
+          "revision": "1",
+          "digest": "ce82d079aaf4c8d7ab57262204c7d9245bde23ef081bc1569d47d64468b3c3fa"
+        },
+        "objective": {
+          "key": "BR06",
+          "revision": "1",
+          "digest": "d60850199d7dfa08696a812ca4458605381e58f2d9c7524518c452bf60adcadf"
+        }
+      },
+      "scenarios": [
+        {
+          "name": "A",
+          "capacity": [
+            3,
+            3
+          ]
+        },
+        {
+          "name": "B",
+          "capacity": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    "forms": {
+      "allocation": {
+        "id": "a906dde69e42a114634c5693187d085c8cdc336a1e944220c0082efc2b74f309",
+        "name": "allocation",
+        "root": "82096715792ee71c3162ccb92b973c90c08d48316ca53414106faa9ce2b61a98",
+        "encoded": "020932a14107f5e33d2004f6cc97520c9f045df49b0213417fd6c2f1aff5bccc",
+        "relation": "exact",
+        "encoder": "identity",
+        "decoder": "identity",
+        "preference": "lexicographic",
+        "objectives": [
+          {
+            "term": "/objective",
+            "priority": 1,
+            "direction": "minimize",
+            "mapping": "cost"
+          },
+          {
+            "term": "/secondary/0",
+            "priority": 2,
+            "direction": "minimize",
+            "mapping": "changed"
+          }
+        ],
+        "parameters": {
+          "orders": [
+            "H",
+            "B",
+            "C"
+          ],
+          "buckets": [
+            "N1",
+            "N2",
+            "X1",
+            "X2"
+          ]
+        },
+        "transfer_directions": [
+          "feasible",
+          "infeasible",
+          "lower",
+          "upper",
+          "optimal"
+        ],
+        "rules": {
+          "BR01": {
+            "rule": {
+              "key": "BR01",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每笔订单按需求件数完整交货",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/0",
+              "/constraints/1",
+              "/constraints/2"
+            ],
+            "data_fields": [
+              "demand"
+            ],
+            "rows": [
+              "/constraints/0",
+              "/constraints/1",
+              "/constraints/2"
+            ],
+            "treatment": "encoded"
+          },
+          "BR02": {
+            "rule": {
+              "key": "BR02",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/3",
+              "/constraints/4",
+              "/constraints/5",
+              "/constraints/6"
+            ],
+            "data_fields": [
+              "capacity"
+            ],
+            "rows": [
+              "/constraints/3",
+              "/constraints/4",
+              "/constraints/5",
+              "/constraints/6"
+            ],
+            "treatment": "encoded"
+          },
+          "BR03": {
+            "rule": {
+              "key": "BR03",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "完成班次不得晚于订单交期",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/7",
+              "/constraints/8",
+              "/constraints/9",
+              "/constraints/10",
+              "/constraints/11",
+              "/constraints/12",
+              "/constraints/13",
+              "/constraints/14",
+              "/constraints/15",
+              "/constraints/16",
+              "/constraints/17",
+              "/constraints/18"
+            ],
+            "data_fields": [
+              "shifts",
+              "deadlines"
+            ],
+            "rows": [
+              "/constraints/7",
+              "/constraints/8",
+              "/constraints/9",
+              "/constraints/10",
+              "/constraints/11",
+              "/constraints/12",
+              "/constraints/13",
+              "/constraints/14",
+              "/constraints/15",
+              "/constraints/16",
+              "/constraints/17",
+              "/constraints/18"
+            ],
+            "treatment": "encoded"
+          },
+          "BR04": {
+            "rule": {
+              "key": "BR04",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每条锁定分配为下限，不另扣容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/19",
+              "/constraints/20",
+              "/constraints/21",
+              "/constraints/22",
+              "/constraints/23",
+              "/constraints/24",
+              "/constraints/25",
+              "/constraints/26",
+              "/constraints/27",
+              "/constraints/28",
+              "/constraints/29",
+              "/constraints/30"
+            ],
+            "data_fields": [
+              "locked"
+            ],
+            "rows": [
+              "/constraints/19",
+              "/constraints/20",
+              "/constraints/21",
+              "/constraints/22",
+              "/constraints/23",
+              "/constraints/24",
+              "/constraints/25",
+              "/constraints/26",
+              "/constraints/27",
+              "/constraints/28",
+              "/constraints/29",
+              "/constraints/30"
+            ],
+            "treatment": "encoded"
+          },
+          "BR05": {
+            "rule": {
+              "key": "BR05",
+              "revision": "1",
+              "owner": "采购负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/31",
+              "/constraints/32",
+              "/constraints/33",
+              "/constraints/34"
+            ],
+            "data_fields": [
+              "purchase_limits",
+              "authorization"
+            ],
+            "rows": [
+              "/constraints/31",
+              "/constraints/32",
+              "/constraints/33",
+              "/constraints/34"
+            ],
+            "treatment": "encoded"
+          },
+          "BR06": {
+            "rule": {
+              "key": "BR06",
+              "revision": "1",
+              "owner": "计划负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "先最小化费用，同价时最小化变动件数",
+              "hardness": "objective",
+              "priority": 2,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/objective",
+              "/secondary/0"
+            ],
+            "data_fields": [
+              "price",
+              "baseline"
+            ],
+            "rows": [
+              "/objective",
+              "/secondary/0"
+            ],
+            "treatment": "encoded"
+          }
+        },
+        "rows": {
+          "/constraints/0": [
+            "BR01"
+          ],
+          "/constraints/1": [
+            "BR01"
+          ],
+          "/constraints/2": [
+            "BR01"
+          ],
+          "/constraints/3": [
+            "BR02"
+          ],
+          "/constraints/4": [
+            "BR02"
+          ],
+          "/constraints/5": [
+            "BR02"
+          ],
+          "/constraints/6": [
+            "BR02"
+          ],
+          "/constraints/7": [
+            "BR03"
+          ],
+          "/constraints/8": [
+            "BR03"
+          ],
+          "/constraints/9": [
+            "BR03"
+          ],
+          "/constraints/10": [
+            "BR03"
+          ],
+          "/constraints/11": [
+            "BR03"
+          ],
+          "/constraints/12": [
+            "BR03"
+          ],
+          "/constraints/13": [
+            "BR03"
+          ],
+          "/constraints/14": [
+            "BR03"
+          ],
+          "/constraints/15": [
+            "BR03"
+          ],
+          "/constraints/16": [
+            "BR03"
+          ],
+          "/constraints/17": [
+            "BR03"
+          ],
+          "/constraints/18": [
+            "BR03"
+          ],
+          "/constraints/19": [
+            "BR04"
+          ],
+          "/constraints/20": [
+            "BR04"
+          ],
+          "/constraints/21": [
+            "BR04"
+          ],
+          "/constraints/22": [
+            "BR04"
+          ],
+          "/constraints/23": [
+            "BR04"
+          ],
+          "/constraints/24": [
+            "BR04"
+          ],
+          "/constraints/25": [
+            "BR04"
+          ],
+          "/constraints/26": [
+            "BR04"
+          ],
+          "/constraints/27": [
+            "BR04"
+          ],
+          "/constraints/28": [
+            "BR04"
+          ],
+          "/constraints/29": [
+            "BR04"
+          ],
+          "/constraints/30": [
+            "BR04"
+          ],
+          "/constraints/31": [
+            "BR05"
+          ],
+          "/constraints/32": [
+            "BR05"
+          ],
+          "/constraints/33": [
+            "BR05"
+          ],
+          "/constraints/34": [
+            "BR05"
+          ],
+          "/objective": [
+            "BR06"
+          ],
+          "/secondary/0": [
+            "BR06"
+          ]
+        },
+        "family_proof": "open"
+      },
+      "flow": {
+        "id": "cd2303188c46dd6847a52557c4e636ba7e6338158d9ed241f6c1d3b305288c6b",
+        "name": "flow",
+        "root": "82096715792ee71c3162ccb92b973c90c08d48316ca53414106faa9ce2b61a98",
+        "encoded": "4ddd05000d3a2b0e6e9ffbb8be9845f55c309dab687cd1111a40fa943c7226cd",
+        "relation": "exact",
+        "encoder": "retain_first.v1",
+        "decoder": "sum_parallel.v1",
+        "preference": "lexicographic",
+        "objectives": [
+          {
+            "term": "/objective",
+            "priority": 1,
+            "direction": "minimize",
+            "mapping": "div 7"
+          },
+          {
+            "term": "/secondary/0",
+            "priority": 2,
+            "direction": "minimize",
+            "mapping": "mod 7 after normalization"
+          }
+        ],
+        "parameters": {
+          "orders": [
+            "H",
+            "B",
+            "C"
+          ],
+          "buckets": [
+            "N1",
+            "N2",
+            "X1",
+            "X2"
+          ]
+        },
+        "transfer_directions": [
+          "feasible",
+          "infeasible",
+          "lower",
+          "upper",
+          "optimal"
+        ],
+        "rules": {
+          "BR01": {
+            "rule": {
+              "key": "BR01",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每笔订单按需求件数完整交货",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/0",
+              "/constraints/1",
+              "/constraints/2"
+            ],
+            "data_fields": [
+              "demand"
+            ],
+            "rows": [
+              "supply/0",
+              "supply/1",
+              "supply/2"
+            ],
+            "treatment": "encoded"
+          },
+          "BR02": {
+            "rule": {
+              "key": "BR02",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/3",
+              "/constraints/4",
+              "/constraints/5",
+              "/constraints/6"
+            ],
+            "data_fields": [
+              "capacity"
+            ],
+            "rows": [
+              "arc/0/upper",
+              "arc/1/upper",
+              "arc/2/upper",
+              "arc/3/upper"
+            ],
+            "treatment": "encoded"
+          },
+          "BR03": {
+            "rule": {
+              "key": "BR03",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "完成班次不得晚于订单交期",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/7",
+              "/constraints/8",
+              "/constraints/9",
+              "/constraints/10",
+              "/constraints/11",
+              "/constraints/12",
+              "/constraints/13",
+              "/constraints/14",
+              "/constraints/15",
+              "/constraints/16",
+              "/constraints/17",
+              "/constraints/18"
+            ],
+            "data_fields": [
+              "shifts",
+              "deadlines"
+            ],
+            "rows": [
+              "forbid/0/1",
+              "forbid/0/3"
+            ],
+            "treatment": "encoded"
+          },
+          "BR04": {
+            "rule": {
+              "key": "BR04",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每条锁定分配为下限，不另扣容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/19",
+              "/constraints/20",
+              "/constraints/21",
+              "/constraints/22",
+              "/constraints/23",
+              "/constraints/24",
+              "/constraints/25",
+              "/constraints/26",
+              "/constraints/27",
+              "/constraints/28",
+              "/constraints/29",
+              "/constraints/30"
+            ],
+            "data_fields": [
+              "locked"
+            ],
+            "rows": [
+              "arc/4/lower",
+              "arc/6/lower",
+              "arc/8/lower",
+              "arc/10/lower",
+              "arc/12/lower",
+              "arc/14/lower",
+              "arc/16/lower",
+              "arc/18/lower",
+              "arc/20/lower",
+              "arc/22/lower"
+            ],
+            "treatment": "encoded"
+          },
+          "BR05": {
+            "rule": {
+              "key": "BR05",
+              "revision": "1",
+              "owner": "采购负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/31",
+              "/constraints/32",
+              "/constraints/33",
+              "/constraints/34"
+            ],
+            "data_fields": [
+              "purchase_limits",
+              "authorization"
+            ],
+            "rows": [
+              "arc/0/upper",
+              "arc/1/upper",
+              "arc/2/upper",
+              "arc/3/upper"
+            ],
+            "treatment": "encoded"
+          },
+          "BR06": {
+            "rule": {
+              "key": "BR06",
+              "revision": "1",
+              "owner": "计划负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "先最小化费用，同价时最小化变动件数",
+              "hardness": "objective",
+              "priority": 2,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/objective",
+              "/secondary/0"
+            ],
+            "data_fields": [
+              "price",
+              "baseline"
+            ],
+            "rows": [
+              "arc_costs",
+              "parallel_arc_surcharge"
+            ],
+            "treatment": "encoded"
+          }
+        },
+        "rows": {
+          "supply/0": [
+            "BR01"
+          ],
+          "supply/1": [
+            "BR01"
+          ],
+          "supply/2": [
+            "BR01"
+          ],
+          "arc/0/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/1/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/2/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/3/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "forbid/0/1": [
+            "BR03"
+          ],
+          "forbid/0/3": [
+            "BR03"
+          ],
+          "arc/4/lower": [
+            "BR04"
+          ],
+          "arc/6/lower": [
+            "BR04"
+          ],
+          "arc/8/lower": [
+            "BR04"
+          ],
+          "arc/10/lower": [
+            "BR04"
+          ],
+          "arc/12/lower": [
+            "BR04"
+          ],
+          "arc/14/lower": [
+            "BR04"
+          ],
+          "arc/16/lower": [
+            "BR04"
+          ],
+          "arc/18/lower": [
+            "BR04"
+          ],
+          "arc/20/lower": [
+            "BR04"
+          ],
+          "arc/22/lower": [
+            "BR04"
+          ],
+          "arc_costs": [
+            "BR06"
+          ],
+          "parallel_arc_surcharge": [
+            "BR06"
+          ]
+        },
+        "family_proof": "open"
+      },
+      "no_deadline": {
+        "id": "fa14dc94a456faf0b0d99459cc18f3a13f9556518ddba2f2331da356dc640edd",
+        "name": "no_deadline",
+        "root": "82096715792ee71c3162ccb92b973c90c08d48316ca53414106faa9ce2b61a98",
+        "encoded": "1104127f58ea6be76cfaa8ed09e6ec3c4f226a1473802fd0f3ea2c05e81f8c07",
+        "relation": "relaxation",
+        "encoder": "retain_first.v1",
+        "decoder": "sum_parallel.v1",
+        "preference": "lexicographic",
+        "objectives": [
+          {
+            "term": "/objective",
+            "priority": 1,
+            "direction": "minimize",
+            "mapping": "div 7"
+          },
+          {
+            "term": "/secondary/0",
+            "priority": 2,
+            "direction": "minimize",
+            "mapping": "mod 7 after normalization"
+          }
+        ],
+        "parameters": {
+          "orders": [
+            "H",
+            "B",
+            "C"
+          ],
+          "buckets": [
+            "N1",
+            "N2",
+            "X1",
+            "X2"
+          ]
+        },
+        "transfer_directions": [
+          "lower",
+          "infeasible"
+        ],
+        "rules": {
+          "BR01": {
+            "rule": {
+              "key": "BR01",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每笔订单按需求件数完整交货",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/0",
+              "/constraints/1",
+              "/constraints/2"
+            ],
+            "data_fields": [
+              "demand"
+            ],
+            "rows": [
+              "supply/0",
+              "supply/1",
+              "supply/2"
+            ],
+            "treatment": "encoded"
+          },
+          "BR02": {
+            "rule": {
+              "key": "BR02",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/3",
+              "/constraints/4",
+              "/constraints/5",
+              "/constraints/6"
+            ],
+            "data_fields": [
+              "capacity"
+            ],
+            "rows": [
+              "arc/0/upper",
+              "arc/1/upper",
+              "arc/2/upper",
+              "arc/3/upper"
+            ],
+            "treatment": "encoded"
+          },
+          "BR03": {
+            "rule": {
+              "key": "BR03",
+              "revision": "1",
+              "owner": "交付负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "完成班次不得晚于订单交期",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/7",
+              "/constraints/8",
+              "/constraints/9",
+              "/constraints/10",
+              "/constraints/11",
+              "/constraints/12",
+              "/constraints/13",
+              "/constraints/14",
+              "/constraints/15",
+              "/constraints/16",
+              "/constraints/17",
+              "/constraints/18"
+            ],
+            "data_fields": [
+              "shifts",
+              "deadlines"
+            ],
+            "rows": [],
+            "treatment": "relaxed"
+          },
+          "BR04": {
+            "rule": {
+              "key": "BR04",
+              "revision": "1",
+              "owner": "生产负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "每条锁定分配为下限，不另扣容量",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/19",
+              "/constraints/20",
+              "/constraints/21",
+              "/constraints/22",
+              "/constraints/23",
+              "/constraints/24",
+              "/constraints/25",
+              "/constraints/26",
+              "/constraints/27",
+              "/constraints/28",
+              "/constraints/29",
+              "/constraints/30"
+            ],
+            "data_fields": [
+              "locked"
+            ],
+            "rows": [
+              "arc/4/lower",
+              "arc/6/lower",
+              "arc/8/lower",
+              "arc/10/lower",
+              "arc/12/lower",
+              "arc/14/lower",
+              "arc/16/lower",
+              "arc/18/lower",
+              "arc/20/lower",
+              "arc/22/lower",
+              "arc/24/lower",
+              "arc/26/lower"
+            ],
+            "treatment": "encoded"
+          },
+          "BR05": {
+            "rule": {
+              "key": "BR05",
+              "revision": "1",
+              "owner": "采购负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+              "hardness": "hard",
+              "priority": 1,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/constraints/31",
+              "/constraints/32",
+              "/constraints/33",
+              "/constraints/34"
+            ],
+            "data_fields": [
+              "purchase_limits",
+              "authorization"
+            ],
+            "rows": [
+              "arc/0/upper",
+              "arc/1/upper",
+              "arc/2/upper",
+              "arc/3/upper"
+            ],
+            "treatment": "encoded"
+          },
+          "BR06": {
+            "rule": {
+              "key": "BR06",
+              "revision": "1",
+              "owner": "计划负责人",
+              "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+              "interpretation": "先最小化费用，同价时最小化变动件数",
+              "hardness": "objective",
+              "priority": 2,
+              "approval": "synthetic"
+            },
+            "original_terms": [
+              "/objective",
+              "/secondary/0"
+            ],
+            "data_fields": [
+              "price",
+              "baseline"
+            ],
+            "rows": [
+              "arc_costs",
+              "parallel_arc_surcharge"
+            ],
+            "treatment": "encoded"
+          }
+        },
+        "rows": {
+          "supply/0": [
+            "BR01"
+          ],
+          "supply/1": [
+            "BR01"
+          ],
+          "supply/2": [
+            "BR01"
+          ],
+          "arc/0/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/1/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/2/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/3/upper": [
+            "BR02",
+            "BR05"
+          ],
+          "arc/4/lower": [
+            "BR04"
+          ],
+          "arc/6/lower": [
+            "BR04"
+          ],
+          "arc/8/lower": [
+            "BR04"
+          ],
+          "arc/10/lower": [
+            "BR04"
+          ],
+          "arc/12/lower": [
+            "BR04"
+          ],
+          "arc/14/lower": [
+            "BR04"
+          ],
+          "arc/16/lower": [
+            "BR04"
+          ],
+          "arc/18/lower": [
+            "BR04"
+          ],
+          "arc/20/lower": [
+            "BR04"
+          ],
+          "arc/22/lower": [
+            "BR04"
+          ],
+          "arc/24/lower": [
+            "BR04"
+          ],
+          "arc/26/lower": [
+            "BR04"
+          ],
+          "arc_costs": [
+            "BR06"
+          ],
+          "parallel_arc_surcharge": [
+            "BR06"
+          ]
+        },
+        "family_proof": "open"
+      }
+    },
+    "recovery": {
+      "point": {
+        "x": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ]
+      },
+      "encoded_score": [
+        10,
+        2
+      ],
+      "normalization": "canonical",
+      "feasible": false,
+      "score": [
+        10,
+        2
+      ],
+      "failed_terms": [
+        "/constraints/10"
+      ],
+      "failed_rules": [
+        "BR03"
+      ]
+    },
+    "original": "infeasible",
+    "claim": "unknown",
+    "omitted": [
+      "E_MISSING",
+      "/rules/BR03"
+    ],
+    "rebound": {
+      "schema": "orproof.allocation.two-periods.v1",
+      "purpose": "common_feasibility",
+      "base": "base",
+      "revision": "b14-v1",
+      "rules": {
+        "delivery": {
+          "key": "BR01",
+          "revision": "1",
+          "digest": "2a0c0eefe4a5ad686233ffa4c9512a7d61eae890013a414b9ad9e915c51a04dd"
+        },
+        "capacity": {
+          "key": "BR02",
+          "revision": "1",
+          "digest": "30cf2e9ad8ff4a4938eebaf2246603b96c11aa62fa626b0f0a08306b603b3779"
+        },
+        "deadline": {
+          "key": "BR03",
+          "revision": "1",
+          "digest": "c91c8c56475ed2437bc3fed1553871086778c6736d4d5a86ae845ee8d3729345"
+        },
+        "lock": {
+          "key": "BR04",
+          "revision": "1",
+          "digest": "c1c5cfae72992e81f16c7e2da4027c377ac5691fa802d876f26d2e62b7e4c1ff"
+        },
+        "procurement": {
+          "key": "BR05",
+          "revision": "1",
+          "digest": "ce82d079aaf4c8d7ab57262204c7d9245bde23ef081bc1569d47d64468b3c3fa"
+        },
+        "objective": {
+          "key": "BR06",
+          "revision": "1",
+          "digest": "d60850199d7dfa08696a812ca4458605381e58f2d9c7524518c452bf60adcadf"
+        }
+      },
+      "scenarios": [
+        {
+          "name": "A",
+          "capacity": [
+            3,
+            3
+          ]
+        },
+        {
+          "name": "B",
+          "capacity": [
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    "pending": [
+      [
+        "BR03"
+      ],
+      "withheld",
+      [
+        "E_PROJECTION",
+        "/rules/deadline"
+      ]
+    ],
+    "projected": {
+      "A/delivery": {
+        "scenario": "A",
+        "role": "delivery",
+        "rule": {
+          "key": "BR01",
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每笔订单按需求件数完整交货",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR01",
+        "original_terms": [
+          "/constraints/0",
+          "/constraints/1",
+          "/constraints/2"
+        ],
+        "fields": [
+          "demand"
+        ],
+        "units": {
+          "demand": "piece"
+        },
+        "mode": "complement",
+        "rows": []
+      },
+      "A/capacity": {
+        "scenario": "A",
+        "role": "capacity",
+        "rule": {
+          "key": "BR02",
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR02",
+        "original_terms": [
+          "/constraints/3",
+          "/constraints/4",
+          "/constraints/5",
+          "/constraints/6"
+        ],
+        "fields": [
+          "capacity"
+        ],
+        "units": {
+          "capacity": "piece"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "capacity_first",
+          "capacity_second"
+        ]
+      },
+      "A/deadline": {
+        "scenario": "A",
+        "role": "deadline",
+        "rule": {
+          "key": "BR03",
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "完成班次不得晚于订单交期",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR03",
+        "original_terms": [
+          "/constraints/7",
+          "/constraints/8",
+          "/constraints/9",
+          "/constraints/10",
+          "/constraints/11",
+          "/constraints/12",
+          "/constraints/13",
+          "/constraints/14",
+          "/constraints/15",
+          "/constraints/16",
+          "/constraints/17",
+          "/constraints/18"
+        ],
+        "fields": [
+          "shifts",
+          "deadlines"
+        ],
+        "units": {
+          "shifts": "shift",
+          "deadlines": "shift"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "deadline_0_1"
+        ]
+      },
+      "A/lock": {
+        "scenario": "A",
+        "role": "lock",
+        "rule": {
+          "key": "BR04",
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每条锁定分配为下限，不另扣容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR04",
+        "original_terms": [
+          "/constraints/19",
+          "/constraints/20",
+          "/constraints/21",
+          "/constraints/22",
+          "/constraints/23",
+          "/constraints/24",
+          "/constraints/25",
+          "/constraints/26",
+          "/constraints/27",
+          "/constraints/28",
+          "/constraints/29",
+          "/constraints/30"
+        ],
+        "fields": [
+          "locked"
+        ],
+        "units": {
+          "locked": "piece"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "lock_0_0"
+        ]
+      },
+      "A/procurement": {
+        "scenario": "A",
+        "role": "procurement",
+        "rule": {
+          "key": "BR05",
+          "revision": "1",
+          "owner": "采购负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR05",
+        "original_terms": [
+          "/constraints/31",
+          "/constraints/32",
+          "/constraints/33",
+          "/constraints/34"
+        ],
+        "fields": [
+          "purchase_limits",
+          "authorization"
+        ],
+        "units": {
+          "purchase_limits": "piece"
+        },
+        "mode": "zero_purchase",
+        "rows": []
+      },
+      "A/objective": {
+        "scenario": "A",
+        "role": "objective",
+        "rule": {
+          "key": "BR06",
+          "revision": "1",
+          "owner": "计划负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "先最小化费用，同价时最小化变动件数",
+          "hardness": "objective",
+          "priority": 2,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR06",
+        "original_terms": [
+          "/objective",
+          "/secondary/0"
+        ],
+        "fields": [
+          "price",
+          "baseline"
+        ],
+        "units": {
+          "price": "CNY/piece",
+          "baseline": "piece"
+        },
+        "mode": "outside_feasibility",
+        "rows": []
+      },
+      "B/delivery": {
+        "scenario": "B",
+        "role": "delivery",
+        "rule": {
+          "key": "BR01",
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每笔订单按需求件数完整交货",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR01",
+        "original_terms": [
+          "/constraints/0",
+          "/constraints/1",
+          "/constraints/2"
+        ],
+        "fields": [
+          "demand"
+        ],
+        "units": {
+          "demand": "piece"
+        },
+        "mode": "complement",
+        "rows": []
+      },
+      "B/capacity": {
+        "scenario": "B",
+        "role": "capacity",
+        "rule": {
+          "key": "BR02",
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "各桶产量不超过可用量，锁定件已计入总容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR02",
+        "original_terms": [
+          "/constraints/3",
+          "/constraints/4",
+          "/constraints/5",
+          "/constraints/6"
+        ],
+        "fields": [
+          "capacity"
+        ],
+        "units": {
+          "capacity": "piece"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "capacity_first",
+          "capacity_second"
+        ]
+      },
+      "B/deadline": {
+        "scenario": "B",
+        "role": "deadline",
+        "rule": {
+          "key": "BR03",
+          "revision": "1",
+          "owner": "交付负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "完成班次不得晚于订单交期",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR03",
+        "original_terms": [
+          "/constraints/7",
+          "/constraints/8",
+          "/constraints/9",
+          "/constraints/10",
+          "/constraints/11",
+          "/constraints/12",
+          "/constraints/13",
+          "/constraints/14",
+          "/constraints/15",
+          "/constraints/16",
+          "/constraints/17",
+          "/constraints/18"
+        ],
+        "fields": [
+          "shifts",
+          "deadlines"
+        ],
+        "units": {
+          "shifts": "shift",
+          "deadlines": "shift"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "deadline_0_1"
+        ]
+      },
+      "B/lock": {
+        "scenario": "B",
+        "role": "lock",
+        "rule": {
+          "key": "BR04",
+          "revision": "1",
+          "owner": "生产负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "每条锁定分配为下限，不另扣容量",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR04",
+        "original_terms": [
+          "/constraints/19",
+          "/constraints/20",
+          "/constraints/21",
+          "/constraints/22",
+          "/constraints/23",
+          "/constraints/24",
+          "/constraints/25",
+          "/constraints/26",
+          "/constraints/27",
+          "/constraints/28",
+          "/constraints/29",
+          "/constraints/30"
+        ],
+        "fields": [
+          "locked"
+        ],
+        "units": {
+          "locked": "piece"
+        },
+        "mode": "rows_or_domain",
+        "rows": [
+          "lock_0_0"
+        ]
+      },
+      "B/procurement": {
+        "scenario": "B",
+        "role": "procurement",
+        "rule": {
+          "key": "BR05",
+          "revision": "1",
+          "owner": "采购负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "额外桶各最多申请两件，待批场景只作测算",
+          "hardness": "hard",
+          "priority": 1,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR05",
+        "original_terms": [
+          "/constraints/31",
+          "/constraints/32",
+          "/constraints/33",
+          "/constraints/34"
+        ],
+        "fields": [
+          "purchase_limits",
+          "authorization"
+        ],
+        "units": {
+          "purchase_limits": "piece"
+        },
+        "mode": "zero_purchase",
+        "rows": []
+      },
+      "B/objective": {
+        "scenario": "B",
+        "role": "objective",
+        "rule": {
+          "key": "BR06",
+          "revision": "1",
+          "owner": "计划负责人",
+          "source": "docs/legacy/p5/production-case.md#Table 1-1-1",
+          "interpretation": "先最小化费用，同价时最小化变动件数",
+          "hardness": "objective",
+          "priority": 2,
+          "approval": "synthetic"
+        },
+        "source": "/rules/BR06",
+        "original_terms": [
+          "/objective",
+          "/secondary/0"
+        ],
+        "fields": [
+          "price",
+          "baseline"
+        ],
+        "units": {
+          "price": "CNY/piece",
+          "baseline": "piece"
+        },
+        "mode": "outside_feasibility",
+        "rows": []
+      }
+    },
+    "rejected": {
+      "unit": [
+        "E_UNIT",
+        "/units/capacity"
+      ],
+      "missing": [
+        "E_TYPE",
+        "/scenarios/base/capacity/2"
+      ],
+      "shape": [
+        "E_SHAPE",
+        "/scenarios/base/capacity"
+      ],
+      "expired": [
+        "E_STALE",
+        "/scenarios/base/as_of"
+      ],
+      "early": [
+        "E_STALE",
+        "/scenarios/base/as_of"
+      ],
+      "kind": [
+        "E_SOURCE",
+        "/provenance/kind"
+      ],
+      "version": [
+        "E_VERSION",
+        "/revision"
+      ]
+    },
+    "inputs": {
+      "observed": [
+        "6e69bec1769155cd8c9c85d55fc11b46fe264c90fb121db32b3466c4738b8996",
+        "optimal",
+        {
+          "kind": "observed",
+          "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+          "observed_at": "2026-12-20T06:00:00+08:00",
+          "valid_until": "2026-12-20T08:00:00+08:00"
+        },
+        {
+          "demand": "piece",
+          "capacity": "piece",
+          "baseline": "piece",
+          "locked": "piece",
+          "purchase_limits": "piece",
+          "price": "CNY/piece",
+          "shifts": "shift",
+          "deadlines": "shift"
+        },
+        "withheld"
+      ],
+      "forecast": [
+        "2d8df0987d3a004a6d23ee38634cba837c5ed382de27868b929e5442337e0072",
+        "optimal",
+        {
+          "kind": "forecast",
+          "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+          "observed_at": "2026-12-20T06:00:00+08:00",
+          "valid_until": "2026-12-20T08:00:00+08:00"
+        },
+        {
+          "demand": "piece",
+          "capacity": "piece",
+          "baseline": "piece",
+          "locked": "piece",
+          "purchase_limits": "piece",
+          "price": "CNY/piece",
+          "shifts": "shift",
+          "deadlines": "shift"
+        },
+        "withheld"
+      ],
+      "synthetic": [
+        "134b084e4dfeba16e4465debbbca2ddd4d4285ba379130b773f6c3b1a629c068",
+        "optimal",
+        {
+          "kind": "synthetic",
+          "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+          "observed_at": "2026-12-20T06:00:00+08:00",
+          "valid_until": "2026-12-20T08:00:00+08:00"
+        },
+        {
+          "demand": "piece",
+          "capacity": "piece",
+          "baseline": "piece",
+          "locked": "piece",
+          "purchase_limits": "piece",
+          "price": "CNY/piece",
+          "shifts": "shift",
+          "deadlines": "shift"
+        },
+        "withheld"
+      ]
+    }
+  },
+  "results": {
+    "R26": {
+      "reason": "反查三个模型和两种情景的条款。交期放松后定位原任务违例，未确认解释即使重绑仍拒绝",
+      "checks": {
+        "positive": [
+          [
+            12,
+            "encoded",
+            "relaxed"
+          ],
+          [
+            12,
+            "encoded",
+            "relaxed"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_MISSING",
+              "/rules/BR03"
+            ],
+            [
+              [
+                "BR03"
+              ],
+              "withheld",
+              [
+                "E_PROJECTION",
+                "/rules/deadline"
+              ]
+            ]
+          ],
+          [
+            [
+              "E_MISSING",
+              "/rules/BR03"
+            ],
+            [
+              [
+                "BR03"
+              ],
+              "withheld",
+              [
+                "E_PROJECTION",
+                "/rules/deadline"
+              ]
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            "infeasible",
+            "unknown",
+            false,
+            [
+              "BR03"
+            ],
+            [
+              "/constraints/10"
+            ]
+          ],
+          [
+            "infeasible",
+            "unknown",
+            false,
+            [
+              "BR03"
+            ],
+            [
+              "/constraints/10"
+            ]
+          ]
+        ]
+      }
+    },
+    "R27": {
+      "reason": "零产能可用，空缺、错单位、窗口外、缺版本及错误维度均拒绝。重算三类来源各自的快照",
+      "checks": {
+        "positive": [
+          {
+            "synthetic": [
+              "134b084e4dfeba16e4465debbbca2ddd4d4285ba379130b773f6c3b1a629c068",
+              "optimal",
+              {
+                "kind": "synthetic",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ],
+            "observed": [
+              "6e69bec1769155cd8c9c85d55fc11b46fe264c90fb121db32b3466c4738b8996",
+              "optimal",
+              {
+                "kind": "observed",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ],
+            "forecast": [
+              "2d8df0987d3a004a6d23ee38634cba837c5ed382de27868b929e5442337e0072",
+              "optimal",
+              {
+                "kind": "forecast",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ]
+          },
+          {
+            "observed": [
+              "6e69bec1769155cd8c9c85d55fc11b46fe264c90fb121db32b3466c4738b8996",
+              "optimal",
+              {
+                "kind": "observed",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ],
+            "forecast": [
+              "2d8df0987d3a004a6d23ee38634cba837c5ed382de27868b929e5442337e0072",
+              "optimal",
+              {
+                "kind": "forecast",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ],
+            "synthetic": [
+              "134b084e4dfeba16e4465debbbca2ddd4d4285ba379130b773f6c3b1a629c068",
+              "optimal",
+              {
+                "kind": "synthetic",
+                "source": "docs/legacy/p5/production-case.md#Table 2-1-1",
+                "observed_at": "2026-12-20T06:00:00+08:00",
+                "valid_until": "2026-12-20T08:00:00+08:00"
+              },
+              {
+                "demand": "piece",
+                "capacity": "piece",
+                "baseline": "piece",
+                "locked": "piece",
+                "purchase_limits": "piece",
+                "price": "CNY/piece",
+                "shifts": "shift",
+                "deadlines": "shift"
+              },
+              "withheld"
+            ]
+          }
+        ],
+        "negative": [
+          {
+            "unit": [
+              "E_UNIT",
+              "/units/capacity"
+            ],
+            "missing": [
+              "E_TYPE",
+              "/scenarios/base/capacity/2"
+            ],
+            "shape": [
+              "E_SHAPE",
+              "/scenarios/base/capacity"
+            ],
+            "kind": [
+              "E_SOURCE",
+              "/provenance/kind"
+            ],
+            "version": [
+              "E_VERSION",
+              "/revision"
+            ],
+            "early": [
+              "E_STALE",
+              "/scenarios/base/as_of"
+            ],
+            "expired": [
+              "E_STALE",
+              "/scenarios/base/as_of"
+            ]
+          },
+          {
+            "unit": [
+              "E_UNIT",
+              "/units/capacity"
+            ],
+            "missing": [
+              "E_TYPE",
+              "/scenarios/base/capacity/2"
+            ],
+            "shape": [
+              "E_SHAPE",
+              "/scenarios/base/capacity"
+            ],
+            "expired": [
+              "E_STALE",
+              "/scenarios/base/as_of"
+            ],
+            "early": [
+              "E_STALE",
+              "/scenarios/base/as_of"
+            ],
+            "kind": [
+              "E_SOURCE",
+              "/provenance/kind"
+            ],
+            "version": [
+              "E_VERSION",
+              "/revision"
+            ]
+          }
+        ],
+        "independent": [
+          3,
+          3
+        ]
+      }
+    }
+  }
+}

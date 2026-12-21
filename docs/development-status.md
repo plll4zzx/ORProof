@@ -24,6 +24,14 @@
 
 **macOS 复核记录。** 在 `e943ab8` 上用 Python 3.9.6 复核 `bcee359`。首次比对发现 `requirements-backend.txt` 与工作流的换行符不同。仅在导出子进程设置 Git 的 `core.autocrlf=true` 后，889 个原始文件摘要匹配。完整重建在 L07 的 S11 检查处停止。单独用主入口检查归档末表，得到 102 条通过、36 条待验、S11 和 S15 两条失败。两项均只有工作区身份不同，见[历史解释器依赖](guides/commands.md#11-在新电脑恢复工作区)。本机用 Lean 4.19.0 另行重放 43 个声明通过。保留原冻结记录。
 
+**M1 收尾第二轮。** [主入口复查](guides/commands.md#26418-复核条款与试验)得到 **113 项通过、20 项待验、7 项失败**，状态为 `FAILED`。沿用同一冻结提交。按[第二轮收尾清单](legacy/README.md#118-复核冻结候选的条款与试验)运行 47 项复核与迁移测试，均通过。
+
+- **R26、R27 通过。** [4 条登记用例和独立复核](../checks/acceptance/evidence/bcee359/close-02/full-business.observations.json)核对两组情景的 12 条映射。交期放松后定位 BR03 的第 10 号约束。未确认解释重算摘要后仍被拒绝。零产能、缺值、过期输入和预测来源有不同处理，限合成整表快照。
+- **R45 通过。** [9 条登记用例和冷重建](../checks/acceptance/evidence/bcee359/close-02/full-delivery.observations.json)核对共同可行性、Lean 声明与实际出口。情景 B、C 分别有 1 和 3 个可行方案，共同方案 1 个。费用相同的两份对照分配分别变动 0 和 2 件。保留业务最优性未证和禁止发布的结论。
+- **Q06 通过。** [6 条登记用例和独立复算](../checks/acceptance/evidence/bcee359/close-02/full-scale.observations.json)覆盖单机 Windows 归档的 162 个试验位置，其中最优 75 次、达到约定质量 60 次、超时 27 次。所有分项耗时与未归属耗时之和等于总耗时。仅复核原试验，不推断跨机性能。
+- **Q02 失败。** [混合测试](../checks/acceptance/evidence/bcee359/close-02/intent-tests.json)中调度历史重放在初始化时出错。扣除已核准的两处文件增加后，归档的 Python 3.9.12 构建串能重算原身份，本机 Python 3.11.18 构建串不能。未替换运行时身份。
+- **Q01、Q03、P5-06 失败。** [18 项混合测试](../checks/acceptance/evidence/bcee359/close-02/trust-tests.json)中修复分段运行、两项研究工作进程和共享质量曲线失败。第一轮 S11、S15、R34 仍失败。余下 20 项为 R02、R22、R44、Q04、15 项安全要求和基线。
+
 **M1 收尾第一轮。** 在 `bcee359` 上按[补充入口](guides/commands.md#26417-复核冻结候选的事件与扩展)复核。macOS 上主入口从 102 项通过、36 项待验、2 项失败变为 **109 项通过、28 项待验、3 项失败**。状态为 `FAILED`。原 Windows 归档未变，后续开发分支的通过记录不计入本轮。[首轮收尾清单](legacy/README.md#117-复核冻结候选的事件与扩展)对应的复核与迁移测试共 44 项，均通过。
 
 | 项目 | 本轮结论 | 依据 |

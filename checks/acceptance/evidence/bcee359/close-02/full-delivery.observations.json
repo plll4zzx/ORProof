@@ -1,0 +1,479 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.delivery_review",
+  "source": {
+    "criteria_review.py": "b10aa2e34e57714f9941d626a2fd0bb5806260ccbb26ba53ad9e80f4017c4c64",
+    "delivery_review.py": "067155b5dff64be304971ca099206d8da4908599173671e9fd89de4c6bdf5b6e",
+    "delivery_observations.py": "a35971d333934b107dbcc1d97438423eb799c73e0f09a76ab9e2a344fe409ad3"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": {
+      "sha256": "1c1e70959c9eb5252a4d70f8fdd9f2962bd11ad31309b7dc3ac58c89caaf74ad",
+      "head": "d3f7f7a7e88c9704515dbef00fd0fe26ceb71c041694552a21b66f497a5b9fce",
+      "runner": "d19dee308a1ee801267e93f9a09ec2d1e872c43b3968e3e5cdcf5e534f2c5748",
+      "counts": {
+        "main": 844,
+        "legacy": 52,
+        "f0": 6
+      },
+      "events": 215,
+      "reports": [
+        "broken",
+        "prefix"
+      ]
+    }
+  },
+  "prior": "beda6636151cb6983f4b0119e8798c7944986d4d6c8361ff30b9af3afc80d809",
+  "acceptance": "open",
+  "tests_sha256": "f21893b9cbe324721b35ad484a15bc0fd7428d8c8308bc2e78852f91510fafa8",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "R45": [
+        "tests.test_mps.KernelTests.test_lean_rejects_altered_projection",
+        "tests.test_mps.ImportTests.test_signed_offset_and_equality",
+        "tests.test_production.AllocationTests.test_same_cost_different_decision",
+        "tests.test_transform.Transform.test_reject_invalid_maps_bounds_and_relations",
+        "tests.test_semantics.KernelCorrespondence.test_independent_kernel",
+        "tests.test_dispatch.AdmissionProof.test_checked_trace",
+        "tests.test_dispatch.AdmissionProof.test_reject_forged_receipt",
+        "tests.test_face_link.Replay.test_archived_root_and_tampered_receipt",
+        "tests.test_face_link.Replay.test_miplib_root_and_repaired_child"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 9,
+      "runtime": {
+        "machine": "arm64",
+        "python": "3.11.18",
+        "system": "Darwin"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_dispatch.AdmissionProof.test_checked_trace": "passed",
+        "tests.test_dispatch.AdmissionProof.test_reject_forged_receipt": "passed",
+        "tests.test_face_link.Replay.test_archived_root_and_tampered_receipt": "passed",
+        "tests.test_face_link.Replay.test_miplib_root_and_repaired_child": "passed",
+        "tests.test_mps.ImportTests.test_signed_offset_and_equality": "passed",
+        "tests.test_mps.KernelTests.test_lean_rejects_altered_projection": "passed",
+        "tests.test_production.AllocationTests.test_same_cost_different_decision": "passed",
+        "tests.test_semantics.KernelCorrespondence.test_independent_kernel": "passed",
+        "tests.test_transform.Transform.test_reject_invalid_maps_bounds_and_relations": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "projected": {
+      "method": "exhaustive_original_domain",
+      "checked": 1000,
+      "individual": {
+        "B": 1,
+        "C": 3
+      },
+      "common": 1,
+      "binding": "69e0fc224d69e3bc93805b35bd11b83fb92740dde4e4378c241cc0e775ee2a7c",
+      "quantifier": "exists_fixed_forall",
+      "status": "common_witness",
+      "decision": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "observed_scores": {
+        "B": [
+          6,
+          1
+        ],
+        "C": [
+          6,
+          1
+        ]
+      },
+      "business_optimality": "open",
+      "publication": "withheld"
+    },
+    "point": {
+      "B": 0,
+      "C": 0,
+      "H": 2
+    },
+    "compiled": [
+      "795166f71751ca5051b4a2e59af3a6057e4d6f03816c745d465b11da24d5356a",
+      "a78ad32b7cf8fe6c86e186f36ecec88aee4a233d03d7d6ca33bf9ba2dc48c761",
+      "4c8def718e71fe66443483e0ec30a73e8bca3c6ae22ca21fc4911fd77ab7d49d",
+      "09f1549512e86ca81db8042c47baf46c76a2856ecab47d85037a60b99cb84744"
+    ],
+    "executed": [
+      "be00193d5581d9d5569d204d7def1a14d3bc0dea6b576935e364e285119103e5",
+      "4c8def718e71fe66443483e0ec30a73e8bca3c6ae22ca21fc4911fd77ab7d49d",
+      "09f1549512e86ca81db8042c47baf46c76a2856ecab47d85037a60b99cb84744"
+    ],
+    "checked": [
+      "795166f71751ca5051b4a2e59af3a6057e4d6f03816c745d465b11da24d5356a",
+      "a78ad32b7cf8fe6c86e186f36ecec88aee4a233d03d7d6ca33bf9ba2dc48c761",
+      {
+        "B": 0,
+        "C": 0,
+        "H": 2
+      },
+      "original_common_feasibility",
+      "proved",
+      "open",
+      "withheld"
+    ],
+    "original": {
+      "ORProof.Delivery.project": [
+        "Quot.sound",
+        "propext"
+      ],
+      "ORProof.Delivery.restore": [
+        "Quot.sound",
+        "propext"
+      ],
+      "ORProof.Delivery.sameCases": [
+        "Quot.sound",
+        "propext"
+      ],
+      "ORProof.Delivery.exactProjection": [
+        "Quot.sound",
+        "propext"
+      ],
+      "ORProof.Delivery.returned": [
+        "Quot.sound",
+        "propext"
+      ],
+      "ORProof.Delivery.impossible": [
+        "Quot.sound",
+        "propext"
+      ],
+      "rowsMatch": [
+        "propext"
+      ],
+      "orderMatches": [],
+      "termsMatch": [],
+      "termMeaning": [
+        "Quot.sound",
+        "propext"
+      ],
+      "scenariosMatch": [],
+      "originalDomain": [
+        "Quot.sound",
+        "propext"
+      ],
+      "actualPoint": [
+        "Quot.sound",
+        "propext"
+      ],
+      "originalExit": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "decisions": [
+      [
+        [
+          2,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          6,
+          2
+        ]
+      ]
+    ],
+    "mapping": [
+      "E_PARAMETER_MAP",
+      "/candidate/parameters/buckets"
+    ],
+    "swap": [
+      "E_EVIDENCE",
+      "/execution"
+    ],
+    "gates": [
+      [
+        "old",
+        "withheld",
+        [
+          "stale_snapshot",
+          "infeasible_now"
+        ]
+      ],
+      [
+        "weaker",
+        "withheld",
+        [
+          "objective_mismatch"
+        ]
+      ],
+      [
+        "expired",
+        "withheld",
+        [
+          "expired_snapshot",
+          "missing_dispatch",
+          "missing_procurement"
+        ]
+      ]
+    ]
+  },
+  "results": {
+    "R45": {
+      "reason": "冷重建共同可行性与原决策，分辨同费异策，拒绝错列、目标降级与过期输入",
+      "checks": {
+        "positive": [
+          [
+            "795166f71751ca5051b4a2e59af3a6057e4d6f03816c745d465b11da24d5356a",
+            "a78ad32b7cf8fe6c86e186f36ecec88aee4a233d03d7d6ca33bf9ba2dc48c761",
+            {
+              "H": 2,
+              "B": 0,
+              "C": 0
+            },
+            "original_common_feasibility",
+            "proved",
+            "open",
+            "withheld"
+          ],
+          [
+            "795166f71751ca5051b4a2e59af3a6057e4d6f03816c745d465b11da24d5356a",
+            "a78ad32b7cf8fe6c86e186f36ecec88aee4a233d03d7d6ca33bf9ba2dc48c761",
+            {
+              "B": 0,
+              "C": 0,
+              "H": 2
+            },
+            "original_common_feasibility",
+            "proved",
+            "open",
+            "withheld"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_PARAMETER_MAP",
+              "/candidate/parameters/buckets"
+            ],
+            [
+              "E_EVIDENCE",
+              "/execution"
+            ],
+            [
+              [
+                "old",
+                "withheld",
+                [
+                  "stale_snapshot",
+                  "infeasible_now"
+                ]
+              ],
+              [
+                "weaker",
+                "withheld",
+                [
+                  "objective_mismatch"
+                ]
+              ],
+              [
+                "expired",
+                "withheld",
+                [
+                  "expired_snapshot",
+                  "missing_dispatch",
+                  "missing_procurement"
+                ]
+              ]
+            ]
+          ],
+          [
+            [
+              "E_PARAMETER_MAP",
+              "/candidate/parameters/buckets"
+            ],
+            [
+              "E_EVIDENCE",
+              "/execution"
+            ],
+            [
+              [
+                "old",
+                "withheld",
+                [
+                  "stale_snapshot",
+                  "infeasible_now"
+                ]
+              ],
+              [
+                "weaker",
+                "withheld",
+                [
+                  "objective_mismatch"
+                ]
+              ],
+              [
+                "expired",
+                "withheld",
+                [
+                  "expired_snapshot",
+                  "missing_dispatch",
+                  "missing_procurement"
+                ]
+              ]
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            [
+              [
+                2,
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              {
+                "B": 1,
+                "C": 3
+              },
+              {
+                "B": [
+                  6,
+                  1
+                ],
+                "C": [
+                  6,
+                  1
+                ]
+              }
+            ],
+            [
+              [
+                6,
+                0
+              ],
+              [
+                6,
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                2,
+                0,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              {
+                "B": 1,
+                "C": 3
+              },
+              {
+                "B": [
+                  6,
+                  1
+                ],
+                "C": [
+                  6,
+                  1
+                ]
+              }
+            ],
+            [
+              [
+                6,
+                0
+              ],
+              [
+                6,
+                2
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}
