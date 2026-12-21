@@ -680,9 +680,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_cover_discovery tests.
 
 ## 61. 工作区请求拒绝诊断
 
-[拒绝诊断清单](../../tests/p7/p7-agent-privacy.lock.json)仍保护 654 项。四处修改涉及普通工作区的拒绝响应、请求保密和修复测试、S24 必验清单以及计数测试。[版本对照](../../tests/p7/relocation.py)逐项检查新摘要后重建上一版清单。[宿主清单](../../tests/p7/p7-agent-host.lock.json)另记录普通与分支搜索宿主的启动错误和拒绝诊断修复，变更七项。[本地任务诊断清单](../../tests/p7/p7-task-diagnostics.lock.json)核对任务入口、输入边界测试、验收清单和计数测试的四项变化，原宿主清单可从摘要对照逐项重建。[分支客户端清单](../../checks/p7.lock.json)核对示例客户端、分支测试、S24 用例和计数测试四项变化。原候选 `9ab37ba` 的失败记录保留在复核分支，修复分支仍须独立验收。
+[拒绝诊断清单](../../tests/p7/p7-agent-privacy.lock.json)仍保护 654 项。四处修改涉及普通工作区的拒绝响应、请求保密和修复测试、S24 必验清单以及计数测试。[版本对照](../../tests/p7/relocation.py)逐项检查新摘要后重建上一版清单。[宿主清单](../../tests/p7/p7-agent-host.lock.json)另记录普通与分支搜索宿主的启动错误和拒绝诊断修复，变更七项。[本地任务诊断清单](../../tests/p7/p7-task-diagnostics.lock.json)核对任务入口、输入边界测试、验收清单和计数测试的四项变化，原宿主清单可从摘要对照逐项重建。[分支客户端清单](../../tests/p7/p7-branch-client.lock.json)核对示例客户端、分支测试、S24 用例和计数测试四项变化。原候选 `9ab37ba` 的失败记录保留在复核分支，修复分支仍须独立验收。
 
 ```powershell
 python -B -m checks.freeze --expect c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d
 python -B -m unittest tests.test_agent tests.test_wire tests.test_m1 tests.test_p7_relocation tests.test_traceability
+```
+
+## 62. 换机与复核工具集成
+
+[集成清单](../../checks/p7.lock.json)保护 765 项。完整保留 `bcee359` 的 654 项受保护文件，新增 111 项，包括独立复核工具、证据、环境脚本和交接入口。[版本对照](../../tests/p7/relocation.py)核对每项新增文件的摘要，逐项还原[冻结清单](../../tests/p7/p7-branch-client.lock.json)。缺失或修改任一新增项时重建应失败。原候选的结论继续绑定原提交。使用[换机指南](../guides/commands.md#11-在新电脑恢复工作区)在完整克隆中重放。
+
+```powershell
+python -B -m checks.freeze --expect 3cdc1806d68775920279c83353503aab28e94c0f394cc2c3d3447ffa4d0b53f4
+python -B -m unittest tests.test_p7_relocation tests.test_m1 tests.test_traceability
 ```
