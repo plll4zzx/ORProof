@@ -14,14 +14,15 @@ from frontends.task import compile_task, execute
 SCHEMA = "orproof.delivery-review.v1"
 
 
-def review(root, task, statements, book, expected, submission, *, saved=None, pin=None):
-    scope = subject(compile_task(root, task), statements)
+def review(root, task, statements, book, expected, submission, *, saved=None, pin=None, documents=None):
+    scope = subject(compile_task(root, task, documents=documents), statements)
     decision = preflight(scope, book, expected, submission)
     if saved is not None or pin is not None:
         require(type(saved) is dict and type(saved.get("run")) is dict and
                 saved.get("id") == pin == identity(SCHEMA, {k:v for k,v in saved.items() if k != "id"}),
                 "E_EVIDENCE", "/report")
-    run = execute(root, task, [], prove=True, cold=True, saved=saved["run"] if saved else None)
+    run = execute(root, task, [], prove=True, cold=True, saved=saved["run"] if saved else None,
+                  documents=documents)
     link = check_delivery(scope, submission, run)
     report = dict(schema=SCHEMA, scope=scope, review=decision, submission=submission, run=run,
                   correspondence=link, acceptance="open", release="withheld")

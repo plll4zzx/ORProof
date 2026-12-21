@@ -1007,9 +1007,22 @@ python -B -m unittest tests.test_expected tests.test_keyed tests.test_semantics 
 
 ## 97. 核对共同排程和修复网络
 
-[交付声明清单](../../checks/p7.lock.json)保护 860 项。相对[声明核对清单](../../tests/p7/p7-expected.lock.json)新增[交付和修复声明](../../formal/output_claims.py)与[反例](../../tests/test_output_claims.py)，修改[原排程入口](../../formal/delivery.py)、[网络修复入口](../../formal/repair.py)和[共同决策测试](../../tests/test_fixed_binding.py)。[迁移检查](../../tests/p7/relocation.py)还原两项新增与三项修改前的完整清单。
+[交付声明清单](../../tests/p7/p7-output-claims.lock.json)保护 860 项。相对[声明核对清单](../../tests/p7/p7-expected.lock.json)新增[交付和修复声明](../../formal/output_claims.py)与[反例](../../tests/test_output_claims.py)，修改[原排程入口](../../formal/delivery.py)、[网络修复入口](../../formal/repair.py)和[共同决策测试](../../tests/test_fixed_binding.py)。[迁移检查](../../tests/p7/relocation.py)还原两项新增与三项修改前的完整清单。
 
 ```powershell
 python -B -m checks.freeze --expect 5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26
 python -B -m unittest tests.test_output_claims tests.test_fixed_binding tests.test_delivery_link tests.test_capacity_repair tests.test_backend_gate tests.test_p7_relocation
+```
+
+## 98. 归档原始条款和共同排程
+
+[交付归档初版清单](../../tests/p7/p7-delivery-archive.lock.json)保护 862 项。相对[交付声明清单](../../tests/p7/p7-output-claims.lock.json)新增[交付归档](../../checks/delivery_archive.py)和[归档测试](../../tests/test_delivery_archive.py)，修改[任务执行](../../frontends/task.py)、[条款读取](../../frontends/intent_review.py)和[交付核对](../../frontends/delivery_review.py)。初版的对象比较失败。三项库引用和三个决策域在内存中为元组，读回后为列表。逐项编码的 JSON 字节相同。此版保留为失败记录。
+
+## 99. 统一交付归档的返回格式
+
+[交付归档返回清单](../../checks/p7.lock.json)保护 862 项。相对[交付归档初版清单](../../tests/p7/p7-delivery-archive.lock.json)仅修正[交付归档](../../checks/delivery_archive.py)的返回格式。写出前通过与重放相同的有界 JSON 协议，保留逐字段相等的测试。[迁移核对](../../tests/p7/relocation.py)先还原初版，再还原交付声明清单。
+
+```powershell
+python -B -m checks.freeze --expect afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606
+python -B -m unittest tests.test_delivery_archive tests.test_delivery_link tests.test_intent tests.test_revision_archive tests.test_p7_relocation
 ```

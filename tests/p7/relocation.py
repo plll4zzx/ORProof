@@ -6,7 +6,9 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
+CURRENT = "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
+DELIVERY_ARCHIVE_PIN = "3c0760daf7eda9177b7138d2e86c5d2798dc08ef7603a0e34f94219f578abeb2"
+OUTPUT_CLAIMS_PIN = "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
 EXPECTED_PIN = "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
 COST_SCANS_PIN = "49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b"
 EXCHANGE_LIMITS_PIN = "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e"
@@ -164,7 +166,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "c96ab77c706dcaaaa83d8bb649308df27a714bbafde3f4a6a4f1d15a9f6d3099"
+    "fa15130d703285a27c53bfd4b5de980c3b99875e1217dd44a22ffa89819d2dbb"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2186,8 +2188,54 @@ OUTPUT_CLAIMS_EDITS = {
 }
 
 
-def expected_inventory(files):
+DELIVERY_ARCHIVE_SOURCES = {
+    "checks/delivery_archive.py": "386a1443c0745c2c25c3397595c53d20531615ffc0dd4095cd9e7372e2358a04",
+    "tests/test_delivery_archive.py": "4a65b98cb7910d9d0d8b47f0c25eb855fd4ccd061f8d3d8e698a0e6cad76ff56"
+}
+DELIVERY_ARCHIVE_EDITS = {
+    "frontends/delivery_review.py": [
+        "a7a089e4b279a0d267ae4b31740310cd67a0c158fc428f959529842d5aaede4d",
+        "c11fd01f0497d5c1cc34c02e162f754b01c4e54035f397e2fbe870f512ecac4a"
+    ],
+    "frontends/intent_review.py": [
+        "42be1ed5c94be462e511d73ad032ff231331b4f5a30d8ac58a50f263b885e00a",
+        "4fe1035a44acf8d8f16b18302e1665e2cc8f2c97ad7893a551e3df337e132749"
+    ],
+    "frontends/task.py": [
+        "7e6a5dfd7287b6f03091bb2c36ddc970704b493951789485031bed957086b614",
+        "c8104f98eeba20608c255e70ef2aaa500067d9c883e4452b7191057205d3e581"
+    ]
+}
+
+
+DELIVERY_JSON_EDITS = {
+    "checks/delivery_archive.py": [
+        "386a1443c0745c2c25c3397595c53d20531615ffc0dd4095cd9e7372e2358a04",
+        "06dec37c40ca621c51d415efc646d0f492c29bff19c6fdca8d483abbd0b8b2a6"
+    ]
+}
+
+
+def delivery_archive_inventory(files):
     previous = dict(files)
+    for name, (old, current) in DELIVERY_JSON_EDITS.items():
+        require(previous.get(name) == current, "/delivery_json/"+name, "unreviewed delivery_json change")
+        previous[name] = old
+    return previous
+
+
+def output_claims_inventory(files):
+    previous = delivery_archive_inventory(files)
+    for name, expected in DELIVERY_ARCHIVE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/delivery_archive/"+name, "missing or changed delivery_archive source")
+    for name, (old, current) in DELIVERY_ARCHIVE_EDITS.items():
+        require(previous.get(name) == current, "/delivery_archive/"+name, "unreviewed delivery_archive change")
+        previous[name] = old
+    return previous
+
+
+def expected_inventory(files):
+    previous = output_claims_inventory(files)
     for name, expected in OUTPUT_CLAIMS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/output_claims/"+name, "missing or changed output_claims source")
     for name, (old, current) in OUTPUT_CLAIMS_EDITS.items():

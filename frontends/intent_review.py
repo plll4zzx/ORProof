@@ -18,7 +18,12 @@ def sources(document, caption):
     """Only read the host-supplied file. The task's references are never opened."""
     path = document.resolve(strict=True)
     require(path.is_relative_to(ROOT/"docs") and path.suffix == ".md", "E_SCOPE", "/document")
-    text = MODULE.read(path, "/document").replace("\r\n", "\n")
+    return statements(MODULE.read(path, "/document"), path.relative_to(ROOT).as_posix(), caption)
+
+
+def statements(raw, reference, caption):
+    """Read a bounded table from supplied text. References are labels only."""
+    text = MODULE.text(raw.encode("utf8"), "/document").replace("\r\n", "\n")
     digest = sha256(text.encode()).hexdigest()
     lines = text.splitlines()
     starts = [i for i, line in enumerate(lines) if line.startswith(caption+". ")]
@@ -26,7 +31,7 @@ def sources(document, caption):
     start = starts[0]+2
     require(len(lines) > start+2 and lines[start].startswith("| ") and
             lines[start+1].startswith("| ---"), "E_SOURCE", "/table")
-    ref = path.relative_to(ROOT).as_posix()+"#"+caption
+    ref = reference+"#"+caption
     rows = {}
     for line in lines[start+2:]:
         if not line.strip():

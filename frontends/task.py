@@ -125,17 +125,23 @@ def check_changes(changes):
 
 
 def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False,
-            withdrawn=()):
+            withdrawn=(), documents=None):
     check_changes(changes)
     if saved is not None:
         REPORT_LIMITS.encode(saved, "/report")
-    current = compile_task(root, manifest)
+    current = compile_task(root, manifest, documents=documents)
+
+    def imported(role):
+        ref = manifest["imports"][role]
+        if documents is not None:
+            return _checked_text(role, ref, documents[role])
+        return source(Path(root).resolve(), role, ref)
     if withdrawn:
         require(type(withdrawn) in (tuple, list) and all(type(k) is str and k for k in withdrawn)
                 and len(withdrawn) == len(set(withdrawn)) and not current.projection and prove
                 and type(saved) is dict and type(saved.get("proof")) is dict,
                 "E_SCOPE", "/imports/library", "direct proved replay and unique withdrawals", "invalid")
-        text = source(Path(root).resolve(), "library", manifest["imports"]["library"])
+        text = imported("library")
         catalog = Catalog(MODULE.parse(text, "/imports/library"), withdrawn=withdrawn)
         current = replace(current, catalog=catalog)
     if saved is not None:
@@ -151,7 +157,7 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
     if trace:
         require(not changes and not current.projection, "E_CAPABILITY", "/trace",
                 "unmodified direct program", "revision or projection")
-        trace_text = source(Path(root).resolve(), "program", manifest["imports"]["program"])
+        trace_text = imported("program")
         prove = True
     history, revisions = [], [current]
     for change in changes:
