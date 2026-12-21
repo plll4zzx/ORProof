@@ -1200,9 +1200,18 @@ python -B -m unittest checks.test_close_business checks.test_close_review checks
 
 ## 119. 复核冻结候选的模拟采用
 
-[第三轮收尾清单](../../checks/p7.lock.json)保护 917 项。相对[第二轮收尾清单](../../tests/p7/p7-close-two.lock.json)新增[模拟采用观察](../../checks/gate_observations.py)、[复核器](../../checks/gate_review.py)、[拒绝测试](../../checks/test_gate_review.py)和[实际记录](../../checks/acceptance/evidence/bcee359/close-03/gates.observations.json)。
+[第三轮收尾清单](../../tests/p7/p7-close-three.lock.json)保护 917 项。相对[第二轮收尾清单](../../tests/p7/p7-close-two.lock.json)新增[模拟采用观察](../../checks/gate_observations.py)、[复核器](../../checks/gate_review.py)、[拒绝测试](../../checks/test_gate_review.py)和[实际记录](../../checks/acceptance/evidence/bcee359/close-03/gates.observations.json)。
 
 ```powershell
 python -B -m checks.freeze --expect e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159
 python -B -m unittest checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 120. 复核冻结候选的试验登记与报告
+
+[第四轮收尾清单](../../checks/p7.lock.json)保护 921 项。相对[第三轮收尾清单](../../tests/p7/p7-close-three.lock.json)新增[试验观察](../../checks/trial_controls_probe.py)、[配对复核](../../checks/trial_controls.py)、[拒绝测试](../../checks/test_trial_controls.py)和[重放记录](../../checks/acceptance/evidence/bcee359/close-04/trial-controls.json)。
+
+```powershell
+python -B -m checks.freeze --expect 322ba2bea508226e95828c3433e393a32ede353a8381d71923a23402fba0c0d2
+python -B -m unittest checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

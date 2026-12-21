@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159"
+CURRENT = "322ba2bea508226e95828c3433e393a32ede353a8381d71923a23402fba0c0d2"
+CLOSE_THREE_PIN = "e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159"
 CLOSE_TWO_PIN = "0b0d688ec285045fdb63d21e7841a1d5ee07c43743e71acfd6d5bfd1fb1e2e64"
 CLOSE_ONE_PIN = "9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32"
 COST_PREFIX_PIN = "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
@@ -186,7 +187,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "052e162d3b51d7eb86da8222510c040ac64e4e635cc567408d3dcfdfb6938728"
+    "c4f93d4b595e125f8021759bd064a9e6c64770274e76337ff829e5c79d762607"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2651,8 +2652,23 @@ CLOSE_THREE_SOURCES = {
 }
 
 
-def close_two_inventory(files):
+CLOSE_FOUR_SOURCES = {
+    "checks/acceptance/evidence/bcee359/close-04/trial-controls.json": "07c895f6d086df7847130889897328efc0187793ac445188571889287ecde454",
+    "checks/test_trial_controls.py": "1e397dc0625df62813d5729c63c0df1cea99034563c5f15e4900d45f9f81cc86",
+    "checks/trial_controls.py": "11398997e9f76284985cac5b34f6ad011fbab7e2edf5cf59a9ef0caf256a5019",
+    "checks/trial_controls_probe.py": "7f9b5ba3197a73886166af17bf3e67fac07e057c3fd935e950a37ccaf6691e38"
+}
+
+
+def close_three_inventory(files):
     previous = dict(files)
+    for name, expected in CLOSE_FOUR_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/close_four/"+name, "missing or changed close_four source")
+    return previous
+
+
+def close_two_inventory(files):
+    previous = close_three_inventory(files)
     for name, expected in CLOSE_THREE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/close_three/"+name, "missing or changed close_three source")
     return previous
