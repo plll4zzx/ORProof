@@ -1,0 +1,1113 @@
+{
+  "schema": "orproof.criteria-review.v1",
+  "reviewer": "checks.program_review",
+  "source": {
+    "criteria_review.py": "be0c6c7430a245cfa1b5f11f0b2aeca668256fbd74d4a60c6a60c679f744ee4b",
+    "program_review.py": "97a43fed6f7cdb0fbd536d9b399bf5536d0311272cb4289086e5b4a31c9f212a",
+    "program_observations.py": "3701d8447119c9df29319bcd8d034b957f9ba5a1104806c4de133e67ebbbb62a"
+  },
+  "binding": {
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "version": {
+      "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+      "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+      "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+      "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+      "toolchain": "leanprover/lean4:v4.19.0"
+    },
+    "receipt": "c024c1e97e799d5076654c653e7ad0f67a172dceda610040eb8a2804b66e2452",
+    "checker": "6c9f23aa41448b9d8b31b3339a0045c93c64ddd45b82f291fab9a51a5efe9e22",
+    "tasks": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+    "task_runs": "38f663c34a82be457ec8e82b5fccc594034fcf6a042e1decc1fa5577f14e9030",
+    "regression": null
+  },
+  "prior": "6750e2108340662b93aa23838dadace0be92433805bf88ff8863d9e2bd462c9c",
+  "acceptance": "open",
+  "tests_sha256": "058f77920ce601a1d7061a2abe6fe3852ee9582ee1b70d331167a805abd9221e",
+  "registered": {
+    "acceptance": "open",
+    "checker": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "commit": "bcee35988864dc4b3b4f9e65c129322ebd96f443",
+    "groups": {
+      "P2-01": [
+        "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity",
+        "tests.test_program.Execution.test_loops_and_early_return",
+        "tests.test_program.Execution.test_parallel_read_before_write_and_dynamic_alias"
+      ],
+      "P2-02": [
+        "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier",
+        "tests.test_program.Lowering.test_hole_blocks_only_reached_path",
+        "tests.test_loop_kernel.LoopKernel.test_reject_zero_step_missing_action_and_wrong_exit"
+      ],
+      "P2-03": [
+        "tests.test_program.Execution.test_recursive_exact_knapsack",
+        "tests.test_box_search.SearchProgram.test_limit_preserves_both_sides_and_frontier",
+        "tests.test_box_search.RegionEvidence.test_omit_region_or_claim_finished"
+      ],
+      "P2-04": [
+        "tests.test_cost.CostTests.test_separate_charges_and_replay",
+        "tests.test_cost.CostTests.test_binary_and_unary_are_different_from_capacity",
+        "tests.test_cost.CostTests.test_phase_relabel_cannot_avoid_budget"
+      ],
+      "P2-05": [
+        "tests.test_stream.WorkerTests.test_real_worker_cache_and_charges",
+        "tests.test_stream.ObservationTests.test_leaks_through_preprocessing_calls_or_fallback",
+        "tests.test_stream.WorkerTests.test_private_payload_and_no_free_precomputation"
+      ],
+      "R05": [
+        "tests.test_program.Execution.test_recursive_exact_knapsack",
+        "tests.test_program.Execution.test_mutual_rank_checked_on_each_edge",
+        "tests.test_obligations.PathChecks.test_fallback_parallel_update_and_early_exit",
+        "tests.test_loop_frames.LoopFrames.test_sequential_and_nested_cutpoints_and_independent_ranks",
+        "tests.test_loop_frames.LoopFrames.test_choice_and_vector_write_cannot_retain_initial_values",
+        "tests.test_knapsack_proof.KnapsackProof.test_wrong_accumulator_with_correct_point_and_value"
+      ],
+      "R06": [
+        "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier",
+        "tests.test_refinement.Refinement.test_scalar_checked_export_and_changed_selector",
+        "tests.test_obligations.PathChecks.test_order_changes_default_but_not_all_paths"
+      ],
+      "R07": [
+        "tests.test_program.Lowering.test_hole_blocks_only_reached_path",
+        "tests.test_loop_kernel.LoopKernel.test_reject_zero_step_missing_action_and_wrong_exit",
+        "tests.test_obligations.PathChecks.test_omitted_branch_default_success_is_insufficient",
+        "tests.test_loop_frames.LoopFrames.test_row_major_address_requires_a_valid_row_and_column",
+        "tests.test_loop_frames.LoopFrames.test_sums_guard_bound_access_even_when_equality_is_reflexive",
+        "tests.test_loop_frames.LoopFrames.test_table_task_proves_local_bounds_but_keeps_missing_recurrence_open"
+      ],
+      "R11": [
+        "tests.test_knapsack_proof.KnapsackProof.test_same_contract_with_no_point_enumeration",
+        "tests.test_knapsack_proof.KnapsackProof.test_write_order_is_checked_even_for_equal_values",
+        "tests.test_knapsack_proof.KnapsackProof.test_loop_execution_and_locality_on_another_recurrence",
+        "tests.test_knapsack_proof.KnapsackProof.test_same_point_does_not_upgrade_the_program_theorem",
+        "tests.test_knapsack_proof.KnapsackProof.test_structured_code_rejects_changed_control_data_and_specification",
+        "tests.test_source_program.SourceProof.test_kernel_rejects_stale_graph_and_stale_parser_together",
+        "tests.test_source_program.SourceProof.test_independent_lean_file_rejects_a_different_original",
+        "tests.test_two_opt.TwoOpt.test_sample_with_no_improvement_is_not_a_proof"
+      ],
+      "R32": [
+        "tests.test_cost.CostTests.test_binary_and_unary_are_different_from_capacity",
+        "tests.test_cost.CostTests.test_phase_relabel_cannot_avoid_budget"
+      ],
+      "R42": [
+        "tests.test_stream.ObservationTests.test_leaks_through_preprocessing_calls_or_fallback",
+        "tests.test_stream.WorkerTests.test_private_payload_and_no_free_precomputation"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 34,
+      "runtime": {
+        "machine": "AMD64",
+        "python": "3.9.12",
+        "system": "Windows"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_box_search.RegionEvidence.test_omit_region_or_claim_finished": "passed",
+        "tests.test_box_search.SearchProgram.test_limit_preserves_both_sides_and_frontier": "passed",
+        "tests.test_cost.CostTests.test_binary_and_unary_are_different_from_capacity": "passed",
+        "tests.test_cost.CostTests.test_phase_relabel_cannot_avoid_budget": "passed",
+        "tests.test_cost.CostTests.test_separate_charges_and_replay": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_loop_execution_and_locality_on_another_recurrence": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_same_contract_with_no_point_enumeration": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_same_point_does_not_upgrade_the_program_theorem": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_structured_code_rejects_changed_control_data_and_specification": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_write_order_is_checked_even_for_equal_values": "passed",
+        "tests.test_knapsack_proof.KnapsackProof.test_wrong_accumulator_with_correct_point_and_value": "passed",
+        "tests.test_loop_frames.LoopFrames.test_choice_and_vector_write_cannot_retain_initial_values": "passed",
+        "tests.test_loop_frames.LoopFrames.test_row_major_address_requires_a_valid_row_and_column": "passed",
+        "tests.test_loop_frames.LoopFrames.test_sequential_and_nested_cutpoints_and_independent_ranks": "passed",
+        "tests.test_loop_frames.LoopFrames.test_sums_guard_bound_access_even_when_equality_is_reflexive": "passed",
+        "tests.test_loop_frames.LoopFrames.test_table_task_proves_local_bounds_but_keeps_missing_recurrence_open": "passed",
+        "tests.test_loop_kernel.LoopKernel.test_reject_zero_step_missing_action_and_wrong_exit": "passed",
+        "tests.test_obligations.PathChecks.test_fallback_parallel_update_and_early_exit": "passed",
+        "tests.test_obligations.PathChecks.test_omitted_branch_default_success_is_insufficient": "passed",
+        "tests.test_obligations.PathChecks.test_order_changes_default_but_not_all_paths": "passed",
+        "tests.test_program.Execution.test_choice_quantifiers_fallback_and_frontier": "passed",
+        "tests.test_program.Execution.test_loops_and_early_return": "passed",
+        "tests.test_program.Execution.test_mutual_rank_checked_on_each_edge": "passed",
+        "tests.test_program.Execution.test_parallel_read_before_write_and_dynamic_alias": "passed",
+        "tests.test_program.Execution.test_recursive_exact_knapsack": "passed",
+        "tests.test_program.Lowering.test_hole_blocks_only_reached_path": "passed",
+        "tests.test_program.Lowering.test_two_dialects_alpha_and_goal_identity": "passed",
+        "tests.test_refinement.Refinement.test_scalar_checked_export_and_changed_selector": "passed",
+        "tests.test_source_program.SourceProof.test_independent_lean_file_rejects_a_different_original": "passed",
+        "tests.test_source_program.SourceProof.test_kernel_rejects_stale_graph_and_stale_parser_together": "passed",
+        "tests.test_stream.ObservationTests.test_leaks_through_preprocessing_calls_or_fallback": "passed",
+        "tests.test_stream.WorkerTests.test_private_payload_and_no_free_precomputation": "passed",
+        "tests.test_stream.WorkerTests.test_real_worker_cache_and_charges": "passed",
+        "tests.test_two_opt.TwoOpt.test_sample_with_no_improvement_is_not_a_proof": "passed"
+      },
+      "version": {
+        "baseline": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "1a3a0437ea1a7475268382e0b6e00c736ba76632aa69713b2335deae9977bd2c",
+        "inventory": "72008d5b7b7c5eb2b097f96a5a5f78cbf21d83b2b395625039629503f5b8266d",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    },
+    "schema": "orproof.criteria-tests.v1"
+  },
+  "facts": {
+    "schedule": {
+      "same": [
+        true,
+        true
+      ],
+      "undefined": [
+        "E_UNBOUND",
+        "/body/1/2"
+      ],
+      "hidden": "E_VISIBILITY",
+      "early": [
+        "state",
+        "if",
+        "return"
+      ],
+      "missing": [
+        "E_EXIT",
+        "/body"
+      ],
+      "parallel": {
+        "m": [
+          0,
+          1
+        ]
+      },
+      "conflict": [
+        "E_ALIAS",
+        false
+      ],
+      "all_paths": [
+        "counterexample",
+        "complete",
+        [
+          [
+            [
+              0
+            ],
+            "counterexample"
+          ],
+          [
+            [
+              1
+            ],
+            "execution_checked"
+          ]
+        ]
+      ],
+      "fixed": [
+        "instance_checked",
+        1
+      ],
+      "no_action": [
+        "E_NO_ACTION",
+        "E_RANK"
+      ],
+      "rank": [
+        "E_RANK",
+        "/body/5/3"
+      ],
+      "hole": [
+        "blocked",
+        "execution_checked",
+        true
+      ],
+      "prefix": [
+        "prefixes_checked",
+        3,
+        [
+          1,
+          1,
+          1
+        ],
+        "open"
+      ],
+      "charges": [
+        [
+          1,
+          1,
+          {
+            "m": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          true
+        ],
+        [
+          4,
+          4,
+          {
+            "m": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          true
+        ]
+      ],
+      "leaks": [
+        [
+          "E_VISIBILITY",
+          0,
+          []
+        ],
+        [
+          "E_VISIBILITY",
+          0,
+          []
+        ]
+      ]
+    },
+    "pack": {
+      "programs": {
+        "knapsack": {
+          "task": "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+          "status": "execution_checked",
+          "objective": 15,
+          "answer": {
+            "x": [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "replayed": true,
+          "solver_calls": 0,
+          "wall_ns": {
+            "execute": 7947900,
+            "check_exit": 3045800
+          },
+          "complexity": "open"
+        },
+        "knapsack_dp": {
+          "task": "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+          "status": "execution_checked",
+          "objective": 15,
+          "answer": {
+            "x": [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "replayed": true,
+          "solver_calls": 0,
+          "wall_ns": {
+            "execute": 9785800,
+            "check_exit": 4447900
+          },
+          "complexity": "open"
+        },
+        "boxes": {
+          "task": "8ec096e4f71a9af9e15d01810100e339bb9ed4631a6011ae3cbd7ece1eacaf70",
+          "status": "execution_checked",
+          "objective": 15,
+          "answer": {
+            "x": [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          "replayed": true,
+          "solver_calls": 0,
+          "wall_ns": {
+            "execute": 41606400,
+            "check_exit": 15347100
+          },
+          "complexity": "open"
+        }
+      },
+      "missing_rank": [
+        "E_RANK",
+        "/procedures"
+      ],
+      "cutoff": [
+        "partial_checked",
+        {
+          "lower": 15,
+          "upper": 27
+        },
+        3
+      ],
+      "frontier": [
+        [
+          "E_EVIDENCE",
+          "/certificate/frontier"
+        ],
+        [
+          "E_COVERAGE",
+          "/search/exit"
+        ]
+      ],
+      "branch": [
+        "E_EVIDENCE",
+        "/certificate/events/0"
+      ],
+      "costs": [
+        [
+          0,
+          1,
+          1,
+          2,
+          0
+        ],
+        [
+          2,
+          3,
+          3,
+          6,
+          5
+        ],
+        [
+          7,
+          7,
+          8,
+          16,
+          12
+        ],
+        [
+          16,
+          9,
+          17,
+          34,
+          12
+        ],
+        [
+          31,
+          11,
+          32,
+          64,
+          12
+        ],
+        [
+          64,
+          13,
+          65,
+          130,
+          12
+        ]
+      ],
+      "excess": [
+        [
+          "E_RESOURCE",
+          55,
+          false
+        ],
+        [
+          "E_RESOURCE",
+          55,
+          false
+        ]
+      ],
+      "sample": [
+        "open",
+        [
+          "E_COVERAGE",
+          "/neighborhood"
+        ]
+      ]
+    }
+  },
+  "results": {
+    "P2-01": {
+      "reason": "两种前端产生相同义务，空输入提前返回，同时更新读取旧值，拒绝冲突和未定义读取",
+      "checks": {
+        "positive": [
+          [
+            true,
+            true
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        "negative": [
+          [
+            "E_ALIAS",
+            false
+          ],
+          [
+            "E_ALIAS",
+            false
+          ]
+        ],
+        "independent": [
+          {
+            "m": [
+              0,
+              1
+            ]
+          },
+          {
+            "m": [
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "P2-02": {
+      "reason": "固定选择器与任意动作分验，拒绝无合法动作、回退不递减及越权读取",
+      "checks": {
+        "positive": [
+          [
+            "instance_checked",
+            1
+          ],
+          [
+            "instance_checked",
+            1
+          ]
+        ],
+        "negative": [
+          [
+            "E_NO_ACTION",
+            "E_RANK"
+          ],
+          [
+            "E_NO_ACTION",
+            "E_RANK"
+          ]
+        ],
+        "independent": [
+          "E_VISIBILITY",
+          "E_VISIBILITY"
+        ]
+      }
+    },
+    "P2-03": {
+      "reason": "限额退出保留三个未解区域，缺少子分支或伪造搜索结束时重放失败",
+      "checks": {
+        "positive": [
+          [
+            "partial_checked",
+            {
+              "lower": 15,
+              "upper": 27
+            },
+            3
+          ],
+          [
+            "partial_checked",
+            {
+              "lower": 15,
+              "upper": 27
+            },
+            3
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_EVIDENCE",
+              "/certificate/frontier"
+            ],
+            [
+              "E_COVERAGE",
+              "/search/exit"
+            ]
+          ],
+          [
+            [
+              "E_EVIDENCE",
+              "/certificate/frontier"
+            ],
+            [
+              "E_COVERAGE",
+              "/search/exit"
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            15,
+            15,
+            15
+          ],
+          [
+            15,
+            15,
+            15
+          ]
+        ]
+      }
+    },
+    "P2-04": {
+      "reason": "对六种容量重算表更新次数及输入位长，分别核对求解调用、执行和检查耗时",
+      "checks": {
+        "positive": [
+          [
+            [
+              0,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              3,
+              6,
+              5
+            ],
+            [
+              7,
+              7,
+              8,
+              16,
+              12
+            ],
+            [
+              16,
+              9,
+              17,
+              34,
+              12
+            ],
+            [
+              31,
+              11,
+              32,
+              64,
+              12
+            ],
+            [
+              64,
+              13,
+              65,
+              130,
+              12
+            ]
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              3,
+              6,
+              5
+            ],
+            [
+              7,
+              7,
+              8,
+              16,
+              12
+            ],
+            [
+              16,
+              9,
+              17,
+              34,
+              12
+            ],
+            [
+              31,
+              11,
+              32,
+              64,
+              12
+            ],
+            [
+              64,
+              13,
+              65,
+              130,
+              12
+            ]
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_RESOURCE",
+              55,
+              false
+            ],
+            [
+              "E_RESOURCE",
+              55,
+              false
+            ]
+          ],
+          [
+            [
+              "E_RESOURCE",
+              55,
+              false
+            ],
+            [
+              "E_RESOURCE",
+              55,
+              false
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            15,
+            15,
+            15
+          ],
+          [
+            15,
+            15,
+            15
+          ]
+        ]
+      }
+    },
+    "P2-05": {
+      "reason": "不同未来输入共享已见决策，缓存和直接调用均不能读取未来，预处理照常计费",
+      "checks": {
+        "positive": [
+          [
+            "prefixes_checked",
+            3,
+            [
+              1,
+              1,
+              1
+            ],
+            "open"
+          ],
+          [
+            "prefixes_checked",
+            3,
+            [
+              1,
+              1,
+              1
+            ],
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ],
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ]
+          ],
+          [
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ],
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    "R05": {
+      "reason": "构造程序、递归和搜索共用语言，删除递归度量后拒绝编译",
+      "checks": {
+        "positive": [
+          [
+            "state",
+            "if",
+            "return"
+          ],
+          [
+            "state",
+            "if",
+            "return"
+          ]
+        ],
+        "negative": [
+          [
+            "E_RANK",
+            "/procedures"
+          ],
+          [
+            "E_RANK",
+            "/procedures"
+          ]
+        ],
+        "independent": [
+          [
+            15,
+            15,
+            15
+          ],
+          [
+            15,
+            15,
+            15
+          ]
+        ]
+      }
+    },
+    "R06": {
+      "reason": "固定选择通过时另一允许动作仍有反例，完整枚举两条执行路径",
+      "checks": {
+        "positive": [
+          [
+            "instance_checked",
+            1
+          ],
+          [
+            "instance_checked",
+            1
+          ]
+        ],
+        "negative": [
+          [
+            "counterexample",
+            "complete",
+            [
+              [
+                [
+                  0
+                ],
+                "counterexample"
+              ],
+              [
+                [
+                  1
+                ],
+                "execution_checked"
+              ]
+            ]
+          ],
+          [
+            "counterexample",
+            "complete",
+            [
+              [
+                [
+                  0
+                ],
+                "counterexample"
+              ],
+              [
+                [
+                  1
+                ],
+                "execution_checked"
+              ]
+            ]
+          ]
+        ],
+        "independent": [
+          "E_VISIBILITY",
+          "E_VISIBILITY"
+        ]
+      }
+    },
+    "R07": {
+      "reason": "未填位置仅阻塞被访问分支，删除出口及破坏递减量时定位到程序路径",
+      "checks": {
+        "positive": [
+          [
+            "state",
+            "if",
+            "return"
+          ],
+          [
+            "state",
+            "if",
+            "return"
+          ]
+        ],
+        "negative": [
+          [
+            "E_RANK",
+            "/body/5/3"
+          ],
+          [
+            "E_RANK",
+            "/body/5/3"
+          ]
+        ],
+        "independent": [
+          [
+            "blocked",
+            "execution_checked",
+            true
+          ],
+          [
+            "blocked",
+            "execution_checked",
+            true
+          ]
+        ]
+      }
+    },
+    "R11": {
+      "reason": "递归、分支搜索和动态规划共用任务，TSP 邻域采样无法证明完整局优",
+      "checks": {
+        "positive": [
+          [
+            15,
+            15,
+            15
+          ],
+          [
+            15,
+            15,
+            15
+          ]
+        ],
+        "negative": [
+          [
+            "open",
+            [
+              "E_COVERAGE",
+              "/neighborhood"
+            ]
+          ],
+          [
+            "open",
+            [
+              "E_COVERAGE",
+              "/neighborhood"
+            ]
+          ]
+        ],
+        "independent": [
+          1,
+          1
+        ]
+      }
+    },
+    "R32": {
+      "reason": "表更新随数值容量增长，二进制编码长度另算，终止后复杂度仍开放",
+      "checks": {
+        "positive": [
+          130,
+          130
+        ],
+        "negative": [
+          "open",
+          "open"
+        ],
+        "independent": [
+          [
+            [
+              0,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              3,
+              6,
+              5
+            ],
+            [
+              7,
+              7,
+              8,
+              16,
+              12
+            ],
+            [
+              16,
+              9,
+              17,
+              34,
+              12
+            ],
+            [
+              31,
+              11,
+              32,
+              64,
+              12
+            ],
+            [
+              64,
+              13,
+              65,
+              130,
+              12
+            ]
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              3,
+              6,
+              5
+            ],
+            [
+              7,
+              7,
+              8,
+              16,
+              12
+            ],
+            [
+              16,
+              9,
+              17,
+              34,
+              12
+            ],
+            [
+              31,
+              11,
+              32,
+              64,
+              12
+            ],
+            [
+              64,
+              13,
+              65,
+              130,
+              12
+            ]
+          ]
+        ]
+      }
+    },
+    "R42": {
+      "reason": "比较三个相同前缀，未来数据在缓存查询与直接调用前均被拦截",
+      "checks": {
+        "positive": [
+          [
+            "prefixes_checked",
+            3,
+            [
+              1,
+              1,
+              1
+            ],
+            "open"
+          ],
+          [
+            "prefixes_checked",
+            3,
+            [
+              1,
+              1,
+              1
+            ],
+            "open"
+          ]
+        ],
+        "negative": [
+          [
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ],
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ]
+          ],
+          [
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ],
+            [
+              "E_VISIBILITY",
+              0,
+              []
+            ]
+          ]
+        ],
+        "independent": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

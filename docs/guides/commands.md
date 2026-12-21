@@ -1,6 +1,6 @@
 # ORProof 命令与示例索引
 
-> 写作日期：2026-12-21
+> 写作日期：2026-12-22
 >
 > 范围：从符号模型到公开基准的重放入口。命令均从仓库根目录执行。
 
@@ -1223,6 +1223,29 @@ python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools
 ```
 
 预览中，主入口的 `observed` 只反映已绑定的 M1 清单。另行运行的用例见证据文件的 `registered.result.tests`。逐项结果见 `results`，未满足的条件见 `pending`。R02 的求值反例不能替代所有可达分支的定义域义务，仍须待验。
+
+#### 2.64.10 复核 P2 程序、搜索和信息访问
+
+沿用第 2.64.9 节的 `$candidateArgs` 和 `ORPROOF_MODEL_REVIEW_SHA256`，每次都使用新输出路径。先在候选副本中运行五个工作包和六条需求的登记用例。第一条命令成功后独立保管输出的 `sha256`，设置为 `ORPROOF_PROGRAM_TEST_SHA256`。
+
+```powershell
+$programItems = 'P2-01 P2-02 P2-03 P2-04 P2-05 R05 R06 R07 R11 R32 R42'.Split(' ')
+python -B -X utf8 -m checks.criteria_tests --items @programItems --output .tools/program-tests-bcee359.json
+```
+
+[程序复核入口](../../checks/program_review.py)把同一背包实例交给递归程序、动态规划和分支搜索，独立枚举最优决策，核对限额退出及剩余搜索区域。[在线调度检查](../../checks/program_observations.py)比较不同后续输入下的共同前缀，并检查调用计费、缓存命中、读取未来信息与失败时的提交记录。该步骤不执行进程树内存测试。
+
+```powershell
+python -B -X utf8 -m checks.program_review @candidateArgs --review .tools/modeling-bcee359.json $env:ORPROOF_MODEL_REVIEW_SHA256 --tests .tools/program-tests-bcee359.json $env:ORPROOF_PROGRAM_TEST_SHA256 --output .tools/programs-bcee359.json
+```
+
+保管输出的两份摘要。将 `partial_sha256` 保存为 `ORPROOF_PROGRAM_REVIEW_SHA256`，在主入口读取结果。正式复核时，程序复核和主入口都须使用与模板相同的 `@audit` 参数。
+
+```powershell
+python -B -X utf8 -m checks.acceptance inspect M1 @candidateArgs --review .tools/programs-bcee359.json $env:ORPROOF_PROGRAM_REVIEW_SHA256 --output .tools/programs-verdict-bcee359.json
+```
+
+证据文件的 `facts.pack.programs` 分开记录执行与核验耗时、求解调用次数和复杂度状态。运行时间只用于复核该次执行。对固定容量测得的更新次数不能推出输入位长多项式界。
 
 ### 2.65 重放三类算法修改
 
