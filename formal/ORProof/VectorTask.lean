@@ -379,4 +379,135 @@ theorem certifyExit (s : Model) (p w : Point) (value opt ref : Int) (verdict : B
     (result : meets s value ref = verdict) : Exit s p value opt ref verdict :=
   ⟨⟨w,known⟩,(coverage _ _).mp mem,ev,base,direction,sign,result⟩
 
+/-- Safety of every reached partial operation on an integer expression.
+    A guard is always checked, the second operand only when it is demanded. -/
+def Domain (s : Model) (p : Point) (b : List Int) : Tree → Prop
+  | .lit _ => True
+  | .global name => ∃ v, lookup s p name = some [v]
+  | .localIdx i => i < b.length
+  | .binary op a c =>
+    if op = "at" then
+      Domain s p b c ∧ ∃ name xs i, a = .global name ∧ lookup s p name = some xs ∧
+        eval s p b c = some i ∧ 0 ≤ i ∧ i.toNat < xs.length
+    else
+      Domain s p b a ∧ ∃ x, eval s p b a = some x ∧
+        ((op = "and" ∧ x = 0) ∨ (op = "or" ∧ x = 1) ∨
+         (Domain s p b c ∧ ∃ y, eval s p b c = some y ∧ (op = "ceil_div" → 0 < y)))
+  | .fold op n body fallback =>
+    Domain s p b n ∧ ∃ k, eval s p b n = some k ∧ 0 ≤ k ∧
+      (∀ i : Nat, i < k.toNat → Domain s p (Int.ofNat i :: b) body) ∧
+      (op ≠ "sum" → k = 0 → Domain s p b fallback)
+
+private theorem reached {α β : Type} {xs : List α} {ys : List β} {f : α → Option β}
+    (h : xs.mapM f = some ys) : ∀ x ∈ xs, ∃ y, f x = some y := by
+  induction xs generalizing ys with
+  | nil => simp
+  | cons x xs ih =>
+    rw [List.mapM_cons] at h
+    cases hx : f x <;> simp [hx] at h
+    cases ht : xs.mapM f <;> simp [ht] at h
+    intro z hz
+    rcases List.mem_cons.mp hz with rfl | hz
+    · exact ⟨_, hx⟩
+    · exact ih ht z hz
+
+theorem evalDomain {s : Model} {p : Point} {b : List Int} {t : Tree} {v : Int}
+    (h : eval s p b t = some v) : Domain s p b t := by
+  induction t generalizing b v with
+  | lit => trivial
+  | global name =>
+    rw [eval] at h
+    cases hx : lookup s p name with
+    | none => simp [hx] at h
+    | some xs =>
+      cases xs with
+      | nil => simp [hx] at h
+      | cons x xs =>
+        cases xs with
+        | nil => exact ⟨x, hx⟩
+        | cons => simp [hx] at h
+  | localIdx i =>
+    rw [eval] at h
+    exact (List.getElem?_eq_some_iff.mp h).choose
+  | binary op a c ha hc =>
+    rw [Domain]
+    split
+    · subst op
+      cases a <;> simp [eval] at h
+      rename_i name
+      cases hi : eval s p b c <;> simp [hi] at h
+      rename_i i
+      obtain ⟨nonneg, hv⟩ := h
+      cases hx : lookup s p name <;> simp [hx] at hv
+      exact ⟨hc hi, name, _, i, rfl, hx, rfl, nonneg, (List.getElem?_eq_some_iff.mp hv).choose⟩
+    next hnot =>
+      simp [eval, hnot] at h
+      cases hx : eval s p b a <;> simp [hx] at h
+      rename_i x
+      refine ⟨ha hx, x, rfl, ?_⟩
+      by_cases hand : op = "and" ∧ x = 0
+      · exact .inl hand
+      by_cases hor : op = "or" ∧ x = 1
+      · exact .inr (.inl hor)
+      simp [hand, hor] at h
+      cases hy : eval s p b c <;> simp [hy] at h
+      rename_i y
+      refine .inr (.inr ⟨hc hy, y, rfl, ?_⟩)
+      rintro rfl
+      by_cases pos : 0 < y
+      · exact pos
+      change (if 0 < y then some ((x + y - 1) / y) else none) = some v at h
+      simp [pos] at h
+  | fold op n body fallback hn hb hf =>
+    rw [eval] at h
+    cases hk : eval s p b n <;> simp [hk] at h
+    rename_i k
+    by_cases nonneg : 0 ≤ k
+    · simp [guard, nonneg, failure] at h
+      cases hm : (List.range k.toNat).mapM (fun (i : Nat) => eval s p ((i : Int) :: b) body) <;>
+        simp [hm] at h
+      refine ⟨hn hk, k, hk, nonneg, ?_, ?_⟩
+      · intro i hi
+        obtain ⟨_, hv⟩ := reached hm i (List.mem_range.mpr hi)
+        exact hb hv
+      · intro notSum zero
+        subst k
+        simp at hm
+        subst_vars
+        simp [notSum] at h
+        exact hf h
+    · simp [guard, nonneg, failure] at h
+
+/-- Feasibility is deliberately unrestricted. Even a rejected assignment
+    must have defined constraints and an objective. -/
+def ModelDomain (s : Model) (p : Point) : Prop :=
+  (∀ t ∈ s.assumptions, Domain s p [] t) ∧
+  (∀ t ∈ s.constraints, Domain s p [] t) ∧ Domain s p [] s.objective
+
+theorem evaluateDomain {s : Model} {p : Point} {result : Bool × Int}
+    (h : evaluate s p = some result) : ModelDomain s p := by
+  unfold evaluate at h
+  cases ha : s.assumptions.mapM (eval s p []) <;> simp [ha] at h
+  rename_i guards
+  simp [guard, failure] at h
+  split at h
+  case isFalse => contradiction
+  simp at h
+  cases hc : s.constraints.mapM (eval s p []) <;> simp [hc] at h
+  cases ho : eval s p [] s.objective <;> simp [ho] at h
+  refine ⟨?_, ?_, evalDomain ho⟩
+  · intro t ht
+    obtain ⟨_, ht'⟩ := reached ha t ht
+    exact evalDomain ht'
+  · intro t ht
+    obtain ⟨_, ht'⟩ := reached hc t ht
+    exact evalDomain ht'
+
+theorem referenceDomain {s : Model} {opt ref : Int}
+    (h : lowerOrUpper s opt = some ref) :
+    ∀ t, s.bound = some t → Domain s [] [] t := by
+  intro t ht
+  simp [lowerOrUpper, ht] at h
+  exact evalDomain h
+
 end ORProof.VectorTask

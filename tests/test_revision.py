@@ -173,11 +173,16 @@ class RevisionTests(TestCase):
                 self.assertEqual(report["history"][0]["same_instance_claim"], checks == 1)
                 self.assertEqual(report["proof"]["family"], "open")
                 for decl in ("sourceIdentity", "sourceDimension", "sourceMeaning",
-                             "sourceOptimum", "sourceReference", "sourceExit"):
+                             "sourceOptimum", "sourceReference", "sourceExit", "sourceDomain",
+                             "sourceReferenceDomain", "ORProof.VectorTask.evalDomain",
+                             "ORProof.VectorTask.evaluateDomain", "ORProof.VectorTask.referenceDomain"):
                     self.assertIn(decl, report["proof"]["axioms"])
                 self.assertEqual(report["proof"]["source_check"]["inputs"],
                                  {k:m["imports"][k]["sha256"] for k in ("problem","instance","contract")})
                 self.assertEqual(report["proof"]["source_check"]["runtime"], "open")
+                self.assertEqual(report["proof"]["source_check"]["domains"],
+                                 dict(model="sourceDomain", reference="sourceReferenceDomain",
+                                      scope="all_binary_assignments", host_counts="unchecked"))
                 theorem = "ORProof.ratio_of_lower" if name == "schedule" else "ORProof.Optimization.close"
                 self.assertEqual(report["proof"]["lemma"]["theorem"], theorem)
                 self.assertIn(theorem, report["proof"]["axioms"])
@@ -194,6 +199,34 @@ class RevisionTests(TestCase):
             saved["history"][0]["prior_exit"]["status"] = "refuted"
             with self.assertRaisesRegex(Diagnostic, "/history"):
                 execute(ROOT, m, edits, saved=saved, prove=True)
+
+    def test_lean_reachable_domain(self):
+        kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT, "build", "ORProof.VectorTask").returncode, 0)
+        source = """import ORProof.VectorTask
+import ORProof.Audit
+open ORProof.VectorTask
+def fault : Tree := .binary "ceil_div" (.lit 3) (.lit 0)
+theorem guarded (s : Model) : Domain s [] [] (.binary "and" (.lit 0) fault) :=
+  evalDomain (v := 0) (by rfl)
+theorem bad (s : Model) : ¬ Domain s [] [] (.binary "and" (.lit 1) fault) := by
+  simp [Domain, eval, fault]
+theorem empty (s : Model) : Domain s [] [] (.fold "sum" (.lit 0) fault (.lit 0)) :=
+  evalDomain (v := 0) (by rfl)
+theorem badDefault (s : Model) : ¬ Domain s [] [] (.fold "maximum" (.lit 0) (.lit 1) fault) := by
+  simp [Domain, eval, fault]
+theorem badIndex (s : Model) : ¬ Domain s [] [] (.binary "at" (.global s.decision) (.lit 0)) := by
+  simp [Domain, eval, lookup]
+"""
+        names = ["guarded", "bad", "empty", "badDefault", "badIndex"]
+        source += "".join(f"run_cmd ORProof.audit `{name}\n" for name in names)
+        status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
+        self.assertEqual(status, "accepted", log)
+        self.assertTrue(kernel.valid_audit(names, axioms))
+        changed = source.replace('(.binary "and" (.lit 0) fault)', '(.binary "and" (.lit 1) fault)')
+        status, _, log = kernel.audited_module(kernel.ROOT, changed, names)
+        self.assertNotEqual(status, "accepted")
+        self.assertIn("Replay.lean:", log)
 
     def test_kernel_rejects_omitted_constraint_even_with_correct_witness(self):
         m = example("pack")

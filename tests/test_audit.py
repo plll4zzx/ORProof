@@ -121,6 +121,9 @@ class Audit(TestCase):
         for exit_name, claim, opposite in (("verifiedExit", "proved", "refuted"),
                                            ("violatedExit", "refuted", "proved")):
             names = sorted(VECTOR_EXIT)+[exit_name]
+            for missing in ("sourceDomain", "sourceReferenceDomain", "ORProof.VectorTask.evalDomain"):
+                with self.subTest(missing=missing), self.assertRaisesRegex(Denied, "protocol"):
+                    attempt([n for n in names if n != missing], "incomplete")
             ref = attempt(names, "body")
             self.assertTrue(host.confirms(claim, ref))
             self.assertFalse(host.confirms(opposite, ref))

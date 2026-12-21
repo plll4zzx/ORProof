@@ -19,6 +19,8 @@ VECTOR_EXIT = frozenset((
     "ORProof.VectorTask.certifyValue", "ORProof.VectorTask.certifyExit",
     "sourceUnitLabels", "sourceUnits", "sourceIdentity", "sourceDimension",
     "sourceMeaning", "sourceOptimum", "sourceReference", "sourceExit",
+    "ORProof.VectorTask.evalDomain", "ORProof.VectorTask.evaluateDomain",
+    "ORProof.VectorTask.referenceDomain", "sourceDomain", "sourceReferenceDomain",
 ))
 OUTCOMES = {"verifiedExit": "proved", "violatedExit": "refuted"}
 

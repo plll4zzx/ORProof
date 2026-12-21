@@ -12,11 +12,15 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        domains = moved.domain_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(domains), moved.DOMAIN_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-domains.lock.json").read_bytes()),
+                         dict(lock, files=domains, id=moved.DOMAIN_PIN))
         previous = moved.handoff_inventory(lock["files"])
         self.assertEqual(freeze._stamp(previous), moved.HANDOFF_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-handoff.lock.json").read_bytes()),
                          dict(lock, files=previous, id=moved.HANDOFF_PIN))
-        for name in (*moved.DOMAIN_SOURCES, *moved.DOMAIN_EDITS):
+        for name in (*moved.DOMAIN_SOURCES, *moved.DOMAIN_EDITS, *moved.VECTOR_DOMAIN_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

@@ -54,6 +54,7 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
     args = " ".join(f"x{i}" for i in range(len(encoder.binders)))
     xs = ",".join(f"(x{i}.val : Int)" for i in range(len(encoder.binders)))
     forall = "∀ " + " ".join(encoder.binders) + ", " if encoder.binders else ""
+    bind = f"fun {args} => " if args else ""
     p, w = vector(point), vector(dict(comparison.witness))
     lines.insert(0, "import ORProof.VectorTask")
     lines.extend([
@@ -68,16 +69,24 @@ def attach(current, lines, names, encoder, point, comparison, claimed, best, ref
         f"theorem sourceDimension : vectorSource.size = {len(encoder.binders)} := by decide +kernel",
         f"theorem sourceMeaning : {forall}evaluate vectorSource [{xs}] = "
         f"some (feasible {args},cost {args}) := by decide +kernel",
+        f"theorem sourceDomain : {forall}ModelDomain vectorSource [{xs}] := "
+        f"{bind}evaluateDomain (sourceMeaning {args})",
         f"theorem sourceOptimum : Optimum vectorSource {w} ({best}) :=",
         "  certifyValue _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)",
         f"theorem sourceReference : lowerOrUpper vectorSource ({best}) = some benchmark := by decide +kernel",
+        "theorem sourceReferenceDomain : ∀ t, vectorSource.bound = some t → Domain vectorSource [] [] t :=",
+        "  referenceDomain sourceReference",
         f"theorem sourceExit : Exit vectorSource {p} ({claimed}) ({best}) ({ref}) {str(met).lower()} :=",
         "  certifyExit _ _ _ _ _ _ _ sourceOptimum" + " (by decide +kernel)" * 6])
     names.extend(["ORProof.VectorTask.certifyValue", "ORProof.VectorTask.certifyExit",
                   "sourceUnitLabels", "sourceUnits", "sourceIdentity", "sourceDimension", "sourceMeaning", "sourceOptimum",
-                  "sourceReference", "sourceExit"])
+                  "sourceReference", "sourceExit", "ORProof.VectorTask.evalDomain",
+                  "ORProof.VectorTask.evaluateDomain", "ORProof.VectorTask.referenceDomain",
+                  "sourceDomain", "sourceReferenceDomain"])
     return dict(schema="orproof.integer-vector.v1", inputs=inputs, scope="instance",
                 syntax="sourceIdentity", semantics="sourceMeaning", reference="sourceReference",
+                domains=dict(model="sourceDomain", reference="sourceReferenceDomain",
+                             scope="all_binary_assignments", host_counts="unchecked"),
                 units=dict(labels="sourceUnitLabels", consistency="sourceUnits",
                            source=kernel.digest(docs["units"]), physical_meaning="open"),
                 optimum="sourceOptimum", exit="sourceExit", decoding="host_text_and_lean_json_decoder",

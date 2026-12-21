@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
+CURRENT = "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
+DOMAIN_PIN = "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
 HANDOFF_PIN = "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
 BRANCH_CLIENT_PIN = "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
 TASK_DIAGNOSTIC_PIN = "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
@@ -130,7 +131,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "aecf0fe77f8a721efcb3aab744aa6ac5632fac9cef8e275f46782fcc1c139c9d"
+    "45f12d4dc295daa5104bf0eebc580c7c307d3d056463fcd63871d171691decaa"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1708,8 +1709,40 @@ DOMAIN_EDITS = {
 }
 
 
-def handoff_inventory(files):
+VECTOR_DOMAIN_EDITS = {
+    "formal/ORProof/VectorTask.lean": [
+        "19ac6b031b65a2406421dcecfd4e06cbc0c85b53ae47e59d5b1715695bcf5edc",
+        "147192eefebbc24f5cabec211d9bfd0e977a6d7b1d512b07c2d3e207e95cfda3"
+    ],
+    "formal/isolated.py": [
+        "ae8d228aa306513037baf2c0f6dc7364678101782c59f2deea0d4a4ef7df871a",
+        "848be81cee3cef44b3eca64564d5eae0b3f5e3c88d0e3d415917506837adf44e"
+    ],
+    "formal/vector_task.py": [
+        "5084dc5e7464d6d95f7c68bdfaf7a90cfdf242677d2106dd2e114f3038e39e81",
+        "6cf06dcf10960fc6b51546987bcf06591ca9732d6daa28e100e8e2606f8ff4df"
+    ],
+    "tests/test_audit.py": [
+        "11289fe8dfc443ed79698872aa35afbd36885500a55778707849a74845124667",
+        "f1c72fb5b56539f683ecf2991945ad821598f5cfe157f1e9c4c5ce04e90423b8"
+    ],
+    "tests/test_revision.py": [
+        "a53bd13a79e5bc458c1f8f982fd15c614d89abc7d096ceb300a552390614ab17",
+        "40b0e300159e8e353380e972c4f0df70d1194af62071322e5a70015446ee9e58"
+    ]
+}
+
+
+def domain_inventory(files):
     previous = dict(files)
+    for name, (old, current) in VECTOR_DOMAIN_EDITS.items():
+        require(previous.get(name) == current, "/vector-domain/"+name, "unreviewed domain proof change")
+        previous[name] = old
+    return previous
+
+
+def handoff_inventory(files):
+    previous = domain_inventory(files)
     for name, expected in DOMAIN_SOURCES.items():
         require(previous.pop(name, None) == expected, "/domain/"+name, "missing or changed domain source")
     for name, (old, current) in DOMAIN_EDITS.items():
