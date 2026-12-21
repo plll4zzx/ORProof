@@ -40,9 +40,10 @@ inductive Expr where
   | read (op name : String) (index : Expr)
   | binary (op : String) (a b : Expr)
   | fold (op name axis : String) (body : Expr)
-  deriving ToExpr, Inhabited
+  deriving ToExpr, Inhabited, DecidableEq
 
 structure Model where
+  documents : String × String
   axes : Axes
   layout : List (String × String × List Nat)
   inputs : Context
@@ -187,10 +188,10 @@ def aligned (src ir : Model) : Prop :=
 
 instance (src ir : Model) : Decidable (aligned src ir) := by unfold aligned; infer_instance
 
-private def fields (obj : Json) : Except String (List (String × Json)) := do
+def fields (obj : Json) : Except String (List (String × Json)) := do
   return ((← obj.getObj?).fold (fun rest k v => (k,v) :: rest) []).reverse
 
-private def number (j : Json) : Except String Number := do
+def number (j : Json) : Except String Number := do
   if let .bool b := j then return bit b
   if let .obj o := j then
     let [n,d] ← j.getObjValAs? (List Int) "rat" | throw "rational pair required"
@@ -254,7 +255,9 @@ private def shape (axes : Axes) (layout : Option Json) (x role : String) (kind :
     return some (← item.getObjValAs? String "axis", keys)
   | _, _ => throw "numeric scalar or map required"
 
-private def decode (raw data : Json) (dense : Bool) : Except String Model := do
+private def decode (problem values : String) (dense : Bool) : Except String Model := do
+  let raw ← Json.parse problem
+  let data ← Json.parse values
   let tag ← raw.getObjValAs? String "schema"
   unless (if dense then tag == "orproof.keyed-ir.v1" else
       tag == "orproof.finite.v1" || tag == "orproof.finite.v2") do throw "schema"
@@ -291,18 +294,18 @@ private def decode (raw data : Json) (dense : Bool) : Except String Model := do
   if let some ls := layouts then
     unless (← fields ls).length == index.size do throw "extra layout"
   let parse := if dense then target else source
-  return ⟨axes, index.toList, inputs.toList, choices.toList,
+  return ⟨(problem,values), axes, index.toList, inputs.toList, choices.toList,
           ← (← raw.getObjValAs? (List Json) "assumptions").mapM parse,
           ← (← raw.getObjValAs? (List Json) "constraints").mapM parse,
           ← parse (← raw.getObjVal? "objective"), ← raw.getObjValAs? String "direction"⟩
 
 elab "readKeyed " raw:str data:str : term => do
-  match (do decode (← Json.parse raw.getString) (← Json.parse data.getString) false) with
+  match decode raw.getString data.getString false with
   | .ok s => return toExpr s
   | .error e => throwError "source: {e}"
 
 elab "readDense " raw:str data:str : term => do
-  match (do decode (← Json.parse raw.getString) (← Json.parse data.getString) true) with
+  match decode raw.getString data.getString true with
   | .ok s => return toExpr s
   | .error e => throwError "target: {e}"
 

@@ -9,11 +9,11 @@ from core.wire import INTEGER_DIGITS, MODULE, limit
 from formal import expected as obligations, kernel
 
 AUDITS = ("ORProof.Semantics.coverage", "ORProof.Keyed.preserves", "alignedData",
-          "decisionBox", "sameObservations", "pointwiseTranslation")
+          "decisionBox", "sameObservations", "pointwiseTranslation", "termTypes")
 VISITS = ("ORProof.Keyed.present", "matchingVisits", "allReadsPresent")
 DOMAINS = ("ORProof.Keyed.evalDomain", "ORProof.Keyed.observeDomain", "ORProof.Keyed.bothDomains",
            "reachedDomains")
-LIBS = ("Keyed", "KeyedDomain", "KeyedVisits", "Semantics", "Optimization", "Loop", "Transform", "Audit", "Expected")
+LIBS = ("Keyed", "KeyedTypes", "KeyedDomain", "KeyedVisits", "Semantics", "Optimization", "Loop", "Transform", "Audit", "Expected")
 
 
 def visit_rows(result):
@@ -126,12 +126,14 @@ def generate(problem, data, ir, values, count):
         raise Diagnostic("E_BUDGET", "/decisions", "1..256", count)
     typed = MODULE.encode(ir, "/ir").decode()
     bound = MODULE.encode(values, "/values").decode()
-    body = f"""import ORProof.Keyed
+    body = f"""import ORProof.KeyedTypes
 open ORProof.Keyed ORProof.Semantics
 set_option maxHeartbeats 12000000
 set_option maxRecDepth 12000
 def src : Model := readKeyed {literal(problem)} {literal(data)}
 def ir : Model := readDense {literal(typed)} {literal(bound)}
+def termKeys : TermKeys := readTermKeys {literal(typed)}
+theorem termTypes : matchesTypes termKeys ir = true := by decide +kernel
 theorem alignedData : aligned src ir := by decide +kernel
 theorem decisionBox : src.choices = ir.choices ∧ (box (vars src)).length = {count} := by decide +kernel
 theorem sameObservations : agrees src ir = true := by decide +kernel
@@ -174,7 +176,7 @@ def certify(problem, data, expected, *, rational=False):
         audits += ("exactResults",)
     module, names = checks.attach(module, audits)
     version = kernel.build(kernel.ROOT)
-    build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.Expected")
+    build = kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes", "ORProof.Expected")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
     status, axioms, _ = kernel.audited_module(kernel.ROOT, module, names)
@@ -186,6 +188,7 @@ def certify(problem, data, expected, *, rational=False):
                 inputs=result["inputs"], expansion=expected, typed=identity("keyed-ir", [ir, values]),
                 instance=result["instance"], decisions=result["decisions"], toolchain=version,
                 axioms=axioms, libraries=libs, trust=["host_type_check", "lean_json_decoder", "ir_reification"],
+                types=dict(theorem="termTypes", scope="dense_terms", documents="exact_utf8"),
                 domains=dict(theorem="reachedDomains", scope="all_assignments", source=True, dense=True),
                 family="open", execution="open", visit_counts="source_recomputed", visits=visits,
                 **({"outcomes": outcomes} if rational else {}))

@@ -13,7 +13,7 @@ from tests.test_backend_gate import FAULTS, simulated
 
 ROOT = Path(__file__).resolve().parents[1]/"examples/finite"
 REQUIRED = (*keyed.AUDITS, *keyed.VISITS, *keyed.DOMAINS, "host_reachedDomains",
-            "host_matchingVisits", "host_allReadsPresent",
+            "host_termTypes", "host_matchingVisits", "host_allReadsPresent",
             "host_alignedData", "host_decisionBox", "host_sameObservations",
             "host_pointwiseTranslation")
 
@@ -45,7 +45,7 @@ def guarded():
 class KeyedTranslation(TestCase):
     @classmethod
     def setUpClass(cls):
-        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits").check_returncode()
+        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes").check_returncode()
 
     def test_reached_operations_require_valid_operands_in_both_representations(self):
         code = Path(__file__).with_name("KeyedDomain.lean").read_text(encoding="utf8")
@@ -231,3 +231,68 @@ class KeyedTranslation(TestCase):
                 with self.assertRaisesRegex(Diagnostic, "E_PROOF"):
                     verify(*pair, r, r["receipt"])
                 runner.assert_called_once()
+
+    def test_wrong_type_even_if_every_numeric_outcome_agrees(self):
+        for edit in ("integer", "rational", "vector", "branch", "literal", "assumption", "predicate"):
+            pair = inputs("blend" if edit == "rational" else "selection")
+            r = receipt(*pair)
+            ir, values = keyed.reify(r, rational=True)
+            if edit in ("integer","rational"):
+                ir["objective"][1] = "Bool"
+            elif edit == "vector":
+                def first_global(t):
+                    if t[0] == "global":
+                        return t
+                    return first_global(t[3][0])
+                first_global(ir["objective"])[1][1] += 1
+            elif edit == "branch":
+                ir["constraints"].append(["or","Bool",None,[["literal","Bool",True,[]],
+                                                            ["literal","Bool",1,[]]]])
+                spec = json.loads(pair[0])
+                spec["constraints"].append(True)
+                pair = json.dumps(spec),pair[1]
+            elif edit == "literal":
+                ir["assumptions"][0] = ["literal","Bool",1,[]]
+            elif edit == "assumption":
+                # This would be true at every decision, but a precondition has no decision environment.
+                read = ["at","Nat",None,[["global",["Vec",3,"Nat"],"chosen",[]],["literal","Nat",0,[]]]]
+                ir["assumptions"][0] = ["or","Bool",None,[["literal","Bool",True,[]],
+                                           ["<=","Bool",None,[read,["literal","Nat",1,[]]]]]]
+            else:
+                ir["assumptions"][0] = ["literal","Nat",1,[]]
+            module = keyed.generate(*pair, ir, values, r["decisions"])
+            status, _, log = kernel.audited_module(kernel.ROOT,module,keyed.AUDITS)
+            line = next(n for n,s in enumerate(module.splitlines(),1) if s.startswith("theorem termTypes"))
+            with self.subTest(edit=edit):
+                self.assertNotEqual(status,"accepted")
+                self.assertIn(f"Replay.lean:{line}:",log)
+                self.assertIn("matchesTypes termKeys ir = true", log)
+                # Lean inserts a recovery axiom at the failed declaration. Its audit must fail too.
+                self.assertIn("ORPROOF_FORBIDDEN sorryAx", log)
+                self.assertEqual(log.count("error:"),2,log)
+
+    def test_lexical_substitutions_preserving_normalized_values_still_change_inputs(self):
+        pair = inputs("blend")
+        r = receipt(*pair)
+        original = keyed.generate
+        backend = kernel.check_module
+        for edit, name in (("spaces","src"), ("source_pair","src"), ("dense_pair","ir")):
+            def changed(problem,data,ir,values,count):
+                if edit == "spaces":
+                    problem += " "
+                elif edit == "source_pair":
+                    data = data.replace("[2, 6]", "[1, 3]")
+                else:
+                    values = dict(values, target={"rat":[4,6]})
+                return original(problem,data,ir,values,count)
+
+            def observed(root,module,names):
+                status, audit, log = backend(root,module,names)
+                self.assertIn("ORPROOF_INPUT "+name,log)
+                self.assertEqual(log.count("error:"),1,log)
+                return status, audit, log
+
+            with self.subTest(edit=edit), patch.object(keyed,"generate",side_effect=changed), \
+                    patch.object(kernel,"check_module",side_effect=observed):
+                with self.assertRaisesRegex(Diagnostic,"E_PROOF"):
+                    keyed.certify(*pair,r["receipt"],rational=True)

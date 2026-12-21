@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
+CURRENT = "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
+PAIRED_TIME_PIN = "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
 REVISION_SOURCE_PIN = "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
 KEYED_RATIONAL_PIN = "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
 KEYED_DOMAIN_PIN = "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
@@ -176,7 +177,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "c09031bbe9f3415ca38c33cdd3e7676ac10abd49b5e660220e33a69d42bc0920"
+    "53476f145bfec756790e4804ddd3a140545e98caa317c9d4035f6e4efcd8332b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2448,8 +2449,49 @@ PAIRED_TIME_EDITS = {
 }
 
 
-def revision_source_inventory(files):
+KEYED_TYPES_SOURCES = {
+    "formal/ORProof/KeyedTypes.lean": "d591b541eb10e3076d412bf416f5108996d57b2a2a302cfaec6b12867777a5db"
+}
+KEYED_TYPES_EDITS = {
+    "formal/ORProof/Keyed.lean": [
+        "509b144079fb30a1b793fd4b41b4cb4bc7cab101f4420a4a9b27f97bd81e9c6a",
+        "2a403b82acae10ece149704e3ded5510491ac284668cc4daf303600e95202aa0"
+    ],
+    "formal/expected.py": [
+        "278e912af135c5bc8b1908bf5138609bde67a8e05dfd239116dd0c8081de4487",
+        "ec76a1a43101b952930d278482b7a7793f65e24dcd24e6ab1deb28b0aa7ffa62"
+    ],
+    "formal/keyed.py": [
+        "3e656a5e9f97286f7bd8c959fd7adab47ff061a570d8a521b331be3208dc57c4",
+        "6bd60044c5096048a1fa11a4f21bf59910836d829df112a3601e0fdaa8cb236f"
+    ],
+    "tests/test_expected.py": [
+        "0cae3dcd0b2e7acef05e2fc944a920833bce541e64a95c6751bb859a2e8c86fc",
+        "093907a12f51041f2428f1d3666429dd469ce029cc5c7a3a5c380b0984ce7a4c"
+    ],
+    "tests/test_keyed.py": [
+        "d27c91d97fceae58abe1447a127ac67179fbeeef05f455a5ba4d0de5a43476db",
+        "7b68650ba267fe7cd0d2303cf2cc50c7976c139d52babdb111445e7e2860f28c"
+    ],
+    "tests/test_keyed_rational.py": [
+        "a564ba512d092ead44153f24388b991eeaffbb415d5c3d422359d02ebdb67256",
+        "e57f4ab3a70f61acd572f48942d817dd5b3c3cadeb7cdef1bfe5df226c45dc11"
+    ]
+}
+
+
+def paired_time_inventory(files):
     previous = dict(files)
+    for name, expected in KEYED_TYPES_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/keyed_types/"+name, "missing or changed keyed_types source")
+    for name, (old, current) in KEYED_TYPES_EDITS.items():
+        require(previous.get(name) == current, "/keyed_types/"+name, "unreviewed keyed_types change")
+        previous[name] = old
+    return previous
+
+
+def revision_source_inventory(files):
+    previous = paired_time_inventory(files)
     for name, expected in PAIRED_TIME_SOURCES.items():
         require(previous.pop(name, None) == expected, "/paired_time/"+name, "missing or changed paired_time source")
     for name, (old, current) in PAIRED_TIME_EDITS.items():

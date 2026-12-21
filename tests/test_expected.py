@@ -13,7 +13,7 @@ from tests.test_semantics import BASE
 class HostTypes(TestCase):
     @classmethod
     def setUpClass(cls):
-        kernel.lake(kernel.ROOT, "build", "ORProof.Expected", "ORProof.Transition", "ORProof.Keyed").check_returncode()
+        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedTypes", "ORProof.Expected", "ORProof.Transition", "ORProof.Keyed").check_returncode()
 
     def test_same_snapshot_does_not_allow_reversing_inclusion(self):
         model = lower(BASE)

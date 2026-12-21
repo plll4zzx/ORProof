@@ -1110,9 +1110,18 @@ python -B -m unittest tests.test_revision_source tests.test_source_order tests.t
 
 ## 109. 记录配对评价的实际停止位置
 
-[配对计时清单](../../checks/p7.lock.json)保护 884 项。相对[归档重建清单](../../tests/p7/p7-revision-source.lock.json)新增[配对计时器](../../core/synthesis/timed.py)与[测试](../../tests/test_timed.py)，修改[调用计数](../../core/synthesis/metered.py)和[评价入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)验证两项新增和两项修改。计费器的文件摘要属于评价登记，旧轮次须按原源码重放。
+[配对计时清单](../../tests/p7/p7-paired-time.lock.json)保护 884 项。相对[归档重建清单](../../tests/p7/p7-revision-source.lock.json)新增[配对计时器](../../core/synthesis/timed.py)与[测试](../../tests/test_timed.py)，修改[调用计数](../../core/synthesis/metered.py)和[评价入口](../../frontends/paired.py)。[清单迁移](../../tests/p7/relocation.py)验证两项新增和两项修改。计费器的文件摘要属于评价登记，旧轮次须按原源码重放。
 
 ```powershell
 python -B -m checks.freeze --expect a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624
 python -B -m unittest tests.test_timed tests.test_metered tests.test_contacts tests.test_paired tests.test_single_open tests.test_synthesis tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 110. 核对向量项类型和解码原文
+
+[向量项类型清单](../../checks/p7.lock.json)保护 885 项。相对[配对计时清单](../../tests/p7/p7-paired-time.lock.json)新增[向量项类型检查](../../formal/ORProof/KeyedTypes.lean)，修改[有限映射](../../formal/ORProof/Keyed.lean)、[证明入口](../../formal/keyed.py)、[宿主要求](../../formal/expected.py)及[映射](../../tests/test_keyed.py)、[有理数](../../tests/test_keyed_rational.py)、[宿主核对](../../tests/test_expected.py)三处测试。[清单迁移](../../tests/p7/relocation.py)校验一项新增和六项修改。
+
+```powershell
+python -B -m checks.freeze --expect 1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875
+python -B -m unittest tests.test_keyed_rational tests.test_keyed tests.test_dynamic_keys tests.test_finite tests.test_expected tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
 ```

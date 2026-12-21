@@ -1,7 +1,7 @@
 """Host obligations built before proof generation, without reading proposed theorem text."""
 import json
 
-from core.math import Diagnostic
+from core.math import Diagnostic, canonical
 from core.problem import declare
 from core.semantics import read
 from core.wire import MODULE
@@ -51,9 +51,12 @@ def keyed(problem, data, expansion, visits, outcomes=None):
                 assumptions=[t.key() for t in model.assumptions], constraints=[t.key() for t in model.constraints],
                 objective=model.objective.key(), direction=model.direction)
     ir = literal(MODULE.encode(spec, "/model").decode())
-    values = literal(MODULE.encode(expansion["data"], "/data").decode())
+    bound = model.bind(expansion["data"])
+    values = literal(MODULE.encode({k:canonical(v) for k,v in bound.parameters}, "/data").decode())
     checks.data("src", "Model", f"readKeyed {literal(problem)} {literal(data)}")
     checks.data("ir", "Model", f"readDense {ir} {values}")
+    checks.data("termKeys", "TermKeys", f"readTermKeys {ir}")
+    checks.theorem("termTypes", "matchesTypes termKeys ir = true")
     checks.data("visitData", "List Visit", "readVisits "+literal(json.dumps(visits, ensure_ascii=False)))
     if outcomes is not None:
         checks.data("results", "List Outcome", "readOutcomes "+literal(json.dumps(outcomes)))

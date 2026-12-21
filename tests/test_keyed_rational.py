@@ -12,7 +12,7 @@ from tests.test_keyed import inputs, receipt, REQUIRED
 class RationalMaps(TestCase):
     @classmethod
     def setUpClass(cls):
-        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.Expected").check_returncode()
+        kernel.lake(kernel.ROOT, "build", "ORProof.KeyedVisits", "ORProof.KeyedTypes", "ORProof.Expected").check_returncode()
 
     def test_partial_map_and_exact_results_replay_only_with_matching_profile(self):
         pair = inputs("blend")
