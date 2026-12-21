@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
+CURRENT = "851c50afd448309b889370ff637fe7579533db444222fd2246199a3651d1723d"
+DISCOVERY_PIN = "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
 REGLOG_PIN = "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
 RECOURSE_PIN = "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
 INFORMATION_PIN = "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
@@ -124,7 +125,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a806eee1a15929e091689f0a0d3d7d775b7246a10daae63cf4532b3cb347bb86"
+    "6c4e7098b68e3e532bc7e6e21e17dc85def75ce4353449e68101f5a83d003885"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -1482,7 +1483,43 @@ DISCOVERY_EDITS = {
 }
 
 
+ATTEMPT_SOURCES = {
+    "core/synthesis/attempts.py": "dd61d6bd5344c87bfc2129482539ea1303ff8c459d804b141c5e91a8624e6bad",
+    "frontends/cover_session.py": "62a4c24b9b2eba53c2dfa326a27a1528fba163d6da93e155067192099f785c09",
+    "tests/test_research_session.py": "b127d0676a72a516fe334c99f2d3e8ae1d06b33de7e2ac2191612d09f1a8cdc2"
+}
+ATTEMPT_EDITS = {
+    "core/synthesis/research.py": [
+        "2584883df03155285b3be841dd4a93f65ee6fb216ed7332ce3f6287b3e9fbf82",
+        "6c675f19592e736b82737fb82c433087cd9fdc9f8798afc14dd04159d6af5b76"
+    ],
+    "frontends/research.py": [
+        "94b8677edb22c8184053b4943162754d99a12debf6c90c14fd66b97a3240ccab",
+        "22a534379a9a79d7c1800cba3b0be3e1a265f4242c805d902649ffc30edb378e"
+    ],
+    "library/cover_discovery.py": [
+        "70019cb5f18efd5eae678538661fbe1aa9d7a282475015cfd987f71d7489af91",
+        "2131ff8ec471e7ecde6e640ad79b274a41c79d66095f9487e07149c821aa04b7"
+    ],
+    "library/cover_research.py": [
+        "5245491c66f0fe1fbb9dd46d6180166e347f61365628783d932e1045134e7c8f",
+        "a1d2276d98254d6de87364eb7e4a5226611c3483b59a4183b35812339b9523ae"
+    ]
+}
+
+
+def discovery_inventory(files):
+    previous = dict(files)
+    for name, digest in ATTEMPT_SOURCES.items():
+        require(previous.pop(name, None) == digest, "/attempts/"+name, "missing or changed attempt source")
+    for name, (old, new) in ATTEMPT_EDITS.items():
+        require(previous.get(name) == new, "/attempts/"+name, "missing or changed attempt binding")
+        previous[name] = old
+    return previous
+
+
 def reglog_inventory(files):
+    files = discovery_inventory(files)
     previous = dict(files)
     for name, digest in DISCOVERY_SOURCES.items():
         require(previous.pop(name, None) == digest, "/discovery/"+name, "missing or changed discovery source")

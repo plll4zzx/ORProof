@@ -671,9 +671,18 @@ python -B -m unittest tests.test_p7_relocation tests.test_regression_audit tests
 
 ## 60. 从保证发现加权覆盖路线
 
-[当前清单](../../checks/p7.lock.json)保护 654 项。相较上一版，新增通用方法检索、覆盖生成器、目录、目标及测试。四处修改涉及研究入口、分支检索和两组实验的源码绑定。历史指定路线仍按原登记范围解读。新增开发案例不计入未见题验收。
+[覆盖发现清单](../../tests/p7/p7-discovery.lock.json)保护 654 项。相较上一版，新增通用方法检索、覆盖生成器、目录、目标及测试。四处修改涉及研究入口、分支检索和两组实验的源码绑定。历史指定路线仍按原登记范围解读。新增开发案例不计入未见题验收。
 
 ```powershell
 python -B -m checks.freeze --expect 62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d
 python -B -m unittest tests.test_p7_relocation tests.test_cover_discovery tests.test_research tests.test_branch_methods
+```
+
+## 61. 研究会话持久计费
+
+[当前清单](../../checks/p7.lock.json)保护 657 项。增加计费记录器、加权覆盖会话和跨进程测试。研究图、覆盖生成器、原问题核验和命令入口增加计费路径。上版未绑定会话的报告仍按原版本复核，不能据此恢复额度。
+
+```powershell
+python -B -m checks.freeze --expect 851c50afd448309b889370ff637fe7579533db444222fd2246199a3651d1723d
+python -B -m unittest tests.test_p7_relocation tests.test_research_session tests.test_cover_discovery tests.test_research
 ```

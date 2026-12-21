@@ -61,7 +61,7 @@ class Research:
             raise Diagnostic("E_PROPOSAL", "/rules", "origin, positive cost and distinct premises", p.name)
         self._rules[p.name] = p
 
-    def run(self, root, budget, withdraw=()):
+    def run(self, root, budget, withdraw=(), *, meter=None):
         if type(budget) is not int or budget < 0:
             raise Diagnostic("E_BUDGET", "/budget", "nonnegative integer", budget)
         removed = sorted(set(withdraw))
@@ -109,8 +109,10 @@ class Research:
                         status = "unknown"
                     else:
                         attempts.append(p.name)
+                        args = {g: deepcopy(results[g]) for g in p.new_goals}
+                        if meter is not None:
+                            meter.begin("rule", p.name, [claim, spec[p.name], args])
                         try:
-                            args = {g: deepcopy(results[g]) for g in p.new_goals}
                             checked = p.check(deepcopy(p.edits), args)
                             if isinstance(checked, Pending):
                                 status, evidence = "unknown", checked.evidence
@@ -121,6 +123,8 @@ class Research:
                         except Diagnostic as exc:
                             status = "unknown" if exc.code == "E_BUDGET" else "rejected"
                             evidence = dict(diagnostic=exc.record())
+                        if meter is not None:
+                            meter.finish(status, evidence)
                 statement = dict(claim=claim, proposal=spec[p.name], evidence=identity("checked", evidence))
                 paths.append(graph.add("apply/" + p.name, "application", statement, status, parents,
                                        evidence=evidence))

@@ -99,7 +99,7 @@ def _charges(x, costs, charges, bound):
                 total=canonical(sum(costs, Fraction(0))), limit=canonical(bound))
 
 
-def search(data, routes, *, budget=64, withdraw=(), origin="human"):
+def search(data, routes, *, budget=64, withdraw=(), origin="human", meter=None):
     instance = problem(data)
     weights = dict(instance.parameters)["w"]
     edges = tuple(map(tuple, data["edges"]))
@@ -247,4 +247,4 @@ def search(data, routes, *, budget=64, withdraw=(), origin="human"):
         premises = (bound, recovery, certificate) if certificate != bound else (bound, recovery)
         add(key, "original", "provide_proof", dict(route=r, recovery=recovery, bound=certificate),
             premises, "lean_original_ratio", original, cost=1 if r == "round" else 2)
-    return graph.run("original", budget, withdraw)
+    return graph.run("original", budget, withdraw, meter=meter)

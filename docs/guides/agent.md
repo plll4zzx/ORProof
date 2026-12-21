@@ -230,4 +230,22 @@ python -B -m frontends.research --goal examples/research/goal.json --budget 16 -
 
 检查 `discovery.matches` 的代入、缺失前提、阻塞来源及生成结果。第三条命令撤销实例证据，仍可看到受阻的舍入推导。第四条命令撤销目录组件，在生成前排除依赖该组件的路线。实例标识按实际生成顺序编号，换目录后应从报告重新读取。
 
-`selected` 指最先关闭原目标的证明。`discovery.recommendation` 指通过原保证且费用最低的候选，费用相同时按候选标识排序。两者都不代表已证明全局最优。每次生成和每次证明图检查各计一次尝试，增广次数另记。预算不约束墙钟时间。发现模式只支持原预算冷重放，拒绝用 `--resume` 增加预算。当前仅支持已登记的两类算法和实例级两倍保证。
+`selected` 指最先关闭原目标的证明。`discovery.recommendation` 指通过原保证且费用最低的候选，费用相同时按候选标识排序。两者都不代表已证明全局最优。每次生成和每次证明图检查各计一次尝试，增广次数另记。预算不约束墙钟时间。发现模式拒绝用 `--resume` 增加预算。当前仅支持已登记的两类算法和实例级两倍保证。
+
+## 17. 在固定总预算内继续研究
+
+宿主为每次研究分配新日志。下面的命令保留总额 16，先用 11 次尝试，再把上一次返回的检查点作为继续运行的依据。命令在项目根目录执行。
+
+```powershell
+$state = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+$options = @("-B", "-m", "frontends.research", "--goal", "examples/research/goal.json", "--state", $state, "--budget", "16")
+$first = python @options --steps 11 | ConvertFrom-Json
+$first.session
+$last = python @options --checkpoint $first.session.checkpoint --steps 5 | ConvertFrom-Json
+$last.session
+$last.discovery.recommendation
+```
+
+第一段的 `status` 已为 `proved`，表示有一条路线证明了两倍保证。`session.phase` 仍为 `paused`，可以继续寻找更好的解。第二段重新核对前 11 次结果，另用 5 次尝试完成原始对偶路线。两段的总额度均取自 `session.limit`。用 `session.spent` 和 `session.remaining` 对账，`session.charged` 仅计本次新增，`session.rechecked` 单列冷重验次数。外层 `spent` 是当前可复现的搜索前缀长度，中断过的会话可能更短。
+
+每次开始工作前先登记扣费。若进程在扣费后退出，宿主可运行 `python @options --inspect-state` 核对计数和历史。检查状态不签发证明。宿主应将最新检查点保存在独立位置。检查点遗失时，先核对宿主记录和日志来源，单凭本地日志无法排除整体回滚。重试同一操作另计一次。没有余量时只重核已完成的前缀。日志不能跨任务、权限、源码版本或总预算复用。

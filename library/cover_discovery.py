@@ -91,7 +91,7 @@ def _scope(data, goal):
     return instance, ["cover_factor", instance.id, guarantees[1]["amount"]]
 
 
-def discover(data, goal, *, budget=64, withdraw=(), absent=(), catalog=None):
+def discover(data, goal, *, budget=64, withdraw=(), absent=(), catalog=None, meter=None):
     """Charge one attempt per generator, then one per checked proof-graph application."""
     if type(budget) is not int or budget < 0:
         raise Diagnostic("E_BUDGET", "/budget", "nonnegative integer", budget)
@@ -123,12 +123,28 @@ def discover(data, goal, *, budget=64, withdraw=(), absent=(), catalog=None):
             match["decision"] = "budget_exhausted"
             continue
         generated.append(ref)
+        if meter is not None:
+            meter.begin("generator", ref, [match, instance.id])
         route, work = generate(dict(instance.parameters)["w"], data["edges"])
+        if meter is not None:
+            meter.finish("generated", [route, work])
         name = route["route"]+"."+str(len(routes))
         match.update(decision="generated", candidate=name, work=work,
                      proposal=identity("cover.proposal", route))
         routes.append(route)
-    report = search(data, routes, budget=budget-len(generated), withdraw=withdraw, origin="library")
+    # A segment can stop before the graph contains every requested withdrawal.
+    # Defer only names belonging to a specific active, not-yet-generated route.
+    deferred = []
+    for i, ref in enumerate(frontier, len(routes)):
+        rounding = index.entries[ref].generator == "double_cover"
+        name = ("round." if rounding else "dual.")+str(i)
+        keys = ("", ".run", ".bound", ".lemma", ".recovery")
+        if rounding:
+            keys += (".model", ".optimal")
+        deferred.extend(name+k for k in keys if name+k in withdraw)
+    report = search(data, routes, budget=budget-len(generated),
+                    withdraw=[ref for ref in withdraw if ref not in deferred], origin="library",
+                    meter=meter)
     if (report["task"]["instance"] != instance.id or
             report["task"]["specification"]["guarantees"] != goal["guarantees"]):
         raise Diagnostic("E_BINDING", "/task", "original instance and guarantee", target)
@@ -153,6 +169,8 @@ def discover(data, goal, *, budget=64, withdraw=(), absent=(), catalog=None):
                                graph_budget=report["budget"], graph_spent=report["spent"],
                                graph_revision=report["revision"])
     report["spent"] += len(generated)
+    if deferred:
+        report["discovery"]["deferred_withdrawals"] = deferred
     report["budget"] = budget
     if frontier and not selected:
         report["status"] = "unknown"
