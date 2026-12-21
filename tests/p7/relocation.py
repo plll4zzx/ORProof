@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b"
+CURRENT = "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
+COST_SCANS_PIN = "49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b"
 EXCHANGE_LIMITS_PIN = "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e"
 METERED_PIN = "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
 KEYED_PIN = "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad"
@@ -162,7 +163,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a1cf6767fc959d283dcda53c9eb4bab02ad0a0cc8c73e5163a8ac98330b44411"
+    "73680ce88b07a8013b6349c89f4321b6cc66eefc5bb3148e259d7796b577ef90"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2143,8 +2144,39 @@ COST_SCANS_EDITS = {
 }
 
 
-def exchange_limits_inventory(files):
+EXPECTED_SOURCES = {
+    "formal/ORProof/Expected.lean": "fd638392667bbd56ea6c7b50614fbb8a87f63b5d21290996d7251a11b2037079",
+    "formal/expected.py": "091607328d5231f34dfad190e0faeb09a63f18b88c95dd86fdcadfa48242a5aa",
+    "tests/test_expected.py": "0cae3dcd0b2e7acef05e2fc944a920833bce541e64a95c6751bb859a2e8c86fc"
+}
+EXPECTED_EDITS = {
+    "formal/keyed.py": [
+        "c6e38c3699b9e299d346cfd1b4b0cd5d24dae1b500a009b164065d80b3de2a00",
+        "f28809bcce42da0f9eeb6071c3c987b36beef578cfa8dd632487ab11696cc2c7"
+    ],
+    "formal/semantics.py": [
+        "74c09bd92a4fd06ff55a9d2fa1bf9a2bc1e17f6488992819759c605590a4232d",
+        "d5e2509e65b9cc4af72bcc6a486b7cfc5138925092b3885c3455782106c0f9c2"
+    ],
+    "tests/test_keyed.py": [
+        "d81a554a2e5c284358317364a8eda25c9e6c0d793c1b7117b1aef5be44881564",
+        "8fe1dbbac3155f7e35e27eff555357f765e7fed17a3319dd21e6085a91c09037"
+    ]
+}
+
+
+def cost_scans_inventory(files):
     previous = dict(files)
+    for name, expected in EXPECTED_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/expected/"+name, "missing or changed expected source")
+    for name, (old, current) in EXPECTED_EDITS.items():
+        require(previous.get(name) == current, "/expected/"+name, "unreviewed expected change")
+        previous[name] = old
+    return previous
+
+
+def exchange_limits_inventory(files):
+    previous = cost_scans_inventory(files)
     for name, expected in COST_SCANS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/cost_scans/"+name, "missing or changed cost_scans source")
     for name, (old, current) in COST_SCANS_EDITS.items():

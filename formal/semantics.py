@@ -7,7 +7,7 @@ from core.information import analyze
 from core.recourse import plan
 from core.math import Diagnostic, identity
 from core.semantics import inspect, lower, read, reify, require, source_value
-from formal import kernel, recourse, transition
+from formal import expected, kernel, recourse, transition
 
 BASE = ["coverage", "bound", "certify", "reuseLower", "runOptimal", "correspondence"]
 
@@ -244,14 +244,31 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
     if conflict:
         conflicts.verify(ir, diagnosis, best)
     comparison = snapshots.analyze(compare_with, raw) if compare_with is not None else None
+    checks = expected.Expectations()
+    requested = expected.fixed(checks, "Now", raw, best)
+    old = prev if prev is not None else comparison[0] if comparison is not None else None
+    if old is not None:
+        expected.fixed(checks, "Old", old[0], old[2])
+    if prev is not None:
+        checks.theorem("retained", f"Transform.Bound (minimum sourceNow) ({prev[2]['value']} : Int)")
+    if comparison is not None:
+        expected.transition(checks, raw, comparison)
+    if diagnosis is not None and best is None:
+        expected.conflict(checks, diagnosis)
+    if timing is not None:
+        expected.information(checks, raw, timing)
+    if staged is not None:
+        expected.recourse(checks, information, staged)
     source, names, target = generate(raw, ir, best, prev, timing=timing, staged=staged,
                                      conflict=diagnosis, comparison=comparison)
+    require(target == requested, "/target", "original claim", "mismatch")
+    source, names = checks.attach(source, names)
     version = kernel.build(kernel.ROOT)
     library = "Semantics" if timing is None else "Information" if staged is None else "Recourse"
     extra = ["ORProof.Conflict"] if conflict and best is None else []
     if comparison is not None:
         extra.append("ORProof.Transition")
-    built = kernel.lake(kernel.ROOT,"build","ORProof."+library,*extra)
+    built = kernel.lake(kernel.ROOT,"build","ORProof."+library,"ORProof.Expected",*extra)
     if built.returncode:
         raise RuntimeError(built.stdout[-1200:])
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
@@ -261,7 +278,7 @@ def certify(raw, *, candidate=None, prior=None, replay=None, information=None, p
                  contract=ir.contract.id, instance=ir.instance.id, unit=ir.unit,
                  scenarios=[name for name,_ in ir.links], decision=identity("fixed-point",best["point"]) if best else None)
     libs = {n:kernel.digest((kernel.ROOT/"ORProof"/(n+".lean")).read_text(encoding="utf8"))
-            for n in ["Semantics","Optimization","Loop","Transform","Audit"]}
+            for n in ["Semantics","Optimization","Loop","Transform","Audit","Expected"]}
     clauses = [dict(source=f"/scenarios/{i}/rows/{j}", scenario=name, rule=rule)
                for i,(name,rules) in enumerate(ir.links) for j,rule in enumerate(rules)]
     for clause, term in zip(clauses, ir.instance.problem.constraints):

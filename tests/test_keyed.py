@@ -12,6 +12,8 @@ from formal import kernel, keyed
 from tests.test_backend_gate import FAULTS, simulated
 
 ROOT = Path(__file__).resolve().parents[1]/"examples/finite"
+REQUIRED = (*keyed.AUDITS, "host_alignedData", "host_decisionBox", "host_sameObservations",
+            "host_pointwiseTranslation")
 
 
 def inputs(name):
@@ -49,7 +51,7 @@ class KeyedTranslation(TestCase):
             r = receipt(*pair)
             with self.subTest(name=name):
                 report = verify(*pair, r, r["receipt"])
-                self.assertEqual(set(report["proof"]["axioms"]), set(keyed.AUDITS))
+                self.assertEqual(set(report["proof"]["axioms"]), set(REQUIRED))
                 self.assertEqual(report["proof"]["status"], "proved")
                 self.assertEqual(report["proof"]["decisions"], count)
                 self.assertEqual(report["comparison"]["feasible"], 2)
@@ -127,7 +129,7 @@ class KeyedTranslation(TestCase):
         for fault in FAULTS:
             with self.subTest(fault=fault), patch.object(kernel, "build", return_value="test"), \
                     patch.object(kernel, "lake") as build, \
-                    patch.object(kernel, "check_module", return_value=simulated(keyed.AUDITS, fault)) as runner:
+                    patch.object(kernel, "check_module", return_value=simulated(REQUIRED, fault)) as runner:
                 build.return_value.returncode = 0
                 with self.assertRaisesRegex(Diagnostic, "E_PROOF"):
                     verify(*pair, r, r["receipt"])

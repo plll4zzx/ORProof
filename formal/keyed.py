@@ -5,11 +5,11 @@ from core.finite import REPORT_SCHEMA, expand
 from core.math import Diagnostic, Vector, identity
 from core.problem import declare
 from core.wire import MODULE, limit
-from formal import kernel
+from formal import expected as obligations, kernel
 
 AUDITS = ("ORProof.Semantics.coverage", "ORProof.Keyed.preserves", "alignedData",
           "decisionBox", "sameObservations", "pointwiseTranslation")
-LIBS = ("Keyed", "Semantics", "Optimization", "Loop", "Transform", "Audit")
+LIBS = ("Keyed", "Semantics", "Optimization", "Loop", "Transform", "Audit", "Expected")
 
 
 def reify(result):
@@ -74,13 +74,15 @@ def certify(problem, data, expected):
     result["inputs"] = [kernel.digest(t) for t in (problem, data)]
     if identity(REPORT_SCHEMA, result) != expected:
         raise Diagnostic("E_EVIDENCE", "/expansion", "fresh expansion", "mismatch")
+    checks = obligations.keyed(problem, data, result)
     ir, values = reify(result)
     module = generate(problem, data, ir, values, result["decisions"])
+    module, names = checks.attach(module, AUDITS)
     version = kernel.build(kernel.ROOT)
-    build = kernel.lake(kernel.ROOT, "build", "ORProof.Keyed")
+    build = kernel.lake(kernel.ROOT, "build", "ORProof.Keyed", "ORProof.Expected")
     if build.returncode:
         raise RuntimeError(build.stdout[-1200:])
-    status, axioms, _ = kernel.audited_module(kernel.ROOT, module, AUDITS)
+    status, axioms, _ = kernel.audited_module(kernel.ROOT, module, names)
     if status != "accepted":
         raise Diagnostic("E_PROOF", "/translation", "complete kernel audit", status)
     libs = {k:kernel.digest((kernel.ROOT/"ORProof"/(k+".lean")).read_text(encoding="utf8")) for k in LIBS}

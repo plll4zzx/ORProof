@@ -989,9 +989,18 @@ python -B -m unittest tests.test_exchange_limits tests.test_box_exchange tests.t
 
 ## 95. 逐次复算驻留内存采样峰值
 
-[采样复算清单](../../checks/p7.lock.json)保护 855 项。相对[证据容量清单](../../tests/p7/p7-exchange-limits.lock.json)修改[成本观测](../../checks/task_cost.py)、[成本复核](../../checks/cost_review.py)和[任务归档](../../checks/revision_archive.py)，新增[采样反例](../../tests/test_cost_scans.py)。[迁移检查](../../tests/p7/relocation.py)核对一项新增与三项修改，原始报告仍按对应清单重放。
+[采样复算清单](../../tests/p7/p7-cost-scans.lock.json)保护 855 项。相对[证据容量清单](../../tests/p7/p7-exchange-limits.lock.json)修改[成本观测](../../checks/task_cost.py)、[成本复核](../../checks/cost_review.py)和[任务归档](../../checks/revision_archive.py)，新增[采样反例](../../tests/test_cost_scans.py)。[迁移检查](../../tests/p7/relocation.py)核对一项新增与三项修改，原始报告仍按对应清单重放。
 
 ```powershell
 python -B -m checks.freeze --expect 49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b
 python -B -m unittest tests.test_cost_scans tests.test_task_cost tests.test_cost_review tests.test_revision_archive tests.test_p7_relocation
+```
+
+## 96. 从宿主输入核对声明类型
+
+[声明核对清单](../../checks/p7.lock.json)保护 858 项。相对[采样复算清单](../../tests/p7/p7-cost-scans.lock.json)新增[宿主命题](../../formal/expected.py)、[声明核对](../../formal/ORProof/Expected.lean)和[替换反例](../../tests/test_expected.py)，修改[固定决策](../../formal/semantics.py)、[映射证明](../../formal/keyed.py)和[映射测试](../../tests/test_keyed.py)。[迁移检查](../../tests/p7/relocation.py)逐项还原上一版，拒绝缺失、改写和跨版重放。
+
+```powershell
+python -B -m checks.freeze --expect 620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91
+python -B -m unittest tests.test_expected tests.test_keyed tests.test_semantics tests.test_transition tests.test_conflict tests.test_information tests.test_recourse tests.test_p7_relocation
 ```
