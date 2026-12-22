@@ -1885,3 +1885,17 @@ python -B -m unittest tests.test_family_reuse tests.test_backend_gate tests.test
 ```
 
 [班次衔接](../examples/scheduling.md#6-能接上的班次是否都被考虑了)只增加声明，另有独立的回归文件。生成[带标记条件的报告](../guides/commands.md#26518-检查跨循环的标记读取)时重新保存报告摘要。复核历史程序族报告须检出原版本，按原清单、证明选项和摘要重放。
+
+## 161. 核对搜索源文与原决策契约
+
+[清单 160](../../tests/p7/p7-replay-tests.lock.json)的 1094 项保留原始摘要。[新清单](../../checks/p7.lock.json)保护 1095 项。增加[单前沿源文解释](../../formal/ORProof/QueueSource.lean)，修改[问题与契约读取](../../formal/ORProof/FamilySource.lean)、[联合证明](../../formal/selection.py)、[重放入口](../../frontends/exact_comparison.py)、[正反例](../../tests/test_exact_comparison.py)和[M2 场景登记](../../checks/m2_ledger.json)。保留最优值 15 和两份步数的原有要求，增加四项声明检查。
+
+[逆向迁移](../../tests/p7/relocation.py)先核对新增项及五份改动文件，再逐项还原前版摘要。[迁移测试](../../tests/test_p7_relocation.py)拒绝漏项、错误摘要和用旧清单验证新版。两处开发对照入口更新清单标识，其中无权覆盖测试的文件摘要同时登记在历史迁移检查中。
+
+```sh
+export ORPROOF_BASELINE=a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_backend_gate tests.test_m2_ledger tests.test_exact_comparison
+```
+
+按[联合核验](../guides/commands.md#2658-对照两种精确算法)在新路径生成 v3 报告。v2 原报告仍由原版本重放。新版本从两份原程序、共同问题、实例与契约重建证明。即使重算摘要，也拒绝将旧模式报告冒充新版。各次运行见[同版记录](../development-status.md#15-m2-同版运行记录)。
