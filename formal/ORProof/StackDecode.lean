@@ -54,6 +54,8 @@ def readTerm (params : List String) : Nat → Json → Decode ORProof.StackMachi
       let .load r ← sub a | throw "expected vector reference"
       return .index r (← sub b)
     | "sum", [a,b] => return .sum (← sub a) (← sub b)
+    | "maximum", [a,b,c] => return .maximum (← sub a) (← sub b) (← sub c)
+    | "ceil_div", [a,b] => return .ceilDiv (← sub a) (← sub b)
     | op, [a,b] => return .bin (← operator op) (← sub a) (← sub b)
     | _,_ => throw "unsupported expression"
 

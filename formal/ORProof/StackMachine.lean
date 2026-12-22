@@ -26,6 +26,8 @@ inductive Term where
   | result
   | bin (op : Op) (left right : Term)
   | sum (size body : Term)
+  | maximum (size body empty : Term)
+  | ceilDiv (numerator denominator : Term)
   deriving Lean.ToExpr
 
 structure Update where
@@ -206,6 +208,25 @@ def evalTerm (p : Program) (f : Frame) (result : Option Int) (bound : List Int) 
     (List.range n.toNat).foldlM (fun x (i : Nat) => do
       let y ← evalTerm p f result ((i : Int)::bound) body
       return x+y) 0
+  | .maximum size body empty => do
+    let n ← evalTerm p f result bound size
+    guard (0 ≤ n)
+    match n.toNat with
+    | 0 => evalTerm p f result bound empty
+    | k+1 =>
+      -- The default is only an empty-domain result. Seed from the first
+      -- item, even if every item is negative. Charge one comparison per
+      -- remaining item, as in the source interpreter.
+      modifyCounts fun c => {c with comparisons := c.comparisons + k}
+      let first ← evalTerm p f result (0::bound) body
+      (List.range k).foldlM (fun best i => do
+        let y ← evalTerm p f result ((↑i+1)::bound) body
+        return max best y) first
+  | .ceilDiv numerator denominator => do
+    let a ← evalTerm p f result bound numerator
+    let b ← evalTerm p f result bound denominator
+    guard (0 ≤ a ∧ 0 < b)
+    return (a+b-1) / b
 
 def value (p : Program) (f : Frame) (t : Term) := evalTerm p f none [] t
 

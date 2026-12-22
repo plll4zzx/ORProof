@@ -620,8 +620,8 @@
     "formal/ORProof/Semantics.lean": "7113e0282382df3e7022f105a73320630fa034042390bd136a765ba755fd12bc",
     "formal/ORProof/Separation.lean": "82e489a8899964278a6ecf528e9ad72d7aa71304b9828f6c3296503d881f1bbe",
     "formal/ORProof/SourceWitness.lean": "71753efef71ec91c5f5d2383c059deb98831c1f07ae75039f5f197f219a41992",
-    "formal/ORProof/StackDecode.lean": "9de555b9a729ad697bba3e77ab40e5efb79a1f110e9471c6308191d3de4c7ccc",
-    "formal/ORProof/StackMachine.lean": "ed7ad23afc6098153539c5b164dd773098aa5c6b2c6d3e455ee8b9238498b431",
+    "formal/ORProof/StackDecode.lean": "0523cd55dbfc63e86d8597ef419707d1d70997e4659bc7effeff4e2f4b4ab835",
+    "formal/ORProof/StackMachine.lean": "4504b1df2c634912a50cf0eb6b74fb3f52a175d8e5a6a2b9391116ebbadce128",
     "formal/ORProof/StackPaths.lean": "fd3d43818708dbcb00764d4afde2d2525a872fdf161226301599a4cd544a9593",
     "formal/ORProof/StackRefinement.lean": "340fef637400a248d0f6b2d18a34ab2d4092a477142f1c9344b8d55582beeac6",
     "formal/ORProof/StrictBound.lean": "73e16de7248d54b19f5ec08683e8647c821a4b60fa75fd8a23521486e78702bb",
@@ -716,7 +716,7 @@
     "formal/selection.py": "917ee72f4539685f529266cf2b9483e937965baa483fb44a16c543d1bd080d6c",
     "formal/semantics.py": "c3e118d2f8430c8282750627de0a8e8699339a53aec6fc5fec6108bb807f9d6d",
     "formal/separation.py": "dc0a83eb075288f472713f5b1e53bbe1d8c1083372c05017f4ee3499340afa33",
-    "formal/stack_machine.py": "f723971e20a7d0a69ae3d3563a572e0fc20414bb9bc9f284997b70df43763c2b",
+    "formal/stack_machine.py": "d621f14a73e283b482024d1161a29a82966b3383130ecd54b8d0ea074991afea",
     "formal/stack_paths.py": "f390a6ffb18b6c4dacfee934488f44f84dfafad2deddfde79691e6d125077687",
     "formal/stack_refinement.py": "a9ff6ddd777d11daf587e8961b04d70b7aaba51500c2b3038ee39d70fbf4db2d",
     "formal/strict_bound.py": "b32595183a496a8115643afd8b14b03def9c3ff2e91d096f5c7a6132783abc47",
@@ -1063,6 +1063,7 @@
     "tests/test_single_open.py": "db3b46047b562cfb8f84012df458a121584be1f96ffafb8435648f96ae9919e0",
     "tests/test_source_order.py": "d494bc6916b287b2b691d1ef747aff7a92483530a157b4c366662056c4756c98",
     "tests/test_source_program.py": "9c55386028081ceb89aca84cb191963b61f6629642b6882d0d6426b027be4c34",
+    "tests/test_stack_aggregates.py": "53e513699ad3b1c42995e1392b521457cea10b6195fd5c2954f15a0b2cd72d95",
     "tests/test_stack_machine.py": "6c85347fcf49b36fe3cc05f3425e1cd72da777dd2ba8d890d83a1fd483403cf3",
     "tests/test_stack_paths.py": "eaaf86a5424054aac66064ae92a5f72672c542c46ece85c526536f536c805114",
     "tests/test_stack_refinement.py": "1fbc921353d5fff73f8a1a17439233fdef446be35873ce9862f8fce2c8221e77",
@@ -1085,6 +1086,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d",
+  "id": "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071",
   "schema": "orproof.freeze.v1"
 }

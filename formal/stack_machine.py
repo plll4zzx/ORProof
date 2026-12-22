@@ -72,6 +72,12 @@ class Encode:
             return f"(.index {self.ref(vec.value)} {self.term(pos)})"
         if t.op == "sum":
             return f"(.sum {self.term(t.args[0])} {self.term(t.args[1])})"
+        if t.op == "maximum":
+            size, body, empty = t.args
+            return f"(.maximum {self.term(size)} {self.term(body)} {self.term(empty)})"
+        if t.op == "ceil_div":
+            a, b = t.args
+            return f"(.ceilDiv {self.term(a)} {self.term(b)})"
         require(t.op in OPS, "E_ENCODING", t.path, "supported integer operation", t.op)
         return f"(.bin .{OPS[t.op]} {self.term(t.args[0])} {self.term(t.args[1])})"
 
