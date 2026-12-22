@@ -1,0 +1,1829 @@
+{
+  "allocation": {
+    "denied": [
+      "E_REPLAY",
+      "E_SCOPE"
+    ],
+    "runs": {
+      "repair1": {
+        "digest": "51c8c7f3d4eebc052ed0a98c6b267e3bdac9ac8e89aaac93c4eb7a668a07e7a5",
+        "summary": {
+          "curve": [
+            {
+              "at_ns": 47933583,
+              "lower": null,
+              "providers": {
+                "lower": null,
+                "upper": "greedy"
+              },
+              "quality": {
+                "reached": false,
+                "reason": "missing_bound",
+                "reference": "optimum",
+                "tolerance": {
+                  "rat": [
+                    47,
+                    1000
+                  ]
+                }
+              },
+              "source": "greedy",
+              "upper": 58
+            },
+            {
+              "at_ns": 48557750,
+              "lower": 57,
+              "providers": {
+                "lower": "prices",
+                "upper": "greedy"
+              },
+              "quality": {
+                "base": 57,
+                "gap": 1,
+                "left": 1000,
+                "reached": true,
+                "reason": "cross_product",
+                "reference": "optimum",
+                "right": 2679,
+                "tolerance": {
+                  "rat": [
+                    47,
+                    1000
+                  ]
+                }
+              },
+              "source": "prices",
+              "upper": 58
+            }
+          ],
+          "elapsed_ns": 54866000,
+          "first_feasible_ns": 47933583,
+          "interruption": null,
+          "lower": 57,
+          "lower_pair": [
+            8,
+            1
+          ],
+          "peak_worker_bytes": 28225536,
+          "pending": [
+            "network"
+          ],
+          "point": {
+            "x": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          "providers": {
+            "lower": "prices",
+            "upper": "greedy"
+          },
+          "quality": {
+            "base": 57,
+            "gap": 1,
+            "left": 1000,
+            "reached": true,
+            "reason": "cross_product",
+            "reference": "optimum",
+            "right": 2679,
+            "tolerance": {
+              "rat": [
+                47,
+                1000
+              ]
+            }
+          },
+          "release": "withheld",
+          "score": "cost*(total+1)+moved",
+          "stop": "quality",
+          "upper": 58,
+          "upper_pair": [
+            8,
+            2
+          ],
+          "verified": 2
+        },
+        "task": "62c3010ba8d433aab8eede6ae875be1b9bd8fd60813d71754995ac2e726fa86c",
+        "worker": {
+          "elapsed_ns": 54866000,
+          "error": null,
+          "exit_code": 0,
+          "interruption": null,
+          "peak_worker_bytes": 28225536,
+          "state": {
+            "report": {
+              "ledger": {
+                "curve": [
+                  {
+                    "at_ns": 47933583,
+                    "lower": null,
+                    "providers": {
+                      "lower": null,
+                      "upper": "greedy"
+                    },
+                    "quality": {
+                      "reached": false,
+                      "reason": "missing_bound",
+                      "reference": "optimum",
+                      "tolerance": {
+                        "rat": [
+                          47,
+                          1000
+                        ]
+                      }
+                    },
+                    "source": "greedy",
+                    "upper": 58
+                  },
+                  {
+                    "at_ns": 48557750,
+                    "lower": 57,
+                    "providers": {
+                      "lower": "prices",
+                      "upper": "greedy"
+                    },
+                    "quality": {
+                      "base": 57,
+                      "gap": 1,
+                      "left": 1000,
+                      "reached": true,
+                      "reason": "cross_product",
+                      "reference": "optimum",
+                      "right": 2679,
+                      "tolerance": {
+                        "rat": [
+                          47,
+                          1000
+                        ]
+                      }
+                    },
+                    "source": "prices",
+                    "upper": 58
+                  }
+                ],
+                "elapsed_ns": 48557750,
+                "events": [
+                  {
+                    "arrived_ns": 47795625,
+                    "finished_ns": 47933583,
+                    "payload": {
+                      "x": [
+                        2,
+                        0,
+                        0,
+                        0,
+                        0,
+                        2,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
+                        1
+                      ]
+                    },
+                    "scope": "0a30f5d4ecf046028f622ff12de7985a08e909772f7fb2de68f35dea38de5b30",
+                    "source": "greedy",
+                    "status": "verified"
+                  },
+                  {
+                    "arrived_ns": 48546125,
+                    "finished_ns": 48557750,
+                    "payload": {
+                      "price": 3
+                    },
+                    "scope": "0a30f5d4ecf046028f622ff12de7985a08e909772f7fb2de68f35dea38de5b30",
+                    "source": "prices",
+                    "status": "verified"
+                  }
+                ],
+                "family": "open",
+                "lower": 57,
+                "point": {
+                  "x": [
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1
+                  ]
+                },
+                "providers": {
+                  "lower": "prices",
+                  "upper": "greedy"
+                },
+                "quality": {
+                  "base": 57,
+                  "gap": 1,
+                  "left": 1000,
+                  "reached": true,
+                  "reason": "cross_product",
+                  "reference": "optimum",
+                  "right": 2679,
+                  "tolerance": {
+                    "rat": [
+                      47,
+                      1000
+                    ]
+                  }
+                },
+                "scope": "0a30f5d4ecf046028f622ff12de7985a08e909772f7fb2de68f35dea38de5b30",
+                "stop": "quality",
+                "trust": "host_exact",
+                "upper": 58
+              },
+              "lower_pair": [
+                8,
+                1
+              ],
+              "pending": [
+                "network"
+              ],
+              "release": "withheld",
+              "revisions": {},
+              "root": "2170c9f109cd63e4e5055be4fac253b8a26a4356ca80f78f65fcbfec8edaea8a",
+              "score": "cost*(total+1)+moved",
+              "size": {
+                "buckets": 4,
+                "constraints": 35,
+                "eligible": 10,
+                "orders": 3,
+                "variables": 12,
+                "weight": 7
+              },
+              "snapshot": "88f691cc941984b69cd4860f6f0a39815e5848b9dc44b180975a51da3e2e30fa",
+              "upper_pair": [
+                8,
+                2
+              ]
+            },
+            "timing": {
+              "attempts": [
+                {
+                  "build_ns": 459,
+                  "end_ns": 47945333,
+                  "recheck_ns": 500,
+                  "recovery_and_verify_ns": 137958,
+                  "solve_ns": 12000,
+                  "source": "greedy",
+                  "start_ns": 47514958,
+                  "status": "verified"
+                },
+                {
+                  "build_ns": 375,
+                  "end_ns": 48566667,
+                  "recheck_ns": 375,
+                  "recovery_and_verify_ns": 11625,
+                  "solve_ns": 3292,
+                  "source": "prices",
+                  "start_ns": 48274042,
+                  "status": "verified"
+                }
+              ],
+              "conversion_ns": 110083,
+              "model_ns": 757041,
+              "startup_and_transfer_ns": 46331750
+            }
+          }
+        }
+      },
+      "repair2": {
+        "digest": "6ce7c363a524a0ed6d2d373e471c6ef7d2c4a0eb0fbacaf468f3183f8e2bedd1",
+        "summary": {
+          "curve": [
+            {
+              "at_ns": 47085500,
+              "lower": null,
+              "providers": {
+                "lower": null,
+                "upper": "greedy"
+              },
+              "quality": {
+                "reached": false,
+                "reason": "missing_bound",
+                "reference": "optimum",
+                "tolerance": {
+                  "rat": [
+                    47,
+                    1000
+                  ]
+                }
+              },
+              "source": "greedy",
+              "upper": 101
+            },
+            {
+              "at_ns": 47664917,
+              "lower": 72,
+              "providers": {
+                "lower": "prices",
+                "upper": "greedy"
+              },
+              "quality": {
+                "base": 72,
+                "gap": 29,
+                "left": 29000,
+                "reached": false,
+                "reason": "cross_product",
+                "reference": "optimum",
+                "right": 3384,
+                "tolerance": {
+                  "rat": [
+                    47,
+                    1000
+                  ]
+                }
+              },
+              "source": "prices",
+              "upper": 101
+            },
+            {
+              "at_ns": 54943709,
+              "lower": 100,
+              "providers": {
+                "lower": "network",
+                "upper": "network"
+              },
+              "quality": {
+                "base": 100,
+                "gap": 0,
+                "left": 0,
+                "reached": true,
+                "reason": "cross_product",
+                "reference": "optimum",
+                "right": 4700,
+                "tolerance": {
+                  "rat": [
+                    47,
+                    1000
+                  ]
+                }
+              },
+              "source": "network",
+              "upper": 100
+            }
+          ],
+          "elapsed_ns": 62072792,
+          "first_feasible_ns": 47085500,
+          "interruption": null,
+          "lower": 100,
+          "lower_pair": [
+            14,
+            2
+          ],
+          "peak_worker_bytes": 28225536,
+          "pending": [],
+          "point": {
+            "x": [
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              2,
+              0,
+              0
+            ]
+          },
+          "providers": {
+            "lower": "network",
+            "upper": "network"
+          },
+          "quality": {
+            "base": 100,
+            "gap": 0,
+            "left": 0,
+            "reached": true,
+            "reason": "cross_product",
+            "reference": "optimum",
+            "right": 4700,
+            "tolerance": {
+              "rat": [
+                47,
+                1000
+              ]
+            }
+          },
+          "release": "withheld",
+          "score": "cost*(total+1)+moved",
+          "stop": "optimal",
+          "upper": 100,
+          "upper_pair": [
+            14,
+            2
+          ],
+          "verified": 3
+        },
+        "task": "c85aef310b510c07cb6275e657758725a175ef02a00d8a120cdd5dc64ce0a821",
+        "worker": {
+          "elapsed_ns": 62072792,
+          "error": null,
+          "exit_code": 0,
+          "interruption": null,
+          "peak_worker_bytes": 28225536,
+          "state": {
+            "report": {
+              "ledger": {
+                "curve": [
+                  {
+                    "at_ns": 47085500,
+                    "lower": null,
+                    "providers": {
+                      "lower": null,
+                      "upper": "greedy"
+                    },
+                    "quality": {
+                      "reached": false,
+                      "reason": "missing_bound",
+                      "reference": "optimum",
+                      "tolerance": {
+                        "rat": [
+                          47,
+                          1000
+                        ]
+                      }
+                    },
+                    "source": "greedy",
+                    "upper": 101
+                  },
+                  {
+                    "at_ns": 47664917,
+                    "lower": 72,
+                    "providers": {
+                      "lower": "prices",
+                      "upper": "greedy"
+                    },
+                    "quality": {
+                      "base": 72,
+                      "gap": 29,
+                      "left": 29000,
+                      "reached": false,
+                      "reason": "cross_product",
+                      "reference": "optimum",
+                      "right": 3384,
+                      "tolerance": {
+                        "rat": [
+                          47,
+                          1000
+                        ]
+                      }
+                    },
+                    "source": "prices",
+                    "upper": 101
+                  },
+                  {
+                    "at_ns": 54943709,
+                    "lower": 100,
+                    "providers": {
+                      "lower": "network",
+                      "upper": "network"
+                    },
+                    "quality": {
+                      "base": 100,
+                      "gap": 0,
+                      "left": 0,
+                      "reached": true,
+                      "reason": "cross_product",
+                      "reference": "optimum",
+                      "right": 4700,
+                      "tolerance": {
+                        "rat": [
+                          47,
+                          1000
+                        ]
+                      }
+                    },
+                    "source": "network",
+                    "upper": 100
+                  }
+                ],
+                "elapsed_ns": 54943709,
+                "events": [
+                  {
+                    "arrived_ns": 46952667,
+                    "finished_ns": 47085500,
+                    "payload": {
+                      "x": [
+                        1,
+                        0,
+                        1,
+                        0,
+                        0,
+                        2,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
+                        1
+                      ]
+                    },
+                    "scope": "61a5d40328a3dfb2af36d9e2c6162fe091d9cd94d3bdcfe0b587cb035a3a1757",
+                    "source": "greedy",
+                    "status": "verified"
+                  },
+                  {
+                    "arrived_ns": 47653792,
+                    "finished_ns": 47664917,
+                    "payload": {
+                      "price": 3
+                    },
+                    "scope": "61a5d40328a3dfb2af36d9e2c6162fe091d9cd94d3bdcfe0b587cb035a3a1757",
+                    "source": "prices",
+                    "status": "verified"
+                  },
+                  {
+                    "arrived_ns": 54271750,
+                    "finished_ns": 54943709,
+                    "payload": {
+                      "evidence": {
+                        "flow": [
+                          1,
+                          3,
+                          1,
+                          1,
+                          1,
+                          0,
+                          0,
+                          1,
+                          0,
+                          0,
+                          1,
+                          0,
+                          0,
+                          0,
+                          0,
+                          1,
+                          0,
+                          0,
+                          2,
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "kind": "potential",
+                        "network": "70b99bb910e4354f66efbe22fe64810c0a22b2d0b5f16d9953527ae965045836",
+                        "potential": [
+                          -50,
+                          -22,
+                          -21,
+                          -43,
+                          -14,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      "formulation": "0496807bbefaf8db66df37d0254d15593af078a88c2cbeceb6ed2e9e00003d97",
+                      "parameters": {
+                        "buckets": [
+                          "N1",
+                          "N2",
+                          "X1",
+                          "X2"
+                        ],
+                        "orders": [
+                          "H",
+                          "B",
+                          "C"
+                        ]
+                      }
+                    },
+                    "scope": "61a5d40328a3dfb2af36d9e2c6162fe091d9cd94d3bdcfe0b587cb035a3a1757",
+                    "source": "network",
+                    "status": "verified"
+                  }
+                ],
+                "family": "open",
+                "lower": 100,
+                "point": {
+                  "x": [
+                    1,
+                    0,
+                    1,
+                    0,
+                    0,
+                    1,
+                    0,
+                    1,
+                    0,
+                    2,
+                    0,
+                    0
+                  ]
+                },
+                "providers": {
+                  "lower": "network",
+                  "upper": "network"
+                },
+                "quality": {
+                  "base": 100,
+                  "gap": 0,
+                  "left": 0,
+                  "reached": true,
+                  "reason": "cross_product",
+                  "reference": "optimum",
+                  "right": 4700,
+                  "tolerance": {
+                    "rat": [
+                      47,
+                      1000
+                    ]
+                  }
+                },
+                "scope": "61a5d40328a3dfb2af36d9e2c6162fe091d9cd94d3bdcfe0b587cb035a3a1757",
+                "stop": "optimal",
+                "trust": "host_exact",
+                "upper": 100
+              },
+              "lower_pair": [
+                14,
+                2
+              ],
+              "pending": [],
+              "release": "withheld",
+              "revisions": {
+                "method": "25b9867a01735b7e540bc8781f9ca6fc8983e0304a0b3356d38293a42440df7f",
+                "solver": "e98b112fd46275dfcf1c0127a383d14478e4cf547860bcf152768d2e3794926d"
+              },
+              "root": "d0eef5ac49f6f75aa5ab08928b581eef45f40ff00182cfcfabb7c86aba45b621",
+              "score": "cost*(total+1)+moved",
+              "size": {
+                "arcs": 24,
+                "buckets": 4,
+                "constraints": 35,
+                "eligible": 10,
+                "matrix_estimate": {
+                  "cells": 807,
+                  "columns": 12,
+                  "estimated_bytes": 51648,
+                  "rows": 50
+                },
+                "orders": 3,
+                "variables": 12,
+                "weight": 7
+              },
+              "snapshot": "eb5c9f8df76caead0449a9e5c94c305e2f803fae1d8a2e07410933c9dc17ee13",
+              "upper_pair": [
+                14,
+                2
+              ]
+            },
+            "timing": {
+              "attempts": [
+                {
+                  "build_ns": 333,
+                  "end_ns": 47096084,
+                  "recheck_ns": 417,
+                  "recovery_and_verify_ns": 132833,
+                  "solve_ns": 11792,
+                  "source": "greedy",
+                  "start_ns": 46681500,
+                  "status": "verified"
+                },
+                {
+                  "build_ns": 334,
+                  "end_ns": 47673084,
+                  "recheck_ns": 459,
+                  "recovery_and_verify_ns": 11125,
+                  "solve_ns": 2709,
+                  "source": "prices",
+                  "start_ns": 47379542,
+                  "status": "verified"
+                },
+                {
+                  "build_ns": 5710875,
+                  "end_ns": 54956542,
+                  "recheck_ns": 250,
+                  "recovery_and_verify_ns": 671959,
+                  "solve_ns": 326459,
+                  "source": "network",
+                  "start_ns": 47962209,
+                  "status": "verified"
+                }
+              ],
+              "conversion_ns": 103083,
+              "model_ns": 737041,
+              "startup_and_transfer_ns": 45518834
+            }
+          }
+        }
+      }
+    },
+    "stops": [
+      [
+        "timeout",
+        null,
+        "withheld",
+        true
+      ],
+      [
+        "memory_limit",
+        null,
+        "withheld",
+        true
+      ],
+      [
+        "cancelled",
+        null,
+        "withheld",
+        true
+      ]
+    ]
+  },
+  "lean": "Lean (version 4.19.0, aarch64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "registered": {
+    "groups": {
+      "P5-06": [
+        "tests.test_portfolio.AllocationPortfolio.test_shared_curve_and_rechecked_network",
+        "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions",
+        "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes"
+      ],
+      "Q01": [
+        "tests.test_refinement.Refinement.test_timeout_and_forged_receipt",
+        "tests.test_analysis.TaskTests.test_replay_saved_report_does_not_trust_receipt",
+        "tests.test_repair.Repair.test_json_only_repair_split_run"
+      ],
+      "Q03": [
+        "tests.test_synthesis.Synthesis.test_resource_gaps_are_not_refutations",
+        "tests.test_backend.Recovery.test_preflight_precedes_column_and_matrix_expansion",
+        "tests.test_repair.Repair.test_total_check_budget_survives_restart",
+        "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused",
+        "tests.test_agent_research.Research.test_search_permissions_and_worker_interruptions",
+        "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes",
+        "tests.test_gap_session.RatioSession.test_kernel_timeout_preserves_cost_and_retries_only_proof",
+        "tests.test_branch_trial.Trials.test_abandoned_attempt_is_not_a_proof_or_a_refund"
+      ],
+      "R34": [
+        "tests.test_p7_merge.BoundExchange.test_whole_tree_replay_blocks_local_bound_and_missing_cost",
+        "tests.test_p7_merge.BoundExchange.test_two_sources_rational_scale_and_all_attempts_charged",
+        "tests.test_portfolio.AllocationPortfolio.test_distinct_sources_can_stop_before_network",
+        "tests.test_portfolio.Exchange.test_reference_changes_stop_and_replay",
+        "tests.test_portfolio.Exchange.test_reserve_and_slow_verification",
+        "tests.test_portfolio.Exchange.test_cancelled_foreign_and_rejected_messages",
+        "tests.test_portfolio.AllocationPortfolio.test_worker_memory_preflight_before_dense_expansion"
+      ]
+    },
+    "result": {
+      "acceptance": "open",
+      "incidents": [],
+      "ran": 21,
+      "runtime": {
+        "machine": "aarch64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "schema": "orproof.m1-run.v1",
+      "status": "observed",
+      "suite": "portable",
+      "tests": {
+        "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes": "passed",
+        "tests.test_agent_research.Research.test_search_permissions_and_worker_interruptions": "passed",
+        "tests.test_analysis.TaskTests.test_replay_saved_report_does_not_trust_receipt": "passed",
+        "tests.test_backend.Recovery.test_preflight_precedes_column_and_matrix_expansion": "passed",
+        "tests.test_branch_trial.Trials.test_abandoned_attempt_is_not_a_proof_or_a_refund": "passed",
+        "tests.test_gap_session.RatioSession.test_kernel_timeout_preserves_cost_and_retries_only_proof": "passed",
+        "tests.test_p7_merge.BoundExchange.test_two_sources_rational_scale_and_all_attempts_charged": "passed",
+        "tests.test_p7_merge.BoundExchange.test_whole_tree_replay_blocks_local_bound_and_missing_cost": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_distinct_sources_can_stop_before_network": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_shared_curve_and_rechecked_network": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes": "passed",
+        "tests.test_portfolio.AllocationPortfolio.test_worker_memory_preflight_before_dense_expansion": "passed",
+        "tests.test_portfolio.Exchange.test_cancelled_foreign_and_rejected_messages": "passed",
+        "tests.test_portfolio.Exchange.test_reference_changes_stop_and_replay": "passed",
+        "tests.test_portfolio.Exchange.test_reserve_and_slow_verification": "passed",
+        "tests.test_refinement.Refinement.test_timeout_and_forged_receipt": "passed",
+        "tests.test_repair.Repair.test_json_only_repair_split_run": "passed",
+        "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused": "passed",
+        "tests.test_repair.Repair.test_total_check_budget_survives_restart": "passed",
+        "tests.test_synthesis.Synthesis.test_resource_gaps_are_not_refutations": "passed"
+      },
+      "version": {
+        "baseline": "c9fada7ee0cfd9768b5a5d69497d5c5b2c2c67b44bf9156584b18401652c54cc",
+        "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+        "docs": "6721fb4c2e8d14e7c380446e798b727ef2f22f6fb7d90b4645e1dcb403e9b2a9",
+        "inventory": "ca62b8c677eb89c703e41ca8f5f7154fc62337e9cb22f5e47ea942837d7a85d8",
+        "toolchain": "leanprover/lean4:v4.19.0"
+      }
+    }
+  },
+  "repair": {
+    "after": {
+      "cases": [
+        {
+          "coverage": "complete",
+          "default": {
+            "actions": [
+              1,
+              1
+            ],
+            "counts": {
+              "comparisons": 35,
+              "reads": 69,
+              "region_work": 0,
+              "solver_calls": 0,
+              "steps": 10,
+              "vector_updates": 0,
+              "writes": 6
+            },
+            "digest": "66c5c4298ebcc39f83c9a7d63b9b264009cc538a1fbfde02797a70aa8b2b1753",
+            "status": "execution_checked"
+          },
+          "digest": "a1a9e5ad122da4f3961ea8509ff6c6cb4c655c479a5e1c6562edb7d7da153430",
+          "frontier": [],
+          "input": {
+            "capacity": 4
+          },
+          "instance": "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee",
+          "paths": 2,
+          "status": "instance_checked"
+        }
+      ],
+      "index": 2,
+      "limits": {
+        "fuel": 100000,
+        "limit": 100000,
+        "memory_bytes": 268435456,
+        "modules": 1,
+        "paths": 1000,
+        "wall_ms": 30000
+      },
+      "mode": "audit",
+      "pending": [],
+      "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+      "proof": {
+        "calls": 1,
+        "complexity": "open",
+        "dependencies": {
+          "adapter": {
+            "adapter": "d5960f685889546a340f3bf3160b9fcb97f4c564c834fdd907a018567d257a84",
+            "generator": "formal.loops",
+            "module": "ORProof.Loop",
+            "toolchain": "leanprover/lean4:v4.19.0"
+          },
+          "claims": [
+            [
+              "initOK",
+              "validInput p \u2192 invariant p (initial p)",
+              []
+            ],
+            [
+              "safeOK",
+              "\u2200 s, invariant p s \u2192 (machine p).safe s",
+              []
+            ],
+            [
+              "enabledOK",
+              "\u2200 s, invariant p s \u2192 (machine p).guard s \u2192 \u2203 a, (machine p).allowed s a",
+              []
+            ],
+            [
+              "preserveOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 invariant p ((machine p).step s a)",
+              []
+            ],
+            [
+              "decreaseOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 rank p ((machine p).step s a) < rank p s",
+              []
+            ],
+            [
+              "exitOK",
+              "\u2200 s, invariant p s \u2192 \u00ac(machine p).guard s \u2192 post p ((machine p).answer s)",
+              []
+            ],
+            [
+              "checkedLoop",
+              "validInput p \u2192 Within (machine p) (post p) (rank p (initial p) + 1) (initial p)",
+              [
+                "initOK",
+                "safeOK",
+                "enabledOK",
+                "preserveOK",
+                "decreaseOK",
+                "exitOK"
+              ]
+            ]
+          ],
+          "program": "ad7330273a958daf54b9e7159eaf2fea1a2de88211b8b523a11654e0cb561d62",
+          "rule": "orproof.total-loop.v2",
+          "rules": "11f3475e2580610725fe00fe55b01688a5d89644b1a95726ecec41c5acfa3710",
+          "semantic": "ee9511738ba37b25ba737838f6973aba57908529fee0efde5900ad5c84667a00",
+          "sources": {
+            "../core/analysis/flow.py": "78879c144b38722bbed8b4d5ceea3c6e8ab59a3063cb93f5f869a065acafde27",
+            "../core/contracts/spec.py": "64f9feab96bd7b9289462ec57f4093e0d0191625fba61e43e06581679c99cecd",
+            "../core/math/terms.py": "be5c156aef804929be84238137c4e6d7908fee3ead6122f6d00e6753d733d8e0",
+            "../core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
+            "../core/program/lower.py": "359662b529831e40c08c64e3756ed46930d33df08e6a2c6f33508dfa1640380f",
+            "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
+            "kernel.py": "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3",
+            "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
+            "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
+            "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+            "loops.py": "ae03eb30b88cd77983b1d282c022ad59004cb5cc3ff82225b13a71a9324a5ea1",
+            "receipts.py": "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5"
+          },
+          "target": "f3d83499c828e8c1654f9b12beaf1011696eddb7d392e62684d4c427119a2fff",
+          "task": {
+            "actions": "all",
+            "algorithm_class": "a4981e42681f8260e1e534a8b1b7424709d7c2e787e94d03a19cf515a4254108",
+            "amount": null,
+            "comparison": "<= 0",
+            "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+            "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+            "extremum": "supremum",
+            "kind": "optimal",
+            "membership": "total",
+            "reference": {
+              "baselines": [],
+              "bound": null,
+              "direction": "maximize",
+              "domain": [
+                "family",
+                []
+              ],
+              "kind": "optimum",
+              "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed"
+            },
+            "reference_id": "c1bb79d65f603385d4646b139821727c20bc520b2c54a3ac97bbd9ecf77cf74c",
+            "schema": "orproof.analysis-report.v1",
+            "scope": "family",
+            "target": 0,
+            "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+            "trust": "lean",
+            "violation": "B - C"
+          }
+        },
+        "failed": [],
+        "goals": [
+          {
+            "dependencies": [],
+            "id": "b8a45c65b64173475a5299175e4e5e929996070d0b9573b02cef89545c3abbdd",
+            "name": "initOK",
+            "path": "/body",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "944b0fefbae52cfd6a0ba5088e8cf801b333bd5b2a3fcc3838a56546067b4b11",
+            "name": "safeOK",
+            "path": "/body/2",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "b613123cbf033cc5e15dde3c3f59664022909d254a1f196bcf20f4de66edca88",
+            "name": "enabledOK",
+            "path": "/body/2/4/0",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "7af600e3c9934cef9d114e38e3655e745155f7c1bf0f4d1b8481af4ab591d79f",
+            "name": "preserveOK",
+            "path": "/body/2/4/1",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "c28058f2a9b1f22ac78acd1fe429458de679ce52d78a3047d62ae625b0e97403",
+            "name": "decreaseOK",
+            "path": "/body/2/3",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "fbe0b6cae22e9ae89c855ac674ac1677ba2a1eac9d7c76e253d471fac84988b8",
+            "name": "exitOK",
+            "path": "/body/3",
+            "status": "proved"
+          },
+          {
+            "dependencies": [
+              "initOK",
+              "safeOK",
+              "enabledOK",
+              "preserveOK",
+              "decreaseOK",
+              "exitOK"
+            ],
+            "id": "ef52a8802afa5f38d5215aff10d1517c27c60931c2e57cb1477b6a35d9553aaf",
+            "name": "checkedLoop",
+            "path": "/body",
+            "status": "proved"
+          }
+        ],
+        "graph": "31a3986584435b5f222b9e746f42c2989be1b363fb8c71b3ee7c7da7d1d94eb4",
+        "implementation_refinement": "open",
+        "key": "f5f971d137db7888429aedd5622a1fecead716dacdc283e810dcfb3d98c81da3",
+        "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+        "receipt": {
+          "abstract": {
+            "actions": "all",
+            "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+            "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+            "domain": "family",
+            "id": "cb47172f13945b0cb02a4773b524214f95c26ca883af234e2d67b4b0316189c0",
+            "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed",
+            "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+            "semantics": "orproof.math.v1"
+          },
+          "backend": {
+            "audit": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "axioms": {
+              "checkedLoop": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "decreaseOK": [
+                "Quot.sound",
+                "propext"
+              ],
+              "enabledOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "exitOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "initOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "preserveOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "safeOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ]
+            },
+            "bundle_ref": "31a3986584435b5f222b9e746f42c2989be1b363fb8c71b3ee7c7da7d1d94eb4",
+            "environment": "Lean (version 4.19.0, aarch64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+            "expected_type": "theorem checkedLoop (p : Inputs) : validInput p \u2192 Within (machine p) (post p) (rank p (initial p) + 1) (initial p)",
+            "goal": "cb47172f13945b0cb02a4773b524214f95c26ca883af234e2d67b4b0316189c0",
+            "id": "aa5caa58685126f6d2bfe8772a4e1e655994a67899d16a8755270becfbcf01d3",
+            "root": "checkedLoop",
+            "status": "proved",
+            "target_sha256": "f3d83499c828e8c1654f9b12beaf1011696eddb7d392e62684d4c427119a2fff"
+          },
+          "rule": "orproof.total-loop.v2",
+          "schema": "orproof.receipt.v1",
+          "translations": {
+            "core_to_lean": "trusted",
+            "membership": "open",
+            "python_to_lean": "open",
+            "runtime_cost": "open",
+            "source_to_core": "trusted"
+          }
+        },
+        "root": "checkedLoop",
+        "scores": [
+          {
+            "expression": "5d6bae1301d9f44f8145354e696a902ba2e7bbc0bdb69424c1448f3955a06106",
+            "path": "/body/2/4/0/4",
+            "procedure": "FillCapacity",
+            "reused": false,
+            "status": "checked_by_translator"
+          }
+        ],
+        "status": "proved",
+        "subject": "2081431079952850f7b2bd0aa35fd1faa66db97ebdc916294d0ab18010a517fe",
+        "translation": "trusted"
+      },
+      "resources": {
+        "elapsed_ns": 879684375,
+        "goals": 7,
+        "interruption": null,
+        "kernel_calls": 1,
+        "modules_remaining": 0,
+        "paths": 2,
+        "peak_worker_bytes": 24641536,
+        "reused": 0,
+        "worker_ns": 61255458
+      },
+      "resumed_from": 1,
+      "revision": "8399e2e3cc175970c638ce538b5697dc7dcfa58b3cefb38dc5595252b211796a",
+      "status": "proved",
+      "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+      "ticket": null,
+      "trust": {
+        "actions": "all",
+        "assumptions": [],
+        "axioms": {
+          "checkedLoop": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "decreaseOK": [
+            "Quot.sound",
+            "propext"
+          ],
+          "enabledOK": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "exitOK": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "initOK": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "preserveOK": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "safeOK": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "backend": "lean",
+        "cold_audit": "equal",
+        "dependencies": {
+          "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+          "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+          "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+          "reference": "c1bb79d65f603385d4646b139821727c20bc520b2c54a3ac97bbd9ecf77cf74c",
+          "workspace": "c2ce8c36966b6d2d9739105adf514d69a4dad2bf3f95cbe8478001ae91abc18a"
+        },
+        "enumeration": "ascending_depth_first",
+        "implementation_refinement": "open",
+        "inputs": [
+          "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee"
+        ],
+        "interpreter": "ee9511738ba37b25ba737838f6973aba57908529fee0efde5900ad5c84667a00",
+        "kernel_calls": 1,
+        "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed",
+        "reused_from": null,
+        "rule": "orproof.total-loop.v2",
+        "schema": "orproof.check-trust.v1",
+        "seed": null,
+        "toolchain": "Lean (version 4.19.0, aarch64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+        "translation": "trusted"
+      }
+    },
+    "cold": {
+      "cases": [
+        {
+          "coverage": "complete",
+          "default": {
+            "actions": [
+              1,
+              1
+            ],
+            "counts": {
+              "comparisons": 35,
+              "reads": 69,
+              "region_work": 0,
+              "solver_calls": 0,
+              "steps": 10,
+              "vector_updates": 0,
+              "writes": 6
+            },
+            "digest": "66c5c4298ebcc39f83c9a7d63b9b264009cc538a1fbfde02797a70aa8b2b1753",
+            "status": "execution_checked"
+          },
+          "digest": "a1a9e5ad122da4f3961ea8509ff6c6cb4c655c479a5e1c6562edb7d7da153430",
+          "frontier": [],
+          "input": {
+            "capacity": 4
+          },
+          "instance": "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee",
+          "paths": 2,
+          "status": "instance_checked"
+        }
+      ],
+      "pending": [],
+      "proof": {
+        "calls": 1,
+        "complexity": "open",
+        "dependencies": {
+          "adapter": {
+            "adapter": "d5960f685889546a340f3bf3160b9fcb97f4c564c834fdd907a018567d257a84",
+            "generator": "formal.loops",
+            "module": "ORProof.Loop",
+            "toolchain": "leanprover/lean4:v4.19.0"
+          },
+          "claims": [
+            [
+              "initOK",
+              "validInput p \u2192 invariant p (initial p)",
+              []
+            ],
+            [
+              "safeOK",
+              "\u2200 s, invariant p s \u2192 (machine p).safe s",
+              []
+            ],
+            [
+              "enabledOK",
+              "\u2200 s, invariant p s \u2192 (machine p).guard s \u2192 \u2203 a, (machine p).allowed s a",
+              []
+            ],
+            [
+              "preserveOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 invariant p ((machine p).step s a)",
+              []
+            ],
+            [
+              "decreaseOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 rank p ((machine p).step s a) < rank p s",
+              []
+            ],
+            [
+              "exitOK",
+              "\u2200 s, invariant p s \u2192 \u00ac(machine p).guard s \u2192 post p ((machine p).answer s)",
+              []
+            ],
+            [
+              "checkedLoop",
+              "validInput p \u2192 Within (machine p) (post p) (rank p (initial p) + 1) (initial p)",
+              [
+                "initOK",
+                "safeOK",
+                "enabledOK",
+                "preserveOK",
+                "decreaseOK",
+                "exitOK"
+              ]
+            ]
+          ],
+          "program": "ad7330273a958daf54b9e7159eaf2fea1a2de88211b8b523a11654e0cb561d62",
+          "rule": "orproof.total-loop.v2",
+          "rules": "11f3475e2580610725fe00fe55b01688a5d89644b1a95726ecec41c5acfa3710",
+          "semantic": "ee9511738ba37b25ba737838f6973aba57908529fee0efde5900ad5c84667a00",
+          "sources": {
+            "../core/analysis/flow.py": "78879c144b38722bbed8b4d5ceea3c6e8ab59a3063cb93f5f869a065acafde27",
+            "../core/contracts/spec.py": "64f9feab96bd7b9289462ec57f4093e0d0191625fba61e43e06581679c99cecd",
+            "../core/math/terms.py": "be5c156aef804929be84238137c4e6d7908fee3ead6122f6d00e6753d733d8e0",
+            "../core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
+            "../core/program/lower.py": "359662b529831e40c08c64e3756ed46930d33df08e6a2c6f33508dfa1640380f",
+            "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
+            "kernel.py": "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3",
+            "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
+            "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
+            "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+            "loops.py": "ae03eb30b88cd77983b1d282c022ad59004cb5cc3ff82225b13a71a9324a5ea1",
+            "receipts.py": "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5"
+          },
+          "target": "f3d83499c828e8c1654f9b12beaf1011696eddb7d392e62684d4c427119a2fff",
+          "task": {
+            "actions": "all",
+            "algorithm_class": "a4981e42681f8260e1e534a8b1b7424709d7c2e787e94d03a19cf515a4254108",
+            "amount": null,
+            "comparison": "<= 0",
+            "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+            "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+            "extremum": "supremum",
+            "kind": "optimal",
+            "membership": "total",
+            "reference": {
+              "baselines": [],
+              "bound": null,
+              "direction": "maximize",
+              "domain": [
+                "family",
+                []
+              ],
+              "kind": "optimum",
+              "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed"
+            },
+            "reference_id": "c1bb79d65f603385d4646b139821727c20bc520b2c54a3ac97bbd9ecf77cf74c",
+            "schema": "orproof.analysis-report.v1",
+            "scope": "family",
+            "target": 0,
+            "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+            "trust": "lean",
+            "violation": "B - C"
+          }
+        },
+        "failed": [],
+        "goals": [
+          {
+            "dependencies": [],
+            "id": "b8a45c65b64173475a5299175e4e5e929996070d0b9573b02cef89545c3abbdd",
+            "name": "initOK",
+            "path": "/body",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "944b0fefbae52cfd6a0ba5088e8cf801b333bd5b2a3fcc3838a56546067b4b11",
+            "name": "safeOK",
+            "path": "/body/2",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "b613123cbf033cc5e15dde3c3f59664022909d254a1f196bcf20f4de66edca88",
+            "name": "enabledOK",
+            "path": "/body/2/4/0",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "7af600e3c9934cef9d114e38e3655e745155f7c1bf0f4d1b8481af4ab591d79f",
+            "name": "preserveOK",
+            "path": "/body/2/4/1",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "c28058f2a9b1f22ac78acd1fe429458de679ce52d78a3047d62ae625b0e97403",
+            "name": "decreaseOK",
+            "path": "/body/2/3",
+            "status": "proved"
+          },
+          {
+            "dependencies": [],
+            "id": "fbe0b6cae22e9ae89c855ac674ac1677ba2a1eac9d7c76e253d471fac84988b8",
+            "name": "exitOK",
+            "path": "/body/3",
+            "status": "proved"
+          },
+          {
+            "dependencies": [
+              "initOK",
+              "safeOK",
+              "enabledOK",
+              "preserveOK",
+              "decreaseOK",
+              "exitOK"
+            ],
+            "id": "ef52a8802afa5f38d5215aff10d1517c27c60931c2e57cb1477b6a35d9553aaf",
+            "name": "checkedLoop",
+            "path": "/body",
+            "status": "proved"
+          }
+        ],
+        "graph": "31a3986584435b5f222b9e746f42c2989be1b363fb8c71b3ee7c7da7d1d94eb4",
+        "implementation_refinement": "open",
+        "key": "f5f971d137db7888429aedd5622a1fecead716dacdc283e810dcfb3d98c81da3",
+        "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+        "receipt": {
+          "abstract": {
+            "actions": "all",
+            "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+            "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+            "domain": "family",
+            "id": "cb47172f13945b0cb02a4773b524214f95c26ca883af234e2d67b4b0316189c0",
+            "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed",
+            "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+            "semantics": "orproof.math.v1"
+          },
+          "backend": {
+            "audit": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "axioms": {
+              "checkedLoop": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "decreaseOK": [
+                "Quot.sound",
+                "propext"
+              ],
+              "enabledOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "exitOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "initOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "preserveOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "safeOK": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ]
+            },
+            "bundle_ref": "31a3986584435b5f222b9e746f42c2989be1b363fb8c71b3ee7c7da7d1d94eb4",
+            "environment": "Lean (version 4.19.0, aarch64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+            "expected_type": "theorem checkedLoop (p : Inputs) : validInput p \u2192 Within (machine p) (post p) (rank p (initial p) + 1) (initial p)",
+            "goal": "cb47172f13945b0cb02a4773b524214f95c26ca883af234e2d67b4b0316189c0",
+            "id": "aa5caa58685126f6d2bfe8772a4e1e655994a67899d16a8755270becfbcf01d3",
+            "root": "checkedLoop",
+            "status": "proved",
+            "target_sha256": "f3d83499c828e8c1654f9b12beaf1011696eddb7d392e62684d4c427119a2fff"
+          },
+          "rule": "orproof.total-loop.v2",
+          "schema": "orproof.receipt.v1",
+          "translations": {
+            "core_to_lean": "trusted",
+            "membership": "open",
+            "python_to_lean": "open",
+            "runtime_cost": "open",
+            "source_to_core": "trusted"
+          }
+        },
+        "root": "checkedLoop",
+        "scores": [
+          {
+            "expression": "5d6bae1301d9f44f8145354e696a902ba2e7bbc0bdb69424c1448f3955a06106",
+            "path": "/body/2/4/0/4",
+            "procedure": "FillCapacity",
+            "reused": false,
+            "status": "checked_by_translator"
+          }
+        ],
+        "status": "proved",
+        "subject": "2081431079952850f7b2bd0aa35fd1faa66db97ebdc916294d0ab18010a517fe",
+        "translation": "trusted"
+      },
+      "resources": {
+        "elapsed_ns": 887800876,
+        "goals": 7,
+        "interruption": null,
+        "kernel_calls": 1,
+        "modules_remaining": 0,
+        "paths": 2,
+        "peak_worker_bytes": 24641536,
+        "reused": 0,
+        "worker_ns": 63758375
+      },
+      "status": "proved"
+    },
+    "denied": [
+      "E_EVIDENCE",
+      "E_SCOPE",
+      "E_STALE"
+    ],
+    "differences": [],
+    "indices": [
+      0,
+      1,
+      2
+    ],
+    "paused": {
+      "cases": [
+        {
+          "coverage": "open",
+          "default": {
+            "actions": [
+              1,
+              1
+            ],
+            "counts": {
+              "comparisons": 35,
+              "reads": 69,
+              "region_work": 0,
+              "solver_calls": 0,
+              "steps": 10,
+              "vector_updates": 0,
+              "writes": 6
+            },
+            "digest": "66c5c4298ebcc39f83c9a7d63b9b264009cc538a1fbfde02797a70aa8b2b1753",
+            "status": "execution_checked"
+          },
+          "digest": "8cb7a5ae3f4fb2f2de92f2f156d04a159812b9b66145b97c037917162e067a91",
+          "frontier": [
+            [
+              2
+            ]
+          ],
+          "input": {
+            "capacity": 4
+          },
+          "instance": "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee",
+          "paths": 1,
+          "status": "unknown"
+        }
+      ],
+      "index": 1,
+      "limits": {
+        "fuel": 100000,
+        "limit": 100000,
+        "memory_bytes": 268435456,
+        "modules": 0,
+        "paths": 1,
+        "wall_ms": 30000
+      },
+      "mode": "audit",
+      "pending": [
+        {
+          "kind": "proof",
+          "reason": "budget"
+        },
+        {
+          "instance": "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee",
+          "kind": "execution",
+          "reason": "unknown"
+        },
+        {
+          "kind": "audit",
+          "reason": "inconclusive"
+        }
+      ],
+      "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+      "proof": {
+        "calls": 0,
+        "complexity": "open",
+        "dependencies": {
+          "adapter": {
+            "adapter": "d5960f685889546a340f3bf3160b9fcb97f4c564c834fdd907a018567d257a84",
+            "generator": "formal.loops",
+            "module": "ORProof.Loop",
+            "toolchain": "leanprover/lean4:v4.19.0"
+          },
+          "claims": [
+            [
+              "initOK",
+              "validInput p \u2192 invariant p (initial p)",
+              []
+            ],
+            [
+              "safeOK",
+              "\u2200 s, invariant p s \u2192 (machine p).safe s",
+              []
+            ],
+            [
+              "enabledOK",
+              "\u2200 s, invariant p s \u2192 (machine p).guard s \u2192 \u2203 a, (machine p).allowed s a",
+              []
+            ],
+            [
+              "preserveOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 invariant p ((machine p).step s a)",
+              []
+            ],
+            [
+              "decreaseOK",
+              "\u2200 s a, invariant p s \u2192 (machine p).guard s \u2192 (machine p).allowed s a \u2192 rank p ((machine p).step s a) < rank p s",
+              []
+            ],
+            [
+              "exitOK",
+              "\u2200 s, invariant p s \u2192 \u00ac(machine p).guard s \u2192 post p ((machine p).answer s)",
+              []
+            ],
+            [
+              "checkedLoop",
+              "validInput p \u2192 Within (machine p) (post p) (rank p (initial p) + 1) (initial p)",
+              [
+                "initOK",
+                "safeOK",
+                "enabledOK",
+                "preserveOK",
+                "decreaseOK",
+                "exitOK"
+              ]
+            ]
+          ],
+          "program": "ad7330273a958daf54b9e7159eaf2fea1a2de88211b8b523a11654e0cb561d62",
+          "rule": "orproof.total-loop.v2",
+          "rules": "11f3475e2580610725fe00fe55b01688a5d89644b1a95726ecec41c5acfa3710",
+          "semantic": "ee9511738ba37b25ba737838f6973aba57908529fee0efde5900ad5c84667a00",
+          "sources": {
+            "../core/analysis/flow.py": "78879c144b38722bbed8b4d5ceea3c6e8ab59a3063cb93f5f869a065acafde27",
+            "../core/contracts/spec.py": "64f9feab96bd7b9289462ec57f4093e0d0191625fba61e43e06581679c99cecd",
+            "../core/math/terms.py": "be5c156aef804929be84238137c4e6d7908fee3ead6122f6d00e6753d733d8e0",
+            "../core/problem/__init__.py": "12789bf3bfb3373d287314ef67083d103a69efbb39229fab7f7a8cd76e92d170",
+            "../core/program/lower.py": "359662b529831e40c08c64e3756ed46930d33df08e6a2c6f33508dfa1640380f",
+            "ORProof/Audit.lean": "f6b6020ee1022808666a1df3a7b53b08bbcc1e12451723fe68b4dde104005cfc",
+            "ORProof/Loop.lean": "ee02615eb628d23db55cd159e7539ee03135d65a1fea452622c05799ebc8b3bd",
+            "kernel.py": "e2a1cf9d1f144523d8dbc44dc758114da12b80bacf8417664fb5ede7f2c340e3",
+            "lake-manifest.json": "d21c613bbaa3232468cb6f67c18571e9c32035a77aa98840a6ad688f00d6d184",
+            "lakefile.toml": "6323ada4bba01b1a6497fc5685c0945ba1c8027b996faa587146f4c5cbe47944",
+            "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+            "loops.py": "ae03eb30b88cd77983b1d282c022ad59004cb5cc3ff82225b13a71a9324a5ea1",
+            "receipts.py": "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5"
+          },
+          "target": "f3d83499c828e8c1654f9b12beaf1011696eddb7d392e62684d4c427119a2fff",
+          "task": {
+            "actions": "all",
+            "algorithm_class": "a4981e42681f8260e1e534a8b1b7424709d7c2e787e94d03a19cf515a4254108",
+            "amount": null,
+            "comparison": "<= 0",
+            "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+            "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+            "extremum": "supremum",
+            "kind": "optimal",
+            "membership": "total",
+            "reference": {
+              "baselines": [],
+              "bound": null,
+              "direction": "maximize",
+              "domain": [
+                "family",
+                []
+              ],
+              "kind": "optimum",
+              "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed"
+            },
+            "reference_id": "c1bb79d65f603385d4646b139821727c20bc520b2c54a3ac97bbd9ecf77cf74c",
+            "schema": "orproof.analysis-report.v1",
+            "scope": "family",
+            "target": 0,
+            "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+            "trust": "lean",
+            "violation": "B - C"
+          }
+        },
+        "goals": [
+          {
+            "dependencies": [],
+            "id": "b8a45c65b64173475a5299175e4e5e929996070d0b9573b02cef89545c3abbdd",
+            "name": "initOK",
+            "path": "/body",
+            "status": "open"
+          },
+          {
+            "dependencies": [],
+            "id": "944b0fefbae52cfd6a0ba5088e8cf801b333bd5b2a3fcc3838a56546067b4b11",
+            "name": "safeOK",
+            "path": "/body/2",
+            "status": "open"
+          },
+          {
+            "dependencies": [],
+            "id": "b613123cbf033cc5e15dde3c3f59664022909d254a1f196bcf20f4de66edca88",
+            "name": "enabledOK",
+            "path": "/body/2/4/0",
+            "status": "open"
+          },
+          {
+            "dependencies": [],
+            "id": "7af600e3c9934cef9d114e38e3655e745155f7c1bf0f4d1b8481af4ab591d79f",
+            "name": "preserveOK",
+            "path": "/body/2/4/1",
+            "status": "open"
+          },
+          {
+            "dependencies": [],
+            "id": "c28058f2a9b1f22ac78acd1fe429458de679ce52d78a3047d62ae625b0e97403",
+            "name": "decreaseOK",
+            "path": "/body/2/3",
+            "status": "open"
+          },
+          {
+            "dependencies": [],
+            "id": "fbe0b6cae22e9ae89c855ac674ac1677ba2a1eac9d7c76e253d471fac84988b8",
+            "name": "exitOK",
+            "path": "/body/3",
+            "status": "open"
+          },
+          {
+            "dependencies": [
+              "initOK",
+              "safeOK",
+              "enabledOK",
+              "preserveOK",
+              "decreaseOK",
+              "exitOK"
+            ],
+            "id": "ef52a8802afa5f38d5215aff10d1517c27c60931c2e57cb1477b6a35d9553aaf",
+            "name": "checkedLoop",
+            "path": "/body",
+            "status": "open"
+          }
+        ],
+        "graph": "31a3986584435b5f222b9e746f42c2989be1b363fb8c71b3ee7c7da7d1d94eb4",
+        "implementation_refinement": "open",
+        "key": "f5f971d137db7888429aedd5622a1fecead716dacdc283e810dcfb3d98c81da3",
+        "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+        "reason": "budget",
+        "root": "checkedLoop",
+        "scores": [
+          {
+            "expression": "5d6bae1301d9f44f8145354e696a902ba2e7bbc0bdb69424c1448f3955a06106",
+            "path": "/body/2/4/0/4",
+            "procedure": "FillCapacity",
+            "reused": false,
+            "status": "checked_by_translator"
+          }
+        ],
+        "status": "unknown",
+        "subject": "2081431079952850f7b2bd0aa35fd1faa66db97ebdc916294d0ab18010a517fe",
+        "translation": "trusted"
+      },
+      "resources": {
+        "elapsed_ns": 64562416,
+        "goals": 7,
+        "interruption": null,
+        "kernel_calls": 0,
+        "modules_remaining": 0,
+        "paths": 1,
+        "peak_worker_bytes": 24506368,
+        "reused": 0,
+        "worker_ns": 63413458
+      },
+      "resumed_from": null,
+      "revision": "8399e2e3cc175970c638ce538b5697dc7dcfa58b3cefb38dc5595252b211796a",
+      "status": "incomplete",
+      "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+      "ticket": {
+        "id": "fdbcf5b3720d1f4efc4f16951a501bfd4c8383cc99d437ed6fa1763590acfbfc",
+        "index": 1,
+        "limits": {
+          "fuel": 100000,
+          "limit": 100000,
+          "memory_bytes": 268435456,
+          "modules": 0,
+          "paths": 1,
+          "wall_ms": 30000
+        },
+        "mode": "audit",
+        "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+        "revision": "8399e2e3cc175970c638ce538b5697dc7dcfa58b3cefb38dc5595252b211796a",
+        "schema": "orproof.resume.v1",
+        "task": "a72ecd6fa937f29d706434caed81980cd198c7ea7a664a172b9f52adefe359f2",
+        "workspace": "c2ce8c36966b6d2d9739105adf514d69a4dad2bf3f95cbe8478001ae91abc18a"
+      },
+      "trust": {
+        "actions": "all",
+        "assumptions": [],
+        "axioms": {},
+        "backend": "lean",
+        "cold_audit": "inconclusive",
+        "dependencies": {
+          "computation": "8301f26b43914421f4ff569d5cb67c768e520aeb0c97711429dbb49db36fb16d",
+          "contract": "23421ee5ed80897800e3646f17944a939c2c2100a8d8ddc22680d1398e6b5951",
+          "program": "c038f15eef98e4e811a1b648c287a3232ac7830c2f615c94318f78e2399e5295",
+          "reference": "c1bb79d65f603385d4646b139821727c20bc520b2c54a3ac97bbd9ecf77cf74c",
+          "workspace": "c2ce8c36966b6d2d9739105adf514d69a4dad2bf3f95cbe8478001ae91abc18a"
+        },
+        "enumeration": "ascending_depth_first",
+        "implementation_refinement": "open",
+        "inputs": [
+          "1464860b2234a616883513668065e7f6d023178f0cbed12cbf5a91af0a171fee"
+        ],
+        "interpreter": "ee9511738ba37b25ba737838f6973aba57908529fee0efde5900ad5c84667a00",
+        "kernel_calls": 0,
+        "problem": "b289d7219eae2b87113d03108edded29bec823d140b5a9e9b67f27e1c62991ed",
+        "reused_from": null,
+        "rule": "orproof.total-loop.v2",
+        "schema": "orproof.check-trust.v1",
+        "seed": null,
+        "toolchain": null,
+        "translation": "trusted"
+      }
+    },
+    "workspace": "c2ce8c36966b6d2d9739105adf514d69a4dad2bf3f95cbe8478001ae91abc18a"
+  },
+  "sources": {
+    "criteria_tests.py": "9525f8f9a300412196f34a99aa120a43dbb18b91de8c7550df16c6fadce8749f",
+    "worker_probe.py": "03dd02b4a6c4c054041e3777be3409a222e2f10a4f513d7b673d08dd882b01fc"
+  },
+  "version": {
+    "baseline": "c9fada7ee0cfd9768b5a5d69497d5c5b2c2c67b44bf9156584b18401652c54cc",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "6721fb4c2e8d14e7c380446e798b727ef2f22f6fb7d90b4645e1dcb403e9b2a9",
+    "inventory": "ca62b8c677eb89c703e41ca8f5f7154fc62337e9cb22f5e47ea942837d7a85d8",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

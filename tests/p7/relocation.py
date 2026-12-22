@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
+CURRENT = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
+GRANT_LOCK_PIN = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
 EXPIRY_PIN = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
 CLOSE_NINE_PIN = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
 RETENTION_PIN = "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
@@ -195,7 +196,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3be444cb98102518656c7e0c3f95ca9b763ace635a1ca5fdd63cc4beecf783f1"
+    "9919cbf83fd519fc40239de05e1fd3f86a42b57fa6911c3da8d56cdcbde2cf90"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2766,8 +2767,40 @@ GRANT_LOCK_EDITS = {
 }
 
 
-def expiry_inventory(files):
+RETENTION_REVIEW_SOURCES = {
+    "checks/acceptance/evidence/e66ab50/controls.json": "f66eaa770c780db17491c712448d21c8aa16f2c5888e8cfcdcaf85a0c49d56fb",
+    "checks/acceptance/evidence/e66ab50/cost.json": "53123325f9ffff2a1cf0a344483a0c9fb41284dd9bf660c449c72e5accce49f7",
+    "checks/acceptance/evidence/e66ab50/portable.json": "c32868130cdd1d20dc266b450624dea9c5721dd74eab63bc0bafba292b60826d",
+    "checks/acceptance/evidence/e66ab50/retention.json": "441df4c5e971234264c80abdb7828c15c460fee5c663dfa958a6824cc3ea810f",
+    "checks/acceptance/evidence/e66ab50/tasks.zip": "b7b257cf57eec929d941b06abe0b74eb64e3fdbfe08612c1cd3d064632110baf",
+    "checks/acceptance/evidence/e66ab50/terms.json": "f913c6f5dc879187debf7669efc456888fcc8d77f82e25bbdb6436648e669c8d",
+    "checks/acceptance/evidence/e66ab50/workers.json": "a3bb7cee28daaa6f8d61cca493d726fe449bb76a494911b1a97cf4fb13fa0802",
+    "checks/retention_candidate.py": "279900cf8af6a691346bc328cf196753dfc56dc9b128845c295d9a41cc5f7903",
+    "checks/retention_controls.py": "22c50528e696124abab4ed5def28573a5ae9144a0015aa01b1e05650086abe8d",
+    "checks/retention_math.py": "08d5362161488d7aea893c263fd8b8433aecca822184c84623f18319a7fb2d2a",
+    "checks/retention_probe.py": "59554a94948833366f0b426748a59db89e93643d4ae8da8a4cd2d6cdf8e81d03",
+    "checks/test_retention_candidate.py": "32d282a1a3074efcbb86df9558afaf99effd9f46a56ed15033907fc7c480e9d6"
+}
+RETENTION_REVIEW_EDITS = {
+    "checks/worker_review.py": [
+        "d9e1e40d58eb01953c3466421c9d233e2d62b4b161ec7438e760309d3ae59b4c",
+        "4d7c106b351cb2c5427e5c21aec818bd7185423f81c7478d86513f065805ff96"
+    ]
+}
+
+
+def grant_lock_inventory(files):
     previous = dict(files)
+    for name, expected in RETENTION_REVIEW_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/retention_review/"+name, "missing or changed retention_review source")
+    for name, (old, current) in RETENTION_REVIEW_EDITS.items():
+        require(previous.get(name) == current, "/retention_review/"+name, "unreviewed retention_review change")
+        previous[name] = old
+    return previous
+
+
+def expiry_inventory(files):
+    previous = grant_lock_inventory(files)
     for name, expected in GRANT_LOCK_SOURCES.items():
         require(previous.pop(name, None) == expected, "/grant_lock/"+name, "missing or changed grant_lock source")
     for name, (old, current) in GRANT_LOCK_EDITS.items():

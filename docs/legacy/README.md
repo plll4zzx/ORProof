@@ -1281,9 +1281,18 @@ python -B -m unittest tests.test_guarded tests.test_live_grant tests.test_backen
 
 ## 128. 在宿主锁内完成交付前的授权检查
 
-[交付前授权检查清单](../../checks/p7.lock.json)保护 940 项。相对[到期检查清单](../../tests/p7/p7-expiry.lock.json)更新[宿主](../../core/guard_state.py)、[受限入口](../../frontends/guarded.py)、[请求测试](../../tests/test_guarded.py)和[暂存测试](../../tests/retention.py)。前两组测试需要 POSIX 文件系统。
+[交付前授权检查清单](../../tests/p7/p7-grant-lock.lock.json)保护 940 项。相对[到期检查清单](../../tests/p7/p7-expiry.lock.json)更新[宿主](../../core/guard_state.py)、[受限入口](../../frontends/guarded.py)、[请求测试](../../tests/test_guarded.py)和[暂存测试](../../tests/retention.py)。前两组测试需要 POSIX 文件系统。
 
 ```powershell
 python -B -m checks.freeze --expect fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437
 python -B -m unittest tests.retention tests.shared_storage tests.test_guarded tests.test_live_grant tests.test_backend_gate tests.test_audit tests.test_m1 tests.test_traceability tests.test_preflight tests.test_p7_relocation checks.test_host_controls checks.test_worker_review
+```
+
+## 129. 复核独立的暂存修复候选
+
+[暂存修复复核清单](../../checks/p7.lock.json)保护 952 项。相对[交付前授权检查清单](../../tests/p7/p7-grant-lock.lock.json)新增[独立导出和回执核对](../../checks/retention_candidate.py)、[宿主采集](../../checks/retention_probe.py)、[工作区复核](../../checks/retention_controls.py)、[证明与资源复核](../../checks/retention_math.py)、[拒绝测试](../../checks/test_retention_candidate.py)和 7 份[新候选记录](../../checks/acceptance/evidence/e66ab50)。[工作进程复核](../../checks/worker_review.py)在各自版本核对登记项后复用同一计算过程。原历史台账与独立候选清单均不改动。
+
+```powershell
+python -B -m checks.freeze --expect 9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945
+python -B -m unittest checks.test_retention_candidate checks.test_worker_review checks.test_frozen_terms checks.test_frozen_cost checks.test_close_business checks.test_host_controls tests.test_cost_review tests.test_traceability tests.test_m1 tests.test_preflight tests.test_audit tests.test_p7_relocation
 ```

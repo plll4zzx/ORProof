@@ -1,0 +1,57 @@
+{
+  "acceptance": "open",
+  "collector": "59554a94948833366f0b426748a59db89e93643d4ae8da8a4cd2d6cdf8e81d03",
+  "impact": {
+    "calls": 0,
+    "cleared": true,
+    "fields": [
+      "case",
+      "cleared_ns",
+      "grant",
+      "incident",
+      "restored",
+      "schema",
+      "state",
+      "withdrawn_ns"
+    ],
+    "files": 0,
+    "first": "case",
+    "permissions": 384,
+    "reads": [
+      1,
+      0
+    ],
+    "restored": "policy",
+    "status": "withheld",
+    "withdrawn": true
+  },
+  "incidents": [],
+  "ran": 11,
+  "runtime": {
+    "machine": "aarch64",
+    "python": "3.12.3",
+    "system": "Linux"
+  },
+  "schema": "orproof.retention-observations.v1",
+  "tests": {
+    "tests.guarded_linux.LinuxGuard.test_guard_state_is_private_and_fail_closed": "passed",
+    "tests.guarded_linux.LinuxGuard.test_host_interruption_and_exclusion": "passed",
+    "tests.retention.Retention.test_crash_reclaims_before_reset_and_late_restore": "passed",
+    "tests.retention.Retention.test_erase_failure_keeps_stop_record_and_refuses_early_reset": "passed",
+    "tests.retention.Retention.test_explicit_withdrawal_affects_all_receipts_and_prevents_replay": "passed",
+    "tests.retention.Retention.test_final_authorization_still_holds_host_lock": "passed",
+    "tests.retention.Retention.test_inflight_revocation_survives_policy_rollback": "passed",
+    "tests.retention.Retention.test_interrupted_withdrawal_reaches_every_affected_record": "passed",
+    "tests.retention.Retention.test_unowned_tree_link_or_corrupt_log_fails_closed": "passed",
+    "tests.retention.Retention.test_withdrawal_during_final_cleanup": "passed",
+    "tests.retention_linux.HostInspection.test_deadline_and_backup_restore_without_new_work": "passed"
+  },
+  "verifier": "substituted",
+  "version": {
+    "baseline": "c9fada7ee0cfd9768b5a5d69497d5c5b2c2c67b44bf9156584b18401652c54cc",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "6721fb4c2e8d14e7c380446e798b727ef2f22f6fb7d90b4645e1dcb403e9b2a9",
+    "inventory": "ca62b8c677eb89c703e41ca8f5f7154fc62337e9cb22f5e47ea942837d7a85d8",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

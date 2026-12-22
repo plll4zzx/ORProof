@@ -132,6 +132,7 @@ def repair(root, data):
             for a in backend["axioms"].values()),"unapproved axioms")
     return [len(files),len(backend["axioms"]),cold["resources"]["kernel_calls"]]
 
+
 def assess(data, report):
     same(report["review_sha256"],PRIOR,"previous review")
     same(data["version"],report["binding"]["version"],"candidate version")
@@ -142,12 +143,17 @@ def assess(data, report):
     tests = dict(data["registered"],schema="orproof.criteria-tests.v1",checker=data["sources"]["criteria_tests.py"],
                  acceptance="open",commit=report["binding"]["commit"])
     criteria_tests.verify(tests,report["binding"],registry,ITEMS)
-    result = tests["result"]
+    with candidate.checkout(migration.CLIENT_FIX) as root:
+        return check_workers(root,data)
+
+
+def check_workers(root, data):
+    """Reconstruct observations after checking the registry for this specific checkout."""
+    result = data["registered"]["result"]
     same([result["ran"],result["runtime"]["system"],result["runtime"]["machine"]],[21,"Linux","aarch64"],"platform")
     a,r = data["allocation"],data["repair"]
-    with candidate.checkout(migration.CLIENT_FIX) as root:
-        bounds = allocation(root,a)
-        audited = repair(root,r)
+    bounds = allocation(root,a)
+    audited = repair(root,r)
     paused,after = r["paused"],r["after"]
     rows = {
         "R34": ("核对两个协同来源、质量停止和流量证据重放，按原约束枚举两组分配",
