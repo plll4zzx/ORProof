@@ -1716,7 +1716,7 @@ Table 147-1. 340 组输入中搜索与表格选择不同最优点的次数。
 
 ## 148. 核对表格程序的执行成本
 
-[表格执行成本清单](../../checks/p7.lock.json)保护 1068 项。相对[精确算法对照清单](../../tests/p7/p7-exact-comparison.lock.json)新增 [Lean 计费规则](../../formal/ORProof/TableWork.lean)和[定理生成器](../../formal/table_work.py)，修改监测器、联合定理、对照入口和测试。保留原清单，按六项差异反推上版标识。
+[表格执行成本清单](../../tests/p7/p7-table-work.lock.json)保护 1068 项。相对[精确算法对照清单](../../tests/p7/p7-exact-comparison.lock.json)新增 [Lean 计费规则](../../formal/ORProof/TableWork.lean)和[定理生成器](../../formal/table_work.py)，修改监测器、联合定理、对照入口和测试。保留原清单，按六项差异反推上版标识。
 
 ```powershell
 python -B -m checks.freeze --expect 743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965
@@ -1730,3 +1730,33 @@ python -B -m unittest tests.test_exact_comparison tests.test_monitor tests.test_
 **失败与拒绝。** 开发中单位收益的归纳步因化简顺序丢失可改写的子项，改为先代入归纳假设。对空输入把回溯写入事件编号从 22 换为 21，实例未触发该分支，`Observed.checked` 仍通过，`Observed.recoveryWork` 未能证明，审计拒绝整份模块。回归另检查虚报阶段、步数、写入、循环和最坏步数。命令行拒绝旧清单、占用路径、任务颠倒、契约不同、重放对象替换、未匹配策略及把上界改为 369 后重算摘要的报告。目标报告均未被覆盖。
 
 **同版回归。** 七组分别通过 18、28、25、116、7、7、7 项，共 208 项。历史清单仅在测试进程中设置 `core.autocrlf=true`。沿用第 140.1 节原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复核 52 次执行及 B03 对照。源码标识为 `aa471f11e2d9da14eb6dc913907c75609a39613efd979c08f40b39b33ce1a510`，创建与重放均得到 `cf496d80b3d01b070890d570733bee3ce9232273d95c1f20e39eeb1a05093801`，状态为 `observations_match`。未执行原 Windows 环境严格重放及 S17，M1 和 M2 仍待正式验收。
+
+## 149. 核对邻域修订与早停
+
+[邻域修订清单](../../checks/p7.lock.json)保护 1073 项。相对[表格执行成本清单](../../tests/p7/p7-table-work.lock.json)新增[通用证明](../../formal/ORProof/Neighborhood.lean)、[证明生成器](../../formal/neighborhood.py)、[核验入口](../../frontends/neighborhood_revisions.py)、[修订计划](../../examples/search/neighborhood-edits.json)和[测试](../../tests/test_neighborhood_revisions.py)。修改增量模块的动作范围标识和冷启动对照入口。保留旧清单，按七项差异反推上版标识。
+
+```powershell
+python -B -m checks.freeze --expect 908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49
+python -B -m unittest tests.test_neighborhood_revisions tests.test_descent tests.test_two_opt tests.test_regions tests.test_traceability tests.test_p7_relocation tests.test_contracts tests.test_analysis tests.test_family_revisions tests.test_family_cost tests.test_stack_refinement tests.test_prefix_comparison tests.test_m1 tests.test_m2 tests.test_expected tests.test_audit tests.test_program tests.test_guarded tests.retention checks.test_frozen_terms tests.test_box_exchange tests.test_task_cost tests.test_local_proofs tests.test_run_correspondence tests.test_vector_fold tests.test_loop_frames
+```
+
+**六版修订。** 按[命令](../guides/commands.md#2181-核对邻域修订与早停)创建和重放，摘要均为 `8a4244d2b1de3de204047a2406da5f3712abdb48b10ff331f5ab42cebdd26dc4`。逐版重新读取原始文件，核对父版本、全部声明审计和模块复用记录。另按路线首尾相接直接核价，对照每个中心、候选、选择和检查次数。
+
+Table 149-1. 各版声明及相对直接父版的变化。
+
+| 版本 | 全部声明 | 复用 | 同名重验 | 新增 | 移除 |
+| --- | --- | --- | --- | --- | --- |
+| 原始 | 46 | 0 | 0 | 46 | 0 |
+| 预算 7 | 46 | 36 | 10 | 0 | 0 |
+| 预算 15 | 54 | 36 | 10 | 8 | 0 |
+| 重排 | 54 | 22 | 32 | 0 | 0 |
+| 删除并重排 | 48 | 22 | 26 | 0 | 6 |
+| 预算 1 | 42 | 32 | 6 | 4 | 10 |
+
+**独立核价。** 回归用四城有向图的 6 个起点固定排列、5 种有序子集和 7 档预算，检查 210 组。另以种子 3410 生成四、五、六城的有向距离和初始路线。四城和五城分别遍历 5、326 种有序子集，六城抽取 80 次。每组检查零预算、一次检查、整轮、整轮加一、两轮和 100000 次检查，合计 2466 次，包含小邻域的重复预算。其中 238 次在修订邻域内结束，独立核价发现原邻域仍有改进，原契约均保留待证。示例第五版另在 Lean 中证明原邻域局优为假。
+
+**失败与拒绝。** 开发时局部递归名和保留字导致编译失败。首轮末轮日志和改进见证的改写没有匹配策略别名，改为显式代入扫描等式。回归分别拒绝改变中心、费用、末轮次序、总量、未查集合、改进见证和并列选择。命令行拒绝旧清单、已用路径、缺计划、重复动作、恢复已删动作、原件摘要错误、改动输入字节、布尔预算和伪造原局优并重算摘要的报告。未覆盖目标文件。
+
+**共用入口。** 按[程序族修订命令](../guides/commands.md#2657-核对程序族的增量证明)重新创建并重放两组四版程序。标量程序摘要为 `7f8bf53656c309caad6bd2346ee0485f2057ab356f5a85fa2687a693fa87d02f`，向量程序摘要为 `a9ac5e3e3639af5a880b5806743e167cb7f0733f6bb5660b343994ddb97d07f5`。分别重新计算父版本、声明审计和报告摘要。向量换评分复用 32 个声明，永久删动作和替换算法重验全部 62 个声明。标量程序三次替换均重验 21 个声明。
+
+**同版回归。** 六组分别通过 6、68、16、9、79、17 项，共 195 项。历史清单核对只在测试进程设置 `core.autocrlf=true`。[跨环境复核](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)沿用第 140.1 节原始摘要。完整源码标识为 `97554b3f93ab292cf157d5e3ad319cbb5d6ebdb2782acb7d3388b86061097520`。创建和重放均得到 `18c3be371663159538f7a633d4ab15f6aff6dbece2eeae00e9e9703bd851ebf0`，52 次执行和 B03 对照为 `observations_match`。未执行原 Windows 环境严格重放及 S17。M1 与 M2 均待正式验收。

@@ -73,40 +73,47 @@ def collect(raw, submitted, baseline, work):
     return dict(binding=binding, revisions=rows), reuse
 
 
-def cold():
+def cold(collect_fn=collect):
     request = REPORT.parse(REPORT.text(sys.stdin.buffer.read(REPORT.size+1), "/request"), "/request")
-    snapshot, _ = collect(request["task"], request["candidate"], request["baseline"], None)
+    snapshot, _ = collect_fn(request["task"], request["candidate"], request["baseline"], None)
     sys.stdout.buffer.write(REPORT.encode(snapshot, "/cold"))
 
 
-def independent(raw, submitted, baseline):
+def independent(raw, submitted, baseline, *, neighborhood=False):
     data = REPORT.encode(dict(task=raw, candidate=submitted, baseline=baseline), "/request")
-    run = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c",
-                          "from frontends.family_revisions import cold; cold()"],
+    script = "from frontends.family_revisions import cold; cold()"
+    if neighborhood:
+        script = ("from frontends.family_revisions import cold; "
+                  "from frontends.neighborhood_revisions import collect; cold(collect)")
+    run = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", script],
                          cwd=ROOT, input=data, capture_output=True, timeout=1800)
     require(run.returncode == 0, "E_EVIDENCE", "/cold", "independent Lean pass", "failed")
     return REPORT.parse(REPORT.text(run.stdout, "/cold"), "/cold")
 
 
-def review(raw, submitted, baseline, *, saved=None, expected=None):
+def review_chain(schema, collect_fn, rebuild, raw, submitted, baseline, *, saved=None, expected=None):
     if expected is not None:
-        require(type(saved) is dict and saved.get("schema") == SCHEMA and identity(SCHEMA, saved) == expected
+        require(type(saved) is dict and saved.get("schema") == schema and identity(schema, saved) == expected
                 and type(saved.get("binding")) is dict
                 and all(saved["binding"].get(k) == v for k,v in scope_proof.binding(raw,submitted,baseline).items()),
                 "E_EVIDENCE", "/report", "original inputs and retained digest", "mismatch")
     scope_proof.check_baseline(freeze.verify, baseline)
     with tempfile.TemporaryDirectory(dir=kernel.ROOT/".lake") as folder:
-        snapshot, delta = collect(raw, submitted, baseline, Path(folder))
+        snapshot, delta = collect_fn(raw, submitted, baseline, Path(folder))
     # Delete every incremental module before the fresh interpreter reads the sources.
     encoded = REPORT.encode(snapshot, "/warm")
-    require(encoded == REPORT.encode(independent(raw, submitted, baseline), "/cold"),
+    require(encoded == REPORT.encode(rebuild(raw, submitted, baseline), "/cold"),
             "E_EVIDENCE", "/cold", "identical bindings, graph, audits, conclusions and runs", "mismatch")
     scope_proof.check_baseline(freeze.verify, baseline)
-    result = dict(schema=SCHEMA, **snapshot, changes=delta, cold="identical_single_file",
+    result = dict(schema=schema, **snapshot, changes=delta, cold="identical_single_file",
                   origin="submitted", acceptance="open", publication="withheld")
-    digest = identity(SCHEMA, result)
+    digest = identity(schema, result)
     require(expected is None or expected == digest, "E_EVIDENCE", "/report", "identical reconstruction", "changed")
     return result, digest
+
+
+def review(raw, submitted, baseline, *, saved=None, expected=None):
+    return review_chain(SCHEMA, collect, independent, raw, submitted, baseline, saved=saved, expected=expected)
 
 
 def summarize(result):

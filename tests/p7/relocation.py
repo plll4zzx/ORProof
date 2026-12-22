@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
+CURRENT = "908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49"
+TABLE_WORK_PIN = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
 EXACT_COMPARISON_PIN = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
 FAMILY_REVISIONS_PIN = "6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf"
 STACK_REFINEMENT_PIN = "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
@@ -215,7 +216,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "7a8ae2d4ae27a1f317978269585f3c4c0ab77d5845aff3a0fec8fcecdb123b20"
+    "cee61a69820a550dfcbdc1de19d865d049c97549decb283973a785c3939d3947"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3167,8 +3168,37 @@ TABLE_WORK_EDITS = {
 }
 
 
-def exact_comparison_inventory(files):
+NEIGHBORHOOD_REVISIONS_SOURCES = {
+    "examples/search/neighborhood-edits.json": "b25183e0abf13de5016df051edf638620c5f2bd1b7672e89a3cdd0c94c164a92",
+    "formal/ORProof/Neighborhood.lean": "8e9cdabf7ee8535c12570763262b862bc6eb591cad36fcdadb551694e6b2de1d",
+    "formal/neighborhood.py": "8275f488ca6e02a15e72f79b7c725bdf4321fcb77980586df1f46fd979b5d8ce",
+    "frontends/neighborhood_revisions.py": "df4dd10af5ec1e6948b49b1dfb7fd7176def628a611cfd4cfe79bbd2ffeda490",
+    "tests/test_neighborhood_revisions.py": "6a7e0866c4fbc1bd6e6ab46189e2a0032db8ffa93c5fe14f26867f646e4af0f7"
+}
+NEIGHBORHOOD_REVISIONS_EDITS = {
+    "formal/family_parts.py": [
+        "53e77d504b2f6dd33c2e93a9028cd071ed43e1708f90eb48f729b0d5014d428b",
+        "ee81e57b5fab6747a5205fc0fc007fff62fde35aed4221042bcffa1659f65f0e"
+    ],
+    "frontends/family_revisions.py": [
+        "12c66b6a6d46789370cd5840a6105f99b85acd95a57dc423fb83fd4d6a4f3ae8",
+        "09c003dfc52e2e03f26b1c407ecb36dd99cc6d921ba6f5eee07dcab76744029c"
+    ]
+}
+
+
+def table_work_inventory(files):
     previous = dict(files)
+    for name, expected in NEIGHBORHOOD_REVISIONS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/neighborhood_revisions/"+name, "missing or changed neighborhood_revisions source")
+    for name, (old, current) in NEIGHBORHOOD_REVISIONS_EDITS.items():
+        require(previous.get(name) == current, "/neighborhood_revisions/"+name, "unreviewed neighborhood_revisions change")
+        previous[name] = old
+    return previous
+
+
+def exact_comparison_inventory(files):
+    previous = table_work_inventory(files)
     for name, expected in TABLE_WORK_SOURCES.items():
         require(previous.pop(name, None) == expected, "/table_work/"+name, "missing or changed table_work source")
     for name, (old, current) in TABLE_WORK_EDITS.items():

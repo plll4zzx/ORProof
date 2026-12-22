@@ -65,8 +65,8 @@ class Session:
                           str(path.with_suffix(".olean")), str(path), module_dir=self.work)
         return (*kernel.audit_result(run.returncode, run.stdout, names), run.stdout)
 
-    def audit(self, parts, code, names, task, version):
-        scope = identity("family-scope.v1", dict(binding=self.binding, task=task, actions="all",
+    def audit(self, parts, code, names, task, version, *, actions="all"):
+        scope = identity("family-scope.v1", dict(binding=self.binding, task=task, actions=actions,
                          toolchain=version, policy=sorted(kernel.APPROVED_AXIOMS)))
         modules = list(parts.modules(code, names, scope))
         self.graph, self.reused = [node for node, _ in modules], []
