@@ -1,0 +1,41 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/center/problem.json",
+      "sha256": "4370b981b556934ee375427d7c3d7ec9e8f7ff3d99f9363345f44f90c8b37367"
+    },
+    "instance": {
+      "path": "examples/p7/center/window.json",
+      "sha256": "fbece7cc6b40d5904f992820aeb96e50a88cecfd7a7b513442045a54697119ee"
+    },
+    "contract": {
+      "path": "examples/contracts/family_optimal.json",
+      "sha256": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830"
+    },
+    "analysis": {
+      "path": "examples/p7/center/analysis.json",
+      "sha256": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7"
+    },
+    "program": {
+      "path": "examples/p7/center/center.orp",
+      "sha256": "d529af46e9ed9e15be634bdd88c5b28e89235954576e2a90a6db20ab85b503ac"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "a": "period",
+      "b": "period"
+    },
+    "decisions": {
+      "x": "period"
+    },
+    "objective": "period"
+  },
+  "editable": [],
+  "transforms": []
+}

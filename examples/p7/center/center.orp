@@ -1,0 +1,7 @@
+program v1
+
+algorithm Balance() implements host
+  state center = 0
+  while center < min(96, a + b - center) invariant 0 <= center invariant 2 * center <= max(0, a + b + 1) decreases 96 - center
+    update center = center + 1
+  return x = center
