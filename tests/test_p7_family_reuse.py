@@ -1,9 +1,12 @@
 """Public regressions for replacing a procedure and restricting a live action set."""
 from itertools import product
+import json
 from unittest import TestCase
 
 from core.math import load
 from core.program import run
+from formal import kernel
+from formal.local_proofs import LocalSession, environment
 from frontends import family_evidence, task
 from tests.p7.unweighted import PIN, ROOT
 
@@ -86,3 +89,57 @@ class ReuseExamples(TestCase):
         self.assertTrue(set(last["failed_declarations"]) <= set(delta["declarations"]["rechecked"]))
         self.assertEqual(set(delta["theorems"][first["theorem"]]["removed"]),
                          set(first["dependencies"][first["theorem"]]))
+        self.assertEqual(len(delta["local"]["reused"]), 3)
+        self.assertEqual(len(delta["local"]["rechecked"]), 7)
+        failed = [g["kind"] for g in last["goals"].values() if any(
+            leaf["status"] == "open" for leaf in g["local"])]
+        self.assertEqual(failed, ["progress_or_fallback"])
+
+    def test_repricing_reuses_universal_successors_and_checks_new_score_reads(self):
+        example = EXAMPLES/"cover"
+        result, _ = family_evidence.review(read(example/"task.json"), read(example/"reprice.json"),
+                                           PIN, "CoverFamily.json", COVER, shared=11)
+        self.assertEqual(result["cold"], "identical_single_file")
+        self.assertEqual([r["status"] for r in result["revisions"]], ["proved"]*4)
+        work = [r["local"] for r in result["reuse"]]
+        self.assertEqual([len(w["reused"]) for w in work], [0,9,9,9])
+        self.assertEqual([len(w["rechecked"]) for w in work], [10,1,1,2])
+        for r,w in zip(result["revisions"],work,strict=True):
+            leaves = {leaf["site"]:leaf for g in r["goals"].values() for leaf in g["local"]}
+            self.assertTrue(all(leaf["status"] == "proved" for leaf in leaves.values()))
+            self.assertEqual(set(leaves), set(w["reused"]+w["rechecked"]))
+            self.assertTrue(all(m["status"] == "accepted" for m in w["modules"]))
+        self.assertEqual({s.split("#")[1].split("@")[0] for s in work[-1]["rechecked"]},
+                         {"selector_membership","score_domain"})
+
+    def test_array_bound_and_disjointness_must_be_proved(self):
+        env = environment(kernel.build(kernel.ROOT))
+        example = EXAMPLES/"cover"
+        for target, failure in (("selected[right[edge]] = 2","preserve"),
+                                ("selected[left[edge] + 0] = 1","disjoint_writes")):
+            manifest = load(example/"task.json")
+            _, docs = family_evidence.snapshot(manifest, [])
+            docs["program"] = docs["program"].replace("selected[right[edge]] = 1",target)
+            manifest["imports"]["program"]["sha256"] = kernel.digest(docs["program"])
+            current = task.compile_task(None,manifest,documents=docs)
+            report = LocalSession(cold=True).check(current,env)
+            self.assertIn(failure, [g["kind"] for g in report["goals"] if g["status"] == "open"])
+
+    def test_fixed_selector_remains_a_dependency_of_every_chosen_path(self):
+        example = EXAMPLES/"cover"
+        manifest = load(example/"task.json")
+        _, docs = family_evidence.snapshot(manifest, [])
+        docs["contract"] = json.dumps(dict(json.loads(docs["contract"]), actions="fixed"))
+        manifest["imports"]["contract"]["sha256"] = kernel.digest(docs["contract"])
+        base = task.compile_task(None,manifest,documents=docs)
+        price = load(example/"reprice.json")[0]
+        changed = base.revise(dict(price, task=base.task_ref, base=base.id))
+        env = environment(kernel.build(kernel.ROOT))
+        session = LocalSession()
+        def goals(c):
+            return {g["kind"]:g for g in session.check(c,env)["goals"]}
+        left, right = goals(base), goals(changed)
+        self.assertEqual(left["progress_or_fallback"]["key"],right["progress_or_fallback"]["key"])
+        for kind in ("selector_membership","definedness","disjoint_writes","preserve","rank_decrease"):
+            self.assertNotEqual(left[kind]["key"],right[kind]["key"])
+            self.assertIn("ORProof.LocalRange.First",right[kind]["proposition"])
