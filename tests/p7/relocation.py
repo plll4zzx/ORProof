@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
+CURRENT = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
+CLOSE_NINE_PIN = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
 RETENTION_PIN = "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
 CLOSE_EIGHT_PIN = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
 CLOSE_SEVEN_PIN = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
@@ -193,7 +194,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "1e2e0c230b757b21158cd5d93f6f9d9c4864b8f82aef24c5c3d0a2ea3af56f99"
+    "b976928fa240c2b251df35cbaebd01bfab33b392eb3386f4395312a6a73fdfcd"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2737,8 +2738,24 @@ CLOSE_NINE_SOURCES = {
 CLOSE_NINE_EDITS = {}
 
 
-def retention_inventory(files):
+EXPIRY_SOURCES = {
+    "tests/retention_linux.py": "e5c1eabb412c106ee81f1a157f55ac5817d827e93d9a0a03984ee9da2d301efd"
+}
+EXPIRY_EDITS = {}
+
+
+def close_nine_inventory(files):
     previous = dict(files)
+    for name, expected in EXPIRY_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/expiry/"+name, "missing or changed expiry source")
+    for name, (old, current) in EXPIRY_EDITS.items():
+        require(previous.get(name) == current, "/expiry/"+name, "unreviewed expiry change")
+        previous[name] = old
+    return previous
+
+
+def retention_inventory(files):
+    previous = close_nine_inventory(files)
     for name, expected in CLOSE_NINE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/close_nine/"+name, "missing or changed close_nine source")
     for name, (old, current) in CLOSE_NINE_EDITS.items():

@@ -41,6 +41,8 @@ Linux ARM64 上在原预算下运行该候选的 21 个登记用例，全部通�
 
 macOS 测试使用真实文件和锁，替换了平台判断与核验器。开发提交 `18d3e97` 在 Linux ARM64 上另有 21 项宿主测试通过，包括独占、进程退出和停机恢复。核验器隔离配置要求 Linux x86-64。该入口、无人值守时的到期清理和外部备份恢复仍未验证。需另行登记候选并完整重验，冻结台账保持第八轮结果。
 
+**S25 到期与恢复演练。** [到期检查清单](legacy/README.md#127-核对授权到期和备份恢复)下，Linux ARM64 上 22 项宿主测试、macOS 上 51 项相关回归通过。在[独立子进程测试](../tests/retention_linux.py)中，宿主检查在授权到期前清除了 6 份输入、2 份票据和 1 份派生文件。恢复已登记目录后，过期请求被拒，下一次宿主检查清除恢复副本。两条撤回记录均保留，原停机状态未解除。演练保留了当前宿主元数据，不覆盖部署时的自动调度、外部备份或元数据回滚。冻结版 S25 仍待验。
+
 **M1 收尾第八轮。** 按[进程采样复核](guides/commands.md#26424-复核宿主和子进程采样)重建台账，**127 项通过、1 项不适用、5 项待验、7 项失败**。整体仍为 `FAILED`。Q04 在冻结实例范围内通过。S17 继续暂停，S25、S32、R44 和基线仍待验，失败与不适用项同第七轮。
 
 [第八轮记录](../checks/acceptance/evidence/bcee359/close-08/cost.json)在沙箱内逐层采集本次核验进程。五对执行与证明摘要一致，含一对反例。1,432 次有效采样中有 1,335 次在核验阶段观察到 Lean，另有 15 次漏采。下表只列两次编辑后的复核，每行有两次有限比较、一次证明枚举和零次外部求解。RSS 为单次扫描中宿主与后代之和的最大值，存在短峰遗漏与共享页重复计数。单次测量不用于推断普遍加速。
@@ -962,7 +964,7 @@ Table 5-1-5. 数据安全与隐私。
 | S22 | 数据隔离 | M3 | [test_project_actor_paths_and_evidence_are_disjoint](../tests/test_live_grant.py)、[test_no_fallback_and_no_aliases](../tests/shared_storage.py) | 合成共享目录已测，待核对原生隔离、私有缓存与授权主体 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
 | S24 | 日志最小化 | M1 | [test_json_repair_check_undo_restart](../tests/test_branch_agent.py)、[test_task_rejections_hide_input_paths_and_fields](../tests/test_wire.py)、[test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | [复核记录](../checks/acceptance/evidence/bcee359/review.zip)。普通工作区和任务入口的拒绝诊断已复测，待核对宿主保管及导出行为 | 通过 |
-| S25 | 保留与删除 | M5 | [test_crash_reclaims_before_reset_and_late_restore](../tests/retention.py)、[test_explicit_withdrawal_affects_all_receipts_and_prevents_replay](../tests/retention.py) | 开发版已测中断回收与撤回，待核对到期清理、外部备份和新候选 | 待验收 |
+| S25 | 保留与删除 | M5 | [test_crash_reclaims_before_reset_and_late_restore](../tests/retention.py)、[test_explicit_withdrawal_affects_all_receipts_and_prevents_replay](../tests/retention.py) | 开发版已测中断回收、撤回及[到期演练](../tests/retention_linux.py)，待核对部署与新候选 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
 

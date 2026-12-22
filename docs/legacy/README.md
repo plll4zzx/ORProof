@@ -1263,9 +1263,18 @@ python -B -m unittest tests.retention tests.shared_storage tests.test_guarded te
 
 ## 126. 复核冻结候选的工作进程
 
-[第九轮收尾清单](../../checks/p7.lock.json)保护 939 项。相对[暂存回收清单](../../tests/p7/p7-retention.lock.json)增加[工作进程采集](../../checks/worker_probe.py)、[独立复核](../../checks/worker_review.py)、[拒绝测试](../../checks/test_worker_review.py)和[本次记录](../../checks/acceptance/evidence/bcee359/close-09/workers.json)。冻结候选和前次失败记录不变。暂存及共享目录测试需要 POSIX 环境。
+[第九轮收尾清单](../../tests/p7/p7-close-nine.lock.json)保护 939 项。相对[暂存回收清单](../../tests/p7/p7-retention.lock.json)增加[工作进程采集](../../checks/worker_probe.py)、[独立复核](../../checks/worker_review.py)、[拒绝测试](../../checks/test_worker_review.py)和[本次记录](../../checks/acceptance/evidence/bcee359/close-09/workers.json)。冻结候选和前次失败记录不变。暂存及共享目录测试需要 POSIX 环境。
 
 ```powershell
 python -B -m checks.freeze --expect dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286
 python -B -m unittest checks.test_worker_review checks.test_frozen_terms checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit tests.test_cost_review checks.test_frozen_cost checks.test_host_controls tests.retention tests.shared_storage tests.test_guarded tests.test_live_grant tests.test_backend_gate
+```
+
+## 127. 核对授权到期和备份恢复
+
+[到期检查清单](../../checks/p7.lock.json)保护 940 项。相对[第九轮收尾清单](../../tests/p7/p7-close-nine.lock.json)新增[到期与恢复测试](../../tests/retention_linux.py)。该项须另按[受限核验指南](../guides/commands.md#263-在受限环境中核验实例)在 Linux 上运行。以下命令核对迁移和相关回归。
+
+```powershell
+python -B -m checks.freeze --expect 5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd
+python -B -m unittest tests.test_guarded tests.test_live_grant tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight checks.test_worker_review
 ```
