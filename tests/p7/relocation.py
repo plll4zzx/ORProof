@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
+CURRENT = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
+RETENTION_PIN = "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
 CLOSE_EIGHT_PIN = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
 CLOSE_SEVEN_PIN = "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
 CLOSE_SIX_PIN = "43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650"
@@ -192,7 +193,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "650248c70271d389165e8fe46dca4f7d05bce4f597846f12df2de931b92edab3"
+    "1e2e0c230b757b21158cd5d93f6f9d9c4864b8f82aef24c5c3d0a2ea3af56f99"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2727,8 +2728,27 @@ RETENTION_EDITS = {
 }
 
 
-def close_eight_inventory(files):
+CLOSE_NINE_SOURCES = {
+    "checks/acceptance/evidence/bcee359/close-09/workers.json": "24def3424b2c1bd56a965c55bfc06866d99d568a73bce58421764b04bd97dc57",
+    "checks/test_worker_review.py": "0451b5a24c07ecaea56403d24a368e28badca9b02483f967f2e4d0a9d965853b",
+    "checks/worker_probe.py": "03dd02b4a6c4c054041e3777be3409a222e2f10a4f513d7b673d08dd882b01fc",
+    "checks/worker_review.py": "d9e1e40d58eb01953c3466421c9d233e2d62b4b161ec7438e760309d3ae59b4c"
+}
+CLOSE_NINE_EDITS = {}
+
+
+def retention_inventory(files):
     previous = dict(files)
+    for name, expected in CLOSE_NINE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/close_nine/"+name, "missing or changed close_nine source")
+    for name, (old, current) in CLOSE_NINE_EDITS.items():
+        require(previous.get(name) == current, "/close_nine/"+name, "unreviewed close_nine change")
+        previous[name] = old
+    return previous
+
+
+def close_eight_inventory(files):
+    previous = retention_inventory(files)
     for name, expected in RETENTION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/retention/"+name, "missing or changed retention source")
     for name, (old, current) in RETENTION_EDITS.items():

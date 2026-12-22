@@ -52,6 +52,7 @@
     "checks/acceptance/evidence/bcee359/close-06/terms.json": "8e40512d4250d83d4e9075d23c92f829ecda66d77a889724e8bf1141f359d70a",
     "checks/acceptance/evidence/bcee359/close-07/cost-incomplete.json": "999656b211fe008addb3fcb0c2134e5ce16c7503079de898871e718d9fffc9eb",
     "checks/acceptance/evidence/bcee359/close-08/cost.json": "efaeba031a51aeb4036eb2e4b601fa36e79d3bfdabf926c52e8156cc6060d7a8",
+    "checks/acceptance/evidence/bcee359/close-09/workers.json": "24def3424b2c1bd56a965c55bfc06866d99d568a73bce58421764b04bd97dc57",
     "checks/acceptance/evidence/bcee359/combine.json": "548741b16cac6ee06e002aa6a65b08b3d5585658d99ad34281eb83ecfa459e05",
     "checks/acceptance/evidence/bcee359/inputs.json": "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a",
     "checks/acceptance/evidence/bcee359/joint.json": "71c092d027089ea81e27bf125fe6afbb0b6774cc0ab99f93bec0f0af1944f04d",
@@ -169,6 +170,7 @@
     "checks/test_synthesis_review.py": "cb7bd4517bef61ce2241ed73ce0328c29034eca4c6cf702bdb375b771fd75cee",
     "checks/test_theorem_review.py": "e66c25eaa9f8633500a7de7e2fd0d17f318fbcebf33df240e16e4d110a0697c2",
     "checks/test_trial_controls.py": "1e397dc0625df62813d5729c63c0df1cea99034563c5f15e4900d45f9f81cc86",
+    "checks/test_worker_review.py": "0451b5a24c07ecaea56403d24a368e28badca9b02483f967f2e4d0a9d965853b",
     "checks/theorem_observations.py": "2525de392016da40f8e1d88303e85264dbdca0cf0103e0044d77108f9ab9ff89",
     "checks/theorem_replay.py": "bb6b0eca72081f43c7004e75d7c42b1210234a6f47486d862a6ad5d0f107d992",
     "checks/theorem_review.py": "f940c494ee2a3ecca9b2e15afc0c1ed768b4bea22f696b0a6b24e0d9aaf051b1",
@@ -177,6 +179,8 @@
     "checks/trial_controls.py": "11398997e9f76284985cac5b34f6ad011fbab7e2edf5cf59a9ef0caf256a5019",
     "checks/trial_controls_probe.py": "7f9b5ba3197a73886166af17bf3e67fac07e057c3fd935e950a37ccaf6691e38",
     "checks/vector_order.py": "df4b3d3128ae3adbfafd2e179ae9dfb5f0b4a40fe29bcf65cf5ba7db2861c167",
+    "checks/worker_probe.py": "03dd02b4a6c4c054041e3777be3409a222e2f10a4f513d7b673d08dd882b01fc",
+    "checks/worker_review.py": "d9e1e40d58eb01953c3466421c9d233e2d62b4b161ec7438e760309d3ae59b4c",
     "core/__init__.py": "55f687d0157768775d3bbee778df9c6377769e8d670f3c7b9427efa303cd7d37",
     "core/admission.py": "398230fe562578f6a1623bf892f780ea50d68858df8d75f57f7c69b760be32ea",
     "core/agent.py": "07774cd95da66a3b574d19d3d5758c33fdc06275641c5aeec6736704c3b2ccab",
@@ -936,6 +940,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c",
+  "id": "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286",
   "schema": "orproof.freeze.v1"
 }

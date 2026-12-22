@@ -1254,9 +1254,18 @@ python -B -m unittest checks.test_frozen_cost tests.test_cost_review tests.test_
 
 ## 125. 回收受限核验的暂存副本
 
-[暂存回收清单](../../checks/p7.lock.json)保护 935 项。相对[第八轮收尾清单](../../tests/p7/p7-close-eight.lock.json)修改[宿主状态](../../core/guard_state.py)、[受限入口](../../frontends/guarded.py)和[入口测试](../../tests/test_guarded.py)，增加[暂存回收测试](../../tests/retention.py)。本次迁移仅覆盖开发版。以下命令中的前两组文件操作测试需在 POSIX 上运行，Linux 核验器由测试替身代替。
+[暂存回收清单](../../tests/p7/p7-retention.lock.json)保护 935 项。相对[第八轮收尾清单](../../tests/p7/p7-close-eight.lock.json)修改[宿主状态](../../core/guard_state.py)、[受限入口](../../frontends/guarded.py)和[入口测试](../../tests/test_guarded.py)，增加[暂存回收测试](../../tests/retention.py)。本次迁移仅覆盖开发版。以下命令中的前两组文件操作测试需在 POSIX 上运行，Linux 核验器由测试替身代替。
 
 ```powershell
 python -B -m checks.freeze --expect e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c
 python -B -m unittest tests.retention tests.shared_storage tests.test_guarded tests.test_live_grant tests.test_backend_gate checks.test_host_controls checks.test_frozen_cost tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit
+```
+
+## 126. 复核冻结候选的工作进程
+
+[第九轮收尾清单](../../checks/p7.lock.json)保护 939 项。相对[暂存回收清单](../../tests/p7/p7-retention.lock.json)增加[工作进程采集](../../checks/worker_probe.py)、[独立复核](../../checks/worker_review.py)、[拒绝测试](../../checks/test_worker_review.py)和[本次记录](../../checks/acceptance/evidence/bcee359/close-09/workers.json)。冻结候选和前次失败记录不变。暂存及共享目录测试需要 POSIX 环境。
+
+```powershell
+python -B -m checks.freeze --expect dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286
+python -B -m unittest checks.test_worker_review checks.test_frozen_terms checks.test_trial_controls checks.test_gate_review checks.test_close_business checks.test_close_review checks.test_protocol_review checks.test_joint_review tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight tests.test_audit tests.test_cost_review checks.test_frozen_cost checks.test_host_controls tests.retention tests.shared_storage tests.test_guarded tests.test_live_grant tests.test_backend_gate
 ```
