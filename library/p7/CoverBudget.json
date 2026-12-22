@@ -1,0 +1,241 @@
+{
+  "schema": "orproof.branch-family.v1",
+  "namespace": "ORProof.CoverStack",
+  "modules": [
+    "ORProof.StackRefinement",
+    "ORProof.Indexed"
+  ],
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "m",
+      "n",
+      "left",
+      "right"
+    ],
+    "decision_order": [
+      "x"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "minimize",
+    "units": {
+      "parameters": {
+        "m": "count",
+        "n": "count",
+        "left": "count",
+        "right": "count"
+      },
+      "decisions": {
+        "x": "count"
+      },
+      "objective": "count"
+    }
+  },
+  "imports": {
+    "problem": "0c6f180a08cc6d8e56b5355038284e0d747a40f991030ba288f1c0a218f5b610",
+    "contract": "5088c5bbafdf6612458add482a2c9b68dd2c26b0bf1765ce20bb5f3200f7b3b9",
+    "analysis": "28ca06bf4d8d6a47386303ca70392fef560fd5c62c796b423d9fb22184b9256d",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "target": {
+    "file": "CoverBudgetGoal.lean",
+    "sha256": "0fbde697ee812bff1aee67baf0a2ca9e6a0944d20f9a15a1cedeea4ebd1b8045"
+  },
+  "proof": [
+    {
+      "file": "StackAll.lean",
+      "sha256": "4bc6f892038bc870859f88c372e8b9ff60aee9c6e6f5b40ca05f4ebaf7e22604"
+    },
+    {
+      "file": "BranchSegments.lean",
+      "sha256": "2470fa59aed189751cc1dbc7593c4bc8b3d0effb5abf230b5572b488ec5c0a2c"
+    },
+    {
+      "file": "StackSegment.lean",
+      "sha256": "9a41e1d7fde3e56cb1220ff95a2853a43e0ba81efe6169cbe404818d35b71e27"
+    },
+    {
+      "file": "StackAggregates.lean",
+      "sha256": "559bc6e1b4440d4df6216548e14e5ea058646a3c161845baf88c676c22943f02"
+    },
+    {
+      "file": "StackChoices.lean",
+      "sha256": "d14e532644b8605ab04aacc65025d876b83fc59933cd7afa2c6a3c51e0d6ed93"
+    },
+    {
+      "file": "StackMenu.lean",
+      "sha256": "436c41039d66437087f9508c5cc9ea4345dbb12ad7c5a8a08ac3686162ba2d23"
+    },
+    {
+      "file": "StackBilling.lean",
+      "sha256": "c7f7591e704b935ac5a924e4093655dafb924de37b4f65884eed64518a2d6107"
+    },
+    {
+      "file": "StackMaximum.lean",
+      "sha256": "c2a31175d732070d710a45560ba53a27753933e0f0152e23b8adb751f1090f9a"
+    },
+    {
+      "file": "Matching.lean",
+      "sha256": "979b7c5d061942d584e5c7a600997a4c9906a83d055c76d2307c4d8950465d73"
+    },
+    {
+      "file": "CoverStack.lean",
+      "sha256": "b9658cbe5ef100b64eea0344951ba6ac4c4103039f51c57e0b0874c09caf61db"
+    },
+    {
+      "file": "CoverPricing.lean",
+      "sha256": "62a6bbb2863315b69cec7d2d31011144f0e03afd3d3e1d27d0c009f073714fb0"
+    },
+    {
+      "file": "StackEffects.lean",
+      "sha256": "ce38dfdb9fab651a511583356abeed00641745590367b8b473a064b396f55d7d"
+    },
+    {
+      "file": "StackMeter.lean",
+      "sha256": "2e4a6fe92397cbc6a9821eddeeb064369caa5894228fe2e9c18286f84719f729"
+    },
+    {
+      "file": "StackLoopMeter.lean",
+      "sha256": "0f2339b123d978f2455850c381db63d756e31f1b3803cc04919f376dad98aed8"
+    },
+    {
+      "file": "CoverCharges.lean",
+      "sha256": "36ade0b1184fbee6cd6a2b7d5b24999c5eeb67580347fa7728c1bb9a26671a44"
+    },
+    {
+      "file": "CoverWalk.lean",
+      "sha256": "f7aa2040a9de5a4340a0e4817280b154005314bc839bcb49aacbd85e0277cfb2"
+    },
+    {
+      "file": "CoverRatio.lean",
+      "sha256": "0cc23c7c38822c10974c64b62e91c5f7858f2d5acc5bad7db51d67763731aa76"
+    }
+  ],
+  "source": {
+    "file": "CoverAccount.lean",
+    "sha256": "57c316baae9e61bf79df5d70cba56e521cd43992b0e42c5c642de1c55df94a81"
+  },
+  "declarations": [
+    "ORProof.AllActions.witness",
+    "ORProof.AllActions.done",
+    "ORProof.AllActions.fork",
+    "ORProof.AllActions.singleton",
+    "ORProof.AllActions.advance",
+    "ORProof.AllActions.segment",
+    "ORProof.AllActions.report",
+    "ORProof.AllActions.ranked",
+    "ORProof.AllActions.collected",
+    "ORProof.AllActions.enumerated",
+    "ORProof.AllActions.reflects",
+    "ORProof.AllActions.complete",
+    "ORProof.AllActions.counterexample",
+    "ORProof.FamilySource.castSum",
+    "ORProof.StackPaths.certified",
+    "ORProof.Segment.Path.nil",
+    "ORProof.Segment.append",
+    "ORProof.Segment.Path.thenDo",
+    "ORProof.Segment.charged",
+    "ORProof.Segment.single",
+    "ORProof.Segment.Keeps.trans",
+    "ORProof.Segment.literal",
+    "ORProof.Segment.localRead",
+    "ORProof.Segment.indexed",
+    "ORProof.Segment.observed",
+    "ORProof.Segment.binaryOp",
+    "ORProof.Segment.branch",
+    "ORProof.Segment.temp",
+    "ORProof.Segment.transition",
+    "ORProof.Segment.assign",
+    "ORProof.Segment.loopTest",
+    "ORProof.Segment.inputRead",
+    "ORProof.Segment.zero",
+    "ORProof.Segment.lookupOutside",
+    "ORProof.Segment.lookupCleared",
+    "ORProof.Segment.fill",
+    "ORProof.Segment.validateAll",
+    "ORProof.Segment.readEach",
+    "ORProof.Segment.accumulate",
+    "ORProof.Segment.ceiling",
+    "ORProof.Segment.total",
+    "ORProof.Segment.peakZero",
+    "ORProof.Segment.simulate",
+    "ORProof.AllActions.via",
+    "ORProof.AllActions.returned",
+    "ORProof.AllActions.finish",
+    "ORProof.AllActions.mapped",
+    "ORProof.AllActions.choose",
+    "ORProof.AllActions.simulateAll",
+    "ORProof.AllActions.scanPrefix",
+    "ORProof.AllActions.inspect",
+    "ORProof.AllActions.enabled",
+    "ORProof.AllActions.restrictChoice",
+    "ORProof.AllActions.fallback",
+    "ORProof.AllActions.ratedBin",
+    "ORProof.AllActions.ratedFold",
+    "ORProof.AllActions.ratedSum",
+    "ORProof.AllActions.ratedNum",
+    "ORProof.Segment.maxSource",
+    "ORProof.Segment.maxNonpos",
+    "ORProof.Segment.runningPositive",
+    "ORProof.Segment.maxPositive",
+    "ORProof.Segment.signedPeak",
+    "Matching.gain",
+    "Matching.keep",
+    "Matching.enabled",
+    "Matching.rules",
+    "Matching.allChoices",
+    "ORProof.CoverStack.readGap",
+    "ORProof.CoverStack.testHead",
+    "ORProof.CoverStack.active",
+    "ORProof.CoverStack.prepareStart",
+    "ORProof.CoverStack.cellsPut",
+    "ORProof.CoverStack.write",
+    "ORProof.CoverStack.takeStep",
+    "ORProof.CoverStack.leaveLoop",
+    "ORProof.CoverStack.solves",
+    "ORProof.CoverStack.fullScan",
+    "ORProof.CoverStack.fullWork",
+    "ORProof.CoverStack.fullDomain",
+    "ORProof.CoverStack.pricedCover",
+    "ORProof.CoverStack.trialEdge",
+    "ORProof.CoverStack.extentRead",
+    "ORProof.CoverStack.trialSize",
+    "ORProof.CoverStack.endpoint",
+    "ORProof.CoverStack.incident",
+    "ORProof.CoverStack.membership",
+    "ORProof.Meter.quietBind",
+    "ORProof.Meter.quietFold",
+    "ORProof.Meter.read",
+    "ORProof.Meter.expression",
+    "ORProof.Meter.choices",
+    "ORProof.Meter.paid",
+    "ORProof.Meter.splitWalk",
+    "ORProof.Meter.advance",
+    "ORProof.Meter.finish",
+    "ORProof.Meter.countsEq",
+    "ORProof.Meter.select",
+    "ORProof.Meter.chargedValue",
+    "ORProof.Meter.ratedMaxFold",
+    "ORProof.Meter.ratedPeak",
+    "ORProof.Meter.loop",
+    "ORProof.CoverStack.paidHead",
+    "ORProof.CoverStack.paidInit",
+    "ORProof.CoverStack.paidSeed",
+    "ORProof.CoverStack.paidWrite",
+    "ORProof.CoverStack.addRound",
+    "ORProof.CoverStack.walkCost",
+    "ORProof.CoverStack.measuredCover",
+    "ORProof.CoverStack.countEvents",
+    "ORProof.CoverStack.translation",
+    "ORProof.CoverStack.layout",
+    "ORProof.CoverStack.checked",
+    "ORProof.CoverStack.choiceCost",
+    "ORProof.CoverStack.sourceRatio",
+    "ORProof.CoverStack.scoreForecast",
+    "ORProof.CoverStack.contract"
+  ],
+  "links": {
+    "budget": "event_count_exact"
+  }
+}

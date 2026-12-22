@@ -87,10 +87,10 @@ theorem loop {proc : Proc} {bl : Block} {test inv rank : Term} {take : Bool}
   refine ⟨back s (setRank f x take bl) [],{z with event := {z.event with rank := some x,taken := some take}},
     ?_,rfl,rfl,rfl,bill⟩
   cases past : f.loops.lookup f.pc with
-  | none => cases take <;> simp [perform,inst,bind,StateT.bind,valid,h,past,guard,lo,e,pure,StateT.pure,bit,setRank]
+  | none => cases take <;> simp [perform,inst,bind,StateT.bind,valid,h,past,guard,lo,e,pure,StateT.pure,bit,setRank] <;> rfl
   | some old =>
     have lt := drops old past
-    cases take <;> simp [perform,inst,bind,StateT.bind,valid,h,past,guard,lo,lt,e,pure,StateT.pure,bit,setRank]
+    cases take <;> simp [perform,inst,bind,StateT.bind,valid,h,past,guard,lo,lt,e,pure,StateT.pure,bit,setRank] <;> rfl
 
 end ORProof.Meter
 run_cmd ORProof.audit `ORProof.Meter.chargedValue
