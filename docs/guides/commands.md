@@ -917,6 +917,22 @@ python -B -m unittest tests.test_p7_miplib tests.test_mps
 
 在 `85fca7e` 上预期六例拒绝、零例缺失。[稀疏行换算](../language/modeling.md#65-精确换算稀疏行)的 53 项核验只覆盖宿主提交的算术。更换环境或版本请重建报告，保留原结果。未设置 `ORPROOF_MIPLIB_2017` 时跳过需要六份外部文件的单测。
 
+#### 2.50.2 复核整数变量的隐含界
+
+先按第 2.50.1 节取得输入。复用其中含非二元变量的纯整数组，保留原始入口的六例结果。用[已有候选](../../examples/p7/miplib/implied-box.json)重放时，Lean 从两份当前投影重新计算，不启动求解器。下列单测另行调用 Z3，直接从原文构造有理线性松弛，逐列检查能否超过上界至少一个单位。
+
+```powershell
+$proposal = "examples/p7/miplib/implied-box.json"
+$receipt = Join-Path $dir "implied-box-receipt.json"
+python -B -m tests.p7.implied_box $dir --replay $proposal --save $receipt
+python -B -m tests.p7.implied_box $dir --replay $proposal --expect $receipt
+python -B -m unittest tests.test_p7_implied_box tests.test_p7_miplib tests.test_mps
+```
+
+`gen-ip002` 的 `all_feasible` 覆盖全部可行点。`gen-ip054` 的 `no_worse_than_incumbent` 只约束不劣于给定点的可行点。后者的第 7 列没有全域上界。候选中 `coordinate` 从零开始，回执中的 `unbounded_column` 从一开始。详见[隐含界的条件](../language/modeling.md#66-从约束推出有限搜索范围)。
+
+要重新寻找乘子和可行点，可把 `--replay $proposal` 换为 `--propose (Join-Path $dir "new-proposal.json")`，并为回执指定新路径。允许不同候选通过同一套证明。无证据时保留未决状态。不能用新候选覆盖旧回执。
+
 ### 2.51 在 MPS 模型间传递界并恢复原解
 
 先按[第 2.50 节](#250-核对有界整数-mps-输入)取得原始文件并设置 `ORPROOF_P0033`。下面的命令直接使用[给定点和有理乘子](../../examples/miplib/p0033-map.json)，只运行核验器和 Lean。省略 `--proposal` 和 `--replay` 时会调用 Z3 生成候选。
