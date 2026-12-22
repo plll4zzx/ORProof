@@ -46,7 +46,7 @@ def inner (d : Data) (i j : Nat) : Frame → Prop := fun f =>
   ∃ xs, Table d.grid 3 (i*d.m+j) xs ∧
     f = writeFrame d i (scalar j) xs 4 (history 4 d.m (past d i) j)
 
-theorem openRow (hi : i < d.n) : Part (model d) (outer d i) (inner d i 0) := by
+theorem openRow (hi : i < d.n) : Part (model d) (outer d i) (inner d i 0) 2 2 := by
   rintro _ ⟨xs,q,ht,rfl⟩
   let f := writeFrame d i q xs 2 (history 2 d.n [] i)
   have test := loopTest (f := f) (p := model d) (proc := proc) (bl := block 2)
@@ -56,19 +56,19 @@ theorem openRow (hi : i < d.n) : Part (model d) (outer d i) (inner d i 0) := by
   let g := writeFrame d i q xs 3 (past d i)
   have init := zero (p := model d) (proc := proc) (bl := block 3) (f := g) (j := 2)
     ⟨rfl,rfl⟩ rfl (show 2 < 11 by decide)
-  apply later test
+  apply later (lo := 1) (hi := 1) test
   cases i <;> exact move init ⟨xs,ht,rfl⟩
 
 theorem nextCol (xs : Cell) (ht : Table d.grid 3 (i*d.m+j+1) xs) :
     To (model d) (writeFrame d i (scalar j) xs 7 ((4,(d.m : Int)-j)::past d i))
-      (inner d i (j+1)) := by
+      (inner d i (j+1)) 1 1 := by
   let f := writeFrame d i (scalar j) xs 7 ((4,(d.m : Int)-j)::past d i)
   have step := assign (p := model d) (proc := proc) (bl := block 7) (f := f)
     (j := 2) (old := ↑j) (x := ↑(j+1 : Nat)) ⟨rfl,rfl⟩ rfl (by stack_arith) rfl
   exact move step ⟨xs,ht,rfl⟩
 
 theorem visit (hi : i < d.n) (hj : j < d.m) :
-    Part (model d) (inner d i j) (inner d i (j+1)) := by
+    Part (model d) (inner d i j) (inner d i (j+1)) 3 4 := by
   rintro _ ⟨xs,ht,rfl⟩
   let f := writeFrame d i (scalar j) xs 4 (history 4 d.m (past d i) j)
   let ls := (4,(d.m : Int)-j)::past d i
@@ -81,7 +81,7 @@ theorem visit (hi : i < d.n) (hj : j < d.m) :
   have path : Path (model d) f b [(0,4)] := by cases j <;> exact test
   have guard := branch (f := b) (proc := proc) (bl := block 5) ⟨rfl,rfl⟩ rfl
     (compatibleEval (s := 1) (t := 2) hi hj rfl rfl)
-  apply later (path.thenDo guard)
+  apply later (lo := 1) (hi := 2) (path.thenDo guard)
   by_cases ok : d.cost i ≤ d.limit j
   · simp only [decide_eq_true ok]
     let w := writeFrame d i (scalar j) xs 6 ls
@@ -89,11 +89,11 @@ theorem visit (hi : i < d.n) (hj : j < d.m) :
     have set := indexedWrite (f := w) (p := model d) (s := 0) (proc := proc) (b := block 6)
       ⟨rfl,rfl⟩ rfl (addressEval (s := 1) (t := 2) (i := i) (j := j) rfl rfl)
       (literal 3) rfl lt
-    exact later set (nextCol _ (mark (g := d.grid) (i := i) ht hj ok))
+    exact widen (later set (nextCol _ (mark (g := d.grid) (i := i) ht hj ok))) (by simp) (by simp)
   · simp only [decide_eq_false ok]
-    exact nextCol xs (omitCell (g := d.grid) (i := i) ht hj ok)
+    exact widen (nextCol xs (omitCell (g := d.grid) (i := i) ht hj ok)) (by simp) (by simp)
 
-theorem closeRow (_hi : i < d.n) : Part (model d) (inner d i d.m) (outer d (i+1)) := by
+theorem closeRow (_hi : i < d.n) : Part (model d) (inner d i d.m) (outer d (i+1)) 2 2 := by
   rintro _ ⟨xs,ht,rfl⟩
   let f := writeFrame d i (scalar d.m) xs 4 (history 4 d.m (past d i) d.m)
   have test := loopTest (f := f) (p := model d) (proc := proc) (bl := block 4)
@@ -113,8 +113,11 @@ theorem closeRow (_hi : i < d.n) : Part (model d) (inner d i d.m) (outer d (i+1)
 def ready (d : Data) : Frame → Prop := fun f =>
   ∃ xs q, Table d.grid 3 (d.n*d.m) xs ∧ f = writeFrame d d.n q xs 9 []
 
-theorem buildTable (d : Data) : Part (model d) (outer d 0) (ready d) := by
-  apply join (rectangle d.n d.m (outer d) (inner d)
+-- Include the outer exit test even when the rectangle has no rows.
+def passEvents (d : Data) (cell : Nat) := d.n * (2 + (d.m * cell + 2)) + 1
+
+theorem buildTable (d : Data) : Part (model d) (outer d 0) (ready d) (passEvents d 3) (passEvents d 4) := by
+  apply join (l := 1) (h := 1) (rectangle d.n d.m (outer d) (inner d)
     (fun _ h => openRow h) (fun _ h _ k => visit h k) (fun _ h => closeRow h))
   rintro _ ⟨xs,q,ht,rfl⟩
   let f := writeFrame d d.n q xs 2 (history 2 d.n [] d.n)

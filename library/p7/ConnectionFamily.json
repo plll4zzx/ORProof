@@ -41,7 +41,10 @@
     "library": "b255a68eece27e8c62358137d173abc65222400f736488d59d0673f9eef71bbc"
   },
   "modules": [],
-  "target": null,
+  "target": {
+    "file": "ConnectionGoal.lean",
+    "sha256": "789413758a6948e4f3b89edf9ce1f7ad76d577bd2f8c72e80687214ea2bcf598"
+  },
   "proof": [
     {
       "file": "StackSegment.lean",
@@ -57,7 +60,7 @@
     },
     {
       "file": "StackSweep.lean",
-      "sha256": "7e696eb6af62e644209b57b8646e5741152d5a3386d4cec2404e134aae319a49"
+      "sha256": "8e8a5572684061f9a25a76fd58ac34bed744da57f95e1a85e6d6b8bf5e4672de"
     },
     {
       "file": "GridSearch.lean",
@@ -69,11 +72,11 @@
     },
     {
       "file": "ConnectionTable.lean",
-      "sha256": "785bd8020b175590ad9a14eb511533b4e19a4be35d639e6bf993faeea7cd32e9"
+      "sha256": "55fd53cd5781ba2e42ce2425c90f5d2531194add1e7ae5e73ecfde4679def39d"
     },
     {
       "file": "ConnectionScan.lean",
-      "sha256": "c05cdb11f536bb4d5461de65a07638e44fe24cde49c073fdea607dcdac3c55bd"
+      "sha256": "c7461e164bd58412319ccaaf75de9845d16e77da14dac30a789a6492eb06336a"
     }
   ],
   "declarations": [
@@ -109,12 +112,14 @@
     "ORProof.Auto.valueEq",
     "ORProof.Sweep.stay",
     "ORProof.Sweep.move",
+    "ORProof.Sweep.widen",
     "ORProof.Sweep.later",
     "ORProof.Sweep.chain",
     "ORProof.Sweep.join",
     "ORProof.Sweep.iterate",
     "ORProof.Sweep.rectangle",
     "ORProof.Sweep.run",
+    "ORProof.Sweep.events",
     "ORProof.Sweep.drops",
     "ORProof.Sweep.eitherTrue",
     "ORProof.Sweep.assertion",
@@ -160,12 +165,15 @@
     "ORProof.Connection.beginScan",
     "ORProof.Connection.startup",
     "ORProof.Connection.sourceOptimal",
+    "ORProof.Connection.contract",
     "ORProof.Connection.translation",
     "ORProof.Connection.checked"
   ],
-  "links": {},
+  "links": {
+    "budget": "event_count_bounds"
+  },
   "source": {
     "file": "ConnectionExit.lean",
-    "sha256": "d7a7009368456767fb9435f94607ecfc87075b0932b322b39a93f41d9c4acf53"
+    "sha256": "14ed988783aa989d283baf026c95175e54c1763ea2ddceb33d7e804197a38f16"
   }
 }

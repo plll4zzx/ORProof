@@ -35,11 +35,11 @@ theorem setPair (hi : u.row < d.n) (hj : u.col < d.m) :
   repeat' first | rfl | apply And.intro
 
 theorem result {x y : Cell} {post : List Cell → Prop} (h : post [x,y]) :
-    Auto.From (model d) (out d xs q u col tmp x y 27) post := by
-  exact Auto.returning (proc := proc) (bl := block 27) ⟨rfl,rfl⟩ (fun _ => ⟨_,rfl⟩) h
+    Terminal (model d) post (out d xs q u col tmp x y 27) :=
+  ⟨proc,block 27,[x,y],⟨rfl,rfl⟩,h,fun _ => ⟨_,rfl⟩⟩
 
-theorem recover {post : List Cell → Prop} (postOK : ∀ ys, Outcome d ys → post ys)
-    (win : winner d f) : Auto.From (model d) f post := by
+theorem recover (d : Data) : Part (model d) (winner d) (Terminal (model d) (Outcome d)) 3 4 := by
+  intro f win
   obtain ⟨xs,q,u,col,tmp,best,rfl⟩ := win
   let f := scanFrame d xs q d.n col u tmp 23 []
   have x := fill (f := f) (p := model d) (proc := proc) (bl := block 23) (j := 9) (n := d.n)
@@ -49,29 +49,32 @@ theorem recover {post : List Cell → Prop} (postOK : ∀ ys, Outcome d ys → p
   have test := branch (f := zeros d xs q u col tmp 25) (p := model d) (proc := proc)
     (bl := block 25) (x := bit (0 < u.gain)) ⟨rfl,rfl⟩ rfl
     (binaryOp (literal 0) (localRead (s := 3) (x := u.gain) rfl) .lt)
-  apply Auto.via ((x.thenDo y).thenDo test)
+  apply later (lo := 0) (hi := 1) ((x.thenDo y).thenDo test)
   by_cases pos : 0 < u.gain
   · simp only [decide_eq_true pos]
     obtain ⟨hi,hj,_⟩ := best.2.1 pos
-    exact Auto.via (setPair (d := d) (u := u) hi hj) (result (postOK _ (accept best pos)))
+    exact widen (move (setPair (d := d) (u := u) hi hj) (result (accept best pos))) (by simp) (by simp)
   · simp only [decide_eq_false pos]
-    exact result (postOK _ (decline best (by omega)))
+    exact widen (stay (result (decline best (by omega)))) (by decide) (by decide)
 
-theorem beginScan (d : Data) : Part (model d) (ready d) (winner d) := by
+theorem beginScan (d : Data) : Part (model d) (ready d) (winner d)
+    (passEvents d 3 + 4) (passEvents d 7 + 4) := by
   rintro _ ⟨xs,q,ht,rfl⟩
   let f := writeFrame d d.n q xs 9 []
   have gain := Segment.temp (f := f) (p := model d) (proc := proc) (bl := block 9)
     (j := 3) ⟨rfl,rfl⟩ rfl (binaryOp (literal 0) (literal 0) .sub) (show 3 < 11 by decide)
   apply later gain
-  refine later (zero (proc := proc) (bl := block 10) (j := 4) ⟨rfl,rfl⟩ rfl (show 4 < 11 by decide)) ?_
-  refine later (zero (proc := proc) (bl := block 11) (j := 5) ⟨rfl,rfl⟩ rfl (show 5 < 11 by decide)) ?_
-  refine later (zero (proc := proc) (bl := block 12) (j := 6) ⟨rfl,rfl⟩ rfl (show 6 < 11 by decide)) ?_
+  refine later (zero (proc := proc) (bl := block 10) (j := 4) ⟨rfl,rfl⟩ rfl (by change 4 < 11; decide)) ?_
+  refine later (zero (proc := proc) (bl := block 11) (j := 5) ⟨rfl,rfl⟩ rfl (by change 5 < 11; decide)) ?_
+  refine later (zero (proc := proc) (bl := block 12) (j := 6) ⟨rfl,rfl⟩ rfl (by change 6 < 11; decide)) ?_
   apply scan ht q
   exact ⟨⟨0,0,0⟩,none,none,by rw [Nat.zero_mul]; exact initial _,rfl⟩
 
 def initFrame : Frame := {proc := 0,pc := 0,locals := List.replicate 11 none}
 
-theorem startup (d : Data) : To (model d) initFrame (winner d) := by
+theorem startup (d : Data) : To (model d) initFrame (winner d)
+    (passEvents d 3 + (passEvents d 3 + 4) + 2)
+    (passEvents d 4 + (passEvents d 7 + 4) + 2) := by
   have len : Yields (model d) initFrame (.bin .mul (sizeTerm 1) (sizeTerm 0)) ↑(d.n*d.m) := by
     simpa only [sizeTerm,binary,Int.natCast_mul] using
       binaryOp (inputRead (p := model d) (f := initFrame) (s := 1) (x := ↑d.n) rfl)
@@ -79,7 +82,7 @@ theorem startup (d : Data) : To (model d) initFrame (winner d) := by
   have table := fill (proc := proc) (bl := block 0) (j := 0) ⟨rfl,rfl⟩ rfl len (literal 0)
     (show 0 < 11 by decide)
   apply later table
-  refine later (zero (proc := proc) (bl := block 1) (j := 1) ⟨rfl,rfl⟩ rfl (show 1 < 11 by decide)) ?_
+  refine later (zero (proc := proc) (bl := block 1) (j := 1) ⟨rfl,rfl⟩ rfl (by change 1 < 11; decide)) ?_
   apply join (buildTable d) (beginScan d)
   exact ⟨_,none,by rw [Nat.zero_mul]; exact blank (by decide),rfl⟩
 
@@ -89,10 +92,32 @@ theorem sourceOptimal : typedGoal := by
   let d : Data := ⟨m,n,cost,left,right,limit⟩
   apply Auto.complete
   · rfl
-  refine Sweep.run (startup d) (fun _ win => recover (fun ys h => ?_) win) _ rfl ⟨show 3 < 6 by decide,rfl⟩
+  refine Sweep.run (chain (startup d) (recover d)) ?_ _ rfl ⟨show 3 < 6 by decide,rfl⟩
+  rintro _ ⟨pr,bl,ys,pc,h,eff⟩
+  apply Auto.returning pc eff
   intro r hr
   rw [hr]
   exact h
+
+theorem contract :
+  ∀ (m n : Nat) (finish : Nat → Nat) (inbound outbound : Nat → Int) (depart : Nat → Nat),
+    let input : List Cell :=
+      [[↑m],[↑n],List.ofFn (fun i : Fin n => ↑(finish i.val)),
+       List.ofFn (fun i : Fin n => inbound i.val),List.ofFn (fun j : Fin m => outbound j.val),
+       List.ofFn (fun j : Fin m => ↑(depart j.val))]
+    let machine : Program := ⟨input,submitted.procs⟩
+    ∃ r : Report, check machine r = true ∧
+      n*(8 + m*6) + 12 ≤ r.events.length ∧ r.events.length ≤ n*(8 + m*11) + 13 ∧
+      ∀ s : Report, check machine s = true → r = s := by
+  intro m n cost left right limit
+  let d : Data := ⟨m,n,cost,left,right,limit⟩
+  obtain ⟨r,checkOK,_,lb,ub,unique⟩ :=
+    Sweep.events rfl rfl ⟨show 3 < 6 by decide,rfl⟩ (chain (startup d) (recover d))
+  refine ⟨r,checkOK,?_,?_,unique⟩
+  · simp only [passEvents,d,Nat.mul_add,← Nat.mul_assoc] at lb ⊢
+    omega
+  · simp only [passEvents,d,Nat.mul_add,← Nat.mul_assoc] at ub ⊢
+    omega
 
 theorem translation : submitted = encoded := rfl
 theorem checked : check submitted observed = true := by decide +kernel
@@ -105,5 +130,6 @@ run_cmd ORProof.audit `ORProof.Connection.recover
 run_cmd ORProof.audit `ORProof.Connection.beginScan
 run_cmd ORProof.audit `ORProof.Connection.startup
 run_cmd ORProof.audit `ORProof.Connection.sourceOptimal
+run_cmd ORProof.audit `ORProof.Connection.contract
 run_cmd ORProof.audit `ORProof.Connection.translation
 run_cmd ORProof.audit `ORProof.Connection.checked

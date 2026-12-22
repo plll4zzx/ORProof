@@ -5,44 +5,92 @@ open StackMachine Segment
 
 variable {p : Program} {f g : Frame} {A B C : Frame → Prop}
 
-def To (p : Program) (f : Frame) (post : Frame → Prop) : Prop :=
-  ∃ g sites, Path p f g sites ∧ post g
+variable {lo hi l h : Nat}
 
-def Part (p : Program) (pre post : Frame → Prop) : Prop :=
-  ∀ f, pre f → To p f post
+def To (p : Program) (f : Frame) (post : Frame → Prop) (lo hi : Nat) : Prop :=
+  ∃ g sites, Path p f g sites ∧ post g ∧ lo ≤ sites.length ∧ sites.length ≤ hi
 
-theorem stay (h : A f) : To p f A := ⟨f,[],Path.nil,h⟩
+def Part (p : Program) (pre post : Frame → Prop) (lo hi : Nat) : Prop :=
+  ∀ f, pre f → To p f post lo hi
 
-theorem move {sites} (step : Path p f g sites) (h : A g) : To p f A := ⟨g,sites,step,h⟩
+theorem stay (ok : A f) : To p f A 0 0 := ⟨f,[],Path.nil,ok,by decide,by decide⟩
 
-theorem later {sites} (step : Path p f g sites) (tail : To p g A) : To p f A := by
-  obtain ⟨t,ys,path,h⟩ := tail
-  exact move (step.thenDo path) h
+theorem move {sites} (step : Path p f g sites) (ok : A g) : To p f A sites.length sites.length :=
+  ⟨g,sites,step,ok,Nat.le_refl _,Nat.le_refl _⟩
 
-theorem chain (l : To p f A) (r : Part p A B) : To p f B := by
-  obtain ⟨t,_,path,h⟩ := l
-  exact later path (r t h)
+theorem widen (path : To p f A lo hi) (lower : l ≤ lo) (upper : hi ≤ h) : To p f A l h := by
+  obtain ⟨t,ys,steps,ok,a,b⟩ := path
+  exact ⟨t,ys,steps,ok,Nat.le_trans lower a,Nat.le_trans b upper⟩
 
-theorem join (l : Part p A B) (r : Part p B C) : Part p A C :=
-  fun f h => chain (l f h) r
+theorem later {sites} (step : Path p f g sites) (tail : To p g A lo hi) :
+    To p f A (lo + sites.length) (hi + sites.length) := by
+  obtain ⟨t,ys,path,ok,a,b⟩ := tail
+  exact ⟨t,_,step.thenDo path,ok,by rw [List.length_append]; omega,by rw [List.length_append]; omega⟩
+
+theorem chain (first : To p f A lo hi) (next : Part p A B l h) :
+    To p f B (lo+l) (hi+h) := by
+  obtain ⟨t,xs,p1,ok,a,b⟩ := first
+  obtain ⟨u,ys,p2,done,c,d⟩ := next t ok
+  exact ⟨u,_,p1.thenDo p2,done,by rw [List.length_append]; omega,by rw [List.length_append]; omega⟩
+
+theorem join (first : Part p A B lo hi) (next : Part p B C l h) : Part p A C (lo+l) (hi+h) :=
+  fun f ok => chain (first f ok) next
 
 theorem iterate (inv : Nat → Frame → Prop) (n : Nat)
-    (body : ∀ i, i < n → Part p (inv i) (inv (i+1))) : Part p (inv 0) (inv n) := by
+    (body : ∀ i, i < n → Part p (inv i) (inv (i+1)) lo hi) :
+    Part p (inv 0) (inv n) (n*lo) (n*hi) := by
   induction n with
-  | zero => exact fun _ h => stay h
-  | succ n ih => exact join (ih fun i hi => body i (by omega)) (body n (by omega))
+  | zero => simpa only [Nat.zero_mul] using (show Part p (inv 0) (inv 0) 0 0 from fun _ ok => stay ok)
+  | succ n ih =>
+    rw [Nat.succ_mul,Nat.succ_mul]
+    exact join (ih fun i lt => body i (by omega)) (body n (by omega))
 
-theorem rectangle (n m : Nat) (row : Nat → Frame → Prop) (cell : Nat → Nat → Frame → Prop)
-    (enter : ∀ i, i < n → Part p (row i) (cell i 0))
-    (step : ∀ i, i < n → ∀ j, j < m → Part p (cell i j) (cell i (j+1)))
-    (leave : ∀ i, i < n → Part p (cell i m) (row (i+1))) :
-    Part p (row 0) (row n) :=
-  iterate row n fun i hi => join (enter i hi) (join (iterate (cell i) m (step i hi)) (leave i hi))
+theorem rectangle {x y : Nat} (n m : Nat) (row : Nat → Frame → Prop) (cell : Nat → Nat → Frame → Prop)
+    (enter : ∀ i, i < n → Part p (row i) (cell i 0) l h)
+    (step : ∀ i, i < n → ∀ j, j < m → Part p (cell i j) (cell i (j+1)) lo hi)
+    (leave : ∀ i, i < n → Part p (cell i m) (row (i+1)) x y) :
+    Part p (row 0) (row n) (n*(l+(m*lo+x))) (n*(h+(m*hi+y))) :=
+  iterate row n fun i lt => join (enter i lt) (join (iterate (cell i) m (step i lt)) (leave i lt))
 
-theorem run {post : List Cell → Prop} (h : To p f A) (tail : ∀ t, A t → Auto.From p t post) :
+theorem run {post : List Cell → Prop} (path : To p f A lo hi) (tail : ∀ t, A t → Auto.From p t post) :
     Auto.From p f post := by
-  obtain ⟨t,_,path,ht⟩ := h
-  exact Auto.via path (tail t ht)
+  obtain ⟨t,_,steps,ht,_⟩ := path
+  exact Auto.via steps (tail t ht)
+
+/-- A final instruction must actually return the claimed cells on the empty caller stack. -/
+def Terminal (p : Program) (post : List Cell → Prop) (f : Frame) : Prop :=
+  ∃ proc bl ys, At p f proc bl ∧ post ys ∧
+    ∀ s, ∃ w, perform p s f [] proc bl (startWork f []) =
+      some ({s with stack := [], answer := some ys},w)
+
+/-- Count actual machine events, including the return. The cost follows the same
+    path as the postcondition. No separate execution or supplied trace is used. -/
+theorem events {s : State} {post : List Cell → Prop} (init : start p = some s)
+    (stack : s.stack = [f]) (ok : Valid p s) (route : To p f (Terminal p post) lo hi) :
+    ∃ r : Report, check p r = true ∧ post r.answer ∧
+      lo+1 ≤ r.events.length ∧ r.events.length ≤ hi+1 ∧
+      ∀ other : Report, check p other = true → r = other := by
+  obtain ⟨g,sites,path,⟨proc,bl,ys,pc,result,effect⟩,lb,ub⟩ := route
+  obtain ⟨t,es,steps,st,vt,map⟩ := path s [] stack ok
+  have len : es.length = sites.length := by rw [← map,List.length_map]
+  obtain ⟨w,act⟩ := effect t
+  let u : State := {t with stack := [],answer := some ys}
+  obtain ⟨v,c,empty,_⟩ := charged (p := p) (s := u) vt w
+  have edge : step p t = some (w.event,v) := by
+    simp [startWork] at act
+    simp [step,st,pc.1,pc.2,act,show charge {t with stack := [], answer := some ys} w = some v from c]
+  have answer : v.answer = some ys := by
+    have hit : u.account.phases[u.phase]? = some (u.account.phases.get ⟨u.phase,vt.1⟩) := by
+      simp [show u.phase < u.account.phases.length from vt.1]
+    simp only [charge,hit,bind,Option.bind,pure,Option.some.injEq] at c
+    rw [← c]
+  let r : Report := ⟨es ++ [w.event],ys,v.account⟩
+  have cert : Certified p r :=
+    ⟨s,v,init,Segment.append steps (.cons edge (.nil _)),empty,answer,rfl⟩
+  refine ⟨r,(StackMachine.exact p r).mpr cert,result,?_,?_,
+    fun _ other => StackMachine.unique cert ((StackMachine.exact p _).mp other)⟩
+  · simpa [r,len] using lb
+  · simpa [r,len] using ub
 
 /-- The loop rank is absent at first entry. Each back edge retains only
     the most recent rank and the history of the enclosing loops. -/
@@ -127,12 +175,14 @@ end ORProof.Sweep
 
 run_cmd ORProof.audit `ORProof.Sweep.stay
 run_cmd ORProof.audit `ORProof.Sweep.move
+run_cmd ORProof.audit `ORProof.Sweep.widen
 run_cmd ORProof.audit `ORProof.Sweep.later
 run_cmd ORProof.audit `ORProof.Sweep.chain
 run_cmd ORProof.audit `ORProof.Sweep.join
 run_cmd ORProof.audit `ORProof.Sweep.iterate
 run_cmd ORProof.audit `ORProof.Sweep.rectangle
 run_cmd ORProof.audit `ORProof.Sweep.run
+run_cmd ORProof.audit `ORProof.Sweep.events
 run_cmd ORProof.audit `ORProof.Sweep.drops
 run_cmd ORProof.audit `ORProof.Sweep.eitherTrue
 run_cmd ORProof.audit `ORProof.Sweep.assertion

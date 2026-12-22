@@ -70,6 +70,20 @@ class Connection(TestCase):
                     point = result["output"]["point"]
                     self.assertEqual(list(point["x"]),[int(k==i) for k in range(len(a))])
                     self.assertEqual(list(point["y"]),[int(k==j) for k in range(len(b))])
+                    # Count admissible pairs and strict records independently of the trace.
+                    # A mark, assertion, score and comparison cost four extra events.
+                    records = high = 0
+                    for score,_,_ in choices[1:]:
+                        if score > high:
+                            records += 1
+                            high = score
+                    lower = len(a)*(8+6*len(b))+12
+                    upper = len(a)*(8+11*len(b))+13
+                    steps = lower + 4*(len(choices)-1) + records + int(best>0)
+                    self.assertEqual(len(result["trace"]),steps)
+                    self.assertEqual(result["counts"]["steps"],steps)
+                    self.assertLessEqual(lower,steps)
+                    self.assertLessEqual(steps,upper)
                     counts["checked"] += 1
                     counts["empty"] += i is None
                     counts["zero_dimension"] += not a or not b

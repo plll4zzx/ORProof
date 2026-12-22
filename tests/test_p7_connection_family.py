@@ -11,7 +11,8 @@ from tests.p7.unweighted import PIN, ROOT
 
 BASE = ROOT/"examples/p7/connection"
 PROFILE = "ConnectionFamily.json"
-APPROVED = "9ab89573c1114d1da990a50766a606e62d3428d250ebefd0570b8fd613fea92a"
+APPROVED = "1f60f84ab3599388c351305e30ebb04bcc6bfde3c8532b7e6ea1bc5dd233fcd5"
+PREVIOUS = "9ab89573c1114d1da990a50766a606e62d3428d250ebefd0570b8fd613fea92a"
 NS = "ORProof.Connection."
 ROOT_THEOREM = NS+"sourceOptimal"
 
@@ -65,7 +66,14 @@ class ConnectionFamily(TestCase):
         self.assertEqual(set(row["axioms"]),set(self.bundle[0]["declarations"]))
         self.assertTrue(all(set(v) <= kernel.APPROVED_AXIOMS for v in row["axioms"].values()))
         self.assertEqual({g["kind"] for g in row["goals"].values() if "family" in g},
-                         {"termination","exit_coverage","feasibility","quality"})
+                         {"termination","exit_coverage","feasibility","quality","budget"})
+        budget, = (g["family"] for g in row["goals"].values() if g["kind"] == "budget" and "family" in g)
+        self.assertEqual(budget,dict(theorem=NS+"contract",aspect="event_count_bounds"))
+        charged = row["dependencies"][budget["theorem"]]
+        for part in ("Sweep.events","Sweep.rectangle","Connection.buildTable","Connection.scan",
+                     "Connection.recover","Segment.charged","Segment.append"):
+            self.assertIn("ORProof."+part,charged)
+        self.assertNotIn(NS+"checked",charged)
         deps = row["dependencies"][ROOT_THEOREM]
         for module,names in [
             ("Sweep","rectangle iterate orderedBranch assertion indexedWrite"),
@@ -88,6 +96,39 @@ class ConnectionFamily(TestCase):
             graph.context(self.bundle[0],index)
         with self.assertRaisesRegex(Diagnostic,"E_VERSION"):
             graph.package(PROFILE,"0"*64)
+        with self.assertRaisesRegex(Diagnostic,"E_VERSION"):
+            graph.package(PROFILE,PREVIOUS)
+
+    def test_both_bounds_are_reachable_and_empty_rows_still_cost_steps(self):
+        current = program()
+        for n,m in [(0,0),(0,3),(3,0),(1,1),(2,3),(3,2)]:
+            for allowed in (False,True):
+                with self.subTest(n=n,m=m,allowed=allowed):
+                    # With all transfers allowed, row-major rewards increase from 1 to n*m.
+                    case = dict(n=n,m=m,finish=[0 if allowed else 1]*n,start=[0]*m,
+                                inbound=[i*m for i in range(n)],outbound=list(range(1,m+1)))
+                    sample = execute(current,case)
+                    self.assertEqual(sample["status"],"execution_checked")
+                    lo,hi = n*(8+6*m)+12,n*(8+11*m)+13
+                    expected = hi if allowed and n*m else lo
+                    self.assertEqual(len(sample["trace"]),expected)
+                    self.assertEqual(sample["counts"]["steps"],expected)
+                    self.assertEqual(sample["exit"]["objective"],n*m if allowed else 0)
+
+    def test_one_missing_step_invalidates_only_the_cost_theorem(self):
+        current = program()
+        src = graph.generate(self.bundle,current,execute(current))
+        # Tighten both the independent statement and the theorem. A mismatch of
+        # signatures alone would not exercise the proof of the claimed bound.
+        upper = "n*(8 + m*11) + 13"
+        self.assertEqual(src.count(upper),2)
+        src = src.replace(upper,"n*(8 + m*11) + 12")
+        names = self.bundle[0]["declarations"]
+        status,axs,log = kernel.audited_module(kernel.ROOT,src,names)
+        self.assertNotEqual(status,"accepted")
+        self.assertEqual(set(axs),set(names))
+        self.assertEqual({k for k,v in axs.items() if "sorryAx" in v},{NS+"contract"})
+        self.assertNotIn("ORPROOF_STATEMENT",log)
 
     def test_last_tie_replaces_first_without_changing_the_proof(self):
         tied = dict(n=2,m=1,finish=[0,0],start=[1],inbound=[1,1],outbound=[2])
