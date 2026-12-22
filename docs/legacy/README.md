@@ -1794,7 +1794,7 @@ python -B -m unittest tests.test_family_goal tests.test_family_graph tests.test_
 
 ## 153. 从契约生成近似保证
 
-[本版清单](../../checks/p7.lock.json)保护 1084 个文件。[前版清单](../../tests/p7/p7-source-goals.lock.json)与[反向迁移](../../tests/p7/relocation.py)保留原始摘要。五处修改涉及原文与定型目标生成、证明图、命令行和场景登记，新增[方向、倍数与参照测试](../../tests/test_family_ratio.py)。任务、程序和 Lean 证明按扩展规则另行固定。
+[本版清单](../../tests/p7/p7-ratio-goals.lock.json)保护 1084 个文件。[前版清单](../../tests/p7/p7-source-goals.lock.json)与[反向迁移](../../tests/p7/relocation.py)保留原始摘要。五处修改涉及原文与定型目标生成、证明图、命令行和场景登记，新增[方向、倍数与参照测试](../../tests/test_family_ratio.py)。任务、程序和 Lean 证明按扩展规则另行固定。
 
 ```sh
 python -B -m checks.freeze --expect 2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d
@@ -1802,3 +1802,14 @@ python -B -m unittest tests.test_family_ratio tests.test_family_goal tests.test_
 ```
 
 原最优性证明包仍使用 `sourceOptimal`。近似保证要求 `sourceRatio`，相同样例不能授权更强的保证。上一版报告须在原版重放。新版本按[命令指南](../guides/commands.md#26513-核验近似保证)生成新证据。
+
+## 154. 定型栈上的最大值与向上取整
+
+[当前清单](../../checks/p7.lock.json)保护 1085 项。[上版清单](../../tests/p7/p7-ratio-goals.lock.json)保留 1084 项及其原始摘要。三处修改分别为[宿主编码](../../formal/stack_machine.py)、[定型键解码](../../formal/ORProof/StackDecode.lean)和[指令求值](../../formal/ORProof/StackMachine.lean)。新增[运算对照](../../tests/test_stack_aggregates.py)。[逆向迁移](../../tests/p7/relocation.py)校验新增文件与全部三对摘要后还原旧清单。[测试](../../tests/test_p7_relocation.py)拒绝缺失、改动和旧版标识。另按扩展规则固定[扫描证明](../examples/scheduling.md#4-原版双机程序的扫描证明)。
+
+```sh
+python -B -m checks.freeze --expect 3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071
+python -B -m unittest tests.test_p7_relocation tests.test_stack_aggregates tests.test_p7_schedule_start
+```
+
+旧报告只在原版本重放。即使任务和证明包未变，新基线也应重新生成报告，使用独立路径和摘要。新增运算只扩展程序表达式。契约目标可使用的表达式仍按[目标生成器](../language/proofs.md#227-从原始契约生成全输入最优性命题)的范围核对。
