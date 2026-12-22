@@ -1,0 +1,148 @@
+{
+  "acceptance": "open",
+  "archive": "16615d8fb2ec028919f75a241a6a0100d1cc05c2db18b57af684f750fc8d64d1",
+  "modules": {
+    "tests.test_agent_research": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_agent_research.Research.test_child_requires_a_checked_consequence_and_fresh_bounds",
+        "tests.test_agent_research.Research.test_failed_projection_keeps_the_actual_program_open",
+        "tests.test_agent_research.Research.test_json_only_analysis_and_tightness_after_restart",
+        "tests.test_agent_research.Research.test_lower_is_independent_of_the_training_trace",
+        "tests.test_agent_research.Research.test_model_and_floor_cannot_cross_revisions",
+        "tests.test_agent_research.Research.test_restart_recomputes_pending_and_rejects_ticket_changes",
+        "tests.test_agent_research.Research.test_search_permissions_and_worker_interruptions",
+        "tests.test_agent_research.Research.test_search_screen_is_not_a_proof_or_a_write",
+        "tests.test_agent_research.Research.test_strictly_weaker_class_lower_leaves_a_gap",
+        "tests.test_agent_research.Research.test_target_is_owned_by_the_host",
+        "tests.test_agent_research.Research.test_wrong_metric_class_and_unverified_bounds"
+      ],
+      "ran": 11,
+      "skipped": [],
+      "unexpected": []
+    },
+    "tests.test_gap_ablation": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_gap_ablation.Controls.test_fresh_bounds_charge_the_same_budget",
+        "tests.test_gap_ablation.Controls.test_interrupted_result_cannot_count",
+        "tests.test_gap_ablation.Controls.test_modes_only_change_authorized_slots",
+        "tests.test_gap_ablation.Controls.test_no_lookup_skips_catalog_and_scan",
+        "tests.test_gap_ablation.Controls.test_pairing_excludes_unproved_and_tracks_loss",
+        "tests.test_gap_ablation.Controls.test_timeout_denominator_and_replay",
+        "tests.test_gap_ablation.KernelControls.test_route_local_lean_declarations"
+      ],
+      "ran": 7,
+      "skipped": [],
+      "unexpected": []
+    },
+    "tests.test_portfolio": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_portfolio.AllocationPortfolio.test_capacity_prices_against_exhaustion",
+        "tests.test_portfolio.AllocationPortfolio.test_distinct_sources_can_stop_before_network",
+        "tests.test_portfolio.AllocationPortfolio.test_failed_heuristic_is_not_infeasibility",
+        "tests.test_portfolio.AllocationPortfolio.test_generator_size_density_and_seed",
+        "tests.test_portfolio.AllocationPortfolio.test_historical_binding_is_archive_only",
+        "tests.test_portfolio.AllocationPortfolio.test_limited_direct_search_preserves_plan",
+        "tests.test_portfolio.AllocationPortfolio.test_real_worker_interruptions",
+        "tests.test_portfolio.AllocationPortfolio.test_shared_curve_and_rechecked_network",
+        "tests.test_portfolio.AllocationPortfolio.test_study_retains_failures_and_replays_all_modes",
+        "tests.test_portfolio.AllocationPortfolio.test_worker_memory_preflight_before_dense_expansion",
+        "tests.test_portfolio.Exchange.test_cancelled_foreign_and_rejected_messages",
+        "tests.test_portfolio.Exchange.test_exact_boundaries_and_nonpositive_denominators",
+        "tests.test_portfolio.Exchange.test_reference_changes_stop_and_replay",
+        "tests.test_portfolio.Exchange.test_replay_checks_event_order_and_witness",
+        "tests.test_portfolio.Exchange.test_reserve_and_slow_verification",
+        "tests.test_portfolio.Exchange.test_zero_budget_and_bad_policy"
+      ],
+      "ran": 16,
+      "skipped": [],
+      "unexpected": []
+    },
+    "tests.test_recheck": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_recheck.JournalTests.test_changed_transition_rejected",
+        "tests.test_recheck.JournalTests.test_competing_journal_writers_do_not_commit_in_memory",
+        "tests.test_recheck.JournalTests.test_cross_process_replay_runs_checker",
+        "tests.test_recheck.JournalTests.test_reopen_ignores_verdict_and_rechecks_with_fresh_session",
+        "tests.test_recheck.JournalTests.test_restore_replays_lean_and_withholds_unavailable_proof",
+        "tests.test_recheck.Recheck.test_changed_guard_or_partial_score_never_borrows_theorem",
+        "tests.test_recheck.Recheck.test_cold_audit_blocks_divergent_results",
+        "tests.test_recheck.Recheck.test_inconclusive_audit_preserves_valid_prior_receipt",
+        "tests.test_recheck.Recheck.test_limits_cannot_expand_or_change_checks",
+        "tests.test_recheck.Recheck.test_partial_worker_or_module_budget_stays_pending",
+        "tests.test_recheck.Recheck.test_regression_inputs_follow_actual_revision",
+        "tests.test_recheck.Recheck.test_score_rebind_and_cold_agree",
+        "tests.test_recheck.Recheck.test_task_and_rule_invalidation_against_cold",
+        "tests.test_recheck.Recheck.test_timeout_and_toolchain_mismatch_do_not_authorize_reuse"
+      ],
+      "ran": 14,
+      "skipped": [],
+      "unexpected": []
+    },
+    "tests.test_repair": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_repair.Repair.test_action_name_and_block_are_derived_from_the_report",
+        "tests.test_repair.Repair.test_excluding_an_action_is_not_a_proof",
+        "tests.test_repair.Repair.test_guard_opt_in_and_type_boundary",
+        "tests.test_repair.Repair.test_json_only_repair_split_run",
+        "tests.test_repair.Repair.test_local_rank_failure_has_trace_context_and_blocked_parent",
+        "tests.test_repair.Repair.test_new_head_does_not_inherit_ticket",
+        "tests.test_repair.Repair.test_replay_is_bound_to_exact_witness_and_revision",
+        "tests.test_repair.Repair.test_replay_resume_chain_ignores_stored_success",
+        "tests.test_repair.Repair.test_replaying_witness_consumes_host_budget_across_processes",
+        "tests.test_repair.Repair.test_ticket_cannot_change_scope_or_limits_or_be_reused",
+        "tests.test_repair.Repair.test_total_check_budget_survives_restart"
+      ],
+      "ran": 11,
+      "skipped": [],
+      "unexpected": []
+    },
+    "tests.test_revocation": {
+      "errors": [],
+      "expected_failures": [],
+      "passed": [
+        "tests.test_revocation.AgentEvidence.test_backend_timeout_disables_agent_reuse_until_reproved",
+        "tests.test_revocation.AgentEvidence.test_cold_failure_and_damaged_live_receipt",
+        "tests.test_revocation.AgentEvidence.test_forged_backend_report_never_authorizes_reuse",
+        "tests.test_revocation.AgentEvidence.test_policy_changes_break_continuity",
+        "tests.test_revocation.AgentEvidence.test_success_without_transcript_fails_cold_audit",
+        "tests.test_revocation.DependenciesAndReplay.test_batch_rejects_incomplete_audit_and_backend_failures",
+        "tests.test_revocation.DependenciesAndReplay.test_cross_task_withdrawal_and_independent_backup",
+        "tests.test_revocation.DependenciesAndReplay.test_history_mismatch_is_top_level_conflict",
+        "tests.test_revocation.DependenciesAndReplay.test_host_withdrawal_survives_empty_request_and_diamond",
+        "tests.test_revocation.DependenciesAndReplay.test_revocation_survives_aborted_revision",
+        "tests.test_revocation.DependenciesAndReplay.test_unavailable_sources_and_backend_have_explicit_reasons",
+        "tests.test_revocation.PathEvidence.test_false_success_cannot_publish_leaf_or_composition",
+        "tests.test_revocation.PathEvidence.test_inconsistent_composition_keeps_no_new_entries",
+        "tests.test_revocation.PathEvidence.test_interrupted_path_audit_requires_fresh_module",
+        "tests.test_revocation.PathEvidence.test_local_lemmas_use_the_same_audit",
+        "tests.test_revocation.PathEvidence.test_path_cli_reports_backend_failure_without_claim"
+      ],
+      "ran": 16,
+      "skipped": [],
+      "unexpected": []
+    }
+  },
+  "runtime": [
+    "Linux",
+    "aarch64",
+    "3.12.3",
+    "Lean (version 4.19.0, aarch64-unknown-linux-gnu, commit 6caaee842e94, Release)"
+  ],
+  "version": {
+    "baseline": "c9fada7ee0cfd9768b5a5d69497d5c5b2c2c67b44bf9156584b18401652c54cc",
+    "criteria": "2ada457ecf87ce90592f594484501e884e9307bdb3c3fbe2b566a77306c63213",
+    "docs": "6721fb4c2e8d14e7c380446e798b727ef2f22f6fb7d90b4645e1dcb403e9b2a9",
+    "inventory": "ca62b8c677eb89c703e41ca8f5f7154fc62337e9cb22f5e47ea942837d7a85d8",
+    "toolchain": "leanprover/lean4:v4.19.0"
+  }
+}

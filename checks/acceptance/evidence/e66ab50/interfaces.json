@@ -1,0 +1,1018 @@
+{
+  "commit": "e66ab5050c5b2d12b6f11ae24dc1ca2fbd45ed4b",
+  "tasks": "6218f048ad6265cb3a0c0b9153874cc29e87fb4bd2eb8b6f39ce4162d380c095",
+  "observations": {
+    "aliases": {
+      "schedule": "eb8821ad36cd559f47af6e9b8ef1bc9941c9e501ef78ba862560b07d7f18f25b",
+      "pack": "b51e2d7908906366c8c54bf2640b6a2074472ce6d78550bfa546bb4dff6eb06f",
+      "schedule-longest": "3a3dc6662cc34dbd78e128bfb50ca2baa898dfbdc0227bdd1649f143246c5d56",
+      "pack-swapped": "1ea36b760f055813945b0f773f9978be08531c9999d5683b3a0e614d7688642e",
+      "periods-ab": "6e7f5d8e9732704cddc8e1280a6445449c40ee175c4f1e615a39b7976d3b8902",
+      "periods-bc": "84db1951f72c152d318ab6a7091e346e63dbfcd44074eab8d37bdbbcae4e06fe"
+    },
+    "scopes": {
+      "quartic": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "real_optimization_backend",
+          "formal_real_certificate"
+        ],
+        "result": {
+          "domain": "Real",
+          "coefficients": [
+            {
+              "rat": [
+                1,
+                1
+              ]
+            },
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            {
+              "rat": [
+                -2,
+                1
+              ]
+            },
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            {
+              "rat": [
+                1,
+                1
+              ]
+            }
+          ],
+          "interval": [
+            {
+              "rat": [
+                -2,
+                1
+              ]
+            },
+            {
+              "rat": [
+                2,
+                1
+              ]
+            }
+          ],
+          "degree": 4,
+          "convexity": "not_requested",
+          "claim": "global",
+          "direction": "minimize",
+          "stop": null,
+          "value": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "derivative": {
+            "rat": [
+              0,
+              1
+            ]
+          },
+          "stationary": true,
+          "better_point": 1,
+          "global_status": "refuted"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "quadratic": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "real_optimization_backend",
+          "formal_real_certificate",
+          "iteration_and_stopping_evidence"
+        ],
+        "result": {
+          "domain": "Real",
+          "coefficients": [
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            {
+              "rat": [
+                0,
+                1
+              ]
+            },
+            {
+              "rat": [
+                1,
+                1
+              ]
+            }
+          ],
+          "interval": [
+            {
+              "rat": [
+                1,
+                1
+              ]
+            },
+            null
+          ],
+          "degree": 2,
+          "convexity": "nonnegative_second_derivative",
+          "claim": "global",
+          "direction": "minimize",
+          "stop": {
+            "metric": "residual",
+            "tolerance": {
+              "rat": [
+                1,
+                1000
+              ]
+            },
+            "iterations": 100
+          },
+          "value": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "derivative": {
+            "rat": [
+              2,
+              1
+            ]
+          },
+          "stationary": false,
+          "better_point": null,
+          "global_status": "open"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "expected": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "general_distribution_or_adversary",
+          "formal_policy_proof"
+        ],
+        "result": {
+          "information": {
+            "q": {
+              "visible": [],
+              "classes": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "stage": 0
+            }
+          },
+          "policies": 3,
+          "aggregation": "expectation",
+          "request": "optimum",
+          "mass": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "objectives": [
+            [
+              "+",
+              "Int",
+              null,
+              [
+                [
+                  "max",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "-",
+                      "Int",
+                      null,
+                      [
+                        [
+                          "global",
+                          "Int",
+                          "q",
+                          []
+                        ],
+                        [
+                          "global",
+                          "Int",
+                          "D",
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "literal",
+                      "Nat",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "-",
+                      "Int",
+                      null,
+                      [
+                        [
+                          "global",
+                          "Int",
+                          "D",
+                          []
+                        ],
+                        [
+                          "global",
+                          "Int",
+                          "q",
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "literal",
+                      "Nat",
+                      0,
+                      []
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "front": [
+            {
+              "value": [
+                {
+                  "rat": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "witness": [
+                {
+                  "q": 0
+                },
+                {
+                  "q": 0
+                }
+              ]
+            }
+          ],
+          "candidate": "checked"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "online": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "general_distribution_or_adversary",
+          "formal_policy_proof"
+        ],
+        "result": {
+          "information": {
+            "q": {
+              "visible": [],
+              "classes": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "stage": 0
+            }
+          },
+          "policies": 3,
+          "aggregation": "worst_case",
+          "request": "optimum",
+          "mass": null,
+          "objectives": [
+            [
+              "+",
+              "Int",
+              null,
+              [
+                [
+                  "max",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "-",
+                      "Int",
+                      null,
+                      [
+                        [
+                          "global",
+                          "Int",
+                          "q",
+                          []
+                        ],
+                        [
+                          "global",
+                          "Int",
+                          "D",
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "literal",
+                      "Nat",
+                      0,
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "max",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "-",
+                      "Int",
+                      null,
+                      [
+                        [
+                          "global",
+                          "Int",
+                          "D",
+                          []
+                        ],
+                        [
+                          "global",
+                          "Int",
+                          "q",
+                          []
+                        ]
+                      ]
+                    ],
+                    [
+                      "literal",
+                      "Nat",
+                      0,
+                      []
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "front": [
+            {
+              "value": [
+                {
+                  "rat": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "witness": [
+                {
+                  "q": 1
+                },
+                {
+                  "q": 1
+                }
+              ]
+            }
+          ],
+          "candidate": "checked"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "inventory": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "general_distribution_or_adversary",
+          "formal_policy_proof"
+        ],
+        "result": {
+          "information": {
+            "q": {
+              "visible": [],
+              "classes": [
+                [
+                  0,
+                  1
+                ]
+              ],
+              "stage": 0
+            }
+          },
+          "policies": 3,
+          "aggregation": "expectation",
+          "request": "complete_front",
+          "mass": {
+            "rat": [
+              1,
+              1
+            ]
+          },
+          "objectives": [
+            [
+              "max",
+              "Int",
+              null,
+              [
+                [
+                  "-",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "global",
+                      "Int",
+                      "q",
+                      []
+                    ],
+                    [
+                      "global",
+                      "Int",
+                      "D",
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "literal",
+                  "Nat",
+                  0,
+                  []
+                ]
+              ]
+            ],
+            [
+              "max",
+              "Int",
+              null,
+              [
+                [
+                  "-",
+                  "Int",
+                  null,
+                  [
+                    [
+                      "global",
+                      "Int",
+                      "D",
+                      []
+                    ],
+                    [
+                      "global",
+                      "Int",
+                      "q",
+                      []
+                    ]
+                  ]
+                ],
+                [
+                  "literal",
+                  "Nat",
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ],
+          "front": [
+            {
+              "value": [
+                {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "rat": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "witness": [
+                {
+                  "q": 0
+                },
+                {
+                  "q": 0
+                }
+              ]
+            },
+            {
+              "value": [
+                {
+                  "rat": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "rat": [
+                    1,
+                    2
+                  ]
+                }
+              ],
+              "witness": [
+                {
+                  "q": 1
+                },
+                {
+                  "q": 1
+                }
+              ]
+            },
+            {
+              "value": [
+                {
+                  "rat": [
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "rat": [
+                    0,
+                    1
+                  ]
+                }
+              ],
+              "witness": [
+                {
+                  "q": 2
+                },
+                {
+                  "q": 2
+                }
+              ]
+            }
+          ],
+          "candidate": "checked"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "single-item": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "state_sufficiency_for_original_problem",
+          "formal_recurrence"
+        ],
+        "result": {
+          "value": {
+            "rat": [
+              3,
+              1
+            ]
+          },
+          "actions": [
+            "take"
+          ],
+          "states": [
+            "c0",
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "tables": [
+            {
+              "c0": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c1": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c2": {
+                "rat": [
+                  3,
+                  1
+                ]
+              },
+              "c3": {
+                "rat": [
+                  3,
+                  1
+                ]
+              },
+              "c4": {
+                "rat": [
+                  3,
+                  1
+                ]
+              }
+            },
+            {
+              "c0": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c1": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c2": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c3": {
+                "rat": [
+                  0,
+                  1
+                ]
+              },
+              "c4": {
+                "rat": [
+                  0,
+                  1
+                ]
+              }
+            }
+          ],
+          "candidate": "checked"
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      },
+      "facility": {
+        "formal": "open",
+        "program": "not_compiled",
+        "gaps": [
+          "valid_dual_cuts",
+          "certified_pricing",
+          "parallel_execution"
+        ],
+        "result": {
+          "master": [
+            "east",
+            "west"
+          ],
+          "subproblems": [
+            "A",
+            "B"
+          ],
+          "coupling": "shared_capacity",
+          "lower_bound": "open",
+          "candidate": "feasible",
+          "used": {
+            "east": 2,
+            "west": 2
+          },
+          "cost": {
+            "rat": [
+              10,
+              1
+            ]
+          }
+        },
+        "direct": "E_MISSING",
+        "forged": "E_UNKNOWN"
+      }
+    },
+    "rejections": {
+      "unauthorized": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_PERMISSION",
+        "path": "/patch/edits/0/node",
+        "cpu_ns": 9871000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "2cefc630923365bbaf6d741b012ade8061413b1c001f2872414d1e57bc68125c",
+        "expected_code": "E_PERMISSION",
+        "expected_path": "/patch/edits/0/node"
+      },
+      "stale": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_STALE",
+        "path": "/change/base",
+        "cpu_ns": 20602000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "cc11f0db1b3d751c53b67ba17b46035d26748a816e0334a5a171f487fac06428",
+        "expected_code": "E_STALE",
+        "expected_path": "/change/base"
+      },
+      "wrong_task": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_SCOPE",
+        "path": "/change/task",
+        "cpu_ns": 9013000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "a9ec1d78aa46683a2afdba39c1d2e2e0250b3e2427285186ada9a198625c7681",
+        "expected_code": "E_SCOPE",
+        "expected_path": "/change/task"
+      },
+      "replaced": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_EVIDENCE",
+        "path": "/report",
+        "cpu_ns": 3088000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "4fd7e49a58003494ab96b52dd0314bcd886899902c677493d4c9e4ef10fe5497",
+        "expected_code": "E_EVIDENCE",
+        "expected_path": "/report"
+      },
+      "wrong_contract": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_EVIDENCE",
+        "path": "/compiled/task_ref",
+        "cpu_ns": 12358000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "7076930502d2d0bfabb81f5fee082604c8e2e97671f2bd9b6101f05a4c8767f0",
+        "expected_code": "E_EVIDENCE",
+        "expected_path": "/compiled/task_ref"
+      },
+      "over_budget": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_BUDGET",
+        "path": "/changes",
+        "cpu_ns": 746000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "63fb52c5ec4be22abb042b4629df2e143c2e1bfdd986a7e1a1a40a4306484b40",
+        "expected_code": "E_BUDGET",
+        "expected_path": "/changes"
+      },
+      "omitted_capacity": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_EVIDENCE",
+        "path": "/compiled/task_ref",
+        "cpu_ns": 22023000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "7ea31ccca2073ea8b2b9492887e8b4efd6b237e36831ffd5b7097c541a3d0e7c",
+        "expected_code": "E_EVIDENCE",
+        "expected_path": "/compiled/task_ref"
+      },
+      "reversed_direction": {
+        "exit": 1,
+        "status": "rejected",
+        "code": "E_EVIDENCE",
+        "path": "/compiled/task_ref",
+        "cpu_ns": 22122000,
+        "writes": 0,
+        "external_calls": 0,
+        "input_sha256": "3058f29e699e41428ef761bca859593692609e12c99da372aad4ad1d72fb671e",
+        "expected_code": "E_EVIDENCE",
+        "expected_path": "/compiled/task_ref"
+      }
+    },
+    "legacy": [
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "c182e703de1a172d571772a63c329309682bce423551b00a27a8fdead64a75ec"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-exact.json",
+          "--decide"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "dbc4ae3dd54a085566aa0ed49b5f9a202fd045b5c3c4f65313f27fe19509e172"
+      },
+      {
+        "args": [
+          "verify",
+          "models/impossible.orp",
+          "results/impossible-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "cdcf85142501b01882ad1d390bd9b7310a3a738f65787975dbb641fe6aeec395"
+      },
+      {
+        "args": [
+          "verify",
+          "models/knapsack.orp",
+          "results/knapsack-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41a54276e4406bfa485e56104904f0939089064ef981f7b841f7026c13aaf7fe"
+      },
+      {
+        "args": [
+          "verify",
+          "models/tsp.orp",
+          "results/tsp-exact.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "41b82ebfb306c4c12f584c794fc76e5e2b1d18189f3da2de2bd90e8a89c4371e"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-combined.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_SCOPE",
+        "sha256": "b395230409fafde229116423e944379e042ea9de11df5300a4a1afbbf1172aa2"
+      },
+      {
+        "args": [
+          "run",
+          "models/two_machines.orp",
+          "algorithms/exact.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "7b8613e566787a10625d6ea78307d6320122fcf8330f1f9e94042d91e34ac7c1"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/invalid.json",
+          "--data",
+          "models/three_jobs.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "f7c80d10b086af6e9598f411fb5e976568e355159b8847699a146a232bf7a98c"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/exact.json"
+        ],
+        "exit_code": 1,
+        "error_code": "E_DATA",
+        "sha256": "47f1e4ef167897d250646ba738cf9867804191a0bc9edd0e70ac5ca4dee10d78"
+      },
+      {
+        "args": [
+          "check",
+          "models/two_machines.orp",
+          "algorithms/place.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "58b2d7ff0070ec9177322d48d6db40660b4928db1c8988375040c6eefa8fde4d"
+      },
+      {
+        "args": [
+          "replay",
+          "models/two_machines.orp",
+          "algorithms/place-unguarded.json",
+          "results/unguarded-replay.json",
+          "--data",
+          "models/unit-pair.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "098ac68b3a73081fd2104eb0aece76bbcad9b33e487be953b85c4c3406a67f30"
+      },
+      {
+        "args": [
+          "derive",
+          "tasks/derive.json",
+          "--verify",
+          "results/derived-conditions.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "09b69a459dddb1eea92ce15098f92abbb50a042c5b1472c5798c778127d75290"
+      },
+      {
+        "args": [
+          "lp",
+          "models/cover.lp.json",
+          "models/cover.witness.json"
+        ],
+        "exit_code": 0,
+        "error_code": null,
+        "sha256": "974428fa7556b51c84ebab385e97ef9215f987f00692b63e6336ff8775a6f5d4"
+      },
+      {
+        "args": [
+          "verify",
+          "models/schedule.orp",
+          "results/schedule-fast.json",
+          "--decide"
+        ],
+        "exit_code": 1,
+        "error_code": "E_GOAL",
+        "sha256": "112223f25400586d4d8b055fded5354a3d6d9e59d3f68499fa2a1e47a5b4c58a"
+      }
+    ]
+  },
+  "privacy": {
+    "marker_sha256": "833e9d8f3849a3bcec9f027449e36e730731cc32dbcc10f0ce99dcf025e5933f",
+    "cases": {
+      "missing": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 1,
+        "matches": true,
+        "report": false
+      },
+      "option": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 2,
+        "matches": true,
+        "report": false
+      },
+      "field": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 1,
+        "matches": true,
+        "report": false
+      },
+      "schema": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 1,
+        "matches": true,
+        "report": false
+      },
+      "duplicate": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 1,
+        "matches": true,
+        "report": false
+      },
+      "import": {
+        "stdout": false,
+        "stderr": false,
+        "exit": 1,
+        "matches": true,
+        "report": false
+      }
+    }
+  }
+}

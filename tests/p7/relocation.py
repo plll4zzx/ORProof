@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
+CURRENT = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
+RETENTION_REVIEW_PIN = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
 GRANT_LOCK_PIN = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
 EXPIRY_PIN = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
 CLOSE_NINE_PIN = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
@@ -196,7 +197,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "9919cbf83fd519fc40239de05e1fd3f86a42b57fa6911c3da8d56cdcbde2cf90"
+    "4226684821880bf4809d60eca1dee08c6e29b47b597163459c864e88ce5d81ae"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2789,8 +2790,29 @@ RETENTION_REVIEW_EDITS = {
 }
 
 
-def grant_lock_inventory(files):
+RETENTION_DELIVERY_SOURCES = {
+    "checks/acceptance/evidence/e66ab50/interfaces.json": "b7a1a95dec39a829c8d832c4edbed759e26b654318bdc9ee91fb35d25919b32f",
+    "checks/acceptance/evidence/e66ab50/regression.json": "6f29046f26d111ab84c3adc1fa5c9995da4b3174be257920cab6eec1b1ba3b41",
+    "checks/acceptance/evidence/e66ab50/retry.json": "34f44f88978b9131896557c83ba30e9aa140b15d541044fbdcba94c09e52f18b",
+    "checks/retention_delivery.py": "3add5a3f381a3c7eb32bab5b6a6338290c647e43e17f9e77e3d52062235a8a3c",
+    "checks/retention_regression.py": "0ae08dd73e3f7220f9c18078f88fff1e3d99b7a39fbdc618d10c8127d81d0ce4",
+    "checks/test_retention_delivery.py": "3cb27b5c279e9125e737a793e4b7a7a44314353a1a08637cf9b55779af4cb96a"
+}
+RETENTION_DELIVERY_EDITS = {}
+
+
+def retention_review_inventory(files):
     previous = dict(files)
+    for name, expected in RETENTION_DELIVERY_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/retention_delivery/"+name, "missing or changed retention_delivery source")
+    for name, (old, current) in RETENTION_DELIVERY_EDITS.items():
+        require(previous.get(name) == current, "/retention_delivery/"+name, "unreviewed retention_delivery change")
+        previous[name] = old
+    return previous
+
+
+def grant_lock_inventory(files):
+    previous = retention_review_inventory(files)
     for name, expected in RETENTION_REVIEW_SOURCES.items():
         require(previous.pop(name, None) == expected, "/retention_review/"+name, "missing or changed retention_review source")
     for name, (old, current) in RETENTION_REVIEW_EDITS.items():

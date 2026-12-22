@@ -71,8 +71,11 @@
     "checks/acceptance/evidence/bcee359/workspace.json": "01c7bfc166d3a562ba1395c20da7c3f69b8d011b31184fe9a404ca52211b5387",
     "checks/acceptance/evidence/e66ab50/controls.json": "f66eaa770c780db17491c712448d21c8aa16f2c5888e8cfcdcaf85a0c49d56fb",
     "checks/acceptance/evidence/e66ab50/cost.json": "53123325f9ffff2a1cf0a344483a0c9fb41284dd9bf660c449c72e5accce49f7",
+    "checks/acceptance/evidence/e66ab50/interfaces.json": "b7a1a95dec39a829c8d832c4edbed759e26b654318bdc9ee91fb35d25919b32f",
     "checks/acceptance/evidence/e66ab50/portable.json": "c32868130cdd1d20dc266b450624dea9c5721dd74eab63bc0bafba292b60826d",
+    "checks/acceptance/evidence/e66ab50/regression.json": "6f29046f26d111ab84c3adc1fa5c9995da4b3174be257920cab6eec1b1ba3b41",
     "checks/acceptance/evidence/e66ab50/retention.json": "441df4c5e971234264c80abdb7828c15c460fee5c663dfa958a6824cc3ea810f",
+    "checks/acceptance/evidence/e66ab50/retry.json": "34f44f88978b9131896557c83ba30e9aa140b15d541044fbdcba94c09e52f18b",
     "checks/acceptance/evidence/e66ab50/tasks.zip": "b7b257cf57eec929d941b06abe0b74eb64e3fdbfe08612c1cd3d064632110baf",
     "checks/acceptance/evidence/e66ab50/terms.json": "f913c6f5dc879187debf7669efc456888fcc8d77f82e25bbdb6436648e669c8d",
     "checks/acceptance/evidence/e66ab50/workers.json": "a3bb7cee28daaa6f8d61cca493d726fe449bb76a494911b1a97cf4fb13fa0802",
@@ -150,8 +153,10 @@
     "checks/requirements.lock.json": "f7ffede35249040567a70db5ef6332576b1904c579eb4944c0de92d8c946fc21",
     "checks/retention_candidate.py": "279900cf8af6a691346bc328cf196753dfc56dc9b128845c295d9a41cc5f7903",
     "checks/retention_controls.py": "22c50528e696124abab4ed5def28573a5ae9144a0015aa01b1e05650086abe8d",
+    "checks/retention_delivery.py": "3add5a3f381a3c7eb32bab5b6a6338290c647e43e17f9e77e3d52062235a8a3c",
     "checks/retention_math.py": "08d5362161488d7aea893c263fd8b8433aecca822184c84623f18319a7fb2d2a",
     "checks/retention_probe.py": "59554a94948833366f0b426748a59db89e93643d4ae8da8a4cd2d6cdf8e81d03",
+    "checks/retention_regression.py": "0ae08dd73e3f7220f9c18078f88fff1e3d99b7a39fbdc618d10c8127d81d0ce4",
     "checks/revision_archive.py": "b56bb74fb865badeb8ece55c0e762edff008707c0b72e6a112491e5072d2e90a",
     "checks/revision_source.py": "d7bc330c12e367612eadeaefb2cd42cfbb24cbaf246ad8a3c73565d719965353",
     "checks/run_correspondence.py": "4d5aaf92100dd959d122db29f18b4988dc90d67ed0ecacaaef6a2c9d5e836b19",
@@ -179,6 +184,7 @@
     "checks/test_program_review.py": "03b3831089397281078fda05562de0063030d2fa6a0c64cc0766f98ccbc9e138",
     "checks/test_protocol_review.py": "52db624d331970c86321750ad52fa982245fbb86c0f91bbf6b873f5e32cec892",
     "checks/test_retention_candidate.py": "32d282a1a3074efcbb86df9558afaf99effd9f46a56ed15033907fc7c480e9d6",
+    "checks/test_retention_delivery.py": "3cb27b5c279e9125e737a793e4b7a7a44314353a1a08637cf9b55779af4cb96a",
     "checks/test_synthesis_review.py": "cb7bd4517bef61ce2241ed73ce0328c29034eca4c6cf702bdb375b771fd75cee",
     "checks/test_theorem_review.py": "e66c25eaa9f8633500a7de7e2fd0d17f318fbcebf33df240e16e4d110a0697c2",
     "checks/test_trial_controls.py": "1e397dc0625df62813d5729c63c0df1cea99034563c5f15e4900d45f9f81cc86",
@@ -953,6 +959,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945",
+  "id": "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb",
   "schema": "orproof.freeze.v1"
 }
