@@ -198,6 +198,112 @@ theorem preferredMenu (rules : Pricing p f slot size test score n ok price l g r
 
 open Segment
 
+/-- Counter deltas for one successor. Work spent on the other actions is
+    included even if the caller selects just one edge. -/
+def MenuCharge (n : Nat) (ok : Nat → Bool) (l : Bill) (g r : Nat → Bill) (s t : State) :=
+  t.account.total.reads = s.account.total.reads + l.reads + totalFee Bill.reads ok g r n ∧
+  t.account.total.comparisons = s.account.total.comparisons + l.comparisons +
+    totalFee Bill.comparisons ok g r n + (((List.range n).filter ok).length - 1)
+
+private theorem paid {s t : State} {frame : Frame} {rest : List Frame} {w : Work}
+    (valid : Valid p s) (step : charge (back s frame rest) w = some t)
+    (rd : w.counts.reads = 0 + l.reads + totalFee Bill.reads ok g r n)
+    (cmp : w.counts.comparisons = 0 + l.comparisons + totalFee Bill.comparisons ok g r n +
+      (((List.range n).filter ok).length - 1)) : MenuCharge n ok l g r s t := by
+  have hit : s.account.phases[s.phase]? = some (s.account.phases.get ⟨s.phase,valid.1⟩) := by
+    simp [show s.phase < s.account.phases.length from valid.1]
+  simp only [back,charge,hit,bind,Option.bind,pure,Option.some.injEq] at step
+  rw [← step]
+  simp only [MenuCharge,Counts.plus]
+  constructor <;> omega
+
+private theorem mapEdges (fn : Nat → Option Edge) (edge : Nat → Edge)
+    (eq : ∀ i, fn i = some (edge i)) (xs : List Nat) :
+    xs.mapM fn = some (xs.map edge) := by
+  induction xs with
+  | nil => rfl
+  | cons a xs ih => simp [List.mapM_cons,eq,ih]
+
+/-- The edge list is ordered, without duplication. Each child inherits the
+    entire scan charge once, independently of its position in that list. -/
+theorem liveView {s : State} {rest : List Frame} {proc : Proc} {bl : Block} {fallback : Bool}
+    (pc : At p f proc bl) (inst : bl.instr = .choose slot size test score fallback)
+    (stack : s.stack = f :: rest) (valid : Valid p s)
+    (rules : Pricing p f slot size test score n ok price l g r)
+    (live : ∃ i, i < n ∧ ok i = true) :
+    ∃ i event, ∃ next : Nat → State, First n (fun j => ok j = true) price i ∧
+      (∀ all : Bool, view p all s = some (.inr
+        ((if all then (List.range n).filter ok else [i]).map fun a =>
+          (⟨event,some ⟨(List.range n).filter ok,some i,some a,false⟩⟩,next a)))) ∧
+      ∀ a, a < n → ok a = true → (next a).stack = picked f bl.next slot a :: rest ∧ Valid p (next a) ∧
+        MenuCharge n ok l g r s (next a) := by
+  obtain ⟨a,ha,ga⟩ := live
+  obtain ⟨i,win⟩ := LocalRange.select n (fun j => ok j = true) price ⟨a,by omega,ga⟩
+  obtain ⟨m,w,read,order,_,best,rd,cmp⟩ := preferredMenu rules (startWork f rest)
+  have found := (best i (price i)).mpr ⟨rfl,win⟩
+  have hit : i ∈ m.choices := by
+    rw [← List.mem_reverse,order,List.mem_filter,List.mem_range]
+    exact ⟨by have := win.1; omega,win.2.1⟩
+  let u := {w with counts := {w.counts with writes := w.counts.writes+1}}
+  let child := fun a => back s (picked f bl.next slot a) rest
+  have each (a) := charged (p := p) (s := child a) valid u
+  let next := fun a => Classical.choose (each a)
+  have done (a) : charge (child a) u = some (next a) ∧
+      (next a).stack = (child a).stack ∧ Valid p (next a) := Classical.choose_spec (each a)
+  refine ⟨i,w.event,next,win,?_,?_⟩
+  · intro all
+    let fn : Nat → Option Edge := fun a => do
+      let t ← charge (child a) u
+      return (⟨w.event,some ⟨m.choices.reverse,some i,some a,false⟩⟩,t)
+    let edge : Nat → Edge := fun a =>
+      (⟨w.event,some ⟨(List.range n).filter ok,some i,some a,false⟩⟩,next a)
+    have eq : ∀ a, fn a = some (edge a) := by
+      intro a
+      simp only [fn,edge,(done a).1,bind,Option.bind,pure,order]
+    have edges := mapEdges fn edge eq (if all then m.choices.reverse else [i])
+    simp [startWork] at read
+    simp [view,stack,pc.1,pc.2,inst,read,found,guard,hit]
+    change (((if all then m.choices.reverse else [i]).mapM fn).bind
+      fun es => some (Sum.inr es : Node)) = _
+    rw [edges,order]
+    rfl
+  · intro a _ _
+    refine ⟨(done a).2.1,(done a).2.2,?_⟩
+    apply paid (frame := picked f bl.next slot a) (rest := rest) valid (done a).1 rd
+    rw [← order,List.length_reverse]
+    exact cmp
+
+/-- Failure to find a legal choice is distinct from exhausting the budget.
+    Only the declared alternative can continue, with the original slot. -/
+theorem emptyView {s : State} {rest : List Frame} {proc : Proc} {bl : Block} {fallback : Bool}
+    (pc : At p f proc bl) (inst : bl.instr = .choose slot size test score fallback)
+    (stack : s.stack = f :: rest) (valid : Valid p s)
+    (rules : Pricing p f slot size test score n ok price l g r)
+    (empty : ∀ i, i < n → ok i = false) :
+    (fallback = false → ∀ all, view p all s = none) ∧
+    (fallback = true → ∃ event t,
+      (∀ all, view p all s = some (.inr [(⟨event,some ⟨[],none,none,true⟩⟩,t)])) ∧
+      t.stack = {f with pc := bl.alt} :: rest ∧ Valid p t ∧ MenuCharge n ok l g r s t) := by
+  obtain ⟨m,w,read,order,best,_,rd,cmp⟩ := preferredMenu rules (startWork f rest)
+  have missing := best.mpr empty
+  have nil : (List.range n).filter ok = [] := by
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro j hj
+    obtain ⟨a,b⟩ := List.mem_filter.mp hj
+    simp [empty j (List.mem_range.mp a)] at b
+  have no : m.choices = [] := by simpa [nil] using order
+  obtain ⟨t,c,st,vt⟩ := charged (p := p) (s := back s {f with pc := bl.alt} rest) valid w
+  simp [startWork] at read
+  constructor
+  · intro off all
+    simp [view,stack,pc.1,pc.2,inst,read,missing,off,guard]
+  · intro on
+    refine ⟨w.event,t,?_,st,vt,paid valid c rd ?_⟩
+    · intro all
+      simp [view,stack,pc.1,pc.2,inst,read,missing,on,no,guard,c]
+    · rw [← order,List.length_reverse]
+      exact cmp
+
 /-- In fixed mode the actual machine commits exactly the preferred edge.
     The event, the updated slot and the rule all use the same index. -/
 theorem fixedChoice {s : State} {rest : List Frame} {proc : Proc} {bl : Block} {fallback : Bool}
@@ -208,25 +314,15 @@ theorem fixedChoice {s : State} {rest : List Frame} {proc : Proc} {bl : Block} {
     ∃ i event t, First n (fun j => ok j = true) price i ∧
       view p false s = some (.inr [(⟨event,some ⟨(List.range n).filter ok,some i,some i,false⟩⟩,t)]) ∧
       t.stack = picked f bl.next slot i :: rest ∧ Valid p t := by
-  obtain ⟨a,ha,ga⟩ := live
-  obtain ⟨i,win⟩ := LocalRange.select n (fun j => ok j = true) price ⟨a,by omega,ga⟩
-  obtain ⟨m,w,read,order,_,best,_⟩ := preferredMenu rules (startWork f rest)
-  have found := (best i (price i)).mpr ⟨rfl,win⟩
-  have hit : i ∈ m.choices := by
-    rw [← List.mem_reverse,order,List.mem_filter,List.mem_range]
-    exact ⟨by have := win.1; omega,win.2.1⟩
-  let u := {w with counts := {w.counts with writes := w.counts.writes+1}}
-  obtain ⟨t,c,st,vt⟩ := charged (p := p) (s := back s (picked f bl.next slot i) rest) valid u
-  refine ⟨i,w.event,t,win,?_,st,vt⟩
-  simp [startWork] at read
-  unfold picked at c
-  simp [view,stack,pc.1,pc.2,inst,read,found,guard,hit,List.mapM_cons]
-  simp [u] at c
-  simp [c,order]
+  obtain ⟨i,event,next,win,edges,facts⟩ := liveView pc inst stack valid rules live
+  have frame := facts i (by have := win.1; omega) win.2.1
+  exact ⟨i,event,next i,win,edges false,frame.1,frame.2.1⟩
 
 end ORProof.AllActions
 
 run_cmd ORProof.audit `ORProof.AllActions.measuredAnd
 run_cmd ORProof.audit `ORProof.AllActions.pricedPrefix
 run_cmd ORProof.audit `ORProof.AllActions.preferredMenu
+run_cmd ORProof.audit `ORProof.AllActions.liveView
+run_cmd ORProof.audit `ORProof.AllActions.emptyView
 run_cmd ORProof.audit `ORProof.AllActions.fixedChoice

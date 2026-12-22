@@ -7,7 +7,7 @@ from tests.test_p7_cover_stack import PROFILE, PIN, machine
 from tests.test_stack_paths import recursive
 
 
-PREFERENCE = "a492bd6bc53fe6a994bbb40511bd6e5a18aef4e3c1d1cc9a7615382492feea89"
+PREFERENCE = "43090635fcf3bf35a38fa051d5e3b7f92a69ffeb875f76b7163b4ca6c0a7d8c4"
 
 SOURCE = """program v1
 
@@ -70,9 +70,47 @@ theorem actual (n : Nat) (large : 1 < n) (s : State) (rest : List Frame)
   subst i
   exact ⟨e,t,path,next,vt⟩
 
+theorem chargedAll (s : State) (rest : List Frame)
+    (stack : s.stack = head :: rest) (valid : Valid (machine 4) s) :
+    ∃ e, ∃ next : Nat → State,
+      view (machine 4) true s = some (.inr ([1,2,3].map fun a =>
+        (⟨e,some ⟨[1,2,3],some 1,some a,false⟩⟩,next a))) ∧
+      ∀ a ∈ [1,2,3], (next a).stack = picked head 3 0 a :: rest ∧
+        (next a).account.total.reads = s.account.total.reads + 15 ∧
+        (next a).account.total.comparisons = s.account.total.comparisons + 11 := by
+  obtain ⟨i,e,next,win,path,facts⟩ := liveView (proc := code)
+    (bl := code.blocks[1]'(by decide)) (fallback := true)
+    ⟨rfl,rfl⟩ rfl stack valid (priced 4) ⟨1,by decide,by decide⟩
+  have eq : i = 1 := by
+    apply LocalRange.unique win
+    refine ⟨by decide,by decide,?_⟩
+    intro j _ ok
+    simp [ready] at ok
+    exact .inr ⟨rfl,ok.2⟩
+  subst i
+  refine ⟨e,next,path true,?_⟩
+  intro a ha
+  simp at ha
+  obtain ⟨st,_,rd,cmp⟩ := facts a (by omega) (by simp [ready]; omega)
+  exact ⟨st,rd,cmp⟩
+
+theorem chargedFallback (s : State) (rest : List Frame)
+    (stack : s.stack = head :: rest) (valid : Valid (machine 1) s) :
+    ∃ e t, (∀ all, view (machine 1) all s = some (.inr [(⟨e,some ⟨[],none,none,true⟩⟩,t)])) ∧
+      t.stack = {head with pc := 2} :: rest ∧
+      t.account.total.reads = s.account.total.reads + 6 ∧
+      t.account.total.comparisons = s.account.total.comparisons + 3 := by
+  obtain ⟨_,fallback⟩ := emptyView (proc := code) (bl := code.blocks[1]'(by decide))
+    (fallback := true) ⟨rfl,rfl⟩ rfl stack valid (priced 1)
+    (by intro i _; simp [ready])
+  obtain ⟨e,t,path,st,_,rd,cmp⟩ := fallback rfl
+  exact ⟨e,t,path,st,rd,cmp⟩
+
 end ChoiceTest
 run_cmd ORProof.audit `ChoiceTest.priced
 run_cmd ORProof.audit `ChoiceTest.actual
+run_cmd ORProof.audit `ChoiceTest.chargedAll
+run_cmd ORProof.audit `ChoiceTest.chargedFallback
 """
 
 INDEXED = """namespace PriceTest
