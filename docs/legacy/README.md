@@ -1299,9 +1299,18 @@ python -B -m unittest checks.test_retention_candidate checks.test_worker_review 
 
 ## 130. 核对暂存修复候选的交付与回归
 
-[交付与回归复核清单](../../checks/p7.lock.json)保护 958 项。相对[暂存修复复核清单](../../tests/p7/p7-retention-review.lock.json)新增[交付复核](../../checks/retention_delivery.py)、[回归复核](../../checks/retention_regression.py)、[拒绝测试](../../checks/test_retention_delivery.py)和 3 份[候选记录](../../checks/acceptance/evidence/e66ab50)。保留新旧输入标识、独立审计末端和复跑分母。复核按[重放指南](../guides/commands.md#26427-核对暂存修复候选的交付与回归)执行。
+[交付与回归复核清单](../../tests/p7/p7-retention-delivery.lock.json)保护 958 项。相对[暂存修复复核清单](../../tests/p7/p7-retention-review.lock.json)新增[交付复核](../../checks/retention_delivery.py)、[回归复核](../../checks/retention_regression.py)、[拒绝测试](../../checks/test_retention_delivery.py)和 3 份[候选记录](../../checks/acceptance/evidence/e66ab50)。保留新旧输入标识、独立审计末端和复跑分母。复核按[重放指南](../guides/commands.md#26427-核对暂存修复候选的交付与回归)执行。
 
 ```powershell
 python -B -m checks.freeze --expect dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb
 python -B -m unittest checks.test_retention_delivery checks.test_retention_candidate checks.test_worker_review checks.test_frozen_terms checks.test_frozen_cost checks.test_close_business checks.test_host_controls tests.test_cost_review tests.test_traceability tests.test_m1 tests.test_preflight tests.test_audit tests.test_p7_relocation
+```
+
+## 131. 核对空闲清理和虚拟机外备份恢复
+
+[空闲清理复核清单](../../checks/p7.lock.json)保护 962 项。相对[交付与回归复核清单](../../tests/p7/p7-retention-delivery.lock.json)新增[虚拟机内演练](../../checks/retention_drill.py)、[宿主复核](../../checks/retention_backup.py)、[拒绝测试](../../checks/test_retention_backup.py)和[合成恢复记录](../../checks/acceptance/evidence/e66ab50/backup.json)。复核按[重放指南](../guides/commands.md#26428-在空闲时检查暂存和恢复副本)执行。冻结候选的源码和登记用例不变。
+
+```powershell
+python -B -m checks.freeze --expect da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e
+python -B -m unittest checks.test_retention_backup checks.test_retention_delivery checks.test_retention_candidate checks.test_worker_review checks.test_frozen_terms checks.test_frozen_cost checks.test_close_business checks.test_host_controls tests.test_cost_review tests.test_traceability tests.test_m1 tests.test_preflight tests.test_audit tests.test_p7_relocation tests.retention tests.test_guarded tests.test_live_grant
 ```

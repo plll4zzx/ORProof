@@ -16,12 +16,14 @@
 
 **M1 暂存修复候选 `e66ab50`，待验收。** 从 `bcee359` 单独分出，只迁入 S25 相关变更。4 份受保护文件有修改，新增 2 份测试，保留原清单和 141 个登记用例。[候选复核](guides/commands.md#26426-复核独立的暂存修复候选)校验父提交、全部导出文件和独立记录。旧版 131 项通过不计入本版。
 
-- **S25。** Linux ARM64 上[11 项宿主检查](../checks/acceptance/evidence/e66ab50/retention.json)通过。首读后撤权，恢复旧策略再试时未读取输入，两次均未调用核验器，暂存目录清空。使用替代核验器。原生隔离、外部备份和持续清理的部署证据仍缺。
+- **S25。** Linux ARM64 上[11 项宿主检查](../checks/acceptance/evidence/e66ab50/retention.json)通过。首读后撤权，恢复旧策略再试时未读取输入，两次均未调用核验器，暂存目录清空。另见下文的独立定时检查。使用替代核验器，原生隔离和部署验收仍待完成。
 - **通用用例和工作进程。** 本版[132 项通用用例](../checks/acceptance/evidence/e66ab50/portable.json)和[另行复跑的 21 项工作进程用例](../checks/acceptance/evidence/e66ab50/workers.json)均通过。尚缺 9 项 Linux x86-64 原生隔离回执。
 - **R02、R22。** [六份任务](../checks/acceptance/evidence/e66ab50/tasks.zip)共 25 条记录。独立枚举 2,080 次决策，五份保证成立，调度参照反例成立。[Lean 重验](../checks/acceptance/evidence/e66ab50/terms.json)覆盖 6 个修订、358 次声明检查、9 个依赖包和 1,670 个模块，拒绝遗漏义务与改变短路条件。输入翻译仍受信。
 - **Q04。** [五对增量与冷启动](../checks/acceptance/evidence/e66ab50/cost.json)的执行、证明和结论分别一致。1,552 次有效采样，核验阶段观察到 Lean 1,443 次，漏采 11 次。采样不保证捕获瞬间峰值。
 - **S11、S15、Q02。** [本机复跑](../checks/acceptance/evidence/e66ab50/controls.json)的 6 项登记用例中 5 项通过，JSP 用例初始化出错。S11 和 S15 的 12 次拒绝、并发和恢复结果均符合要求。按 34 个源码文件独立重算，工作区差异来自解释器构建。两项原身份检查仍失败，待 Windows 原环境重验。
 - **其余条件。** S17 按要求暂停。S32、R44 仍缺独立评估者在本次冻结后选题并复核的记录。本版尚未形成同版完整验收台账。[暂存修复复核清单](legacy/README.md#129-复核独立的暂存修复候选)下 71 项相关测试通过。
+
+**S25 空闲清理与虚拟机外恢复。** 按[复核指南](guides/commands.md#26428-在空闲时检查暂存和恢复副本)使用合成数据。Linux ARM64 独立进程[记录 56 次检查](../checks/acceptance/evidence/e66ab50/backup.json)。客户端持锁时检查返回忙。发出中断指令后约 242 毫秒清空暂存，仍保留停机记录。确认退出和事件后撤回两份记录，复位后从 macOS 临时副本恢复 9 份文件。授权期内撤回后和到期后分别约 214 毫秒、64 毫秒清空，随后旧请求均被拒，读取输入和启动核验器均为零。两次恢复均保留撤回记录。该结果限本次短时演练，实际部署的备份排除、持续运行和原生核验仍待验证。[空闲清理复核清单](legacy/README.md#131-核对空闲清理和虚拟机外备份恢复)下 100 项相关测试通过。
 
 **本版交付与完整回归。** 按[交付与回归指南](guides/commands.md#26427-核对暂存修复候选的交付与回归)重跑，完整回归结果为 `FAILED`。D01 至 D03 的[接口记录](../checks/acceptance/evidence/e66ab50/interfaces.json)覆盖 6 份任务、7 类语义、8 个拒绝用例、14 个旧入口对照和 6 个脱敏用例。重新导出的候选生成相同的 25 条记录。删除证明和更换契约的两份反例按各自报告重算输入摘要。诊断、退出码和副作用均符合预期。D04 和基线仍受回归结果阻断。
 
@@ -981,7 +983,7 @@ Table 5-1-5. 数据安全与隐私。
 | S22 | 数据隔离 | M3 | [test_project_actor_paths_and_evidence_are_disjoint](../tests/test_live_grant.py)、[test_no_fallback_and_no_aliases](../tests/shared_storage.py) | 合成共享目录已测，待核对原生隔离、私有缓存与授权主体 | 待验收 |
 | S23 | 外发控制 | M3 | 待补 | 验证外发清单与拒绝记录 | 待验收 |
 | S24 | 日志最小化 | M1 | [test_json_repair_check_undo_restart](../tests/test_branch_agent.py)、[test_task_rejections_hide_input_paths_and_fields](../tests/test_wire.py)、[test_rejected_data_never_enters_diagnostics_history_or_explain](../tests/test_agent.py)、[test_host_failures_hide_private_paths_and_arguments](../tests/test_agent.py)、[test_redacted_worker_failure](../tests/guarded_linux.py)、[test_receipt_cold_replay](../tests/guarded_linux.py)、[test_cli_masks_private_signals_and_keys](../tests/test_information.py)、[test_cli_masks_runtime_paths_and_arguments](../tests/test_information.py) | [复核记录](../checks/acceptance/evidence/bcee359/review.zip)。普通工作区和任务入口的拒绝诊断已复测，待核对宿主保管及导出行为 | 通过 |
-| S25 | 保留与删除 | M5 | [test_crash_reclaims_before_reset_and_late_restore](../tests/retention.py)、[test_explicit_withdrawal_affects_all_receipts_and_prevents_replay](../tests/retention.py) | 开发版已测中断回收、撤回及[到期演练](../tests/retention_linux.py)，待核对部署与新候选 | 待验收 |
+| S25 | 保留与删除 | M5 | [test_crash_reclaims_before_reset_and_late_restore](../tests/retention.py)、[test_explicit_withdrawal_affects_all_receipts_and_prevents_replay](../tests/retention.py) | 候选已测中断回收、撤回和[合成恢复](../checks/acceptance/evidence/e66ab50/backup.json)，待原生核验与部署复核 | 待验收 |
 
 Table 5-1-6. 决策与生产安全。
 

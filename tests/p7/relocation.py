@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
+CURRENT = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
+RETENTION_DELIVERY_PIN = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
 RETENTION_REVIEW_PIN = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
 GRANT_LOCK_PIN = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
 EXPIRY_PIN = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
@@ -197,7 +198,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4226684821880bf4809d60eca1dee08c6e29b47b597163459c864e88ce5d81ae"
+    "fc60d4ae11076ea5faa4b3c07430872eb8b7f21d63cefb3f536cc87c5a4e21d3"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2801,8 +2802,27 @@ RETENTION_DELIVERY_SOURCES = {
 RETENTION_DELIVERY_EDITS = {}
 
 
-def retention_review_inventory(files):
+RETENTION_BACKUP_SOURCES = {
+    "checks/acceptance/evidence/e66ab50/backup.json": "d9d81d9b66be5a25665dd7f60a9e402f9acc1465ca358a00771a40483c225081",
+    "checks/retention_backup.py": "e1858e1ebf1892987b490f699881273c85eb8fd3c366c24bb9ee95f358611051",
+    "checks/retention_drill.py": "1e7c333d7c3c82cbcc12d9cb9beae6ac300c389c71f6bc589baa14cbae4a3608",
+    "checks/test_retention_backup.py": "19a70b42ef8e171a1547825152fa6d28873acdac5bd2b650d613bfbfacba2710"
+}
+RETENTION_BACKUP_EDITS = {}
+
+
+def retention_delivery_inventory(files):
     previous = dict(files)
+    for name, expected in RETENTION_BACKUP_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/retention_backup/"+name, "missing or changed retention_backup source")
+    for name, (old, current) in RETENTION_BACKUP_EDITS.items():
+        require(previous.get(name) == current, "/retention_backup/"+name, "unreviewed retention_backup change")
+        previous[name] = old
+    return previous
+
+
+def retention_review_inventory(files):
+    previous = retention_delivery_inventory(files)
     for name, expected in RETENTION_DELIVERY_SOURCES.items():
         require(previous.pop(name, None) == expected, "/retention_delivery/"+name, "missing or changed retention_delivery source")
     for name, (old, current) in RETENTION_DELIVERY_EDITS.items():
