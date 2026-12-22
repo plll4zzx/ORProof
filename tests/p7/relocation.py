@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
+CURRENT = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
+DESCENT_PIN = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
 QUEUE_WORK_PIN = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
 RETENTION_BACKUP_PIN = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
 RETENTION_DELIVERY_PIN = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
@@ -200,7 +201,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "714e1743346603e09e49bacbfaaa9a0348f74bcfa67dc455688dcd42aed546bc"
+    "12e7b7c2a8c6dffa8a84844e407a8204e7ab074131f97e2f4fc95d926379bc15"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2845,8 +2846,29 @@ DESCENT_EDITS = {
 }
 
 
-def queue_work_inventory(files):
+REAL_BOUNDS_SOURCES = {
+    "core/analysis/polynomial.py": "37b843971b7f97d805356130f615f28aa0a1c6a2dc3bf91e9c1446ff57f2f6cc",
+    "formal/bridge/RealBounds.lean": "82793ca945f98b489435ad20af690f9fd158920b7098c5cd5879d2ca7b55f0a7",
+    "formal/polynomial.py": "74d1126b3d71828b8a7c340012b08fd695184cf71ee13cd4a42ac589e4cda3c4",
+    "frontends/polynomial.py": "feb7f6ab025c8b5647ae6dc156c2e8f87fa9f939f9bcebaae0819ff373414cce",
+    "tests/mathlib_polynomial.py": "1556a4392fe11ee6d78f673cab64829ac204619ce5daa54679859c8ab967b524",
+    "tests/test_polynomial.py": "75844235753e37bb8c00491220ada1881b4afc804c762393d3fbed8afbd0142f"
+}
+REAL_BOUNDS_EDITS = {}
+
+
+def descent_inventory(files):
     previous = dict(files)
+    for name, expected in REAL_BOUNDS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/real_bounds/"+name, "missing or changed real_bounds source")
+    for name, (old, current) in REAL_BOUNDS_EDITS.items():
+        require(previous.get(name) == current, "/real_bounds/"+name, "unreviewed real_bounds change")
+        previous[name] = old
+    return previous
+
+
+def queue_work_inventory(files):
+    previous = descent_inventory(files)
     for name, expected in DESCENT_SOURCES.items():
         require(previous.pop(name, None) == expected, "/descent/"+name, "missing or changed descent source")
     for name, (old, current) in DESCENT_EDITS.items():

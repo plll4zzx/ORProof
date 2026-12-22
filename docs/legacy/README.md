@@ -1326,9 +1326,18 @@ python -B -m unittest tests.test_queue tests.test_cost tests.test_cost_prefix te
 
 ## 133. 核对局部改进的终止和早停
 
-[局部改进清单](../../checks/p7.lock.json)保护 966 项。相对[队列区域工作量清单](../../tests/p7/p7-queue-work.lock.json)新增[局部改进定理](../../formal/ORProof/Descent.lean)与[拒绝测试](../../tests/test_descent.py)，更新[反转证明](../../formal/reversal.py)及[程序核验入口](../../library/two_opt.py)。按[重放指南](../guides/commands.md#218-区段反转与旅行商局优)区分可行暂停与完整扫描。
+[局部改进清单](../../tests/p7/p7-descent.lock.json)保护 966 项。相对[队列区域工作量清单](../../tests/p7/p7-queue-work.lock.json)新增[局部改进定理](../../formal/ORProof/Descent.lean)与[拒绝测试](../../tests/test_descent.py)，更新[反转证明](../../formal/reversal.py)及[程序核验入口](../../library/two_opt.py)。按[重放指南](../guides/commands.md#218-区段反转与旅行商局优)区分可行暂停与完整扫描。
 
 ```powershell
 python -B -m checks.freeze --expect 138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167
 python -B -m unittest tests.test_descent tests.test_two_opt tests.test_contracts tests.test_regions tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation tests.test_queue_work
+```
+
+## 134. 核验实区间多项式
+
+[实区间多项式清单](../../checks/p7.lock.json)保护 972 项。相对[局部改进清单](../../tests/p7/p7-descent.lock.json)新增[候选与分段搜索](../../core/analysis/polynomial.py)、[Lean 定理](../../formal/bridge/RealBounds.lean)、[独立核验](../../formal/polynomial.py)、[重放入口](../../frontends/polynomial.py)、[常规测试](../../tests/test_polynomial.py)和[Mathlib 测试](../../tests/mathlib_polynomial.py)。按[命令指南](../guides/commands.md#2621-核验实区间多项式)准备依赖并核对原始文件。本机四次例与二次例的报告摘要分别为 `0f9f029e11bced5ec29c277b2d907196640a835a7c06eb842b368f58460018fe` 和 `3468b1326c6e8b82ccb66778b65aae58a453267f94f49769e4403ced89225443`。更换编译依赖后应在新路径重新生成报告并独立保存摘要。
+
+```powershell
+python -B -m checks.freeze --expect 6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26
+python -B -m unittest tests.test_polynomial tests.mathlib_polynomial tests.test_scopes tests.test_vector_order tests.test_audit tests.test_m2 tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_frozen_terms checks.test_retention_candidate
 ```
