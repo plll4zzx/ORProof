@@ -1,0 +1,9 @@
+{
+  "schema": "orproof.capacity-policy.v1",
+  "binding": "69e0fc224d69e3bc93805b35bd11b83fb92740dde4e4378c241cc0e775ee2a7c",
+  "stage": 0,
+  "allocations": [
+    ["B", [[2, 0, 0, 0], [0, 2, 0, 0], [0, 2, 0, 0]]],
+    ["C", [[2, 0, 0, 0], [0, 2, 0, 0], [0, 2, 0, 0]]]
+  ]
+}

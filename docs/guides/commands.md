@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac
+python -B -m checks.freeze --expect 6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -878,11 +878,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#137-核验共享容量分解)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#138-核验排程承诺与产能观察)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
+$core = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1168,10 +1168,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#137-核验共享容量分解)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#138-核验排程承诺与产能观察)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
+$pin = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1292,7 +1292,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#137-核验共享容量分解)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#138-核验排程承诺与产能观察)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1420,6 +1420,23 @@ python -B -m frontends.semantics @inputs --program "$base-selector.json"
 
 将时点表副本中 `order` 的阶段改为 0，省略程序时应得到 `recourse.status=infeasible`。仍提交旧程序时应得到 `E_FUTURE`。只把原表的 `max_reads` 改为 1 时，两种调用均报告 `E_BUDGET`，不能据此宣称不存在更节省读取的策略。成功回执含程序和读记录，按原任务授权范围保管。见[证明与信任范围](../language/proofs.md#18-分阶段承诺与读取权限)。
 
+#### 2.61.3 核验排程承诺与产能观察
+
+从独立保存的[源码清单](../legacy/README.md#138-核验排程承诺与产能观察)取得 `ORPROOF_BASELINE`。在仓库根目录使用空闲报告路径。首次输出的 `digest` 需另存，重放时用它设置 `ORPROOF_EXPECT`。
+
+```sh
+name=ab
+model=examples/tasks/periods-$name.json
+policy=examples/production/periods-$name-policy.json
+report=.tools/periods-$name-timing.json
+python -B -m frontends.timing run "$model" --candidate "$policy" --baseline "${ORPROOF_BASELINE:?}" --report "$report"
+python -B -m frontends.timing replay "$model" --candidate "$policy" --baseline "${ORPROOF_BASELINE:?}" --report "$report" --expect "${ORPROOF_EXPECT:?}"
+```
+
+将 `name` 改为 `bc` 可复核另一份承诺。两条命令同时去掉 `--candidate` 及其路径并使用新报告路径，可核对自动见证。重放会从原始导入重新运行程序与两组证明。报告路径、输入和首次输出的摘要应成套保留。
+
+观察 [A、B 候选](../../examples/production/periods-ab-policy.json)的 `stage` 为 2，最早可行阶段为 1。将候选复制到新路径并把阶段改成 0，两个相同观察下的动作互异，返回 `E_FUTURE`。[B、C 候选](../../examples/production/periods-bc-policy.json)在阶段 0 使用同一矩阵。`actual` 始终指原合同的事前结论，[时点对照](../language/proofs.md#24-排程承诺与产能观察)不产生发布许可。
+
 ### 2.62 检查七类扩展的语义
 
 分别读取[问题和候选](../../examples/scopes/)。改变候选时保留原任务，可以检验信息泄漏、前沿不全、重复使用物品或跨子问题超出总容量等错误。
@@ -1446,7 +1463,7 @@ python -B -m unittest tests.test_scopes
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial
 ```
 
-从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#137-核验共享容量分解)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
+从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#138-核验排程承诺与产能观察)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
 
 ```sh
 name=quartic
@@ -1466,7 +1483,7 @@ python -B -m frontends.polynomial replay "$model" --candidate "$candidate" --bas
 
 #### 2.62.2 核验有限历史上的策略
 
-按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#137-核验共享容量分解)设为 `ORPROOF_BASELINE`，报告使用新路径。
+按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#138-核验排程承诺与产能观察)设为 `ORPROOF_BASELINE`，报告使用新路径。
 
 ```sh
 name=two-stage
@@ -1487,7 +1504,7 @@ python -B -m unittest tests.test_histories
 
 #### 2.62.3 核验有限阶段的递推
 
-从独立记录取得[基线摘要](../legacy/README.md#137-核验共享容量分解)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
+从独立记录取得[基线摘要](../legacy/README.md#138-核验排程承诺与产能观察)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
 
 ```sh
 name=maintenance
@@ -1553,7 +1570,7 @@ python -B -m frontends.bellman run .tools/maintenance-21.json --baseline "${ORPR
 
 #### 2.62.4 核验共享容量分解
 
-从独立记录取得[基线摘要](../legacy/README.md#137-核验共享容量分解)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
+从独立记录取得[基线摘要](../legacy/README.md#138-核验排程承诺与产能观察)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
 
 ```sh
 name=depots

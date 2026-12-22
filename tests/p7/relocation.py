@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
+CURRENT = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
+BENDERS_PIN = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
 BELLMAN_PIN = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
 HISTORY_POLICIES_PIN = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
 REAL_BOUNDS_PIN = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
@@ -204,7 +205,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "da682f823cc833e79a7c4dde4b743bc293774a8eebce0968f6d3e1287b25c23a"
+    "3182937114cf46b44a2fb431f5f7a627f1d18cb63adc2379b42f1f6c5da7a02b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2911,8 +2912,30 @@ BENDERS_SOURCES = {
 BENDERS_EDITS = {}
 
 
-def bellman_inventory(files):
+OBSERVATION_TIMING_SOURCES = {
+    "core/analysis/timing.py": "9a2f55612dc8938650c4e33a2dd8baca13fe3d5b5676467bc613e6d1d4a51730",
+    "examples/production/periods-ab-policy.json": "c708803d71ed8a439310cea70a2229f459f76ece8a41551394f8e1b41fc177f9",
+    "examples/production/periods-bc-policy.json": "f54aa559c3bf232f03bdfec885f6c9646c6134ceee9c4e828bf1dc90d45f7b77",
+    "formal/ORProof/Timing.lean": "a056cc7a81446048614ac9f341b4f564fa4468dc3f38c4ffd0bbd2d639e65991",
+    "formal/timing.py": "20071f5746f205900726a7eda474890508161a2ee681ff41da0583d35f45578d",
+    "frontends/timing.py": "4ef8b603149f2424f4ac076ca3596150e12786e1b4fe5d48dadec854b8ca936c",
+    "tests/test_timing.py": "f4c620a08abab2442af0545957304417188645719db3253369474e3b615ea652"
+}
+OBSERVATION_TIMING_EDITS = {}
+
+
+def benders_inventory(files):
     previous = dict(files)
+    for name, expected in OBSERVATION_TIMING_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/observation_timing/"+name, "missing or changed observation_timing source")
+    for name, (old, current) in OBSERVATION_TIMING_EDITS.items():
+        require(previous.get(name) == current, "/observation_timing/"+name, "unreviewed observation_timing change")
+        previous[name] = old
+    return previous
+
+
+def bellman_inventory(files):
+    previous = benders_inventory(files)
     for name, expected in BENDERS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/benders/"+name, "missing or changed benders source")
     for name, (old, current) in BENDERS_EDITS.items():

@@ -1362,7 +1362,7 @@ python -B -m unittest tests.test_bellman tests.test_histories tests.test_scopes 
 
 ## 137. 核验共享容量分解
 
-[共享容量分解清单](../../checks/p7.lock.json)保护 994 项。相对[有限阶段递推清单](../../tests/p7/p7-bellman.lock.json)新增[分解与独立复算](../../core/analysis/decomposition.py)、[割与区域覆盖定理](../../formal/ORProof/Benders.lean)、[Lean 核验](../../formal/decomposition.py)、[重放入口](../../frontends/decomposition.py)、[三设施模型](../../examples/scopes/depots.json)、[可行候选](../../examples/scopes/depots-candidate.json)和[专项回归](../../tests/test_decomposition.py)。按[命令指南](../guides/commands.md#2624-核验共享容量分解)重放。本机三设施例的指定候选和自动求解报告摘要分别为 `30d925140a29c54ce17a149d5a1056a132a250f8502bc3fe1b554ee90b112379` 和 `8bca98209bdc89d6776c2fc102c1ecc702888c7cbbbd4479574fbd3194db807d`。24 处同价设施的报告摘要为 `337848ac4f21b7c5407d51b9266ef6b26b7573188020ce84aaed60ef686823ba`。下列回归需要[锁定的 Mathlib 桥接环境](../../formal/README.md#4-可选-mathlib-扩展)。
+[共享容量分解清单](../../tests/p7/p7-benders.lock.json)保护 994 项。相对[有限阶段递推清单](../../tests/p7/p7-bellman.lock.json)新增[分解与独立复算](../../core/analysis/decomposition.py)、[割与区域覆盖定理](../../formal/ORProof/Benders.lean)、[Lean 核验](../../formal/decomposition.py)、[重放入口](../../frontends/decomposition.py)、[三设施模型](../../examples/scopes/depots.json)、[可行候选](../../examples/scopes/depots-candidate.json)和[专项回归](../../tests/test_decomposition.py)。按[命令指南](../guides/commands.md#2624-核验共享容量分解)重放。本机三设施例的指定候选和自动求解报告摘要分别为 `30d925140a29c54ce17a149d5a1056a132a250f8502bc3fe1b554ee90b112379` 和 `8bca98209bdc89d6776c2fc102c1ecc702888c7cbbbd4479574fbd3194db807d`。24 处同价设施的报告摘要为 `337848ac4f21b7c5407d51b9266ef6b26b7573188020ce84aaed60ef686823ba`。下列回归需要[锁定的 Mathlib 桥接环境](../../formal/README.md#4-可选-mathlib-扩展)。
 
 ```powershell
 python -B -m checks.freeze --expect 3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac
@@ -1381,3 +1381,21 @@ Table 137-1. 七类扩展最小例的本机报告摘要。各例均指定同名�
 | `online` | `frontends.histories` | `ea006f4a91953b62eb4d1423b75dbbe42f289e11fa6cf4901ab14cb96af0b5fa` |
 | `quartic` | `frontends.polynomial` | `b4a87dd950294b5fd93e57b76e72c043976fbe7286ebc2eb021fb321af998fe2` |
 | `quadratic` | `frontends.polynomial` | `141064b66c2de547390751e571e3bdb8a9e7b7162d04b1af6118fecc828800f6` |
+
+## 138. 核验排程承诺与产能观察
+
+[排程观察清单](../../checks/p7.lock.json)保护 1001 项。相对[共享容量分解清单](../../tests/p7/p7-benders.lock.json)新增[产能分组](../../core/analysis/timing.py)、[原排程定理](../../formal/ORProof/Timing.lean)、[证明生成](../../formal/timing.py)、[重放入口](../../frontends/timing.py)、[事后候选](../../examples/production/periods-ab-policy.json)、[事前候选](../../examples/production/periods-bc-policy.json)和[回归](../../tests/test_timing.py)。按文件摘要逐项回退到 994 项的旧清单。原始任务和旧证明保持不变，复验须使用与报告相符的版本。
+
+```powershell
+python -B -m checks.freeze --expect 6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08
+python -B -m unittest tests.test_timing tests.test_fixed_binding tests.test_information tests.test_recourse tests.test_scopes tests.test_histories tests.test_audit tests.test_m2 tests.test_m1 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_delivery_link
+```
+
+Table 138-1. 两班排程的本机报告摘要。重放从首次运行的标准输出取得摘要，重新读取六份导入并核验原合同与时点对照。
+
+| 任务 | 策略来源 | 摘要 |
+| --- | --- | --- |
+| `periods-ab` | 指定阶段 2 | `090318c7fb3a8d3f14f5c6f448114949935ee4d66f1869430ec82ec84bc515fe` |
+| `periods-bc` | 指定阶段 0 | `1c334760adf6afeff84db062fe293174e3f1059bf39ae1956ea796b97bc31004` |
+| `periods-ab` | 自动生成 | `c3f35e0fbe98a1e22f5c7b80a4a135b7a76a5e4633d92467470e580621b2f439` |
+| `periods-bc` | 自动生成 | `c2c4b06b7adbf2cd946e771884da4136309b4da17e138926566a7f2b315fec20` |
