@@ -1,6 +1,6 @@
 # 背包的精确算法与贪心扫描
 
-> 写作日期：2026-12-21
+> 写作日期：2026-12-22
 >
 > 范围：比较动态规划、完整搜索与贪心扫描，分别核验执行、可行性和最优性。
 
@@ -200,3 +200,46 @@ Table 13-1. 对同一见证的两份证明。
 这 5 件物品的重量是 2、3、4、5、9。容量从 0 到 10，共写 55 个单元。逐行满足重量条件的单元数分别为 9、8、7、6、2，共执行 32 次候选更新。回溯选入 3 件，连同填表共更新向量 58 次。将这些数代入[分阶段公式](../language/proofs.md#166-表格程序的执行成本)，得到 $4+329+33+4=370$ 步。将重量全部改为零、收益全部改为一，候选更新增加 23 次，选入增加 2 件，恰好达到 395 步。
 
 本例的全输入证明针对自然数重量、整数收益、二元决策和单个容量约束。负收益、零重量与空输入均在定义域内。实例的 360 步和 370 步不能用来比较两种算法的一般运行时间。
+
+## 14. 冻结核验器后更换程序
+
+[滚动数组程序](../../examples/p7/rolling/rolling.orp)只存一行最优值，另存每个物品与容量对应的取舍记录。后者仍占 $n(W+1)$ 个位置。沿用[表格任务](../../examples/tasks/pack-table.json)的问题、契约、分析与引理库。将容量顺序放入允许修改的过程 `Column`。原版返回 $W-j$，修订版返回 $j$。两者都满足过程的范围约束 $0\leq c\leq W$。
+
+**为什么合法的遍历顺序仍会给出错误答案？** 对[两件物品](../../examples/p7/rolling/pair.json)，容量为 2，重量分别为 1 和 2，收益分别为 2 和 3。正序处理第一件时，先把容量 1 的值写为 2，再从同一行读取这个 2，把容量 2 的值写成 4。物品只能用一次，回溯只能取回价值 2。选择第二件即可得到 3。
+
+Table 14-1. 同一任务内只修改遍历顺序的结果。
+
+| 任务与修订 | 倒序的价值和步数 | 正序的价值和步数 | 实例最优性 |
+| --- | --- | --- | --- |
+| [五件物品](../../examples/p7/rolling/five-task.json)与[修订](../../examples/p7/rolling/five-forward.json) | 15，420 步 | 15，409 步 | 两版均为 `proved`，只看此例会漏掉错误 |
+| [两件物品](../../examples/p7/rolling/pair-task.json)与[修订](../../examples/p7/rolling/pair-forward.json) | 3，66 步 | 2，65 步 | 倒序为 `proved`，正序为 `refuted` |
+
+按[命令指南](../guides/commands.md)独立核对当前源码清单，将核对过的摘要设为环境变量 `ORPROOF_BASELINE`。以下命令从仓库根目录执行。将两次输出的摘要分别保存在 `FIVE_DIGEST` 和 `PAIR_DIGEST`，再用相同输入和各自的摘要重放。
+
+```sh
+d=examples/p7/rolling
+out=$(mktemp -d .tools/rolling.XXXXXX)
+(
+set -e
+for name in five pair; do
+  python -B -m frontends.stack_machine run "$d/$name-task.json" \
+    --candidate "$d/$name-forward.json" --baseline "${ORPROOF_BASELINE:?}" \
+    --report "${out:?}/$name.json"
+done
+)
+```
+
+```sh
+python -B -m frontends.stack_machine replay "$d/five-task.json" \
+  --candidate "$d/five-forward.json" --baseline "${ORPROOF_BASELINE:?}" \
+  --report "${out:?}/five.json" --expect "${FIVE_DIGEST:?}"
+python -B -m frontends.stack_machine replay "$d/pair-task.json" \
+  --candidate "$d/pair-forward.json" --baseline "${ORPROOF_BASELINE:?}" \
+  --report "${out:?}/pair.json" --expect "${PAIR_DIGEST:?}"
+```
+
+把五件物品的修订传给两件物品的任务，应在 `/change/task` 收到 `E_SCOPE`。单独用 `frontends.task run` 对两件物品的任务指定 `--require-trace-proof`，当前[专用轨迹入口](../../library/pack_trace.py)返回 `E_REFINEMENT`。[定型栈入口](../../frontends/stack_machine.py)核对四次带类型执行和各自的实例结论，仍信任宿主解析和控制流翻译。
+
+两组任务的修订各有 25 条局部目标可复用，1 条发生变化，1 条仍待证明。最初只给出剩余容量非负，回溯下标和容量保持均待证。加入 `room <= capacity` 后下标义务关闭。剩下的局部义务要求由取舍标记为 1 推出 `w[t] <= room`。即使关闭这条局部义务，仍要证明递推和恢复满足原契约。
+
+**程序族证明还需要什么？** 设 $D_i(c)$ 是前 $i$ 件物品在容量 $c$ 下的最优值。倒序处理第 $i+1$ 件、即将更新 $c$ 时，必须证明大于 $c$ 的列已是 $D_{i+1}$，其余列仍是 $D_i$。可取时，读取的列 $c-w_i\leq c$ 还未覆盖。重量为零时也要先读后写。还须证明每个取舍标记都有相应的可行前驱，回溯能恢复到达表值的解。这个不变量说明了需要证明的内容，尚无绑定到该程序的全输入证明。

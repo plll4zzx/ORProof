@@ -816,7 +816,15 @@ Table 1-4-1. M2 分步证据与剩余工作。
 | M2.6 扩展与时点 | [七类最小例](#13-七类扩展的现状)和 [B14 两班任务](guides/commands.md#2613-核验排程承诺与产能观察)已有专项结果 | 在同一候选逐类核对正例、拒绝路径、独立复核与适用范围。单独的语义检查不能代替程序和证明 |
 | M2.7 同版签收 | 已有[九层标准](implementation-plan.md#52-九层验收矩阵)和[安全台账](#5-安全需求台账) | M2 九格均未正式核定。重审全部安全项的适用性，含 M2 首验 S03、S09、S10、S17、S19、S20。S17 暂停。M1 未签收，完整回归和独立复核未齐 |
 
-**本次抽查。** 在源码清单 `908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49` 上重新创建并重放背包联合报告，摘要为 `fa107c928bcdd5a0bcbc1f9a571f63e5b588b8a985e46e0012b8465388df8d0a`。独立核对原始文件、两份见证和 32 个二元向量，最优值为 15。Lean 审计 94 个声明，搜索执行 360 步，表格执行 370 步。另核对六版邻域和两组四版程序族报告的输入或版本绑定、模块及审计记录。以下 20 项测试通过。本次未执行全量回归、原环境复验或 S17。
+**M2.2 与 M2.5 的接入实验。** 按[新算法接入规则](architecture.md#751-怎样接入没有专用核验器的新算法)在 `b89259a` 的受保护源码上增加[滚动数组程序和修订](examples/knapsack.md#14-冻结核验器后更换程序)。清单 `908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49` 的 1,073 个受保护文件未变，新增六份声明。定型栈核验四次执行并区分实例最优与反例。专用轨迹入口拒绝新结构，跨任务修订被拒绝。五件物品报告摘要为 `891d7bd709718500044b553ef7da8aff16d8596e26d94414d552d2b671ab8307`，两件物品为 `7c48c446b7e3d2dc39cc10e3764be53cb4f808755b4ae1d59ca4b87b370c5778`。这些公开任务只作开发回归。两组均保留回溯保持义务、程序族最优性、成本定理和运行时对应缺口。
+
+两份报告均已在新进程重放，摘要一致。以下 26 项定向测试通过。未执行完整回归或 S17。
+
+```sh
+python -B -m unittest tests.test_stack_machine tests.test_m2 tests.test_traceability
+```
+
+**此前抽查。** 在源码清单 `908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49` 上重新创建并重放背包联合报告，摘要为 `fa107c928bcdd5a0bcbc1f9a571f63e5b588b8a985e46e0012b8465388df8d0a`。独立核对原始文件、两份见证和 32 个二元向量，最优值为 15。Lean 审计 94 个声明，搜索执行 360 步，表格执行 370 步。另核对六版邻域和两组四版程序族报告的输入或版本绑定、模块及审计记录。以下 20 项测试通过。本次未执行全量回归、原环境复验或 S17。
 
 ```powershell
 python -B -m unittest tests.test_m2 tests.test_traceability tests.test_neighborhood_revisions.NeighborhoodRevisions.test_all_small_directed_orders_against_full_route_pricing tests.test_neighborhood_revisions.NeighborhoodRevisions.test_removed_only_improvement_does_not_close_original

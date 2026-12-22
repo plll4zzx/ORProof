@@ -1,0 +1,58 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "e1d864bd6543fb92618638549ab0dd28e41b99fb1a7ac8edee558b2da944b15e",
+    "base": "c8ca1e7b45d0c2f2d80b2306d3487965b31d2282d5b4b71993fab855410fc507",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "column_order",
+        "body": [
+          {
+            "name": "Column",
+            "params": [
+              [
+                "j",
+                "Nat"
+              ]
+            ],
+            "result": "Int",
+            "requires": [
+              [
+                "<=",
+                "j",
+                "capacity"
+              ]
+            ],
+            "ensures": [
+              [
+                "and",
+                [
+                  "<=",
+                  0,
+                  "result"
+                ],
+                [
+                  "<=",
+                  "result",
+                  "capacity"
+                ]
+              ]
+            ],
+            "decreases": 0,
+            "body": [
+              [
+                "return",
+                [
+                  "-",
+                  "j",
+                  0
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
