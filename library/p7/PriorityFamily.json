@@ -1,5 +1,5 @@
 {
-  "schema": "orproof.stack-family.v1",
+  "schema": "orproof.stack-family.v2",
   "namespace": "ORProof.Priority",
   "context": {
     "scope": "instance",
@@ -50,13 +50,14 @@
     "ORProof.Priority.served",
     "ORProof.Priority.contract",
     "ORProof.Priority.translation",
-    "ORProof.Priority.checked"
+    "ORProof.Priority.checked",
+    "ORProof.Priority.sourceOptimal"
   ],
   "links": {
-    "termination": "finite_report",
-    "exit_coverage": "unique_checked_report",
-    "feasibility": "feasible_answer",
-    "quality": "global_optimum",
     "budget": "event_count_exact"
+  },
+  "source": {
+    "file": "PrioritySource.lean",
+    "sha256": "65e542c8b45be55ca1994c32bc5b509d8e4772e9ddc5a713fed14a03fa38bd79"
   }
 }

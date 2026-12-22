@@ -1,0 +1,196 @@
+"""Render the typed problem independently of the raw JSON elaborator and proof package."""
+from core.math import Diagnostic, Vector, identity
+from core.problem import declare
+from core.revision import require
+from core.wire import MODULE, REPORT
+from formal.expected import literal
+from formal import kernel
+from formal.stack_machine import Encode
+
+INFIX = {"+": "+", "-": "-", "*": "*", "<": "<", "<=": "≤", "==": "=", "and": "∧", "or": "∨"}
+
+
+def cast(text, kind):
+    return f"(Int.ofNat {text})" if kind == "Nat" else text
+
+
+def number(value, kind):
+    require(type(value) is int and kind in ("Nat", "Int"), "E_ENCODING", "/value", "integer", "other")
+    return f"({value} : {kind})"
+
+
+def expression(t, names, bound=()):
+    op = t.op
+    if op == "literal":
+        if t.kind == "Bool":
+            return "True" if t.value else "False"
+        return number(t.value, t.kind)
+    if op == "global":
+        return names[t.value]
+    if op == "local":
+        return bound[t.value][0]
+    a, b, *_ = t.args
+    left = expression(a, names, bound)
+    if op == "sum":
+        require(a.op in ("literal", "global"), "E_ENCODING", a.path,
+                "declared dimension or constant", "computed sum extent")
+        var = f"j{len(bound)}"
+        body = expression(b, names, ((var, a.key()), *bound))
+        fn = "ORProof.Indexed.sumN" if b.kind == "Nat" else "ORProof.FamilySource.sumI"
+        return f"({fn} {left} (fun {var} : Nat => {body}))"
+    right = expression(b, names, bound)
+    if op == "at":
+        size = a.kind.size
+        key = ["global", "Nat", size, []] if isinstance(size, str) else ["literal", "Nat", size, []]
+        require(a.op == "global" and b.op == "local" and bound[b.value][1] == key,
+                "E_ENCODING", t.path, "index bound by a sum over this dimension", "unproved access")
+        return f"({left} {right})"
+    if op == "-" or "Int" in (a.kind, b.kind):
+        left, right = cast(left, a.kind), cast(right, b.kind)
+    if op in ("min", "max"):
+        return f"({op} {left} {right})"
+    if op not in INFIX:
+        raise Diagnostic("E_ENCODING", t.path, "total integer expression", op)
+    return f"({left} {INFIX[op]} {right})"
+
+
+def statement(current):
+    contract = current.analysis.contract
+    model = current.instance.problem
+    require(not current.projection and contract.problem == model
+            and contract.actions == "all" and contract.steps is None
+            and (contract.scope, contract.stop) in (("instance", "decision"), ("family", "solution"))
+            and [g.kind for g in contract.guarantees] == ["optimal"],
+            "E_CAPABILITY", "/contract", "one unbounded all-action optimal decision or solution", "unsupported")
+    params = {v.name:f"p{i}" for i,v in enumerate(model.params)}
+    require(list(params) == [k for k,_ in current.instance.parameters],
+            "E_BINDING", "/params", "canonical argument order", "different")
+    outputs = [d.name for d in model.decisions]
+    for proc in current.revision.program.procedures:
+        for block in proc.blocks:
+            require(block.op != "choose", "E_CAPABILITY", block.path, "deterministic instruction", block.op)
+    for block in current.revision.program.procedures[0].blocks:
+        if block.op == "return":
+            require([name for name,_ in block.args] == outputs, "E_BINDING", block.path,
+                    "canonical decision order", "different")
+    require(bool(outputs), "E_CAPABILITY", "/decisions", "nonempty integer decisions", "empty")
+
+    def extent(size):
+        return params[size] if isinstance(size, str) else number(size, "Nat")
+
+    def binder(v, name):
+        vec = isinstance(v.kind, Vector)
+        base = v.kind.element if vec else v.kind
+        require(base in ("Nat", "Int"), "E_ENCODING", "/declarations", "Nat or Int", str(base))
+        kind = "Nat → "+base if vec else base
+        return f"({name} : {kind})"
+
+    def cells(variables, names):
+        out = []
+        for v in variables:
+            x = names[v.name]
+            if isinstance(v.kind, Vector):
+                term = cast(f"({x} i.val)", v.kind.element)
+                out.append(f"(List.ofFn (fun i : Fin {extent(v.kind.size)} => {term}))")
+            else:
+                out.append("["+cast(x, v.kind)+"]")
+        return "["+", ".join(out)+"]"
+
+    def decision(prefix):
+        names = {**params, **{v.name:prefix+str(i) for i,v in enumerate(model.decisions)}}
+        binders = " ".join(binder(v, names[v.name]) for v in model.decisions)
+        conditions = []
+        for v in model.decisions:
+            kind, x = v.kind, names[v.name]
+            elem = kind.element if isinstance(kind, Vector) else kind
+            lo, hi = (number(i, elem) for i in v.domain)
+            if isinstance(kind, Vector):
+                conditions.append(f"(∀ i : Nat, i < {extent(kind.size)} → {lo} ≤ {x} i ∧ {x} i ≤ {hi})")
+            else:
+                conditions.append(f"({lo} ≤ {x} ∧ {x} ≤ {hi})")
+        conditions.extend(expression(t, names) for t in model.constraints)
+        return binders, "("+" ∧ ".join(conditions)+")", expression(model.objective, names), names
+
+    inputs = " ".join(binder(v, params[v.name]) for v in model.params)
+    assumptions = "".join(expression(t, params)+" →\n" for t in model.assumptions)
+    xs, valid, cost, result = decision("x")
+    ys, other, rival, _ = decision("y")
+    relation = f"{cost} ≤ {rival}" if model.direction == "minimize" else f"{rival} ≤ {cost}"
+    prefix = f"∀ {inputs},\n" if inputs else ""
+    return f"""{prefix}{assumptions}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩
+∃ r : Report, check m r = true ∧
+  (∃ {xs}, r.answer = {cells(model.decisions, result)} ∧
+    {valid} ∧
+    (∀ {ys}, {other} → {relation})) ∧
+  ∀ s : Report, check m s = true → r = s"""
+
+
+def goals(current, namespace):
+    raw = dict(current.documents)
+    keys = REPORT.encode(Encode(current).keys(), "/keys").decode()
+    typed = statement(current)
+    source = (f"readFamilyGoal {literal(raw['problem'])} {literal(raw['contract'])} {literal(keys)} "
+              f"{literal(current.analysis.contract.scope)}")
+    return f"""def submitted : Program := readStackMachine {literal(keys)} {literal(raw['instance'])}
+def sourceGoal : Prop := {source}
+def typedGoal : Prop := {typed}
+run_cmd ORProof.expectData `{namespace}.sourceGoal `{namespace}.typedGoal
+def sourceStatement : Prop := typedGoal"""
+
+
+def description(current):
+    text = statement(current)
+    obligation = identity("orproof.family-goal.v1", [current.task_ref, current.id, current.analysis.id,
+                          current.revision.program.id, Encode(current).keys(), text])
+    return dict(statement=text, digest=kernel.digest(text), obligation=obligation,
+                contract=current.analysis.contract.id,
+                problem=current.instance.problem.id, scope=current.analysis.contract.scope,
+                parameters=[v.name for v in current.instance.problem.params],
+                decisions=[v.name for v in current.instance.problem.decisions])
+
+
+def diagnose(current, log):
+    """Only localize an already rejected alignment. Never use a second parse as evidence."""
+    if "invalid family goal" not in log and "ORPROOF_INPUT" not in log:
+        return
+    path = "/goal"
+    if "parameter order" in log:
+        path = "/program/parameters"
+    elif "decision order" in log:
+        path = "/program/return"
+    elif "optimal guarantee" in log or "contract scope" in log:
+        path = "/contract"
+    else:
+        original = declare(MODULE.parse(dict(current.documents)["problem"], "/problem"))
+        typed = current.instance.problem
+        for field in ("params", "decisions", "assumptions", "constraints", "direction", "objective"):
+            left, right = getattr(original, field), getattr(typed, field)
+            if left != right:
+                path = "/problem/"+field
+                if field in ("constraints", "assumptions"):
+                    i = next((i for i,(a,b) in enumerate(zip(left, right)) if a != b), min(len(left), len(right)))
+                    path += "/"+str(i)
+                break
+    raise Diagnostic("E_BINDING", path, "alignment of original and typed family goals", "mismatch")
+
+
+def preview(current):
+    """Produce an independently checkable proof context, without a candidate proof."""
+    ns = "ORProof.FamilyTask"
+    source = f"""import ORProof.FamilySource
+namespace {ns}
+open StackMachine
+set_option maxHeartbeats 20000000
+set_option maxRecDepth 20000
+{goals(current, ns)}
+theorem aligned : sourceGoal = typedGoal := rfl
+end {ns}
+run_cmd ORProof.audit `{ns}.aligned
+"""
+    status, axioms, log = kernel.audited_module(kernel.ROOT, source, [ns+".aligned"])
+    if status != "accepted":
+        diagnose(current, log)
+    require(status == "accepted", "E_KERNEL", "/goal", "matching source and typed proposition", status)
+    return dict(optimality=description(current), task=current.task_ref, revision=current.id,
+                program=current.revision.program.id, module=kernel.digest(source), source=source,
+                axioms=axioms, alignment="matched", family="open")

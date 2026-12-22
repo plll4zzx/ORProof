@@ -14,7 +14,7 @@ from tests.p7.unweighted import PIN, ROOT
 
 TASK = ROOT / "examples/p7/rolling"
 PROFILE = "RollingFamily.json"
-APPROVED = "ce67565e9859f785669acedf44dcb4896b10e12ee5098d137e2c17f787a982d2"
+APPROVED = "8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383"
 NS = "ORProof.RollingStep."
 
 
@@ -42,8 +42,16 @@ class FamilyGraph(TestCase):
         proof = self.report["task"]["history"][0]["prior_exit"]
         self.assertEqual(proof["family"], "open")
         self.assertEqual(first["instance_proof"], proof["id"])
-        self.assertEqual(len(first["axioms"]), 108)
+        self.assertEqual(len(first["axioms"]), 110)
+        self.assertEqual(first["theorem"], NS+"sourceOptimal")
+        self.assertEqual(first["optimality"]["scope"], "instance")
+        for node in goals:
+            if "family" in node:
+                name = "contract" if node["kind"] == "budget" else "sourceOptimal"
+                self.assertEqual(node["family"]["theorem"], NS+name)
         deps = first["dependencies"]
+        self.assertIn(NS+"contract", deps[first["theorem"]])
+        self.assertIn(NS+"sourceSum", deps[first["theorem"]])
         self.assertIn(NS+"caller", deps[first["theorem"]])
         self.assertIn(NS+"recover", deps[first["theorem"]])
         self.assertNotIn(NS+"checked", deps[first["theorem"]])
@@ -55,11 +63,14 @@ class FamilyGraph(TestCase):
         self.assertTrue(report["history"][0]["same_instance_claim"])
         self.assertEqual(report["proof"]["status"], "proved")
         self.assertEqual(first["revision"], last["parent"])
+        self.assertEqual(first["optimality"]["statement"], last["optimality"]["statement"])
+        self.assertNotEqual(first["optimality"]["obligation"], last["optimality"]["obligation"])
         for key in ("program", "record", "typed", "instance_proof", "module"):
             self.assertNotEqual(first[key], last[key])
         self.assertEqual(last["status"], "open")
         self.assertIn(NS+"caller", last["failed_declarations"])
         self.assertIn(NS+"contract", last["failed_declarations"])
+        self.assertIn(NS+"sourceOptimal", last["failed_declarations"])
         self.assertNotIn(NS+"checked", last["failed_declarations"])
         self.assertFalse(any(k in last for k in ("dependencies", "axioms", "theorem")))
         self.assertFalse(any("family" in g for g in last["goals"].values()))
@@ -118,7 +129,7 @@ run_cmd ORProof.familyAudit `expected `candidate [`candidate]
 
     def test_incomplete_or_duplicated_closure_is_rejected(self):
         profile = family.package(PROFILE, APPROVED)[0]
-        lines = [f"ORPROOF_CLOSURE {NS}{k} " for k in family.ROOTS]
+        lines = [f"ORPROOF_CLOSURE {NS}{k} " for k in family.roots(profile)]
         for bad in (lines[:-1], lines + lines[:1], lines + ["ORPROOF_CLOSURE extra "],
                     [lines[0]+"unknown", *lines[1:]]):
             with self.assertRaises(Diagnostic):

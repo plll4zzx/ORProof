@@ -1,5 +1,5 @@
 {
-  "schema": "orproof.stack-family.v1",
+  "schema": "orproof.stack-family.v2",
   "namespace": "ORProof.RollingStep",
   "context": {
     "scope": "instance",
@@ -176,13 +176,15 @@
     "ORProof.RollingStep.instanceBinding",
     "ORProof.RollingStep.checked",
     "ORProof.RollingStep.measured",
-    "ORProof.RollingStep.contract"
+    "ORProof.RollingStep.contract",
+    "ORProof.RollingStep.sourceSum",
+    "ORProof.RollingStep.sourceOptimal"
   ],
   "links": {
-    "termination": "finite_report",
-    "exit_coverage": "unique_checked_report",
-    "feasibility": "feasible_answer",
-    "quality": "global_optimum",
     "budget": "event_count_bounds"
+  },
+  "source": {
+    "file": "RollingSource.lean",
+    "sha256": "2c21e77a9cf6c056e6d772678e2fa1769ee551d5cdbcbdf38aa02e986f5c86f9"
   }
 }

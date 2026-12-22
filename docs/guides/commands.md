@@ -313,7 +313,7 @@ python -B -X utf8 -m unittest tests.test_descent tests.test_two_opt
 
 #### 2.18.1 核对邻域修订与早停
 
-使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#151-逐版重建程序族证明图)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
+使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#152-从原始契约重建全输入命题)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
 
 ```powershell
 $report = ".tools/neighborhood-$([guid]::NewGuid()).json"
@@ -709,7 +709,7 @@ python -B -m unittest tests.test_obligations
 
 #### 2.43.1 核验单循环执行路径与步数
 
-[任务清单](../../examples/program/obligations/execution.json)绑定问题、合同、分析、回归输入和原程序。从独立保管的[源码清单](../legacy/README.md#151-逐版重建程序族证明图)取得 `ORPROOF_BASELINE`，在仓库根目录选择空闲路径。首次执行后另存标准输出中的 `digest`，重放时将其设为 `ORPROOF_EXPECT`。
+[任务清单](../../examples/program/obligations/execution.json)绑定问题、合同、分析、回归输入和原程序。从独立保管的[源码清单](../legacy/README.md#152-从原始契约重建全输入命题)取得 `ORPROOF_BASELINE`，在仓库根目录选择空闲路径。首次执行后另存标准输出中的 `digest`，重放时将其设为 `ORPROOF_EXPECT`。
 
 ```sh
 d=examples/program/obligations
@@ -920,7 +920,7 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#151-逐版重建程序族证明图)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#152-从原始契约重建全输入命题)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
@@ -1210,7 +1210,7 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#151-逐版重建程序族证明图)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#152-从原始契约重建全输入命题)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
 $pin = "3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555"
@@ -1334,7 +1334,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#151-逐版重建程序族证明图)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#152-从原始契约重建全输入命题)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1464,7 +1464,7 @@ python -B -m frontends.semantics @inputs --program "$base-selector.json"
 
 #### 2.61.3 核验排程承诺与产能观察
 
-从独立保存的[源码清单](../legacy/README.md#151-逐版重建程序族证明图)取得 `ORPROOF_BASELINE`。在仓库根目录使用空闲报告路径。首次输出的 `digest` 需另存，重放时用它设置 `ORPROOF_EXPECT`。
+从独立保存的[源码清单](../legacy/README.md#152-从原始契约重建全输入命题)取得 `ORPROOF_BASELINE`。在仓库根目录使用空闲报告路径。首次输出的 `digest` 需另存，重放时用它设置 `ORPROOF_EXPECT`。
 
 ```sh
 name=ab
@@ -1505,7 +1505,7 @@ python -B -m unittest tests.test_scopes
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial
 ```
 
-从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#151-逐版重建程序族证明图)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
+从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#152-从原始契约重建全输入命题)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
 
 ```sh
 name=quartic
@@ -1525,7 +1525,7 @@ python -B -m frontends.polynomial replay "$model" --candidate "$candidate" --bas
 
 #### 2.62.2 核验有限历史上的策略
 
-按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#151-逐版重建程序族证明图)设为 `ORPROOF_BASELINE`，报告使用新路径。
+按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#152-从原始契约重建全输入命题)设为 `ORPROOF_BASELINE`，报告使用新路径。
 
 ```sh
 name=two-stage
@@ -1546,7 +1546,7 @@ python -B -m unittest tests.test_histories
 
 #### 2.62.3 核验有限阶段的递推
 
-从独立记录取得[基线摘要](../legacy/README.md#151-逐版重建程序族证明图)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
+从独立记录取得[基线摘要](../legacy/README.md#152-从原始契约重建全输入命题)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
 
 ```sh
 name=maintenance
@@ -1612,7 +1612,7 @@ python -B -m frontends.bellman run .tools/maintenance-21.json --baseline "${ORPR
 
 #### 2.62.4 核验共享容量分解
 
-从独立记录取得[基线摘要](../legacy/README.md#151-逐版重建程序族证明图)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
+从独立记录取得[基线摘要](../legacy/README.md#152-从原始契约重建全输入命题)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
 
 ```sh
 name=depots
@@ -2407,7 +2407,7 @@ python -B -X utf8 -m frontends.stack_machine replay $task --baseline $env:ORPROO
 
 #### 2.65.3 核验标量程序族的终止与步数
 
-在已准备 Lean 和[本地求解后端](../../requirements-backend.txt)的环境中，从独立保存的[清单](../legacy/README.md#151-逐版重建程序族证明图)取得 `ORPROOF_BASELINE`。为每次运行选择新路径，另存首次输出的 `digest`。以下命令检查[同时包含递归、嵌套循环和动作选择的程序](../../examples/program/obligations/combined.orp)。
+在已准备 Lean 和[本地求解后端](../../requirements-backend.txt)的环境中，从独立保存的[清单](../legacy/README.md#152-从原始契约重建全输入命题)取得 `ORPROOF_BASELINE`。为每次运行选择新路径，另存首次输出的 `digest`。以下命令检查[同时包含递归、嵌套循环和动作选择的程序](../../examples/program/obligations/combined.orp)。
 
 ```powershell
 $task = "examples/program/obligations/execution.json"
@@ -2423,7 +2423,7 @@ python -B -X utf8 -m frontends.family_cost replay $task --candidate $program --b
 
 #### 2.65.4 核验任意长度向量的单次扫描
 
-使用第 2.65.3 节的环境和独立保管的[开发清单](../legacy/README.md#151-逐版重建程序族证明图)。以下命令分别核对[容量扫描](../../examples/program/obligations/scan.json)和[逐项选择](../../examples/program/obligations/select.json)。在运行和重放之间另存每份报告的摘要，复核已有报告时从独立记录取回摘要。
+使用第 2.65.3 节的环境和独立保管的[开发清单](../legacy/README.md#152-从原始契约重建全输入命题)。以下命令分别核对[容量扫描](../../examples/program/obligations/scan.json)和[逐项选择](../../examples/program/obligations/select.json)。在运行和重放之间另存每份报告的摘要，复核已有报告时从独立记录取回摘要。
 
 ```powershell
 foreach ($name in @("scan", "select")) {
@@ -2443,7 +2443,7 @@ foreach ($name in @("scan", "select")) {
 
 #### 2.65.5 核验跨项比较与直接执行
 
-沿用第 2.65.3 节的环境，按[本次清单](../legacy/README.md#151-逐版重建程序族证明图)核对 `ORPROOF_BASELINE`。先保存独立摘要，再重放。复查已有报告时使用原先留存的摘要。
+沿用第 2.65.3 节的环境，按[本次清单](../legacy/README.md#152-从原始契约重建全输入命题)核对 `ORPROOF_BASELINE`。先保存独立摘要，再重放。复查已有报告时使用原先留存的摘要。
 
 ```powershell
 foreach ($name in @("sizes", "quota")) {
@@ -2463,7 +2463,7 @@ foreach ($name in @("sizes", "quota")) {
 
 #### 2.65.6 核对定型栈程序的全输入对应
 
-沿用第 2.65.4 节和第 2.65.5 节的运行与重放命令，使用[本次清单](../legacy/README.md#151-逐版重建程序族证明图)以及新的报告路径。对 `scan`、`select`、`sizes` 和 `quota`，检查输出中的 `stack_family`。本次运行结束后可直接检查当前报告。
+沿用第 2.65.4 节和第 2.65.5 节的运行与重放命令，使用[本次清单](../legacy/README.md#152-从原始契约重建全输入命题)以及新的报告路径。对 `scan`、`select`、`sizes` 和 `quota`，检查输出中的 `stack_family`。本次运行结束后可直接检查当前报告。
 
 ```powershell
 $proof = (Get-Content -LiteralPath $report -Raw -Encoding utf8 | ConvertFrom-Json).proof
@@ -2487,7 +2487,7 @@ python -B -m unittest tests.test_stack_refinement
 
 #### 2.65.7 核对程序族的增量证明
 
-选择 [`sizes` 的三类修改](../../examples/program/obligations/sizes-revisions.json)或 [`execution` 的调用与循环替换](../../examples/program/obligations/execution-revisions.json)。首次运行使用空闲报告路径并另存输出摘要。两遍均使用[同版清单](../legacy/README.md#151-逐版重建程序族证明图)。
+选择 [`sizes` 的三类修改](../../examples/program/obligations/sizes-revisions.json)或 [`execution` 的调用与循环替换](../../examples/program/obligations/execution-revisions.json)。首次运行使用空闲报告路径并另存输出摘要。两遍均使用[同版清单](../legacy/README.md#152-从原始契约重建全输入命题)。
 
 ```powershell
 $name = "sizes"
@@ -2506,7 +2506,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#151-逐版重建程序族证明图)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#152-从原始契约重建全输入命题)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
@@ -2534,7 +2534,7 @@ $result.table_work.phases
 
 #### 2.65.10 核对同版验收索引
 
-从[本版清单](../legacy/README.md#151-逐版重建程序族证明图)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
+从[本版清单](../legacy/README.md#152-从原始契约重建全输入命题)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
 
 ```sh
 out=$(mktemp -d .tools/m2.XXXXXX)
@@ -2555,11 +2555,11 @@ python -B -m checks.m2_ledger replay --baseline "${ORPROOF_BASELINE:?}" --direct
 
 #### 2.65.11 逐版重建程序族证明图
 
-先核对[源码清单](../legacy/README.md#151-逐版重建程序族证明图)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
+先核对[源码清单](../legacy/README.md#152-从原始契约重建全输入命题)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
 
 ```sh
 profile=RollingFamily.json
-pin=ce67565e9859f785669acedf44dcb4896b10e12ee5098d137e2c17f787a982d2
+pin=8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383
 dir=$(mktemp -d .tools/family.XXXXXX)
 task=examples/p7/rolling/five-task.json
 edits=examples/p7/rolling/five-forward.json
@@ -2573,6 +2573,32 @@ python -B -m frontends.family_evidence replay "$task" --changes "$edits" --basel
 ```
 
 预期 `typed_family` 依次为 `proved` 和 `open`，末版 `instance` 为 `proved`。命令成功表示已记录或已重建，也可包含未证项。按[证明范围](../language/proofs.md#226-怎样把整族定理接到任务义务)查看 `revisions`。每版按义务编号查 `goals`。首版的 `dependencies` 列出内核依赖，末版的 `failed_declarations` 包含列号调用处的 `caller`。两版均保留局部回溯保持义务。只检查首版时，两条命令均省去 `--changes` 及其参数，使用新的报告路径和摘要。
+
+#### 2.65.12 在提交证明前生成目标
+
+按[清单 152](../legacy/README.md#152-从原始契约重建全输入命题)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+
+```sh
+dir=$(mktemp -d .tools/goals.XXXXXX)
+task=examples/p7/rolling/five-task.json
+edits=examples/p7/rolling/five-forward.json
+python -B -m frontends.family_evidence goal "$task" --baseline "${ORPROOF_BASELINE:?}" --report "$dir/base.json"
+python -B -m frontends.family_evidence goal "$task" --changes "$edits" --baseline "$ORPROOF_BASELINE" --report "$dir/revised.json"
+python -B - "$dir" <<'PYTHON'
+import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+a, b = [json.loads((d / name).read_bytes()) for name in ("base.json", "revised.json")]
+assert a["family"] == b["family"] == "open"
+assert a["optimality"]["statement"] == b["optimality"]["statement"]
+assert a["optimality"]["obligation"] != b["optimality"]["obligation"]
+print(a["optimality"]["parameters"], a["optimality"]["decisions"])
+print(a["optimality"]["statement"])
+(d / "Goal.lean").write_text(a["source"], encoding="utf8")
+PYTHON
+(cd formal && lake env lean "../$dir/Goal.lean")
+```
+
+`aligned` 只证明两种生成路径给出的目标一致。接着按[逐版核验](#26511-逐版重建程序族证明图)运行并重放。两次 `goal` 的 `obligation` 应依次等于命令输出的 `obligations`。报告中的 `revisions[i].optimality` 还须与相应预览完全相同。出现 `E_BINDING` 时先按路径检查方向、可行域、原契约和返回顺序，再检查证明。适用子集见[证明规范](../language/proofs.md#227-从原始契约生成全输入最优性命题)。
 
 ### 2.66 核对限额搜索
 

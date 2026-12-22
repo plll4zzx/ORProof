@@ -80,12 +80,12 @@ $$
 
 **为什么最优。** 取任意可行交付量 $u,v$。第一条线有 $u\le x$。若第二条线用尽剩余产能，则 $x+y=c\ge u+v$。否则第二条线已达到需求或产线上限，故 $v\le y$，仍有 $x+y\ge u+v$。将两个不等式相加得 $2u+v\le 2x+y$。[引理](../../library/p7/PriorityProof.lean)只要求两项上限及总量非负，证明时再代入本题上限。
 
-**如何接入。** 保持[清单 151](../legacy/README.md#151-逐版重建程序族证明图)的 1080 个受保护文件不变。增加[统一任务](../../examples/p7/priority/task.json)、[全输入目标](../../library/p7/PriorityGoal.lean)、证明和[证明包](../../library/p7/PriorityFamily.json)，使用[同一入口](../guides/commands.md#26511-逐版重建程序族证明图)。先根据独立记录设置 `ORPROOF_BASELINE`，按前述指南核对获准执行的 Lean 文件。
+**如何接入。** 最初接入时保持[清单 151](../legacy/README.md#151-逐版重建程序族证明图)的 1080 个受保护文件不变。当前版本使用[清单 152](../legacy/README.md#152-从原始契约重建全输入命题)自动生成最优性命题。增加[统一任务](../../examples/p7/priority/task.json)、[全输入目标](../../library/p7/PriorityGoal.lean)、证明和[证明包](../../library/p7/PriorityFamily.json)，使用[同一入口](../guides/commands.md#26511-逐版重建程序族证明图)。先根据独立记录设置 `ORPROOF_BASELINE`，按前述指南核对获准执行的 Lean 文件。
 
 ```sh
 dir=$(mktemp -d .tools/priority.XXXXXX)
 task=examples/p7/priority/task.json
-pin=1a996091c61643191a4de588d5862f109afb48cb45abcb442a87318761a48b02
+pin=4c55dfe78c7ddf7673c558038ee314ca0e3cca3e256ea693970ae794d4efe2a2
 python -B -m frontends.family_evidence run "$task" --baseline "${ORPROOF_BASELINE:?}" --profile PriorityFamily.json --profile-pin "$pin" --report "$dir/report.json"
 ```
 
@@ -98,4 +98,4 @@ python -B -m unittest -v tests.test_p7_priority
 
 **怎样区分实例与全输入。** 需求为 4 和 8、产能为 9 时，实例入口核对 64 个决策点，交付 4 和 5，收益为 13。全输入定理证明定型栈对所有合法输入都有唯一报告，决策最优且恰有一条返回事件。终止结论限于该语义，事件数没有计入表达式的位运算成本。
 
-[测试](../../tests/test_p7_priority.py)在两项需求各取 0 至 9、产能取 0 至 16 的 1700 组输入上逐点枚举。若仅把程序中第二条线的上限从 7 改成 5，原样例仍最优，旧全输入证明却失效。需求为 0 和 6、产能为 6 时，修改版只交付 5 件，原版可交付 6 件。这是公开的开发对照。数学目标与问题声明的对应、源文翻译、实际宿主实现仍需复核。
+[测试](../../tests/test_p7_priority.py)在两项需求各取 0 至 9、产能取 0 至 16 的 1700 组输入上逐点枚举。若仅把程序中第二条线的上限从 7 改成 5，原样例仍最优，旧全输入证明却失效。需求为 0 和 6、产能为 6 时，修改版只交付 5 件，原版可交付 6 件。这是公开的开发对照。[最优性证明](../../library/p7/PrioritySource.lean)直接引用从原问题和定型项分别生成的命题。源文到程序控制流、量纲、解释器全域对应和业务含义仍需复核。

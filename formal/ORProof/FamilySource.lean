@@ -1,0 +1,213 @@
+import ORProof.StackDecode
+import ORProof.Indexed
+import ORProof.Expected
+
+/- Elaborate a proposition directly from the original problem and contract.
+   No identifier or expression text from JSON is parsed as Lean syntax. Names
+   resolve to numbered binders, operators are fixed and numerals reprinted. -/
+namespace ORProof.FamilySource
+open Lean
+
+def sumI : Nat → (Nat → Int) → Int
+  | 0, _ => 0
+  | n+1, f => sumI n f + f n
+
+private abbrev Read := Except String
+
+private structure Var where
+  key : String
+  id : String
+  base : String
+  dim : Option Json
+  bounds : Option (Int × Int)
+
+private def items (j : Json) : Read (List Json) := fromJson? j
+
+private def fields (j : Json) : Read (List (String × Json)) := do
+  return ((← j.getObj?).fold (fun acc k v => (k,v)::acc) []).reverse
+
+private def readVars (raw : Json) (decision : Bool) : Read (List Var) := do
+  let mut vars := []
+  for (k,d) in ← fields raw do
+    let ty ← if decision then d.getObjVal? "type" else pure d
+    let (base, dim) ← match ty with
+      | .str s => pure (s, none)
+      | .arr #[.str "Vec", n, .str s] => pure (s,some n)
+      | _ => throw "invalid declaration"
+    unless base == "Nat" || base == "Int" do throw "non-integer declaration"
+    let mut limits := none
+    if decision then
+      let [lo,hi] ← d.getObjValAs? (List Int) "domain" | throw "decision interval"
+      unless lo ≤ hi && (base == "Int" || lo ≥ 0) do throw "empty or negative domain"
+      limits := some (lo,hi)
+    vars := vars ++ [Var.mk k "" base dim limits]
+  if !decision then
+    vars := vars.filter (·.dim.isNone) ++ vars.filter (·.dim.isSome)
+  return vars.zipIdx.map fun (v,i) => {v with id := (if decision then "x" else "p") ++ toString i}
+
+private def findVar (env : List Var) (key : String) : Read Var := do
+  let some v := env.find? (·.key == key) | throw "unbound name"
+  return v
+
+private def num (i : Int) (base : String) := s!"({i} : {base})"
+
+private def size (env : List Var) (dim : Json) : Read String := do
+  if let .str key := dim then
+    let v ← findVar env key
+    unless v.dim.isNone && v.base == "Nat" && v.bounds.isNone do throw "non-parameter extent"
+    return v.id
+  return num (← dim.getNat?) "Nat"
+
+private def asInt (body ty : String) :=
+  if ty == "Nat" then s!"(Int.ofNat {body})" else body
+
+private def cells (params vars : List Var) : Read String := do
+  let xs ← vars.mapM fun v => do
+    if let some dim := v.dim then
+      let n ← size params dim
+      let value := asInt s!"({v.id} i.val)" v.base
+      return s!"(List.ofFn (fun i : Fin {n} => {value}))"
+    return s!"[{asInt v.id v.base}]"
+  return "[" ++ String.intercalate ", " xs ++ "]"
+
+private def quant (kind : String) (vars : List Var) :=
+  if vars.isEmpty then "" else
+  let names := vars.map fun v =>
+    let ty := if v.dim.isSome then "Nat → " ++ v.base else v.base
+    s!"({v.id} : {ty})"
+  kind ++ " " ++ String.intercalate " " names ++ ", "
+
+private abbrev Scope := List (String × String × Json)
+
+private def term (env : List Var) (scope : Scope) : Nat → Json → Read (String × String)
+  | 0, _ => throw "expression too deep"
+  | fuel+1, raw => do
+    match raw with
+    | .bool b => return (if b then "True" else "False","Bool")
+    | .num _ =>
+      let i ← raw.getInt?
+      let ty := if i < 0 then "Int" else "Nat"
+      return (num i ty,ty)
+    | .str key =>
+      if let some (_,id,_) := scope.find? (·.1 == key) then return (id,"Nat")
+      let v ← findVar env key
+      unless v.dim.isNone do throw "unindexed vector"
+      return (v.id,v.base)
+    | .arr #[.str "at", .str key, .str pos] =>
+      unless scope.all (·.1 != key) do throw "shadowed vector"
+      let v ← findVar env key
+      let some (_,id,axis) := scope.find? (·.1 == pos) | throw "unbounded index"
+      unless v.dim == some axis do throw "mismatched vector axis"
+      return (s!"({v.id} {id})", v.base)
+    | .arr #[.str "sum", .str name, dim, body] =>
+      if let .str k := dim then
+        unless scope.all (·.1 != k) do throw "shadowed extent"
+      let n ← size env dim
+      let id := "j" ++ toString scope.length
+      let (arg,kind) ← term env ((name,id,dim)::scope) fuel body
+      unless kind != "Bool" do throw "boolean sum"
+      let fn := if kind == "Nat" then "ORProof.Indexed.sumN" else "ORProof.FamilySource.sumI"
+      return (s!"({fn} {n} (fun {id} : Nat => {arg}))",kind)
+    | .arr #[.str op,a,b] =>
+      let (x,t) ← term env scope fuel a
+      let (y,u) ← term env scope fuel b
+      if op == "and" || op == "or" then
+        unless t == "Bool" && u == "Bool" do throw "non-boolean operand"
+        return (if op == "and" then s!"({x} ∧ {y})" else s!"({x} ∨ {y})","Bool")
+      unless t != "Bool" && u != "Bool" do throw "non-numeric operand"
+      let signed := t == "Int" || u == "Int" || op == "-"
+      let ty := if signed then "Int" else "Nat"
+      let l := if signed then asInt x t else x
+      let r := if signed then asInt y u else y
+      match op with
+      | "+" => return (s!"({l} + {r})",ty)
+      | "-" => return (s!"({l} - {r})",ty)
+      | "*" => return (s!"({l} * {r})",ty)
+      | "min" => return (s!"(min {l} {r})",ty)
+      | "max" => return (s!"(max {l} {r})",ty)
+      | "<" => return (s!"({l} < {r})","Bool")
+      | "<=" => return (s!"({l} ≤ {r})","Bool")
+      | "==" => return (s!"({l} = {r})","Bool")
+      | _ => throw "unsupported operator"
+    | _ => throw "invalid expression"
+
+private def conditions (env : List Var) (raw : Json) : Read (List String) := do
+  (← items raw).mapM fun a => do
+    let (text,ty) ← term env [] 128 a
+    unless ty == "Bool" do throw "non-boolean condition"
+    return text
+
+private def decision (model : Json) (params vars : List Var) : Read (String × String) := do
+  let limits ← vars.mapM fun v => do
+    let some (lo,hi) := v.bounds | throw "missing bounds"
+    let l := num lo v.base
+    let h := num hi v.base
+    if let some axis := v.dim then
+      let n ← size params axis
+      return s!"(∀ i : Nat, i < {n} → {l} ≤ {v.id} i ∧ {v.id} i ≤ {h})"
+    return s!"({l} ≤ {v.id} ∧ {v.id} ≤ {h})"
+  let env := params ++ vars
+  let cs ← conditions env (← model.getObjVal? "constraints")
+  let (obj,ty) ← term env [] 128 (← model.getObjVal? "objective")
+  unless ty != "Bool" do throw "non-numeric objective"
+  return ("(" ++ String.intercalate " ∧ " (limits ++ cs) ++ ")", obj)
+
+/-- Stack decoding preserves positional cells. Check their names before
+    erasing them, including the return blocks not visited on this run. -/
+private def layout (keys : Json) (params vars : List Var) : Read Unit := do
+  unless (← keys.getObjValAs? (List String) "parameters") == params.map Var.key do
+    throw "parameter order"
+  let procs ← items (← keys.getObjVal? "procedures")
+  if procs.isEmpty then throw "missing entry"
+  for (proc,i) in procs.zipIdx do
+    let [_,_,result,_,_,_,_,blocks,_] ← items proc | throw "malformed procedure"
+    unless (result == .null) == (i == 0) do throw "main result type"
+    for b in ← items blocks do
+      let [tag,raw,_,_] ← items b | throw "bad block"
+      if tag == .str "choose" then throw "non-deterministic instruction"
+      if i == 0 && tag == .str "return" then
+        let outputs ← (← items raw).mapM fun pair => do
+          let [.str key,_] ← items pair | throw "decision name"
+          pure key
+        unless outputs == vars.map Var.key do throw "decision order"
+
+private def formula (model contract keys : Json) (requested : String) : Read String := do
+  unless (← model.getObjVal? "schema") == .str "orproof.problem.v1" &&
+    (← contract.getObjVal? "schema") == .str "orproof.contract.v1" &&
+    (← contract.getObjVal? "actions") == .str "all" && (← contract.getObjVal? "steps") == .null &&
+    (← contract.getObjVal? "guarantees") == .arr #[Json.mkObj [("kind",.str "optimal")]] do
+    throw "expected a single unbounded optimal guarantee"
+  let scope ← contract.getObjValAs? String "scope"
+  let stop ← contract.getObjValAs? String "stop"
+  unless scope == requested && ((scope == "instance" && stop == "decision") ||
+      (scope == "family" && stop == "solution")) do
+    throw "unsupported contract scope"
+  let params ← readVars (← model.getObjVal? "params") false
+  let xs ← readVars (← model.getObjVal? "decisions") true
+  unless !xs.isEmpty && xs.all (fun x => params.all (·.key != x.key)) do throw "decision domain"
+  layout keys params xs
+  let ys := xs.zipIdx.map fun (v,i) => {v with id := "y" ++ toString i}
+  let assumptions ← conditions params (← model.getObjVal? "assumptions")
+  let (ok,cost) ← decision model params xs
+  let (valid,other) ← decision model params ys
+  let compare ← match ← model.getObjValAs? String "direction" with
+    | "minimize" => pure s!"{cost} ≤ {other}"
+    | "maximize" => pure s!"{other} ≤ {cost}"
+    | _ => throw "invalid direction"
+  let args ← cells params params
+  let answer ← cells params xs
+  let pre := String.join (assumptions.map (· ++ " → "))
+  return quant "∀" params ++ pre ++
+    s!"let m : Program := ⟨{args}, submitted.procs⟩; ∃ r : Report, check m r = true ∧ " ++
+    "(" ++ quant "∃" xs ++ s!"r.answer = {answer} ∧ {ok} ∧ " ++
+    "(" ++ quant "∀" ys ++ s!"{valid} → {compare})) ∧ ∀ s : Report, check m s = true → r = s"
+
+elab "readFamilyGoal " problem:str contract:str keys:str requested:str : term => do
+  let parse := do
+    formula (← Json.parse problem.getString) (← Json.parse contract.getString) (← Json.parse keys.getString)
+      requested.getString
+  let .ok source := parse | throwError "invalid family goal: {repr parse}"
+  let .ok stx := Parser.runParserCategory (← getEnv) `term source | throwError "invalid generated goal"
+  Elab.Term.elabTerm stx (some (mkSort .zero))
+
+end ORProof.FamilySource

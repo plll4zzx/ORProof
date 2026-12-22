@@ -4,15 +4,22 @@ import re
 from core.math import fields, identity
 from core.revision import require
 from core.wire import MODULE, REPORT
-from formal import kernel
+from formal import family_goal, kernel
 from formal.expected import literal
 from formal.stack_machine import Encode
 
 LIB = kernel.ROOT.parent / "library/p7"
 CONTEXT = ("scope", "parameter_order", "decision_order", "selector", "actions", "direction", "units")
 IMPORTS = ("problem", "contract", "analysis", "library")
-ROOTS = {"contract": "expected", "translation": "encodingGoal", "checked": "reportGoal"}
-MODULES = ("ORProof.StackDecode", "ORProof.FamilyAudit", "ORProof.StackMachine", "ORProof.Audit")
+ROOTS = {"sourceOptimal": "sourceStatement", "translation": "encodingGoal", "checked": "reportGoal"}
+LINKS = {"termination": "finite_report", "exit_coverage": "unique_checked_report",
+         "feasibility": "feasible_answer", "quality": "global_optimum"}
+MODULES = ("ORProof.StackDecode", "ORProof.FamilyAudit", "ORProof.StackMachine", "ORProof.Audit",
+           "ORProof.FamilySource")
+
+
+def roots(profile):
+    return dict(ROOTS, contract="expected") if profile["target"] else ROOTS
 
 
 def package(name, pin):
@@ -28,24 +35,28 @@ def package(name, pin):
 
     profile = MODULE.parse(read(name, ".json", pin), "/profile")
     fields(profile, "/profile", ("schema", "namespace", "modules", "context", "imports", "target",
-                                 "proof", "declarations", "links"))
+                                 "proof", "source", "declarations", "links"))
     fields(profile["context"], "/context", CONTEXT)
     fields(profile["imports"], "/imports", IMPORTS)
     ns, names, modules = profile["namespace"], profile["declarations"], profile["modules"]
-    require(profile["schema"] == "orproof.stack-family.v1" and type(ns) is str and kernel.NAME.fullmatch(ns)
+    target_ref = profile["target"]
+    if target_ref is not None:
+        fields(target_ref, "/target", ("file", "sha256"))
+    require(profile["schema"] == "orproof.stack-family.v2" and type(ns) is str and kernel.NAME.fullmatch(ns)
             and type(names) is list and kernel.valid_declarations(names)
-            and all(ns+"."+k in names for k in ROOTS)
+            and all(ns+"."+k in names for k in roots(profile))
             and type(modules) is list and all(type(k) is str and re.fullmatch(r"ORProof\.\w+", k) for k in modules)
-            and type(profile["proof"]) is list and profile["proof"]
-            and type(profile["links"]) is dict and profile["links"]
-            and all(type(v) is str and v for v in profile["links"].values()),
+            and type(profile["proof"]) is list and (not target_ref or profile["proof"])
+            and type(profile["links"]) is dict and (not profile["links"] or
+                 (target_ref and set(profile["links"]) == {"budget"} and
+                  profile["links"]["budget"] in ("event_count_bounds", "event_count_exact"))),
             "E_SCHEMA", "/profile", "complete stack proof package", "invalid")
 
     def fragment(ref):
         fields(ref, "/source", ("file", "sha256"))
         return read(ref["file"], ".lean", ref["sha256"])
 
-    target = fragment(profile["target"])
+    target = fragment(target_ref) if target_ref else ""
     fragments = []
     for ref in profile["proof"]:
         lines = fragment(ref).splitlines()
@@ -53,12 +64,16 @@ def package(name, pin):
             module = lines.pop(0)[7:]
             require(module in (*MODULES, *modules), "E_SCOPE", "/modules", "reviewed import", module)
         fragments.append("\n".join(lines))
+    if fragments:
+        fragments[-1] += "\n" + fragment(profile["source"])
+    else:
+        fragments.append(fragment(profile["source"]))
     return profile, target, fragments
 
 
 def context(profile, index):
     roots = {g["kind"] for g in index["goals"] if "path" not in g}
-    require(not index["transform_refs"] and profile["links"].keys() <= roots and
+    require(not index["transform_refs"] and (profile["links"].keys() | LINKS.keys()) <= roots and
             profile["context"] == {k:index[k] for k in CONTEXT} and
             profile["imports"] == {k:index["source_refs"][k]["sha256"] for k in IMPORTS},
             "E_SCOPE", "/profile", "reviewed original problem, contract, analysis and units", "mismatch")
@@ -73,16 +88,14 @@ def generate(bundle, current, execution):
             and execution["status"] in ("execution_checked", "counterexample") and not execution["actions"],
             "E_EVIDENCE", "/execution", "completed deterministic execution", "mismatch")
     require(0 < len(execution["trace"]) <= 1024, "E_BUDGET", "/trace", "1..1024 steps", len(execution["trace"]))
-    keys = REPORT.encode(encoder.keys(), "/keys").decode()
     events = REPORT.encode(encoder.report(execution), "/execution").decode()
-    raw = dict(current.documents)["instance"]
     header = [f"import {module}" for module in (*MODULES, *profile["modules"])]
     data = f"""
 namespace {ns}
 open StackMachine
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 20000
-def submitted : Program := readStackMachine {literal(keys)} {literal(raw)}
+{family_goal.goals(current, ns)}
 {target}
 end {ns}
 """
@@ -101,23 +114,23 @@ set_option maxRecDepth 20000
 """
     audited = "[" + ",".join("`"+name for name in names) + "]"
     checks = [f"run_cmd ORProof.familyAudit `{ns}.{goal} `{ns}.{proof} {audited}"
-              for proof, goal in ROOTS.items()]
+              for proof, goal in roots(profile).items()]
     return "\n".join([*header, data, *fragments[:-1], observation, fragments[-1], *checks])
 
 
 def dependencies(profile, log):
     names = profile["declarations"]
-    roots = {profile["namespace"]+"."+k for k in ROOTS}
+    expected = {profile["namespace"]+"."+k for k in roots(profile)}
     closures = {}
     for line in log.splitlines():
         if not line.startswith("ORPROOF_CLOSURE "):
             continue
         _, key, raw = line.split(" ", 2)
         used = raw.split(",") if raw else []
-        require(key in roots and key not in closures and key not in used and
+        require(key in expected and key not in closures and key not in used and
                 used == [n for n in names if n in used], "E_EVIDENCE", "/closure", "audited names", key)
         closures[key] = used
-    require(closures.keys() == roots, "E_EVIDENCE", "/closure", "three complete dependency lists", "missing")
+    require(closures.keys() == expected, "E_EVIDENCE", "/closure", "complete dependency lists", "missing")
     return closures
 
 
@@ -138,9 +151,11 @@ def graph(bundle, current, execution, proof, version):
                    typed=identity("stack-machine.keys", Encode(current).keys()),
                    record=identity("stack-machine.run", execution), instance_proof=proof["id"],
                    module=kernel.digest(source), toolchain=version, kernel=status,
-                   scope="typed_stack_family", translation="host_parser_cfg_and_problem",
+                   scope="typed_stack_family", translation="host_parser_cfg",
+                   optimality=family_goal.description(current),
                    runtime_refinement="open", acceptance="open", goals=nodes)
     if status != "accepted":
+        family_goal.diagnose(current, log)
         failed = sorted(k for k,v in axioms.items() if not kernel.APPROVED_AXIOMS.issuperset(v))
         require(status in ("open", "forbidden_axiom") and failed and
                 set(axioms) == set(profile["declarations"]) and
@@ -148,8 +163,12 @@ def graph(bundle, current, execution, proof, version):
                 "E_KERNEL", "/family", "complete audit or failed proof obligations", status)
         return dict(receipt, status="open", failed_declarations=failed)
     closure = dependencies(profile, log)
-    theorem = profile["namespace"]+".contract"
+    theorem = profile["namespace"]+".sourceOptimal"
     for node in nodes.values():
-        if "path" not in node and node["kind"] in profile["links"]:
-            node["family"] = dict(theorem=theorem, aspect=profile["links"][node["kind"]])
+        if "path" in node:
+            continue
+        if node["kind"] in LINKS:
+            node["family"] = dict(theorem=theorem, aspect=LINKS[node["kind"]])
+        elif node["kind"] in profile["links"]:
+            node["family"] = dict(theorem=profile["namespace"]+".contract", aspect=profile["links"][node["kind"]])
     return dict(receipt, status="proved", theorem=theorem, axioms=axioms, dependencies=closure)

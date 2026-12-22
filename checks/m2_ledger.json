@@ -41,7 +41,7 @@
       ],
       "driver": "family_evidence",
       "profile": "RollingFamily.json",
-      "profile_pin": "ce67565e9859f785669acedf44dcb4896b10e12ee5098d137e2c17f787a982d2",
+      "profile_pin": "8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383",
       "expected": {
         "typed_family": ["proved", "open"],
         "instance": "proved",
@@ -53,6 +53,7 @@
           "ORProof.RollingStep.initCode",
           "ORProof.RollingStep.loop",
           "ORProof.RollingStep.measured",
+          "ORProof.RollingStep.sourceOptimal",
           "ORProof.RollingStep.verified"
         ]
       }

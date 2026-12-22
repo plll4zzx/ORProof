@@ -15,7 +15,7 @@ from tests.p7.unweighted import PIN
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT/"examples/p7/priority"
 PROFILE = "PriorityFamily.json"
-APPROVED = "1a996091c61643191a4de588d5862f109afb48cb45abcb442a87318761a48b02"
+APPROVED = "4c55dfe78c7ddf7673c558038ee314ca0e3cca3e256ea693970ae794d4efe2a2"
 
 
 class Priority(TestCase):
@@ -24,7 +24,10 @@ class Priority(TestCase):
         graph, = report["revisions"]
         self.assertEqual(graph["status"], "proved")
         self.assertEqual(graph["dependencies"][graph["theorem"]],
+                         ["ORProof.Priority.prefixes", "ORProof.Priority.served", "ORProof.Priority.contract"])
+        self.assertEqual(graph["dependencies"]["ORProof.Priority.contract"],
                          ["ORProof.Priority.prefixes", "ORProof.Priority.served"])
+        self.assertEqual(graph["theorem"], "ORProof.Priority.sourceOptimal")
         self.assertEqual(report["task"]["proof"]["point"], dict(x=4, y=5))
         self.assertEqual(report["task"]["proof"]["checked_points"], 64)
         self.assertEqual(report["task"]["proof"]["family"], "open")
