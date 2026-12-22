@@ -1272,9 +1272,18 @@ python -B -m unittest checks.test_worker_review checks.test_frozen_terms checks.
 
 ## 127. 核对授权到期和备份恢复
 
-[到期检查清单](../../checks/p7.lock.json)保护 940 项。相对[第九轮收尾清单](../../tests/p7/p7-close-nine.lock.json)新增[到期与恢复测试](../../tests/retention_linux.py)。该项须另按[受限核验指南](../guides/commands.md#263-在受限环境中核验实例)在 Linux 上运行。以下命令核对迁移和相关回归。
+[到期检查清单](../../tests/p7/p7-expiry.lock.json)保护 940 项。相对[第九轮收尾清单](../../tests/p7/p7-close-nine.lock.json)新增[到期与恢复测试](../../tests/retention_linux.py)。该项须另按[受限核验指南](../guides/commands.md#263-在受限环境中核验实例)在 Linux 上运行。以下命令核对迁移和相关回归。
 
 ```powershell
 python -B -m checks.freeze --expect 5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd
 python -B -m unittest tests.test_guarded tests.test_live_grant tests.test_backend_gate tests.test_p7_relocation tests.test_m1 tests.test_traceability tests.test_preflight checks.test_worker_review
+```
+
+## 128. 在宿主锁内完成交付前的授权检查
+
+[交付前授权检查清单](../../checks/p7.lock.json)保护 940 项。相对[到期检查清单](../../tests/p7/p7-expiry.lock.json)更新[宿主](../../core/guard_state.py)、[受限入口](../../frontends/guarded.py)、[请求测试](../../tests/test_guarded.py)和[暂存测试](../../tests/retention.py)。前两组测试需要 POSIX 文件系统。
+
+```powershell
+python -B -m checks.freeze --expect fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437
+python -B -m unittest tests.retention tests.shared_storage tests.test_guarded tests.test_live_grant tests.test_backend_gate tests.test_audit tests.test_m1 tests.test_traceability tests.test_preflight tests.test_p7_relocation checks.test_host_controls checks.test_worker_review
 ```

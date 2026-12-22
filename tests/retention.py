@@ -126,6 +126,26 @@ with patch.object(g,"sys",SimpleNamespace(platform="linux")), patch.object(s,"sy
         with self.assertRaisesRegex(admission.Denied,"policy"):
             self.issue(policy=original)
 
+    def test_final_authorization_still_holds_host_lock(self):
+        original = deepcopy(self.policy)
+        checked = []
+        def refresh():
+            if not list(self.path.glob("scratch-*")):
+                with self.assertRaisesRegex(admission.Denied,"busy"):
+                    state.inspect(self.path)
+                checked.append(True)
+                return dict(self.policy,cases={})
+            return self.policy
+
+        with patch.object(host,"now",return_value=NOW), patch.object(
+                host,"verify",return_value=("proved","1"*64)):
+            with self.assertRaisesRegex(admission.Denied,"case"):
+                host.process(raw(REQUEST),self.policy,"research",host.ROOT,b"x"*32,".",PIN,
+                             state_dir=self.path,refresh=refresh)
+        self.assertEqual(checked,[True])
+        with self.assertRaisesRegex(admission.Denied,"policy"):
+            self.issue(policy=original)
+
     def test_withdrawal_during_final_cleanup(self):
         old = deepcopy(self.policy)
         erase = state._erase

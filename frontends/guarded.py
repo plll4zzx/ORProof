@@ -15,7 +15,7 @@ import time
 from checks import freeze
 from core.admission import (Denied, HEX, LIMIT, authorize, decode, exact, need, read_at,
                             snapshot, tagged, timestamp, window)
-from core.guard_state import Withdrawn, supervise, withdraw
+from core.guard_state import Withdrawn, supervise
 from core.isolation import MAX_FRAME, mount, python_runtime, sandbox
 from formal.isolated import LeanHost, LIBS
 
@@ -131,7 +131,7 @@ def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None,
         scope.append("shared_project_actor")
     case_ref = tagged(key, "case", scope)
     grant_ref = tagged(key, "retention", [project,actor,request["case"],grant])
-    with supervise(state_dir, scope=(case_ref,grant_ref)) as workspace:
+    with supervise(state_dir, scope=(case_ref,grant_ref), final_check=recheck) as workspace:
         with TemporaryDirectory(dir=workspace, prefix="orproof-") as tmp:
             base = Path(tmp)
             inputs = snapshot(root, grant, namespace=namespace, recheck=recheck)
@@ -150,11 +150,6 @@ def process(raw, policy, actor, root, key, sdk, baseline, *, state_dir=None,
             need(hmac.compare_digest(evidence, request["expect"]), "replay")
         recheck()
     # Cleanup and synchronous audit writes also consume the grant window.
-    try:
-        recheck()
-    except Withdrawn:
-        withdraw(state_dir,case_ref)
-        raise
     need(time.monotonic() < deadline, "timeout")
     window(grant, now())
     return dict(schema=SCHEMA, status="replayed" if operation == "replay" else "verified",

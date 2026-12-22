@@ -213,7 +213,7 @@
     "core/fixed_binding.py": "c972cc60ea18e2932fc0ee0c74f4321202840850de25c8ed83f2196a8f7ffe59",
     "core/fixed_events.py": "e5d546703aa8c40779ccfa83bcb40816d7333e46e457e1b2f5bf53be2985d0d8",
     "core/formulations.py": "a9d04dae19c251b98b8acd4836714ab568e00928936daf99871d4f52941c1255",
-    "core/guard_state.py": "4ebf24bd0b515ba09759d6f9b251bc9d957caeb06080f4b30381aee4a5b65c6f",
+    "core/guard_state.py": "a644dca498234d4f7cbb7a416d66a945b0c9f84ede061402cb37b680fa066618",
     "core/information.py": "b7f567bab71d97070b1d064adbc6faf382a47ef64f34d2dac82fa5981a8abe81",
     "core/intent.py": "9ac056a272e4fc931914431b74cfd497edcaa3e819f03c52b3c774cb6d0d3997",
     "core/isolation.py": "f253650061b5435dce33d10c3aeac3e0a59a5859f5661c5ac40092cab7bd132f",
@@ -652,7 +652,7 @@
     "frontends/gap_ablation.py": "786195a5ea7ad60b3d0e54f2a3e452deb2869eb0e1006a4bee51a63d3ddd5a71",
     "frontends/gap_session.py": "ada84b30aecfe5f4f26137cade8da8472e2ec1d3ff06904256d535472b5fbad3",
     "frontends/guard_worker.py": "90541f80204ca29d0bafef47b56bdb57bc741630942497bf687e1a13c381b1f7",
-    "frontends/guarded.py": "ec1852e88f785ed7ccf867e961af7d9f717ee9420cbaa963e4d57ed484252f86",
+    "frontends/guarded.py": "68947d93e90ab44a17071e0356405841c03966a7ed452c3631d181580f4ac725",
     "frontends/intent_review.py": "4fe1035a44acf8d8f16b18302e1665e2cc8f2c97ad7893a551e3df337e132749",
     "frontends/investigate.py": "d77985b4696bfeb6690d121e648ddc7ad8b1a119b16d2c21e94c45f7a82c5457",
     "frontends/knowledge.py": "0f856f4c58eb9fe49bd7a259b51495815ee99035387c4a0a5af1a3096e9a5929",
@@ -813,7 +813,7 @@
     "tests/differential/test_replay.py": "d3277a638c78b6e516ca53c3fb3ba9bc4e33836fba9aa205794499c05ae7b23b",
     "tests/guarded_linux.py": "8ffe956082748d04e00af92b1b3b9119e8999c5c524adbd6df1c4c0a7d641239",
     "tests/mathlib_order.py": "220f77264f265644de6e1e7ab5d82913f3f54dbe30fef958d32988767ca1ae65",
-    "tests/retention.py": "4f766987a6606330ad0381daa6a25fff6d02da3791dc1e8b9ba53c54de7e3a57",
+    "tests/retention.py": "4bf1feadc73a3cb896c0a5ea55095b74ad95e2349993b68fb14ce401520cabb1",
     "tests/retention_linux.py": "e5c1eabb412c106ee81f1a157f55ac5817d827e93d9a0a03984ee9da2d301efd",
     "tests/shared_storage.py": "51f95aff515e6e91fe63e8ff996dfa61e82e06736135380a3946d2c10630538e",
     "tests/test_agent.py": "00a356d9b4875b47caa2434f1b204db3bef2dd0c12e3598c077f5e8a25053831",
@@ -862,7 +862,7 @@
     "tests/test_gap_ablation.py": "c1ef52620af60f3ff32150eb0470ca3526e993b90aa4def3a16353ad7b939882",
     "tests/test_gap_reformulation.py": "c29ae40e4b4fcc43795f52112894951fc995c847ed3ac043557e3f7f4ece7a0f",
     "tests/test_gap_session.py": "89d2c01c895060c56ba2a3896d9eaa7b5ee773aaa6ea55eebc4c12d5a837dc29",
-    "tests/test_guarded.py": "535c4c42448a7509f32941f966ae68d8b61c197360da3ed5879b2cd073ebc8d8",
+    "tests/test_guarded.py": "927367d537cf1369a72694ea3b586f5e300ce6da32a8e20c32f88c20511cd848",
     "tests/test_information.py": "95026486826ed13346799767f7a0b6b7721222393e7ea493f2dbbd0e0a717880",
     "tests/test_instances.py": "af1bcae7091db34790f5a1137c6eb05cf4150c746ec694f1aeeba3084e7ea22d",
     "tests/test_intent.py": "ee9f3fcf8611d43408093ac9fbfe48bd080d8edc02363db4db47793e9829cc96",
@@ -941,6 +941,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd",
+  "id": "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437",
   "schema": "orproof.freeze.v1"
 }

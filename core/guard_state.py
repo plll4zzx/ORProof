@@ -219,7 +219,7 @@ def _workspace(fd, path, rows, incident, scope):
 
 
 @contextmanager
-def supervise(path=None, *, scope=None):
+def supervise(path=None, *, scope=None, final_check=None):
     """Serialize requests. A killed host leaves a durable running record, never a retry."""
     with locked(path) as fd:
         import resource
@@ -234,6 +234,14 @@ def supervise(path=None, *, scope=None):
         try:
             with _workspace(fd,path,copies,row["incident"],scope) as workspace:
                 yield workspace
+            # Keep the grant check and any resulting denial in the same critical
+            # section as the cleanup. Never race another admission to reacquire it.
+            if scope is not None and final_check is not None:
+                try:
+                    final_check()
+                except Withdrawn:
+                    _withdraw(fd, _sweep(fd), scope[1])
+                    raise
         except LeanFailure as exc:
             row.update(state="stopped", reason=exc.reason if exc.reason in REASONS else "transport")
             raise

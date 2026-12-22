@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
+CURRENT = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
+EXPIRY_PIN = "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
 CLOSE_NINE_PIN = "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
 RETENTION_PIN = "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
 CLOSE_EIGHT_PIN = "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
@@ -194,7 +195,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "b976928fa240c2b251df35cbaebd01bfab33b392eb3386f4395312a6a73fdfcd"
+    "3be444cb98102518656c7e0c3f95ca9b763ace635a1ca5fdd63cc4beecf783f1"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2744,8 +2745,39 @@ EXPIRY_SOURCES = {
 EXPIRY_EDITS = {}
 
 
-def close_nine_inventory(files):
+GRANT_LOCK_SOURCES = {}
+GRANT_LOCK_EDITS = {
+    "core/guard_state.py": [
+        "4ebf24bd0b515ba09759d6f9b251bc9d957caeb06080f4b30381aee4a5b65c6f",
+        "a644dca498234d4f7cbb7a416d66a945b0c9f84ede061402cb37b680fa066618"
+    ],
+    "frontends/guarded.py": [
+        "ec1852e88f785ed7ccf867e961af7d9f717ee9420cbaa963e4d57ed484252f86",
+        "68947d93e90ab44a17071e0356405841c03966a7ed452c3631d181580f4ac725"
+    ],
+    "tests/retention.py": [
+        "4f766987a6606330ad0381daa6a25fff6d02da3791dc1e8b9ba53c54de7e3a57",
+        "4bf1feadc73a3cb896c0a5ea55095b74ad95e2349993b68fb14ce401520cabb1"
+    ],
+    "tests/test_guarded.py": [
+        "535c4c42448a7509f32941f966ae68d8b61c197360da3ed5879b2cd073ebc8d8",
+        "927367d537cf1369a72694ea3b586f5e300ce6da32a8e20c32f88c20511cd848"
+    ]
+}
+
+
+def expiry_inventory(files):
     previous = dict(files)
+    for name, expected in GRANT_LOCK_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/grant_lock/"+name, "missing or changed grant_lock source")
+    for name, (old, current) in GRANT_LOCK_EDITS.items():
+        require(previous.get(name) == current, "/grant_lock/"+name, "unreviewed grant_lock change")
+        previous[name] = old
+    return previous
+
+
+def close_nine_inventory(files):
+    previous = expiry_inventory(files)
     for name, expected in EXPIRY_SOURCES.items():
         require(previous.pop(name, None) == expected, "/expiry/"+name, "missing or changed expiry source")
     for name, (old, current) in EXPIRY_EDITS.items():
