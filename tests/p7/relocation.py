@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
+CURRENT = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
+RETENTION_BACKUP_PIN = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
 RETENTION_DELIVERY_PIN = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
 RETENTION_REVIEW_PIN = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
 GRANT_LOCK_PIN = "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
@@ -198,7 +199,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "fc60d4ae11076ea5faa4b3c07430872eb8b7f21d63cefb3f536cc87c5a4e21d3"
+    "6c69cde1252f24b9c864478299e93337a5b1c4371e98c97682f82e4f0839613f"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2811,8 +2812,34 @@ RETENTION_BACKUP_SOURCES = {
 RETENTION_BACKUP_EDITS = {}
 
 
-def retention_delivery_inventory(files):
+QUEUE_WORK_SOURCES = {
+    "formal/ORProof/QueueWork.lean": "9d7f465df50968c6d9302d9c6b72b1965f5f7331fbb45a33250e1544de3c123d",
+    "tests/test_queue_work.py": "1cb2d3b82a4666d0335491061a5bcca584c7e7c984e8a7c4c10f117a475bcb81"
+}
+QUEUE_WORK_EDITS = {
+    "formal/enclosure.py": [
+        "b628b7980959f33e58adfaed524147a9bd9dd486e59aad483bbdb9fb669b8860",
+        "7f75a70d9b74b6aec14989e3849c841f96d69b163f5f4d596a3a4cb75af485e1"
+    ],
+    "formal/queue_proof.py": [
+        "b066ddf890cf608d897e7c5a62c5594830d3033863f4883dd6d7f67e1c773ae8",
+        "9fcb85c81379ccf71cc49b7431b1149af27fba615ccd6f8da2bb7518d7c5c4e4"
+    ]
+}
+
+
+def retention_backup_inventory(files):
     previous = dict(files)
+    for name, expected in QUEUE_WORK_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/queue_work/"+name, "missing or changed queue_work source")
+    for name, (old, current) in QUEUE_WORK_EDITS.items():
+        require(previous.get(name) == current, "/queue_work/"+name, "unreviewed queue_work change")
+        previous[name] = old
+    return previous
+
+
+def retention_delivery_inventory(files):
+    previous = retention_backup_inventory(files)
     for name, expected in RETENTION_BACKUP_SOURCES.items():
         require(previous.pop(name, None) == expected, "/retention_backup/"+name, "missing or changed retention_backup source")
     for name, (old, current) in RETENTION_BACKUP_EDITS.items():

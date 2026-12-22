@@ -1,6 +1,6 @@
 # 证明义务与结论范围
 
-> 写作日期：2026-12-21
+> 写作日期：2026-12-22
 >
 > 范围：如何从程序生成目标、组合证据、确定可信边界并处理修订。
 
@@ -267,6 +267,24 @@ Table 10-1-1. 修订前后可核对的依赖与证据。
 `policyMatches` 检查指令表，`policyThreshold` 量化阈值。安全策略另有 `policyComplete`、`policyMinimum` 和 `policyRun`，把全输入定理与当前轨迹连接。`policySteps` 和 `policySufficient` 记录本次初始秩对应的界。不安全阈值由 `policyStranded` 和 `policyRefuted` 反驳，成功实例仍可保留自己的结论。未匹配控制流时 `queue.policy.status=open`。
 
 `queue.policy` 只对 Lean 指令表和区间模型给出族级结论。宿主从原文和带类型程序到指令表的翻译、运行时资源限制及其他计算模型仍需分别核验。`family`、`interpreter_family` 和 `resource_cost` 不随策略定理自动提升。
+
+### 16.4 核对限额队列的区域工作量
+
+[执行器](../../core/program/search.py)分别计入指令数和 `region_work`。设根区域秩为 $R$，有效指令上限为 $T$，某一成功前缀共生成 $B$ 个孩子，替换 $D$ 个父区域，待处理队列长度为 $N$。选区 $F$ 次，每次检查当时队列中的全部条目，累计扫描量为 $S$。[队列定理](../../formal/ORProof/QueueWork.lean)对端点有序的根盒证明
+
+$$
+1+B=N+D\le R,\qquad S\le FR\le TR.
+$$
+
+布局费用 $L$ 为向量参数元素数与决策坐标数之和。记根和孩子按创建顺序的区间费用为 $c_0,\ldots,c_B$。[区间计费模型](../../formal/enclosure.py)按原表达式计入节点、静态下标取值和展开后的求和或最大值。不同约束逐条求值。合取左项不可能成立或析取左项在整个盒上成立时跳过右项。令 $C$ 为计入全部分支的单区域上界。对该特化模型，`Work.metered` 给出
+
+$$
+W=L+\sum_{i=0}^B c_i+B+S,\qquad W+1\le L+(C+1+T)R.
+$$
+
+[证明生成器](../../formal/queue_proof.py)按程序和输入重放执行。Lean 用 `meterMatches` 对照约束树，用 `chargeAgreement` 逐项对照区间费用，用 `regionWork` 核对孩子数、扫描量、总费用及限额。`max_interval` 是本次峰值，可能小于 `interval_cap`。达到限额仍可完成，超过限额的执行错误不能作为合法暂停签发。
+
+上述结论依赖宿主对原文、静态长度、原子费用及布局的翻译。它不约束其他机器计数、宿主执行总开销、证明生成时间或内存。`resource_cost` 与 `interpreter_family` 仍为 `open`。见[拒绝测试](../../tests/test_queue_work.py)。
 
 ## 17. 一次决策的最早可行时点
 

@@ -42,15 +42,18 @@ def combine(op, a, b):
     return node if op in ("<", "<=", "==") else Scaled(node, unit)
 
 
-def model(ledger, layout, scale):
+def model_and_meter(ledger, layout, scale):
     slots = {name: (start, size, vector) for name, start, size, vector in ledger.layout.slots}
     remaining = 4096
 
-    def emit(term, bound=()):
+    def visit(term):
         nonlocal remaining
         remaining -= 1
         if remaining < 0:
             raise Diagnostic("E_BUDGET", term.path, "4096 expanded terms", "exceeded")
+
+    def emit(term, bound=()):
+        visit(term)
         op, args = term.op, term.args
         if op == "global" and term.value in slots:
             start, _, vector = slots[term.value]
@@ -79,10 +82,41 @@ def model(ledger, layout, scale):
             return Scaled(f"(.div (.add {a.tree} (.const {d-1})) {d-1})")
         return combine(op, a, emit(args[1], bound))
 
+    def fixed(term, bound=()):
+        # Count source nodes, before denominator scaling or unrolling. Every
+        # index admitted by emit is static, so its interval has one element.
+        op, args = term.op, term.args
+        if op in ("sum", "maximum"):
+            n = layout.static(args[0], bound)
+            head = 1 + fixed(args[0], bound)
+            if not n:
+                return head + (0 if op == "sum" else fixed(args[2], bound))
+            return head + sum(fixed(args[1], (i, *bound)) for i in range(n))
+        return 1 + int(op == "at") + sum(fixed(arg, bound) for arg in args)
+
+    def predicate(term):
+        if term.op not in ("and", "or"):
+            test = emit(term)
+            units = fixed(term)
+            return test, f"(.atom {test} {units})", units
+        visit(term)
+        a, left, x = predicate(term.args[0])
+        b, right, y = predicate(term.args[1])
+        tag = "both" if term.op == "and" else "either"
+        return combine(term.op, a, b), f"(.{tag} {left} {right})", 1 + x + y
+
     problem = ledger.instance.problem
     cost = emit(problem.objective).at(scale)
-    tests = [emit(t) for t in problem.constraints]
-    test = tests[0] if tests else "(.truth true)"
-    for item in tests[1:]:
+    base = 1 + len(ledger.root.box) + fixed(problem.objective)
+    tests = [predicate(t) for t in problem.constraints]
+    test, charges, cap = tests[0] if tests else ("(.truth true)", "(.atom (.truth true) 0)", 0)
+    for item, extra, upper in tests[1:]:
         test = combine("and", test, item)
-    return f"⟨{cost}, {test}, {str(not ledger.minimize).lower()}⟩"
+        charges = f"(.join {charges} {extra})"
+        cap += upper
+    model = f"⟨{cost}, {test}, {str(not ledger.minimize).lower()}⟩"
+    return model, f"⟨{base}, {charges}⟩", base + cap
+
+
+def model(ledger, layout, scale):
+    return model_and_meter(ledger, layout, scale)[0]

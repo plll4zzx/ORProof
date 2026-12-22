@@ -549,6 +549,7 @@
     "formal/ORProof/Prefix.lean": "307e7398ec9208622fe2fb406821be8f14f813b8f60fef880dedb99d224cb878",
     "formal/ORProof/Queue.lean": "37eaf0867b204b5d31ea2df93c8d1b341f603bf18253b26a7f4ed7673bd399b9",
     "formal/ORProof/QueueSound.lean": "f779eb278029fc6f9697594cef07ae01fec7368c1c272686709efa7931ad4244",
+    "formal/ORProof/QueueWork.lean": "9d7f465df50968c6d9302d9c6b72b1965f5f7331fbb45a33250e1544de3c123d",
     "formal/ORProof/Reachability.lean": "75430e9be1c1fb3652f85d220ae9a40d862910b2869720f3cd6a5e54c3c2458c",
     "formal/ORProof/Recourse.lean": "dac581ad6f19691c6b4a48f4f0ae5ab6bec17952920b8e16457b587ec757e185",
     "formal/ORProof/Refinement.lean": "f833e68fa987f370321ae0997d24ce8e1785f9654302189bc68e2552e0b8ed82",
@@ -588,7 +589,7 @@
     "formal/cutpoints.py": "0f6ca686e0bf7c5a2b4e44af55ac3c41dd67d797c16f3f3caeaa48b915067647",
     "formal/delivery.py": "4c854815f0e3344414da51e82537516aad16eca4ce75ea6d2270cb6f10dd14d9",
     "formal/dispatch.py": "964a0cd0052b8954bec924ef23cb10de0c07fc6531b26547c7ef8e9f06bb897c",
-    "formal/enclosure.py": "b628b7980959f33e58adfaed524147a9bd9dd486e59aad483bbdb9fb669b8860",
+    "formal/enclosure.py": "7f75a70d9b74b6aec14989e3849c841f96d69b163f5f4d596a3a4cb75af485e1",
     "formal/examples/broken.json": "882ffdf26ffd022a30557ac55f52062fc3662b275322b523d8858b6df5736465",
     "formal/examples/prefix.json": "3f57b36c5bd7e015b37517f0297a063a15668b0d943cd01de271a0432b301b68",
     "formal/examples/sum.json": "202bf51ccd9250a873bb1d7a23123f7d6aeedca64c13796d862fe94b049bcc48",
@@ -622,7 +623,7 @@
     "formal/path_goals.py": "169e47a5442694ef19502bfda85de77b0bcd887881199c185ce392ba8b0ae462",
     "formal/program.py": "6c9fb5258abcc0ed4c59ffdd50acaf443db547de2ae68ee3c86ca1841c3b6ddf",
     "formal/projection.py": "c96264c7fd50c707cb36a18996733affd8ea687e4a6ef6e1465ff88ff4e16b5f",
-    "formal/queue_proof.py": "b066ddf890cf608d897e7c5a62c5594830d3033863f4883dd6d7f67e1c773ae8",
+    "formal/queue_proof.py": "9fcb85c81379ccf71cc49b7431b1149af27fba615ccd6f8da2bb7518d7c5c4e4",
     "formal/receipts.py": "ff9364d892ef5905b5bc20290a206b80d89875e9118d9a2708ae16dcf3278bd5",
     "formal/recourse.py": "f4224d9f01f369d7f42c3f7c9ec4792b25f357b5506afb60ca060501916f168b",
     "formal/refinement.py": "2fc7a5a5ed15cfd28b3c759aeb182ac0422e9c23ff1d983125a3e249518d7bc5",
@@ -919,6 +920,7 @@
     "tests/test_production.py": "8b2a8ea4055b137d7b33f8bcac307931e5867a0bfe140d0dc462f2f4ef142c41",
     "tests/test_program.py": "523d898fd313e289f9ca29f33704a9276225eac9a7a55979412dcdd73beb9815",
     "tests/test_queue.py": "b313dd1c6fa79f341299fc0923c8905e04fa7132158aab1c8efd4ef72d4b3247",
+    "tests/test_queue_work.py": "1cb2d3b82a4666d0335491061a5bcca584c7e7c984e8a7c4c10f117a475bcb81",
     "tests/test_rates.py": "5733a35b8d11d4bd5fcd41cc2df7b1a01468f4b7536987b9b18c1cfb7cb7d1a0",
     "tests/test_reachability.py": "2cbc07a62a8930804341a80c64fb4776579df63126516c338bf4a4e369154b69",
     "tests/test_recheck.py": "212b45d8000fa434fb5d2d2d60f6190d254964c4dc89865fd82e119ea2dcdeee",
@@ -963,6 +965,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e",
+  "id": "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030",
   "schema": "orproof.freeze.v1"
 }

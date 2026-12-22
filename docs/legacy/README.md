@@ -1308,9 +1308,18 @@ python -B -m unittest checks.test_retention_delivery checks.test_retention_candi
 
 ## 131. 核对空闲清理和虚拟机外备份恢复
 
-[空闲清理复核清单](../../checks/p7.lock.json)保护 962 项。相对[交付与回归复核清单](../../tests/p7/p7-retention-delivery.lock.json)新增[虚拟机内演练](../../checks/retention_drill.py)、[宿主复核](../../checks/retention_backup.py)、[拒绝测试](../../checks/test_retention_backup.py)和[合成恢复记录](../../checks/acceptance/evidence/e66ab50/backup.json)。复核按[重放指南](../guides/commands.md#26428-在空闲时检查暂存和恢复副本)执行。冻结候选的源码和登记用例不变。
+[空闲清理复核清单](../../tests/p7/p7-retention-backup.lock.json)保护 962 项。相对[交付与回归复核清单](../../tests/p7/p7-retention-delivery.lock.json)新增[虚拟机内演练](../../checks/retention_drill.py)、[宿主复核](../../checks/retention_backup.py)、[拒绝测试](../../checks/test_retention_backup.py)和[合成恢复记录](../../checks/acceptance/evidence/e66ab50/backup.json)。复核按[重放指南](../guides/commands.md#26428-在空闲时检查暂存和恢复副本)执行。冻结候选的源码和登记用例不变。
 
 ```powershell
 python -B -m checks.freeze --expect da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e
 python -B -m unittest checks.test_retention_backup checks.test_retention_delivery checks.test_retention_candidate checks.test_worker_review checks.test_frozen_terms checks.test_frozen_cost checks.test_close_business checks.test_host_controls tests.test_cost_review tests.test_traceability tests.test_m1 tests.test_preflight tests.test_audit tests.test_p7_relocation tests.retention tests.test_guarded tests.test_live_grant
+```
+
+## 132. 核对限额队列的区域工作量
+
+[队列区域工作量清单](../../checks/p7.lock.json)保护 964 项。相对[空闲清理复核清单](../../tests/p7/p7-retention-backup.lock.json)新增[队列工作量定理](../../formal/ORProof/QueueWork.lean)和[计费测试](../../tests/test_queue_work.py)，更新[表达式特化](../../formal/enclosure.py)和[队列证明](../../formal/queue_proof.py)。核对[限额搜索](../guides/commands.md#266-核对限额搜索)时按当前源码重新生成报告。M1 冻结候选及其验收记录不变。
+
+```powershell
+python -B -m checks.freeze --expect b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030
+python -B -m unittest tests.test_queue tests.test_cost tests.test_cost_prefix tests.test_cost_review tests.test_cost_scans tests.test_box_search tests.test_frontier tests.test_m2 tests.test_queue_work tests.test_traceability tests.test_m1 tests.test_p7_relocation
 ```

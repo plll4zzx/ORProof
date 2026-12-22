@@ -6,7 +6,7 @@ from math import lcm, prod
 from core.math import canonical, identity, loads, scalar
 from core.program import replay
 from core.revision import require
-from core.search import Ledger
+from core.search.boxes import Ledger, MAX_NODES, MAX_WORK
 from formal import box_trace, enclosure, kernel
 from formal.analysis import Encoder
 
@@ -175,6 +175,84 @@ def policy_theorems(proc, lines, names, info):
     )
 
 
+class _WorkLedger(Ledger):
+    """Separate the host's per-box interval charges from structural queue operations."""
+    def __init__(self, instance):
+        self.intervals = []
+        self.scanned = 0
+        self.focuses = 0
+        super().__init__(instance)
+
+    def region(self, box):
+        before = self.budget
+        result = super().region(box)
+        self.intervals.append(before - self.budget)
+        return result
+
+    def at(self, index):
+        result = super().at(index)
+        self.scanned += len(self.pending)
+        self.focuses += 1
+        return result
+
+    def work(self, execution, machine_limit):
+        layout = len(self.root.box) + sum(len(v) for _, v in self.instance.parameters if isinstance(v, tuple))
+        children = self.nodes - 1
+        total = layout + sum(self.intervals) + children + self.scanned
+        limit = MAX_WORK if machine_limit is None else min(machine_limit, MAX_WORK)
+        require(
+            total == MAX_WORK - self.budget == execution["counts"].get("region_work")
+            and len(self.intervals) == self.nodes and total <= limit,
+            "E_EVIDENCE", "/counts/region_work", "layout, interval labels, children and scans", total,
+        )
+        return dict(scope="checked_queue_trace", layout=layout, intervals=self.intervals,
+                    children=children, focuses=self.focuses, scanned=self.scanned, total=total,
+                    machine_limit=machine_limit, ledger_limit=MAX_WORK, limit=limit, node_limit=MAX_NODES,
+                    annotation_bound=self.root.rank, scan_bound=self.focuses*self.root.rank,
+                    interval_meter="specialized_expression", max_interval=max(self.intervals))
+
+
+def work_theorems(lines, names, work):
+    lines += [
+        "theorem seedWell : Policy.Well seed.box := by",
+        "  intro p hp",
+        "  exact of_decide_eq_true (List.all_eq_true.mp",
+        "    (show seed.box.all (fun i => decide (i.1 ≤ i.2)) = true by decide +kernel) p hp)",
+        "theorem queueBalance :",
+        "    1 + (introduced steps).length = target.queue.length + transitions steps ∧",
+        "    target.queue.length + transitions steps ≤ rank startState.queue ∧",
+        "    Work.scans 1 steps ≤ Work.selections steps * rank startState.queue := by",
+        "  apply Work.account _ checkedRun",
+        "  intro r hr",
+        "  simp [startState, initial] at hr",
+        "  exact hr.symm ▸ seedWell",
+        f"theorem annotationBound : batch.length ≤ {work['annotation_bound']} := by",
+        "  have bound := queueBalance.2.1",
+        "  rw [← queueBalance.1, rootRank, Nat.add_comm] at bound",
+        "  exact bound",
+        f"theorem focusCount : Work.selections steps = {work['focuses']} := by decide +kernel",
+        f"theorem scanBound : Work.scans 1 steps ≤ {work['scan_bound']} := by",
+        "  have bound := queueBalance.2.2",
+        "  rw [focusCount, rootRank] at bound",
+        "  exact bound",
+        f"def intervalCharges : List Nat := {seq(map(str,work['intervals']))}",
+        "theorem meterMatches : intervalMeter.checks.predicate = intervalModel.constraints := by rfl",
+        f"theorem meterCap : intervalMeter.cap = {work['interval_cap']} := by decide +kernel",
+        "theorem chargeAgreement : intervalCharges = batch.map intervalMeter.label := by decide +kernel",
+        f"theorem measuredPeak : intervalCharges.foldl max 0 = {work['max_interval']} := by decide +kernel",
+        f"theorem regionWork : (introduced steps).length = {work['children']} ∧",
+        f"    Work.scans 1 steps = {work['scanned']} ∧ intervalCharges.length = batch.length ∧",
+        f"    {work['layout']} + intervalCharges.sum + (introduced steps).length + Work.scans 1 steps = {work['total']} ∧",
+        f"    {work['total']} ≤ {work['limit']} ∧ batch.length ≤ {work['node_limit']} := by decide +kernel",
+        "theorem workBound : intervalCharges.sum + (introduced steps).length + Work.scans 1 steps + 1 ≤",
+        f"    ({work['interval_cap']} + 1 + limit) * weight seed.box := by",
+        "  rw [chargeAgreement, ← meterCap]",
+        "  exact Work.metered seedWell checkedRun intervalMeter",
+    ]
+    names += ["seedWell", "queueBalance", "annotationBound", "focusCount", "scanBound", "meterMatches",
+              "meterCap", "chargeAgreement", "measuredPeak", "regionWork", "workBound"]
+
+
 def encode(current, execution):
     task, inst = current.analysis, current.instance
     prog = current.revision.program
@@ -202,7 +280,7 @@ def encode(current, execution):
     machine_budget = dict(task.computation.limits).get("steps")
     budget = task.contract.steps if machine_budget is None else min(task.contract.steps, machine_budget)
     require(len(cert["events"]) <= 1024, "E_BUDGET", "/events", "1024 region operations", len(cert["events"]))
-    ledger = Ledger(inst)
+    ledger = _WorkLedger(inst)
     seed = ledger.layout.unpack(tuple(lo for lo, _ in ledger.root.box))
     layout = Encoder(inst, seed)
     scale = Encoder(inst, seed).emit(inst.problem.objective).denominator
@@ -218,6 +296,7 @@ def encode(current, execution):
             item = ".start"
         elif op == "focus":
             focus = step["index"]
+            require(ledger.at(focus).id == step["region"], "E_EVIDENCE", "/focus", "live region", focus)
             item = f".focus {focus}"
         elif op == "while":
             previous = step["rank"] if step["taken"] else None
@@ -308,6 +387,7 @@ def encode(current, execution):
     ]
     names = ["checkedRun", "charged", "finalRank", "reportedBound"]
     info = dict(
+        region_work=ledger.work(x, dict(task.computation.limits).get("region_work")),
         contract_steps=task.contract.steps,
         machine_steps=machine_budget,
         limit=budget,
@@ -361,6 +441,8 @@ def statements(lines, names, info, layout, witness, ledger):
     intro = f"  intro {places} _" if size else "  intro _"
     accepts = ("  exact ((Bool.and_eq_true _ _).mp hx).2" if ledger.instance.problem.assumptions
                else "  exact hx")
+    model, meter, cap = enclosure.model_and_meter(ledger, layout, info["unit"])
+    info["region_work"]["interval_cap"] = cap
     lines += [
         f"abbrev Point := {point_type}",
         f"def valid (p : Point) : Prop := feasible {params} = true",
@@ -368,7 +450,8 @@ def statements(lines, names, info, layout, witness, ledger):
         f"def coords (p : Point) : List Int := {coords}",
         f"def best : Option Point := {inc}",
         "def batch := seed :: Queue.introduced steps",
-        f"def intervalModel : Enclosure.Model := {enclosure.model(ledger, layout, info['unit'])}",
+        f"def intervalModel : Enclosure.Model := {model}",
+        f"def intervalMeter : Work.Meter := {meter}",
         "theorem costAgrees : ∀ p, objective p = intervalModel.value (coords p) := by intro p; rfl",
         f"theorem constraintsAgree : ∀ p : Point, constraintsAt {params} =",
         "    Enclosure.accepts (coords p) intervalModel.constraints := by intro p; rfl",
@@ -503,9 +586,10 @@ def generate(current, execution):
         region_src = "\n".join(box_trace.point_model(current.instance, layout, info["unit"])) + "\n"
         region_names, goals = [], []
     statements(lines, names, info, layout, witness, ledger)
+    work_theorems(lines, names, info["region_work"])
     policy_theorems(current.revision.program.procedures[0], lines, names, info)
     audits = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
-    code = "import ORProof.PolicyThreshold\n" + region_src + "\n".join(lines) + "\n" + audits
+    code = "import ORProof.PolicyThreshold\nimport ORProof.QueueWork\n" + region_src + "\n".join(lines) + "\n" + audits
     counts = Counter(row["op"] for row in ledger.events)
     if ledger.pending:
         counts["pending" if info["exit"] == "partial" else "finish"] = len(ledger.pending)
@@ -542,7 +626,7 @@ def certify(current, execution, text=None):
             "mismatch",
         )
     code, names, info = generate(current, execution)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold", "ORProof.QueueWork")
     require(not built.returncode, "E_KERNEL", "/queue", "compiled queue semantics", built.stdout[-600:])
     status, axs, log = kernel.audited_module(kernel.ROOT, code, names)
     require(
@@ -554,6 +638,7 @@ def certify(current, execution, text=None):
     )
     files = (
         "ORProof/PolicyThreshold.lean",
+        "ORProof/QueueWork.lean",
         "ORProof/PolicyTotal.lean",
         "ORProof/Policy.lean",
         "ORProof/BoxPolicy.lean",
@@ -571,6 +656,8 @@ def certify(current, execution, text=None):
         "../core/search/boxes.py",
         "../core/search/intervals.py",
         "../core/program/search.py",
+        "../core/program/cost.py",
+        "../core/program/runtime.py",
     )
     info.update(
         module=kernel.digest(code),
