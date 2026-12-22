@@ -127,7 +127,7 @@ def check_changes(changes):
 
 
 def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold=False, trace=False,
-            withdrawn=(), documents=None):
+            withdrawn=(), documents=None, array_facts=False):
     check_changes(changes)
     if saved is not None:
         REPORT_LIMITS.encode(saved, "/report")
@@ -162,6 +162,8 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
         trace_text = imported("program")
         prove = True
     history, revisions = [], [current]
+    require(not array_facts or (prove and not current.projection), "E_SCOPE", "/local",
+            "direct task with proof", "incompatible mode")
     for change in changes:
         prev = current.index()
         current = current.revise(change)
@@ -180,7 +182,8 @@ def execute(root, manifest, changes, *, saved=None, prove=False, work=None, cold
     # Re-execute the selector from the source. Actions in the report are not hints.
     if prove:
         from formal.revision import verifier
-        verify = verifier(cold=cold or saved is not None, work=work, trace_text=trace_text)
+        verify = verifier(cold=cold or saved is not None, work=work, trace_text=trace_text,
+                          array_facts=array_facts)
     prior = None
     for i, step in enumerate(revisions):
         execution = run(step.revision.program, task, step.instance)
@@ -220,6 +223,7 @@ def main(argv=None):
     parser.add_argument("--expect", help="independently retained report or domain digest")
     parser.add_argument("--withdraw", action="append", default=[], help="replay with this library version disabled")
     parser.add_argument("--prove", action="store_true", help="require a Lean instance proof")
+    parser.add_argument("--array-facts", action="store_true", help="try guarded array invariants in local proofs")
     parser.add_argument("--require-trace-proof", action="store_true",
                         help="require Lean replay of a supported program's events and answer")
     parser.add_argument("--target", type=Path, help="target declaration for finite transfer")
@@ -227,6 +231,8 @@ def main(argv=None):
     parser.add_argument("--candidate", type=Path, help="finite witness for semantic inspection")
     args = parser.parse_args(argv)
     try:
+        require(not args.array_facts or args.op in ("run","replay"), "E_SCOPE", "/local",
+                "run or replay", args.op)
         require(not args.withdraw or args.op == "replay", "E_SCOPE", "/imports/library",
                 "host withdrawals on proof replay", args.op)
         require(not args.require_trace_proof or args.op in ("run","replay"),
@@ -288,7 +294,7 @@ def main(argv=None):
                 changes = MODULE.load(args.changes, "/changes") if args.changes else []
             work = []
             report = execute(args.root, manifest, changes, saved=saved, work=work, trace=args.require_trace_proof,
-                             withdrawn=args.withdraw,
+                             withdrawn=args.withdraw, array_facts=args.array_facts,
                              prove=args.prove or saved is not None and saved.get("proof") is not None)
             if saved is None and args.report:
                 payload = REPORT_LIMITS.encode(report, "/report", newline=True)

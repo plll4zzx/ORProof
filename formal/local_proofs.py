@@ -72,25 +72,53 @@ def environment(version):
 
 
 class LocalSession:
-    def __init__(self, cold=False, work=None):
+    def __init__(self, cold=False, work=None, *, array_facts=False):
         self.cache = None if cold else {}
         self.cut_cache = None if cold else {}
         self.work = work
+        self.array_facts = array_facts
 
     def check(self, current, env):
         graph = program_graph(current)
         search = any(b.op=="frontier" for p in current.revision.program.procedures for b in p.blocks)
+        if self.array_facts:
+            if search or kernel.transport.get() is not None:
+                raise Diagnostic("E_CAPABILITY", "/local", "direct local array proof", "unsupported backend")
+            from formal import array_facts
+            trial = array_facts.ArrayGenerator(current, graph)
+            extra = {f:kernel.digest((kernel.ROOT/f).read_text(encoding="utf8"))
+                     for f in ("array_facts.py", "ORProof/GridFacts.lean")}
+            attempts = []
+            proposed = self._check(current, dict(env, array_facts=extra), graph, trial, attempts,
+                                   grid=array_facts)
+            record = dict(sources=extra, candidates=trial.facts, scope=proposed["scope"])
+            if trial.facts and proposed["status"] == "local_only":
+                if self.work is not None:
+                    self.work.extend(attempts)
+                return dict(proposed, array_facts=dict(record, status="proved"))
+            # A proof under a failed induction hypothesis must not discharge
+            # even a single ordinary leaf. Retry from the original invariants.
+            record["status"] = "rejected" if trial.facts else "no_match"
+            record["failed"] = [n["site"] for n in proposed["goals"] if n["status"] != "proved"]
+            if "diagnostic" in proposed:
+                record.update(status="unsupported", diagnostic=proposed["diagnostic"])
+            ordinary = self._check(current, env, graph, Generator(current, graph), self.work)
+            if self.work is not None and ordinary["goals"] and attempts:
+                self.work[-1]["discarded"] = attempts[0]
+            return dict(ordinary, array_facts=record)
         if search:
             env = deepcopy(env)
             env["frontier"] = {n:kernel.digest((kernel.ROOT/n).read_text(encoding="utf8"))
                                for n in frontier.SOURCES}
+        return self._check(current, env, graph, Generator(current, graph), self.work)
+
+    def _check(self, current, env, graph, generator, work, *, grid=None):
         scope = identity("local-context.v1", [graph["scope"], env, HEADER, TACTIC])
         report = dict(schema="orproof.local-lemmas.v1", scope=scope, environment=env,
                       subject=current.revision.program.bind(current.analysis).id,
                       revision=current.id, goals=[], coverage="open", family="open",
                       translation="typed_cfg_trusted", runtime="open")
         try:
-            generator = Generator(current, graph)
             nodes = generator.generate()
         except Diagnostic as exc:
             if exc.code not in ("E_ENCODING", "E_BUDGET"):
@@ -99,17 +127,25 @@ class LocalSession:
         if not nodes:
             return dict(report, status="no_local_goals")
         header = HEADER
+        if grid:
+            if not generator.facts:
+                return dict(report, status="no_match")
+            header = "import ORProof.GridFacts\n"+header
         if generator.range_hints:
-            header = "import ORProof.LocalRange\n"+HEADER
+            header = "import ORProof.LocalRange\n"+header
             env = deepcopy(env)
             env["ranges"] = {n:kernel.digest((kernel.ROOT/"ORProof"/(n+".lean")).read_text(encoding="utf8"))
                              for n in ("LocalRange","PrefixComparison","VectorFold","FamilyCost")}
+        if header != HEADER:
             scope = identity("local-context.v1", [graph["scope"], env, header, TACTIC])
             report.update(environment=env, scope=scope)
         pending, accepted = {}, {}
         for node in nodes:
             hints = generator.range_hints.get(node["site"])
-            proof = range_tactic(node, hints) if hints else tactic(node)
+            if grid and node["site"] in generator.reads:
+                proof = grid.tactic(node, generator.reads[node["site"]])
+            else:
+                proof = range_tactic(node, hints) if hints else tactic(node)
             key = identity("local-implication.v2", [scope, node["site"], node["uses"], node["proposition"], proof])
             name = "localGoal"+key
             if name in accepted or name in pending:
@@ -127,21 +163,24 @@ class LocalSession:
             # clean module. Never retain declarations from a failed invocation.
             if generator.range_hints:
                 kernel.lake(kernel.ROOT, "build", "ORProof.LocalRange").check_returncode()
+            if grid:
+                kernel.lake(kernel.ROOT, "build", "ORProof.GridFacts").check_returncode()
             accepted.update(_batch(header, pending, attempts, {}))
         for node in nodes:
             name, key = node["theorem"], node["key"]
             if name in accepted:
                 node.update(status="proved", axioms=accepted[name])
-                if self.cache is not None:
+                if self.cache is not None and (not grid or len(accepted)==len(nodes)):
                     self.cache[key] = deepcopy(accepted[name])
             else:
                 node.update(status="open", reason="unproved_implication")
         report.update(status="local_only" if len(accepted)==len(nodes) else "open",
                       goals=nodes, proved=len(accepted), pending=len(nodes)-len(accepted))
-        cutpoints.strengthen(current, generator, report, attempts, self.cut_cache)
-        if self.work is not None:
-            self.work.append(dict(revision=current.id, cold=self.cache is None,
-                                  reused=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] not in pending],
-                                  rechecked=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] in pending],
-                                  modules=attempts))
+        if not grid:
+            cutpoints.strengthen(current, generator, report, attempts, self.cut_cache)
+        if work is not None:
+            work.append(dict(revision=current.id, cold=self.cache is None,
+                             reused=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] not in pending],
+                             rechecked=[n["site"] for n in nodes if n.get("without_cut", n)["theorem"] in pending],
+                             modules=attempts))
         return report

@@ -155,10 +155,10 @@ def decision_module(current, execution):
     return code, names, result
 
 
-def verifier(*, cold=False, work=None, trace_text=None, include_local=True):
+def verifier(*, cold=False, work=None, trace_text=None, include_local=True, array_facts=False):
     """Only certificates produced in this verification pass can be reused."""
     from formal.local_proofs import LocalSession, environment
-    paths = LocalSession(cold=cold, work=work)
+    paths = LocalSession(cold=cold, work=work, array_facts=array_facts)
     session = None if cold else {}
 
     def verify(current, execution):

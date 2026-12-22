@@ -32,17 +32,21 @@
       "layers": ["L2", "L4", "L5", "L7"],
       "positive": "tests.test_family_graph.FamilyGraph.test_local_and_typed_proofs_have_distinct_dependencies",
       "negative": "tests.test_family_graph.FamilyGraph.test_same_answer_does_not_transfer_theorem",
-      "goal": "从定型程序重建目标、核验整族定理并回查义务",
+      "goal": "从定型程序重建目标、核验整族定理并回查义务，逐版检查跨循环读取条件",
       "reject": "同一实例仍最优时，错误列号过程不能复用原族定理",
-      "trust": "固定问题与目标对应、已审阅的 Lean 源码和定型翻译受信，回溯保持及宿主全输入对应待证",
+      "trust": "固定问题与目标对应、已审阅的 Lean 源码和定型翻译受信，局部保持与整族定理分验，宿主全输入对应待证",
       "inputs": [
         "examples/p7/rolling/five-task.json",
         "examples/p7/rolling/five-forward.json"
       ],
       "driver": "family_evidence",
       "profile": "RollingFamily.json",
+      "array_facts": true,
       "profile_pin": "8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383",
       "expected": {
+        "array_facts": ["proved", "proved"],
+        "local_proved": [27, 27],
+        "local_pending": [0, 0],
         "typed_family": ["proved", "open"],
         "instance": "proved",
         "failed_declarations.1": [

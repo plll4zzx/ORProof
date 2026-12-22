@@ -65,6 +65,9 @@ def validate(registry, plan, requirements):
         require(all(type(case[k]) is str and case[k].strip() for k in ("goal", "reject", "trust"))
                 and case["positive"] != case["negative"], "case polarity or trust")
         names.update((case["positive"], case["negative"]))
+        if "array_facts" in case:
+            require(case["array_facts"] is True and case.get("driver") == "family_evidence",
+                    "array facts require a family proof")
         if "extension" in case:
             require(case["step"] == "M2.6" and "driver" in case, "extension evidence")
             seen.append(case["extension"])
@@ -139,6 +142,8 @@ def command(case, pin, path, digest):
     task, *candidate = case["inputs"]
     if driver == "family_evidence":
         args.extend(["--profile", case["profile"], "--profile-pin", case["profile_pin"]])
+        if case.get("array_facts"):
+            args.append("--array-facts")
         if candidate:
             args.extend(["--changes", candidate.pop()])
     return ["frontends."+driver, *args, task, "--baseline", pin] + (

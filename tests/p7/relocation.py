@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
+CURRENT = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
+LOCAL_RANGES_PIN = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
 FAMILY_REUSE_PIN = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
 INDIRECT_GOALS_PIN = "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
 BRANCH_GOALS_PIN = "4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996"
@@ -225,7 +226,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "93595adc2b850cf1fa85078eea0c2ba504b6e01e195f7aa910bf3b4aa8f4258c"
+    "4b9b35342c035257656cbbe6ac7d8c859b79986abc16fe7bfba3b53c5bc0086b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3196,6 +3197,48 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+ARRAY_FACTS_SOURCES = {
+    "formal/ORProof/GridFacts.lean": "4f856a63d8fa13babc64e672dbfbc90acb20d8bbbbc86865ecc8b6d24121fbb1",
+    "formal/array_facts.py": "1325828cd79e9e658efe0131fc281979e847eb5c709fb6fc3973c110de9d8cb8",
+    "tests/test_array_facts.py": "b218de5c47cc0fbe1d8cc2ce1b61e0ea2d268a7557cbed4f3b36f6c998409bf5"
+}
+ARRAY_FACTS_EDITS = {
+    "checks/m2_ledger.json": [
+        "41e48223c5e7e3f74cdb45499fc448eba1305788774810222b73f986557d1975",
+        "d80e65545f6ecf4c648784863a763090296dc1ecec20f67e0a9fd71847e7bf66"
+    ],
+    "checks/m2_ledger.py": [
+        "6fa16a724afd8998a2664c8f6120105d5ab568925ef0441dad01abd3ed0f52b0",
+        "7a25c0b03c70198fae1b5a9d999dcc6a8f613e3f5a555d4b95a5aa1b60bb3f63"
+    ],
+    "formal/local_proofs.py": [
+        "d79e0b803d6f2faaa2f6ce851a2aa29feaa709822d6cf22d8fd95eb20022e48f",
+        "e86009c5d6187448e4bc598041fbef4bd7d06f244a115eab010d2a3fa24a3257"
+    ],
+    "formal/revision.py": [
+        "152e6eb56fe33831616247734edb0510a027aadc4c9c511ab8acfe6b63bd5502",
+        "de9093a3e3905a558de50f6fa80b51096f6cb5f81c49943ffc178999ccfde8ef"
+    ],
+    "frontends/family_evidence.py": [
+        "98bb0a16f5d1abdb306675a269729dc8463a22ee6839e85fe471469aa9d2fffe",
+        "9aca206a1246062f56fb77bc3379652e7e18df0a6f4317632a010b5f1c22083a"
+    ],
+    "frontends/task.py": [
+        "44bac75ef8027d815f0d7bc47261c82bf81d182768266b55d47b6b25dfb0c804",
+        "6d00d3c6e2952c604ffdb8c49d6e0cc2d4595e693cb1f23cf1877f021a9b76a7"
+    ]
+}
+
+def local_ranges_inventory(files):
+    previous = dict(files)
+    for name, expected in ARRAY_FACTS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/array_facts/"+name, "missing or changed array proof source")
+    for name, (old, current) in ARRAY_FACTS_EDITS.items():
+        require(previous.get(name) == current, "/array_facts/"+name, "unreviewed array proof change")
+        previous[name] = old
+    return previous
+
+
 LOCAL_RANGES_SOURCES = {
     "formal/ORProof/LocalRange.lean": "6ee25de4ddd687b7d1c040fd7996c4527808423abee2b686915133aeaaa5034d",
     "tests/test_local_ranges.py": "75db45ceb1016765c5283e3a3f2cad5bab68a5143d62d7a7b44e9bafa79e3bef"
@@ -3216,7 +3259,7 @@ LOCAL_RANGES_EDITS = {
 }
 
 def family_reuse_inventory(files):
-    previous = dict(files)
+    previous = local_ranges_inventory(files)
     for name, expected in LOCAL_RANGES_SOURCES.items():
         require(previous.pop(name, None) == expected, "/local_ranges/"+name, "missing or changed local range source")
     for name, (old, current) in LOCAL_RANGES_EDITS.items():

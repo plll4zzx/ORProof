@@ -42,7 +42,7 @@ def preview(raw, edits, baseline):
                 acceptance="open", **goal)
 
 
-def reconstruct(manifest, changes, bundle, *, session=None, details=False):
+def reconstruct(manifest, changes, bundle, *, session=None, details=False, array_facts=False):
     """Share one snapshot between execution, local proofs and all-input proofs."""
     current, documents = snapshot(manifest, changes)
     family.context(bundle[0], current.index())
@@ -50,7 +50,7 @@ def reconstruct(manifest, changes, bundle, *, session=None, details=False):
     kernel.lake(kernel.ROOT, "build", *family.MODULES, *bundle[0]["modules"]).check_returncode()
     work = []
     report = task.execute(None, manifest, changes, prove=True, cold=session is None,
-                          work=work, documents=documents)
+                          work=work, documents=documents, array_facts=array_facts)
     graphs = []
     options = dict(session=session, details=details)
     for change, entry in zip(changes, report["history"], strict=True):
@@ -89,12 +89,13 @@ def cold():
     bundle = family.package(request["profile"], request["pin"])
     manifest = MODULE.parse(request["task"], "/task")
     changes = [] if request["edits"] is None else MODULE.parse(request["edits"], "/changes")
-    report = reconstruct(manifest, changes, bundle, details=True)
+    report = reconstruct(manifest, changes, bundle, details=True, array_facts=request["array_facts"])
     sys.stdout.buffer.write(REPORT.encode(report, "/cold"))
 
 
 def compare(raw, edits, binding, report):
-    request = dict(task=raw, edits=edits, profile=binding["profile"], pin=binding["profile_pin"])
+    request = dict(task=raw, edits=edits, profile=binding["profile"], pin=binding["profile_pin"],
+                   array_facts=binding.get("array_facts", False))
     run = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c",
                           "from frontends.family_evidence import cold; cold()"],
                          cwd=freeze.ROOT, input=REPORT.encode(request, "/request"),
@@ -123,10 +124,12 @@ def explain(rows, revisions):
     return rows
 
 
-def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None, shared=None):
+def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None, shared=None, array_facts=False):
     binding = dict(task=kernel.digest(raw), changes=None if edits is None else kernel.digest(edits),
                    baseline=baseline, profile=profile, profile_pin=pin)
     schema = SCHEMA
+    if array_facts:
+        binding["array_facts"] = True
     if shared is not None:
         schema = "orproof.family-evidence.v4"
         binding["shared"] = shared
@@ -139,14 +142,14 @@ def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None, sha
     manifest = MODULE.parse(raw, "/task")
     changes = [] if edits is None else MODULE.parse(edits, "/changes")
     if shared is None:
-        report = reconstruct(manifest, changes, bundle)
+        report = reconstruct(manifest, changes, bundle, array_facts=array_facts)
     else:
         require(type(shared) is int and 0 < shared <= len(bundle[0]["proof"]), "E_SCOPE",
                 "/shared", "reviewed proof prefix", "invalid")
         kernel.build(kernel.ROOT)
         with tempfile.TemporaryDirectory(dir=kernel.ROOT/".lake") as work:
             session = family_reuse.Session(Path(work), binding)
-            report = reconstruct(manifest, changes, bundle, session=session, details=True)
+            report = reconstruct(manifest, changes, bundle, session=session, details=True, array_facts=array_facts)
         # Remove all session artifacts before launching a new interpreter.
         compare(raw, edits, binding, report)
         report.update(reuse=explain(session.rows, report["revisions"]), cold="identical_single_file")
@@ -170,12 +173,14 @@ def main(argv=None):
     parser.add_argument("--profile", help="reviewed Lean package in library/p7")
     parser.add_argument("--profile-pin", help="operator-approved digest of executable proof package")
     parser.add_argument("--shared", type=int, help="compile this many leading proof files independently")
+    parser.add_argument("--array-facts", action="store_true", help="try guarded array invariants in local proofs")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--expect")
     args = parser.parse_args(argv)
     try:
         replay = args.op == "replay"
-        require(args.shared is None or args.op != "goal", "E_SCOPE", "/shared", "run or replay only", "goal")
+        require((args.shared is None and not args.array_facts) or args.op != "goal",
+                "E_SCOPE", "/shared", "run or replay only", "goal")
         require((args.profile is None) == (args.profile_pin is None) == (args.op == "goal"),
                 "E_SCOPE", "/profile", "approved package only for run and replay", "mismatch")
         require(replay == (args.expect is not None), "E_SCOPE", "/expect", "digest only on replay", "mismatch")
@@ -189,12 +194,18 @@ def main(argv=None):
                            obligation=obligation(result), family="open", acceptance="open")
         else:
             result, digest = review(raw, edits, args.baseline, args.profile, args.profile_pin,
-                                    saved=saved, expected=args.expect, shared=args.shared)
+                                    saved=saved, expected=args.expect, shared=args.shared, array_facts=args.array_facts)
             summary = dict(status="replayed" if replay else "recorded", digest=digest,
                            typed_family=[g["status"] for g in result["revisions"]],
                            obligations=[obligation(g) for g in result["revisions"]],
                            failed_declarations=[g.get("failed_declarations", []) for g in result["revisions"]],
                            instance=result["task"]["proof"]["status"], acceptance="open")
+            if args.array_facts:
+                proofs = [entry["prior_exit"] for entry in result["task"]["history"]] + [result["task"]["proof"]]
+                local = [proof["local"] for proof in proofs]
+                summary.update(array_facts=[x["array_facts"]["status"] for x in local],
+                               local_proved=[x.get("proved") for x in local],
+                               local_pending=[x.get("pending") for x in local])
             if args.shared is not None:
                 summary.update(cold=result["cold"], declarations=[
                     {k:len(v) for k,v in row["declarations"].items()} for row in result["reuse"]])
