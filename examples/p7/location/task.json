@@ -1,0 +1,41 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/location/problem.json",
+      "sha256": "e48a19055d7662456f269fc94808757897c0db024e6a63c3d4c6b12d92dfc8d5"
+    },
+    "instance": {
+      "path": "examples/p7/location/coordinates.json",
+      "sha256": "9be219ddbd367b3d2a60b73751efdb8581dfe8dca6bc6f44379753cbf007c78b"
+    },
+    "contract": {
+      "path": "examples/p7/location/contract.json",
+      "sha256": "6dc585655366bdc0247b9bf28d30bcfd9e2da8091f1e68a7338bf9d15c7018ad"
+    },
+    "analysis": {
+      "path": "examples/p7/location/analysis.json",
+      "sha256": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7"
+    },
+    "program": {
+      "path": "examples/p7/location/location.orp",
+      "sha256": "6f7158b4cb62f3b694eb5bf51facd125f748a058076870d54e09304dd8fcf041"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "a": "distance",
+      "b": "distance"
+    },
+    "decisions": {
+      "x": "distance"
+    },
+    "objective": "distance"
+  },
+  "editable": [],
+  "transforms": []
+}

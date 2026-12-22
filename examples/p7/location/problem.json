@@ -1,0 +1,11 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"a": "Int", "b": "Int"},
+  "decisions": {"x": {"type": "Int", "domain": [0, 7]}},
+  "assumptions": [],
+  "constraints": [],
+  "direction": "minimize",
+  "objective": ["max",
+    ["max", ["-", "x", "a"], ["-", "a", "x"]],
+    ["max", ["-", "x", "b"], ["-", "b", "x"]]]
+}

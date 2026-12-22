@@ -1,0 +1,47 @@
+{
+  "schema": "orproof.stack-family.v2",
+  "namespace": "ORProof.Location",
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "a",
+      "b"
+    ],
+    "decision_order": [
+      "x"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "minimize",
+    "units": {
+      "parameters": {
+        "a": "distance",
+        "b": "distance"
+      },
+      "decisions": {
+        "x": "distance"
+      },
+      "objective": "distance"
+    }
+  },
+  "imports": {
+    "problem": "e48a19055d7662456f269fc94808757897c0db024e6a63c3d4c6b12d92dfc8d5",
+    "contract": "6dc585655366bdc0247b9bf28d30bcfd9e2da8091f1e68a7338bf9d15c7018ad",
+    "analysis": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "modules": [],
+  "target": null,
+  "proof": [],
+  "declarations": [
+    "ORProof.Location.projection",
+    "ORProof.Location.sourceRatio",
+    "ORProof.Location.translation",
+    "ORProof.Location.checked"
+  ],
+  "links": {},
+  "source": {
+    "file": "LocationSource.lean",
+    "sha256": "b4bff19fb1a0299c4aed73be11e454627fdda12caee8b08d9ec26be7c9f45bb3"
+  }
+}

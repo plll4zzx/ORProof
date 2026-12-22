@@ -1,0 +1,4 @@
+program v1
+
+algorithm Project() implements host
+  return x = min(max(a, 0), 7)
