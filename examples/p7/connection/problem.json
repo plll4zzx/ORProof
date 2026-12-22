@@ -1,0 +1,24 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat", "m": "Nat",
+    "finish": ["Vec", "n", "Nat"], "start": ["Vec", "m", "Nat"],
+    "inbound": ["Vec", "n", "Int"], "outbound": ["Vec", "m", "Int"]
+  },
+  "decisions": {
+    "x": {"type": ["Vec", "n", "Nat"], "domain": [0, 1]},
+    "y": {"type": ["Vec", "m", "Nat"], "domain": [0, 1]}
+  },
+  "assumptions": [],
+  "constraints": [
+    ["<=", ["sum", "i", "n", ["at", "x", "i"]], 1],
+    ["==", ["sum", "i", "n", ["at", "x", "i"]], ["sum", "j", "m", ["at", "y", "j"]]],
+    ["<=",
+      ["sum", "i", "n", ["*", ["at", "finish", "i"], ["at", "x", "i"]]],
+      ["sum", "j", "m", ["*", ["at", "start", "j"], ["at", "y", "j"]]]]
+  ],
+  "direction": "maximize",
+  "objective": ["+",
+    ["sum", "i", "n", ["*", ["at", "inbound", "i"], ["at", "x", "i"]]],
+    ["sum", "j", "m", ["*", ["at", "outbound", "j"], ["at", "y", "j"]]]]
+}

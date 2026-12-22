@@ -1,0 +1,32 @@
+program v1
+
+algorithm Connection() implements host
+  state link = fill(n * m, 0)
+  state i = 0
+  while i < n invariant i <= n decreases n - i
+    state j = 0
+    while j < m invariant j <= m decreases m - j
+      if finish[i] <= start[j]
+        update link[i * m + j] = 3
+      update j = j + 1
+    update i = i + 1
+
+  state gain = 0 - 0
+  state left = 0
+  state right = 0
+  state a = 0
+  while a < n invariant a <= n invariant gain <= 0 or left < n invariant gain <= 0 or right < m decreases n - a
+    state b = 0
+    while b < m invariant b <= m invariant gain <= 0 or left < n invariant gain <= 0 or right < m decreases m - b
+      if link[a * m + b] == 3
+        assert finish[a] <= start[b]
+        let value = inbound[a] + outbound[b]
+        if gain < value
+          update left = a, right = b, gain = value
+      update b = b + 1
+    update a = a + 1
+  state first = fill(n, 0)
+  state second = fill(m, 0)
+  if 0 < gain
+    update first[left] = 1, second[right] = 1
+  return x = first, y = second
