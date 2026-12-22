@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
+CURRENT = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
+ARRAY_FACTS_PIN = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
 LOCAL_RANGES_PIN = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
 FAMILY_REUSE_PIN = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
 INDIRECT_GOALS_PIN = "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
@@ -226,7 +227,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4b9b35342c035257656cbbe6ac7d8c859b79986abc16fe7bfba3b53c5bc0086b"
+    "d7ac2a97d6fbc0ec8d26f5a2a9eabb777eb628e41246f5c447f4df79238a50d4"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3197,6 +3198,26 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+REPLAY_TEST_EDITS = {
+    "tests/test_family_reuse.py": [
+        "ee15ce839b4317be097b8e0aac2f0b5994f69257ddec2bb35d6799ed06fe970f",
+        "4b52aad3422fea25ac5866add563afcbaf612db7e2dd85edfd1cbe037ba50146"
+    ],
+    "tests/test_backend_gate.py": [
+        "0152d3130cd7aa7cc2d5c0e803b31fd4cf42e2533043319303ddbb0817936bd8",
+        "593fadac63bd822df0a0f43268adb4b74f4ba9f310d05cd81ac4ea7c8189a68e"
+    ]
+}
+
+
+def array_facts_inventory(files):
+    previous = dict(files)
+    for name, (old, current) in REPLAY_TEST_EDITS.items():
+        require(previous.get(name) == current, "/replay_tests/"+name, "unreviewed proof test")
+        previous[name] = old
+    return previous
+
+
 ARRAY_FACTS_SOURCES = {
     "formal/ORProof/GridFacts.lean": "4f856a63d8fa13babc64e672dbfbc90acb20d8bbbbc86865ecc8b6d24121fbb1",
     "formal/array_facts.py": "1325828cd79e9e658efe0131fc281979e847eb5c709fb6fc3973c110de9d8cb8",
@@ -3230,7 +3251,7 @@ ARRAY_FACTS_EDITS = {
 }
 
 def local_ranges_inventory(files):
-    previous = dict(files)
+    previous = array_facts_inventory(files)
     for name, expected in ARRAY_FACTS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/array_facts/"+name, "missing or changed array proof source")
     for name, (old, current) in ARRAY_FACTS_EDITS.items():

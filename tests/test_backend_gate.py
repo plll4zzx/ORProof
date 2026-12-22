@@ -61,11 +61,32 @@ library/table_program.py:_check_source
 """.split()
 
 
+# Keep the original 37 sites and two later M1 sites independently checked.
+# Record the M2 arguments as well as the owner, including both compile hooks.
+M2_CALLS = {
+    "frontends/exact_comparison.py:prove": ["kernel.ROOT, code, names"],
+    "frontends/family_cost.py:prove": ["kernel.ROOT, code, names"],
+    "frontends/polynomial.py:certify": ["BRIDGE, source, names"],
+    "formal/bellman.py:certify": ["kernel.ROOT, code, names"],
+    "formal/decomposition.py:certify": ["kernel.ROOT, code, names"],
+    "formal/family_goal.py:preview": ["kernel.ROOT, source, [ns + '.aligned']"],
+    "formal/family_graph.py:graph": ["kernel.ROOT, source, profile['declarations']"],
+    "formal/family_parts.py:audit": ["kernel.ROOT, code, names",
+                                     "kernel.ROOT, text, decls, backend=partial(self._compile, key)"],
+    "formal/family_reuse.py:check": ["kernel.ROOT, source, tail, backend=self._revision"],
+    "formal/histories.py:certify": ["kernel.ROOT, code, names"],
+    "formal/path_execution.py:certify": ["kernel.ROOT, code, names"],
+    "formal/stack_machine.py:certify": ["kernel.ROOT, source, names"],
+    "formal/stack_paths.py:certify": ["kernel.ROOT, source, names"],
+    "formal/timing.py:certify": ["kernel.ROOT, code, names"],
+}
+
+
 class ModuleGate(TestCase):
     def test_adapter_inventory_has_no_unchecked_runner_calls(self):
         # Also reject rebinding the raw checker to a local alias. Only the
         # central gate may invoke it. Isolated and branch builds consume raw logs.
-        sites, callers = {}, []
+        sites, callers, m2 = {}, [], []
         for folder in ("core", "frontends", "formal", "library"):
             for _, path in freeze._walk(ROOT, ROOT/folder):
                 if path.suffix != ".py" or path == kernel.ROOT/"kernel.py":
@@ -91,8 +112,16 @@ class ModuleGate(TestCase):
                         while owner in parents and not isinstance(owner, ast.FunctionDef):
                             owner = parents[owner]
                         self.assertIsInstance(owner, ast.FunctionDef, path)
-                        callers.append(key+":"+owner.name)
+                        location = key+":"+owner.name
+                        if location in M2_CALLS:
+                            m2.append((location, ast.dump(parents[node])))
+                            continue
+                        callers.append(location)
                         sites[key] = sites.get(key, 0)+1
+        expected = [(location, ast.dump(ast.parse("kernel.audited_module("+args+")", mode="eval").body))
+                    for location, signatures in M2_CALLS.items() for args in signatures]
+        self.assertEqual(len(expected), 15)
+        self.assertCountEqual(m2, expected)
         self.assertCountEqual(callers, [*ORIGINAL_CALLERS, "formal/repair.py:check", "formal/keyed.py:certify"])
         self.assertEqual(sites.pop("formal/keyed.py"), 1)
         self.assertEqual(sites.pop("formal/repair.py"), 1)

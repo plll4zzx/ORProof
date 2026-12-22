@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        array_facts = moved.array_facts_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(array_facts), moved.ARRAY_FACTS_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-array-facts.lock.json").read_bytes()),
+                         dict(lock, files=array_facts, id=moved.ARRAY_FACTS_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.ARRAY_FACTS_PIN)
         local_ranges = moved.local_ranges_inventory(lock["files"])
         self.assertEqual(freeze._stamp(local_ranges), moved.LOCAL_RANGES_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-local-ranges.lock.json").read_bytes()),
@@ -501,7 +507,7 @@ class DocumentationMigration(TestCase):
                      *moved.INDIRECT_GOALS_SOURCES, *moved.INDIRECT_GOALS_EDITS,
                      *moved.FAMILY_REUSE_SOURCES, *moved.FAMILY_REUSE_EDITS,
                      *moved.LOCAL_RANGES_SOURCES, *moved.LOCAL_RANGES_EDITS,
-                     *moved.ARRAY_FACTS_SOURCES, *moved.ARRAY_FACTS_EDITS):
+                     *moved.ARRAY_FACTS_SOURCES, *moved.ARRAY_FACTS_EDITS, *moved.REPLAY_TEST_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

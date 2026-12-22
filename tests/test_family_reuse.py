@@ -84,13 +84,23 @@ class FamilyReuse(TestCase):
 
     def test_replay_rebuilds_the_work_even_with_a_new_digest(self):
         args = "{}", None, "base", "Example.json", "pin"
-        def reconstruct(*args, session, details):
+        modes = []
+        def reconstruct(*args, session, details, array_facts):
+            modes.append(array_facts)
             session.rows.append(dict(revision="a", hits=[], modules=[dict(key="k", declarations=["A.fact"])]))
             return dict(revisions=[dict(revision="a", goals={})])
         with patch.object(cli, "check_baseline"), patch.object(cli, "compare"), \
                 patch.object(kernel, "build"), patch.object(cli.family, "package", return_value=(PROFILE,)), \
                 patch.object(cli, "reconstruct", side_effect=reconstruct):
             original, pin = cli.review(*args, shared=1)
+            checked, checked_pin = cli.review(*args, shared=1, array_facts=True)
+            self.assertNotEqual(pin, checked_pin)
+            self.assertNotIn("array_facts", original["binding"])
+            self.assertIs(checked["binding"]["array_facts"], True)
+            for saved, digest, mode in [(original, pin, True), (checked, checked_pin, False)]:
+                with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
+                    cli.review(*args, shared=1, saved=saved, expected=digest, array_facts=mode)
+            self.assertEqual(modes, [False, True])
             wrong = deepcopy(original)
             wrong["reuse"][0]["declarations"]["reused"].append("A.fact")
             for shared, saved, digest in [(1, wrong, identity(wrong["schema"], wrong)), (None, original, pin),
