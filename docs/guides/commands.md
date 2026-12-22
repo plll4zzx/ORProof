@@ -2872,6 +2872,40 @@ python -B -m unittest tests.test_p7_connection tests.test_p7_connection_family
 - **再看证明。** `typed_family` 为 `["proved"]`，`cold` 为 `identical_single_file`。在 `revisions[0].goals` 检查终止、出口覆盖、可行性、质量和步数界。预算节点的 `family.aspect` 为 `event_count_bounds`，`family.theorem` 为 `ORProof.Connection.contract`。节点原始状态与程序族证据分列。样例上的 29 条局部义务和实例最优性分别核对。`runtime_refinement` 和 `acceptance` 仍为 `open`。
 - **核对规模。** 测试另换程序名和输入，3 个前段与 6 个后段共有 512 份二元赋值，超过实例证明入口的 256 份限额。此项直接审计程序族定理、翻译与执行报告。[两次扫描](../language/proofs.md#2218-两次扫描怎样证明最优性)的归纳不使用该枚举限额。
 
+#### 2.65.20 重放所有选择路径的费用
+
+先按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`。在可信的本地环境中核对[完整费用证明包](../../library/p7/CoverBudget.json)、[成本目标](../../library/p7/CoverBudgetGoal.lean)及引用源码。以下三组修订都从原任务开始。
+
+```sh
+out=$(mktemp -d .tools/cover-cost.XXXXXX)
+cover=examples/p7/cover
+pin=8ad347a88b7fff7138485ed7acc8455770c7085e1a3a64c7c62d8cfee7079465
+check_cover_cost() {
+  operation=$1
+  revision=$2
+  shift 2
+  python -B -m frontends.family_evidence "$operation" "$cover/task.json" \
+    --changes "$cover/$revision.json" --profile CoverBudget.json --profile-pin "$pin" \
+    --shared 16 --baseline "${ORPROOF_BASELINE:?}" --report "$out/$revision.json" "$@"
+}
+check_cover_cost run reprice
+check_cover_cost run degree
+check_cover_cost run remove
+```
+
+分别保存三次输出的 `digest`。在同一终端重建所有声明和依赖。
+
+```sh
+check_cover_cost replay reprice --expect "${REPRICE_COST_EXPECT:?}"
+check_cover_cost replay degree --expect "${DEGREE_COST_EXPECT:?}"
+check_cover_cost replay remove --expect "${REMOVE_COST_EXPECT:?}"
+python -B -m unittest tests.test_p7_cover_budget tests.test_p7_cover_stack tests.test_p7_preference
+```
+
+- **执行与保证。** `execution_counts` 只描述默认执行。程序族的 `family_paths` 为 `all`。在 `revisions[].goals` 中核对预算节点的 `family.theorem` 为 `ORProof.CoverStack.contract`，质量节点另接 `sourceRatio`。两者只在审计通过后关联。见[完整计数](../examples/vertex-cover.md#31-每条路径究竟花了多少)。
+- **评分修订。** `reprice` 四版和 `degree` 两版的 `typed_family` 均为 `proved`，`cold` 为 `identical_single_file`。每次修订复用 110 条声明并重验 7 条。查看 `reuse[].theorems` 区分已编译的声明和各定理实际依赖的部分。
+- **删除动作。** `remove` 末版仍能通过给定实例。程序族为 `open`，失效的是 `layout`、`sourceRatio` 和 `contract`。核对[阻塞原因](../examples/vertex-cover.md#4-删除动作为什么还要证明能继续)。不得将未关联的预算节点当作通过。
+
 ### 2.66 核对限额搜索
 
 在具备固定 Lean 工具链的可信副本里运行[限额任务](../../examples/tasks/pack-pause.json)。报告路径须空闲。将首次输出的摘要独立保存，再用于重放。
