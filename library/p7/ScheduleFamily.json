@@ -1,0 +1,166 @@
+{
+  "schema": "orproof.branch-family.v1",
+  "namespace": "ORProof.ScheduleStack",
+  "modules": [
+    "ORProof.StackRefinement",
+    "ORProof.Indexed",
+    "ORProof.Allocation"
+  ],
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "n",
+      "p"
+    ],
+    "decision_order": [
+      "m"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "minimize",
+    "units": {
+      "parameters": {
+        "n": "count",
+        "p": "time"
+      },
+      "decisions": {
+        "m": "count"
+      },
+      "objective": "time"
+    }
+  },
+  "imports": {
+    "problem": "30aaf8039bfe5db7707a0a952fdcb1fe8c3f7189ec13d9c7d16f0cc42a300778",
+    "contract": "d3405ccbc4ddbf7316270173a107216becedc35bf6dd7ec69b5396598b1daa8e",
+    "analysis": "943ff6cac67316e215331e373b84090aad4f6f0a088e54edc67dd7ab3c3f7993",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "target": null,
+  "proof": [
+    {
+      "file": "StackAll.lean",
+      "sha256": "4bc6f892038bc870859f88c372e8b9ff60aee9c6e6f5b40ca05f4ebaf7e22604"
+    },
+    {
+      "file": "BranchSegments.lean",
+      "sha256": "2470fa59aed189751cc1dbc7593c4bc8b3d0effb5abf230b5572b488ec5c0a2c"
+    },
+    {
+      "file": "StackSegment.lean",
+      "sha256": "9a41e1d7fde3e56cb1220ff95a2853a43e0ba81efe6169cbe404818d35b71e27"
+    },
+    {
+      "file": "StackAggregates.lean",
+      "sha256": "559bc6e1b4440d4df6216548e14e5ea058646a3c161845baf88c676c22943f02"
+    },
+    {
+      "file": "StackChoices.lean",
+      "sha256": "d14e532644b8605ab04aacc65025d876b83fc59933cd7afa2c6a3c51e0d6ed93"
+    },
+    {
+      "file": "ScheduleStart.lean",
+      "sha256": "4026b87a90dd6f9569bc317d499ca1c27d1002e37f97324ecf6005d9f8238b4d"
+    },
+    {
+      "file": "SchedulePlacement.lean",
+      "sha256": "d912904ee5751a48c4026ef0f1211f882a9775f21bcba87e20b000c2290f1b12"
+    }
+  ],
+  "source": {
+    "file": "ScheduleRatio.lean",
+    "sha256": "86250b1ed6a068f883fc1f785352364bccae3dbaf46e7006ddcc92262f95eac3"
+  },
+  "declarations": [
+    "ORProof.AllActions.witness",
+    "ORProof.AllActions.done",
+    "ORProof.AllActions.fork",
+    "ORProof.AllActions.singleton",
+    "ORProof.AllActions.advance",
+    "ORProof.AllActions.segment",
+    "ORProof.AllActions.report",
+    "ORProof.AllActions.ranked",
+    "ORProof.AllActions.collected",
+    "ORProof.AllActions.enumerated",
+    "ORProof.AllActions.reflects",
+    "ORProof.AllActions.complete",
+    "ORProof.AllActions.counterexample",
+    "ORProof.FamilySource.castSum",
+    "ORProof.StackPaths.certified",
+    "ORProof.Segment.Path.nil",
+    "ORProof.Segment.append",
+    "ORProof.Segment.Path.thenDo",
+    "ORProof.Segment.charged",
+    "ORProof.Segment.single",
+    "ORProof.Segment.Keeps.trans",
+    "ORProof.Segment.literal",
+    "ORProof.Segment.localRead",
+    "ORProof.Segment.indexed",
+    "ORProof.Segment.observed",
+    "ORProof.Segment.binaryOp",
+    "ORProof.Segment.branch",
+    "ORProof.Segment.temp",
+    "ORProof.Segment.transition",
+    "ORProof.Segment.assign",
+    "ORProof.Segment.loopTest",
+    "ORProof.Segment.inputRead",
+    "ORProof.Segment.zero",
+    "ORProof.Segment.lookupOutside",
+    "ORProof.Segment.lookupCleared",
+    "ORProof.Segment.fill",
+    "ORProof.Segment.validateAll",
+    "ORProof.Segment.readEach",
+    "ORProof.Segment.accumulate",
+    "ORProof.Segment.ceiling",
+    "ORProof.Segment.total",
+    "ORProof.Segment.peakZero",
+    "ORProof.Segment.simulate",
+    "ORProof.AllActions.via",
+    "ORProof.AllActions.returned",
+    "ORProof.AllActions.finish",
+    "ORProof.AllActions.mapped",
+    "ORProof.AllActions.choose",
+    "ORProof.AllActions.simulateAll",
+    "ORProof.ScheduleStack.beginRun",
+    "ORProof.ScheduleStack.prepare",
+    "ORProof.ScheduleStack.compute",
+    "ORProof.ScheduleStack.entered",
+    "ORProof.ScheduleStack.empty",
+    "ORProof.ScheduleStack.testHead",
+    "ORProof.ScheduleStack.iterateScan",
+    "ORProof.ScheduleStack.selected",
+    "ORProof.ScheduleStack.selectionFromStart",
+    "ORProof.ScheduleStack.cellsSet",
+    "ORProof.ScheduleStack.fresh",
+    "ORProof.ScheduleStack.guardPath",
+    "ORProof.ScheduleStack.reorder",
+    "ORProof.ScheduleStack.push",
+    "ORProof.ScheduleStack.pop",
+    "ORProof.ScheduleStack.callLeast",
+    "ORProof.ScheduleStack.domain",
+    "ORProof.ScheduleStack.save",
+    "ORProof.ScheduleStack.takeStep",
+    "ORProof.ScheduleStack.leaveLoop",
+    "ORProof.ScheduleStack.allocation",
+    "ORProof.ScheduleStack.solves",
+    "ORProof.ScheduleStack.guarantee",
+    "ORProof.Allocation.reference",
+    "ORProof.Allocation.scanSound",
+    "ORProof.Allocation.packSound",
+    "ORProof.Allocation.advance",
+    "ORProof.Allocation.capacity",
+    "ORProof.Allocation.monotone",
+    "ORProof.Allocation.carried",
+    "ORProof.Allocation.remaining",
+    "ORProof.Allocation.finish",
+    "ORProof.Allocation.record",
+    "ORProof.Allocation.advanceLedger",
+    "ORProof.Indexed.frontLt",
+    "ORProof.Indexed.positionFront",
+    "ORProof.Indexed.frontPosition",
+    "ORProof.ScheduleStack.translation",
+    "ORProof.ScheduleStack.checked",
+    "ORProof.ScheduleStack.costEq",
+    "ORProof.ScheduleStack.sourceRatio"
+  ],
+  "links": {}
+}
