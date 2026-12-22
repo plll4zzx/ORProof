@@ -13,6 +13,12 @@ def sumI : Nat → (Nat → Int) → Int
   | 0, _ => 0
   | n+1, f => sumI n f + f n
 
+/-- A default of zero is returned only when there are no items. -/
+def maxI : Nat → (Nat → Int) → Int
+  | 0, _ => 0
+  | 1, f => f 0
+  | k+2, f => max (maxI (k+1) f) (f (k+1))
+
 private abbrev Read := Except String
 
 private structure Var where
@@ -80,7 +86,11 @@ private def quant (kind : String) (vars : List Var) :=
 
 private abbrev Scope := List (String × String × Json)
 
-private def term (env : List Var) (scope : Scope) : Nat → Json → Read (String × String)
+/-- Indirect reads through parameter vectors produce obligations on the
+    input. They must be proved before any decision can be assessed. -/
+private abbrev Render := StateT (List String) Read
+
+private def term (env : List Var) (scope : Scope) : Nat → Json → Render (String × String)
   | 0, _ => throw "expression too deep"
   | fuel+1, raw => do
     match raw with
@@ -100,6 +110,18 @@ private def term (env : List Var) (scope : Scope) : Nat → Json → Read (Strin
       let some (_,id,axis) := scope.find? (·.1 == pos) | throw "unbounded index"
       unless v.dim == some axis do throw "mismatched vector axis"
       return (s!"({v.id} {id})", v.base)
+    | .arr #[.str "at", .str key, .arr #[.str "at", .str index, .str pos]] =>
+      unless scope.all (fun v => v.1 != key && v.1 != index) do throw "shadowed vector"
+      let v ← findVar env key
+      let some axis := v.dim | throw "expected vector"
+      let idx ← findVar env index
+      let some (_,id,dim) := scope.find? (·.1 == pos) | throw "unbounded indirect index"
+      unless idx.bounds.isNone && idx.base == "Nat" && idx.dim == some dim do
+        throw "expected dimension-matched Nat input index"
+      let n ← size env dim
+      let limit ← size env axis
+      modify fun checks => checks ++ [s!"(∀ i : Nat, i < {n} → {idx.id} i < {limit})"]
+      return (s!"({v.id} ({idx.id} {id}))",v.base)
     | .arr #[.str "sum", .str name, dim, body]
     | .arr #[.str "maximum", .str name, dim, body, _] =>
       if let .str k := dim then
@@ -108,7 +130,9 @@ private def term (env : List Var) (scope : Scope) : Nat → Json → Read (Strin
       let id := "j" ++ toString scope.length
       let (arg,kind) ← term env ((name,id,dim)::scope) fuel body
       if let .arr #[.str "maximum", _, _, _, empty] := raw then
-        unless kind == "Nat" && empty == toJson (0 : Nat) do throw "expected Nat maximum with empty zero"
+        unless kind != "Bool" && empty == toJson (0 : Nat) do throw "expected integer maximum with empty zero"
+        if kind == "Int" then
+          return (s!"(ORProof.FamilySource.maxI {n} (fun {id} : Nat => {arg}))",kind)
         return (s!"(ORProof.Indexed.peak {n} (fun {id} : Nat => {arg}))",kind)
       unless kind != "Bool" do throw "boolean sum"
       let fn := if kind == "Nat" then "ORProof.Indexed.sumN" else "ORProof.FamilySource.sumI"
@@ -140,13 +164,13 @@ private def term (env : List Var) (scope : Scope) : Nat → Json → Read (Strin
       | _ => throw "unsupported operator"
     | _ => throw "invalid expression"
 
-private def conditions (env : List Var) (raw : Json) : Read (List String) := do
+private def conditions (env : List Var) (raw : Json) : Render (List String) := do
   (← items raw).mapM fun a => do
     let (text,ty) ← term env [] 128 a
     unless ty == "Bool" do throw "non-boolean condition"
     return text
 
-private def decision (model : Json) (params vars : List Var) : Read (String × String × String) := do
+private def decision (model : Json) (params vars : List Var) : Render (String × String × String) := do
   let limits ← vars.mapM fun v => do
     let some (lo,hi) := v.bounds | throw "missing bounds"
     let l := num lo v.base
@@ -209,7 +233,8 @@ private def quality (goal : Json) (params : List Var) (universal cost other ty d
     return domain ++ compare rival
   unless ref == (if minimize then "lower" else "upper") && (← fields goal).length == 4 do
     throw "invalid guarantee reference"
-  let (body,base) ← term params [] 128 (← goal.getObjVal? "bound")
+  let ((body,base),checks) ← (term params [] 128 (← goal.getObjVal? "bound")).run []
+  unless checks.isEmpty do throw "indirect guarantee bound"
   if base == "Bool" then throw "non-numeric guarantee bound"
   let b := asInt body base
   let valid := if minimize then s!"{b} ≤ {rival}" else s!"{rival} ≤ {b}"
@@ -233,15 +258,18 @@ private def formula (model contract keys : Json) (requested : String) (branch : 
   unless !xs.isEmpty && xs.all (fun x => params.all (·.key != x.key)) do throw "decision domain"
   layout keys params xs branch
   let ys := xs.zipIdx.map fun (v,i) => {v with id := "y" ++ toString i}
-  let assumptions ← conditions params (← model.getObjVal? "assumptions")
-  let (ok,cost,ty) ← decision model params xs
-  let (valid,other,_) ← decision model params ys
+  let (assumptions,early) ← (conditions params (← model.getObjVal? "assumptions")).run []
+  unless early.isEmpty do throw "indirect input assumption"
+  let ((ok,cost,ty),checks) ← (decision model params xs).run []
+  let ((valid,other,_),rivalChecks) ← (decision model params ys).run []
+  unless checks == rivalChecks do throw "decision-dependent access"
+  let safe := String.join (checks.map (· ++ " ∧ "))
   let compare ← quality goal params (quant "∀" ys ++ s!"{valid} → ") cost other ty
     (← model.getObjValAs? String "direction")
   let args ← cells params params
   let answer ← cells params xs
   let pre := String.join (assumptions.map (· ++ " → "))
-  let initialPart := quant "∀" params ++ pre ++ s!"let m : Program := ⟨{args}, submitted.procs⟩; "
+  let initialPart := quant "∀" params ++ pre ++ safe ++ s!"let m : Program := ⟨{args}, submitted.procs⟩; "
   let result := quant "∃" xs ++ s!"r.answer = {answer} ∧ {ok} ∧ ({compare})"
   if branch then
     return initialPart ++ "∃ s, start m = some s ∧ (∃ d, ORProof.StackPaths.Closed m true d s) ∧ " ++

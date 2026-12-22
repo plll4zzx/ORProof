@@ -20,7 +20,7 @@ def number(value, kind):
     return f"({value} : {kind})"
 
 
-def expression(t, names, bound=()):
+def expression(t, names, bound=(), checks=None, params=()):
     op = t.op
     if op == "literal":
         if t.kind == "Bool":
@@ -31,20 +31,21 @@ def expression(t, names, bound=()):
     if op == "local":
         return bound[t.value][0]
     a, b, *_ = t.args
-    left = expression(a, names, bound)
+    left = expression(a, names, bound, checks, params)
     if op in ("sum", "maximum"):
         require(a.op in ("literal", "global"), "E_ENCODING", a.path,
                 "declared dimension or constant", "computed aggregate extent")
         var = f"j{len(bound)}"
-        body = expression(b, names, ((var, a.key()), *bound))
+        body = expression(b, names, ((var, a.key()), *bound), checks, params)
         if op == "maximum":
             empty = t.args[2]
-            require(b.kind == "Nat" and empty.op == "literal" and empty.kind == "Nat" and empty.value == 0,
-                    "E_ENCODING", t.path, "Nat maximum with empty zero", "unsupported")
-            return f"(ORProof.Indexed.peak {left} (fun {var} : Nat => {body}))"
+            require(b.kind in ("Nat", "Int") and empty.op == "literal" and empty.kind == "Nat" and empty.value == 0,
+                    "E_ENCODING", t.path, "integer maximum with empty zero", "unsupported")
+            fn = "ORProof.Indexed.peak" if b.kind == "Nat" else "ORProof.FamilySource.maxI"
+            return f"({fn} {left} (fun {var} : Nat => {body}))"
         fn = "ORProof.Indexed.sumN" if b.kind == "Nat" else "ORProof.FamilySource.sumI"
         return f"({fn} {left} (fun {var} : Nat => {body}))"
-    right = expression(b, names, bound)
+    right = expression(b, names, bound, checks, params)
     if op == "ceil_div":
         require(a.kind == b.kind == "Nat" and b.op == "literal" and b.value > 0,
                 "E_ENCODING", t.path, "Nat ceiling with positive literal divisor", "unsupported")
@@ -52,8 +53,20 @@ def expression(t, names, bound=()):
     if op == "at":
         size = a.kind.size
         key = ["global", "Nat", size, []] if isinstance(size, str) else ["literal", "Nat", size, []]
-        require(a.op == "global" and b.op == "local" and bound[b.value][1] == key,
-                "E_ENCODING", t.path, "index bound by a sum over this dimension", "unproved access")
+        if checks is not None and b.op == "at" and b.args[1].op == "local":
+            # The inner access was checked against its own binder above.
+            # Require the resulting parameter values to fit the outer axis
+            # even for infeasible or unselected decisions.
+            index = b.args[0]
+            require(a.op == index.op == "global" and b.kind == "Nat" and index.value in params,
+                    "E_ENCODING", t.path, "natural parameter index vector", "unsupported indirect read")
+
+            def extent(axis):
+                return names[axis] if isinstance(axis, str) else number(axis, "Nat")
+            checks.append(f"(∀ i : Nat, i < {extent(index.kind.size)} → {names[index.value]} i < {extent(size)})")
+        else:
+            require(a.op == "global" and b.op == "local" and bound[b.value][1] == key,
+                    "E_ENCODING", t.path, "index bound by an aggregate on this dimension", "unproved access")
         return f"({left} {right})"
     if op == "-" or "Int" in (a.kind, b.kind):
         left, right = cast(left, a.kind), cast(right, b.kind)
@@ -144,16 +157,19 @@ def statement(current, *, branch=False):
                 conditions.append(f"(∀ i : Nat, i < {extent(kind.size)} → {lo} ≤ {x} i ∧ {x} i ≤ {hi})")
             else:
                 conditions.append(f"({lo} ≤ {x} ∧ {x} ≤ {hi})")
-        conditions.extend(expression(t, names) for t in model.constraints)
-        return binders, "("+" ∧ ".join(conditions)+")", expression(model.objective, names), names
+        checks = []
+        conditions.extend(expression(t, names, checks=checks, params=params) for t in model.constraints)
+        return binders, "("+" ∧ ".join(conditions)+")", expression(model.objective, names, checks=checks, params=params), names, checks
 
     inputs = " ".join(binder(v, params[v.name]) for v in model.params)
     assumptions = "".join(expression(t, params)+" →\n" for t in model.assumptions)
-    xs, valid, cost, result = decision("x")
-    ys, other, rival, _ = decision("y")
+    xs, valid, cost, result, checks = decision("x")
+    ys, other, rival, _, rival_checks = decision("y")
+    require(checks == rival_checks, "E_ENCODING", "/decisions", "shared input bounds", "different")
+    safety = "".join(item+" ∧\n" for item in checks)
     relation = quality(contract.guarantees[0], model, params, cost, ys, other, rival)
     prefix = f"∀ {inputs},\n" if inputs else ""
-    start = f"{prefix}{assumptions}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩"
+    start = f"{prefix}{assumptions}{safety}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩"
     if branch:
         return f"""{start}
 ∃ s, start m = some s ∧ (∃ d, ORProof.StackPaths.Closed m true d s) ∧
