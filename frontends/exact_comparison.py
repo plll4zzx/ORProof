@@ -8,7 +8,7 @@ from formal import changes, kernel, selection
 from frontends import scope_proof, task
 from library.knapsack import _model
 
-SCHEMA = "orproof.exact-comparison.v4"
+SCHEMA = "orproof.exact-comparison.v5"
 
 
 def read(raw):
@@ -79,6 +79,7 @@ def prove(search, table, source, search_source, *, cold=False):
                            family="all_binary_selections_with_natural_weights_and_integer_values",
                            theorem="sourcePair", execution="sourceResult", optimum=-info["normalized_lower"],
                            search_source="lean_kernel_frontier", table_source="canonical_lean",
+                           search_execution="sourceRun", search_family="searchFamily",
                            problem_translation="trusted_lean_json_elaborator", semantics="decisionMeaning",
                            instance="dataLink", runtime_refinement="open",
                            search_steps="8 * 3^n + 5", search_transitions="3^n",
@@ -114,7 +115,8 @@ def summarize(result):
     local = [change[k]["verification"] for k in ("before","after")]
     edge = change["edge"]["obligations"]
     return dict(optimum=result["proof"]["optimum"], same_point=branch["output"]["point"]==table["output"]["point"],
-                **{k:result["proof"][k] for k in ("theorem","execution","semantics","instance")},
+                **{k:result["proof"][k] for k in ("theorem","execution","semantics","instance",
+                                                "search_execution","search_family")},
                 replacement=dict(obligations={k:len(ids) for k,ids in edge.items()},
                                  rechecked=[len(w["rechecked"]) for w in local],
                                  reused=[len(w["reused"]) for w in local],

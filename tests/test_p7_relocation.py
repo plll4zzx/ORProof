@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        replacement = moved.replacement_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(replacement), moved.REPLACEMENT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-replacement.lock.json").read_bytes()),
+                         dict(lock, files=replacement, id=moved.REPLACEMENT_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.REPLACEMENT_PIN)
         queue_source = moved.queue_source_inventory(lock["files"])
         self.assertEqual(freeze._stamp(queue_source), moved.QUEUE_SOURCE_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-queue-source.lock.json").read_bytes()),
@@ -520,7 +526,8 @@ class DocumentationMigration(TestCase):
                      *moved.FAMILY_REUSE_SOURCES, *moved.FAMILY_REUSE_EDITS,
                      *moved.LOCAL_RANGES_SOURCES, *moved.LOCAL_RANGES_EDITS,
                      *moved.ARRAY_FACTS_SOURCES, *moved.ARRAY_FACTS_EDITS, *moved.REPLAY_TEST_EDITS,
-                     *moved.QUEUE_SOURCE_SOURCES, *moved.QUEUE_SOURCE_EDITS, *moved.REPLACEMENT_EDITS):
+                     *moved.QUEUE_SOURCE_SOURCES, *moved.QUEUE_SOURCE_EDITS, *moved.REPLACEMENT_EDITS,
+                     *moved.QUEUE_EXEC_SOURCES, *moved.QUEUE_EXEC_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

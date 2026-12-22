@@ -210,15 +210,28 @@ def read (text : String) : Option (List Op) := do
   guard s.stops
   return .start 1 :: s.emit 1 (1 + s.size)
 
+/-- With no configured step limit the runtime publishes zero, even when
+    the proof uses a positive clock. This applies also in index and rank terms. -/
+def noLimit : Num → Num
+  | .left => .lit 0
+  | .add a b => .add (noLimit a) (noLimit b)
+  | .sub a b => .sub (noLimit a) (noLimit b)
+  | n => n
+
 def unbounded : Guard → Guard
   | .bounded => .lt (.lit 0) (.lit 0)
+  | .lt a b => .lt (noLimit a) (noLimit b)
+  | .le a b => .le (noLimit a) (noLimit b)
+  | .eq a b => .eq (noLimit a) (noLimit b)
   | .both a b => .both (unbounded a) (unbounded b)
   | .either a b => .either (unbounded a) (unbounded b)
   | g => g
 
 def decision : Op → Op
   | .test g yes no => .test (unbounded g) yes no
-  | .loop g inv r yes no => .loop (unbounded g) (unbounded inv) r yes no
+  | .loop g inv r yes no => .loop (unbounded g) (unbounded inv) (noLimit r) yes no
+  | .focus i next => .focus (noLimit i) next
+  | .split i next => .split (noLimit i) next
   | op => op
 
 def interpret (text : String) : Option (List Op) :=

@@ -13,13 +13,14 @@ def Plan.position (p : Plan) : Num :=
 
 def Plan.axis (p : Plan) : Num := if p.last then .last else .first
 
-/-- Constant-fold the contract flag. The clock still checks every instruction. -/
+/-- Constant-fold the contract flag and remaining steps. The proof clock
+    still checks every instruction but is invisible in decision mode. -/
 def Plan.compile (p : Plan) (limited : Bool) : List Op :=
   let flag : Guard := if limited then .bounded else .lt (.lit 0) (.lit 0)
   [.start 1,
    .loop (.lt (.lit 0) .count) (.either (.lt (.lit 0) .mass) (.eq .count (.lit 0))) .mass 2 14,
    .test (.both flag .closed) 3 4, .finish,
-   .test (.both flag (.lt .left (.lit p.reserve))) 5 6, .pause,
+   .test (.both flag (.lt (if limited then .left else .lit 0) (.lit p.reserve))) 5 6, .pause,
    .focus p.position 7, .test .empty 8 9, .exclude 1,
    .test .prunable 10 11, .prune 1,
    .test (.eq .width (.lit 0)) 12 13, .visit 1, .split p.axis 1, .finish]

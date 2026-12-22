@@ -38,7 +38,7 @@ class QueueWorkTests(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.build(kernel.ROOT)
-        built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold", "ORProof.QueueWork")
+        built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold", "ORProof.QueueWork", "ORProof.QueueExec")
         if built.returncode:
             raise AssertionError(built.stdout[-600:])
 
@@ -68,6 +68,10 @@ class QueueWorkTests(TestCase):
         c = task(limit=1603)
         x = observe(c)
         q = queue_proof.certify(c, x)
+        self.assertEqual(q["execution_theorem"], "generatedTrace")
+        self.assertIn("generatedTrace", q["axioms"])
+        self.assertIn("ORProof.Queue.Exec.drive_iff", q["axioms"])
+        self.assertEqual(q["left"], q["clock_remaining"])
         w = self.check_trace(x, q)
         self.assertEqual((q["steps"], q["limit"], w["total"], w["limit"]), (95, 100, 1603, 1603))
         self.assertEqual((w["layout"], w["children"], w["scanned"]), (15, 14, 44))

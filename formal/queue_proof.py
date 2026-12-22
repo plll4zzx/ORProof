@@ -50,6 +50,8 @@ def instruction_set(proc, *, decision=False):
         if t.op == "global" and t.value in fields:
             if decision and fields[t.value] == "bounded":
                 return "(.lt (.lit 0) (.lit 0))"
+            if decision and fields[t.value] == "left":
+                return "(.lit 0)"
             return "." + variables[fields[t.value]]
         require(t.op in binary and len(t.args) == 2, "E_CAPABILITY", t.path, "queue expression", t.op)
         return f"(.{binary[t.op]} {term(t.args[0])} {term(t.args[1])})"
@@ -255,7 +257,7 @@ def work_theorems(lines, names, work):
               "meterCap", "chargeAgreement", "measuredPeak", "regionWork", "workBound"]
 
 
-def encode(current, execution, *, decision=False):
+def encode(current, execution, *, decision=False, expected=None):
     task, inst = current.analysis, current.instance
     prog = current.revision.program
     mode = "decision" if decision else "bounded"
@@ -377,6 +379,11 @@ def encode(current, execution, *, decision=False):
         f"{option(previous)}, some {str(partial).lower()}⟩"
     )
     timed = seq(event(pc, item) for pc, item in events)
+    if expected is not None:
+        expected.data("steps","Trace",timed)
+        expected.data("target","State",final)
+        expected.data("seed","Region",region(ledger.root))
+        expected.data("limit","Nat",str(budget))
     lines = [
         "open ORProof ORProof.Queue",
         "set_option maxRecDepth 8192",
@@ -400,7 +407,8 @@ def encode(current, execution, *, decision=False):
         machine_steps=machine_budget,
         limit=budget,
         steps=used,
-        left=budget - used,
+        left=0 if decision else budget - used,
+        clock_remaining=budget - used,
         remaining=ledger.rank,
         frontier=len(ledger.pending),
         unit=scale,
@@ -594,10 +602,24 @@ def generate(current, execution):
         region_src = "\n".join(box_trace.point_model(current.instance, layout, info["unit"])) + "\n"
         region_names, goals = [], []
     statements(lines, names, info, layout, witness, ledger)
+    lines += [
+        "theorem generatedTrace : Queue.Exec.drive intervalModel program limit limit",
+        f"    (initial (intervalModel.annotate seed.box) {current.revision.program.procedures[0].entry}) =",
+        "    some (steps,target) := by",
+        "  have h : intervalModel.annotate seed.box = seed :=",
+        "    of_decide_eq_true (List.all_eq_true.mp exactLabels seed (by simp [batch]))",
+        "  rw [h]",
+        "  apply Queue.Exec.drive_iff.mpr",
+        "  refine ⟨?_,checkedRun,by decide +kernel,?_⟩",
+        "  · intro r hr",
+        "    exact (of_decide_eq_true (List.all_eq_true.mp exactLabels r (List.mem_cons_of_mem _ hr))).symm",
+        "  · simpa [startState,initial,charged.1] using charged.2",
+    ]
+    names += ["generatedTrace","ORProof.Queue.Exec.drive_iff"]
     work_theorems(lines, names, info["region_work"])
     policy_theorems(current.revision.program.procedures[0], lines, names, info)
     audits = "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
-    code = "import ORProof.PolicyThreshold\nimport ORProof.QueueWork\n" + region_src + "\n".join(lines) + "\n" + audits
+    code = "import ORProof.PolicyThreshold\nimport ORProof.QueueWork\nimport ORProof.QueueExec\n" + region_src + "\n".join(lines) + "\n" + audits
     counts = Counter(row["op"] for row in ledger.events)
     if ledger.pending:
         counts["pending" if info["exit"] == "partial" else "finish"] = len(ledger.pending)
@@ -634,7 +656,7 @@ def certify(current, execution, text=None):
             "mismatch",
         )
     code, names, info = generate(current, execution)
-    built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold", "ORProof.QueueWork")
+    built = kernel.lake(kernel.ROOT, "build", "ORProof.PolicyThreshold", "ORProof.QueueWork", "ORProof.QueueExec")
     require(not built.returncode, "E_KERNEL", "/queue", "compiled queue semantics", built.stdout[-600:])
     status, axs, log = kernel.audited_module(kernel.ROOT, code, names)
     require(
@@ -645,6 +667,9 @@ def certify(current, execution, text=None):
         [status, log[-800:]],
     )
     files = (
+        "ORProof/QueueExec.lean",
+        "ORProof/QueueSource.lean",
+        "ORProof/SourceWitness.lean",
         "ORProof/PolicyThreshold.lean",
         "ORProof/QueueWork.lean",
         "ORProof/PolicyTotal.lean",
@@ -672,6 +697,7 @@ def certify(current, execution, text=None):
         axioms=axs,
         family="open",
         source_binding="host_typed_cfg",
+        execution_theorem="generatedTrace",
         interpreter_family="open",
         resource_cost="open",
         sources={p: kernel.digest((kernel.ROOT / p).read_text(encoding="utf8")) for p in files},

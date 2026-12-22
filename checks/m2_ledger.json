@@ -113,6 +113,8 @@
       "expected": {
         "theorem": "sourcePair",
         "execution": "sourceResult",
+        "search_execution": "sourceRun",
+        "search_family": "searchFamily",
         "semantics": "decisionMeaning",
         "instance": "dataLink",
         "replacement.obligations": {"retired": 49, "introduced": 63, "retained": 0},

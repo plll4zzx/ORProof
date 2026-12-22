@@ -1,4 +1,5 @@
 import ORProof.PolicyTotal
+import ORProof.QueueExec
 import ORProof.TableCorrect
 
 /- A common domain for integer box search and indexed binary decisions.
@@ -255,5 +256,26 @@ theorem restore (h : Optimal w v n W x) (out : encode n x = xs) :
   obtain ⟨mass,profit⟩ := totals n (Nat.le_refl n)
   exact ⟨⟨fun i hi => (coordEq i hi).symm ▸ h.1.1 i hi, by rw [mass]; exact h.1.2⟩,
     fun y hy => by rw [profit]; exact h.2 y hy⟩
+
+/-- The submitted program itself computes a complete trace and a solved
+    state for every well-formed integer box and interval model. -/
+def Executes (text : String) : Prop :=
+  ∀ (m : Model) (seed : Queue.Box), Well seed →
+    ∃ (es : Queue.Trace) (t : Queue.State), t.used = es.length ∧ t.used ≤ 8 * Queue.weight seed + 5 ∧
+      Queue.transitions es ≤ Queue.weight seed ∧ t.stopped = some false ∧ t.queue = [] ∧
+      Solved m seed t ∧
+      ∀ clock, Queue.Exec.fromText text m seed clock =
+        if es.length ≤ clock then some (es,t) else none
+
+theorem executable {text : String} {code : List Queue.Op}
+    (src : QueueSource.interpret text = some code) (drains : Drains code) :
+    Executes text := by
+  intro m seed well
+  obtain ⟨es,t,ran,labels,used,time,steps,stop,empty,solved,_⟩ :=
+    drains m seed (8 * Queue.weight seed + 5) well (Nat.le_refl _)
+  have done : Queue.Exec.fromText text m seed (8 * Queue.weight seed + 5) = some (es,t) := by
+    simp [Queue.Exec.fromText,src]
+    exact Queue.Exec.execute_iff.mpr ⟨labels,ran,stop⟩
+  exact ⟨es,t,used,time,steps,stop,empty,solved,Queue.Exec.clockResult done⟩
 
 end ORProof.Selection

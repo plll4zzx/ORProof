@@ -7,8 +7,9 @@ from library import pack_trace
 LIBRARY = ["ORProof.Queue.Policy."+n for n in ("drain","uniqueExit","extend")] + [
     "ORProof.Selection."+n for n in ("inside","dot","mass","agrees","forward","backward",
                                       "exhaust","cube","recover","compare","observed",
-                                      "observedSearch","encodeAnswer","restore")] + [
-    "ORProof.QueueSource.Stmt.length", "ORProof.QueueSource.decisionCode"]
+                                      "observedSearch","encodeAnswer","restore","executable")] + [
+    "ORProof.QueueSource.Stmt.length", "ORProof.QueueSource.decisionCode",
+    "ORProof.Queue.Exec.drive_iff", "ORProof.Queue.Exec.clockResult", "ORProof.Queue.Exec.execute_iff"]
 
 ROOTS = ("searchRecovery", "tableRecovery", "sourcePair", "sourceResult")
 
@@ -19,13 +20,15 @@ def recovery_dependencies(names, log):
     roots = family_graph.read_closures(names, ROOTS, log)
     search, table = (set(roots[k]) for k in ROOTS[:2])
     common = {"dataLink", "decisionMeaning", "ORProof.Selection.restore"}
-    left = {"checkedRun", "exactLabels", "searchProgram", "allBoxes", "ORProof.Selection.observedSearch"}
+    left = {"checkedRun", "exactLabels", "searchProgram", "allBoxes", "ORProof.Selection.observedSearch",
+            "sourceRun", "ORProof.Queue.Exec.drive_iff", "ORProof.Queue.Exec.clockResult"}
     right = {"Observed.checked", "Observed.exactTrace", "FromText.link", "Extracted.optimal",
              "ORProof.Selection.encodeAnswer"}
     joint = {"compared", "allInputs", "ORProof.Selection.compare", "ORProof.Selection.observed", *ROOTS}
     require(common <= search & table and left <= search and right <= table
             and not (search & (right | joint) or table & (left | joint))
-            and {"allInputs","searchProgram","FromText.link"} <= set(roots["sourcePair"])
+            and {"allInputs","searchProgram","FromText.link","searchFamily",
+                 "ORProof.Selection.executable"} <= set(roots["sourcePair"])
             and {"compared","allInputs","decisionMeaning"} <= set(roots["sourceResult"]),
             "E_EVIDENCE","/recovery","separate execution and answer proofs","missing or crossed")
     return dict(roots=roots, shared=sorted(search & table), search_only=sorted(search-table),
@@ -73,10 +76,18 @@ def source_links(expected, documents, search_source, n, cap, value, bits, point)
   have bin (a : Nat) : 0 ≤ a ∧ a ≤ 1 ↔ a < 2 := by omega
   simp only [requested, Selection.Optimal, Knapsack.feasible, Knapsack.weight, Knapsack.value, sums, bin]
   exact ⟨trivial, rfl, Iff.rfl⟩""")
+    claim("searchFamily","Selection.Executes searchText","Selection.executable searchProgram allBoxes")
     claim("sourcePair",f"""∃ code p, QueueSource.interpret searchText = some code ∧
     TableSource.interpret FromText.submitted FromText.names = some p ∧
-    Selection.Equivalent code p ∧ ({meaning})""",
-          "⟨_, _, searchProgram, FromText.link, allInputs, decisionMeaning⟩")
+    Selection.Executes searchText ∧ Selection.Equivalent code p ∧ ({meaning})""",
+          "⟨_, _, searchProgram, FromText.link, searchFamily, allInputs, decisionMeaning⟩")
+    driven = f"""∀ clock, Queue.Exec.fromText searchText
+      (Selection.model {n} {cap} Observed.weights Observed.values) (Selection.box {n}) clock =
+      if steps.length ≤ clock then some (steps,target) else none"""
+    claim("sourceRun",driven,f"""by
+  apply Queue.Exec.clockResult (lim := 8 * 3^{n} + 5)
+  simp [Queue.Exec.fromText,searchProgram]
+  exact Queue.Exec.execute_iff.mpr ⟨observedQueue.1,observedQueue.2,by decide +kernel⟩""")
     req = f"requested {cap} {n} Observed.values Observed.weights"
 
     def recovered(answer):
@@ -85,13 +96,13 @@ def source_links(expected, documents, search_source, n, cap, value, bits, point)
 
     spec = f"decisionMeaning {n} {cap} Observed.weights Observed.values"
     claim("searchRecovery",f"""QueueSource.interpret searchText = some program ∧
-    {inputs} ∧ target.best = some ({bits}, -({value} : Int)) ∧ {recovered(bits)}""",f"""by
+    ({driven}) ∧ {inputs} ∧ target.best = some ({bits}, -({value} : Int)) ∧ {recovered(bits)}""",f"""by
   obtain ⟨labels,ran⟩ := observedQueue
   obtain ⟨z,best,opt⟩ := Selection.observedSearch allBoxes labels ran (by decide +kernel)
   have output : target.best = some ({bits}, -({value} : Int)) := by decide +kernel
   have equal := congrArg Prod.fst (Option.some.inj (best.symm.trans output))
   have ok := Selection.restore opt (xs := {bits}) equal
-  exact ⟨searchProgram,dataLink,output,({spec} _).2.2.mpr ok,by decide +kernel⟩""")
+  exact ⟨searchProgram,sourceRun,dataLink,output,({spec} _).2.2.mpr ok,by decide +kernel⟩""")
     claim("tableRecovery",f"""TableSource.interpret FromText.submitted FromText.names = some Extracted.program ∧
     {inputs} ∧ (∃ f, Extracted.program {n} {cap} Observed.weights Observed.values {{}} = some f ∧
       Observed.solution f = {point} ∧ Observed.trace.run {{}} [] = some (f, Observed.events.reverse)) ∧
@@ -122,7 +133,8 @@ def generate(search, branch, table, dynamic, source, data, search_source):
     shape = queue.policy_shape(proc, original)
     require(shape is not None, "E_CAPABILITY", "/search", "complete ordered queue policy", "unrecognized")
     tail, last, reserve = shape
-    lines,names,info,layout,_,ledger = queue.encode(search,branch,decision=True)
+    expected = Expectations()
+    lines,names,info,layout,_,ledger = queue.encode(search,branch,decision=True,expected=expected)
     require(info["unit"] == 1 and info["exit"] == "solution" and not ledger.pending,
             "E_EVIDENCE", "/search", "closed integral solution", "open")
     n, cap = data["n"], data["capacity"]
@@ -154,7 +166,6 @@ def generate(search, branch, table, dynamic, source, data, search_source):
       Knapsack.value Observed.values {n} f.answer = ({value} : Int)"""
     table_source = f"""∃ p, TableSource.interpret FromText.submitted FromText.names = some p ∧
     Selection.Equivalent program p"""
-    expected = Expectations()
     work = table_work.summary(data,dynamic)
     work_proof, work_names = table_work.emit(data,work,expected)
     names.extend(work_names)

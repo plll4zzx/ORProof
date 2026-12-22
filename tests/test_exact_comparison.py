@@ -58,6 +58,8 @@ class ExactComparison(TestCase):
                 for name in ("ORProof.Selection.forward","ORProof.Selection.backward",
                              "ORProof.Selection.observed","host_allInputs","host_allBoxes","host_compared",
                              "host_searchRaw","host_searchProgram","host_decisionMeaning","host_dataLink",
+                             "host_searchFamily","host_sourceRun","ORProof.Queue.Exec.drive_iff",
+                             "ORProof.Queue.Exec.clockResult","ORProof.Selection.executable",
                              "host_sourcePair","host_sourceResult","host_searchRecovery","host_tableRecovery",
                              "tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
                              "ORProof.Monitor.balance","Observed.priced","host_tableFamilyWork",
@@ -68,6 +70,8 @@ class ExactComparison(TestCase):
                     self.assertEqual(rows[x],optimum)
                 info = report["search"]["queue"]
                 self.assertEqual(info["limit"],8*3**len(w)+5)
+                self.assertEqual(info["left"],0)
+                self.assertEqual(info["clock_remaining"],info["limit"]-info["steps"])
                 self.assertEqual(info["frontier"],0)
                 self.assertEqual(info["normalized_lower"],-optimum)
                 self.assertEqual(proof["runtime_refinement"],"open")
@@ -316,7 +320,7 @@ run_cmd ORProof.audit `layout
     def test_replay_must_rebuild_even_with_a_fresh_digest(self):
         with patch.object(cli.scope_proof,"check_baseline"), patch.object(cli,"prove",return_value={"tested":True}):
             report,digest = cli.review(BOXES,TABLE,"local")
-            for old in ("orproof.exact-comparison.v2","orproof.exact-comparison.v3"):
+            for old in ("orproof.exact-comparison.v2","orproof.exact-comparison.v3","orproof.exact-comparison.v4"):
                 legacy = dict(report,schema=old)
                 with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
                     cli.review(BOXES,TABLE,"local",saved=legacy,expected=identity(cli.SCHEMA,legacy))

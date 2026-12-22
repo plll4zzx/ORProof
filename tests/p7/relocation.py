@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
+CURRENT = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
+REPLACEMENT_PIN = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
 QUEUE_SOURCE_PIN = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
 REPLAY_TESTS_PIN = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
 ARRAY_FACTS_PIN = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
@@ -229,7 +230,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "1d0c6df807fb734abc221d4a1bdd07755724be527f1190621cc71b8da82845f7"
+    "95858da884d55f363ff973f9ad606355776ecc31f90a56ab6998e63032ecbb6d"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3200,6 +3201,60 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+QUEUE_EXEC_SOURCES = {
+    "formal/ORProof/QueueExec.lean": "04d15cad031bef0be4ec9f300186918be109430cdc633d304a6a73b40d9f72bb",
+    "tests/test_queue_exec.py": "66a3c57944a43380aaf38874b9c2166fe2cee9d33b4bb3857fe0bedd433d81b2"
+}
+QUEUE_EXEC_EDITS = {
+    "checks/m2_ledger.json": [
+        "a799fc5e3ba2df334eee7bdfd8371ab3161e2482cc2023ee84870c4936d26927",
+        "e682ad43a1b4b9c2c36bdd2e6ac281bbb210c08ed7b156793ef9168253daf590"
+    ],
+    "formal/ORProof/Policy.lean": [
+        "0e7bd71b61130330313818d257c36a478e118a22f8eb965748907601f39b8afa",
+        "80763d2feb38716ff98a50f41c4d8e2b1b6fb0b8f543d64e668e680d0f1f4026"
+    ],
+    "formal/ORProof/QueueSource.lean": [
+        "b1992b31e5754f47d365b2c536a94176c6b994303922f220aeb0fcf4148a0933",
+        "e2be469ece0912c0bdba31adbdf438e265993985d6b2d90083c39b1877a31969"
+    ],
+    "formal/ORProof/Selection.lean": [
+        "9cdc59e3256bd6d5f188c11139c60c57200ae087835b9242d28ad6ff36544d37",
+        "d0f513ab69bc6865dba211c6926fb3a5e10d6968dd2cdebe066bd039106fdbaa"
+    ],
+    "formal/queue_proof.py": [
+        "1b79f9a76fc52c895e55edddb8c5fcee2c59674f2d4ee2f13bfad58f37daf65e",
+        "834733d5bd6a2bdef7b4f019caeee930708f396b256fc8d69a0c1244925994f0"
+    ],
+    "formal/selection.py": [
+        "564c11cee3c730ac60d33a533b3979c90c61276f0014487312455aeb6a3d1895",
+        "8f2a1985733a94c5a08a2eca66dc98b293f0c3f13323a74ab2c8a0f08000ea29"
+    ],
+    "frontends/exact_comparison.py": [
+        "8298d0a2039ab97191ece7996f0c1d27e181fae1b78d6ad9f4a4ab7a05b3dd6b",
+        "477166980528585b5f44a124cc5d586752c36d4f8512c1536aefa8e5e97d6e75"
+    ],
+    "tests/test_exact_comparison.py": [
+        "245c0858825570d8dec508b3ac7598d27cc8d17f59b2facb475d8c6f0d9e1180",
+        "a6b0ac301f12e645a42d95e81fcab26c3d5e5c36e8c3f8f99eac4dd8324e03c9"
+    ],
+    "tests/test_queue_work.py": [
+        "1cb2d3b82a4666d0335491061a5bcca584c7e7c984e8a7c4c10f117a475bcb81",
+        "c1720a9612b54abcae421aefea4a71c9d22df236707c341eaea1513ba9e9afbc"
+    ]
+}
+
+
+def replacement_inventory(files):
+    previous = dict(files)
+    for name, current in QUEUE_EXEC_SOURCES.items():
+        require(previous.pop(name, None) == current, "/queue_exec/"+name, "missing or changed queue source")
+    for name, (old, current) in QUEUE_EXEC_EDITS.items():
+        require(previous.get(name) == current, "/queue_exec/"+name, "unreviewed execution change")
+        previous[name] = old
+    return previous
+
+
 REPLACEMENT_EDITS = {
     "checks/m2_ledger.json": [
         "81134c716496e56705d2cb1619f0ac9fbd66f6b35348a7802aeabe4e6a4f65c2",
@@ -3233,7 +3288,7 @@ REPLACEMENT_EDITS = {
 
 
 def queue_source_inventory(files):
-    previous = dict(files)
+    previous = replacement_inventory(files)
     for name, (old, current) in REPLACEMENT_EDITS.items():
         require(previous.get(name) == current, "/replacement/"+name, "unreviewed source correspondence")
         previous[name] = old
