@@ -933,6 +933,32 @@ python -B -m unittest tests.test_p7_implied_box tests.test_p7_miplib tests.test_
 
 要重新寻找乘子和可行点，可把 `--replay $proposal` 换为 `--propose (Join-Path $dir "new-proposal.json")`，并为回执指定新路径。允许不同候选通过同一套证明。无证据时保留未决状态。不能用新候选覆盖旧回执。
 
+#### 2.50.3 从稀疏整数原文重放定型任务
+
+用第 2.50.1 节的六份模型和第 2.50.2 节的候选。下列开发命令把支持的输入编入原有定型任务，独立重读原文并核对[原始目标与定型语义](../detailed-design.md#11101-从稀疏整数约束到定型任务)。前两条命令关闭 Python 第三方包加载，不运行求解器。
+
+```powershell
+$proposal = "examples/p7/miplib/implied-box.json"
+$fixed = Join-Path $dir "sparse-fixed.json"
+python -B -S -m tests.p7.sparse_fixed --batch $dir --replay $proposal --save $fixed
+python -B -S -m tests.p7.sparse_fixed --batch $dir --replay $proposal --expect $fixed
+python -B -m unittest tests.test_p7_sparse_input tests.test_p7_sparse_fixed tests.test_p7_implied_box tests.test_p7_miplib tests.test_mps
+```
+
+`selected` 应为 6。两例通过给定点和对应检查，四例在 `unsupported` 中保留原因。缺少文件或摘要错误会使批次失败。无法证明的候选不能记为格式不支持。第 2.50.1 节的原始入口仍须独立复核。
+
+对自己的[非负整数 MPS](../language/modeling.md#67-将整数搜索范围编入定型任务)可按以下方式生成候选和导出定型输入。将 `model.mps` 换成未压缩文件。生成候选需要 Z3。输出路径必须尚未使用。
+
+```powershell
+$one = Join-Path $dir "one-proposal.json"
+$record = Join-Path $dir "one-receipt.json"
+$task = Join-Path $dir "one-task.json"
+python -B -m tests.p7.sparse_fixed --mps model.mps --propose $one --save $record --export $task
+python -B -S -m tests.p7.sparse_fixed --mps model.mps --replay $one --expect $record
+```
+
+单文件回执的 `results.model.exported` 是导出文件的 SHA-256。`scaled_value` 除以 `scale` 即原目标值，`value` 按分子和正分母保存。请一起保留原文、候选、回执及导出文件。导出文件单独使用时只携带定型任务的可行性契约。
+
 ### 2.51 在 MPS 模型间传递界并恢复原解
 
 先按[第 2.50 节](#250-核对有界整数-mps-输入)取得原始文件并设置 `ORPROOF_P0033`。下面的命令直接使用[给定点和有理乘子](../../examples/miplib/p0033-map.json)，只运行核验器和 Lean。省略 `--proposal` 和 `--replay` 时会调用 Z3 生成候选。
