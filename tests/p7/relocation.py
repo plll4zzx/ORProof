@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
+CURRENT = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
+OBSERVATION_TIMING_PIN = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
 BENDERS_PIN = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
 BELLMAN_PIN = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
 HISTORY_POLICIES_PIN = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
@@ -205,7 +206,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3182937114cf46b44a2fb431f5f7a627f1d18cb63adc2379b42f1f6c5da7a02b"
+    "4eac8a44ca28bd6877733ff139fcbe473a5976d40accbb1df825069c174cb1fb"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2924,8 +2925,29 @@ OBSERVATION_TIMING_SOURCES = {
 OBSERVATION_TIMING_EDITS = {}
 
 
-def benders_inventory(files):
+PATH_EXECUTION_SOURCES = {
+    "core/analysis/path_execution.py": "445d66d1bbe21bd89d1b9a9ca6502ca8794b71a2e9b1cba40f9fe8864a98e079",
+    "examples/program/obligations/execution.json": "0ec5bbcac24618acb3f8643025fef1600cd9dc6c641c1b70dba67808e92024b7",
+    "formal/ORProof/PathExecution.lean": "4b82e1482fd405d7bcc259685a4bd65b59c1db75e27ccc2f5bce76c0c9fc1a42",
+    "formal/path_execution.py": "f4ffe7427dfc54a8a2a4320232427ca4691921986ac78ad760b34b5247b7606f",
+    "frontends/path_execution.py": "c56bed70f787373ee543495cb1a246066727cb00b461e3cf1eb39326cd580289",
+    "tests/test_path_execution.py": "4772b34bd5cc727c954ebbf3bf4908b5ee1105503e3ef2520fc81aeed58adcd6"
+}
+PATH_EXECUTION_EDITS = {}
+
+
+def observation_timing_inventory(files):
     previous = dict(files)
+    for name, expected in PATH_EXECUTION_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/path_execution/"+name, "missing or changed path_execution source")
+    for name, (old, current) in PATH_EXECUTION_EDITS.items():
+        require(previous.get(name) == current, "/path_execution/"+name, "unreviewed path_execution change")
+        previous[name] = old
+    return previous
+
+
+def benders_inventory(files):
+    previous = observation_timing_inventory(files)
     for name, expected in OBSERVATION_TIMING_SOURCES.items():
         require(previous.pop(name, None) == expected, "/observation_timing/"+name, "missing or changed observation_timing source")
     for name, (old, current) in OBSERVATION_TIMING_EDITS.items():

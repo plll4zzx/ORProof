@@ -1384,7 +1384,7 @@ Table 137-1. 七类扩展最小例的本机报告摘要。各例均指定同名�
 
 ## 138. 核验排程承诺与产能观察
 
-[排程观察清单](../../checks/p7.lock.json)保护 1001 项。相对[共享容量分解清单](../../tests/p7/p7-benders.lock.json)新增[产能分组](../../core/analysis/timing.py)、[原排程定理](../../formal/ORProof/Timing.lean)、[证明生成](../../formal/timing.py)、[重放入口](../../frontends/timing.py)、[事后候选](../../examples/production/periods-ab-policy.json)、[事前候选](../../examples/production/periods-bc-policy.json)和[回归](../../tests/test_timing.py)。按文件摘要逐项回退到 994 项的旧清单。原始任务和旧证明保持不变，复验须使用与报告相符的版本。
+[排程观察清单](../../tests/p7/p7-observation-timing.lock.json)保护 1001 项。相对[共享容量分解清单](../../tests/p7/p7-benders.lock.json)新增[产能分组](../../core/analysis/timing.py)、[原排程定理](../../formal/ORProof/Timing.lean)、[证明生成](../../formal/timing.py)、[重放入口](../../frontends/timing.py)、[事后候选](../../examples/production/periods-ab-policy.json)、[事前候选](../../examples/production/periods-bc-policy.json)和[回归](../../tests/test_timing.py)。按文件摘要逐项回退到 994 项的旧清单。原始任务和旧证明保持不变，复验须使用与报告相符的版本。
 
 ```powershell
 python -B -m checks.freeze --expect 6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08
@@ -1399,3 +1399,40 @@ Table 138-1. 两班排程的本机报告摘要。重放从首次运行的标准�
 | `periods-bc` | 指定阶段 0 | `1c334760adf6afeff84db062fe293174e3f1059bf39ae1956ea796b97bc31004` |
 | `periods-ab` | 自动生成 | `c3f35e0fbe98a1e22f5c7b80a4a135b7a76a5e4633d92467470e580621b2f439` |
 | `periods-bc` | 自动生成 | `c2c4b06b7adbf2cd946e771884da4136309b4da17e138926566a7f2b315fec20` |
+
+## 139. 核验单循环执行路径与步数
+
+[单循环执行清单](../../checks/p7.lock.json)保护 1007 项。相对[排程观察清单](../../tests/p7/p7-observation-timing.lock.json)新增[执行事件提取](../../core/analysis/path_execution.py)、[路径枚举与成本定理](../../formal/ORProof/PathExecution.lean)、[程序证明生成](../../formal/path_execution.py)、[审查与重放](../../frontends/path_execution.py)、[任务引用](../../examples/program/obligations/execution.json)和[回归](../../tests/test_path_execution.py)。按精确摘要核对后可还原上一版 1,001 项清单。
+
+```powershell
+python -B -m checks.freeze --expect f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05
+python -B -m unittest tests.test_path_execution tests.test_obligations tests.test_program tests.test_loop_kernel tests.test_loop_frames tests.test_source_program tests.test_reachability tests.test_transition tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms
+```
+
+首次在开发清单 `9dac59ff11295442a8c2d5dcc61a7113cfd0b474c7fc6296cee97206afc4d161` 下运行 107 项，106 项通过，1 项失败。`test_changed_score_reuses_family_but_recomputes_preferred_path` 要求全动作合同中的固定选择器标识发生变化，实际两者均为空。按[动作量词](../detailed-design.md#45-离线整数单循环的路径证明)，固定选择器标识只在 `fixed` 合同中绑定。修订后在该合同下核验标识变化，在 `all` 合同下核验主体、证明依赖与默认动作变化。又加入写入计费检查。以下记录只属于更新后的清单。
+
+Table 139-1. 单循环执行的本机报告摘要。输入容量依次为 2 和 4。每行单独保存首次输出摘要，重放使用原输入和相同版本。
+
+| 程序 | 默认步数 | 默认写入 | 报告摘要 |
+| --- | --- | --- | --- |
+| `base.orp` | 8、12 | 4、6 | `5f70c70cec649b0f8c22eefd0d6962d486a67b142a8aa78c66f606552386116d` |
+| `prefer_two.orp` | 8、8 | 4、4 | `8ceef4ec2f6c3efc177df10a4d4fe67bbfee46a574d01ca35557b5924e046036` |
+| `fallback.orp` | 9、8 | 4、4 | `28b9c920be210f338234eaa8bd8968cdd786d202107eea4335b32c8070df02ed` |
+| `mixed.orp` | 7、16 | 3、6 | `a931b8432120fca69f0c300e3421151769e2c238a0f0c11d5c658b714deab2b8` |
+
+前两行见[操作指南](../guides/commands.md#2431-核验单循环执行路径与步数)。后两行使用[回归测试](../../tests/test_path_execution.py)中的候选生成方式。以仓库中的 LF 原文为准，分别作为 `--candidate` 重新核验。
+
+```python
+from pathlib import Path
+from tests.test_obligations import BASE, GUARD
+
+fallback = GUARD.replace("    if delta", "    else\n      update delta = 1\n    if delta")
+mixed = BASE.replace("    if delta == 1", "    assert 1 <= delta\n"
+                     "    if delta == 1 and capacity == 2\n      return x = 1\n    if delta == 1")
+mixed = mixed.replace("update count = count + delta", "update delta = 0, count = count + delta")
+for name, text in [("fallback", fallback), ("mixed", mixed)]:
+    with (Path(".tools") / (name + ".orp")).open("xb") as out:
+        out.write(text.encode("utf8"))
+```
+
+另用容量 0 到 19、37 和 10,000,000 核对解释器。令 $n=\min(7,\lfloor c/2\rfloor)$。前两版按升序枚举和为 $n$ 的所有 1、2 序列。序列长 $k$ 时应有 $4+4k$ 步与 $2+2k$ 次写入。回退版将 $n$ 写成 $2q+r$，选 $q$ 次 2，再按余数决定是否回退，对应 $4+4q+5r$ 步与 $2+2(q+r)$ 次写入。混合版在容量 2 时提前返回，计 7 步、3 次写入。其余输入计 $4+6k$ 步，遇到动作 2 时并行更新再多计一次写入。四版分别核对 234、234、22、234 条路径，并逐个输入另查默认执行。此项只作宿主差分检查。
