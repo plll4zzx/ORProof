@@ -2672,7 +2672,7 @@ $result.table_work.phases
 
 #### 2.65.10 核对同版验收索引
 
-从[本版清单](../legacy/README.md#160-核对证明模式与审计调用)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
+从[本版清单](../legacy/README.md#164-在有界整数模型上核对局部改进)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
 
 ```sh
 out=$(mktemp -d .tools/m2.XXXXXX)
@@ -2687,7 +2687,7 @@ python -B -m checks.m2_ledger replay --baseline "${ORPROOF_BASELINE:?}" --direct
 ```
 
 1. **范围。** `plan` 只列计划。按 `plan.layers` 查九层行为、主责需求、安全关联、工作包与场景。按 `plan.requirements` 查原计划、M2 工作包交集及已知限制。未直接关联本期工作包的条目仍保留。安全表的 `due` 表示已到首验期，尚未到期的项目仍要复核是否提前启用。S17 为 `paused`。本命令不运行安全专项。
-2. **执行。** `run` 为 21 个工作包和 19 组场景去重后运行 97 项测试，另行创建 17 份报告。按 `index.json` 的 `runs` 核对每个测试的结果。按 `plan.cases` 看正反例、预期、信任边界与入口，按 `reports` 查对应文件、摘要和实际结论。双机和覆盖的证据在测试模块内核验。滚动程序的两组修订分别要求同值与反例。
+2. **执行。** `run` 为 21 个工作包和 20 组场景去重后运行 99 项测试，另行创建 18 份报告。按 `index.json` 的 `runs` 核对每个测试的结果。按 `plan.cases` 看正反例、预期、信任边界与入口，按 `reports` 查对应文件、摘要和实际结论。双机和覆盖的证据在测试模块内核验。滚动程序的两组修订分别要求同值与反例。
 3. **重放。** `replay` 核对总摘要、当前输入和子报告，重跑测试，调用各自的核验入口重建证据并比对整个索引。旧清单、文档、登记或文件内容变化后另开输出目录。失败记录保留，不能凭重算摘要获得签收。
 4. **判读。** `failed_modules`、`failed_reports` 和 `gaps` 定位失败或缺失。跳过测试、无回执、数学结论与预期不符均不能得到 `observed`。即使全部符合，`acceptance` 仍为 `open`，九格分数留空。完整回归、独立复核、适用范围审查和 M1 签收另列。
 
