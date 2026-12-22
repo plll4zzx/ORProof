@@ -1,0 +1,31 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "recurrence",
+    "states": ["ready", "worn"],
+    "initial": "ready",
+    "direction": "minimize",
+    "recovery": "actions",
+    "stages": [
+      [
+        {"state": "ready", "action": "run", "next": "worn", "reward": 0},
+        {"state": "ready", "action": "service", "next": "ready", "reward": 1},
+        {"state": "worn", "action": "repair", "next": "ready", "reward": 5},
+        {"state": "worn", "action": "run", "next": "worn", "reward": 4}
+      ],
+      [
+        {"state": "ready", "action": "run", "next": "worn", "reward": 0},
+        {"state": "ready", "action": "service", "next": "ready", "reward": 2},
+        {"state": "worn", "action": "repair", "next": "ready", "reward": {"rat": [3, 2]}},
+        {"state": "worn", "action": "run", "next": "worn", "reward": 2}
+      ],
+      [
+        {"state": "ready", "action": "run", "next": "worn", "reward": 0},
+        {"state": "ready", "action": "service", "next": "ready", "reward": 2},
+        {"state": "worn", "action": "repair", "next": "ready", "reward": {"rat": [5, 3]}},
+        {"state": "worn", "action": "run", "next": "worn", "reward": 5}
+      ]
+    ],
+    "terminal": {"ready": {"rat": [-1, 3]}, "worn": {"rat": [3, 2]}}
+  }
+}

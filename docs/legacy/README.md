@@ -1344,9 +1344,18 @@ python -B -m unittest tests.test_polynomial tests.mathlib_polynomial tests.test_
 
 ## 135. 核验有限历史上的策略
 
-[有限历史策略清单](../../checks/p7.lock.json)保护 979 项。相对[实区间多项式清单](../../tests/p7/p7-real-bounds.lock.json)将[情景划分与核价](../../core/analysis/scopes.py)分离，新增[策略表](../../core/analysis/histories.py)、[Lean 定理](../../formal/ORProof/Histories.lean)、[核验器](../../formal/histories.py)、[重放入口](../../frontends/histories.py)、[采购问题](../../examples/scopes/two-stage.json)、[候选](../../examples/scopes/two-stage-candidate.json)和[测试](../../tests/test_histories.py)。按[命令指南](../guides/commands.md#2622-核验有限历史上的策略)重放。本机两阶段采购的指定候选与自动求解报告摘要分别为 `5ebade91d9aa392f049dd72df49d6063ff35d14a7bc45262560629c5dd2f2602` 和 `b5b0c32243c638dd29e494be50ce2f3d6c0cdaaa000d477a770f9b1430c25e99`。
+[有限历史策略清单](../../tests/p7/p7-history-policies.lock.json)保护 979 项。相对[实区间多项式清单](../../tests/p7/p7-real-bounds.lock.json)将[情景划分与核价](../../core/analysis/scopes.py)分离，新增[策略表](../../core/analysis/histories.py)、[Lean 定理](../../formal/ORProof/Histories.lean)、[核验器](../../formal/histories.py)、[重放入口](../../frontends/histories.py)、[采购问题](../../examples/scopes/two-stage.json)、[候选](../../examples/scopes/two-stage-candidate.json)和[测试](../../tests/test_histories.py)。按[命令指南](../guides/commands.md#2622-核验有限历史上的策略)重放。本机两阶段采购的指定候选与自动求解报告摘要分别为 `5ebade91d9aa392f049dd72df49d6063ff35d14a7bc45262560629c5dd2f2602` 和 `b5b0c32243c638dd29e494be50ce2f3d6c0cdaaa000d477a770f9b1430c25e99`。
 
 ```powershell
 python -B -m checks.freeze --expect 564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3
 python -B -m unittest tests.test_histories tests.test_scopes tests.test_polynomial tests.test_information tests.test_recourse tests.test_semantics tests.test_m2 tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_modeling_review checks.test_frozen_terms
+```
+
+## 136. 核验有限阶段的递推
+
+[有限阶段递推清单](../../checks/p7.lock.json)保护 987 项。相对[有限历史策略清单](../../tests/p7/p7-history-policies.lock.json)拆分了[模型校验与逆推](../../core/analysis/scopes.py)，让[历史策略入口](../../frontends/histories.py)和[阶段递推入口](../../frontends/bellman.py)共用[报告绑定与重放](../../frontends/scope_proof.py)。新增[策略表](../../core/analysis/bellman.py)、[通用定理](../../formal/ORProof/Bellman.lean)、[核验器](../../formal/bellman.py)、[维护模型](../../examples/scopes/maintenance.json)、[指定候选](../../examples/scopes/maintenance-candidate.json)及[回归测试](../../tests/test_bellman.py)。按[命令指南](../guides/commands.md#2623-核验有限阶段的递推)重放。本机维护例指定候选和自动求解报告的摘要分别为 `adb5661cef84780b16da08350cf32fdd8b1cd4b783ef8068fa0747d1f854abfb` 和 `e51cfb4ba3caba0e22f60d2745c667760741b44b954a1e48fd321880712cf22c`。
+
+```powershell
+python -B -m checks.freeze --expect 22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21
+python -B -m unittest tests.test_bellman tests.test_histories tests.test_scopes tests.test_knapsack_proof tests.test_dynamic_keys tests.test_loop_frames tests.test_loop_kernel tests.test_m2 tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_modeling_review checks.test_frozen_terms
 ```

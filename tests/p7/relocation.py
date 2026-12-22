@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
+CURRENT = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
+HISTORY_POLICIES_PIN = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
 REAL_BOUNDS_PIN = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
 DESCENT_PIN = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
 QUEUE_WORK_PIN = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
@@ -202,7 +203,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "061505bce9f7ae549e7e5b56989432200e1df8c5399e8387f5d24d61cc12eaa7"
+    "a2b3d01613296dd495f3342109ae483a6af56ccd36dba2c1ab52a6a88234abfc"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2875,8 +2876,40 @@ HISTORY_POLICIES_EDITS = {
 }
 
 
-def real_bounds_inventory(files):
+BELLMAN_SOURCES = {
+    "core/analysis/bellman.py": "7aa3d0d980878dbd146074e4e6673ed6f2208c80a79ae97ecc0ecb8db36ad161",
+    "examples/scopes/maintenance-candidate.json": "21e42adc0ec392938ecb74a9c9880056d3d25dad74ef46ee921791df326b393d",
+    "examples/scopes/maintenance.json": "48ced7051d23a995fa91c6ab153cdabfa8ec77b40f97aeaca687a97ad77a2c97",
+    "formal/ORProof/Bellman.lean": "f05f30f2259bc55e6faa35aa6b0df21c9a32eea4c26d91449974a4501b2ac16e",
+    "formal/bellman.py": "55b5d2011afd1d15b30bff01dbe13a8f7b8098161dc7c48699b3fccda90fb8fb",
+    "frontends/bellman.py": "02e2e72f88b94de096a8ae57b7463f972fb868c27edfaace3da6e2dde0eb4872",
+    "frontends/scope_proof.py": "a5fc7457d0fc8172dc20bcdb675c32435a6711e4e789eb91632bc6e91509ef35",
+    "tests/test_bellman.py": "264addf2f02be5f96d4d2eba2a49f7faf0994570ca3e891d7d6f8dbfd5945ac1"
+}
+BELLMAN_EDITS = {
+    "core/analysis/scopes.py": [
+        "7a3a1cefeb2d2bc86c93455fe8e3ebcaa3fc690d2e750d142e30be45b23bf32a",
+        "89776bf6d8719ce8e85578366939962e398ab04cc9882615755b9871176c7d70"
+    ],
+    "frontends/histories.py": [
+        "420632accdfebf0f38fc3e20655429d1bd57d611b9c75a013db9c73911b6077d",
+        "a80359bae09be29819061efa95746ba8ed13f259cb3fcfbf0194ef127d2ab7b7"
+    ]
+}
+
+
+def history_policies_inventory(files):
     previous = dict(files)
+    for name, expected in BELLMAN_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/bellman/"+name, "missing or changed bellman source")
+    for name, (old, current) in BELLMAN_EDITS.items():
+        require(previous.get(name) == current, "/bellman/"+name, "unreviewed bellman change")
+        previous[name] = old
+    return previous
+
+
+def real_bounds_inventory(files):
+    previous = history_policies_inventory(files)
     for name, expected in HISTORY_POLICIES_SOURCES.items():
         require(previous.pop(name, None) == expected, "/history_policies/"+name, "missing or changed history_policies source")
     for name, (old, current) in HISTORY_POLICIES_EDITS.items():

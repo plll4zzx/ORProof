@@ -1,0 +1,4 @@
+{
+  "actions": ["service", "run", "repair"],
+  "value": {"rat": [7, 3]}
+}

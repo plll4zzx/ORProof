@@ -239,55 +239,85 @@ def _histories(spec, candidate):
                     "general_distribution_or_adversary", "formal_policy_proof"]
 
 
-def _recurrence(spec, candidate):
+@dataclass(frozen=True)
+class StageDomain:
+    states: list
+    initial: str
+    minimize: bool
+    stages: list
+    terminal: dict
+
+    def backward(self):
+        choose = min if self.minimize else max
+        tables, policies = [self.terminal], []
+        for layer in reversed(self.stages):
+            current, policy = {}, {}
+            for s, edges in layer.items():
+                scores = {a: gain + tables[-1][v] for a, (gain, v) in edges.items()}
+                action = choose(scores, key=scores.get)
+                current[s], policy[s] = scores[action], action
+            tables.append(current)
+            policies.append(policy)
+        return tables[::-1], policies[::-1]
+
+    def walk(self, select):
+        state, total, path = self.initial, Fraction(0), []
+        for i, stage in enumerate(self.stages):
+            action = select(i, state)
+            need(type(action) is str and action in stage[state], f"/candidate/actions/{i}",
+                 "allowed action at recovered state", action, "E_RECOVERY")
+            gain, dest = stage[state][action]
+            path.append((state, action, dest, gain))
+            state = dest
+            total += gain
+        return path, total + self.terminal[state]
+
+    def submission(self, candidate, optimum):
+        fields(candidate, "/candidate", ("actions", "value"))
+        actions = candidate["actions"]
+        need(type(actions) is list and len(actions) == len(self.stages), "/candidate/actions",
+             "one action per stage", "mismatch", "E_RECOVERY")
+        path, reward = self.walk(lambda i, _: actions[i])
+        need(reward == scalar("Rat", candidate["value"], "/candidate/value") == optimum,
+             "/candidate/value", "recovered value equals optimum", canonical(reward), "E_RECOVERY")
+        return path
+
+
+def stage_domain(spec):
+    """Parse the available transitions without computing any cost-to-go."""
     fields(spec, "/model", ("kind", "states", "initial", "stages", "terminal", "direction", "recovery"))
     names = labels(array(spec["states"], "/model/states"), "/model/states")
     stages = array(spec["stages"], "/model/stages", 128)
     initial = spec["initial"]
     need(initial in names, "/model/initial", "declared state", initial)
     need(spec["recovery"] == "actions", "/model/recovery", "actions", spec["recovery"])
-    choose = min if direction(spec["direction"], "/model/direction") == "minimize" else max
+    minimize = direction(spec["direction"], "/model/direction") == "minimize"
     fields(spec["terminal"], "/model/terminal", names)
-    last = {s: scalar("Rat", v, "/model/terminal/"+s) for s, v in spec["terminal"].items()}
-    tables = [last]
+    terminal = {s: scalar("Rat", v, "/model/terminal/"+s) for s, v in spec["terminal"].items()}
     transitions = []
-    # Every edge crosses exactly one stage. No action can read its own updated layer.
-    for i in reversed(range(len(stages))):
+    for i, stage in enumerate(stages):
         loc = f"/model/stages/{i}"
         available = {s: {} for s in names}
-        for j, edge in enumerate(array(stages[i], loc, 4096)):
+        for j, edge in enumerate(array(stage, loc, 4096)):
             here = loc+f"/{j}"
             fields(edge, here, ("state", "action", "next", "reward"))
             a, u, v = edge["action"], edge["state"], edge["next"]
             need(u in names and v in names, here, "declared endpoints", [u, v])
             need(type(a) is str and a.isidentifier() and a not in available[u], here, "unique action", a)
-            gain = scalar("Rat", edge["reward"], here+"/reward")
-            available[u][a] = (gain + last[v], v, gain)
+            available[u][a] = (scalar("Rat", edge["reward"], here+"/reward"), v)
         need(all(available.values()), loc, "at least one action per state", "missing", "E_COVERAGE")
-        last = {s: choose(v[0] for v in choices.values()) for s, choices in available.items()}
-        tables.append(last)
         transitions.append(available)
-    state, trace = initial, []
-    for stage in reversed(transitions):
-        action = choose(stage[state], key=lambda k: stage[state][k][0])
-        trace.append(action)
-        state = stage[state][action][1]
+    return StageDomain(names, initial, minimize, transitions, terminal)
+
+
+def _recurrence(spec, candidate):
+    domain = stage_domain(spec)
+    tables, policies = domain.backward()
+    path, optimum = domain.walk(lambda i, s: policies[i][s])
     if candidate is not None:
-        fields(candidate, "/candidate", ("actions", "value"))
-        actions = candidate["actions"]
-        need(type(actions) is list and len(actions) == len(stages), "/candidate/actions",
-             "one action per stage", "mismatch", "E_RECOVERY")
-        state, reward = initial, Fraction(0)
-        for i, (stage, action) in enumerate(zip(reversed(transitions), actions)):
-            need(type(action) is str and action in stage[state], f"/candidate/actions/{i}",
-                 "allowed action at recovered state", action, "E_RECOVERY")
-            _, state, gain = stage[state][action]
-            reward += gain
-        reward += tables[0][state]
-        need(reward == scalar("Rat", candidate["value"], "/candidate/value") == last[initial],
-             "/candidate/value", "recovered value equals optimum", canonical(reward), "E_RECOVERY")
-    return dict(value=canonical(last[initial]), actions=trace, states=names,
-                tables=[{k: canonical(v) for k, v in layer.items()} for layer in reversed(tables)],
+        domain.submission(candidate, optimum)
+    return dict(value=canonical(optimum), actions=[a for _, a, _, _ in path], states=domain.states,
+                tables=[{k: canonical(v) for k, v in layer.items()} for layer in tables],
                 candidate="checked" if candidate is not None else "absent"), [
                     "state_sufficiency_for_original_problem", "formal_recurrence"]
 
