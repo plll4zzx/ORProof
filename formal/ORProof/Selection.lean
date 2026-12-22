@@ -214,4 +214,46 @@ theorem observed {code table} (eq : Equivalent code table)
   subst g
   exact ⟨z,empty,best,hz,hg,same,cell⟩
 
+/-- Discharge an observed search using only its own completeness and trace.
+    No competing algorithm is needed to identify the terminating state. -/
+theorem observedSearch {code} (search : Drains code) {es : Queue.Trace} {t : Queue.State}
+    (labels : Exact (model n W w v) es)
+    (ran : Queue.run code (8 * 3^n + 5) (Queue.initial ((model n W w v).annotate (box n)) 0) es = some t)
+    (stop : t.stopped ≠ none) :
+    ∃ z, t.best = some (encode n z, -value v n z) ∧ Optimal w v n W z := by
+  have well : Well (box n) := by
+    intro p hp
+    rw [(List.mem_replicate.mp hp).2]
+    decide
+  obtain ⟨_,s,_,_,_,_,_,_,_,solved,complete⟩ :=
+    search (model n W w v) (box n) (8 * 3^n + 5) well (by simp [cube])
+  have eq := ((complete es t labels ran).2 stop).2
+  exact eq.symm ▸ recover s solved
+
+theorem encodeAnswer (n : Nat) (x : Vec) :
+    ((List.range n).map x).map Int.ofNat = encode n x := by
+  apply List.ext_getElem (by simp [encode])
+  intro i hi hj
+  simp [encode]
+
+/-- A finite answer identifies only a prefix. Do not require equality of
+    arbitrary values beyond the last coordinate. -/
+theorem restore (h : Optimal w v n W x) (out : encode n x = xs) :
+    Optimal w v n W (decode xs) := by
+  subst xs
+  have coordEq (i : Nat) (hi : i < n) : decode (encode n x) i = x i := by
+    simp [decode,encode,List.getElem?_eq_getElem,hi]
+  have totals (j : Nat) (hj : j ≤ n) :
+      Knapsack.weight w j (decode (encode n x)) = Knapsack.weight w j x ∧
+      value v j (decode (encode n x)) = value v j x := by
+    induction j with
+    | zero => exact ⟨rfl, rfl⟩
+    | succ j ih =>
+      obtain ⟨a,b⟩ := ih (by omega)
+      unfold Knapsack.weight value at *
+      simp only [sumN, sumI, a, b, coordEq j (by omega), and_self]
+  obtain ⟨mass,profit⟩ := totals n (Nat.le_refl n)
+  exact ⟨⟨fun i hi => (coordEq i hi).symm ▸ h.1.1 i hi, by rw [mass]; exact h.1.2⟩,
+    fun y hy => by rw [profit]; exact h.2 y hy⟩
+
 end ORProof.Selection

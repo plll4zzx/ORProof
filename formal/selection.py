@@ -1,16 +1,38 @@
 """Join an ordered decision search and a monitored table on the same binary domain."""
 from core.revision import require
-from formal import enclosure, queue_proof as queue, table_work
+from formal import enclosure, family_graph, queue_proof as queue, table_work
 from formal.expected import Expectations, literal
 from library import pack_trace
 
 LIBRARY = ["ORProof.Queue.Policy."+n for n in ("drain","uniqueExit","extend")] + [
     "ORProof.Selection."+n for n in ("inside","dot","mass","agrees","forward","backward",
-                                      "exhaust","cube","recover","compare","observed")] + [
+                                      "exhaust","cube","recover","compare","observed",
+                                      "observedSearch","encodeAnswer","restore")] + [
     "ORProof.QueueSource.Stmt.length", "ORProof.QueueSource.decisionCode"]
 
+ROOTS = ("searchRecovery", "tableRecovery", "sourcePair", "sourceResult")
 
-def source_links(expected, documents, search_source, n, cap, value):
+
+def recovery_dependencies(names, log):
+    """Project Lean's dependency closure onto the audited declarations.
+    A joined proof cannot substitute for either independent restoration."""
+    roots = family_graph.read_closures(names, ROOTS, log)
+    search, table = (set(roots[k]) for k in ROOTS[:2])
+    common = {"dataLink", "decisionMeaning", "ORProof.Selection.restore"}
+    left = {"checkedRun", "exactLabels", "searchProgram", "allBoxes", "ORProof.Selection.observedSearch"}
+    right = {"Observed.checked", "Observed.exactTrace", "FromText.link", "Extracted.optimal",
+             "ORProof.Selection.encodeAnswer"}
+    joint = {"compared", "allInputs", "ORProof.Selection.compare", "ORProof.Selection.observed", *ROOTS}
+    require(common <= search & table and left <= search and right <= table
+            and not (search & (right | joint) or table & (left | joint))
+            and {"allInputs","searchProgram","FromText.link"} <= set(roots["sourcePair"])
+            and {"compared","allInputs","decisionMeaning"} <= set(roots["sourceResult"]),
+            "E_EVIDENCE","/recovery","separate execution and answer proofs","missing or crossed")
+    return dict(roots=roots, shared=sorted(search & table), search_only=sorted(search-table),
+                table_only=sorted(table-search), scope="audited_declarations")
+
+
+def source_links(expected, documents, search_source, n, cap, value, bits, point):
     model, contract, instance = (literal(documents[k]) for k in ("problem","contract","instance"))
     keys = literal('[["capacity","n","v","w"],["x"]]')
     definitions = [
@@ -27,14 +49,17 @@ def source_links(expected, documents, search_source, n, cap, value):
     def claim(name, statement, proof):
         expected.theorem(name,statement)
         names.append(name)
+        if name in ROOTS:
+            lines.append(f"def goal_{name} : Prop := {statement}")
         lines.append(f"theorem {name} : {statement} := {proof}")
 
     claim("searchRaw","QueueSource.read searchText = some rawCode","by rfl")
     claim("searchProgram","QueueSource.interpret searchText = some program",
           "by rw [QueueSource.decisionCode searchRaw]; rfl")
-    claim("dataLink",f"""submittedData = [[{cap}], [{n}],
+    inputs = f"""submittedData = [[{cap}], [{n}],
     List.ofFn (fun i : Fin {n} => Observed.values i.val),
-    List.ofFn (fun i : Fin {n} => Int.ofNat (Observed.weights i.val))]""","by decide +kernel")
+    List.ofFn (fun i : Fin {n} => Int.ofNat (Observed.weights i.val))]"""
+    claim("dataLink",inputs,"by decide +kernel")
     meaning = """∀ (n W : Nat) (w : Indexed.Vec) (v : Knapsack.Values) (x : Indexed.Vec),
     ((requested W n v w x).1 ↔ Knapsack.feasible w n W x) ∧
     (requested W n v w x).2.1 = Knapsack.value v n x ∧
@@ -53,6 +78,32 @@ def source_links(expected, documents, search_source, n, cap, value):
     Selection.Equivalent code p ∧ ({meaning})""",
           "⟨_, _, searchProgram, FromText.link, allInputs, decisionMeaning⟩")
     req = f"requested {cap} {n} Observed.values Observed.weights"
+
+    def recovered(answer):
+        decision = f"{req} (Selection.decode {answer})"
+        return f"({decision}).2.2 ∧ ({decision}).2.1 = ({value} : Int)"
+
+    spec = f"decisionMeaning {n} {cap} Observed.weights Observed.values"
+    claim("searchRecovery",f"""QueueSource.interpret searchText = some program ∧
+    {inputs} ∧ target.best = some ({bits}, -({value} : Int)) ∧ {recovered(bits)}""",f"""by
+  obtain ⟨labels,ran⟩ := observedQueue
+  obtain ⟨z,best,opt⟩ := Selection.observedSearch allBoxes labels ran (by decide +kernel)
+  have output : target.best = some ({bits}, -({value} : Int)) := by decide +kernel
+  have equal := congrArg Prod.fst (Option.some.inj (best.symm.trans output))
+  have ok := Selection.restore opt (xs := {bits}) equal
+  exact ⟨searchProgram,dataLink,output,({spec} _).2.2.mpr ok,by decide +kernel⟩""")
+    claim("tableRecovery",f"""TableSource.interpret FromText.submitted FromText.names = some Extracted.program ∧
+    {inputs} ∧ (∃ f, Extracted.program {n} {cap} Observed.weights Observed.values {{}} = some f ∧
+      Observed.solution f = {point} ∧ Observed.trace.run {{}} [] = some (f, Observed.events.reverse)) ∧
+    {recovered(point)}""",f"""by
+  obtain ⟨link,f,exec,out,log,feasible,upper⟩ := Observed.checked
+  have output : Observed.solution f = {point} := out
+  have equal : Selection.encode {n} f.answer = {point} := by
+    rw [← Selection.encodeAnswer]
+    exact congrArg (List.map Int.ofNat) output
+  have ok := Selection.restore (x := f.answer) (w := Observed.weights) (v := Observed.values)
+    (W := {cap}) ⟨feasible,upper⟩ equal
+  exact ⟨link,dataLink,⟨f,exec,output,log⟩,({spec} _).2.2.mpr ok,by decide +kernel⟩""")
     claim("sourceResult",f"""∃ z f,
     target.best = some (Selection.encode {n} z, -Knapsack.value Observed.values {n} z) ∧
     Extracted.program {n} {cap} Observed.weights Observed.values {{}} = some f ∧
@@ -88,7 +139,7 @@ def generate(search, branch, table, dynamic, source, data, search_source):
     names += ["rootRank","progressCount"]
     queue.work_theorems(lines,names,info["region_work"])
     value = -info["normalized_lower"]
-    bits = info["incumbent"]["x"]
+    bits = branch["output"]["point"]["x"]
     reported = f"""target.best = some ({bits}, -({value} : Int)) ∧
     Queue.lower target.queue target.best = some (-({value} : Int)) ∧
     Observed.observedAnswer = {point}"""
@@ -136,19 +187,22 @@ theorem sharedBox : seed.box = Selection.box {n} := rfl
 theorem exactLabels : batch.all (fun r => decide (intervalModel.annotate r.box = r)) = true :=
   by decide +kernel
 theorem reported : {reported} := by decide +kernel
-theorem compared : {compared} := by
+theorem observedQueue :
+    Exact (Selection.model {n} {cap} Observed.weights Observed.values) steps ∧
+    Queue.run program (8 * 3^{n} + 5)
+      (initial ((Selection.model {n} {cap} Observed.weights Observed.values).annotate (Selection.box {n})) 0)
+      steps = some target := by
   have labels := List.all_eq_true.mp exactLabels
   have root : intervalModel.annotate seed.box = seed := of_decide_eq_true (labels seed (by simp [batch]))
   rw [sharedModel, sharedBox] at root
   have exactRows : Exact (Selection.model {n} {cap} Observed.weights Observed.values) steps := by
     rw [← sharedModel]
     exact fun r hr => (of_decide_eq_true (labels r (List.mem_cons_of_mem _ hr))).symm
+  rw [root]
+  exact ⟨exactRows,checkedRun⟩
+theorem compared : {compared} := by
+  obtain ⟨exactRows,ran⟩ := observedQueue
   obtain ⟨_,f,exec,out,log,_⟩ := Observed.checked
-  have ran : Queue.run program (8 * 3^{n} + 5)
-      (initial ((Selection.model {n} {cap} Observed.weights Observed.values).annotate (Selection.box {n})) 0)
-      steps = some target := by
-    rw [root]
-    exact checkedRun
   obtain ⟨z,empty,best,legal,upper,same,cell⟩ :=
     Selection.observed allInputs exactRows ran (by decide +kernel) exec
   refine ⟨z,f,exec,out,log,empty,best,legal,upper,same,cell,?_⟩
@@ -157,16 +211,18 @@ theorem compared : {compared} := by
   omega
 """)
     names += ["submittedPolicy", "decisionPolicy", "allBoxes", "allInputs", "tableSource",
-              "sharedModel", "sharedBox", "exactLabels", "reported", "compared"]
-    links, extra = source_links(expected,dict(search.documents),search_source,n,cap,value)
+              "sharedModel", "sharedBox", "exactLabels", "reported", "observedQueue", "compared"]
+    links, extra = source_links(expected,dict(search.documents),search_source,n,cap,value,bits,point)
     lines.extend(links)
     names.extend(extra)
     checks = "".join(f"run_cmd ORProof.audit `{k}\n" for k in names+LIBRARY)
     code = ("import ORProof.TableWork\nimport ORProof.Selection\nimport ORProof.QueueWork\n"
-            "import ORProof.QueueSource\nimport ORProof.FamilySource\n"
+            "import ORProof.QueueSource\nimport ORProof.FamilySource\nimport ORProof.FamilyAudit\n"
             +prefix+"\n"+work_proof+"\n"+"\n".join(lines)+checks)
     expected.library.update(set(trace_names+names+LIBRARY)-set(expected.goals))
     code,audits = expected.attach(code,trace_names+names+LIBRARY)
+    audited = "[" + ",".join("`"+name for name in audits) + "]"
+    code += "".join(f"run_cmd ORProof.familyAudit `goal_{k} `{k} {audited}\n" for k in ROOTS)
     info["preservation"] = dict(scope="decision_queue", transitions=len(ledger.events),
                                 initial_rank=ledger.root.rank, annotations=ledger.nodes,
                                 labels="lean_interval_model", totality="proved")

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
+CURRENT = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
+QUEUE_SOURCE_PIN = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
 REPLAY_TESTS_PIN = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
 ARRAY_FACTS_PIN = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
 LOCAL_RANGES_PIN = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
@@ -228,7 +229,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4044f29cbb6222a6218a686777f87d11e28d62601acd366422ca77cef6f53c46"
+    "1d0c6df807fb734abc221d4a1bdd07755724be527f1190621cc71b8da82845f7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3199,6 +3200,46 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+REPLACEMENT_EDITS = {
+    "checks/m2_ledger.json": [
+        "81134c716496e56705d2cb1619f0ac9fbd66f6b35348a7802aeabe4e6a4f65c2",
+        "a799fc5e3ba2df334eee7bdfd8371ab3161e2482cc2023ee84870c4936d26927"
+    ],
+    "formal/ORProof/Selection.lean": [
+        "765c1245df7b9610dc0a25916f819705b842281ba18b8d56ec3fb4691215cf5d",
+        "9cdc59e3256bd6d5f188c11139c60c57200ae087835b9242d28ad6ff36544d37"
+    ],
+    "formal/changes.py": [
+        "97c2a00b2021637612027025d497974cbc7075c0fd9996820ba539b92b961f13",
+        "fc06a44eca5d8d402cf90965ee00049ee2863f229f995f69ff930ed734e11e2c"
+    ],
+    "formal/family_graph.py": [
+        "836a4fb6fbaab0d5353b85c86948a2a647e7227d4a63c5ad1a38b81a49326cf9",
+        "519e0058977670cb40bd522f9217488b7d4d375d6515453dd6d88e21cafc9669"
+    ],
+    "formal/selection.py": [
+        "31613614a8ac60e0c9319ed658c6b970f864d0e6e9bb043500fa126e5b90ea8c",
+        "564c11cee3c730ac60d33a533b3979c90c61276f0014487312455aeb6a3d1895"
+    ],
+    "frontends/exact_comparison.py": [
+        "d4fc6dc7e55b77ea2c130141e2860dc8a4a473e52b5a3291145c9845a5bbfba4",
+        "8298d0a2039ab97191ece7996f0c1d27e181fae1b78d6ad9f4a4ab7a05b3dd6b"
+    ],
+    "tests/test_exact_comparison.py": [
+        "dd7f8b99853e4fafc73d73e32ba465f71720ea598258e268fcc2d60bd2fdb447",
+        "245c0858825570d8dec508b3ac7598d27cc8d17f59b2facb475d8c6f0d9e1180"
+    ]
+}
+
+
+def queue_source_inventory(files):
+    previous = dict(files)
+    for name, (old, current) in REPLACEMENT_EDITS.items():
+        require(previous.get(name) == current, "/replacement/"+name, "unreviewed source correspondence")
+        previous[name] = old
+    return previous
+
+
 QUEUE_SOURCE_SOURCES = {
     "formal/ORProof/QueueSource.lean": "b1992b31e5754f47d365b2c536a94176c6b994303922f220aeb0fcf4148a0933"
 }
@@ -3227,7 +3268,7 @@ QUEUE_SOURCE_EDITS = {
 
 
 def replay_tests_inventory(files):
-    previous = dict(files)
+    previous = queue_source_inventory(files)
     for name, current in QUEUE_SOURCE_SOURCES.items():
         require(previous.pop(name, None) == current, "/queue_source/"+name, "missing or changed queue source")
     for name, (old, current) in QUEUE_SOURCE_EDITS.items():

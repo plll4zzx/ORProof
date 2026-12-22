@@ -154,16 +154,24 @@ def generate(bundle, current, execution):
 def dependencies(profile, log):
     names = profile["declarations"]
     expected = {profile["namespace"]+"."+k for k in roots(profile)}
+    return read_closures(names,expected,log)
+
+
+def read_closures(names, expected, log):
+    """Read one canonical dependency list per root from a successful audit."""
+    require(kernel.valid_declarations(names) and expected and set(expected) <= set(names),
+            "E_EVIDENCE", "/closure", "audited roots", "missing")
     closures = {}
     for line in log.splitlines():
-        if not line.startswith("ORPROOF_CLOSURE "):
+        if not line.lstrip().startswith("ORPROOF_CLOSURE"):
             continue
-        _, key, raw = line.split(" ", 2)
+        tag, _, rest = line.partition(" ")
+        key, sep, raw = rest.partition(" ")
         used = raw.split(",") if raw else []
-        require(key in expected and key not in closures and key not in used and
+        require(tag == "ORPROOF_CLOSURE" and sep and key in expected and key not in closures and key not in used and
                 used == [n for n in names if n in used], "E_EVIDENCE", "/closure", "audited names", key)
         closures[key] = used
-    require(closures.keys() == expected, "E_EVIDENCE", "/closure", "complete dependency lists", "missing")
+    require(closures.keys() == set(expected), "E_EVIDENCE", "/closure", "complete dependency lists", "missing")
     return closures
 
 

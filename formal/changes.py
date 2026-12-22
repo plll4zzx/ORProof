@@ -131,7 +131,7 @@ def choice(row):
     return row["paths"][row["selected"]]
 
 
-def compare(left,right):
+def compare_obligations(left,right):
     a,b = left["compiled"],right["compiled"]
     for field in ("problem_ref","instance_ref","contract_ref","analysis_ref","reference_ref",
                   "actions","scope","units","direction","transform_refs","semantics"):
@@ -158,12 +158,64 @@ def compare(left,right):
         check(same_task and all(same(before[site][k],after[site][k]) for k in
               ("proposition","uses","key","axioms","theorem","kind","strides")),
               "/reuse", "identical approved implications within the same task")
-    x,y = choice(left),choice(right)
-    diff = {k:y["cost"]["total"][k]-v for k,v in x["cost"]["total"].items()}
     return dict(change="revision" if same_task else "replacement",
                 obligations=dict(retired=sorted(old-new), introduced=sorted(new-old), retained=sorted(old&new)),
                 dependencies=compare_graphs(a["dependencies"],b["dependencies"]), local=local,
-                selected_cost_delta=diff, same_selected_module=bool(x["proof"] and y["proof"]
-                    and x["proof"]["module"]==y["proof"]["module"]),
-                same_selected_point=bool(x["proof"] and y["proof"] and same(x["proof"]["point"],y["proof"]["point"])),
                 contract=a["contract_ref"], actions=a["actions"], scope=a["scope"])
+
+
+def compare(left,right):
+    edge = compare_obligations(left,right)
+    x,y = choice(left),choice(right)
+    diff = {k:y["cost"]["total"][k]-v for k,v in x["cost"]["total"].items()}
+    return dict(edge,selected_cost_delta=diff, same_selected_module=bool(x["proof"] and y["proof"]
+                and x["proof"]["module"]==y["proof"]["module"]),
+                same_selected_point=bool(x["proof"] and y["proof"] and same(x["proof"]["point"],y["proof"]["point"])))
+
+
+def local_work(index, local, work):
+    """Account for failed batches too. Distinguish an audited implication
+    from a proof of the complete obligation it was generated from."""
+    sites = [g["site"] for g in local["goals"]]
+    check(work["revision"] == local["revision"] == index["revision_ref"] and
+          local["subject"] == index["subject_ref"] and len(set(sites)) == len(sites)
+          and not work["reused"] and sites == work["rechecked"], "/work", "fresh local obligations")
+    modules = work["modules"]
+    check(all(m["status"] != "reused" for m in modules), "/work", "fresh module audits")
+    accepted = {name for m in modules if m["status"] == "accepted" for name in m["declarations"]}
+    links = {key:[] for key in index["goal_refs"]}
+    for goal in local["goals"]:
+        check(goal["obligation"] in links and
+              (goal["status"] != "proved" or goal["theorem"] in accepted),
+              "/work", "current goal and successful proof module")
+        links[goal["obligation"]].append(goal["site"])
+    for binding in local.get("frontier",{}).get("bindings",[]):
+        check(binding["obligation"] in links and binding["theorem"] in accepted,
+              "/frontier", "current conditional rule")
+    return dict(links=links, rechecked=sites, reused=work["reused"], modules=modules,
+                attempts=len(modules), rejected=sum(m["status"] != "accepted" for m in modules),
+                declaration_attempts=sum(len(m["declarations"]) for m in modules),
+                distinct_accepted=len(accepted))
+
+
+def replacement(before, after, version, *, cold):
+    """Use a shared session on first observation. Replay starts without
+    a cache and has to reproduce even the per-module attempt records."""
+    work = []
+    session = LocalSession(cold=cold,work=work)
+    env = environment(version)
+    rows = []
+    for current,index,execution in (before,after):
+        check(same(current.index(),index) and all(execution[k] == index[ref] for k,ref in
+              (("subject","subject_ref"),("task","analysis_ref"),("instance","instance_ref"),
+               ("program","program_ref"))), "/execution", "current program, subject and instance")
+        local = session.check(current,env)
+        check(len(work) == 1 and work[0]["cold"] is cold, "/work", "one local proof run")
+        verified = local_work(index,local,work.pop())
+        rows.append(dict(compiled=index,local=local,verification=verified,execution=costs(execution)))
+    edge = compare_obligations(*rows)
+    check(edge["change"] == "replacement" and not edge["obligations"]["retained"] and
+          not edge["local"]["reusable"], "/replacement", "fresh algorithm obligations")
+    for row in rows:
+        del row["compiled"]
+    return dict(edge=edge,before=rows[0],after=rows[1])

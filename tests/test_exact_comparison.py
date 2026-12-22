@@ -36,7 +36,7 @@ class ExactComparison(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.TableSource",
-                    "ORProof.QueueSource","ORProof.FamilySource",
+                    "ORProof.QueueSource","ORProof.FamilySource","ORProof.FamilyAudit",
                     "ORProof.TableWork","ORProof.QueueWork","ORProof.Audit","ORProof.Expected").check_returncode()
 
     def test_empty_signed_zero_weight_and_ties(self):
@@ -58,7 +58,8 @@ class ExactComparison(TestCase):
                 for name in ("ORProof.Selection.forward","ORProof.Selection.backward",
                              "ORProof.Selection.observed","host_allInputs","host_allBoxes","host_compared",
                              "host_searchRaw","host_searchProgram","host_decisionMeaning","host_dataLink",
-                             "host_sourcePair","host_sourceResult","tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
+                             "host_sourcePair","host_sourceResult","host_searchRecovery","host_tableRecovery",
+                             "tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
                              "ORProof.Monitor.balance","Observed.priced","host_tableFamilyWork",
                              "host_tableWorst","host_tableRunWork","host_tableTotals"):
                     self.assertIn(name,proof["axioms"])
@@ -71,6 +72,29 @@ class ExactComparison(TestCase):
                 self.assertEqual(info["normalized_lower"],-optimum)
                 self.assertEqual(proof["runtime_refinement"],"open")
                 self.assertEqual(proof["bit_complexity"],"open")
+                change = report["replacement"]
+                edge = change["edge"]
+                self.assertEqual(edge["change"],"replacement")
+                self.assertEqual(edge["obligations"]["retained"],[])
+                self.assertEqual(edge["local"]["reusable"],[])
+                for role,side,action in [("search","before","retired"),("table","after","introduced")]:
+                    index = report[role]["compiled"]
+                    self.assertEqual(edge["obligations"][action],sorted(index["goal_refs"]))
+                    run = change[side]
+                    verification = run["verification"]
+                    self.assertEqual(run["execution"]["total"],report[role]["execution"]["counts"])
+                    self.assertEqual(verification["reused"],[])
+                    self.assertEqual(verification["rechecked"],[g["site"] for g in run["local"]["goals"]])
+                    self.assertCountEqual(verification["links"],index["goal_refs"])
+                    self.assertCountEqual(verification["rechecked"],
+                                          [s for sites in verification["links"].values() for s in sites])
+                    attempts = verification["modules"]
+                    self.assertEqual(verification["declaration_attempts"],sum(len(m["declarations"]) for m in attempts))
+                    self.assertEqual(verification["rejected"],sum(m["status"]!="accepted" for m in attempts))
+                recovery = change["joint"]["recovery"]
+                self.assertIn("checkedRun",recovery["search_only"])
+                self.assertIn("Observed.checked",recovery["table_only"])
+                self.assertIn("ORProof.Selection.restore",recovery["shared"])
                 work = report["table"]["work"]
                 e = report["table"]["execution"]
                 pc = Counter(r["block"] for r in e["trace"])
@@ -178,6 +202,73 @@ run_cmd ORProof.audit `layout
                     fake["trace"].pop()
                 table_work.summary(data,fake)
 
+    def test_wrong_pruning_with_and_without_a_visible_error(self):
+        changes = (("q_prunable","q_prunable or q_found"),)
+        args = example([1],[2],1,search=changes)
+        self.assertEqual(cli.observe(args[0])["output"]["point"],cli.observe(args[1])["output"]["point"])
+        with self.assertRaisesRegex(Diagnostic,"E_CAPABILITY"):
+            cli.prove(*args)
+        with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+            cli.prove(*example([1,1],[1,2],1,search=changes))
+
+    def test_recovery_must_not_use_the_other_algorithm(self):
+        a,b,src,raw = example([1],[2],1)
+        code,names,_,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance),raw)
+        marker = "  obtain ⟨labels,ran⟩ := observedQueue"
+        self.assertEqual(code.count(marker),1)
+        crossed = code.replace(marker,"  obtain ⟨_,_,_,_,_,_⟩ := Observed.checked\n"+marker)
+        status,_,log = kernel.audited_module(kernel.ROOT,crossed,names)
+        self.assertEqual(status,"accepted",log)
+        self.assertIn("Observed.checked",next(line for line in log.splitlines()
+                      if line.startswith("ORPROOF_CLOSURE searchRecovery ")))
+        with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+            selection.recovery_dependencies(names,log)
+
+    def test_equal_profit_does_not_authorize_a_different_recovered_point(self):
+        a,b,src,raw = example([1,1],[1,1],1,search=(("q_first","q_last"),))
+        left,right = cli.observe(a),cli.observe(b)
+        self.assertEqual(left["output"]["point"]["x"],[0,1])
+        self.assertEqual(right["output"]["point"]["x"],[1,0])
+        code,names,_,_ = selection.generate(a,left,b,right,src,cli._model(a.instance),raw)
+        # Swap answers in the generated goals AND the host copies, leaving
+        # the actual trace and the optimal value unchanged.
+        for old,new in [("[0, 1]","[1, 0]"),("[1, 0]","[0, 1]")]:
+            with self.subTest(answer=old):
+                edited = code.replace("Selection.decode "+old,"Selection.decode "+new)
+                self.assertNotEqual(code,edited)
+                status,_,log = kernel.audited_module(kernel.ROOT,edited,names)
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("type mismatch",log)
+
+    def test_cold_replacement_rechecks_every_local_claim(self):
+        a,b,_,_ = example([2],[3],4)
+        left,right = [(current,current.index(),cli.observe(current)) for current in (a,b)]
+        version = kernel.build(kernel.ROOT)
+        shared = cli.changes.replacement(left,right,version,cold=False)
+        cold = cli.changes.replacement(left,right,version,cold=True)
+        self.assertEqual(identity("replacement",shared),identity("replacement",cold))
+        local = cold["after"]["local"]
+        verification = cold["after"]["verification"]
+        self.assertGreater(verification["rejected"],0)
+        self.assertGreater(verification["declaration_attempts"],verification["distinct_accepted"])
+        for fault in ("borrowed","reused","missing","failed","foreign"):
+            with self.subTest(fault=fault):
+                work = deepcopy(dict(verification,revision=b.id))
+                proof = deepcopy(local)
+                if fault == "borrowed":
+                    proof["goals"][0]["obligation"] = left[1]["goal_refs"][0]
+                elif fault == "reused":
+                    work["reused"].append(work["rechecked"].pop())
+                elif fault == "missing":
+                    work["rechecked"].pop()
+                elif fault == "failed":
+                    for m in work["modules"]:
+                        m["status"] = "open"
+                else:
+                    work["revision"] = a.id
+                with self.assertRaisesRegex(Diagnostic,"E_COMPARISON"):
+                    cli.changes.local_work(right[1],proof,work)
+
     def test_wrong_unreached_recurrence(self):
         args = ([2],[7],1)
         _,old,_,_ = example(*args)
@@ -225,9 +316,10 @@ run_cmd ORProof.audit `layout
     def test_replay_must_rebuild_even_with_a_fresh_digest(self):
         with patch.object(cli.scope_proof,"check_baseline"), patch.object(cli,"prove",return_value={"tested":True}):
             report,digest = cli.review(BOXES,TABLE,"local")
-            legacy = dict(report,schema="orproof.exact-comparison.v2")
-            with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
-                cli.review(BOXES,TABLE,"local",saved=legacy,expected=identity(cli.SCHEMA,legacy))
+            for old in ("orproof.exact-comparison.v2","orproof.exact-comparison.v3"):
+                legacy = dict(report,schema=old)
+                with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+                    cli.review(BOXES,TABLE,"local",saved=legacy,expected=identity(cli.SCHEMA,legacy))
             fake = dict(report,tested=False)
             with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
                 cli.review(BOXES,TABLE,"local",saved=fake,expected=identity(cli.SCHEMA,fake))

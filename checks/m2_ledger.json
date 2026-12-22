@@ -115,6 +115,10 @@
         "execution": "sourceResult",
         "semantics": "decisionMeaning",
         "instance": "dataLink",
+        "replacement.obligations": {"retired": 49, "introduced": 63, "retained": 0},
+        "replacement.rechecked": [21, 26],
+        "replacement.reused": [0, 0],
+        "replacement.recovery": ["searchRecovery", "tableRecovery", "sourcePair", "sourceResult"],
         "optimum": 15,
         "steps": [
           360,
