@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"n": "Nat", "a": ["Vec", "n", "Int"], "b": ["Vec", "n", "Int"]},
+  "decisions": {"x": {"type": "Int", "domain": [0, 1]}},
+  "assumptions": [],
+  "constraints": [],
+  "direction": "minimize",
+  "objective": ["maximum", "j", "n",
+    ["-",
+      ["+", ["*", ["-", 1, "x"], ["at", "a", "j"]], ["*", "x", ["at", "b", "j"]]],
+      ["min", ["at", "a", "j"], ["at", "b", "j"]]],
+    0]
+}
