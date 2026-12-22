@@ -1,8 +1,8 @@
 # 生产排程与费用流重构
 
-> 写作日期：2026-12-20
+> 写作日期：2026-12-22
 >
-> 范围：在合成订单上核对交付规则、模型变换、修复授权和目标次序。
+> 范围：在合成订单上核对交付规则、模型变换、修复授权和目标次序。另用双产品分配检查程序族证明。
 
 以下命令从仓库根目录运行。环境和工具链见[命令指南](../guides/commands.md)。
 
@@ -69,3 +69,33 @@ Table 4-1-1. 合成事件的关键检查。
 | 2152、2400 | `manual`、`expired` | 撤销采购批准后不能回退，快照过期后不得采用 |
 
 审批记录直接引用对应 `plan` 结果的 `digest`。修改输入后，先运行到该候选再核对审批。旧批准不能自动沿用。`proof.scope` 限于合成采用条件。真实身份验证、实际执行时限与业务系统回执仍需另行验收。
+
+## 5. 固定核验器后接入两种产品的分配程序
+
+**两种产品共用一项产能。** [原问题](../../examples/p7/priority/problem.json)给出需求 $a,b$ 和总产能 $c$，三者均为任意自然数。两条产线各最多交付 7 件，每件消耗一个单位的产能。以整数 $x,y$ 表示交付量，最大化 $2x+y$。[程序](../../examples/p7/priority/priority.orp)先满足单位收益较高的需求，再使用剩余产能。
+
+$$
+x=\min(a,7,c),\qquad y=\min(b,7,c-x).
+$$
+
+**为什么最优。** 取任意可行交付量 $u,v$。第一条线有 $u\le x$。若第二条线用尽剩余产能，则 $x+y=c\ge u+v$。否则第二条线已达到需求或产线上限，故 $v\le y$，仍有 $x+y\ge u+v$。将两个不等式相加得 $2u+v\le 2x+y$。[引理](../../library/p7/PriorityProof.lean)只要求两项上限及总量非负，证明时再代入本题上限。
+
+**如何接入。** 保持[清单 151](../legacy/README.md#151-逐版重建程序族证明图)的 1080 个受保护文件不变。增加[统一任务](../../examples/p7/priority/task.json)、[全输入目标](../../library/p7/PriorityGoal.lean)、证明和[证明包](../../library/p7/PriorityFamily.json)，使用[同一入口](../guides/commands.md#26511-逐版重建程序族证明图)。先根据独立记录设置 `ORPROOF_BASELINE`，按前述指南核对获准执行的 Lean 文件。
+
+```sh
+dir=$(mktemp -d .tools/priority.XXXXXX)
+task=examples/p7/priority/task.json
+pin=1a996091c61643191a4de588d5862f109afb48cb45abcb442a87318761a48b02
+python -B -m frontends.family_evidence run "$task" --baseline "${ORPROOF_BASELINE:?}" --profile PriorityFamily.json --profile-pin "$pin" --report "$dir/report.json"
+```
+
+另行保管首次输出的摘要，重放前设置 `ORPROOF_EXPECT`。
+
+```sh
+python -B -m frontends.family_evidence replay "$task" --baseline "${ORPROOF_BASELINE:?}" --profile PriorityFamily.json --profile-pin "$pin" --report "$dir/report.json" --expect "${ORPROOF_EXPECT:?}"
+python -B -m unittest -v tests.test_p7_priority
+```
+
+**怎样区分实例与全输入。** 需求为 4 和 8、产能为 9 时，实例入口核对 64 个决策点，交付 4 和 5，收益为 13。全输入定理证明定型栈对所有合法输入都有唯一报告，决策最优且恰有一条返回事件。终止结论限于该语义，事件数没有计入表达式的位运算成本。
+
+[测试](../../tests/test_p7_priority.py)在两项需求各取 0 至 9、产能取 0 至 16 的 1700 组输入上逐点枚举。若仅把程序中第二条线的上限从 7 改成 5，原样例仍最优，旧全输入证明却失效。需求为 0 和 6、产能为 6 时，修改版只交付 5 件，原版可交付 6 件。这是公开的开发对照。数学目标与问题声明的对应、源文翻译、实际宿主实现仍需复核。

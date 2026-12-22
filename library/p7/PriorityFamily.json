@@ -1,0 +1,62 @@
+{
+  "schema": "orproof.stack-family.v1",
+  "namespace": "ORProof.Priority",
+  "context": {
+    "scope": "instance",
+    "parameter_order": [
+      "a",
+      "b",
+      "capacity"
+    ],
+    "decision_order": [
+      "x",
+      "y"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "maximize",
+    "units": {
+      "parameters": {
+        "a": "count",
+        "b": "count",
+        "capacity": "count"
+      },
+      "decisions": {
+        "x": "count",
+        "y": "count"
+      },
+      "objective": "count"
+    }
+  },
+  "imports": {
+    "problem": "f19e253143336ca667b45cf8654173cb3cbf43e1b99cbaba39760ee2af1ed829",
+    "contract": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942",
+    "analysis": "0ff456037df5dc108228add736246535d01d888968337ffc5a4539be0079ea55",
+    "library": "b255a68eece27e8c62358137d173abc65222400f736488d59d0673f9eef71bbc"
+  },
+  "modules": [],
+  "target": {
+    "file": "PriorityGoal.lean",
+    "sha256": "8105d19bb38332a95f61c0f9ade7ab8b8a2ce6244f17a0fce11c1bde9528911b"
+  },
+  "proof": [
+    {
+      "file": "PriorityProof.lean",
+      "sha256": "0f1e566169dc055dda940b39c7cb9b9155afc95f54334c888a2dd94cf5884061"
+    }
+  ],
+  "declarations": [
+    "ORProof.Priority.prefixes",
+    "ORProof.Priority.served",
+    "ORProof.Priority.contract",
+    "ORProof.Priority.translation",
+    "ORProof.Priority.checked"
+  ],
+  "links": {
+    "termination": "finite_report",
+    "exit_coverage": "unique_checked_report",
+    "feasibility": "feasible_answer",
+    "quality": "global_optimum",
+    "budget": "event_count_exact"
+  }
+}

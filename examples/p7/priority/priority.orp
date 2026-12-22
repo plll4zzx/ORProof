@@ -1,0 +1,4 @@
+program v1
+
+algorithm Priority() implements host
+  return x = min(min(a, 7), capacity), y = min(min(b, 7), capacity - min(min(a, 7), capacity))
