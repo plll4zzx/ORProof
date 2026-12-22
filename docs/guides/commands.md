@@ -2534,7 +2534,7 @@ $result.table_work.phases
 
 #### 2.65.10 核对同版验收索引
 
-从[本版清单](../legacy/README.md#153-从契约生成近似保证)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
+从[本版清单](../legacy/README.md#158-按输入规模检查局部动作)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
 
 ```sh
 out=$(mktemp -d .tools/m2.XXXXXX)
@@ -2555,7 +2555,7 @@ python -B -m checks.m2_ledger replay --baseline "${ORPROOF_BASELINE:?}" --direct
 
 #### 2.65.11 逐版重建程序族证明图
 
-先核对[源码清单](../legacy/README.md#157-程序族证明的模块复用)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
+先核对[源码清单](../legacy/README.md#158-按输入规模检查局部动作)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
 
 ```sh
 profile=RollingFamily.json
@@ -2576,7 +2576,7 @@ python -B -m frontends.family_evidence replay "$task" --changes "$edits" --basel
 
 #### 2.65.12 在提交证明前生成目标
 
-按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
 
 ```sh
 dir=$(mktemp -d .tools/goals.XXXXXX)
@@ -2602,7 +2602,7 @@ PYTHON
 
 #### 2.65.13 核验近似保证
 
-按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
+按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
 
 ```sh
 dir=$(mktemp -d .tools/ratio.XXXXXX)
@@ -2631,7 +2631,7 @@ PYTHON
 
 #### 2.65.14 核对含选择的程序族
 
-按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
+按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
 
 ```sh
 dir=$(mktemp -d .tools/branch.XXXXXX)
@@ -2662,7 +2662,7 @@ PYTHON
 
 #### 2.65.15 核对覆盖程序的评分和动作删除
 
-按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
+按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
 
 ```sh
 dir=$(mktemp -d .tools/cover.XXXXXX)
@@ -2691,7 +2691,7 @@ python -B -m unittest -v tests.test_p7_cover_stack
 
 #### 2.65.16 对照公共引理和逐版定理
 
-先按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`，逐一核对[选址](../../library/p7/CenterAuto.json)、[背包](../../library/p7/RollingFamily.json)和[覆盖](../../library/p7/CoverFamily.json)证明包及其引用的 Lean 文件。以下命令只用于可信的本地环境。公共文件数由操作者选定，不能让待验任务指定要执行的证明代码。
+先按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`，逐一核对[选址](../../library/p7/CenterAuto.json)、[背包](../../library/p7/RollingFamily.json)和[覆盖](../../library/p7/CoverFamily.json)证明包及其引用的 Lean 文件。以下命令只用于可信的本地环境。公共文件数由操作者选定，不能让待验任务指定要执行的证明代码。
 
 ```sh
 out=$(mktemp -d .tools/family-reuse.XXXXXX)
@@ -2721,6 +2721,89 @@ python -B -m unittest tests.test_family_reuse tests.test_p7_family_reuse
 ```
 
 查看 `cold` 是否为 `identical_single_file`，按[报告字段](../language/proofs.md#2214-修改程序后哪些证明可以复用)核对每版的执行和证明。预期[选址替换](../examples/facility-location.md#53-只换程序能否从扫描改成二分查找)前两版成立，漏步版失败。背包改成正向覆盖后失去全输入定理。[四版评分](../examples/vertex-cover.md#5-哪些引理真正参与了新证明)均成立，删动作版失败。试图共享引用当前程序的文件时，公共模块无法独立编译。缩小前缀要重新生成报告，省略 `--shared` 可单独核对完整单文件。
+
+在 `run` 和 `replay` 之后可按下例核对[局部目标](../examples/vertex-cover.md#6-为什么必须单独检查动作存在性)。检查每条局部引理是否计入复用或重验，另按修订列出失败的具体位置。没有局部目标的版本仍要核对程序族结论。
+
+```sh
+python -B - "$out" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+
+for name in ("seek", "rolling", "reprice", "remove"):
+    report = json.loads((Path(sys.argv[1]) / (name+".json")).read_bytes())
+    assert report["schema"] == "orproof.family-evidence.v4"
+    assert report["cold"] == "identical_single_file"
+    previous = set()
+    for g, row in zip(report["revisions"], report["reuse"], strict=True):
+        assert g["revision"] == row["revision"]
+        local = row.get("local", {})
+        reused, checked = local.get("reused", []), local.get("rechecked", [])
+        leaves = [v for goal in g["goals"].values() for v in goal["local"]]
+        assert sorted(reused + checked) == sorted(v["site"] for v in leaves)
+        for leaf in leaves:
+            if leaf["site"] in reused:
+                assert leaf["status"] == "proved" and leaf["key"] in previous
+        previous.update(v["key"] for v in leaves if v["status"] == "proved")
+        failed = [v["site"] for v in leaves if v["status"] != "proved"]
+        print(name, g["revision"][:10], g["status"], len(reused), len(checked), failed)
+PYTHON
+```
+
+#### 2.65.17 核对首选动作和后继费用
+
+准备[清单 158](../legacy/README.md#158-按输入规模检查局部动作)及 Lean 工具链。核对[选择引理](../../library/p7/StackPreference.lean)和[复核程序](../../tests/test_p7_preference.py)后运行以下命令。
+
+```sh
+python -B -m checks.freeze --expect "${ORPROOF_BASELINE:?}"
+python -B -m unittest -v tests.test_p7_preference
+```
+
+测试把下面的程序编译到定型栈，核对动作、费用和回退。
+
+```text
+program v1
+
+algorithm Select() implements host
+  state i = 0
+  choose i in range(capacity + 1) where i < capacity and 0 < i prefer 0 - 5
+  else
+    return x = 0
+  return x = i
+```
+
+容量大于 1 时，固定模式选 1。容量为 4 时，全动作模式按顺序写入 1、2、3，每个后继相对父状态增加 15 次读取和 11 次比较。容量为 1 时两种模式都回退，增加 6 次读取和 3 次比较。上述计数仅覆盖选择指令。宿主测试另比较整个程序的计数，含返回时的读取，并把评分换成 `0 - i` 检查首选是否随之改变。
+
+另一个用例从向量取评分，检查[负分并列与短路](../language/proofs.md#2216-从评分到实际选择)。把首选改成同分的后一个下标，或计入已跳过的读取与比较，Lean 都会拒绝。测试预期这些拒绝发生。
+
+要对照整棵执行树，可在上述测试通过后运行下列命令。对每种评分各检查容量 0 至 12 的所有路径。容量为 4 时，另将首选改为其他合法动作，并在第二份副本中少报非首选路径的一次读取。两种改动应分别被拒绝。
+
+```sh
+python -B - <<'PYTHON'
+from copy import deepcopy
+from tests.test_p7_preference import SOURCE
+from tests.test_stack_paths import StackPaths, args, recursive
+
+StackPaths.setUpClass()
+check = StackPaths()
+paths = 0
+for price in ("0 - 5", "0 - i"):
+    for n in range(13):
+        enc, raw, runs, selected = recursive(SOURCE.replace("0 - 5", price), n)
+        tree = enc.bundle(runs, runs.index(selected))
+        inputs = args(enc, raw, '{"actions":"all"}', True, tree)
+        check.check_tree(inputs)
+        paths += len(runs)
+        if n == 4:
+            changed = deepcopy(inputs)
+            changed[5]["selected"] = (tree["selected"] + 1) % len(runs)
+            check.reject(changed)
+            changed = deepcopy(inputs)
+            changed[5]["paths"][1]["account"]["total"]["reads"] -= 1
+            check.reject(changed)
+assert paths == 136
+PYTHON
+```
 
 ### 2.66 核对限额搜索
 

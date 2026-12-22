@@ -1849,3 +1849,15 @@ python -B -m unittest tests.test_family_reuse tests.test_p7_relocation tests.tes
 ```
 
 旧报告仍在原版本按原基线重放。省略 `--shared` 保持单文件格式。使用[模块对照](../guides/commands.md#26516-对照公共引理和逐版定理)时须独立保存新报告摘要，不能沿用单文件摘要。选址替换在此清单上只增加三个扩展文件，后续的公开回归测试单独记录。
+
+## 158. 按输入规模检查局部动作
+
+[当前清单](../../checks/p7.lock.json)保护 1091 项。[上版清单](../../tests/p7/p7-family-reuse.lock.json)保留 1089 项。提交 `431208c` 修改[局部目标](../../formal/local_goals.py)、[局部证明](../../formal/local_proofs.py)和[增量入口](../../frontends/family_evidence.py)，增加[有限范围引理](../../formal/ORProof/LocalRange.lean)与[测试](../../tests/test_local_ranges.py)。[迁移](../../tests/p7/relocation.py)检查三个改动文件的前后摘要和两个新增文件。[迁移测试](../../tests/test_p7_relocation.py)核对还原结果并拒绝缺项、其他版本及未审核改动。
+
+```sh
+export ORPROOF_BASELINE=30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_local_ranges tests.test_p7_relocation tests.test_local_proofs tests.test_loop_frames tests.test_p7_family_reuse
+```
+
+带 `--shared` 的报告从第 3 版迁移到第 4 版。新版在同一任务中实际复用局部证明，并另起进程冷启动核对。重放旧报告须检出原提交并使用原清单和摘要。切换清单后重新生成[四组对照报告](../guides/commands.md#26516-对照公共引理和逐版定理)。
