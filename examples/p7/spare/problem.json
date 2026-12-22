@@ -1,0 +1,12 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"n": "Nat", "q": "Nat"},
+  "decisions": {"x": {"type": "Int", "domain": [0, 2]}},
+  "assumptions": [],
+  "constraints": [
+    ["<=", "x", "q"],
+    ["<=", ["+", "n", "x"], ["*", 3, ["ceil_div", "n", 3]]]
+  ],
+  "direction": "maximize",
+  "objective": "x"
+}

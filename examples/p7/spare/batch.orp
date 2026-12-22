@@ -1,0 +1,13 @@
+program v1
+
+algorithm BatchExpansion() implements host
+  state capacity = 0
+  state lots = 0
+  while capacity < n invariant capacity == 3 * lots invariant capacity <= n + 2 decreases n + 2 - capacity
+    if capacity + 12 <= n
+      update capacity = capacity + 12
+      update lots = lots + 4
+    else
+      update capacity = capacity + 3
+      update lots = lots + 1
+  return x = min(q, capacity - n)
