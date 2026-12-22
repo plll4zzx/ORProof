@@ -1,0 +1,7 @@
+program v1
+
+algorithm Center() implements host
+  state pos = 0
+  while pos < 7 and 2 * pos + 1 < a + b invariant pos <= 7 decreases 7 - pos
+    update pos = pos + 1
+  return x = pos
