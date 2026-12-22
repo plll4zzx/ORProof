@@ -1861,3 +1861,27 @@ python -B -m unittest tests.test_local_ranges tests.test_p7_relocation tests.tes
 ```
 
 带 `--shared` 的报告从第 3 版迁移到第 4 版。新版在同一任务中实际复用局部证明，并另起进程冷启动核对。重放旧报告须检出原提交并使用原清单和摘要。切换清单后重新生成[四组对照报告](../guides/commands.md#26516-对照公共引理和逐版定理)。
+
+## 159. 检查跨循环的标记读取
+
+提交 `8287a24` 的[清单](../../tests/p7/p7-array-facts.lock.json)保护 1094 项，[上版清单](../../tests/p7/p7-local-ranges.lock.json)保留 1091 项。修改[局部核验](../../formal/local_proofs.py)、[修订核验](../../formal/revision.py)、[任务入口](../../frontends/task.py)、[程序族入口](../../frontends/family_evidence.py)、[同版索引](../../checks/m2_ledger.py)及[登记场景](../../checks/m2_ledger.json)。新增[候选生成](../../formal/array_facts.py)、[标记引理](../../formal/ORProof/GridFacts.lean)及[正反例](../../tests/test_array_facts.py)。
+
+在该提交上使用下列基线。此版本的两个回归问题见[同版记录](../development-status.md#15-m2-同版运行记录)。
+
+```sh
+export ORPROOF_BASELINE=91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_array_facts tests.test_p7_relocation
+```
+
+## 160. 核对证明模式与审计调用
+
+提交 `351c5b7` 只在受保护文件中修改两份测试。[当前清单](../../checks/p7.lock.json)与[上版清单](../../tests/p7/p7-array-facts.lock.json)各保护 1094 项。[重放测试](../../tests/test_family_reuse.py)检查新旧两种模式不能互换。[调用测试](../../tests/test_backend_gate.py)保留原有 39 处检查，另按文件、函数和参数核对 M2 的 15 处调用。[逆向迁移](../../tests/p7/relocation.py)和[拒绝测试](../../tests/test_p7_relocation.py)核对两次迁移，逐一拒绝历史摘要冒用、漏项和未审改动。
+
+```sh
+export ORPROOF_BASELINE=063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_family_reuse tests.test_backend_gate tests.test_p7_relocation tests.test_m2_ledger
+```
+
+[班次衔接](../examples/scheduling.md#6-能接上的班次是否都被考虑了)只增加声明，另有独立的回归文件。生成[带标记条件的报告](../guides/commands.md#26518-检查跨循环的标记读取)时重新保存报告摘要。复核历史程序族报告须检出原版本，按原清单、证明选项和摘要重放。

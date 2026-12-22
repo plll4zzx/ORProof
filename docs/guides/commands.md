@@ -2534,7 +2534,7 @@ $result.table_work.phases
 
 #### 2.65.10 核对同版验收索引
 
-从[本版清单](../legacy/README.md#158-按输入规模检查局部动作)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
+从[本版清单](../legacy/README.md#160-核对证明模式与审计调用)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
 
 ```sh
 out=$(mktemp -d .tools/m2.XXXXXX)
@@ -2555,7 +2555,7 @@ python -B -m checks.m2_ledger replay --baseline "${ORPROOF_BASELINE:?}" --direct
 
 #### 2.65.11 逐版重建程序族证明图
 
-先核对[源码清单](../legacy/README.md#158-按输入规模检查局部动作)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
+先核对[源码清单](../legacy/README.md#160-核对证明模式与审计调用)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
 
 ```sh
 profile=RollingFamily.json
@@ -2572,11 +2572,11 @@ python -B -m frontends.family_evidence run "$task" --changes "$edits" --baseline
 python -B -m frontends.family_evidence replay "$task" --changes "$edits" --baseline "${ORPROOF_BASELINE:?}" --profile "$profile" --profile-pin "$pin" --report "$dir/report.json" --expect "${ORPROOF_EXPECT:?}"
 ```
 
-预期 `typed_family` 依次为 `proved` 和 `open`，末版 `instance` 为 `proved`。命令成功表示已记录或已重建，也可包含未证项。按[证明范围](../language/proofs.md#226-怎样把整族定理接到任务义务)查看 `revisions`。每版按义务编号查 `goals`。首版的 `dependencies` 列出内核依赖，末版的 `failed_declarations` 包含列号调用处的 `caller`。两版均保留局部回溯保持义务。只检查首版时，两条命令均省去 `--changes` 及其参数，使用新的报告路径和摘要。
+预期 `typed_family` 依次为 `proved` 和 `open`，末版 `instance` 为 `proved`。命令成功表示已记录或已重建，也可包含未证项。按[证明范围](../language/proofs.md#226-怎样把整族定理接到任务义务)查看 `revisions`。每版按义务编号查 `goals`。首版的 `dependencies` 列出内核依赖，末版的 `failed_declarations` 包含列号调用处的 `caller`。默认模式下，两版均保留局部回溯保持义务。要检查这条义务，使用[标记不变量](#26518-检查跨循环的标记读取)。只检查首版时，两条命令均省去 `--changes` 及其参数，使用新的报告路径和摘要。
 
 #### 2.65.12 在提交证明前生成目标
 
-按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
 
 ```sh
 dir=$(mktemp -d .tools/goals.XXXXXX)
@@ -2602,7 +2602,7 @@ PYTHON
 
 #### 2.65.13 核验近似保证
 
-按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
+按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
 
 ```sh
 dir=$(mktemp -d .tools/ratio.XXXXXX)
@@ -2631,7 +2631,7 @@ PYTHON
 
 #### 2.65.14 核对含选择的程序族
 
-按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
+按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
 
 ```sh
 dir=$(mktemp -d .tools/branch.XXXXXX)
@@ -2662,7 +2662,7 @@ PYTHON
 
 #### 2.65.15 核对覆盖程序的评分和动作删除
 
-按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
+按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
 
 ```sh
 dir=$(mktemp -d .tools/cover.XXXXXX)
@@ -2691,7 +2691,7 @@ python -B -m unittest -v tests.test_p7_cover_stack
 
 #### 2.65.16 对照公共引理和逐版定理
 
-先按[清单 158](../legacy/README.md#158-按输入规模检查局部动作)设置 `ORPROOF_BASELINE`，逐一核对[选址](../../library/p7/CenterAuto.json)、[背包](../../library/p7/RollingFamily.json)和[覆盖](../../library/p7/CoverFamily.json)证明包及其引用的 Lean 文件。以下命令只用于可信的本地环境。公共文件数由操作者选定，不能让待验任务指定要执行的证明代码。
+先按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`，逐一核对[选址](../../library/p7/CenterAuto.json)、[背包](../../library/p7/RollingFamily.json)和[覆盖](../../library/p7/CoverFamily.json)证明包及其引用的 Lean 文件。以下命令只用于可信的本地环境。公共文件数由操作者选定，不能让待验任务指定要执行的证明代码。
 
 ```sh
 out=$(mktemp -d .tools/family-reuse.XXXXXX)
@@ -2752,7 +2752,7 @@ PYTHON
 
 #### 2.65.17 核对首选动作和后继费用
 
-准备[清单 158](../legacy/README.md#158-按输入规模检查局部动作)及 Lean 工具链。核对[选择引理](../../library/p7/StackPreference.lean)和[复核程序](../../tests/test_p7_preference.py)后运行以下命令。
+准备[清单 160](../legacy/README.md#160-核对证明模式与审计调用)及 Lean 工具链。核对[选择引理](../../library/p7/StackPreference.lean)和[复核程序](../../tests/test_p7_preference.py)后运行以下命令。
 
 ```sh
 python -B -m checks.freeze --expect "${ORPROOF_BASELINE:?}"
@@ -2804,6 +2804,42 @@ for price in ("0 - 5", "0 - i"):
 assert paths == 136
 PYTHON
 ```
+
+#### 2.65.18 检查跨循环的标记读取
+
+先按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`，核对[滚动程序证明包](../../library/p7/RollingFamily.json)和引用的 Lean 源码。以下命令在可信的本地环境运行。
+
+```sh
+out=$(mktemp -d .tools/marked.XXXXXX)
+bag=examples/p7/rolling
+pin=8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383
+check_marked_revision() {
+  operation=$1
+  sample=$2
+  shift 2
+  python -B -m frontends.family_evidence "$operation" "$bag/$sample-task.json" \
+    --changes "$bag/$sample-forward.json" --profile RollingFamily.json --profile-pin "$pin" \
+    --baseline "${ORPROOF_BASELINE:?}" --shared 3 --array-facts --report "$out/$sample.json" "$@"
+}
+check_marked_revision run five
+check_marked_revision run pair
+python -B -m frontends.task run examples/p7/connection/task.json \
+  --prove --array-facts --report "$out/connection.json"
+```
+
+分别保存三次输出的 `digest` 为 `FIVE_EXPECT`、`PAIR_EXPECT` 和 `CONNECTION_EXPECT`。在同一终端调用下列命令。重放时必须保留原来的证明选项。登记场景 `family_graph` 使用单文件模式，另以新路径执行且不传 `--shared 3`。
+
+```sh
+check_marked_revision replay five --expect "${FIVE_EXPECT:?}"
+check_marked_revision replay pair --expect "${PAIR_EXPECT:?}"
+python -B -m frontends.task replay examples/p7/connection/task.json \
+  --array-facts --report "$out/connection.json" --expect "${CONNECTION_EXPECT:?}"
+python -B -m unittest tests.test_array_facts tests.test_p7_connection
+```
+
+- **局部条件。** 两组滚动修订的 `local_proved` 均为 `[27,27]`，`local_pending` 均为 `[0,0]`。在 `reuse[1].local` 核对实际复用和重验位置。省略 `--array-facts` 时对照[原始证明图](#26511-逐版重建程序族证明图)。
+- **最优性。** 两组的 `typed_family` 都从 `proved` 变成 `open`。五件时末版仍有实例证明，两件时实例反驳旧保证。核验命令成功只表示报告已生成或已重建。
+- **跨任务复用。** [班次衔接](../examples/scheduling.md#6-能接上的班次是否都被考虑了)的 `proof.local.array_facts.candidates` 给出守卫、写入位置和条件。局部推导失败时查 `failed` 和 `local_work` 中的 `discarded`。没有匹配候选时不会启动加强证明批次。
 
 ### 2.66 核对限额搜索
 

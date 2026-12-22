@@ -14,6 +14,8 @@
 
 [安全台账](#5-安全需求台账)另列 35 条安全要求。适用项必须 100% 通过，不能折算成九层评分。以下按提交区分结论。
 
+**M2 跨循环的写入条件。** [滚动数组](examples/knapsack.md#143-为什么恢复时不会扣成负数)的恢复分支现可由通用标记引理证明。固定核验器后，[班次衔接](examples/scheduling.md#6-能接上的班次是否都被考虑了)只提交 ORProof 程序和 JSON，复用同一规则。把允许同刻衔接改为严格先后，29 条局部义务仍成立，实例最优性失败。详见[同版记录](#15-m2-同版运行记录)。
+
 **M2 从局部评分到定型栈执行。** [选择规则](language/proofs.md#2216-从评分到实际选择)允许每个候选有不同的守卫和评分费用。Lean 核对了合法动作的顺序、固定模式的最小评分与并列次序、各条后继的账户增量和空集时的行为。[接入测试](guides/commands.md#26517-核对首选动作和后继费用)只新增证明材料和测试，核验器保持不变。证明范围限一条指令，仍需要证明所用程序满足规则前提。
 
 **M2 固定证明库后替换算法。** [一维选址](examples/facility-location.md#53-只换程序能否从扫描改成二分查找)从逐点扫描改成二分查找，调用端、Python 核验器和 Lean 证明包都没有改动。两版都证出定型栈程序对所有整数输入的最优性。再删掉最后一个判断，样例仍通过，原保证失效。[增量报告](language/proofs.md#2214-修改程序后哪些证明可以复用)区分真正复用的声明和每版重新核验的定理。
@@ -34,7 +36,7 @@
 
 **M2 固定入口后的第二个问题。** 在 `2f13076` 的核验器上增加[双产品分配](examples/production.md#5-固定核验器后接入两种产品的分配程序)，只增加任务声明、证明材料和测试。两项需求和共享产能均可任取自然数。Lean 分别核对程序的返回值及其对所有竞争决策的收益上界。错误上限在同一样例保留最优性，旧族证明失效，换输入后得到反例。该例独立于 18 组登记场景，未计入签收。
 
-**M2 滚动数组的全输入保证。** 从[定型栈执行片段](language/proofs.md#225-怎样由局部规则证明一次完整执行)组合[填表](../library/p7/RollingStep.lean)与[恢复](../library/p7/RollingRecover.lean)。对[当前过程列表](examples/knapsack.md#142-定型栈程序的全输入保证)，已证每个合法数学输入都有唯一完整报告，返回可行最优解。报告事件数在 $n(5(W+1)+8)+10$ 到 $n(8(W+1)+9)+10$ 之间。两份实例另重放实际事件和计数。[逐版证明图](language/proofs.md#226-怎样把整族定理接到任务义务)已关联终止、出口、可行性、质量和事件数界。局部回溯保持、源文解析、原问题及程序翻译、宿主解释器的全输入对应、实际资源成本和独立验收仍待核对。
+**M2 滚动数组的全输入保证。** 从[定型栈执行片段](language/proofs.md#225-怎样由局部规则证明一次完整执行)组合[填表](../library/p7/RollingStep.lean)与[恢复](../library/p7/RollingRecover.lean)。对[当前过程列表](examples/knapsack.md#142-定型栈程序的全输入保证)，已证每个合法数学输入都有唯一完整报告，返回可行最优解。报告事件数在 $n(5(W+1)+8)+10$ 到 $n(8(W+1)+9)+10$ 之间。两份实例另重放实际事件和计数。[逐版证明图](language/proofs.md#226-怎样把整族定理接到任务义务)已关联终止、出口、可行性、质量和事件数界。启用[标记条件](guides/commands.md#26518-检查跨循环的标记读取)后，局部回溯保持已证。源文解析、原问题及程序翻译、宿主解释器的全输入对应、实际资源成本和独立验收仍待核对。
 
 **M2 同版证据索引。** [索引入口](guides/commands.md#26510-核对同版验收索引)汇集 21 个工作包、19 组场景与七类扩展。九层、52 条功能和质量需求以及 35 条安全需求均可回查，33 条功能和质量需求直接关联本期工作包。Linux ARM64 上 `bf2c2f9` 的 97 项登记测试均通过，17 份报告均符合预期。[分版本记录](#15-m2-同版运行记录)保留失败及重放结论。评分和签收仍待复核。S17 暂停。
 
@@ -833,7 +835,7 @@ Table 1-4-1. M2 分步证据与剩余工作。
 | 步骤 | 已核对的证据 | 尚待关闭 |
 | --- | --- | --- |
 | M2.1 范围与版本 | [同版索引](../checks/m2_ledger.py)从矩阵和台账提取适用编号，绑定[场景](../checks/m2_ledger.json)、原始文件、测试及重放入口，含[三类修订](../checks/m2.py) | 逐项复核适用范围、翻译信任和独立证据。保留未覆盖项，不导入历史得分 |
-| M2.2 程序与义务 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)、[执行树](language/proofs.md#53-含选择的完整执行树)、[定型栈](language/proofs.md#57-定型栈程序的全输入对应)已有实现。[滚动数组](examples/knapsack.md#142-定型栈程序的全输入保证)已核对过程调用、循环、分支、恢复和指令数。[逐版证明图](guides/commands.md#26511-逐版重建程序族证明图)核对定理类型、依赖及改动后的失效。[契约目标](guides/commands.md#26512-在提交证明前生成目标)已交叉核对原文与定型项。[自动执行证明](examples/facility-location.md#5-共用一套自动证明策略)覆盖过程、分支及有界循环。[循环归纳与全动作](language/proofs.md#2210-循环次数由输入决定时怎样证明)覆盖任意长度费用差和两组有限分支对照。[双机分配](examples/scheduling.md#5-任意长度下的分配和保证)已接到全输入全路径定理，五种修改使旧证明失效。[动作回退](language/proofs.md#2213-间接下标和选择费用)已核对空集、跳过评分与保留原值。[定型栈选择](language/proofs.md#2216-从评分到实际选择)已核对按实际守卫和评分变化的读取与比较数 | 复核源文到控制流及宿主解释器的语义，补回溯保持证明。将单指令计费组合到循环与整条路径 |
+| M2.2 程序与义务 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)、[执行树](language/proofs.md#53-含选择的完整执行树)、[定型栈](language/proofs.md#57-定型栈程序的全输入对应)已有实现。[滚动数组](examples/knapsack.md#142-定型栈程序的全输入保证)已核对过程调用、循环、分支、恢复和指令数。[逐版证明图](guides/commands.md#26511-逐版重建程序族证明图)核对定理类型、依赖及改动后的失效。[契约目标](guides/commands.md#26512-在提交证明前生成目标)已交叉核对原文与定型项。[自动执行证明](examples/facility-location.md#5-共用一套自动证明策略)覆盖过程、分支及有界循环。[循环归纳与全动作](language/proofs.md#2210-循环次数由输入决定时怎样证明)覆盖任意长度费用差和两组有限分支对照。[双机分配](examples/scheduling.md#5-任意长度下的分配和保证)已接到全输入全路径定理，五种修改使旧证明失效。[动作回退](language/proofs.md#2213-间接下标和选择费用)已核对空集、跳过评分与保留原值。[定型栈选择](language/proofs.md#2216-从评分到实际选择)已核对按实际守卫和评分变化的读取与比较数。[标记条件](language/proofs.md#2217-从读到的标记推回写入条件)已补回溯保持，并在班次衔接复用 | 复核源文到控制流及宿主解释器的语义。将单指令计费组合到循环与整条路径 |
 | M2.3 精确算法替换 | [背包联合核验](guides/commands.md#2658-对照两种精确算法)复核两种程序的最优性、实际见证和步数 | 搜索源文到指令及问题翻译仍受信。把全输入定理与替换前后的义务变化、恢复、核验成本按同一版本对齐 |
 | M2.4 近似与局部改进 | [近似契约](language/proofs.md#228-从原始契约生成全输入近似命题)可核对两种优化方向、最优值和显式界。[覆盖四版](examples/vertex-cover.md#3-评分改变了什么)有全动作二倍保证和选择费用公式，删动作另有无法继续的反例。[邻域六版](legacy/README.md#149-核对邻域修订与早停)已验证删动作、并列次序与早停 | 复核覆盖程序整次运行的全输入费用和来源。通用邻域定理已成立，[执行入口](../frontends/neighborhood_revisions.py)仍限定旅行商区段反转 |
 | M2.5 三类修订 | [过程四版](examples/facility-location.md#51-哪些修改保留近似保证)区分保持保证、质量失败与后置条件失败。[实例对照](guides/commands.md#265-重放三类算法修改)、[程序族修订](guides/commands.md#2657-核对程序族的增量证明)及邻域对照均有冷启动结果。[逐版记录](guides/commands.md#26516-对照公共引理和逐版定理)对照换评分、删动作、换搜索过程的复用声明、重验项、目标关联、执行计数和局部证明的实际命中 | 对齐跨任务整体换算法、恢复条件和核验资源消耗 |
@@ -855,6 +857,31 @@ python -B -m unittest tests.test_m2 tests.test_traceability tests.test_neighborh
 ```
 
 ### 1.5 M2 同版运行记录
+
+**跨循环的标记条件。** `8287a24` 完成[清单 159](legacy/README.md#159-检查跨循环的标记读取)的通用规则。所用[行列引理](language/proofs.md#2217-从读到的标记推回写入条件)不依赖题名、过程名、标记常量或程序位置。另用严格先后关系检查标记 7，长度 0 到 5 的执行均吻合。写入条件放宽、反向读取、标记初值及互斥分支也写标记，都会使相应证明失败。Lean 开发时首次未能展开更新后的函数，显式化简后通过。首次多规模试验复用旧实例身份触发 `E_SCOPE`，改为逐组重新编译。
+
+**初次回归。** 在 `8287a24` 上，两组分别通过 95/96 和 20/21。前者的审计调用表漏列此前已有的 15 处 M2 调用。后者的重放测试替身无法接收新增的证明选项。`351c5b7` 完成[清单 160](legacy/README.md#160-核对证明模式与审计调用)迁移，保留原 39 处检查，另逐处核对 M2 调用的文件、所属函数及参数，双向拒绝用另一种证明模式重放。没有修改核验器或数学预期。
+
+**固定核验器后的新输入。** `5f09c2d` 只增加[衔接程序](../examples/p7/connection/connection.orp)和四份 JSON，完整源码标识为 `54269e9ce0aa29ab2fb2b44cf04664a0127677869fcaa1a7018f897368e18106`。`64eecfc` 另加[回归测试](../tests/test_p7_connection.py)，完整源码标识为 `8fbac96f12a7d0b4c54333a2a165cd067b9835a99888652bce9bb05787fab8ef`。两版的 1094 个受保护文件均未改动。
+
+- [班次衔接](examples/scheduling.md#6-能接上的班次是否都被考虑了)的报告摘要为 `f29d70b5f486df40f072f4f4e922f24b0acb7fa8a44681444a234438abccecd9`。29 条局部义务均通过，给定实例核对全部 32 种赋值，最优收益为 14。同刻禁止衔接时，局部义务仍全部通过，返回 12，实例最优性被反驳。省去标记选项重放原报告被拒绝。
+- 每侧取 0 至 2 个班次，时刻取 0 或 1，收益取 $-1$ 或 2。直接枚举 441 组班次表上的衔接对，逐组比较原程序选择与收益，全部一致。其中 41 组至少一侧为空，117 组放弃，163 组最优值并列。上述集合有重叠。禁止同刻衔接后，196 组收益下降。穷举用作回归对照，不承担运行时核验。
+
+**同一源码的 M2.2 对照。** 在 `64eecfc` 上按[重放步骤](guides/commands.md#26518-检查跨循环的标记读取)核对滚动程序。每版都证明了 27 条局部蕴含，包括 `/body/8#preserve@4F.17T.19T`。换列序时局部复用 26 条，重验 1 条。程序族层复用 54 条声明，重验 56 条，9 条未通过。两组均从定型程序族已证明变为未证明，增量结果和新进程单文件重建一致。
+
+- 五件物品仍返回 15，摘要为 `64b6168f3611ef697147c85905bb643ff1d7940c7c1b4fd645b3ad96aa512dc5`。两件物品返回 2，低于最优值 3，摘要为 `bc8fe4d4d681cf640d84995823d63992622969207fa8628953751c5be367f4f3`。
+- [场景登记](../checks/m2_ledger.json)的 `family_graph` 另用单文件模式，摘要为 `78d333ab7358aaed9afb96e1ed722bd1232fc088072b12594ea6b98bbd02c041`。`paths` 覆盖 4 条路径，最长 25 步，摘要为 `df34d13e929b9524ebd9055d75ffd222672558aafac8bd90d10eedde9e5c902b`。`schedule` 通过测试核对双机任意规模定理和错误语义。
+
+**复验范围。** 下列四组为同一源码上的定向测试，分别通过 96、21、3、4 项，共 124 个不同用例，含 M2.2 登记的三组正反例。从提交归档重新构建，两个登记报告、两组增量报告及班次衔接结果均重放一致。文档修订单列，未合成整版索引。尚缺本版 M2 全部登记、完整回归、独立评估、九层评分及安全签收。M1 待验，S17 未运行。
+
+```sh
+python -B -m unittest tests.test_array_facts tests.test_local_ranges tests.test_loop_frames tests.test_local_proofs tests.test_frontier tests.test_task_cost tests.test_revision tests.test_revision_archive tests.test_revision_source tests.test_p7_relocation tests.test_backend_gate tests.test_m2_ledger tests.test_traceability
+python -B -m unittest tests.test_family_graph tests.test_p7_family_reuse tests.test_family_reuse tests.test_p7_preference
+python -B -m unittest tests.test_p7_connection
+python -B -m unittest tests.test_move_first.MoveFirst.test_universal_and_edge_executions tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean tests.test_stack_paths.StackPaths.test_recursive_early_returns_first_tie_and_attained_longest_path tests.test_stack_paths.StackPaths.test_unselected_stuck_edge_cannot_be_filtered_out
+```
+
+本地证据包 `m2-2-64eecfc.zip` 含六份报告、测试日志、负例声明和文件摘要，SHA-256 为 `a6e2038615e1abb2b767f3c2e7763861ae705e049ce919e68d7a46be5f663900`。换机后按上述提交与命令重新生成证据。
 
 **定型栈的首选与计费。** `bfd607e` 和 `728078e` 在 `bf2c2f9` 上只增加[通用引理](../library/p7/StackPreference.lean)和[测试](../tests/test_p7_preference.py)。最终源码标识为 `c1c3d6f933cd4d1541583ea71a07afc72a1900c08f89cc783e98b3d94847a18f`。1091 个受保护文件未变。使用[固定程序](guides/commands.md#26517-核对首选动作和后继费用)的定型过程表，证明所有容量大于 1 时同分首选为 1。另核对全部动作各自记账、空集回退、间接评分越界和 26 组宿主执行。开发时使用了环境不支持的策略，公理审查拒绝含占位证明的结果。换用核心库已有推理后通过。后继证明首次还出现绑定语法错误和重复证明步骤，均已修正。
 
