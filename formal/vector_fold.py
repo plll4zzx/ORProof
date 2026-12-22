@@ -175,7 +175,7 @@ class Generator:
         require(len(code)<=160000,"E_BUDGET",b.path,"bounded proof expression",len(code))
         return f"(Round.tick {code})"
 
-    def generate(self, *, trials=()):
+    def generate(self, *, trials=(), parts=None):
         self.visits = self.longest = 0
         step = self.walk(self.blocks[self.head].next,self.env,self.initial)
         p,d = self.problem,self.decision
@@ -342,7 +342,11 @@ set_option linter.unusedVariables false
   have run := (mem y n).mp hit
   obtain ⟨feasible,bound⟩ := decisionBound p hp y n run
   exact ⟨feasible,bound,globalComparison p hp y n run⟩""")
-        Refinement(self,expr,step).emit(define,theorem,depend)
+        if parts is not None:
+            parts.mark("family",chunks,names,checks)
+        Refinement(self,expr,step).emit(define,theorem,depend,unpack,hints)
+        if parts is not None:
+            parts.mark("stack",chunks,names,checks)
         if trials:
             depend("StackPaths","certified","coverage")
         for i,(instance,enc,raw,contract,bundle) in enumerate(trials):
@@ -372,5 +376,7 @@ set_option linter.unusedVariables false
       (fun rs => rs.map (fun r => ([r.1],r.2))) =
     some (paths{i}.paths.map (fun r => (r.answer,r.events.length)))""",
                     f"by\n  unfold validInput\n  exact ({decide})")
+        if trials and parts is not None:
+            parts.mark("trials",chunks,names,checks)
         chunks.extend(f"run_cmd ORProof.audit `{n}\n" for n in names)
         return (*checks.attach("".join(chunks),names),[entry])

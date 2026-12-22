@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
+CURRENT = "6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf"
+STACK_REFINEMENT_PIN = "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
 PREFIX_COMPARISON_PIN = "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
 VECTOR_FOLD_PIN = "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
 FAMILY_COST_PIN = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
@@ -212,7 +213,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "cc2374e9a0cc2b5660cf56e4d2772319e981cb46c3e1eb276bd05f0c0a1cb92c"
+    "c4d28854465e8681afe8b735d34bc53839374290efd679a0c15fec8ae060a807"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3089,8 +3090,47 @@ STACK_REFINEMENT_EDITS = {
 }
 
 
-def prefix_comparison_inventory(files):
+FAMILY_REVISIONS_SOURCES = {
+    "examples/program/obligations/execution-revisions.json": "1cb4c2500bacc22a2184fca597b3faf33a01b5aa81d7f475044e5a8d65e235a2",
+    "examples/program/obligations/sizes-guard.orp": "7aa68becb747ad64ceda835ee60ecada1d556dcb892244f4b8b0787e9da8331d",
+    "examples/program/obligations/sizes-revisions.json": "8a0302c5a1b93e433cfdc5746316c7b38ebf35582e300cf2077aff5f6584b0a2",
+    "examples/program/obligations/sizes-score.orp": "dc78bbac1b5ec33fe422d29d4062a400998676f8438551889082cbcc201bebe4",
+    "formal/family_parts.py": "53e77d504b2f6dd33c2e93a9028cd071ed43e1708f90eb48f729b0d5014d428b",
+    "frontends/family_revisions.py": "12c66b6a6d46789370cd5840a6105f99b85acd95a57dc423fb83fd4d6a4f3ae8",
+    "tests/test_family_revisions.py": "2d3dbea6c6947dd17577ee3e3405472899517cec1853b59fd1281142bcb03a35"
+}
+FAMILY_REVISIONS_EDITS = {
+    "formal/family_cost.py": [
+        "a540c57d97ab34618835b46c74afcf400e0968c972787c9039709d3fede44c5c",
+        "ffd7c9e4e954d10b8499c30a0c39e9a26a81df4af903989a02e7df3fd48986a2"
+    ],
+    "formal/stack_refinement.py": [
+        "57525435a058f5b0fb0dd686620c453bf8e92dbca8be20cf6a5bf0354bfa5396",
+        "a9ff6ddd777d11daf587e8961b04d70b7aaba51500c2b3038ee39d70fbf4db2d"
+    ],
+    "formal/vector_fold.py": [
+        "08cadfad7dc5c39c825bed67e126fd9fad33c3b17642df7aaec2953d37c7cfd5",
+        "c50e75c3f98702500cbc87dbcfdf6ac4cd026a584211e927e21f089497b41ba9"
+    ],
+    "frontends/family_cost.py": [
+        "207fc69019ecb345cce7dcd342aac43e87fa30a3be0ec3735a23859b94f40d8b",
+        "4dfec9212661b684caa73bbb85c6801d5363cc7642a314632de2847f71850a2a"
+    ]
+}
+
+
+def stack_refinement_inventory(files):
     previous = dict(files)
+    for name, expected in FAMILY_REVISIONS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/family_revisions/"+name, "missing or changed family_revisions source")
+    for name, (old, current) in FAMILY_REVISIONS_EDITS.items():
+        require(previous.get(name) == current, "/family_revisions/"+name, "unreviewed family_revisions change")
+        previous[name] = old
+    return previous
+
+
+def prefix_comparison_inventory(files):
+    previous = stack_refinement_inventory(files)
     for name, expected in STACK_REFINEMENT_SOURCES.items():
         require(previous.pop(name, None) == expected, "/stack_refinement/"+name, "missing or changed stack_refinement source")
     for name, (old, current) in STACK_REFINEMENT_EDITS.items():

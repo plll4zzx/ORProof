@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        stack_refinement = moved.stack_refinement_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(stack_refinement), moved.STACK_REFINEMENT_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-stack-refinement.lock.json").read_bytes()),
+                         dict(lock, files=stack_refinement, id=moved.STACK_REFINEMENT_PIN))
         prefix_comparison = moved.prefix_comparison_inventory(lock["files"])
         self.assertEqual(freeze._stamp(prefix_comparison), moved.PREFIX_COMPARISON_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-prefix-comparison.lock.json").read_bytes()),
@@ -419,7 +423,8 @@ class DocumentationMigration(TestCase):
                      *moved.FAMILY_COST_SOURCES, *moved.FAMILY_COST_EDITS,
                      *moved.VECTOR_FOLD_SOURCES, *moved.VECTOR_FOLD_EDITS,
                      *moved.PREFIX_COMPARISON_SOURCES, *moved.PREFIX_COMPARISON_EDITS,
-                     *moved.STACK_REFINEMENT_SOURCES, *moved.STACK_REFINEMENT_EDITS):
+                     *moved.STACK_REFINEMENT_SOURCES, *moved.STACK_REFINEMENT_EDITS,
+                     *moved.FAMILY_REVISIONS_SOURCES, *moved.FAMILY_REVISIONS_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

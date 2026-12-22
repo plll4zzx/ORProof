@@ -276,7 +276,7 @@ class Generator:
         run = self.walk(b.next,s,self.z.And(path,g.hint),[],1)
         return "(Code.tick "+test(g.text,run,"(Code.done s)")+")"
 
-    def generate(self, supplied=None, *, trials=()):
+    def generate(self, supplied=None, *, trials=(), parts=None):
         self.rows.clear()
         self.visits = 0
         sites = list(self.cuts.values())
@@ -347,6 +347,8 @@ set_option linter.unusedVariables false
   intro p hp
   obtain ⟨safe,all⟩ := sound (localCuts p) initial (entryValid p hp)
   exact ⟨safe, progress safe, all⟩""")
+        if parts is not None:
+            parts.mark("family",chunks,names,checks)
         if trials:
             checks.require("StackPaths","certified","coverage")
             names.extend(["ORProof.StackPaths.certified","ORProof.StackPaths.coverage"])
@@ -372,5 +374,7 @@ set_option linter.unusedVariables false
       (fun rs => rs.map (fun r => ([[r.1.out]], r.2))) =
     some (paths{i}.paths.map (fun r => (r.answer,r.events.length)))""",
                 "by\n  unfold validInput\n  exact ("+decide+")")
+        if trials and parts is not None:
+            parts.mark("trials",chunks,names,checks)
         chunks.append("".join(f"run_cmd ORProof.audit `{n}\n" for n in names))
         return (*checks.attach("".join(chunks),names), report)

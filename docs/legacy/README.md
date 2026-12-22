@@ -1625,7 +1625,7 @@ Table 144-1. 各输入的路径数、最长路径步数、证明上界与报告�
 
 ## 145. 核对定型栈程序的全输入对应
 
-[定型栈对应清单](../../checks/p7.lock.json)保护 1055 项。相对[跨项比较清单](../../tests/p7/p7-prefix-comparison.lock.json)新增[通用定理](../../formal/ORProof/StackRefinement.lean)、[指令证明生成器](../../formal/stack_refinement.py)和[反例与回退测试](../../tests/test_stack_refinement.py)。修改[向量程序族](../../formal/vector_fold.py)、[报告入口](../../frontends/family_cost.py)、[前缀比较测试](../../tests/test_prefix_comparison.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
+[定型栈对应清单](../../tests/p7/p7-stack-refinement.lock.json)保护 1055 项。相对[跨项比较清单](../../tests/p7/p7-prefix-comparison.lock.json)新增[通用定理](../../formal/ORProof/StackRefinement.lean)、[指令证明生成器](../../formal/stack_refinement.py)和[反例与回退测试](../../tests/test_stack_refinement.py)。修改[向量程序族](../../formal/vector_fold.py)、[报告入口](../../frontends/family_cost.py)、[前缀比较测试](../../tests/test_prefix_comparison.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
 
 ```powershell
 python -B -m checks.freeze --expect b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8
@@ -1661,3 +1661,31 @@ Table 145-1. 逐输入的路径数、最长路径步数、证明上界与报告�
 **开发记录。** 首轮证明在状态投影、条件化简和生成的归纳分支上未闭合。一次索引化简反复展开默认取值并触发 Lean 栈溢出，现已限制改写方向。短路条件、评分次序、回退和两个用量相等时的上限义务分别重验。沿用历史清单测试的进程单独设置 `core.autocrlf=true`。六组分别通过 36、18、31、49、65、7 项，共 206 项。
 
 **历史排程。** 使用[第 140.1 节](#1401-合并后的调度观测复核)两份原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复算 52 次执行和 B03 对照。完整源码标识为 `9a0a11a253696ccdc236b32c08c34f856e47a64636a1152b53b7d84e6153e565`，新建和重放均得到报告 `6cfc1100cf09a27d4c7991c37fd6b4b153fb1811ad69834343ba3c526d116fbe`，结论为 `observations_match`。原环境重放仍为 `not_claimed`。第 143 节所列七项需原 Python 构建的严格重放未执行。S17 保持暂停，M1 及 M2 均未签发正式验收。
+
+## 146. 核对程序族的增量证明
+
+[程序族增量清单](../../checks/p7.lock.json)保护 1062 项。相对[定型栈对应清单](../../tests/p7/p7-stack-refinement.lock.json)新增[证明分段与复用](../../formal/family_parts.py)、[修订入口](../../frontends/family_revisions.py)、[测试](../../tests/test_family_revisions.py)、两份修改后的程序与两份修订清单。修改[标量生成器](../../formal/family_cost.py)、[向量生成器](../../formal/vector_fold.py)、[栈对应证明](../../formal/stack_refinement.py)及[程序族入口](../../frontends/family_cost.py)，无删除。
+
+```powershell
+python -B -m checks.freeze --expect 6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf
+python -B -m unittest tests.test_family_revisions tests.test_stack_refinement tests.test_prefix_comparison tests.test_vector_fold tests.test_family_cost tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_analysis tests.test_contracts tests.test_analysis_bounds tests.test_p7_jsp_replay.ReportInput.test_only_strict_finite_bounded_json tests.test_p7_jsp_replay.ReportInput.test_exact_archive_inventory_with_domain_observer tests.test_p7_jsp_replay.ReportInput.test_event_sweep_requires_every_operation_and_half_open_intervals tests.test_p7_jsp_archive tests.test_p7_jobs tests.test_p7_weighted tests.test_revision_source tests.test_source_program tests.test_extension
+```
+
+按[修订命令](../guides/commands.md#2657-核对程序族的增量证明)分别运行和重放。每次先在临时目录内核验修订链，再从空缓存启动另一进程，逐版独立核验整份证明。两次的义务图、公理、结果、路径和步数相同。下表数字为 Lean 审计的声明数，含库定理和宿主期望命题。根版本的声明均为新增。
+
+Table 146-1. 两组程序族证明的运行与重放。
+
+| 任务 | 每版声明 | 三次修改复用数 | 首次摘要与重放摘要 |
+| --- | --- | --- | --- |
+| 向量扫描 `sizes` | 62 | 32、0、0 | `df4878d389af103f8378fe692022dae9d1f78f1d4305b4b2421f2c063ddd37fe` |
+| 标量程序 `execution` | 21 | 0、0、0 | `02e4b3356d4fea1fe80a78285320495be8d24073b2ef4ea2f91b90fc99163310` |
+
+**向量扫描。** 原版与换评分版的三组路径数均为 1、2、1。第二组的默认路径下标从 0 变为 1。删去零重量项的选入动作后，第二组只剩一条路径。前三版的步数上界均为 $6+3n$。改用条件更新后上界为 $6+4n$，三个输入实际用 6、14、21 步，最后一个输入的上界为 22。开发中第一次删动作时，栈归纳没有从自然数向量取得当前元素非负的前提，Lean 拒绝了 `atHead`。现按当前位置从原输入取出非负与上限证明。
+
+**独立小规模检查。** 容量 $C$ 取 0、3、6、9，向量长度取 0 至 4，逐项穷举从 0 到 $C/3$ 的所有整数。对每组输入穷举二元向量求出精确最优值，另按剩余容量逐项计算预期允许动作。逐版核对解释器的返回向量多重集、默认选择和步数。498 组输入分别得到 1274、1274、498、498 条路径。换评分改变 340 组默认选择。12 组输入的输出值小于最优值，均满足 $3/2$ 近似保证。
+
+**标量程序。** 增量循环、递归、嵌套循环、含递归调用的嵌套循环分别证明上界 $32$、$5+3C$、$68$、$131$。容量 2 和 4 时，最后一版分别有两条和三条路径，最多用 20 和 35 步。任意合法输入的定理针对提取的标量程序。与定型栈的对照限于给定输入。
+
+**拒绝路径。** [定向测试](../../tests/test_family_revisions.py)确认上游证明变化会使正文未变的下游模块失效，篡改编译文件不能复用。另把选择守卫改为长度 1 时只允许零动作。三个样例仍与原版一致，容量 3、重量为 1 时删去唯一最优动作。程序族证明在第一段即被拒绝。七次命令行拒绝覆盖旧清单、已占用的报告路径、替换修订清单、父版本错序、外加复用字段、空修订序列和重算摘要的伪造复用记录。均未写入新报告或覆盖已有报告。
+
+**同版回归。** 六组分别通过 36、18、31、54、65、7 项，共 211 项。另运行 `python -B -m unittest tests.test_guarded tests.retention`，12 项通过。后者使用临时目录和替代核验器检查授权、撤权与清理，未执行 Linux 原生隔离。历史清单检查沿用进程级 `core.autocrlf=true`。按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)使用第 140.1 节的两份原始摘要，完整源码标识为 `4a25b43ced247b6bdd3623d3e3d5eba2409325d690a77c7d52195abab3c1eabf`。52 次执行及 B03 对照的创建与重放摘要均为 `e74237c217d88a7976bdcf8b8da83168d56ace3bd1c08bf1e1eea58bdfe14023`，结论为 `observations_match`。第 143 节列出的七项严格历史重放仍需要原 Python 构建。S17 未执行，M1 与 M2 仍待正式验收。

@@ -5,7 +5,7 @@ from core.math import Vector, fields, identity
 from core.program import explore, lower, replay, run
 from core.revision import require
 from core.wire import MODULE
-from formal import family_cost, kernel, stack_paths, vector_fold
+from formal import family_cost, family_parts, kernel, stack_paths, vector_fold
 from frontends import scope_proof, task
 from frontends.program_text import parse
 
@@ -35,7 +35,7 @@ def observe(program, analysis, case):
     return record, enc, bundle
 
 
-def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
+def prove(program, analysis, cases, raw_cases, contract, *, comparison=None, session=None):
     vector = any(isinstance(d.kind,Vector) for d in analysis.contract.problem.decisions)
     require(vector or comparison is None, "E_SCOPE", "/comparison", "vector family", "scalar")
     g = (vector_fold.Generator(program, analysis, comparison=comparison) if vector
@@ -47,12 +47,18 @@ def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
         raw = MODULE.encode(data, "/case").decode()
         trials.append((case,enc,raw,contract,bundle))
         results.append(row)
-    code, names, potentials = g.generate(trials=trials)
+    require(session is None or type(session) is family_parts.Session,
+            "E_SCOPE", "/session", "local proof session", "invalid")
+    parts = None if session is None else family_parts.Partition()
+    code, names, potentials = g.generate(trials=trials, parts=parts)
     version = kernel.build(kernel.ROOT)
     semantics = "ORProof.StackRefinement" if vector else "ORProof.FamilyCost"
     build = kernel.lake(kernel.ROOT, "build", semantics, "ORProof.StackPaths", "ORProof.Expected")
     require(build.returncode == 0, "E_KERNEL", "/build", "compiled cost semantics", "failed")
-    status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
+    if session is None:
+        status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
+    else:
+        status, axioms = session.audit(parts, code, names, analysis.id, version)
     require(status == "accepted", "E_PROOF", "/family", "totality, contract and step bound", status)
     for row,case in zip(results,cases):
         entry = potentials[0]
@@ -78,7 +84,7 @@ def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
     return report
 
 
-def review(raw, submitted, baseline, *, saved=None, expected=None):
+def review(raw, submitted, baseline, *, saved=None, expected=None, session=None):
     manifest = MODULE.parse(raw, "/task")
     fields(manifest, "/task", ("schema","imports"))
     require(manifest["schema"] in ("orproof.path-study.v1","orproof.path-comparison.v1"),
@@ -103,7 +109,8 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
     require(not related or type(comparison) is dict, "E_SCHEMA", "/comparison", "prefix data", "invalid")
     analysis, cases = bind(spec)
     program = lower(analysis.contract.problem, parse(source)[0])
-    proof = prove(program, analysis, cases, spec["data"], docs["contract"], comparison=comparison)
+    proof = prove(program, analysis, cases, spec["data"], docs["contract"],
+                  comparison=comparison, session=session)
     scope_proof.check_baseline(freeze.verify, baseline)
     result = dict(schema=SCHEMA, binding=binding, proof=proof, origin="submitted" if submitted is not None
                   else "source", acceptance="open", publication="withheld")

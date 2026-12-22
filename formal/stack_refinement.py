@@ -198,7 +198,7 @@ simpa [List.set_append_right _ _ (Nat.le_of_eq len),List.replicate_succ,len] usi
             return reduce+step+build(children)
         return cases([])
 
-    def induction(self):
+    def induction(self,unpack,hints):
         g = self.g
         pc = g.blocks[g.head]
         head = self.frame(g.head,g.env,f"pre ++ List.replicate left {g.initial}","prev","extra")
@@ -218,7 +218,8 @@ simpa [List.set_append_right _ _ (Nat.le_of_eq len),List.replicate_succ,len] usi
         proof = f"""by
   intro p hp left
   have laws := prefixLaws p hp
-  simp [validInput] at hp
+  unfold validInput at hp
+  {unpack}
   induction left with
   | zero =>
     intro i s pre prev extra size len hpast hs
@@ -232,6 +233,8 @@ simpa [List.set_append_right _ _ (Nat.le_of_eq len),List.replicate_succ,len] usi
     intro i s pre prev extra size len hpast hs
     have small : i < {g.n} := by omega
 {chr(10).join(reads)}
+    have hi : i < {g.n} := small
+{chr(10).join(hints)}
     have valid := laws.preserve i s small hs
     rw [unroll (model p) small]
     simp only [model,Round.safe,Model.localPost,decide_eq_true_eq] at valid
@@ -241,7 +244,7 @@ simpa [List.set_append_right _ _ (Nat.le_of_eq len),List.replicate_succ,len] usi
     {indent(enter+body,"    ").lstrip()}"""
         return signature,proof
 
-    def emit(self,define,theorem,depend):
+    def emit(self,define,theorem,depend,unpack,hints):
         g = self.g
         ir = dict(parameters=list(g.params),procedures=[g.proc.key()])
         keys = literal(REPORT.encode(ir,"/keys").decode())
@@ -253,7 +256,7 @@ simpa [List.set_append_right _ _ (Nat.le_of_eq len),List.replicate_succ,len] usi
         define("machine","Inputs → Program",
                f"fun p => {{ (readStackMachine {keys} {seed}) with inputs := {cells} }}")
         depend("StackRefinement","move","unroll","beginAt","transfer")
-        theorem("atHead",*self.induction())
+        theorem("atHead",*self.induction(unpack,hints))
         theorem("stackFamily","∀ p, validInput p → Aligned (machine p) (model p)",self.setup())
         clause = ""
         result = "exact ⟨y,answer,decisionBound p hp y _ run⟩"
