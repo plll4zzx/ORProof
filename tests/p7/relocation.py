@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
+CURRENT = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
+FAMILY_REUSE_PIN = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
 INDIRECT_GOALS_PIN = "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
 BRANCH_GOALS_PIN = "4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996"
 STACK_AGGREGATES_PIN = "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071"
@@ -224,7 +225,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "3ff10f84b5397c43a8ab6c67901f597c48deafb05c7b72ae5397a7dfa88a3499"
+    "93595adc2b850cf1fa85078eea0c2ba504b6e01e195f7aa910bf3b4aa8f4258c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3195,6 +3196,35 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+LOCAL_RANGES_SOURCES = {
+    "formal/ORProof/LocalRange.lean": "6ee25de4ddd687b7d1c040fd7996c4527808423abee2b686915133aeaaa5034d",
+    "tests/test_local_ranges.py": "75db45ceb1016765c5283e3a3f2cad5bab68a5143d62d7a7b44e9bafa79e3bef"
+}
+LOCAL_RANGES_EDITS = {
+    "formal/local_goals.py": [
+        "ef0815c8773fe83712dafdb19651754928e084ab457b2a2290ea485af9b48f73",
+        "d76d4800f8734fdedc1c3c127dc2eaa5bada501f6ca2df607c26534ca2657287"
+    ],
+    "formal/local_proofs.py": [
+        "8cfa84cbf95af2cc8055c2b8b346692584bd79e475aae77611bd1270862b133b",
+        "d79e0b803d6f2faaa2f6ce851a2aa29feaa709822d6cf22d8fd95eb20022e48f"
+    ],
+    "frontends/family_evidence.py": [
+        "566a98b714a87a3129a13994ea4bfa372100f76ab158d8830e6ceed03e6a6ea7",
+        "98bb0a16f5d1abdb306675a269729dc8463a22ee6839e85fe471469aa9d2fffe"
+    ]
+}
+
+def family_reuse_inventory(files):
+    previous = dict(files)
+    for name, expected in LOCAL_RANGES_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/local_ranges/"+name, "missing or changed local range source")
+    for name, (old, current) in LOCAL_RANGES_EDITS.items():
+        require(previous.get(name) == current, "/local_ranges/"+name, "unreviewed local range change")
+        previous[name] = old
+    return previous
+
+
 FAMILY_REUSE_SOURCES = {
     "formal/family_reuse.py": "8ed5ef9867383e10dad1a4a60d1e731d9a8ec466db9ac611b53d70567d3ef633",
     "tests/test_family_reuse.py": "ee15ce839b4317be097b8e0aac2f0b5994f69257ddec2bb35d6799ed06fe970f"
@@ -3211,7 +3241,7 @@ FAMILY_REUSE_EDITS = {
 }
 
 def indirect_goals_inventory(files):
-    previous = dict(files)
+    previous = family_reuse_inventory(files)
     for name, expected in FAMILY_REUSE_SOURCES.items():
         require(previous.pop(name, None) == expected, "/family_reuse/"+name, "missing or changed family reuse source")
     for name, (old, current) in FAMILY_REUSE_EDITS.items():

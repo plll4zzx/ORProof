@@ -22,7 +22,7 @@ private theorem strideBounds (i n w : Int) (hi : 0 ≤ i) (hw : 0 ≤ w) (h : i 
     simpa only [Int.add_mul, Int.one_mul] using h3
 """
 TACTIC = ("by (try dsimp only at *) <;> (first | omega | "
-          "(repeat' apply And.intro) <;> intros <;> omega | simp only [false_or, false_implies])")
+          "(repeat' apply And.intro) <;> intros <;> omega | simp only [false_or, not_true_eq_false, false_implies])")
 
 
 def tactic(node):
@@ -31,6 +31,34 @@ def tactic(node):
     steps = [f"  try have rowBound{k} := strideBounds {i} {n} {w} (by omega) (by omega) (by omega)"
              for k, (i, n, w) in enumerate(node["strides"])]
     return "by\n"+"\n".join(steps)+"\n  "+TACTIC[3:]
+
+
+def range_tactic(node, hints):
+    if hints["selector"]:
+        return "by apply ORProof.LocalRange.select"
+    lines = ["by", "  try dsimp only at *", "  try omega"]
+
+    def specialize(indent, name):
+        for h in hints["limits"][:12]:
+            lines.append(f"{indent}try have bound{h}{name} := ORProof.LocalRange.atIndex {h} {name} (by assumption)")
+
+    for name in hints["indices"][-4:]:
+        specialize("  ", name)
+    if node["kind"] == "progress_or_fallback":
+        for h in hints["witnesses"][:8]:
+            lines.extend(["  try", f"    obtain ⟨j, hj, hp⟩ := ORProof.LocalRange.witness {h} (by omega)",
+                          "    exact ⟨j,hj,by omega⟩"])
+        lines.append("  try exact ⟨0,by omega,by first | trivial | omega⟩")
+    lines.extend(["  repeat' apply And.intro", "  all_goals",
+                  "    try apply (ORProof.LocalRange.upper ..).mpr; constructor",
+                  "    all_goals try apply ORProof.LocalRange.sumBound _ _ (by omega)",
+                  "    all_goals try", "      intro ix hx"])
+    specialize("      ", "ix")
+    lines.extend(["      intros", "      repeat' split", "      all_goals omega", "    all_goals",
+                  "      try simp (disch := omega) only [ORProof.LocalRange.sumWrite, "
+                  "ORProof.LocalRange.sumZero, Int.toNat_ofNat, Int.toNat_of_nonneg, if_neg]",
+                  "      all_goals intros; omega"])
+    return "\n".join(lines)
 
 
 def environment(version):
@@ -70,9 +98,18 @@ class LocalSession:
             return dict(report, status="unsupported", diagnostic=exc.record())
         if not nodes:
             return dict(report, status="no_local_goals")
+        header = HEADER
+        if generator.range_hints:
+            header = "import ORProof.LocalRange\n"+HEADER
+            env = deepcopy(env)
+            env["ranges"] = {n:kernel.digest((kernel.ROOT/"ORProof"/(n+".lean")).read_text(encoding="utf8"))
+                             for n in ("LocalRange","PrefixComparison","VectorFold","FamilyCost")}
+            scope = identity("local-context.v1", [graph["scope"], env, header, TACTIC])
+            report.update(environment=env, scope=scope)
         pending, accepted = {}, {}
         for node in nodes:
-            proof = tactic(node)
+            hints = generator.range_hints.get(node["site"])
+            proof = range_tactic(node, hints) if hints else tactic(node)
             key = identity("local-implication.v2", [scope, node["site"], node["uses"], node["proposition"], proof])
             name = "localGoal"+key
             if name in accepted or name in pending:
@@ -88,7 +125,9 @@ class LocalSession:
         if pending:
             # On tactic failure, _batch rechecks the independent leaves in a
             # clean module. Never retain declarations from a failed invocation.
-            accepted.update(_batch(HEADER, pending, attempts, {}))
+            if generator.range_hints:
+                kernel.lake(kernel.ROOT, "build", "ORProof.LocalRange").check_returncode()
+            accepted.update(_batch(header, pending, attempts, {}))
         for node in nodes:
             name, key = node["theorem"], node["key"]
             if name in accepted:

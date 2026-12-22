@@ -48,7 +48,9 @@ def reconstruct(manifest, changes, bundle, *, session=None, details=False):
     family.context(bundle[0], current.index())
     version = kernel.build(kernel.ROOT)
     kernel.lake(kernel.ROOT, "build", *family.MODULES, *bundle[0]["modules"]).check_returncode()
-    report = task.execute(None, manifest, changes, prove=True, cold=True, documents=documents)
+    work = []
+    report = task.execute(None, manifest, changes, prove=True, cold=session is None,
+                          work=work, documents=documents)
     graphs = []
     options = dict(session=session, details=details)
     for change, entry in zip(changes, report["history"], strict=True):
@@ -57,7 +59,29 @@ def reconstruct(manifest, changes, bundle, *, session=None, details=False):
         current = current.revise(change)
     task.match(current.index(), report["compiled"], "/compiled")
     graphs.append(family.graph(bundle, current, report["execution"], report["proof"], version, **options))
+    if session is not None:
+        attach_local(session.rows, graphs, work)
     return dict(task=report, revisions=graphs)
+
+
+def attach_local(rows, graphs, work):
+    """Only count actual cache hits and rechecks of the current translation."""
+    attempts = iter(work)
+    checked = set()
+    for row, graph in zip(rows, graphs, strict=True):
+        leaves = {leaf["site"]:leaf for node in graph["goals"].values() for leaf in node["local"]}
+        if not leaves:
+            continue
+        observed = next(attempts, None)
+        require(observed is not None and observed["revision"] == row["revision"] == graph["revision"]
+                and not observed["cold"], "E_EVIDENCE", "/local", "current incremental revision", "mismatch")
+        hits, fresh = observed["reused"], observed["rechecked"]
+        require(len(hits)+len(fresh) == len(leaves) and set(hits+fresh) == leaves.keys()
+                and all(leaves[k]["key"] in checked and leaves[k]["status"] == "proved" for k in hits),
+                "E_EVIDENCE", "/local", "exact partition and proved local dependencies", "mismatch")
+        checked.update(leaf["key"] for leaf in leaves.values() if leaf["status"] == "proved")
+        row["local"] = observed
+    require(next(attempts, None) is None, "E_EVIDENCE", "/local", "no extra work", "mismatch")
 
 
 def cold():
@@ -104,7 +128,7 @@ def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None, sha
                    baseline=baseline, profile=profile, profile_pin=pin)
     schema = SCHEMA
     if shared is not None:
-        schema = "orproof.family-evidence.v3"
+        schema = "orproof.family-evidence.v4"
         binding["shared"] = shared
     replay = expected is not None
     require(replay == (saved is not None) and (not replay or

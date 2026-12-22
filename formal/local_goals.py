@@ -58,7 +58,7 @@ class Context:
             self.assumptions.append("0 ≤ "+name)
         return name
 
-    def expr(self, t, env=None, bound=()):
+    def expr(self, t, env=None, bound=(), total=False):
         env = self.env if env is None else env
         op = t.op
         if op == "literal":
@@ -71,26 +71,42 @@ class Context:
             return env[t.value]
         if op == "local":
             _require(0 <= t.value < len(bound), t.path, "bound sum index", t.value)
-            return bound[t.value]
-        if op == "sum":
-            _require(t.kind in ("Int", "Nat"), t.path, "integer sum", t.kind)
-            size = self.expr(t.args[0], env, bound)
+            return bound[t.value][0]
+        if op in ("sum", "maximum"):
+            _require(t.kind in ("Int", "Nat"), t.path, "integer aggregation", t.kind)
+            size = self.expr(t.args[0], env, bound, total)
             binder = f"idx{len(bound)}"
             idx = f"({binder} : Int)"
             start = len(self.checks)
-            body = self.expr(t.args[1], env, (idx, *bound))
-            # An empty sum makes no reads. Guard every nested access by all
+            body = self.expr(t.args[1], env, ((idx, size), *bound), total)
+            # An empty range skips its body. Guard every nested access by all
             # enclosing ranges, including when an inner extent uses an outer index.
             for i in range(start, len(self.checks)):
                 self.checks[i] = f"(∀ {binder} : Nat, {idx} < {size} → {self.checks[i]})"
-            value = f"(((List.range (Int.toNat {size})).map (fun {binder} : Nat => {body})).sum)"
+            if op == "sum":
+                value = f"(((List.range (Int.toNat {size})).map (fun {binder} : Nat => {body})).sum)"
+            else:
+                start = len(self.checks)
+                empty = self.expr(t.args[2], env, bound, total)
+                for i in range(start, len(self.checks)):
+                    self.checks[i] = f"({size} = 0 → {self.checks[i]})"
+                value = f"(ORProof.LocalRange.maximum {size} (fun {binder} : Nat => {body}) {empty})"
             _require(len(value) <= 8192, t.path, "bounded term", len(value))
             return value
         symbols = {"+":"+", "-":"-", "*":"*", "==":"=", "<":"<", "<=":"≤", "and":"∧", "or":"∨"}
         _require(op in symbols or op in ("min","max","at"), t.path, "integer path expression", op)
-        a, b = (self.expr(arg, env, bound) for arg in t.args)
+        a = self.expr(t.args[0], env, bound, total)
+        start = len(self.checks)
+        b = self.expr(t.args[1], env, bound, total)
+        if op in ("and", "or"):
+            reached = a if op == "and" else "¬ "+a
+            for i in range(start, len(self.checks)):
+                self.checks[i] = f"({reached} → {self.checks[i]})"
         if op == "at":
-            self.checks.append(bounds(b, a.length))
+            # Entry assumptions and invariants must be total. An unmodified
+            # binder of exactly the vector's extent is in bounds by construction.
+            if not (total and t.args[1].op == "local" and (b, a.length) in bound):
+                self.checks.append(bounds(b, a.length))
             value = f"({a.function} {b})"
         elif op in ("min","max"):
             value = f"({op} {a} {b})"
@@ -130,6 +146,7 @@ class Generator:
         self.bounded = current.analysis.contract.stop == 'bounded'
         self.region_rules = []
         self.contexts = {}
+        self.range_hints = {}
         self.visits = 0
         self.links = {}
         for g in self.program.obligations(current.analysis):
@@ -159,6 +176,17 @@ class Generator:
 
         self.contexts[self.nodes[-1]["site"]] = (ctx.heads.copy(), prefix, conclusion)
 
+        if "ORProof.LocalRange." in statement or (rule == "progress_or_fallback" and "∃" in conclusion):
+            # Specialization hints affect proof search only. Every candidate
+            # bound, witness and index must typecheck against the actual goal.
+            self.range_hints[self.nodes[-1]["site"]] = dict(
+                limits=[f"h{i}" for i,t in enumerate(ctx.assumptions)
+                        if t.startswith("((ORProof.LocalRange.maximum ")],
+                witnesses=[f"h{i}" for i,t in enumerate(ctx.assumptions)
+                           if "< (ORProof.LocalRange.maximum " in t],
+                indices=[f"v{i}" for i,v in enumerate(ctx.variables) if v.endswith(" : Nat)")],
+                selector=rule == "selector_membership" and "ORProof.LocalRange.First " in conclusion)
+
     def generate(self):
         for p in self.program.procedures:
             self.proc = p
@@ -167,7 +195,7 @@ class Generator:
             ctx.uses.add(":"+p.name)
             for x in self.model.params:
                 ctx.env[x.name] = ctx.fresh(x.kind)
-            ctx.assumptions.extend(ctx.expr(t) for t in self.model.assumptions)
+            ctx.assumptions.extend(ctx.expr(t, total=True) for t in self.model.assumptions)
             self.inputs = ctx.env.copy()
             for slot, kind in p.params:
                 ctx.env[slot] = ctx.fresh(kind)
@@ -178,15 +206,41 @@ class Generator:
             self.walk(p.entry, ctx)
         return self.nodes
 
+    def element_limits(self, ctx, invariants):
+        # Propose a pointwise bound for an array sum from its literal writes.
+        # It must hold at entry and on every back edge.
+        slots = set()
+        for term in invariants:
+            if term.op != "<=" or term.args[0].op != "sum":
+                continue
+            body = term.args[0].args[1]
+            if body.op == "at" and body.args[0].op == "global" and body.args[1].op == "local":
+                slots.add(body.args[0].value)
+        limits = []
+        for slot in sorted(slots):
+            writes = []
+            for block in self.proc.blocks:
+                if block.op == "state" and block.args[0] == slot:
+                    writes.append(block.args[1])
+                if block.op == "update":
+                    writes.extend(value for name, _, value in block.args if name == slot)
+            if not writes or any(t.op != "literal" or type(t.value) is not int for t in writes):
+                continue
+            limit = integer(max(t.value for t in writes))
+            a = ctx.env[slot]
+            limits.append(f"((ORProof.LocalRange.maximum {a.length} (fun i : Nat => "
+                          f"{a.function} (i : Int)) {limit}) ≤ {limit})")
+        return limits
+
     def loop(self, pc, b, ctx):
         guard, inv, rank = b.args
         if ctx.loops and pc == ctx.loops[-1][0]:
             _, old = ctx.loops[-1]
-            self.emit(ctx, b, "preserve", [ctx.expr(t) for t in inv])
+            self.emit(ctx, b, "preserve", [ctx.expr(t) for t in inv] + self.element_limits(ctx, inv))
             self.emit(ctx, b, "rank_decrease", [f"{ctx.expr(rank)} < {old}"])
             return
         _require(all(pc != header for header, _ in ctx.loops), b.path, "structured back edge", pc)
-        self.emit(ctx, b, "init", [ctx.expr(t) for t in inv])
+        self.emit(ctx, b, "init", [ctx.expr(t) for t in inv] + self.element_limits(ctx, inv))
         # Old assumptions and outer ranks mention immutable entry symbols.
         # Rebind precisely the live slots that this loop can overwrite.
         head = deepcopy(ctx)
@@ -202,7 +256,7 @@ class Generator:
             frontier.tick(head)
         # Bind a semantic cut to entry symbols before the first body update.
         head.heads[pc] = head.env.copy()
-        conditions = [head.expr(t) for t in inv]
+        conditions = [head.expr(t, total=True) for t in inv] + self.element_limits(head, inv)
         _require(not head.checks, b.path, "total invariant", "partial indexing")
         head.assumptions.extend(conditions)
         old, cond = head.expr(rank), head.expr(guard)
@@ -220,7 +274,8 @@ class Generator:
 
     def choose(self, pc, b, ctx):
         slot, size, guard, score, fallback = b.args
-        _require(size.op=="literal" and 1 <= size.value <= 4, b.path, "1..4 constant choices", size.op)
+        if size.op != "literal" or not 1 <= size.value <= 4:
+            return self.symbolic_choice(pc, b, ctx)
         values = [integer(i) for i in range(size.value)]
         domains = [ctx.expr(guard, dict(ctx.env, **{slot:v})) for v in values]
         self.emit(ctx, b, "guard_domain")
@@ -247,6 +302,41 @@ class Generator:
             child = deepcopy(ctx if self.all_actions else selection)
             child.env[slot] = x
             self.branch(child, b.next, domains[i] if self.all_actions else winners[i], f"{pc}A{i}")
+        if fallback:
+            self.branch(ctx, b.alternate, "¬ "+progress, f"{pc}N")
+
+    def symbolic_choice(self, pc, b, ctx):
+        slot, size, guard, score, fallback = b.args
+        extent = ctx.expr(size)
+        self.emit(ctx, b, "extent_domain", parent="guard_domain")
+        # A fresh natural represents an arbitrary action in the current range.
+        candidate = deepcopy(ctx)
+        name = "v"+str(len(ctx.variables))
+        value = f"({name} : Int)"
+        candidate.variables.append(f"({name} : Nat)")
+        candidate.assumptions.append(f"{value} < {extent}")
+        candidate.env[slot] = value
+        allowed = candidate.expr(guard)
+        self.emit(candidate, b, "guard_domain")
+        progress = f"(∃ {name} : Nat, {value} < {extent} ∧ {allowed})"
+        if not fallback:
+            self.emit(ctx, b, "progress_or_fallback", [progress])
+
+        candidate.assumptions.append(allowed)
+        priced = deepcopy(candidate)
+        priced.uses.add(b.path+"#score")
+        cost = priced.expr(score)
+        self.emit(priced, b, "score_domain")
+        selector = deepcopy(ctx)
+        selector.uses.add(b.path+"#score")
+        first = (f"ORProof.LocalRange.First {extent} (fun {name} : Nat => {allowed}) "
+                 f"(fun {name} : Nat => {cost})")
+        self.emit(selector, b, "selector_membership", [f"{progress} → ∃ i, {first} i"])
+        if not self.all_actions:
+            candidate = priced
+            candidate.assumptions.append(f"{first} {name}")
+        candidate.route.append(f"{pc}A")
+        self.walk(b.next, candidate)
         if fallback:
             self.branch(ctx, b.alternate, "¬ "+progress, f"{pc}N")
 

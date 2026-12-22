@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        family_reuse = moved.family_reuse_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(family_reuse), moved.FAMILY_REUSE_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-family-reuse.lock.json").read_bytes()),
+                         dict(lock, files=family_reuse, id=moved.FAMILY_REUSE_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.FAMILY_REUSE_PIN)
         indirect_goals = moved.indirect_goals_inventory(lock["files"])
         self.assertEqual(freeze._stamp(indirect_goals), moved.INDIRECT_GOALS_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-indirect-goals.lock.json").read_bytes()),
@@ -487,7 +493,8 @@ class DocumentationMigration(TestCase):
                      *moved.STACK_AGGREGATES_SOURCES, *moved.STACK_AGGREGATES_EDITS,
                      *moved.BRANCH_GOALS_SOURCES, *moved.BRANCH_GOALS_EDITS,
                      *moved.INDIRECT_GOALS_SOURCES, *moved.INDIRECT_GOALS_EDITS,
-                     *moved.FAMILY_REUSE_SOURCES, *moved.FAMILY_REUSE_EDITS):
+                     *moved.FAMILY_REUSE_SOURCES, *moved.FAMILY_REUSE_EDITS,
+                     *moved.LOCAL_RANGES_SOURCES, *moved.LOCAL_RANGES_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
