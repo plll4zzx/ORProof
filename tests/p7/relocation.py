@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49"
+CURRENT = "3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555"
+NEIGHBORHOOD_REVISIONS_PIN = "908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49"
 TABLE_WORK_PIN = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
 EXACT_COMPARISON_PIN = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
 FAMILY_REVISIONS_PIN = "6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf"
@@ -216,7 +217,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "cee61a69820a550dfcbdc1de19d865d049c97549decb283973a785c3939d3947"
+    "278072459d4f1dd94aad4f157f2af659ae7f555b92b140697f95a3a606839ad5"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3187,8 +3188,26 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
-def table_work_inventory(files):
+M2_LEDGER_SOURCES = {
+    "checks/m2_ledger.json": "1403eff4b41692400c3ae7e3c457eb008b31879e42e3e52f255676bc0c1ab308",
+    "checks/m2_ledger.py": "44f9690e4e70aeb8183f6dd05f99ed691b0f0e72ac046827f9bb84873ed7c3b9",
+    "tests/test_m2_ledger.py": "39426c78eadfd48defc1e112cf4b5427669e86c32f44b3315c9ac96ffde344b8"
+}
+M2_LEDGER_EDITS = {}
+
+
+def neighborhood_revisions_inventory(files):
     previous = dict(files)
+    for name, expected in M2_LEDGER_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/m2_ledger/"+name, "missing or changed m2_ledger source")
+    for name, (old, current) in M2_LEDGER_EDITS.items():
+        require(previous.get(name) == current, "/m2_ledger/"+name, "unreviewed m2_ledger change")
+        previous[name] = old
+    return previous
+
+
+def table_work_inventory(files):
+    previous = neighborhood_revisions_inventory(files)
     for name, expected in NEIGHBORHOOD_REVISIONS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/neighborhood_revisions/"+name, "missing or changed neighborhood_revisions source")
     for name, (old, current) in NEIGHBORHOOD_REVISIONS_EDITS.items():

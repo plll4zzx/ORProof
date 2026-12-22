@@ -1733,7 +1733,7 @@ python -B -m unittest tests.test_exact_comparison tests.test_monitor tests.test_
 
 ## 149. 核对邻域修订与早停
 
-[邻域修订清单](../../checks/p7.lock.json)保护 1073 项。相对[表格执行成本清单](../../tests/p7/p7-table-work.lock.json)新增[通用证明](../../formal/ORProof/Neighborhood.lean)、[证明生成器](../../formal/neighborhood.py)、[核验入口](../../frontends/neighborhood_revisions.py)、[修订计划](../../examples/search/neighborhood-edits.json)和[测试](../../tests/test_neighborhood_revisions.py)。修改增量模块的动作范围标识和冷启动对照入口。保留旧清单，按七项差异反推上版标识。
+[邻域修订清单](../../tests/p7/p7-neighborhood-revisions.lock.json)保护 1073 项。相对[表格执行成本清单](../../tests/p7/p7-table-work.lock.json)新增[通用证明](../../formal/ORProof/Neighborhood.lean)、[证明生成器](../../formal/neighborhood.py)、[核验入口](../../frontends/neighborhood_revisions.py)、[修订计划](../../examples/search/neighborhood-edits.json)和[测试](../../tests/test_neighborhood_revisions.py)。修改增量模块的动作范围标识和冷启动对照入口。保留旧清单，按七项差异反推上版标识。
 
 ```powershell
 python -B -m checks.freeze --expect 908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49
@@ -1760,3 +1760,12 @@ Table 149-1. 各版声明及相对直接父版的变化。
 **共用入口。** 按[程序族修订命令](../guides/commands.md#2657-核对程序族的增量证明)重新创建并重放两组四版程序。标量程序摘要为 `7f8bf53656c309caad6bd2346ee0485f2057ab356f5a85fa2687a693fa87d02f`，向量程序摘要为 `a9ac5e3e3639af5a880b5806743e167cb7f0733f6bb5660b343994ddb97d07f5`。分别重新计算父版本、声明审计和报告摘要。向量换评分复用 32 个声明，永久删动作和替换算法重验全部 62 个声明。标量程序三次替换均重验 21 个声明。
 
 **同版回归。** 六组分别通过 6、68、16、9、79、17 项，共 195 项。历史清单核对只在测试进程设置 `core.autocrlf=true`。[跨环境复核](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)沿用第 140.1 节原始摘要。完整源码标识为 `97554b3f93ab292cf157d5e3ad319cbb5d6ebdb2782acb7d3388b86061097520`。创建和重放均得到 `18c3be371663159538f7a633d4ab15f6aff6dbece2eeae00e9e9703bd851ebf0`，52 次执行和 B03 对照为 `observations_match`。未执行原 Windows 环境严格重放及 S17。M1 与 M2 均待正式验收。
+
+## 150. 核对同版验收索引
+
+[M2 验收索引清单](../../checks/p7.lock.json)保护 1076 项。相对[邻域修订清单](../../tests/p7/p7-neighborhood-revisions.lock.json)新增[索引入口](../../checks/m2_ledger.py)、[场景登记](../../checks/m2_ledger.json)及[拒绝测试](../../tests/test_m2_ledger.py)。保留旧清单及三项文件摘要，逐项反推前一版。新清单只保护本次复核逻辑，不将此前成绩转为本次结果。迁移前第一次测试因新增文件未登记而报源码漂移，迁移后九项索引测试通过。完整索引的生成与重放见[命令指南](../guides/commands.md#26510-核对同版验收索引)。
+
+```powershell
+python -B -m checks.freeze --expect 3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555
+python -B -m unittest tests.test_m2_ledger tests.test_m2 tests.test_m1 tests.test_traceability tests.test_p7_relocation
+```

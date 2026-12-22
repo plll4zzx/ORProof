@@ -1,0 +1,395 @@
+{
+  "criteria": "10520983e6cabccff60689ded6ee3ad88ffb99f00ff83a1970148c3986d2005d",
+  "layers": {
+    "L1": ["P3-01", "P3-02", "P3-05"],
+    "L2": ["P2-01", "P2-02", "P3-03"],
+    "L3": ["P4-02", "P4-05"],
+    "L4": ["P2-01", "P2-02", "P2-03", "P2-04", "P2-05", "P4-04"],
+    "L5": ["P3-01", "P3-03", "P3-04", "P6-02"],
+    "L6": ["P4-01", "P4-03", "P4-05", "P4-06", "P4-07"],
+    "L7": ["P6-01", "P6-02", "P6-03", "P6-04"],
+    "L8": ["P2-04", "P3-05", "P6-02"],
+    "L9": ["P2-05", "P4-05"]
+  },
+  "cases": {
+    "schedule": {
+      "step": "M2.2",
+      "layers": ["L1", "L4", "L5"],
+      "positive": "tests.test_move_first.MoveFirst.test_universal_and_edge_executions",
+      "negative": "tests.test_move_first.MoveFirst.test_mutated_semantics_fail_in_lean",
+      "goal": "双机任意规模循环定理绑定实际控制流",
+      "reject": "修改程序语义后内核拒绝",
+      "trust": "控制流提取、算法类成员资格与宿主实现仍需复核",
+      "inputs": [
+        "examples/program/move_first.orp",
+        "examples/two_machines.json",
+        "examples/analysis/b01.json",
+        "examples/analysis/offline.json"
+      ]
+    },
+    "paths": {
+      "step": "M2.2",
+      "layers": ["L2", "L4", "L5"],
+      "positive": "tests.test_stack_paths.StackPaths.test_recursive_early_returns_first_tie_and_attained_longest_path",
+      "negative": "tests.test_stack_paths.StackPaths.test_unselected_stuck_edge_cannot_be_filtered_out",
+      "goal": "含选择和递归的执行树覆盖全部合法路径",
+      "reject": "首选路径正常也不能删去卡住的分支",
+      "trust": "带类型实例，宿主解析与全输入执行对应待证",
+      "inputs": [
+        "examples/tasks/schedule-batches.json"
+      ],
+      "driver": "stack_machine",
+      "expected": {
+        "revisions.0.paths": 4,
+        "revisions.0.max_steps": 25
+      }
+    },
+    "exact": {
+      "step": "M2.3",
+      "layers": ["L1", "L3", "L4", "L6", "L8"],
+      "positive": "tests.test_exact_comparison.ExactComparison.test_empty_signed_zero_weight_and_ties",
+      "negative": "tests.test_exact_comparison.ExactComparison.test_wrong_unreached_recurrence",
+      "goal": "同一最优契约下分别复核搜索、表格、恢复和费用",
+      "reject": "未走到的递推错误仍被拒绝",
+      "trust": "保留问题翻译、搜索指令提取和宿主对应假设",
+      "inputs": [
+        "examples/tasks/pack-boxes.json",
+        "examples/tasks/pack-table.json"
+      ],
+      "driver": "exact_comparison",
+      "expected": {
+        "optimum": 15,
+        "steps": [
+          360,
+          370
+        ]
+      }
+    },
+    "cover": {
+      "step": "M2.4",
+      "layers": ["L1", "L4", "L6"],
+      "positive": "tests.test_p7_unweighted.Unweighted.test_exact_and_matching_all_graphs_against_frozen_oracle",
+      "negative": "tests.test_p7_unweighted.Unweighted.test_wrong_update_or_stronger_bound_cannot_use_matching_rules",
+      "goal": "匹配构造的全动作二倍保证和小图独立核价",
+      "reject": "错误更新或更强保证不得复用原规则",
+      "trust": "程序到证明的翻译受信，改域后的动作存在性和费用待复核",
+      "inputs": [
+        "examples/p7/cover/matching.orp",
+        "examples/p7/cover/twice.json",
+        "examples/p7/cover/model.json"
+      ]
+    },
+    "local": {
+      "step": "M2.4",
+      "layers": ["L4", "L5", "L6", "L7", "L8"],
+      "positive": "tests.test_neighborhood_revisions.NeighborhoodRevisions.test_prefixes_and_order_invalidate_different_obligations",
+      "negative": "tests.test_neighborhood_revisions.NeighborhoodRevisions.test_removed_only_improvement_does_not_close_original",
+      "goal": "按顺序与预算重新核验局部改进和早停",
+      "reject": "删除唯一改进动作后原邻域仍待证",
+      "trust": "区段反转实例，不推出全局最优和其他邻域的实现对应",
+      "inputs": [
+        "examples/search/two_opt.json",
+        "examples/search/neighborhood-edits.json"
+      ],
+      "driver": "neighborhood_revisions",
+      "expected": {
+        "cold": "identical_single_file",
+        "versions.2.original": "proved",
+        "versions.4.original": "open",
+        "versions.4.revised": "proved",
+        "versions.5.original": "refuted"
+      }
+    },
+    "changes": {
+      "step": "M2.5",
+      "layers": ["L2", "L3", "L5", "L7", "L8"],
+      "positive": "tests.test_m2.ChangeTests.test_pinned_report_and_cold_result",
+      "negative": "tests.test_m2.ChangeTests.test_removed_best_action",
+      "goal": "核对评分、动作域和算法替换后的证据与成本",
+      "reject": "删除最优动作后不再最优",
+      "trust": "九组实例对照，程序族与实现对应另验",
+      "inputs": [
+        "examples/tasks/schedule.json",
+        "examples/tasks/schedule-changes.json",
+        "examples/tasks/pick-fixed.json",
+        "examples/tasks/pick-delete.json",
+        "examples/tasks/pick-empty.json",
+        "examples/tasks/pick-all.json",
+        "examples/tasks/pack.json",
+        "examples/tasks/pack-boxes.json",
+        "examples/tasks/pack-table.json"
+      ],
+      "driver": "comparisons",
+      "expected": {
+        "summary.delete.all_permitted": "refuted",
+        "summary.empty.all_permitted": "failed",
+        "summary.table.all_permitted": "proved"
+      }
+    },
+    "family": {
+      "step": "M2.5",
+      "layers": ["L1", "L5", "L7", "L8"],
+      "positive": "tests.test_family_revisions.RevisionTests.test_scalar_price_reuses_only_universal_module",
+      "negative": "tests.test_family_revisions.RevisionTests.test_unseen_deleted_optimum_cannot_pass_on_sample_agreement",
+      "goal": "程序族区分通用模块与修订依赖",
+      "reject": "样本相同不能掩盖删除最优分支",
+      "trust": "提取的程序模型和已证输入域，宿主实现待证",
+      "inputs": [
+        "examples/program/obligations/sizes.json",
+        "examples/program/obligations/sizes-revisions.json"
+      ],
+      "driver": "family_revisions",
+      "expected": {
+        "cold": "identical_single_file"
+      }
+    },
+    "rolling_pair": {
+      "step": "M2.5",
+      "layers": ["L2", "L4", "L5", "L7", "L8"],
+      "positive": "tests.test_stack_machine.StackTests.test_verified_run_keeps_refuted_optimality_and_cold_replay",
+      "negative": "tests.test_stack_machine.StackTests.test_kernel_checks_every_control_event_and_account_even_with_the_same_answer",
+      "goal": "正序与倒序只有倒序最优",
+      "reject": "同值不能掩盖事件或计费错误",
+      "trust": "定型实例，回溯保持、全输入最优和运行时对应待证",
+      "inputs": [
+        "examples/p7/rolling/pair-task.json",
+        "examples/p7/rolling/pair-forward.json"
+      ],
+      "driver": "stack_machine",
+      "expected": {
+        "revisions.0.exit": "proved",
+        "revisions.1.exit": "refuted",
+        "revisions.1.objective.rat": [
+          2,
+          1
+        ]
+      }
+    },
+    "rolling_five": {
+      "step": "M2.5",
+      "layers": ["L2", "L4", "L5", "L7", "L8"],
+      "positive": "tests.test_stack_machine.StackTests.test_verified_run_keeps_refuted_optimality_and_cold_replay",
+      "negative": "tests.test_stack_machine.StackTests.test_kernel_checks_every_control_event_and_account_even_with_the_same_answer",
+      "goal": "同值不同程序，重建各自的执行证据",
+      "reject": "同值不能掩盖事件或计费错误",
+      "trust": "定型实例，回溯保持、全输入最优和运行时对应待证",
+      "inputs": [
+        "examples/p7/rolling/five-task.json",
+        "examples/p7/rolling/five-forward.json"
+      ],
+      "driver": "stack_machine",
+      "expected": {
+        "revisions.0.exit": "proved",
+        "revisions.1.exit": "proved",
+        "revisions.1.objective.rat": [
+          15,
+          1
+        ]
+      }
+    },
+    "timing": {
+      "step": "M2.6",
+      "layers": ["L3", "L9"],
+      "positive": "tests.test_timing.TimingTests.test_all_original_matrices_and_earliest",
+      "negative": "tests.test_timing.TimingTests.test_labels_are_not_observations",
+      "goal": "B14 依原始矩阵核对事前承诺和最早重排时点",
+      "reject": "情景标签不能代替可见信息",
+      "trust": "仅核验给定情景，不产生发布许可",
+      "inputs": [
+        "examples/tasks/periods-ab.json",
+        "examples/production/periods-ab-policy.json"
+      ],
+      "driver": "timing",
+      "expected": {
+        "earliest": 1,
+        "candidate_stage": 2
+      }
+    },
+    "quartic": {
+      "step": "M2.6",
+      "layers": ["L1", "L3", "L5"],
+      "positive": "tests.mathlib_polynomial.RealCertificates.test_real_minimum_and_nonoptimal_stationary_point",
+      "negative": "tests.mathlib_polynomial.RealCertificates.test_kernel_refuses_bad_identities_after_bypassing_host_checks",
+      "goal": "核验实数域全局界和非最优驻点",
+      "reject": "内核拒绝错误恒等式",
+      "trust": "翻译受信，限一元区间",
+      "inputs": [
+        "examples/scopes/quartic.json",
+        "examples/scopes/quartic-candidate.json"
+      ],
+      "driver": "polynomial",
+      "expected": {
+        "candidate": "refuted",
+        "stationary": true,
+        "conclusion": "global_optimum"
+      },
+      "extension": "非线性优化"
+    },
+    "quadratic": {
+      "step": "M2.6",
+      "layers": ["L1", "L3", "L5"],
+      "positive": "tests.mathlib_polynomial.RealCertificates.test_convexity_and_attainment_on_a_ray",
+      "negative": "tests.mathlib_polynomial.RealCertificates.test_same_value_at_boundary_does_not_protect_lost_convexity",
+      "goal": "凸二次上下界与可达性",
+      "reject": "边界同值不能掩盖凸性失效",
+      "trust": "翻译受信，未证一般收敛",
+      "inputs": [
+        "examples/scopes/quadratic.json",
+        "examples/scopes/quadratic-candidate.json"
+      ],
+      "driver": "polynomial",
+      "expected": {
+        "convexity": "proved",
+        "candidate": "proved"
+      },
+      "extension": "凸优化"
+    },
+    "two_stage": {
+      "step": "M2.6",
+      "layers": ["L3", "L5", "L9"],
+      "positive": "tests.test_histories.HistoryChecks.test_two_stage_optimum_against_independent_enumeration",
+      "negative": "tests.test_histories.HistoryChecks.test_invalid_mass_even_at_unchanged_constant_value",
+      "goal": "核验共同首阶段和期望",
+      "reject": "概率质量不合法时拒绝",
+      "trust": "限显式情景与有限策略",
+      "inputs": [
+        "examples/scopes/two-stage.json",
+        "examples/scopes/two-stage-candidate.json"
+      ],
+      "driver": "histories",
+      "expected": {
+        "policies": 27,
+        "values": [
+          [
+            [
+              16,
+              3
+            ]
+          ]
+        ]
+      },
+      "extension": "随机优化"
+    },
+    "online": {
+      "step": "M2.6",
+      "layers": ["L3", "L4", "L9"],
+      "positive": "tests.test_histories.HistoryChecks.test_worst_loss_and_later_release",
+      "negative": "tests.test_histories.HistoryChecks.test_future_order_is_cheaper_but_illegal",
+      "goal": "核验相同前缀与最坏费用",
+      "reject": "更便宜的偷看未来策略无效",
+      "trust": "有限历史，不推出竞争比",
+      "inputs": [
+        "examples/scopes/online.json",
+        "examples/scopes/online-candidate.json"
+      ],
+      "driver": "histories",
+      "expected": {
+        "aggregation": "worst_case",
+        "values": [
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "extension": "在线优化"
+    },
+    "inventory": {
+      "step": "M2.6",
+      "layers": ["L3", "L5"],
+      "positive": "tests.test_histories.HistoryChecks.test_mixed_directions_rational_terms_and_negative_costs",
+      "negative": "tests.test_histories.HistoryChecks.test_complete_and_singleton_requests_are_distinct",
+      "goal": "核验分量方向和完整前沿",
+      "reject": "仅有有效点不能证明完整性",
+      "trust": "限声明偏序和策略域",
+      "inputs": [
+        "examples/scopes/inventory.json",
+        "examples/scopes/inventory-candidate.json"
+      ],
+      "driver": "histories",
+      "expected": {
+        "conclusion": "complete_front",
+        "values": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ]
+      },
+      "extension": "多目标优化"
+    },
+    "single_item": {
+      "step": "M2.6",
+      "layers": ["L1", "L4", "L6"],
+      "positive": "tests.test_bellman.BellmanChecks.test_knapsack_against_original_binary_choices",
+      "negative": "tests.test_bellman.BellmanChecks.test_forbid_using_one_item_twice",
+      "goal": "恢复动作并与原始二元枚举比较",
+      "reject": "拒绝重复使用物品",
+      "trust": "给定阶段图，状态充分性另验",
+      "inputs": [
+        "examples/scopes/single-item.json",
+        "examples/scopes/single-item-candidate.json"
+      ],
+      "driver": "bellman",
+      "expected": {
+        "conclusion": "optimal_policy",
+        "direction": "maximize"
+      },
+      "extension": "动态规划"
+    },
+    "depots": {
+      "step": "M2.6",
+      "layers": ["L3", "L5", "L6"],
+      "positive": "tests.test_decomposition.CutChecks.test_feasibility_and_cost_leaves",
+      "negative": "tests.test_decomposition.CutChecks.test_missing_incomplete_or_overbooked_recovery",
+      "goal": "核验成本割、可行割、共享容量与恢复",
+      "reject": "拒绝缺失子问题或超额恢复",
+      "trust": "给定有限模型，不推出规模收益",
+      "inputs": [
+        "examples/scopes/depots.json",
+        "examples/scopes/depots-candidate.json"
+      ],
+      "driver": "decomposition",
+      "expected": {
+        "conclusion": "global_optimum",
+        "value": [
+          15,
+          1
+        ],
+        "candidate_value": [
+          30,
+          1
+        ]
+      },
+      "extension": "大规模分解"
+    }
+  }
+}

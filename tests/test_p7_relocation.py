@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        neighborhood_revisions = moved.neighborhood_revisions_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(neighborhood_revisions), moved.NEIGHBORHOOD_REVISIONS_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-neighborhood-revisions.lock.json").read_bytes()),
+                         dict(lock, files=neighborhood_revisions, id=moved.NEIGHBORHOOD_REVISIONS_PIN))
         table_work = moved.table_work_inventory(lock["files"])
         self.assertEqual(freeze._stamp(table_work), moved.TABLE_WORK_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-table-work.lock.json").read_bytes()),
@@ -439,7 +443,8 @@ class DocumentationMigration(TestCase):
                      *moved.FAMILY_REVISIONS_SOURCES, *moved.FAMILY_REVISIONS_EDITS,
                      *moved.EXACT_COMPARISON_SOURCES, *moved.EXACT_COMPARISON_EDITS,
                      *moved.TABLE_WORK_SOURCES, *moved.TABLE_WORK_EDITS,
-                     *moved.NEIGHBORHOOD_REVISIONS_SOURCES, *moved.NEIGHBORHOOD_REVISIONS_EDITS):
+                     *moved.NEIGHBORHOOD_REVISIONS_SOURCES, *moved.NEIGHBORHOOD_REVISIONS_EDITS,
+                     *moved.M2_LEDGER_SOURCES, *moved.M2_LEDGER_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
