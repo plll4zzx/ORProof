@@ -1692,7 +1692,7 @@ Table 146-1. 两组程序族证明的运行与重放。
 
 ## 147. 核对两种精确算法的全输入保证
 
-[精确算法对照清单](../../checks/p7.lock.json)保护 1066 项。相对[程序族增量清单](../../tests/p7/p7-family-revisions.lock.json)新增[共同定义域与最优性定理](../../formal/ORProof/Selection.lean)、[证明生成器](../../formal/selection.py)、[对照入口](../../frontends/exact_comparison.py)和[拒绝与并列最优测试](../../tests/test_exact_comparison.py)。修改[队列策略](../../formal/ORProof/Policy.lean)、[限额策略的完备性证明](../../formal/ORProof/PolicyTotal.lean)与[队列翻译](../../formal/queue_proof.py)，无删除。
+[精确算法对照清单](../../tests/p7/p7-exact-comparison.lock.json)保护 1066 项。相对[程序族增量清单](../../tests/p7/p7-family-revisions.lock.json)新增[共同定义域与最优性定理](../../formal/ORProof/Selection.lean)、[证明生成器](../../formal/selection.py)、[对照入口](../../frontends/exact_comparison.py)和[拒绝与并列最优测试](../../tests/test_exact_comparison.py)。修改[队列策略](../../formal/ORProof/Policy.lean)、[限额策略的完备性证明](../../formal/ORProof/PolicyTotal.lean)与[队列翻译](../../formal/queue_proof.py)，无删除。
 
 ```powershell
 python -B -m checks.freeze --expect 52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4
@@ -1713,3 +1713,20 @@ Table 147-1. 340 组输入中搜索与表格选择不同最优点的次数。
 **失败与拒绝。** 开发时混用磁盘入口和内存快照触发 `E_SCOPE`，现以完整快照编译。另一次尝试把新输入直接交给旧实例契约也被拒绝，改为逐组重建契约。首轮并列最优测试已通过 Lean，但摘要读取缺失的操作计数时失败。现按轨迹在 Lean 中重新核对区域操作次数。回归还包括未执行的错误递推、错误跳转、改变限额标志、改动容量、虚报最优值和将全输入定理弱化为恒真命题。七次命令行拒绝覆盖旧清单、占用报告路径、颠倒任务、不同停止契约、替换重放对象、未匹配策略、篡改最优值与宿主细化后重算摘要。均未创建或覆盖目标报告。
 
 **同版回归。** 七组分别通过 17、28、25、116、7、7、7 项，共 207 项。历史清单核对使用进程级 `core.autocrlf=true`。沿用第 140.1 节两份原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复核 52 次执行及 B03 对照。完整源码标识为 `27248c5ba0b83187295d2f7144cf6507b791c15e7e6af73143fe36e60c3653c0`，创建与重放均得到 `bbdfbab405aa8c2ecefda057db1e4c883791f68c618f2f407133210cbc09fe88`，状态为 `observations_match`。未执行原 Windows 环境的严格重放及 S17，M1 和 M2 均未正式验收。
+
+## 148. 核对表格程序的执行成本
+
+[表格执行成本清单](../../checks/p7.lock.json)保护 1068 项。相对[精确算法对照清单](../../tests/p7/p7-exact-comparison.lock.json)新增 [Lean 计费规则](../../formal/ORProof/TableWork.lean)和[定理生成器](../../formal/table_work.py)，修改监测器、联合定理、对照入口和测试。保留原清单，按六项差异反推上版标识。
+
+```powershell
+python -B -m checks.freeze --expect 743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965
+python -B -m unittest tests.test_exact_comparison tests.test_monitor tests.test_run_correspondence tests.test_queue_work tests.test_frontier tests.test_box_search tests.test_knapsack_proof tests.test_local_proofs tests.test_source_program tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_audit tests.test_expected tests.test_family_revisions tests.test_guarded tests.retention tests.test_box_exchange tests.test_program tests.test_contracts tests.test_analysis tests.test_task_cost tests.test_queue
+```
+
+**联合核验。** 按[重放命令](../guides/commands.md#2658-对照两种精确算法)创建第二版报告并重放，两次得到 `0b91055cc947650bdb61866c13ed96befafc49df22ee979557f67332d5d79979`。核对 94 个声明。实际步数分为 4、329、33、4 共 370，最坏为 395。独立读取两份任务和全部导入文件，核对原始字节、目标程序与实例绑定，枚举 32 个向量得到相同最优值 15。
+
+**规模与边界。** 取长度和容量各 0 至 3，各项的重量和收益从 $(0,-1),(0,2),(1,0),(2,2)$ 中任选。逐一重新编译 340 组输入，枚举可行向量核对最优值，按事件编号核对 28 个块的执行次数，16 组达到上界。另从空输入的联合证明实例化 `tableWorst 20 6`，得到一个长 1055 步的成功执行。此处使用全输入定理，未放宽提交轨迹的 512 个事件上限。
+
+**失败与拒绝。** 开发中单位收益的归纳步因化简顺序丢失可改写的子项，改为先代入归纳假设。对空输入把回溯写入事件编号从 22 换为 21，实例未触发该分支，`Observed.checked` 仍通过，`Observed.recoveryWork` 未能证明，审计拒绝整份模块。回归另检查虚报阶段、步数、写入、循环和最坏步数。命令行拒绝旧清单、占用路径、任务颠倒、契约不同、重放对象替换、未匹配策略及把上界改为 369 后重算摘要的报告。目标报告均未被覆盖。
+
+**同版回归。** 七组分别通过 18、28、25、116、7、7、7 项，共 208 项。历史清单仅在测试进程中设置 `core.autocrlf=true`。沿用第 140.1 节原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复核 52 次执行及 B03 对照。源码标识为 `aa471f11e2d9da14eb6dc913907c75609a39613efd979c08f40b39b33ce1a510`，创建与重放均得到 `cf496d80b3d01b070890d570733bee3ce9232273d95c1f20e39eeb1a05093801`，状态为 `observations_match`。未执行原 Windows 环境严格重放及 S17，M1 和 M2 仍待正式验收。

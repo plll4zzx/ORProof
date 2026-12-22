@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4
+python -B -m checks.freeze --expect 743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -680,7 +680,7 @@ python -B -m unittest tests.test_obligations
 
 #### 2.43.1 核验单循环执行路径与步数
 
-[任务清单](../../examples/program/obligations/execution.json)绑定问题、合同、分析、回归输入和原程序。从独立保管的[源码清单](../legacy/README.md#147-核对两种精确算法的全输入保证)取得 `ORPROOF_BASELINE`，在仓库根目录选择空闲路径。首次执行后另存标准输出中的 `digest`，重放时将其设为 `ORPROOF_EXPECT`。
+[任务清单](../../examples/program/obligations/execution.json)绑定问题、合同、分析、回归输入和原程序。从独立保管的[源码清单](../legacy/README.md#148-核对表格程序的执行成本)取得 `ORPROOF_BASELINE`，在仓库根目录选择空闲路径。首次执行后另存标准输出中的 `digest`，重放时将其设为 `ORPROOF_EXPECT`。
 
 ```sh
 d=examples/program/obligations
@@ -891,11 +891,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#147-核对两种精确算法的全输入保证)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#148-核对表格程序的执行成本)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
+$core = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1181,10 +1181,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#147-核对两种精确算法的全输入保证)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#148-核对表格程序的执行成本)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
+$pin = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1305,7 +1305,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#147-核对两种精确算法的全输入保证)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#148-核对表格程序的执行成本)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1435,7 +1435,7 @@ python -B -m frontends.semantics @inputs --program "$base-selector.json"
 
 #### 2.61.3 核验排程承诺与产能观察
 
-从独立保存的[源码清单](../legacy/README.md#147-核对两种精确算法的全输入保证)取得 `ORPROOF_BASELINE`。在仓库根目录使用空闲报告路径。首次输出的 `digest` 需另存，重放时用它设置 `ORPROOF_EXPECT`。
+从独立保存的[源码清单](../legacy/README.md#148-核对表格程序的执行成本)取得 `ORPROOF_BASELINE`。在仓库根目录使用空闲报告路径。首次输出的 `digest` 需另存，重放时用它设置 `ORPROOF_EXPECT`。
 
 ```sh
 name=ab
@@ -1476,7 +1476,7 @@ python -B -m unittest tests.test_scopes
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial
 ```
 
-从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#147-核对两种精确算法的全输入保证)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
+从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#148-核对表格程序的执行成本)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
 
 ```sh
 name=quartic
@@ -1496,7 +1496,7 @@ python -B -m frontends.polynomial replay "$model" --candidate "$candidate" --bas
 
 #### 2.62.2 核验有限历史上的策略
 
-按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#147-核对两种精确算法的全输入保证)设为 `ORPROOF_BASELINE`，报告使用新路径。
+按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#148-核对表格程序的执行成本)设为 `ORPROOF_BASELINE`，报告使用新路径。
 
 ```sh
 name=two-stage
@@ -1517,7 +1517,7 @@ python -B -m unittest tests.test_histories
 
 #### 2.62.3 核验有限阶段的递推
 
-从独立记录取得[基线摘要](../legacy/README.md#147-核对两种精确算法的全输入保证)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
+从独立记录取得[基线摘要](../legacy/README.md#148-核对表格程序的执行成本)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
 
 ```sh
 name=maintenance
@@ -1583,7 +1583,7 @@ python -B -m frontends.bellman run .tools/maintenance-21.json --baseline "${ORPR
 
 #### 2.62.4 核验共享容量分解
 
-从独立记录取得[基线摘要](../legacy/README.md#147-核对两种精确算法的全输入保证)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
+从独立记录取得[基线摘要](../legacy/README.md#148-核对表格程序的执行成本)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
 
 ```sh
 name=depots
@@ -2378,7 +2378,7 @@ python -B -X utf8 -m frontends.stack_machine replay $task --baseline $env:ORPROO
 
 #### 2.65.3 核验标量程序族的终止与步数
 
-在已准备 Lean 和[本地求解后端](../../requirements-backend.txt)的环境中，从独立保存的[清单](../legacy/README.md#147-核对两种精确算法的全输入保证)取得 `ORPROOF_BASELINE`。为每次运行选择新路径，另存首次输出的 `digest`。以下命令检查[同时包含递归、嵌套循环和动作选择的程序](../../examples/program/obligations/combined.orp)。
+在已准备 Lean 和[本地求解后端](../../requirements-backend.txt)的环境中，从独立保存的[清单](../legacy/README.md#148-核对表格程序的执行成本)取得 `ORPROOF_BASELINE`。为每次运行选择新路径，另存首次输出的 `digest`。以下命令检查[同时包含递归、嵌套循环和动作选择的程序](../../examples/program/obligations/combined.orp)。
 
 ```powershell
 $task = "examples/program/obligations/execution.json"
@@ -2394,7 +2394,7 @@ python -B -X utf8 -m frontends.family_cost replay $task --candidate $program --b
 
 #### 2.65.4 核验任意长度向量的单次扫描
 
-使用第 2.65.3 节的环境和独立保管的[开发清单](../legacy/README.md#147-核对两种精确算法的全输入保证)。以下命令分别核对[容量扫描](../../examples/program/obligations/scan.json)和[逐项选择](../../examples/program/obligations/select.json)。在运行和重放之间另存每份报告的摘要，复核已有报告时从独立记录取回摘要。
+使用第 2.65.3 节的环境和独立保管的[开发清单](../legacy/README.md#148-核对表格程序的执行成本)。以下命令分别核对[容量扫描](../../examples/program/obligations/scan.json)和[逐项选择](../../examples/program/obligations/select.json)。在运行和重放之间另存每份报告的摘要，复核已有报告时从独立记录取回摘要。
 
 ```powershell
 foreach ($name in @("scan", "select")) {
@@ -2414,7 +2414,7 @@ foreach ($name in @("scan", "select")) {
 
 #### 2.65.5 核验跨项比较与直接执行
 
-沿用第 2.65.3 节的环境，按[本次清单](../legacy/README.md#147-核对两种精确算法的全输入保证)核对 `ORPROOF_BASELINE`。先保存独立摘要，再重放。复查已有报告时使用原先留存的摘要。
+沿用第 2.65.3 节的环境，按[本次清单](../legacy/README.md#148-核对表格程序的执行成本)核对 `ORPROOF_BASELINE`。先保存独立摘要，再重放。复查已有报告时使用原先留存的摘要。
 
 ```powershell
 foreach ($name in @("sizes", "quota")) {
@@ -2434,7 +2434,7 @@ foreach ($name in @("sizes", "quota")) {
 
 #### 2.65.6 核对定型栈程序的全输入对应
 
-沿用第 2.65.4 节和第 2.65.5 节的运行与重放命令，使用[本次清单](../legacy/README.md#147-核对两种精确算法的全输入保证)以及新的报告路径。对 `scan`、`select`、`sizes` 和 `quota`，检查输出中的 `stack_family`。本次运行结束后可直接检查当前报告。
+沿用第 2.65.4 节和第 2.65.5 节的运行与重放命令，使用[本次清单](../legacy/README.md#148-核对表格程序的执行成本)以及新的报告路径。对 `scan`、`select`、`sizes` 和 `quota`，检查输出中的 `stack_family`。本次运行结束后可直接检查当前报告。
 
 ```powershell
 $proof = (Get-Content -LiteralPath $report -Raw -Encoding utf8 | ConvertFrom-Json).proof
@@ -2458,7 +2458,7 @@ python -B -m unittest tests.test_stack_refinement
 
 #### 2.65.7 核对程序族的增量证明
 
-选择 [`sizes` 的三类修改](../../examples/program/obligations/sizes-revisions.json)或 [`execution` 的调用与循环替换](../../examples/program/obligations/execution-revisions.json)。首次运行使用空闲报告路径并另存输出摘要。两遍均使用[同版清单](../legacy/README.md#147-核对两种精确算法的全输入保证)。
+选择 [`sizes` 的三类修改](../../examples/program/obligations/sizes-revisions.json)或 [`execution` 的调用与循环替换](../../examples/program/obligations/execution-revisions.json)。首次运行使用空闲报告路径并另存输出摘要。两遍均使用[同版清单](../legacy/README.md#148-核对表格程序的执行成本)。
 
 ```powershell
 $name = "sizes"
@@ -2477,7 +2477,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#147-核对两种精确算法的全输入保证)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#148-核对表格程序的执行成本)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
@@ -2490,6 +2490,18 @@ python -B -m unittest tests.test_exact_comparison
 ```
 
 [示例结果](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)的 `optimum` 为 15，`steps` 依次为 360、370，`transitions` 为 49。检查 `proof.axioms` 中的 `host_tableSource`、`host_compared` 和 `Observed.checked`。前者覆盖任意长度的定理，后两者核对此次执行。单份表格轨迹最多 512 个事件，队列轨迹最多 4096 步、1024 次区域操作。超过入口预算会拒绝本次报告。
+
+#### 2.65.9 核对表格程序的执行成本
+
+运行上节命令后，检查 `$result.table_work`。报告 `orproof.exact-comparison.v2` 中对应字段是 `table.work`。旧版报告仍绑定上版清单，重建时使用新路径。
+
+```powershell
+$result.table_work
+$result.table_work.phases
+(Get-Content -Raw -Encoding utf8 $report | ConvertFrom-Json).proof.axioms.PSObject.Properties.Name
+```
+
+`host_tableFamilyWork` 核对所有输入上的成功执行、最优性和[分项步数](../language/proofs.md#166-表格程序的执行成本)，`host_tableWorst` 核对每个规模都有达到上界的输入。`host_tableRunWork` 将同一定理用于这次实际执行，`host_tableTotals` 复算轨迹的阶段和分支计数。示例实际 370 步，最坏 395 步。512 个事件的限制只适用于提交的单份表格轨迹。
 
 ### 2.66 核对限额搜索
 

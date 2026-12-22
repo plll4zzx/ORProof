@@ -1,4 +1,6 @@
 """Check all-input claims, their connection to submitted code, and both concrete traces."""
+from collections import Counter
+from copy import deepcopy
 from itertools import product
 from unittest import TestCase
 from unittest.mock import patch
@@ -7,7 +9,7 @@ import json
 from pathlib import Path
 from core.math import Diagnostic, identity
 from frontends import exact_comparison as cli, task
-from formal import kernel, selection
+from formal import kernel, selection, table_work
 
 ROOT = kernel.ROOT.parent
 BOXES, TABLE = [(ROOT/f"examples/tasks/pack-{name}.json").read_text(encoding="utf8")
@@ -33,11 +35,13 @@ class ExactComparison(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.TableSource",
-                    "ORProof.Monitor","ORProof.QueueWork","ORProof.Audit","ORProof.Expected").check_returncode()
+                    "ORProof.TableWork","ORProof.QueueWork","ORProof.Audit","ORProof.Expected").check_returncode()
 
     def test_empty_signed_zero_weight_and_ties(self):
         for w,v,c,edits in [
             ([],[],0,()),
+            ([0,0,0],[1,2,3],2,()),
+            ([3,4],[7,8],2,()),
             ([0,1,0],[-1,8,3],0,(("q - 1","0"),("q_left < 10","q_left < 0"))),
             ([1,1],[1,1],1,(("q_first","q_last"),)),
             ([2,3,1],[3,4,-5],4,(("q - 1","0"),("q_first","q_last"))),
@@ -51,7 +55,9 @@ class ExactComparison(TestCase):
                 self.assertEqual(proof["optimum"],optimum)
                 for name in ("ORProof.Selection.forward","ORProof.Selection.backward",
                              "ORProof.Selection.observed","host_allInputs","host_allBoxes","host_compared",
-                             "tableSource","Observed.checked","decisionPolicy","sharedModel","reported"):
+                             "tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
+                             "ORProof.Monitor.balance","Observed.priced","host_tableFamilyWork",
+                             "host_tableWorst","host_tableRunWork","host_tableTotals"):
                     self.assertIn(name,proof["axioms"])
                 for role in ("search","table"):
                     x = tuple(report[role]["execution"]["output"]["point"]["x"])
@@ -61,8 +67,42 @@ class ExactComparison(TestCase):
                 self.assertEqual(info["frontier"],0)
                 self.assertEqual(info["normalized_lower"],-optimum)
                 self.assertEqual(proof["runtime_refinement"],"open")
+                self.assertEqual(proof["bit_complexity"],"open")
+                work = report["table"]["work"]
+                e = report["table"]["execution"]
+                pc = Counter(r["block"] for r in e["trace"])
+                fits = sum(wi <= j for wi in w for j in range(c+1))
+                picks = e["output"]["point"]["x"].count(1)
+                self.assertEqual(work["fit_updates"],fits)
+                self.assertEqual(work["selected"],picks)
+                self.assertEqual(work["vector_updates"],pc[12]+pc[22])
+                self.assertEqual(work["steps"],len(e["trace"]))
+                self.assertEqual(work["steps"] == work["bound"],all(not wi for wi in w) and picks == len(w))
+                for phase,lo,hi in (("preprocess",0,4),("compute",4,14),("postprocess",14,24),("verify",24,28)):
+                    self.assertEqual(work["phases"][phase],sum(pc[j] for j in range(lo,hi)))
                 if w == [1,1]:
                     self.assertFalse(cli.summarize(report)["same_point"])
+
+    def test_misreported_work(self):
+        _,b,_ = example([0],[1],0)
+        row = cli.observe(b)
+        data = cli._model(b.instance)
+        table_work.summary(data,row)
+        for field in ("steps","writes","iterations","phases","trace"):
+            with self.subTest(field=field), self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+                fake = deepcopy(row)
+                if field == "steps":
+                    fake["counts"]["steps"] += 1
+                elif field == "writes":
+                    fake["counts"]["vector_updates"] -= 1
+                elif field == "iterations":
+                    fake["cost"]["loop_iterations"][0]["iterations"] = True
+                elif field == "phases":
+                    fake["cost"]["phases"]["postprocess"]["steps"] -= 1
+                    fake["cost"]["phases"]["compute"]["steps"] += 1
+                else:
+                    fake["trace"].pop()
+                table_work.summary(data,fake)
 
     def test_wrong_unreached_recurrence(self):
         args = ([2],[7],1)
@@ -74,7 +114,7 @@ class ExactComparison(TestCase):
 
     def test_false_flag_wrong_model_control_and_optimum(self):
         a,b,src = example([1],[2],1)
-        code,names,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance))
+        code,names,_,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance))
         start = code.index("theorem tableSource :")
         end = code.index("theorem sharedModel",start)
         weaker = code[:start]+"theorem tableSource : True := by trivial\n"+code[end:]
@@ -87,6 +127,10 @@ class ExactComparison(TestCase):
             ("Selection.model 1 1 Observed.weights","Selection.model 1 0 Observed.weights"),
             ("target.best = some ([1], -(2 : Int))","target.best = some ([1], -(3 : Int))"),
             ("theorem allInputs :","theorem allInputs : False ∧"),
+            ("TableWork.spanCost 14 24 Observed.events.reverse = 11",
+             "TableWork.spanCost 14 24 Observed.events.reverse = 10"),
+            ("[22, 6, s.k,","[21, 6, s.k,"),
+            ("log.length = TableWork.bound n W","log.length < TableWork.bound n W"),
         ]:
             with self.subTest(new=new):
                 self.assertIn(old,code)

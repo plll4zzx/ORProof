@@ -8,7 +8,7 @@ from formal import kernel, selection
 from frontends import scope_proof, task
 from library.knapsack import _model
 
-SCHEMA = "orproof.exact-comparison.v1"
+SCHEMA = "orproof.exact-comparison.v2"
 
 
 def read(raw):
@@ -53,22 +53,23 @@ def prove(search, table, source):
             "E_EVIDENCE","/table/source","bound program text","changed")
     data = _model(search.instance)
     branch, dynamic = observe(search), observe(table)
-    code,names,info = selection.generate(search,branch,table,dynamic,source,data)
+    code,names,info,work = selection.generate(search,branch,table,dynamic,source,data)
     version = kernel.build(kernel.ROOT)
     built = kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.QueueWork",
-                        "ORProof.TableSource","ORProof.Monitor","ORProof.Audit","ORProof.Expected")
+                        "ORProof.TableSource","ORProof.TableWork","ORProof.Audit","ORProof.Expected")
     require(not built.returncode,"E_KERNEL","/build","search and table semantics","failed")
     status,axioms,_ = kernel.audited_module(kernel.ROOT,code,names)
     require(status == "accepted","E_PROOF","/comparison","all declarations",status)
     return dict(search=dict(compiled=a,execution=branch,queue=info),
-                table=dict(compiled=b,execution=dynamic),
+                table=dict(compiled=b,execution=dynamic,work=work),
                 proof=dict(toolchain=version,module=kernel.digest(code),axioms=axioms,
                            family="all_binary_selections_with_natural_weights_and_integer_values",
                            theorem="tableSource", execution="compared", optimum=-info["normalized_lower"],
                            search_source="trusted_typed_cfg", table_source="canonical_lean",
                            problem_translation="trusted", runtime_refinement="open",
                            search_steps="8 * 3^n + 5", search_transitions="3^n",
-                           table_step_bound="open"))
+                           table_work="tableFamilyWork", table_totals="tableTotals", table_worst="tableWorst",
+                           table_step_bound="15 + 10*n + 6*n*(W+1)", bit_complexity="open"))
 
 
 def review(raw, submitted, baseline, *, saved=None, expected=None):
@@ -96,6 +97,7 @@ def summarize(result):
     branch, table = (result[k]["execution"] for k in ("search","table"))
     return dict(optimum=result["proof"]["optimum"], same_point=branch["output"]["point"]==table["output"]["point"],
                 steps=[e["counts"]["steps"] for e in (branch,table)],
+                table_work=result["table"]["work"],
                 transitions=result["search"]["queue"]["preservation"]["transitions"],
                 runtime_refinement="open")
 

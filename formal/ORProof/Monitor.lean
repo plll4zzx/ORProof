@@ -5,11 +5,12 @@ open Structured
 noncomputable section
 
 /-- An instrumented computation with a proof that dropping the event log
-    preserves every successful result of the computation. -/
+    preserves and reflects every successful result of the computation. -/
 structure Program (S E : Type) where
   code : Code S
   run : S → List E → Option (S × List E)
   sound : ∀ s es t log, run s es = some (t, log) → code s = some t
+  complete : ∀ s es t, code s = some t → ∃ log, run s es = some (t, log)
 
 variable {S E : Type}
 
@@ -17,6 +18,7 @@ def skip : Program S E where
   code := some
   run s es := some (s, es)
   sound := by intro s es t log h; simp_all
+  complete := by intro s es t h; exact ⟨es, by simp_all⟩
 
 def atom (ok : S → Prop) (dec : DecidablePred ok) (write : S → S) (event : S → S → E) :
     Program S E where
@@ -30,6 +32,13 @@ def atom (ok : S → Prop) (dec : DecidablePred ok) (write : S → S) (event : S
         (congrArg some (congrArg Prod.fst (Option.some.inj h)))
     · rw [if_neg valid] at h
       contradiction
+  complete := by
+    intro s es t h
+    by_cases good : ok s
+    · simp [step,good] at h
+      subst t
+      exact ⟨_, if_pos good⟩
+    · simp [step,good] at h
 
 def seq (a b : Program S E) : Program S E where
   code := Structured.seq a.code b.code
@@ -43,6 +52,16 @@ def seq (a b : Program S E) : Program S E where
       simp only [ha, Option.some_bind] at h
       rw [Structured.seq, a.sound _ _ _ _ ha, Option.some_bind]
       exact b.sound _ _ _ _ h
+  complete := by
+    intro s es t h
+    unfold Structured.seq at h
+    cases ha : a.code s with
+    | none => simp [ha] at h
+    | some u =>
+      obtain ⟨log,run⟩ := a.complete s es u ha
+      simp only [ha,Option.some_bind] at h
+      simp only [run,Option.some_bind]
+      exact b.complete u log t h
 
 def branch (ok : S → Prop) (valid : DecidablePred ok)
     (test : S → Prop) (dec : DecidablePred test)
@@ -62,6 +81,17 @@ def branch (ok : S → Prop) (valid : DecidablePred ok)
         exact no.sound _ _ _ _ h
     · rw [if_neg good] at h
       contradiction
+  complete := by
+    intro s es t h
+    by_cases good : ok s
+    · rw [if_pos good]
+      rw [Structured.branch,if_pos good] at h
+      by_cases go : test s
+      · rw [if_pos go] at h ⊢
+        exact yes.complete _ _ _ h
+      · rw [if_neg go] at h ⊢
+        exact no.complete _ _ _ h
+    · simp [Structured.branch,good] at h
 
 section
 variable (ok : S → Prop) (valid : DecidablePred ok)
@@ -108,10 +138,40 @@ theorem walk_sound (fuel : Nat) : ∀ s es t log,
     · rw [if_neg good] at h
       contradiction
 
+theorem walk_complete (fuel : Nat) : ∀ s es t,
+    visit ok test rank body.code fuel s = some t →
+    ∃ log, walk ok valid test dec rank event body fuel s es = some (t, log) := by
+  induction fuel with
+  | zero => simp [visit]
+  | succ k ih =>
+    intro s es t h
+    simp only [visit] at h
+    simp only [walk]
+    by_cases good : ok s ∧ 0 ≤ rank s
+    · rw [if_pos good] at h ⊢
+      by_cases go : test s
+      · rw [if_pos go] at h ⊢
+        cases hb : body.code s with
+        | none => simp [hb] at h
+        | some u =>
+          obtain ⟨log,run⟩ := body.complete s (event s true (rank s) :: es) u hb
+          simp only [hb,Option.some_bind] at h
+          simp only [run,Option.some_bind]
+          split at h
+          · rename_i less
+            rw [if_pos less]
+            exact ih _ _ _ h
+          · contradiction
+      · rw [if_neg go] at h ⊢
+        exact ⟨_, by rw [Option.some.inj h]⟩
+    · rw [if_neg good] at h
+      contradiction
+
 def loop : Program S E where
   code := Structured.loop ok test rank body.code
   run s es := walk ok valid test dec rank event body ((rank s).toNat+1) s es
   sound := fun s es t log => walk_sound ok valid test dec rank event body _ s es t log
+  complete := fun s es t => walk_complete ok valid test dec rank event body _ s es t
 
 end
 

@@ -1,6 +1,6 @@
 """Join an ordered decision search and a monitored table on the same binary domain."""
 from core.revision import require
-from formal import enclosure, queue_proof as queue
+from formal import enclosure, queue_proof as queue, table_work
 from formal.expected import Expectations, literal
 from library import pack_trace
 
@@ -48,6 +48,9 @@ def generate(search, branch, table, dynamic, source, data):
     table_source = f"""∃ p, TableSource.interpret FromText.submitted FromText.names = some p ∧
     Selection.Equivalent program p"""
     expected = Expectations()
+    work = table_work.summary(data,dynamic)
+    work_proof, work_names = table_work.emit(data,work,expected)
+    names.extend(work_names)
     expected.data("rawCode","List Op",original)
     expected.data("program","List Op",queue.instruction_set(proc,decision=True))
     expected.data("FromText.submitted","String",literal(source))
@@ -100,11 +103,12 @@ theorem compared : {compared} := by
     names += ["submittedPolicy", "decisionPolicy", "allBoxes", "allInputs", "tableSource",
               "sharedModel", "sharedBox", "exactLabels", "reported", "compared"]
     checks = "".join(f"run_cmd ORProof.audit `{k}\n" for k in names+LIBRARY)
-    code = "import ORProof.Selection\nimport ORProof.QueueWork\n"+prefix+"\n"+"\n".join(lines)+checks
+    code = ("import ORProof.TableWork\nimport ORProof.Selection\nimport ORProof.QueueWork\n"
+            +prefix+"\n"+work_proof+"\n"+"\n".join(lines)+checks)
     expected.library.update(set(trace_names+names+LIBRARY)-set(expected.goals))
     code,audits = expected.attach(code,trace_names+names+LIBRARY)
     info["preservation"] = dict(scope="decision_queue", transitions=len(ledger.events),
                                 initial_rank=ledger.root.rank, annotations=ledger.nodes,
                                 labels="lean_interval_model", totality="proved")
     info.update(policy=dict(tail=tail,last=last,reserve=reserve), checked_points=0, enumeration_control=False)
-    return code,audits,info
+    return code,audits,info,work

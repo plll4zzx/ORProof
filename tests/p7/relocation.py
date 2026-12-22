@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
+CURRENT = "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
+EXACT_COMPARISON_PIN = "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
 FAMILY_REVISIONS_PIN = "6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf"
 STACK_REFINEMENT_PIN = "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
 PREFIX_COMPARISON_PIN = "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
@@ -214,7 +215,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "7689ee2f8321a94ba17b20f98fb84b72766e55fc2dabf995771bbc288ed42f9e"
+    "7a8ae2d4ae27a1f317978269585f3c4c0ab77d5845aff3a0fec8fcecdb123b20"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3142,8 +3143,42 @@ EXACT_COMPARISON_EDITS = {
 }
 
 
-def family_revisions_inventory(files):
+TABLE_WORK_SOURCES = {
+    "formal/ORProof/TableWork.lean": "21a9e087d53e1a9c55fd63e2165444a998ad9a9d30fd3d3b67a1da06558a65bf",
+    "formal/table_work.py": "8c9b0ba20aa752b4cd86ad2144a85a88fc90cede88b903baf43e11ca6ad2d5c7"
+}
+TABLE_WORK_EDITS = {
+    "formal/ORProof/Monitor.lean": [
+        "5fb47b52f064d6ce15d99fc15768f45de349067ff856db347cd495d9d01482e8",
+        "3d1495c81fb597a0761c76c6600cdef9a4c38dfc5d2f06f20b1fcbd48375d123"
+    ],
+    "formal/selection.py": [
+        "37ef67850b384b8a5057fd64a2243070c0c253f0317d082d447e8dfec043886c",
+        "917ee72f4539685f529266cf2b9483e937965baa483fb44a16c543d1bd080d6c"
+    ],
+    "frontends/exact_comparison.py": [
+        "7bac371df34d94f7375e22ef8639671efa67f67874198edfaaeb445366ab3361",
+        "86429fafc0f20c5dc5904c7cc627ac392729a1560f31e24147f0a11383b53d1e"
+    ],
+    "tests/test_exact_comparison.py": [
+        "8a2d4f888e61e8755a72d8109a7c4d2eb92c6f28c3301918280a9f6b93658acf",
+        "14d0524c0ec4e835805da0441d6cb6da338ed2efc2be1962b5323b93c3bcd476"
+    ]
+}
+
+
+def exact_comparison_inventory(files):
     previous = dict(files)
+    for name, expected in TABLE_WORK_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/table_work/"+name, "missing or changed table_work source")
+    for name, (old, current) in TABLE_WORK_EDITS.items():
+        require(previous.get(name) == current, "/table_work/"+name, "unreviewed table_work change")
+        previous[name] = old
+    return previous
+
+
+def family_revisions_inventory(files):
+    previous = exact_comparison_inventory(files)
     for name, expected in EXACT_COMPARISON_SOURCES.items():
         require(previous.pop(name, None) == expected, "/exact_comparison/"+name, "missing or changed exact_comparison source")
     for name, (old, current) in EXACT_COMPARISON_EDITS.items():
