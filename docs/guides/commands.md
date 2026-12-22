@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21
+python -B -m checks.freeze --expect 3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -878,11 +878,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#136-核验有限阶段的递推)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#137-核验共享容量分解)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
+$core = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1168,10 +1168,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#136-核验有限阶段的递推)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#137-核验共享容量分解)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
+$pin = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1292,7 +1292,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#136-核验有限阶段的递推)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#137-核验共享容量分解)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1446,7 +1446,7 @@ python -B -m unittest tests.test_scopes
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial
 ```
 
-从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#136-核验有限阶段的递推)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
+从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#137-核验共享容量分解)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
 
 ```sh
 name=quartic
@@ -1466,7 +1466,7 @@ python -B -m frontends.polynomial replay "$model" --candidate "$candidate" --bas
 
 #### 2.62.2 核验有限历史上的策略
 
-按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#136-核验有限阶段的递推)设为 `ORPROOF_BASELINE`，报告使用新路径。
+按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#137-核验共享容量分解)设为 `ORPROOF_BASELINE`，报告使用新路径。
 
 ```sh
 name=two-stage
@@ -1487,7 +1487,7 @@ python -B -m unittest tests.test_histories
 
 #### 2.62.3 核验有限阶段的递推
 
-从独立记录取得[基线摘要](../legacy/README.md#136-核验有限阶段的递推)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
+从独立记录取得[基线摘要](../legacy/README.md#137-核验共享容量分解)并设为 `ORPROOF_BASELINE`。在仓库根目录用空闲路径创建报告。将 `name` 换为 `single-item` 可检查单件背包。
 
 ```sh
 name=maintenance
@@ -1549,6 +1549,43 @@ assert n == 2**21 and Fraction(best, 6) == Fraction(55, 3)
 
 ```sh
 python -B -m frontends.bellman run .tools/maintenance-21.json --baseline "${ORPROOF_BASELINE:?}" --report .tools/maintenance-21-report.json
+```
+
+#### 2.62.4 核验共享容量分解
+
+从独立记录取得[基线摘要](../legacy/README.md#137-核验共享容量分解)并设为 `ORPROOF_BASELINE`。在仓库根目录选择空闲路径。将 `name` 换成 `facility` 可检查两设施原例。
+
+```sh
+name=depots
+model=examples/scopes/$name.json
+candidate=examples/scopes/$name-candidate.json
+report=.tools/$name-decomposition.json
+python -B -m frontends.decomposition run "$model" --candidate "$candidate" --baseline "${ORPROOF_BASELINE:?}" --report "$report"
+```
+
+首次输出中 `candidate_claim` 为 `feasible`，`candidate_value` 为 $30$，求解得到的 `value` 为 $15$。独立保存首次 `digest` 并设为 `ORPROOF_RECEIPT`，在新进程中重放。自动求解时两条命令均省略 `--candidate` 及其参数。
+
+```sh
+python -B -m frontends.decomposition replay "$model" --candidate "$candidate" --baseline "${ORPROOF_BASELINE:?}" --report "$report" --expect "${ORPROOF_RECEIPT:?}"
+python -B -m unittest tests.test_decomposition
+```
+
+[割与恢复](../language/proofs.md#23-共享容量分解的割与恢复)的证据保存在 `answers[0]`。先核对设施及客户名，再按下列顺序阅读。
+
+1. `plan` 给出开设和运输方案。`value` 是包含固定费用的约分结果。若证明全局不可行，两者都为空。
+2. `cuts` 的首项是各客户最低运价产生的界，其余每项保留需求价格、容量价格和取等方案 `origin`。价格的单位分母是 `scale`。
+3. `cover` 的二元数组按 `proof.sites` 顺序表示下一设施的关闭支和开设支。叶子 `capacity` 表示容量不足，整数表示从零起算的割下标。三设施例中，第 2 号割可同时用于两处。把整棵树替换成 2 会因界不足而收到 `E_BOUND`。
+
+**检查容量价格的作用。** 从仓库根目录执行下列命令。模型含 24 个容量为 1、固定费用为 3 的设施，12 单位需求的每单位运费均为 2。每个可行方案至少开 12 处，总费用至少为 60。报告在根节点以第 1 号割取得这个界。
+
+```sh
+python -B - <<'PY'
+import json
+from tests.test_decomposition import interchangeable
+with open(".tools/equal-sites.json", "x") as out:
+    json.dump(interchangeable(24), out)
+PY
+python -B -m frontends.decomposition run .tools/equal-sites.json --baseline "${ORPROOF_BASELINE:?}" --report .tools/equal-sites-report.json
 ```
 
 ### 2.63 在受限环境中核验实例

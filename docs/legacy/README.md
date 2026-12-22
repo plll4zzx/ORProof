@@ -1353,9 +1353,31 @@ python -B -m unittest tests.test_histories tests.test_scopes tests.test_polynomi
 
 ## 136. 核验有限阶段的递推
 
-[有限阶段递推清单](../../checks/p7.lock.json)保护 987 项。相对[有限历史策略清单](../../tests/p7/p7-history-policies.lock.json)拆分了[模型校验与逆推](../../core/analysis/scopes.py)，让[历史策略入口](../../frontends/histories.py)和[阶段递推入口](../../frontends/bellman.py)共用[报告绑定与重放](../../frontends/scope_proof.py)。新增[策略表](../../core/analysis/bellman.py)、[通用定理](../../formal/ORProof/Bellman.lean)、[核验器](../../formal/bellman.py)、[维护模型](../../examples/scopes/maintenance.json)、[指定候选](../../examples/scopes/maintenance-candidate.json)及[回归测试](../../tests/test_bellman.py)。按[命令指南](../guides/commands.md#2623-核验有限阶段的递推)重放。本机维护例指定候选和自动求解报告的摘要分别为 `adb5661cef84780b16da08350cf32fdd8b1cd4b783ef8068fa0747d1f854abfb` 和 `e51cfb4ba3caba0e22f60d2745c667760741b44b954a1e48fd321880712cf22c`。
+[有限阶段递推清单](../../tests/p7/p7-bellman.lock.json)保护 987 项。相对[有限历史策略清单](../../tests/p7/p7-history-policies.lock.json)拆分了[模型校验与逆推](../../core/analysis/scopes.py)，让[历史策略入口](../../frontends/histories.py)和[阶段递推入口](../../frontends/bellman.py)共用[报告绑定与重放](../../frontends/scope_proof.py)。新增[策略表](../../core/analysis/bellman.py)、[通用定理](../../formal/ORProof/Bellman.lean)、[核验器](../../formal/bellman.py)、[维护模型](../../examples/scopes/maintenance.json)、[指定候选](../../examples/scopes/maintenance-candidate.json)及[回归测试](../../tests/test_bellman.py)。按[命令指南](../guides/commands.md#2623-核验有限阶段的递推)重放。本机维护例指定候选和自动求解报告的摘要分别为 `adb5661cef84780b16da08350cf32fdd8b1cd4b783ef8068fa0747d1f854abfb` 和 `e51cfb4ba3caba0e22f60d2745c667760741b44b954a1e48fd321880712cf22c`。
 
 ```powershell
 python -B -m checks.freeze --expect 22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21
 python -B -m unittest tests.test_bellman tests.test_histories tests.test_scopes tests.test_knapsack_proof tests.test_dynamic_keys tests.test_loop_frames tests.test_loop_kernel tests.test_m2 tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_modeling_review checks.test_frozen_terms
 ```
+
+## 137. 核验共享容量分解
+
+[共享容量分解清单](../../checks/p7.lock.json)保护 994 项。相对[有限阶段递推清单](../../tests/p7/p7-bellman.lock.json)新增[分解与独立复算](../../core/analysis/decomposition.py)、[割与区域覆盖定理](../../formal/ORProof/Benders.lean)、[Lean 核验](../../formal/decomposition.py)、[重放入口](../../frontends/decomposition.py)、[三设施模型](../../examples/scopes/depots.json)、[可行候选](../../examples/scopes/depots-candidate.json)和[专项回归](../../tests/test_decomposition.py)。按[命令指南](../guides/commands.md#2624-核验共享容量分解)重放。本机三设施例的指定候选和自动求解报告摘要分别为 `30d925140a29c54ce17a149d5a1056a132a250f8502bc3fe1b554ee90b112379` 和 `8bca98209bdc89d6776c2fc102c1ecc702888c7cbbbd4479574fbd3194db807d`。24 处同价设施的报告摘要为 `337848ac4f21b7c5407d51b9266ef6b26b7573188020ce84aaed60ef686823ba`。下列回归需要[锁定的 Mathlib 桥接环境](../../formal/README.md#4-可选-mathlib-扩展)。
+
+```powershell
+python -B -m checks.freeze --expect 3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac
+python -B -m unittest tests.test_decomposition tests.test_scopes tests.test_flow tests.test_p7_flow_proof tests.test_p7_shipping tests.test_p7_facility tests.test_bellman tests.test_histories tests.test_polynomial tests.mathlib_polynomial tests.test_m2 tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_modeling_review checks.test_frozen_terms
+```
+
+Table 137-1. 七类扩展最小例的本机报告摘要。各例均指定同名候选文件，重放使用首次输出的摘要。
+
+| 输入 | 核验入口 | 摘要 |
+| --- | --- | --- |
+| `facility` | `frontends.decomposition` | `4a6805b8ce9cc6b558a78cabe396f722c661fbdffe6c6726d281fa3fe11a8c2c` |
+| `depots` | `frontends.decomposition` | `30d925140a29c54ce17a149d5a1056a132a250f8502bc3fe1b554ee90b112379` |
+| `single-item` | `frontends.bellman` | `bbb59a5326f9dada443a181a5d4a1ed30835398072f1cb8da27f217755bb7680` |
+| `expected` | `frontends.histories` | `4cb9ddb4a244094b830c543784eca78da12d63f73a8266c9d7dd2dceb20d766a` |
+| `inventory` | `frontends.histories` | `7b0fe10909314783003dd2b483551d706aa5604d10d14a3d1daf4f2493df960d` |
+| `online` | `frontends.histories` | `ea006f4a91953b62eb4d1423b75dbbe42f289e11fa6cf4901ab14cb96af0b5fa` |
+| `quartic` | `frontends.polynomial` | `b4a87dd950294b5fd93e57b76e72c043976fbe7286ebc2eb021fb321af998fe2` |
+| `quadratic` | `frontends.polynomial` | `141064b66c2de547390751e571e3bdb8a9e7b7162d04b1af6118fecc828800f6` |

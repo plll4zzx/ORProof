@@ -1,0 +1,18 @@
+{
+  "schema": "orproof.scope.v1",
+  "model": {
+    "kind": "decomposition",
+    "direction": "minimize",
+    "bound": "lower",
+    "coupling": "shared_capacity",
+    "master": {
+      "central": {"capacity": 2, "fixed": 2},
+      "local": {"capacity": 5, "fixed": 7},
+      "spare": {"capacity": 5, "fixed": 10}
+    },
+    "subproblems": {
+      "A": {"demand": 2, "cost": {"central": 0, "local": 4, "spare": 5}},
+      "B": {"demand": 2, "cost": {"central": 1, "local": 3, "spare": 5}}
+    }
+  }
+}

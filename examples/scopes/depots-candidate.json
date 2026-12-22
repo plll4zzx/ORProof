@@ -1,0 +1,9 @@
+{
+  "claim": "feasible",
+  "open": {"central": 0, "local": 0, "spare": 1},
+  "parts": {
+    "A": {"status": "feasible", "flow": {"central": 0, "local": 0, "spare": 2}},
+    "B": {"status": "feasible", "flow": {"central": 0, "local": 0, "spare": 2}}
+  },
+  "value": 30
+}

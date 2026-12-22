@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
+CURRENT = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
+BELLMAN_PIN = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
 HISTORY_POLICIES_PIN = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
 REAL_BOUNDS_PIN = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
 DESCENT_PIN = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
@@ -203,7 +204,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "a2b3d01613296dd495f3342109ae483a6af56ccd36dba2c1ab52a6a88234abfc"
+    "da682f823cc833e79a7c4dde4b743bc293774a8eebce0968f6d3e1287b25c23a"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2898,8 +2899,30 @@ BELLMAN_EDITS = {
 }
 
 
-def history_policies_inventory(files):
+BENDERS_SOURCES = {
+    "core/analysis/decomposition.py": "91c10941e0242fcad59a3f762d5fecb6d106d5d769e0387cc1558033f4c7c3a7",
+    "examples/scopes/depots-candidate.json": "3da7cf5264d0e918572d48dac201d9fca0f4a6506d62c544b246305d9928332e",
+    "examples/scopes/depots.json": "67d3223bce21937b535d7fe2f5fce4df0cf388eb39e77f23cec090f9e0563b05",
+    "formal/ORProof/Benders.lean": "5403a868e196278daa566ab6d7986ce15663b2249ad3954dce22d3fc1b0cd8a9",
+    "formal/decomposition.py": "efa612e1fe1ccbd526a641e83e09a067d1a8af3a5a5bac295bb6771aca4114d0",
+    "frontends/decomposition.py": "7f90739a509016c1ba979468b92eb6b28db7aa255c2ce270b88bba14e4e4d38c",
+    "tests/test_decomposition.py": "010796bd042e6b41511809c99afb6006f4e9c0ea6209171593789c78ebadc91b"
+}
+BENDERS_EDITS = {}
+
+
+def bellman_inventory(files):
     previous = dict(files)
+    for name, expected in BENDERS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/benders/"+name, "missing or changed benders source")
+    for name, (old, current) in BENDERS_EDITS.items():
+        require(previous.get(name) == current, "/benders/"+name, "unreviewed benders change")
+        previous[name] = old
+    return previous
+
+
+def history_policies_inventory(files):
+    previous = bellman_inventory(files)
     for name, expected in BELLMAN_SOURCES.items():
         require(previous.pop(name, None) == expected, "/bellman/"+name, "missing or changed bellman source")
     for name, (old, current) in BELLMAN_EDITS.items():
