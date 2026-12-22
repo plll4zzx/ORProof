@@ -50,6 +50,7 @@ class CoverBudget(TestCase):
         cls.variants = [cls.base]
         for change in load(D/"reprice.json"):
             cls.variants.append(cls.variants[-1].revise(change))
+        cls.degree = cls.base.revise(load(D/"degree.json")[0])
         cls.bundle = family_graph.package(PROFILE,APPROVED)
         kernel.build(kernel.ROOT)
         kernel.lake(kernel.ROOT,"build",*family_graph.MODULES,*cls.bundle[0]["modules"]).check_returncode()
@@ -60,8 +61,8 @@ class CoverBudget(TestCase):
             m = len(edges)
             case = self.base.instance.problem.bind(inputs(n,edges))
             expected = sorted(matching(edges))
-            prices = [(1,0),(1,0),(4,0),(1+28*m,9*m)]
-            for cur,price in zip(self.variants,prices,strict=True):
+            prices = [(1,0),(1,0),(4,0),(1+28*m,9*m),(1+24*m,8*m)]
+            for cur,price in zip([*self.variants,self.degree],prices,strict=True):
                 tree = explore(cur.revision.program,cur.analysis,case)
                 self.assertEqual((tree["status"],tree["coverage"]),("instance_checked","complete"))
                 actual = []
@@ -73,7 +74,31 @@ class CoverBudget(TestCase):
                     self.assertEqual(len(e["trace"]),counts["steps"])
                     total += 1
                 self.assertEqual(sorted(actual),expected)
-        self.assertEqual(total,840)
+        self.assertEqual(total,1050)
+
+    def test_cheaper_score_can_choose_more_vertices_and_read_more_overall(self):
+        # Same proof bundle. A static degree sum ignores which edges disappeared.
+        edges = [(0,4),(0,5),(1,3),(1,4),(2,3),(2,5)]
+        instance = self.base.instance.problem.bind(inputs(6,edges))
+        for cur,path,value,reads,comparisons in [
+            (self.degree,[0,2,5],6,1739,533),
+            (self.variants[-1],[0,4],4,1728,526)]:
+            e = run(cur.revision.program,cur.analysis,instance)
+            self.assertEqual(e["status"],"execution_checked")
+            self.assertEqual((e["actions"],e["exit"]["objective"]),(path,value))
+            self.assertEqual((e["counts"]["reads"],e["counts"]["comparisons"]),(reads,comparisons))
+        # The original task's instance remains bound to the submitted revision.
+        cur = self.degree
+        family_graph.context(self.bundle[0],cur.index())
+        source = family_graph.generate(self.bundle,cur,run(cur.revision.program,cur.analysis,cur.instance))
+        status,axs,log = kernel.audited_module(kernel.ROOT,source,self.bundle[0]["declarations"])
+        self.assertEqual(status,"accepted",log[-600:])
+        self.assertTrue(all(set(v) <= kernel.APPROVED_AXIOMS for v in axs.values()))
+        deps = family_graph.dependencies(self.bundle[0],log)
+        self.assertIn(NS+"scoreForecast",deps[COST])
+        self.assertIn("ORProof.AllActions.ratedSum",deps[COST])
+        self.assertNotIn(NS+"membership",deps[COST])
+        self.assertIn("Matching.allChoices",deps[NS+"sourceRatio"])
 
     def test_same_graph_same_score_different_bills(self):
         cur = self.base
