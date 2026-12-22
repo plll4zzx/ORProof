@@ -103,12 +103,12 @@ theorem keep (old : Best g (i*g.cols+j) u) (hj : j < g.cols)
       exact h ok
 
 theorem improve (old : Best g (i*g.cols+j) u) (hi : i < g.rows) (hj : j < g.cols)
-    (ok : g.allow i j) (better : u.gain < g.score i j) :
+    (ok : g.allow i j) (better : u.gain ≤ g.score i j) :
     Best g (i*g.cols+j+1) ⟨g.score i j,i,j⟩ := by
-  refine ⟨Int.le_trans old.1 (Int.le_of_lt better),fun _ => ⟨hi,hj,Nat.lt_succ_self _,ok,rfl⟩,?_⟩
+  refine ⟨Int.le_trans old.1 better,fun _ => ⟨hi,hj,Nat.lt_succ_self _,ok,rfl⟩,?_⟩
   intro a b ha hb visit yes
   rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ visit) with prev|here
-  · exact Int.le_trans (old.2.2 a b ha hb prev yes) (Int.le_of_lt better)
+  · exact Int.le_trans (old.2.2 a b ha hb prev yes) better
   · obtain ⟨rfl,rfl⟩ := injective hj hb here
     exact Int.le_refl _
 

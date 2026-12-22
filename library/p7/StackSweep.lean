@@ -93,6 +93,36 @@ theorem indexedWrite {proc : Proc} {b : Block} {s i : Nat} {pos rhs : Term} {x :
     Option.bind,commit,requireSome,slot,put,room,bound,guard,pure,StateT.pure]
   exact ⟨_,rfl,(k.trans r).1,(k.trans r).2⟩
 
+/-- A replacement test may break ties either way. Strictly better
+    alternatives must be taken and strictly worse alternatives kept out. -/
+def Orders (p : Program) (f : Frame) (test : Term) (old new : Int) : Prop :=
+  ∃ x, Yields p f test x ∧ (x ≠ 0 → old ≤ new) ∧ (x = 0 → new ≤ old)
+
+theorem orderedBranch {proc : Proc} {b : Block} {test : Term} {old new : Int}
+    (pc : At p f proc b) (inst : b.instr = .branch test)
+    (ordered : Orders p f test old new) :
+    (Path p f {f with pc := b.next} [(f.proc,f.pc)] ∧ old ≤ new) ∨
+    (Path p f {f with pc := b.alt} [(f.proc,f.pc)] ∧ new ≤ old) := by
+  obtain ⟨x,h,yes,no⟩ := ordered
+  have step := branch pc inst h
+  by_cases e : x = 0
+  · exact Or.inr ⟨by simpa [e] using step,no e⟩
+  · exact Or.inl ⟨by simpa [e] using step,yes e⟩
+
+/-- Infer the actual expression and ask Lean to prove both order implications. -/
+macro "stack_order" : tactic => `(tactic| (
+  unfold Orders
+  refine' ⟨_,_,_,_⟩
+  rotate_left
+  · repeat' first
+    | exact literal _
+    | exact localRead rfl
+    | exact inputRead rfl
+    | refine' binaryOp _ _ _ (by simp)
+  all_goals
+    simp [binary,bit] <;> (repeat' first | omega | split)
+    done))
+
 end ORProof.Sweep
 
 run_cmd ORProof.audit `ORProof.Sweep.stay
@@ -107,3 +137,4 @@ run_cmd ORProof.audit `ORProof.Sweep.drops
 run_cmd ORProof.audit `ORProof.Sweep.eitherTrue
 run_cmd ORProof.audit `ORProof.Sweep.assertion
 run_cmd ORProof.audit `ORProof.Sweep.indexedWrite
+run_cmd ORProof.audit `ORProof.Sweep.orderedBranch

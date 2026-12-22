@@ -1,0 +1,171 @@
+{
+  "schema": "orproof.stack-family.v2",
+  "namespace": "ORProof.Connection",
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "m",
+      "n",
+      "finish",
+      "inbound",
+      "outbound",
+      "start"
+    ],
+    "decision_order": [
+      "x",
+      "y"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "maximize",
+    "units": {
+      "parameters": {
+        "n": "count",
+        "m": "count",
+        "finish": "time",
+        "start": "time",
+        "inbound": "value",
+        "outbound": "value"
+      },
+      "decisions": {
+        "x": "binary",
+        "y": "binary"
+      },
+      "objective": "value"
+    }
+  },
+  "imports": {
+    "problem": "816fd1bbe8999075bd3861de1b76b3f869341f70aefcf79f335a8c7f1e84770d",
+    "contract": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830",
+    "analysis": "c9d16451f7b93b160f29d9789d7060bf4786d1f40243fda29dc98befcfbe19ce",
+    "library": "b255a68eece27e8c62358137d173abc65222400f736488d59d0673f9eef71bbc"
+  },
+  "modules": [],
+  "target": null,
+  "proof": [
+    {
+      "file": "StackSegment.lean",
+      "sha256": "9a41e1d7fde3e56cb1220ff95a2853a43e0ba81efe6169cbe404818d35b71e27"
+    },
+    {
+      "file": "StackProof.lean",
+      "sha256": "9944e90c35b2ba8bffff7e55883acef0b00c6f49ebca2583ce31d6e586a2bd1a"
+    },
+    {
+      "file": "StackInduction.lean",
+      "sha256": "7912ee0ac30221d98926066e791ee838cb712c41fabb4a650a501a78d0db90f1"
+    },
+    {
+      "file": "StackSweep.lean",
+      "sha256": "7e696eb6af62e644209b57b8646e5741152d5a3386d4cec2404e134aae319a49"
+    },
+    {
+      "file": "GridSearch.lean",
+      "sha256": "e9ef3075db29f8b41242dc650200fe575f38aac81a287d81a036e8d67c3bc8f7"
+    },
+    {
+      "file": "PairChoice.lean",
+      "sha256": "d27c4eab790dd58b6a35d689b3239f745b2fba55a3f0b78974d1116f0a7754a6"
+    },
+    {
+      "file": "ConnectionTable.lean",
+      "sha256": "785bd8020b175590ad9a14eb511533b4e19a4be35d639e6bf993faeea7cd32e9"
+    },
+    {
+      "file": "ConnectionScan.lean",
+      "sha256": "c05cdb11f536bb4d5461de65a07638e44fe24cde49c073fdea607dcdac3c55bd"
+    }
+  ],
+  "declarations": [
+    "ORProof.Segment.Path.nil",
+    "ORProof.Segment.append",
+    "ORProof.Segment.Path.thenDo",
+    "ORProof.Segment.charged",
+    "ORProof.Segment.single",
+    "ORProof.Segment.Keeps.trans",
+    "ORProof.Segment.literal",
+    "ORProof.Segment.localRead",
+    "ORProof.Segment.indexed",
+    "ORProof.Segment.observed",
+    "ORProof.Segment.binaryOp",
+    "ORProof.Segment.branch",
+    "ORProof.Segment.temp",
+    "ORProof.Segment.transition",
+    "ORProof.Segment.assign",
+    "ORProof.Segment.loopTest",
+    "ORProof.Segment.inputRead",
+    "ORProof.Segment.zero",
+    "ORProof.Segment.lookupOutside",
+    "ORProof.Segment.lookupCleared",
+    "ORProof.Segment.fill",
+    "ORProof.Segment.validateAll",
+    "ORProof.Auto.complete",
+    "ORProof.Auto.advance",
+    "ORProof.Auto.finish",
+    "ORProof.Auto.via",
+    "ORProof.Auto.ranked",
+    "ORProof.Auto.counted",
+    "ORProof.Auto.returning",
+    "ORProof.Auto.valueEq",
+    "ORProof.Sweep.stay",
+    "ORProof.Sweep.move",
+    "ORProof.Sweep.later",
+    "ORProof.Sweep.chain",
+    "ORProof.Sweep.join",
+    "ORProof.Sweep.iterate",
+    "ORProof.Sweep.rectangle",
+    "ORProof.Sweep.run",
+    "ORProof.Sweep.drops",
+    "ORProof.Sweep.eitherTrue",
+    "ORProof.Sweep.assertion",
+    "ORProof.Sweep.indexedWrite",
+    "ORProof.Sweep.orderedBranch",
+    "ORProof.GridSearch.bound",
+    "ORProof.GridSearch.injective",
+    "ORProof.GridSearch.blank",
+    "ORProof.GridSearch.mark",
+    "ORProof.GridSearch.omitCell",
+    "ORProof.GridSearch.read",
+    "ORProof.GridSearch.initial",
+    "ORProof.GridSearch.keep",
+    "ORProof.GridSearch.improve",
+    "ORProof.PairChoice.cellsZero",
+    "ORProof.PairChoice.cellsOne",
+    "ORProof.PairChoice.empty",
+    "ORProof.PairChoice.singleton",
+    "ORProof.PairChoice.select",
+    "ORProof.PairChoice.globalBound",
+    "ORProof.PairChoice.decline",
+    "ORProof.PairChoice.accept",
+    "ORProof.Connection.addressEval",
+    "ORProof.Connection.compatibleEval",
+    "ORProof.Connection.openRow",
+    "ORProof.Connection.nextCol",
+    "ORProof.Connection.visit",
+    "ORProof.Connection.closeRow",
+    "ORProof.Connection.buildTable",
+    "ORProof.Connection.safeIndex",
+    "ORProof.Connection.checks",
+    "ORProof.Connection.scanEnter",
+    "ORProof.Connection.advanceCol",
+    "ORProof.Connection.replaceBest",
+    "ORProof.Connection.scoreEval",
+    "ORProof.Connection.comparePair",
+    "ORProof.Connection.scanVisit",
+    "ORProof.Connection.scanExit",
+    "ORProof.Connection.scan",
+    "ORProof.Connection.setPair",
+    "ORProof.Connection.result",
+    "ORProof.Connection.recover",
+    "ORProof.Connection.beginScan",
+    "ORProof.Connection.startup",
+    "ORProof.Connection.sourceOptimal",
+    "ORProof.Connection.translation",
+    "ORProof.Connection.checked"
+  ],
+  "links": {},
+  "source": {
+    "file": "ConnectionExit.lean",
+    "sha256": "d7a7009368456767fb9435f94607ecfc87075b0932b322b39a93f41d9c4acf53"
+  }
+}
