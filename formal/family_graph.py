@@ -77,10 +77,7 @@ def package(name, pin):
             module = lines.pop(0)[7:]
             require(module in (*MODULES, *modules), "E_SCOPE", "/modules", "reviewed import", module)
         fragments.append("\n".join(lines))
-    if fragments:
-        fragments[-1] += "\n" + fragment(profile["source"])
-    else:
-        fragments.append(fragment(profile["source"]))
+    fragments.append(fragment(profile["source"]))
     return profile, target, fragments
 
 
@@ -92,7 +89,7 @@ def context(profile, index):
             "E_SCOPE", "/profile", "reviewed original problem, contract, analysis and units", "mismatch")
 
 
-def generate(bundle, current, execution):
+def _sections(bundle, current, execution):
     profile, target, fragments = bundle
     ns, names = profile["namespace"], profile["declarations"]
     require(ratio_package(profile) == (current.analysis.guarantee.kind == "ratio"),
@@ -126,8 +123,7 @@ set_option maxRecDepth 20000
 {target}
 end {ns}
 """
-    # Keep instance names out of the library lemmas. Only the last fragment
-    # binds a proof to the submitted code, its encoding and an observed report.
+    # The last proof file and the source bridge can refer to this observation.
     observation = f"""
 namespace {ns}
 open StackMachine
@@ -142,7 +138,17 @@ set_option maxRecDepth 20000
     audited = "[" + ",".join("`"+name for name in names) + "]"
     checks = [f"run_cmd ORProof.familyAudit `{ns}.{goal} `{ns}.{proof} {audited}"
               for proof, goal in roots(profile).items()]
-    return "\n".join([*header, data, *fragments[:-1], observation, fragments[-1], *checks])
+    return "\n".join(header), data, fragments, observation, checks
+
+
+def assemble(sections, skip=0):
+    header, data, fragments, observation, checks = sections
+    remaining = fragments[skip:]
+    return "\n".join([header, data, *remaining[:-2], observation, *remaining[-2:], *checks])
+
+
+def generate(bundle, current, execution):
+    return assemble(_sections(bundle, current, execution))
 
 
 def dependencies(profile, log):
@@ -161,7 +167,7 @@ def dependencies(profile, log):
     return closures
 
 
-def graph(bundle, current, execution, proof, version):
+def graph(bundle, current, execution, proof, version, *, session=None, details=False):
     profile = bundle[0]
     index = current.index()
     context(profile, index)
@@ -171,8 +177,12 @@ def graph(bundle, current, execution, proof, version):
     nodes = {g["id"]:dict(g, local=[]) for g in index["goals"]}
     for leaf in proof.get("local", {}).get("goals", []):
         nodes[leaf["obligation"]]["local"].append({k:leaf[k] for k in ("site", "key", "status")})
-    source = generate(bundle, current, execution)
-    status, axioms, log = kernel.audited_module(kernel.ROOT, source, profile["declarations"])
+    sections = _sections(bundle, current, execution)
+    source = assemble(sections)
+    if session is None:
+        status, axioms, log = kernel.audited_module(kernel.ROOT, source, profile["declarations"])
+    else:
+        status, axioms, log = session.check(sections, profile, current, version)
     branch = profile["schema"] == BRANCH
     receipt = dict(task=current.task_ref, revision=current.id, parent=index["parent"],
                    subject=index["subject_ref"], program=index["program_ref"],
@@ -184,6 +194,10 @@ def graph(bundle, current, execution, proof, version):
                    runtime_refinement="open", acceptance="open", goals=nodes)
     if branch:
         receipt.update(execution_scope="preferred_path", family_paths="all")
+    if details:
+        receipt["execution_counts"] = execution["counts"]
+        if status != "accepted":
+            receipt["diagnostic_audit"] = axioms
     if status != "accepted":
         family_goal.diagnose(current, log)
         failed = sorted(k for k,v in axioms.items() if not kernel.APPROVED_AXIOMS.issuperset(v))

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
+CURRENT = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
+INDIRECT_GOALS_PIN = "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
 BRANCH_GOALS_PIN = "4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996"
 STACK_AGGREGATES_PIN = "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071"
 RATIO_GOALS_PIN = "2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d"
@@ -223,7 +224,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "96fdd57e5fd7d8fa7ad0cb832caec2e3523afe6fb4e4547cf4a3befa7798827a"
+    "3ff10f84b5397c43a8ab6c67901f597c48deafb05c7b72ae5397a7dfa88a3499"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3194,6 +3195,31 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+FAMILY_REUSE_SOURCES = {
+    "formal/family_reuse.py": "8ed5ef9867383e10dad1a4a60d1e731d9a8ec466db9ac611b53d70567d3ef633",
+    "tests/test_family_reuse.py": "ee15ce839b4317be097b8e0aac2f0b5994f69257ddec2bb35d6799ed06fe970f"
+}
+FAMILY_REUSE_EDITS = {
+    "formal/family_graph.py": [
+        "fdb35a4e008e39482daeb2976a09ab29348efc42ab71347dbfb32630bbb05df1",
+        "836a4fb6fbaab0d5353b85c86948a2a647e7227d4a63c5ad1a38b81a49326cf9"
+    ],
+    "frontends/family_evidence.py": [
+        "25a3474ee3d8e372aff8e66cd702e51a388cb4f9feb52dedcd7813d99b91a0c4",
+        "566a98b714a87a3129a13994ea4bfa372100f76ab158d8830e6ceed03e6a6ea7"
+    ]
+}
+
+def indirect_goals_inventory(files):
+    previous = dict(files)
+    for name, expected in FAMILY_REUSE_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/family_reuse/"+name, "missing or changed family reuse source")
+    for name, (old, current) in FAMILY_REUSE_EDITS.items():
+        require(previous.get(name) == current, "/family_reuse/"+name, "unreviewed family reuse change")
+        previous[name] = old
+    return previous
+
+
 INDIRECT_GOALS_SOURCES = {
     "tests/test_indirect_goal.py": "3466c942edeb2e77dd8597ef4e2ccd7de8ba12926d81c74d951e5073df28710a"
 }
@@ -3209,7 +3235,7 @@ INDIRECT_GOALS_EDITS = {
 }
 
 def branch_goals_inventory(files):
-    previous = dict(files)
+    previous = indirect_goals_inventory(files)
     for name, expected in INDIRECT_GOALS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/indirect_goals/"+name, "missing or changed indirect goal source")
     for name, (old, current) in INDIRECT_GOALS_EDITS.items():
