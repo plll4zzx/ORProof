@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26
+python -B -m checks.freeze --expect 564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -878,11 +878,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#134-核验实区间多项式)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#135-核验有限历史上的策略)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
+$core = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1168,10 +1168,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#134-核验实区间多项式)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#135-核验有限历史上的策略)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
+$pin = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1292,7 +1292,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#134-核验实区间多项式)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#135-核验有限历史上的策略)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json
@@ -1446,7 +1446,7 @@ python -B -m unittest tests.test_scopes
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial
 ```
 
-从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#134-核验实区间多项式)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
+从独立记录取得与源码匹配的[基线摘要](../legacy/README.md#135-核验有限历史上的策略)，设为 `ORPROOF_BASELINE`。用空闲路径保存报告，首次输出中的 `digest` 须另行保存。换为 `quadratic` 可检查凸二次问题。
 
 ```sh
 name=quartic
@@ -1463,6 +1463,27 @@ python -B -m frontends.polynomial replay "$model" --candidate "$candidate" --bas
 ```
 
 两条命令均可省略 `--candidate` 及其参数，由求解器自行提议可行点。核对 `conclusion` 和 `bounds`。只有 `global_optimum` 同时给出取等点与全局界。若仅有 `feasible_point`，即使重放成功也不能声称最优。候选结果 `candidate` 与整体求解结果分别记录。
+
+#### 2.62.2 核验有限历史上的策略
+
+按[策略和前沿的证明范围](../language/proofs.md#21-有限历史上的策略与前沿)核对承诺时点。将独立保管的[基线摘要](../legacy/README.md#135-核验有限历史上的策略)设为 `ORPROOF_BASELINE`，报告使用新路径。
+
+```sh
+name=two-stage
+model=examples/scopes/$name.json
+candidate=examples/scopes/$name-candidate.json
+report=.tools/$name-histories.json
+python -B -m frontends.histories run "$model" --candidate "$candidate" --baseline "${ORPROOF_BASELINE:?}" --report "$report"
+```
+
+将首次输出的 `digest` 单独保存并设为 `ORPROOF_RECEIPT`。在新进程中用相同的原始文件核验。
+
+```sh
+python -B -m frontends.histories replay "$model" --candidate "$candidate" --baseline "${ORPROOF_BASELINE:?}" --report "$report" --expect "${ORPROOF_RECEIPT:?}"
+python -B -m unittest tests.test_histories
+```
+
+两条命令同时省略 `--candidate` 及其参数，可以核验自动选出的策略。报告的 `answers` 保存动作表、逐条历史的决策和分数形式的目标值。`proof.keys` 给出列的含义。两阶段采购的表为 `[0,0,2]`，最优期望费用为 $16/3$。将 `name` 换成 `expected`、`online` 或 `inventory`，分别核对并列最优、最坏情景和完整前沿。改变模型或候选后需另建报告。
 
 ### 2.63 在受限环境中核验实例
 

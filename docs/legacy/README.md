@@ -1335,9 +1335,18 @@ python -B -m unittest tests.test_descent tests.test_two_opt tests.test_contracts
 
 ## 134. 核验实区间多项式
 
-[实区间多项式清单](../../checks/p7.lock.json)保护 972 项。相对[局部改进清单](../../tests/p7/p7-descent.lock.json)新增[候选与分段搜索](../../core/analysis/polynomial.py)、[Lean 定理](../../formal/bridge/RealBounds.lean)、[独立核验](../../formal/polynomial.py)、[重放入口](../../frontends/polynomial.py)、[常规测试](../../tests/test_polynomial.py)和[Mathlib 测试](../../tests/mathlib_polynomial.py)。按[命令指南](../guides/commands.md#2621-核验实区间多项式)准备依赖并核对原始文件。本机四次例与二次例的报告摘要分别为 `0f9f029e11bced5ec29c277b2d907196640a835a7c06eb842b368f58460018fe` 和 `3468b1326c6e8b82ccb66778b65aae58a453267f94f49769e4403ced89225443`。更换编译依赖后应在新路径重新生成报告并独立保存摘要。
+[实区间多项式清单](../../tests/p7/p7-real-bounds.lock.json)保护 972 项。相对[局部改进清单](../../tests/p7/p7-descent.lock.json)新增[候选与分段搜索](../../core/analysis/polynomial.py)、[Lean 定理](../../formal/bridge/RealBounds.lean)、[独立核验](../../formal/polynomial.py)、[重放入口](../../frontends/polynomial.py)、[常规测试](../../tests/test_polynomial.py)和[Mathlib 测试](../../tests/mathlib_polynomial.py)。按[命令指南](../guides/commands.md#2621-核验实区间多项式)准备依赖并核对原始文件。本机四次例与二次例的报告摘要分别为 `0f9f029e11bced5ec29c277b2d907196640a835a7c06eb842b368f58460018fe` 和 `3468b1326c6e8b82ccb66778b65aae58a453267f94f49769e4403ced89225443`。更换编译依赖后应在新路径重新生成报告并独立保存摘要。
 
 ```powershell
 python -B -m checks.freeze --expect 6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26
 python -B -m unittest tests.test_polynomial tests.mathlib_polynomial tests.test_scopes tests.test_vector_order tests.test_audit tests.test_m2 tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_frozen_terms checks.test_retention_candidate
+```
+
+## 135. 核验有限历史上的策略
+
+[有限历史策略清单](../../checks/p7.lock.json)保护 979 项。相对[实区间多项式清单](../../tests/p7/p7-real-bounds.lock.json)将[情景划分与核价](../../core/analysis/scopes.py)分离，新增[策略表](../../core/analysis/histories.py)、[Lean 定理](../../formal/ORProof/Histories.lean)、[核验器](../../formal/histories.py)、[重放入口](../../frontends/histories.py)、[采购问题](../../examples/scopes/two-stage.json)、[候选](../../examples/scopes/two-stage-candidate.json)和[测试](../../tests/test_histories.py)。按[命令指南](../guides/commands.md#2622-核验有限历史上的策略)重放。本机两阶段采购的指定候选与自动求解报告摘要分别为 `5ebade91d9aa392f049dd72df49d6063ff35d14a7bc45262560629c5dd2f2602` 和 `b5b0c32243c638dd29e494be50ce2f3d6c0cdaaa000d477a770f9b1430c25e99`。
+
+```powershell
+python -B -m checks.freeze --expect 564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3
+python -B -m unittest tests.test_histories tests.test_scopes tests.test_polynomial tests.test_information tests.test_recourse tests.test_semantics tests.test_m2 tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation checks.test_modeling_review checks.test_frozen_terms
 ```

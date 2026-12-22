@@ -1,4 +1,5 @@
 """Inspect requested semantics before dispatch. No inspection result is a program proof."""
+from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
 from math import prod
@@ -107,7 +108,30 @@ def _polynomial(spec, candidate):
     return result, gaps
 
 
-def _histories(spec, candidate):
+@dataclass(frozen=True)
+class HistoryDomain:
+    paths: list
+    masses: list
+    groups: dict
+    axes: list
+    dimensions: list
+    size: int
+    terms: list
+    signs: list
+
+    def score(self, policy):
+        values = []
+        for term, sign in zip(self.terms, self.signs):
+            costs = [term.evaluate(dict(path, **d)) for path, d in zip(self.paths, policy)]
+            if self.masses:
+                values.append(sum(p*v for p, v in zip(self.masses, costs)))
+            else:
+                values.append(Fraction(max(costs) if sign == 1 else min(costs)))
+        return tuple(values)
+
+
+def history_domain(spec):
+    """Validate and partition the information sets without solving the model."""
     fields(spec, "/model", ("kind", "observations", "histories", "decisions", "objectives",
                            "order", "request", "aggregation", "adversary"))
     obs = spec["observations"]
@@ -169,26 +193,22 @@ def _histories(spec, candidate):
     requests = ("efficient_point", "complete_front") if vector else ("optimum",)
     need(spec["request"] in requests, "/model/request", requests, spec["request"])
 
-    def score(policy):
-        values = []
-        for term, sign in zip(terms, signs):
-            costs = [term.evaluate(dict(path, **d)) for path, d in zip(paths, policy)]
-            if expectation:
-                values.append(sum(p*v for p, v in zip(masses, costs)))
-            else:
-                values.append(Fraction(max(costs) if sign == 1 else min(costs)))
-        return tuple(values)
+    return HistoryDomain(paths, masses, groups, axes, dimensions, size, terms, signs)
 
+
+def _histories(spec, candidate):
+    domain = history_domain(spec)
+    paths, choices, groups = domain.paths, spec["decisions"], domain.groups
     image = {}
-    for sample in product(*dimensions):
+    for sample in product(*domain.dimensions):
         policy = [{} for _ in paths]
-        for (k, indices), v in zip(axes, sample):
+        for (k, indices), v in zip(domain.axes, sample):
             for i in indices:
                 policy[i][k] = v
-        image.setdefault(score(policy), policy)
+        image.setdefault(domain.score(policy), policy)
 
     def dominates(a, b):
-        return a != b and all(s*x <= s*y for x, y, s in zip(a, b, signs))
+        return a != b and all(s*x <= s*y for x, y, s in zip(a, b, domain.signs))
 
     front = [v for v in image if not any(dominates(w, v) for w in image)]
     if candidate is not None:
@@ -206,14 +226,14 @@ def _histories(spec, candidate):
                 for indices in info["classes"]:
                     need(len({policy[i][name] for i in indices}) == 1, loc+"/"+name,
                          "one decision on equal prefixes", indices, "E_FUTURE")
-            v = score(policy)
+            v = domain.score(policy)
             need(v in front, loc, "undominated objective", canonical(v), "E_DOMINATED")
             submitted.append(v)
         if spec["request"] == "complete_front":
             need(set(submitted) == set(front), "/candidate/policies", "all undominated vectors",
                  canonical([v for v in front if v not in submitted]), "E_COVERAGE")
-    return dict(information=groups, policies=size, aggregation=spec["aggregation"], request=spec["request"],
-                mass=canonical(sum(masses)) if expectation else None, objectives=[t.key() for t in terms],
+    return dict(information=groups, policies=domain.size, aggregation=spec["aggregation"], request=spec["request"],
+                mass=canonical(sum(domain.masses)) if domain.masses else None, objectives=[t.key() for t in domain.terms],
                 front=[dict(value=canonical(v), witness=image[v]) for v in front],
                 candidate="checked" if candidate is not None else "absent"), [
                     "general_distribution_or_adversary", "formal_policy_proof"]

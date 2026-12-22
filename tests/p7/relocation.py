@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
+CURRENT = "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
+REAL_BOUNDS_PIN = "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
 DESCENT_PIN = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
 QUEUE_WORK_PIN = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
 RETENTION_BACKUP_PIN = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
@@ -201,7 +202,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "12e7b7c2a8c6dffa8a84844e407a8204e7ab074131f97e2f4fc95d926379bc15"
+    "061505bce9f7ae549e7e5b56989432200e1df8c5399e8387f5d24d61cc12eaa7"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2857,8 +2858,35 @@ REAL_BOUNDS_SOURCES = {
 REAL_BOUNDS_EDITS = {}
 
 
-def descent_inventory(files):
+HISTORY_POLICIES_SOURCES = {
+    "core/analysis/histories.py": "3ac9c6b542fec7ed21461b2a398444b9ce0fd6d2feff93260f789bfe5eed49e7",
+    "examples/scopes/two-stage-candidate.json": "167434655d84b882c79d61274e9ef9a54508348d7e13563a17802c98ac2a49ee",
+    "examples/scopes/two-stage.json": "5f9086ff2c33a6fc7f3f6d0c03ee47aa9f9d413bd7400b9f4e783b87a64c7a64",
+    "formal/ORProof/Histories.lean": "effbc27f3117e6c986cb818420c9a600493c1bcda8c13ea3f1d946e66956e061",
+    "formal/histories.py": "816d1e3c5a50c52573cad43e5f57409b42e28b3b839ea30081fe5dfdcf22ba9e",
+    "frontends/histories.py": "420632accdfebf0f38fc3e20655429d1bd57d611b9c75a013db9c73911b6077d",
+    "tests/test_histories.py": "ac51c66e92e72454b3273b03ec26d260fd77dd0bd9f948a00cca37703abac22b"
+}
+HISTORY_POLICIES_EDITS = {
+    "core/analysis/scopes.py": [
+        "2d1d62ead1200785071163ad811c01c9f18e8fa1969be4c3dc0f7fca29564695",
+        "7a3a1cefeb2d2bc86c93455fe8e3ebcaa3fc690d2e750d142e30be45b23bf32a"
+    ]
+}
+
+
+def real_bounds_inventory(files):
     previous = dict(files)
+    for name, expected in HISTORY_POLICIES_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/history_policies/"+name, "missing or changed history_policies source")
+    for name, (old, current) in HISTORY_POLICIES_EDITS.items():
+        require(previous.get(name) == current, "/history_policies/"+name, "unreviewed history_policies change")
+        previous[name] = old
+    return previous
+
+
+def descent_inventory(files):
+    previous = real_bounds_inventory(files)
     for name, expected in REAL_BOUNDS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/real_bounds/"+name, "missing or changed real_bounds source")
     for name, (old, current) in REAL_BOUNDS_EDITS.items():
