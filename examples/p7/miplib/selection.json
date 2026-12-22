@@ -1,0 +1,97 @@
+{
+  "schema": "orproof.dev.miplib.selection.v1",
+  "release": "MIPLIB 2017 Benchmark v2",
+  "listing": "https://miplib.zib.de/downloads/benchmark-v2.test",
+  "listing_sha256": "0ee9758dba64bb1689cc121c794ee547992a046bcabe1cce9ea79158375dabd5",
+  "metadata": "https://miplib.zib.de/tag_benchmark.html",
+  "fields": [
+    "name",
+    "variables",
+    "binaries",
+    "integers",
+    "continuous",
+    "constraints",
+    "nonzeros"
+  ],
+  "metadata_sha256": "275326f03c8a1d3f53d2326e5fe3c1f823afa1a57e3d386303fc664bd80cf74e",
+  "access": "Public download for local evaluation. Redistribution rights not assumed. No models bundled.",
+  "selection": "First two by variables, constraints, ASCII name in each stratum. No replacements.",
+  "scope": "Development only. No unseen evaluation. Dimension checks alone do not imply support.",
+  "total": 240,
+  "over_columns": 236,
+  "over_rows": 227,
+  "strata": {
+    "binary": {
+      "total": 45,
+      "within_dimensions": 0,
+      "sample": [
+        {
+          "name": "glass-sc",
+          "variables": 214,
+          "binaries": 214,
+          "integers": 0,
+          "continuous": 0,
+          "constraints": 6119,
+          "nonzeros": 63918
+        },
+        {
+          "name": "cod105",
+          "variables": 1024,
+          "binaries": 1024,
+          "integers": 0,
+          "continuous": 0,
+          "constraints": 1024,
+          "nonzeros": 57344
+        }
+      ]
+    },
+    "integer_with_nonbinary": {
+      "total": 44,
+      "within_dimensions": 2,
+      "sample": [
+        {
+          "name": "gen-ip054",
+          "variables": 30,
+          "binaries": 0,
+          "integers": 30,
+          "continuous": 0,
+          "constraints": 27,
+          "nonzeros": 532
+        },
+        {
+          "name": "gen-ip002",
+          "variables": 41,
+          "binaries": 0,
+          "integers": 41,
+          "continuous": 0,
+          "constraints": 24,
+          "nonzeros": 922
+        }
+      ]
+    },
+    "with_continuous": {
+      "total": 151,
+      "within_dimensions": 2,
+      "sample": [
+        {
+          "name": "markshare_4_0",
+          "variables": 34,
+          "binaries": 30,
+          "integers": 0,
+          "continuous": 4,
+          "constraints": 4,
+          "nonzeros": 123
+        },
+        {
+          "name": "neos5",
+          "variables": 63,
+          "binaries": 53,
+          "integers": 0,
+          "continuous": 10,
+          "constraints": 63,
+          "nonzeros": 2016
+        }
+      ]
+    }
+  }
+}
