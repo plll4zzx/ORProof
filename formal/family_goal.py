@@ -1,5 +1,6 @@
 """Render the typed problem independently of the raw JSON elaborator and proof package."""
-from core.math import Diagnostic, Vector, identity
+from core.math import Diagnostic, Vector, canonical, identity
+from core.contracts.spec import declare_contract
 from core.problem import declare
 from core.revision import require
 from core.wire import MODULE, REPORT
@@ -54,14 +55,35 @@ def expression(t, names, bound=()):
     return f"({left} {INFIX[op]} {right})"
 
 
+def quality(goal, model, params, cost, ys, other, rival):
+    def compare(actual, reference):
+        left, right = (actual, reference) if model.direction == "minimize" else (reference, actual)
+        if goal.kind == "optimal":
+            return f"{left} ≤ {right}"
+        return f"{goal.amount.denominator} * {left} ≤ {goal.amount.numerator} * {right}"
+
+    universal = f"∀ {ys}, {other} → "
+    if goal.kind == "optimal":
+        return universal + compare(cost, rival)
+    cost, rival = (cast(x, model.objective.kind) for x in (cost, rival))
+    domain = universal + f"0 ≤ {rival} ∧ "
+    if goal.reference == "optimum":
+        return domain + compare(cost, rival)
+    bound = cast(expression(goal.bound, params), goal.bound.kind)
+    valid = f"{bound} ≤ {rival}" if goal.reference == "lower" else f"{rival} ≤ {bound}"
+    return f"0 ≤ {bound} ∧ ({domain}{valid}) ∧ {compare(cost, bound)}"
+
+
 def statement(current):
     contract = current.analysis.contract
     model = current.instance.problem
     require(not current.projection and contract.problem == model
             and contract.actions == "all" and contract.steps is None
-            and (contract.scope, contract.stop) in (("instance", "decision"), ("family", "solution"))
-            and [g.kind for g in contract.guarantees] == ["optimal"],
-            "E_CAPABILITY", "/contract", "one unbounded all-action optimal decision or solution", "unsupported")
+            and len(contract.guarantees) == 1 and
+            (contract.guarantees[0].kind, contract.scope, contract.stop) in (
+                ("optimal", "instance", "decision"), ("optimal", "family", "solution"),
+                ("ratio", "instance", "solution"), ("ratio", "family", "solution")),
+            "E_CAPABILITY", "/contract", "single unbounded all-action optimal or ratio goal", "unsupported")
     params = {v.name:f"p{i}" for i,v in enumerate(model.params)}
     require(list(params) == [k for k,_ in current.instance.parameters],
             "E_BINDING", "/params", "canonical argument order", "different")
@@ -115,13 +137,13 @@ def statement(current):
     assumptions = "".join(expression(t, params)+" →\n" for t in model.assumptions)
     xs, valid, cost, result = decision("x")
     ys, other, rival, _ = decision("y")
-    relation = f"{cost} ≤ {rival}" if model.direction == "minimize" else f"{rival} ≤ {cost}"
+    relation = quality(contract.guarantees[0], model, params, cost, ys, other, rival)
     prefix = f"∀ {inputs},\n" if inputs else ""
     return f"""{prefix}{assumptions}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩
 ∃ r : Report, check m r = true ∧
   (∃ {xs}, r.answer = {cells(model.decisions, result)} ∧
     {valid} ∧
-    (∀ {ys}, {other} → {relation})) ∧
+    ({relation})) ∧
   ∀ s : Report, check m s = true → r = s"""
 
 
@@ -138,11 +160,18 @@ run_cmd ORProof.expectData `{namespace}.sourceGoal `{namespace}.typedGoal
 def sourceStatement : Prop := typedGoal"""
 
 
+def goal_field(current):
+    return "approximation" if current.analysis.guarantee.kind == "ratio" else "optimality"
+
+
 def description(current):
     text = statement(current)
     obligation = identity("orproof.family-goal.v1", [current.task_ref, current.id, current.analysis.id,
                           current.revision.program.id, Encode(current).keys(), text])
-    return dict(statement=text, digest=kernel.digest(text), obligation=obligation,
+    g = current.analysis.guarantee
+    extra = (dict(amount=canonical(g.amount), reference=g.reference, direction=current.instance.problem.direction,
+                  bound=g.bound.key() if g.bound else None) if g.kind == "ratio" else {})
+    return dict(statement=text, digest=kernel.digest(text), obligation=obligation, **extra,
                 contract=current.analysis.contract.id,
                 problem=current.instance.problem.id, scope=current.analysis.contract.scope,
                 parameters=[v.name for v in current.instance.problem.params],
@@ -158,7 +187,7 @@ def diagnose(current, log):
         path = "/program/parameters"
     elif "decision order" in log:
         path = "/program/return"
-    elif "optimal guarantee" in log or "contract scope" in log:
+    elif "guarantee" in log or "contract scope" in log:
         path = "/contract"
     else:
         original = declare(MODULE.parse(dict(current.documents)["problem"], "/problem"))
@@ -171,6 +200,13 @@ def diagnose(current, log):
                     i = next((i for i,(a,b) in enumerate(zip(left, right)) if a != b), min(len(left), len(right)))
                     path += "/"+str(i)
                 break
+        if path == "/goal":
+            raw = MODULE.parse(dict(current.documents)["contract"], "/contract")
+            original = declare_contract(typed, raw, current.analysis.contract.instances)
+            for field in ("kind", "amount", "reference", "bound"):
+                if getattr(original.guarantees[0], field) != getattr(current.analysis.guarantee, field):
+                    path = "/contract/guarantees/0/"+field
+                    break
     raise Diagnostic("E_BINDING", path, "alignment of original and typed family goals", "mismatch")
 
 
@@ -191,6 +227,6 @@ run_cmd ORProof.audit `{ns}.aligned
     if status != "accepted":
         diagnose(current, log)
     require(status == "accepted", "E_KERNEL", "/goal", "matching source and typed proposition", status)
-    return dict(optimality=description(current), task=current.task_ref, revision=current.id,
+    return dict(**{goal_field(current):description(current)}, task=current.task_ref, revision=current.id,
                 program=current.revision.program.id, module=kernel.digest(source), source=source,
                 axioms=axioms, alignment="matched", family="open")

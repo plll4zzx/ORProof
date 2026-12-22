@@ -1,0 +1,4 @@
+program v1
+
+algorithm Secondary() implements host
+  return x = min(min(a, 7), capacity - min(min(b, 7), capacity)), y = min(min(b, 7), capacity)

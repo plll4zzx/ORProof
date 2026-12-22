@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "b9693713b99886e83cf0a0ec49c2a89f7a359380a9de0be74c115c7f8053441f"
+CURRENT = "2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d"
+SOURCE_GOALS_PIN = "b9693713b99886e83cf0a0ec49c2a89f7a359380a9de0be74c115c7f8053441f"
 FAMILY_GRAPH_PIN = "cbc82ef5545b54b23351557c5059fff2d733b2113c31c0934d369146eebe90d2"
 M2_LEDGER_PIN = "3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555"
 NEIGHBORHOOD_REVISIONS_PIN = "908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49"
@@ -219,7 +220,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "7839dbe2cdec7772f22d83b51b8c6aa260c81a1c5d394cfa516677069e1041ea"
+    "b581f6937c0363912cb08627dd24a9dd1dcfe45f783276bed5ef4e4b962b81fc"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3190,6 +3191,43 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+RATIO_GOALS_SOURCES = {
+    "tests/test_family_ratio.py": "f64f8914eecf5944b25f693036e73060d922636860949beb4bae1b432e6dd60c"
+}
+RATIO_GOALS_EDITS = {
+    "checks/m2_ledger.json": [
+        "8f788ef86a494d877ece9ba810bbf0656b24b2bcefe25933afc3c79760354352",
+        "41e48223c5e7e3f74cdb45499fc448eba1305788774810222b73f986557d1975"
+    ],
+    "formal/family_graph.py": [
+        "38ec986315188c224c7f9fbdc9174e33e137e68f0630266a8931aa3319451d19",
+        "175a957cf7c9a548a1db05f1cf7753b392072a7c3382344f761f3462f1f92f01"
+    ],
+    "frontends/family_evidence.py": [
+        "3f5c02f5632dbc4a3dc55796f71de66d14ccd2cc1f812562afc36cd3cb5ca4bb",
+        "25a3474ee3d8e372aff8e66cd702e51a388cb4f9feb52dedcd7813d99b91a0c4"
+    ],
+    "formal/ORProof/FamilySource.lean": [
+        "2d78f75d6230e0d7d795a7a5f14e270c8e855a7c258aab54f74fddf4714eef1c",
+        "59c6aeddcd9d497981f8d66d77ce2a1f2f792f9606b60062c3f0aad62eeb65dd"
+    ],
+    "formal/family_goal.py": [
+        "2ca84558281f3040bede9e23663119bad6c2b6be4f59975135a03c695ccc3495",
+        "93902391a6edd88786d55f0e01956745fe53b51b54a9f5eaa1aaab2a22578b2d"
+    ]
+}
+
+
+def source_goals_inventory(files):
+    previous = dict(files)
+    for name, expected in RATIO_GOALS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/ratio_goals/"+name, "missing or changed ratio goals source")
+    for name, (old, current) in RATIO_GOALS_EDITS.items():
+        require(previous.get(name) == current, "/ratio_goals/"+name, "unreviewed ratio goals change")
+        previous[name] = old
+    return previous
+
+
 SOURCE_GOALS_SOURCES = {
     "formal/ORProof/FamilySource.lean": "2d78f75d6230e0d7d795a7a5f14e270c8e855a7c258aab54f74fddf4714eef1c",
     "formal/family_goal.py": "2ca84558281f3040bede9e23663119bad6c2b6be4f59975135a03c695ccc3495",
@@ -3216,7 +3254,7 @@ SOURCE_GOALS_EDITS = {
 
 
 def family_graph_inventory(files):
-    previous = dict(files)
+    previous = source_goals_inventory(files)
     for name, expected in SOURCE_GOALS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/source_goals/"+name, "missing or changed source goals source")
     for name, (old, current) in SOURCE_GOALS_EDITS.items():

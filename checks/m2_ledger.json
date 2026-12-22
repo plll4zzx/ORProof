@@ -58,6 +58,24 @@
         ]
       }
     },
+    "family_ratio": {
+      "step": "M2.4",
+      "layers": ["L2", "L4", "L5", "L7"],
+      "positive": "tests.test_family_ratio.RatioGoals.test_tight_ratio_is_not_global_optimality",
+      "negative": "tests.test_family_ratio.RatioGoals.test_stronger_factor_passes_one_sample_but_fails_in_lean",
+      "goal": "从原始近似契约重建全输入非负性、参照上界与二倍近似证明",
+      "reject": "收紧至三分之二的收益下限后，单例仍通过，原全输入证明失效",
+      "trust": "确定性定型程序。源文到程序键、宿主执行对应和独立复核待验",
+      "inputs": ["examples/p7/secondary/task.json"],
+      "driver": "family_evidence",
+      "profile": "SecondaryFamily.json",
+      "profile_pin": "6e9dc49199b38ea4f24ffec750586b484b29fe033dd4b16c4e1ce4139471260d",
+      "expected": {
+        "typed_family": ["proved"],
+        "instance": "proved",
+        "failed_declarations": [[]]
+      }
+    },
     "paths": {
       "step": "M2.2",
       "layers": ["L2", "L4", "L5"],

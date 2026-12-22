@@ -18,8 +18,17 @@ MODULES = ("ORProof.StackDecode", "ORProof.FamilyAudit", "ORProof.StackMachine",
            "ORProof.FamilySource")
 
 
+def ratio_package(profile):
+    return profile["namespace"]+".sourceRatio" in profile["declarations"]
+
+
 def roots(profile):
-    return dict(ROOTS, contract="expected") if profile["target"] else ROOTS
+    names = dict(ROOTS)
+    if ratio_package(profile):
+        names["sourceRatio"] = names.pop("sourceOptimal")
+    if profile["target"]:
+        names["contract"] = "expected"
+    return names
 
 
 def package(name, pin):
@@ -44,6 +53,7 @@ def package(name, pin):
         fields(target_ref, "/target", ("file", "sha256"))
     require(profile["schema"] == "orproof.stack-family.v2" and type(ns) is str and kernel.NAME.fullmatch(ns)
             and type(names) is list and kernel.valid_declarations(names)
+            and ratio_package(profile) != (ns+".sourceOptimal" in names)
             and all(ns+"."+k in names for k in roots(profile))
             and type(modules) is list and all(type(k) is str and re.fullmatch(r"ORProof\.\w+", k) for k in modules)
             and type(profile["proof"]) is list and (not target_ref or profile["proof"])
@@ -82,6 +92,8 @@ def context(profile, index):
 def generate(bundle, current, execution):
     profile, target, fragments = bundle
     ns, names = profile["namespace"], profile["declarations"]
+    require(ratio_package(profile) == (current.analysis.guarantee.kind == "ratio"),
+            "E_SCOPE", "/profile", "proof root matching original guarantee", "mismatch")
     encoder = Encode(current)
     require(execution["program"] == current.revision.program.id and execution["instance"] == current.instance.id
             and execution["subject"] == current.revision.program.bind(current.analysis).id
@@ -152,7 +164,7 @@ def graph(bundle, current, execution, proof, version):
                    record=identity("stack-machine.run", execution), instance_proof=proof["id"],
                    module=kernel.digest(source), toolchain=version, kernel=status,
                    scope="typed_stack_family", translation="host_parser_cfg",
-                   optimality=family_goal.description(current),
+                   **{family_goal.goal_field(current):family_goal.description(current)},
                    runtime_refinement="open", acceptance="open", goals=nodes)
     if status != "accepted":
         family_goal.diagnose(current, log)
@@ -163,12 +175,16 @@ def graph(bundle, current, execution, proof, version):
                 "E_KERNEL", "/family", "complete audit or failed proof obligations", status)
         return dict(receipt, status="open", failed_declarations=failed)
     closure = dependencies(profile, log)
+    links = LINKS
     theorem = profile["namespace"]+".sourceOptimal"
+    if ratio_package(profile):
+        theorem = profile["namespace"]+".sourceRatio"
+        links = dict(LINKS, quality="multiplicative_ratio", reference_validity="nonnegative_"+current.analysis.guarantee.reference)
     for node in nodes.values():
         if "path" in node:
             continue
-        if node["kind"] in LINKS:
-            node["family"] = dict(theorem=theorem, aspect=LINKS[node["kind"]])
+        if node["kind"] in links:
+            node["family"] = dict(theorem=theorem, aspect=links[node["kind"]])
         elif node["kind"] in profile["links"]:
             node["family"] = dict(theorem=profile["namespace"]+".contract", aspect=profile["links"][node["kind"]])
     return dict(receipt, status="proved", theorem=theorem, axioms=axioms, dependencies=closure)

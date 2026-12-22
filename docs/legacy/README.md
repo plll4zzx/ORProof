@@ -1783,7 +1783,7 @@ python -B -m unittest tests.test_family_graph tests.test_p7_relocation tests.tes
 
 ## 152. 从原始契约重建全输入命题
 
-[本次清单](../../checks/p7.lock.json)保护 1083 个文件。保留[前一版清单](../../tests/p7/p7-family-graph.lock.json)，由[迁移测试](../../tests/test_p7_relocation.py)逐项反推。新增 [Lean 原文解释](../../formal/ORProof/FamilySource.lean)、[定型目标生成](../../formal/family_goal.py)和[独立对照](../../tests/test_family_goal.py)。四处改动涉及证明图、命令行、证明图测试和 M2 场景登记。两个扩展证明包另按各自摘要复核。
+[本次清单](../../tests/p7/p7-source-goals.lock.json)保护 1083 个文件。保留[前一版清单](../../tests/p7/p7-family-graph.lock.json)，由[迁移测试](../../tests/test_p7_relocation.py)逐项反推。新增 [Lean 原文解释](../../formal/ORProof/FamilySource.lean)、[定型目标生成](../../formal/family_goal.py)和[独立对照](../../tests/test_family_goal.py)。四处改动涉及证明图、命令行、证明图测试和 M2 场景登记。两个扩展证明包另按各自摘要复核。
 
 ```sh
 python -B -m checks.freeze --expect b9693713b99886e83cf0a0ec49c2a89f7a359380a9de0be74c115c7f8053441f
@@ -1791,3 +1791,14 @@ python -B -m unittest tests.test_family_goal tests.test_family_graph tests.test_
 ```
 
 第二版证明包必须提供 `sourceOptimal`。旧包、旧报告与旧签名不能直接重放到新版。滚动程序改为正序后，保留原来八个失败声明，另要求新目标的证明也失败。双产品和滚动数组的全输入最优性均从原问题重建，事件数声明按单独的补充目标核对。操作见[命令指南](../guides/commands.md#26512-在提交证明前生成目标)。
+
+## 153. 从契约生成近似保证
+
+[本版清单](../../checks/p7.lock.json)保护 1084 个文件。[前版清单](../../tests/p7/p7-source-goals.lock.json)与[反向迁移](../../tests/p7/relocation.py)保留原始摘要。五处修改涉及原文与定型目标生成、证明图、命令行和场景登记，新增[方向、倍数与参照测试](../../tests/test_family_ratio.py)。任务、程序和 Lean 证明按扩展规则另行固定。
+
+```sh
+python -B -m checks.freeze --expect 2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d
+python -B -m unittest tests.test_family_ratio tests.test_family_goal tests.test_family_graph tests.test_p7_priority tests.test_p7_relocation
+```
+
+原最优性证明包仍使用 `sourceOptimal`。近似保证要求 `sourceRatio`，相同样例不能授权更强的保证。上一版报告须在原版重放。新版本按[命令指南](../guides/commands.md#26513-核验近似保证)生成新证据。

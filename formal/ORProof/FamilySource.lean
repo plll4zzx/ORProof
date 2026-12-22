@@ -137,7 +137,7 @@ private def conditions (env : List Var) (raw : Json) : Read (List String) := do
     unless ty == "Bool" do throw "non-boolean condition"
     return text
 
-private def decision (model : Json) (params vars : List Var) : Read (String × String) := do
+private def decision (model : Json) (params vars : List Var) : Read (String × String × String) := do
   let limits ← vars.mapM fun v => do
     let some (lo,hi) := v.bounds | throw "missing bounds"
     let l := num lo v.base
@@ -150,7 +150,7 @@ private def decision (model : Json) (params vars : List Var) : Read (String × S
   let cs ← conditions env (← model.getObjVal? "constraints")
   let (obj,ty) ← term env [] 128 (← model.getObjVal? "objective")
   unless ty != "Bool" do throw "non-numeric objective"
-  return ("(" ++ String.intercalate " ∧ " (limits ++ cs) ++ ")", obj)
+  return ("(" ++ String.intercalate " ∧ " (limits ++ cs) ++ ")", obj, ty)
 
 /-- Stack decoding preserves positional cells. Check their names before
     erasing them, including the return blocks not visited on this run. -/
@@ -171,15 +171,52 @@ private def layout (keys : Json) (params vars : List Var) : Read Unit := do
           pure key
         unless outputs == vars.map Var.key do throw "decision order"
 
+private def factor (raw : Json) : Read (Nat × Nat) := do
+  let (n,d) ← match raw with
+    | .num _ => pure (← raw.getInt?, (1 : Int))
+    | _ => do
+      let [("rat",pair)] ← fields raw | throw "ratio guarantee amount"
+      let [n,d] ← items pair | throw "ratio guarantee fraction"
+      pure (← n.getInt?, ← d.getInt?)
+  unless d != 0 && (n < 0) == (d < 0) && n.natAbs ≥ d.natAbs do
+    throw "ratio guarantee requires a factor ≥ 1"
+  let g := Nat.gcd n.natAbs d.natAbs
+  return (n.natAbs / g, d.natAbs / g)
+
+private def quality (goal : Json) (params : List Var) (universal cost other ty dir : String) :
+    Read String := do
+  unless dir == "minimize" || dir == "maximize" do throw "invalid direction"
+  let minimize := dir == "minimize"
+  if goal == Json.mkObj [("kind",.str "optimal")] then
+    return universal ++ (if minimize then s!"{cost} ≤ {other}" else s!"{other} ≤ {cost}")
+  let ref ← goal.getObjValAs? String "reference"
+  let (p,q) ← factor (← goal.getObjVal? "amount")
+  let actual := asInt cost ty
+  let rival := asInt other ty
+  let compare := fun b => if minimize then s!"{q} * {actual} ≤ {p} * {b}"
+                          else s!"{q} * {b} ≤ {p} * {actual}"
+  let domain := universal ++ s!"0 ≤ {rival} ∧ "
+  if ref == "optimum" && (← fields goal).length == 3 then
+    return domain ++ compare rival
+  unless ref == (if minimize then "lower" else "upper") && (← fields goal).length == 4 do
+    throw "invalid guarantee reference"
+  let (body,base) ← term params [] 128 (← goal.getObjVal? "bound")
+  if base == "Bool" then throw "non-numeric guarantee bound"
+  let b := asInt body base
+  let valid := if minimize then s!"{b} ≤ {rival}" else s!"{rival} ≤ {b}"
+  return s!"0 ≤ {b} ∧ ({domain}{valid}) ∧ {compare b}"
+
 private def formula (model contract keys : Json) (requested : String) : Read String := do
   unless (← model.getObjVal? "schema") == .str "orproof.problem.v1" &&
     (← contract.getObjVal? "schema") == .str "orproof.contract.v1" &&
-    (← contract.getObjVal? "actions") == .str "all" && (← contract.getObjVal? "steps") == .null &&
-    (← contract.getObjVal? "guarantees") == .arr #[Json.mkObj [("kind",.str "optimal")]] do
-    throw "expected a single unbounded optimal guarantee"
+    (← contract.getObjVal? "actions") == .str "all" && (← contract.getObjVal? "steps") == .null do
+    throw "expected an unbounded all-action guarantee"
+  let [goal] ← items (← contract.getObjVal? "guarantees") | throw "expected one guarantee"
+  let ratio := (← goal.getObjVal? "kind") == .str "ratio"
+  unless ratio || goal == Json.mkObj [("kind",.str "optimal")] do throw "unsupported guarantee"
   let scope ← contract.getObjValAs? String "scope"
   let stop ← contract.getObjValAs? String "stop"
-  unless scope == requested && ((scope == "instance" && stop == "decision") ||
+  unless scope == requested && ((scope == "instance" && stop == (if ratio then "solution" else "decision")) ||
       (scope == "family" && stop == "solution")) do
     throw "unsupported contract scope"
   let params ← readVars (← model.getObjVal? "params") false
@@ -188,19 +225,17 @@ private def formula (model contract keys : Json) (requested : String) : Read Str
   layout keys params xs
   let ys := xs.zipIdx.map fun (v,i) => {v with id := "y" ++ toString i}
   let assumptions ← conditions params (← model.getObjVal? "assumptions")
-  let (ok,cost) ← decision model params xs
-  let (valid,other) ← decision model params ys
-  let compare ← match ← model.getObjValAs? String "direction" with
-    | "minimize" => pure s!"{cost} ≤ {other}"
-    | "maximize" => pure s!"{other} ≤ {cost}"
-    | _ => throw "invalid direction"
+  let (ok,cost,ty) ← decision model params xs
+  let (valid,other,_) ← decision model params ys
+  let compare ← quality goal params (quant "∀" ys ++ s!"{valid} → ") cost other ty
+    (← model.getObjValAs? String "direction")
   let args ← cells params params
   let answer ← cells params xs
   let pre := String.join (assumptions.map (· ++ " → "))
   return quant "∀" params ++ pre ++
     s!"let m : Program := ⟨{args}, submitted.procs⟩; ∃ r : Report, check m r = true ∧ " ++
     "(" ++ quant "∃" xs ++ s!"r.answer = {answer} ∧ {ok} ∧ " ++
-    "(" ++ quant "∀" ys ++ s!"{valid} → {compare})) ∧ ∀ s : Report, check m s = true → r = s"
+    s!"({compare})) ∧ ∀ s : Report, check m s = true → r = s"
 
 elab "readFamilyGoal " problem:str contract:str keys:str requested:str : term => do
   let parse := do

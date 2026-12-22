@@ -74,6 +74,10 @@ def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None):
     return result, digest
 
 
+def obligation(report):
+    return report["approximation" if "approximation" in report else "optimality"]["obligation"]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("op", choices=("goal", "run", "replay"))
@@ -97,13 +101,13 @@ def main(argv=None):
         if args.op == "goal":
             result = preview(raw, edits, args.baseline)
             summary = dict(status="generated", digest=identity(result["schema"], result),
-                           obligation=result["optimality"]["obligation"], family="open", acceptance="open")
+                           obligation=obligation(result), family="open", acceptance="open")
         else:
             result, digest = review(raw, edits, args.baseline, args.profile, args.profile_pin,
                                     saved=saved, expected=args.expect)
             summary = dict(status="replayed" if replay else "recorded", digest=digest,
                            typed_family=[g["status"] for g in result["revisions"]],
-                           obligations=[g["optimality"]["obligation"] for g in result["revisions"]],
+                           obligations=[obligation(g) for g in result["revisions"]],
                            failed_declarations=[g.get("failed_declarations", []) for g in result["revisions"]],
                            instance=result["task"]["proof"]["status"], acceptance="open")
         if not replay:

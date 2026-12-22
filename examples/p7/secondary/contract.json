@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "family",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [{
+    "kind": "ratio",
+    "reference": "upper",
+    "bound": ["*", 2, ["min", "capacity", ["+", ["min", "a", 7], ["min", "b", 7]]]],
+    "amount": 2
+  }]
+}
