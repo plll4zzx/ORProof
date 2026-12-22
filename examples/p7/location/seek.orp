@@ -1,0 +1,13 @@
+program v1
+
+procedure Seek(total: Int) -> Int
+  ensures 0 <= result
+  ensures result <= 7
+  state pos = 0
+  while pos < 7 and 2 * pos + 1 < total invariant pos <= 7 decreases 7 - pos
+    update pos = pos + 1
+  return pos
+
+algorithm CenterSearch() implements host
+  call site = Seek(a + b)
+  return x = site

@@ -1,0 +1,258 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "42c2caae4057299565933f2502d32e226af60f3efde855d0e629d4147c6472a9",
+    "base": "2005d560fca244d8d4ade4fc17b8a946c5e0dfb21a785dd215c32ff3cc59e642",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "search",
+        "body": [
+          {
+            "name": "Seek",
+            "params": [
+              [
+                "total",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ],
+              [
+                "<=",
+                "result",
+                7
+              ]
+            ],
+            "decreases": null,
+            "body": [
+              [
+                "state",
+                "pos",
+                0
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "*",
+                    2,
+                    [
+                      "+",
+                      "pos",
+                      4
+                    ]
+                  ],
+                  "total"
+                ],
+                [
+                  [
+                    "update",
+                    [
+                      [
+                        "pos",
+                        [
+                          "+",
+                          "pos",
+                          4
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "*",
+                    2,
+                    [
+                      "+",
+                      "pos",
+                      2
+                    ]
+                  ],
+                  "total"
+                ],
+                [
+                  [
+                    "update",
+                    [
+                      [
+                        "pos",
+                        [
+                          "+",
+                          "pos",
+                          2
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "*",
+                    2,
+                    [
+                      "+",
+                      "pos",
+                      1
+                    ]
+                  ],
+                  "total"
+                ],
+                [
+                  [
+                    "update",
+                    [
+                      [
+                        "pos",
+                        [
+                          "+",
+                          "pos",
+                          1
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "pos"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "orproof.revise.v1",
+    "task": "42c2caae4057299565933f2502d32e226af60f3efde855d0e629d4147c6472a9",
+    "base": "4b2dc54f11436b5169af59e6d487e69396ba4d90b4c87cf42b9400a53271b0f1",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "search",
+        "body": [
+          {
+            "name": "Seek",
+            "params": [
+              [
+                "total",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ],
+              [
+                "<=",
+                "result",
+                7
+              ]
+            ],
+            "decreases": null,
+            "body": [
+              [
+                "state",
+                "pos",
+                0
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "*",
+                    2,
+                    [
+                      "+",
+                      "pos",
+                      4
+                    ]
+                  ],
+                  "total"
+                ],
+                [
+                  [
+                    "update",
+                    [
+                      [
+                        "pos",
+                        [
+                          "+",
+                          "pos",
+                          4
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<=",
+                  [
+                    "*",
+                    2,
+                    [
+                      "+",
+                      "pos",
+                      2
+                    ]
+                  ],
+                  "total"
+                ],
+                [
+                  [
+                    "update",
+                    [
+                      [
+                        "pos",
+                        [
+                          "+",
+                          "pos",
+                          2
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "pos"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
