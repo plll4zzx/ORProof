@@ -947,6 +947,8 @@ python -B -m unittest tests.test_p7_sparse_input tests.test_p7_sparse_fixed test
 
 `selected` 应为 6。两例通过给定点和对应检查，四例在 `unsupported` 中保留原因。缺少文件或摘要错误会使批次失败。无法证明的候选不能记为格式不支持。第 2.50.1 节的原始入口仍须独立复核。
 
+对照[同版记录](../development-status.md#15-m2-同版运行记录)时分别读取 `results`、`unsupported` 和 `trust.optimum`。前两项应覆盖全部六例，互不重叠。当前只有 `gen-ip054` 和 `gen-ip002` 进入定型任务。两者都核对了最优解如何在两种表示间传递。要断言给定点最优，仍须在一侧证明没有更好的可行点。
+
 对自己的[非负整数 MPS](../language/modeling.md#67-将整数搜索范围编入定型任务)可按以下方式生成候选和导出定型输入。将 `model.mps` 换成未压缩文件。生成候选需要 Z3。输出路径必须尚未使用。
 
 ```powershell
@@ -988,11 +990,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#153-从契约生成近似保证)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#163-从源文执行队列并核对时钟)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555"
+$core = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -2574,7 +2576,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#162-分别恢复答案与核对替换成本)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#163-从源文执行队列并核对时钟)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
@@ -2587,6 +2589,8 @@ python -B -m unittest tests.test_exact_comparison
 ```
 
 [示例结果](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)的 `optimum` 为 15，`steps` 依次为 360、370，`transitions` 为 49。检查 `proof.axioms` 中的 `host_searchRaw`、`host_sourcePair`、`host_decisionMeaning`、`host_dataLink` 和 `host_sourceResult`。分别核对完整指令、两份程序的全输入定理、原问题语义、实例数据和两份运行见证。单份表格轨迹最多 512 个事件，队列轨迹最多 4096 步、1024 次区域操作。超过入口预算会拒绝本次报告。
+
+在完整报告中检查 `proof.search_execution` 和 `proof.search_family`。前者为 `sourceRun`，核对本次从搜索源文算出的轨迹和终态。后者为 `searchFamily`，核对所有合法初始区域的排空和步数界。示例的 `search.queue.limit` 是证明时钟 1949，扣除 360 步后 `clock_remaining` 为 1589。程序没有步数上限，`left` 为 0。另用 `python -B -m unittest tests.test_queue_exec tests.test_queue_work` 检查限额程序的 `generatedTrace` 及两个模式下的时钟边界。
 
 检查 `$result.replacement`。示例的 `obligations` 应有 49 项退出、63 项新增、0 项保留。两边的 `rechecked` 为 21、26，`reused` 均为 0。要核对失败批次及恢复依据，用下列命令打开同一份报告。
 
@@ -2602,7 +2606,7 @@ $change.joint.recovery.roots.tableRecovery
 
 #### 2.65.9 核对表格程序的执行成本
 
-运行上节命令后，检查 `$result.table_work`。报告 `orproof.exact-comparison.v4` 中对应字段是 `table.work`。旧版报告仍绑定上版清单，重建时使用新路径。
+运行上节命令后，检查 `$result.table_work`。报告 `orproof.exact-comparison.v5` 中对应字段是 `table.work`。旧版报告仍绑定上版清单，重建时使用新路径。
 
 ```powershell
 $result.table_work

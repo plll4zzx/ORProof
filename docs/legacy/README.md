@@ -1916,3 +1916,16 @@ python -B -m unittest tests.test_p7_relocation tests.test_m2 tests.test_m2_ledge
 ```
 
 按[命令指南](../guides/commands.md#2658-对照两种精确算法)另存 v4 报告及其摘要。重放 v3 报告时使用上版代码和清单。成本口径见[背包示例](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)。
+
+## 163. 从源文执行队列并核对时钟
+
+[上版清单](../../tests/p7/p7-replacement.lock.json)原样保留 1095 项，标识为 `45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4`。本次复核九项变更，新增[队列解释器](../../formal/ORProof/QueueExec.lean)和[直接执行测试](../../tests/test_queue_exec.py)，共 1097 项。
+
+- 精确决策下，程序读到的剩余步数为零。限额执行仍先扣本步再判断。两个模式分别核对原始指令和轨迹。对执行时钟的证明见[精确决策](../language/proofs.md#165-精确决策的执行与最优性)。
+- [迁移测试](../../tests/test_p7_relocation.py)逐项还原上版清单。遗漏新增文件、更换摘要、使用旧标识核对当前源码均须拒绝。按[命令指南](../guides/commands.md#2658-对照两种精确算法)另存 v5 报告。旧报告仍在原版本重放。
+
+```sh
+export ORPROOF_BASELINE=1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_queue_work tests.test_queue_exec tests.test_exact_comparison
+```
