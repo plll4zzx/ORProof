@@ -18,14 +18,18 @@ NAMES = ["ORProof.InPlace."+k for k in (
     "Selection.backward_safe", "Selection.solved", "Selection.recovery", "Selection.optimality",
     "Selection.forward_counterexample", "address", "disjoint", "buffer_cut", "buffer_correct",
     "Selection.skips", "Selection.predecessor", "Selection.packedOptimal",
-    "Selection.restore_eq", "Selection.restoreOptimal")]
+    "Selection.restore_eq", "Selection.restoreOptimal",
+    "Cells.commit_index", "Cells.commit_pair", "Cells.Represents.frame", "Cells.replaced",
+    "Cells.step", "Cells.perform_update", "Cells.block", "Cells.offset", "Cells.indexed",
+    "Cells.prepare_pair")]
 
 
 class InPlace(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.build(kernel.ROOT)
-        kernel.lake(kernel.ROOT, "build", "ORProof.TableLoop", "ORProof.Knapsack", "ORProof.Audit").check_returncode()
+        kernel.lake(kernel.ROOT, "build", "ORProof.TableLoop", "ORProof.Knapsack",
+                    "ORProof.StackMachine", "ORProof.Audit").check_returncode()
         cls.source = LIB.read_text(encoding="utf8")
 
     def test_overwrite_order_and_witness_audits(self):
@@ -39,7 +43,11 @@ class InPlace(TestCase):
                 ("+ v i, true)", "+ v i, false)", "Selection.solved"),
                 ("decide (w i ≤ c", "decide (w i < c", "Selection.skips"),
                 ("x = i * width + c then", "x = i * width + c + 1 then", "buffer_cut"),
-                ("(put x i 1) else none", "(put x i 0) else none", "Selection.restore_eq")]:
+                ("(put x i 1) else none", "(put x i 0) else none", "Selection.restore_eq"),
+                ("a.counts.writes + 1", "a.counts.writes + 2", "Cells.commit_index"),
+                ("some (i*width+c), tag p.2", "some c, tag p.2", "Cells.step"),
+                ("pc := bl.next, locals := e", "pc := bl.alt, locals := e", "Cells.perform_update"),
+                ("(.bin .mul row stride)", "(.bin .add row stride)", "Cells.offset")]:
             with self.subTest(change=before):
                 self.assertIn(before, self.source)
                 status, axioms, log = kernel.audited_module(kernel.ROOT, self.source.replace(before, after), NAMES)

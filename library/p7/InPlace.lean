@@ -1,4 +1,5 @@
 import ORProof.Audit
+import ORProof.StackMachine
 import ORProof.Knapsack
 import ORProof.TableLoop
 
@@ -467,3 +468,171 @@ run_cmd ORProof.audit `ORProof.InPlace.Selection.predecessor
 run_cmd ORProof.audit `ORProof.InPlace.Selection.packedOptimal
 run_cmd ORProof.audit `ORProof.InPlace.Selection.restore_eq
 run_cmd ORProof.audit `ORProof.InPlace.Selection.restoreOptimal
+
+namespace ORProof.InPlace.Cells
+open StackMachine TableLoop
+
+def bump (a : Work) : Work :=
+  {a with counts := {a.counts with writes := a.counts.writes + 1, indexed := a.counts.indexed + 1}}
+
+theorem commit_index {e : Store} {s j : Nat} {xs : Cell}
+    (atSlot : e[s]? = some (some xs)) (inside : j < xs.length) (x : Int) (a : Work) :
+    commit e (s, some j, x) a = some (e.set s (some (xs.set j x)), bump a) := by
+  have bound := (List.getElem?_eq_some_iff.mp atSlot).choose
+  simp [commit, put, requireSome, atSlot, modifyCounts, inside, bound, StateT.bind, StateT.pure,
+    bind, pure, modify, guard, bump]
+  rfl
+
+theorem commit_pair {e : Store} {s t j k : Nat} {xs ys : Cell}
+    (sx : e[s]? = some (some xs)) (ty : e[t]? = some (some ys))
+    (ne : s ≠ t) (jx : j < xs.length) (ky : k < ys.length) (x y : Int) (a : Work) :
+    [(s, some j, x), (t, some k, y)].foldlM commit e a =
+      some ((e.set s (some (xs.set j x))).set t (some (ys.set k y)), bump (bump a)) := by
+  have ty' : (e.set s (some (xs.set j x)))[t]? = some (some ys) := by
+    simp [List.getElem?_set, ne, ty]
+  simp only [List.foldlM_cons, List.foldlM_nil, bind, StateT.bind, commit_index sx jx,
+    Option.bind, commit_index ty' ky]
+  rfl
+
+variable {α β : Type}
+
+/-- Agreement at each valid index. Reading a mathematical value back from an
+    integer also requires an injective encoding on the values of interest. -/
+def Represents (e : Store) (s n : Nat) (encode : α → Int) (f : Memory α) : Prop :=
+  ∃ xs : Cell, e[s]? = some (some xs) ∧ xs.length = n ∧ ∀ i, i < n → xs[i]? = some (encode (f i))
+
+theorem Represents.frame {e : Store} {s t n : Nat} {enc : α → Int} {f : Memory α}
+    (h : Represents e t n enc f) (ne : s ≠ t) (xs : Cell) :
+    Represents (e.set s (some xs)) t n enc f := by
+  obtain ⟨ys,hy,len,atY⟩ := h
+  exact ⟨ys,by simp [List.getElem?_set, ne, hy],len,atY⟩
+
+theorem replaced {e : Store} {s n i : Nat} {enc : α → Int} {f : Memory α} {xs : Cell}
+    (h : e[s]? = some (some xs)) (len : xs.length = n)
+    (ok : ∀ j, j < n → xs[j]? = some (enc (f j))) (hi : i < n) (x : α) :
+    Represents (e.set s (some (xs.set i (enc x)))) s n enc (fun j => if j = i then x else f j) := by
+  have hs := (List.getElem?_eq_some_iff.mp h).choose
+  refine ⟨xs.set i (enc x),by simp [List.getElem?_set, hs], by simp [len], ?_⟩
+  intro j hj
+  by_cases eq : i = j
+  · subst j; simp [List.getElem?_set, len, hi]
+  · simp [List.getElem?_set, eq, Ne.symm eq, ok j hj]
+
+def batch (s t width : Nat) (val : α → Int) (tag : β → Int)
+    (f : Action α β) (g : Guard α) (i c : Nat) (b : Buffer α β) : List Write :=
+  if g i c b.value then
+    let p := f i c b.value
+    [(s, some c, val p.1), (t, some (i*width+c), tag p.2)]
+  else []
+
+theorem step {s t width n i c : Nat} (ne : s ≠ t) (hi : i < n) (hc : c < width)
+    {val : α → Int} {tag : β → Int} {b : Buffer α β} {e : Store}
+    (hv : Represents e s width val b.value) (ht : Represents e t (n*width) tag b.mark)
+    (f : Action α β) (g : Guard α) (a : Work) :
+    let ws := batch s t width val tag f g i c b
+    let next := InPlace.update width f g i c b
+    (ws.map (fun w => (w.1,w.2.1))).Nodup ∧
+    ∃ e', ws.foldlM commit e a = some (e', if g i c b.value then bump (bump a) else a) ∧
+      Represents e' s width val next.value ∧ Represents e' t (n*width) tag next.mark ∧
+      ∀ u, s ≠ u → t ≠ u → e'[u]? = e[u]? := by
+  cases hg : g i c b.value with
+  | false =>
+    simp only [batch, InPlace.update, hg, Bool.false_eq_true, if_false]
+    exact ⟨by simp, e, rfl, hv, ht, by simp⟩
+  | true =>
+    simp only [batch, InPlace.update, hg, if_true]
+    obtain ⟨xs,sx,lx,ax⟩ := hv
+    obtain ⟨ys,ty,ly,ay⟩ := ht
+    have k := address hi hc
+    refine ⟨by simp [ne], _, commit_pair sx ty ne (lx.symm ▸ hc) (ly.symm ▸ k) _ _ a, ?_, ?_, ?_⟩
+    · exact (replaced sx lx ax hc _).frame (Ne.symm ne) _
+    · apply replaced _ ly ay k
+      simp [List.getElem?_set, ne, ty]
+    · intro u su tu
+      simp [List.getElem?_set, su, tu]
+
+def logWrites (a : Work) (ws : List Write) : Work :=
+  {a with event := {a.event with writes := ws}}
+
+theorem perform_update {p : Program} {fr : Frame} {bl : Block} {us : List Update}
+    {a prepared : Work} {ws : List Write}
+    (instr : bl.instr = .update us)
+    (old : us.mapM (prepare p fr) a = some (ws, prepared))
+    (distinct : (ws.map (fun w => (w.1,w.2.1))).Nodup)
+    {e : Store} {done : Work}
+    (effect : ws.foldlM commit fr.locals (logWrites prepared ws) = some (e, done))
+    (st : StackMachine.State) (rest : List Frame) (proc : Proc) :
+    perform p st fr rest proc bl a =
+      some (back st {fr with pc := bl.next, locals := e} rest, done) := by
+  simp only [perform, instr, bind, StateT.bind, old, Option.bind, guard, if_pos distinct]
+  change ((ws.foldlM commit fr.locals (logWrites prepared ws)).bind _) = _
+  rw [effect]
+  rfl
+
+/-- A typed update block refines the mathematical update when its addresses and
+    right hand sides evaluate to the batch on the *incoming* frame. -/
+theorem block {s t width n i c : Nat} (ne : s ≠ t) (hi : i < n) (hc : c < width)
+    {val : α → Int} {tag : β → Int} {b : Buffer α β}
+    {p : Program} {fr : Frame} {bl : Block} {us : List Update} {a prepared : Work}
+    (hv : Represents fr.locals s width val b.value)
+    (ht : Represents fr.locals t (n*width) tag b.mark)
+    (f : Action α β) (g : Guard α)
+    (instr : bl.instr = .update us)
+    (old : us.mapM (prepare p fr) a = some (batch s t width val tag f g i c b, prepared))
+    (st : StackMachine.State) (rest : List Frame) (proc : Proc) :
+    let next := InPlace.update width f g i c b
+    let w := logWrites prepared (batch s t width val tag f g i c b)
+    ∃ e, perform p st fr rest proc bl a =
+        some (back st {fr with pc := bl.next, locals := e} rest,
+          if g i c b.value then bump (bump w) else w) ∧
+      Represents e s width val next.value ∧ Represents e t (n*width) tag next.mark ∧
+      ∀ u, s ≠ u → t ≠ u → e[u]? = fr.locals[u]? := by
+  obtain ⟨nodup,e,written,model⟩ :=
+    step ne hi hc hv ht f g (logWrites prepared (batch s t width val tag f g i c b))
+  exact ⟨e,perform_update instr old nodup written st rest proc,model⟩
+
+theorem offset {p : Program} {fr : Frame} {i width c : Nat} {row stride col : Term}
+    {a b d z : Work}
+    (hr : value p fr row a = some (↑i, b))
+    (hw : value p fr stride b = some (↑width, d))
+    (hc : value p fr col d = some (↑c, z)) :
+    value p fr (.bin .add (.bin .mul row stride) col) a = some (↑(i*width+c : Nat), z) := by
+  unfold value at *
+  simp only [evalTerm, bind, StateT.bind, pure, StateT.pure, Option.bind, hr, hw, hc,
+    binary, Int.natCast_add, Int.natCast_mul]
+
+theorem indexed {p : Program} {fr : Frame} {j : Nat} {x : Int}
+    {pos rhs : Term} {a b d : Work}
+    (hp : value p fr pos a = some (↑j, b)) (hx : value p fr rhs b = some (x, d)) (s : Nat) :
+    prepare p fr ⟨s,some pos,rhs⟩ a = some ((s,some j,x),d) := by
+  simp [prepare, Option.mapM, bind, StateT.bind, hp, hx, guard, pure, StateT.pure]
+
+/-- The address terms and both RHS terms all see the original frame. Work
+    produced while evaluating them is threaded in instruction order. -/
+theorem prepare_pair {p : Program} {fr : Frame} {i width c : Nat} {x y : Int}
+    {row stride col left right : Term} {a b d h j k z : Work}
+    (hc : value p fr col a = some (↑c, b))
+    (hx : value p fr left b = some (x, d))
+    (hr : value p fr row d = some (↑i, h))
+    (hw : value p fr stride h = some (↑width, j))
+    (hc' : value p fr col j = some (↑c, k))
+    (hy : value p fr right k = some (y, z)) (s t : Nat) :
+    [Update.mk s (some col) left, Update.mk t (some (.bin .add (.bin .mul row stride) col)) right].mapM
+      (prepare p fr) a = some ([(s,some c,x), (t,some (i*width+c),y)], z) := by
+  have l := indexed hc hx s
+  have r := indexed (offset hr hw hc') hy t
+  simp only [List.mapM_cons, List.mapM_nil, bind, StateT.bind, Option.bind, l, r]
+  rfl
+
+end ORProof.InPlace.Cells
+
+run_cmd ORProof.audit `ORProof.InPlace.Cells.commit_index
+run_cmd ORProof.audit `ORProof.InPlace.Cells.commit_pair
+run_cmd ORProof.audit `ORProof.InPlace.Cells.Represents.frame
+run_cmd ORProof.audit `ORProof.InPlace.Cells.replaced
+run_cmd ORProof.audit `ORProof.InPlace.Cells.step
+run_cmd ORProof.audit `ORProof.InPlace.Cells.perform_update
+run_cmd ORProof.audit `ORProof.InPlace.Cells.block
+run_cmd ORProof.audit `ORProof.InPlace.Cells.offset
+run_cmd ORProof.audit `ORProof.InPlace.Cells.indexed
+run_cmd ORProof.audit `ORProof.InPlace.Cells.prepare_pair
