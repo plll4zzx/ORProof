@@ -18,7 +18,7 @@ from tests.p7.miplib import PIN, REGISTRATION, check_replay, inputs, unpack
 from tests.p7.miplib_index import ROOT
 from tests.p7.sparse_rows import demand, read, scale
 
-LIBS = ("SparseScale", "ImpliedBox")
+LIBS = ("SparseScale", "ImpliedBox", "SparseInput")
 
 
 @dataclass(frozen=True)
@@ -26,15 +26,28 @@ class Problem:
     n: int
     cost: tuple
     rows: list
-    source: str
+    raw: bytes
+    layout: tuple
+
+    @property
+    def source(self):
+        return fingerprint(self.raw)
 
     @property
     def key(self):
-        return identity("nonnegative.integer.min", vars(self))
+        # The proposal identifies the same numeric model and original bytes as v1.
+        return identity("nonnegative.integer.min", dict(n=self.n, cost=self.cost, rows=self.rows,
+                                                        source=self.source))
 
 
 def project(raw):
+    demand(type(raw) is bytes and raw.isascii() and len(raw) <= 65536, "64 KiB ASCII MPS")
     columns, bounds, rows = read(raw)
+    title = next(s.split()[1] for s in raw.decode("ascii").splitlines() if s.strip() and not s.startswith("*"))
+    objective = next(name for name, (kind, _) in rows.items() if kind == "N")
+    layout = (title, [(name, flag, bounds.get(name) == ("UP", "1"))
+                      for name, (_, flag) in columns.items()], objective,
+              [(name, kind) for name, (kind, _) in rows.items() if kind != "N"])
     constraints = []
     for kind, terms in rows.values():
         if kind == "N":
@@ -50,7 +63,7 @@ def project(raw):
         if bound == ("UP", "1"):
             constraints.append(scale({0: -1, j: 1}))
     demand(columns and constraints, "nonempty model")
-    return Problem(len(columns), cost, constraints, fingerprint(raw))
+    return Problem(len(columns), cost, constraints, raw, layout)
 
 
 def dense(n, form):
@@ -109,6 +122,30 @@ def search(p, timeout_ms=5000):
     raise ValueError("no positive aggregate, keep domain open")
 
 
+def correspondence(p):
+    def literal(s):
+        demand(type(s) is str and s.isascii() and all(32 <= ord(c) < 127 or c in "\r\n" for c in s),
+               "printable ASCII with line endings")
+        return json.dumps(s, ensure_ascii=True)
+
+    def boolean(b):
+        demand(type(b) is bool, "column flag")
+        return "true" if b else "false"
+
+    title, cols, objective, rows = p.layout
+    variables = ",".join(f"({literal(n)},{boolean(i)},{boolean(b)})" for n, i, b in cols)
+    rules = ",".join(f"({literal(n)},{literal(k)})" for n, k in rows)
+    return [
+        "open ORProof.SparseInput",
+        f"def original : Source := readSparseMps {literal(p.raw.decode('ascii'))}",
+        "theorem sameLayout : layout original =",
+        f"    ({literal(title)}, [{variables}], {literal(objective)}, [{rules}]) := rfl",
+        "theorem sameProjection : lower original = model := rfl",
+        "theorem sameDomain (x : Point) : allowed original x ↔ feasible model x :=",
+        "  correspondence sameProjection x",
+    ]
+
+
 def emit(p, proof):
     fields(proof, "/proposal", ("problem", "incumbent", "weights", "price", "upper", "ray", "coordinate"))
     demand(proof["problem"] == p.key, "wrong problem")
@@ -144,6 +181,7 @@ def emit(p, proof):
         "set_option maxRecDepth 16000",
         "set_option maxHeartbeats 16000000",
         f"def model : Model := ⟨{natural(p.n)}, {form(p.cost)}, [{rows}]⟩",
+        *correspondence(p),
         f"def z : Point := vec 1 {point}",
         f"def cert : Certificate := ⟨{weights}, {price}, {upper}⟩",
         "theorem checked : valid model = true := by decide +kernel",
@@ -163,35 +201,53 @@ def emit(p, proof):
         "    optimal model (inside cert.upper) x := preserve checked aggregate incumbent x",
         "theorem finiteOptima (x : Point) : optimal model (fun _ => True) x ↔",
         "    finiteBest model cert.upper x := transfer checked aggregate incumbent x",
+        "theorem originalPoint : allowed original z := (sameDomain z).mpr incumbent",
+        f"theorem originalValue : numerator z original.cost.2 * {integer(actual.denominator)} =",
+        f"    denom original.cost.2 * ({integer(actual.numerator)}) := restored",
+        "theorem originalOptima (x : Point) : best original x ↔ finiteBest model cert.upper x :=",
+        "  (originalBest sameProjection x).trans (finiteOptima x)",
     ]
-    names = ["checked", "incumbent", "cost", "restored", "aggregate", "finiteVector",
-             "sameOptima", "finiteOptima"]
+    names = ["sameLayout", "sameProjection", "sameDomain", "checked", "incumbent", "cost",
+             "restored", "aggregate", "finiteVector", "sameOptima", "finiteOptima",
+             "originalPoint", "originalValue", "originalOptima"]
     if proof["price"]:
         code += ["theorem cutoffBox {x : Point} (h : feasible model x) (c : betterEq model x z) :",
-                 "    inside cert.upper x := bounded checked aggregate h (.inr c)"]
+                 "    inside cert.upper x := bounded checked aggregate h (.inr c)",
+                 "theorem sourceBox {x : Point} (h : allowed original x)",
+                 "    (c : numerator x original.cost.2 ≤ numerator z original.cost.2) :",
+                 "    inside cert.upper x := cutoffBox ((sameDomain x).mp h) c"]
         names.append("cutoffBox")
     else:
         code += ["theorem globalBox {x : Point} (h : feasible model x) :",
-                 "    inside cert.upper x := bounded checked aggregate h (.inl rfl)"]
+                 "    inside cert.upper x := bounded checked aggregate h (.inl rfl)",
+                 "theorem sourceBox {x : Point} (h : allowed original x) :",
+                 "    inside cert.upper x := globalBox ((sameDomain x).mp h)"]
         names.append("globalBox")
+    names.append("sourceBox")
     if ray is not None:
         code += [f"def direction : List Nat := {vector(ray, p.n)}",
                  f"theorem noUpper (k : Nat) : ∃ y, feasible model y ∧ (k : Int) < y ({natural(coord)}+1) :=",
                  f"  escapes (v := direction) (j := {natural(coord)}) checked incumbent",
-                 "    (by decide +kernel) (by decide +kernel) k"]
-        names.append("noUpper")
+                 "    (by decide +kernel) (by decide +kernel) k",
+                 f"theorem sourceRay (k : Nat) : ∃ y, allowed original y ∧ (k : Int) < y ({natural(coord)}+1) := by",
+                 "  obtain ⟨y, hy, le⟩ := noUpper k",
+                 "  exact ⟨y, (sameDomain y).mpr hy, le⟩"]
+        names.extend(["noUpper", "sourceRay"])
     else:
         demand(coord is None, "missing direction")
     return code, names, actual
 
+
 def audit(p, proof):
     code, names, value = emit(p, proof)
     library = {k: (ROOT/f"library/p7/{k}.lean").read_text(encoding="utf8") for k in LIBS}
-    source = "\n".join([*library.values(), *code]+[f"run_cmd ORProof.audit `{k}" for k in names])+"\n"
+    source = "\n".join(["import Lean", *library.values(), *code]+[
+        f"run_cmd ORProof.audit `{k}" for k in names])+"\n"
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
     if status != "accepted":
         raise RuntimeError(status+" "+log[:700])
-    return dict(problem=p.key, source=p.source, proposal=identity("box.proposal", proof),
+    return dict(problem=p.key, source=p.source, layout=identity("mps.layout", p.layout),
+                proposal=identity("box.proposal", proof),
                 libraries={k: kernel.digest(v) for k, v in library.items()}, module=kernel.digest(source),
                 axioms=axioms, scope="no_worse_than_incumbent" if proof["price"] else "all_feasible",
                 cost=[value.numerator, value.denominator], upper=proof["upper"],
@@ -212,9 +268,11 @@ def run(directory, proposals):
     version = kernel.build(kernel.ROOT)
     results = {name: audit(p, proposals[name]) for name, p in cases.items()}
     demand(frozen["current"] == verify(expect=PIN)["current"], "source changed during run")
-    report = dict(schema="orproof.dev.implied_box.v1", source=frozen["current"], registration=REGISTRATION,
+    report = dict(schema="orproof.dev.implied_box.v2", source=frozen["current"], registration=REGISTRATION,
                   toolchain=version, baseline=PIN, results=results,
-                  trust=dict(mps_projection="host", semantics="lean_nonnegative_integer_minimization",
+                  trust=dict(mps_projection="independent_lean_decode_and_proved_lowering",
+                             trusted="host_bytes_module_generation_and_lean_decoder",
+                             semantics="lean_nonnegative_integer_minimization",
                              solver="proposal_only", attained_optimum="open", production="open"))
     report["id"] = identity("implied.box.batch", report)
     return report
