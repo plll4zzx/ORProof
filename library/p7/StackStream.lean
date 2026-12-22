@@ -140,10 +140,46 @@ macro "stream_start " fuel:num : tactic => `(tactic| (
     · rfl
   refine beginFrame rfl ⟨show 3 < 6 by decide,rfl⟩ ?_))
 
+macro "stream_init" : tactic => `(tactic| (
+  apply via
+  · first
+    | (apply ORProof.Segment.zero
+       · constructor <;> rfl
+       · rfl
+       · exact of_decide_eq_true rfl)
+    | (apply ORProof.Segment.temp
+       · constructor <;> rfl
+       · rfl
+       · stack_rhs
+       · exact of_decide_eq_true rfl)))
+
+/-- Skip expansion of the entire account at every scalar initialization.
+    The segment lemmas preserve the real path and the real account. -/
+macro "stream_scalars " count:num : tactic => `(tactic| (
+  stream_start 0
+  iterate $count stream_init))
+
+/-- Keep the initial register values from the proposed invariant only
+    after checking definitional equality against the actual current frame.
+    A fresh loop cannot discard a saved rank or a pending caller target. -/
+def plainFrame (pc : Nat) (xs : Store) : Frame := {proc := 0, pc, locals := xs}
+
+open Lean Meta Elab Tactic in
+elab "stream_head " vals:term : tactic => withMainContext do
+  let g ← getMainGoal
+  let goal ← instantiateMVars (← g.getType)
+  unless goal.isAppOfArity ``From 3 do throwError "expected a verified continuation"
+  let args := goal.getAppArgs
+  let pc ← whnf (← mkAppM ``Frame.pc #[args[1]!])
+  let xs ← elabTermEnsuringType vals (mkConst ``Store)
+  let frame ← whnf (← mkAppM ``plainFrame #[pc, xs])
+  replaceMainGoal [← g.change (mkAppN goal.getAppFn (args.set! 1 frame))]
+
 /-- Split branches and verify scalar updates, leaving a frame equality
     per path plus the exit continuation. Unsupported blocks or insufficient
     proof search leave an unproved back edge. -/
 macro "stack_stream " n:term " with " vals:term " steps " fuel:num : tactic => `(tactic| (
+  stream_head (($vals : Nat → Store) 0)
   refine stream $n $vals ⟨rfl,rfl⟩ rfl ?_ rfl ?_ ?_ ?_ ?_ ?_
   · rfl
   · intro i h
