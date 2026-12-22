@@ -2576,7 +2576,7 @@ python -B -m frontends.family_evidence replay "$task" --changes "$edits" --basel
 
 #### 2.65.12 在提交证明前生成目标
 
-按[清单 153](../legacy/README.md#153-从契约生成近似保证)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
 
 ```sh
 dir=$(mktemp -d .tools/goals.XXXXXX)
@@ -2602,7 +2602,7 @@ PYTHON
 
 #### 2.65.13 核验近似保证
 
-按[清单 153](../legacy/README.md#153-从契约生成近似保证)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
+按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
 
 ```sh
 dir=$(mktemp -d .tools/ratio.XXXXXX)
@@ -2628,6 +2628,37 @@ assert report["task"]["proof"]["point"] == {"x": 0, "y": 1}
 print(graph["theorem"], graph["approximation"]["amount"], report["acceptance"])
 PYTHON
 ```
+
+#### 2.65.14 核对含选择的程序族
+
+按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
+
+```sh
+dir=$(mktemp -d .tools/branch.XXXXXX)
+task=examples/p7/schedule/task.json
+pin=3eda4699046064998d4f10150c6bba984f27cfc591cc067a3033e2b73cda97d5
+python -B -m frontends.family_evidence goal "$task" --baseline "${ORPROOF_BASELINE:?}" --report "$dir/goal.json"
+python -B -m frontends.family_evidence run "$task" --baseline "$ORPROOF_BASELINE" --profile ScheduleFamily.json --profile-pin "$pin" --report "$dir/report.json"
+```
+
+独立保存 `run` 输出的 `digest`，设为 `ORPROOF_EXPECT`。在新进程重放并核对两项证据的范围。
+
+```sh
+python -B -m frontends.family_evidence replay "$task" --baseline "$ORPROOF_BASELINE" --profile ScheduleFamily.json --profile-pin "$pin" --report "$dir/report.json" --expect "${ORPROOF_EXPECT:?}"
+python -B - "$dir" <<'PYTHON'
+import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+goal, report = [json.loads((d / f).read_bytes()) for f in ("goal.json", "report.json")]
+g, = report["revisions"]
+assert goal["approximation"] == g["approximation"]
+assert g["status"] == "proved" and g["family_paths"] == "all"
+assert g["execution_scope"] == "preferred_path" and g["runtime_refinement"] == "open"
+assert "ORProof.Allocation.capacity" in g["dependencies"][g["theorem"]]
+print(g["program"], g["theorem"], report["acceptance"])
+PYTHON
+```
+
+[全路径目标](../language/proofs.md#2212-怎样从原契约核对全路径保证)从原任务生成。运行时只记录样例的首选路径。程序族证明须覆盖所有允许的动作。若 `failed_declarations` 非空，先核对变动指令和失败声明。旧证明失败仍需另找反例或构造新证明。
 
 ### 2.66 核对限额搜索
 

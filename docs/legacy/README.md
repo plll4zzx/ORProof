@@ -1813,3 +1813,15 @@ python -B -m unittest tests.test_p7_relocation tests.test_stack_aggregates tests
 ```
 
 旧报告只在原版本重放。即使任务和证明包未变，新基线也应重新生成报告，使用独立路径和摘要。新增运算只扩展程序表达式。契约目标可使用的表达式仍按[目标生成器](../language/proofs.md#227-从原始契约生成全输入最优性命题)的范围核对。
+
+## 155. 从含选择的程序生成全路径保证
+
+[当前清单](../../checks/p7.lock.json)保护 1086 项。[上版清单](../../tests/p7/p7-stack-aggregates.lock.json)原样保留 1085 项。提交 `4fbf66c` 更改[原文解释器](../../formal/ORProof/FamilySource.lean)、[定型项生成器](../../formal/family_goal.py)和[程序族证明图](../../formal/family_graph.py)，增加[标量反例](../../tests/test_branch_goal.py)。[逆向迁移](../../tests/p7/relocation.py)核对新增文件和三对摘要。[拒绝测试](../../tests/test_p7_relocation.py)要求改动、遗漏和错版清单均不能通过。
+
+```sh
+export ORPROOF_BASELINE=4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_branch_goal tests.test_family_goal tests.test_family_ratio tests.test_family_graph
+```
+
+程序是否包含选择指令决定证明模式。既有确定性程序仍须证明唯一报告。新增的[双机任务](../examples/scheduling.md#5-任意长度下的分配和保证)按扩展规则单独固定任务和 Lean 证明包。重放须核对任务、保护清单、证明包及原报告摘要。请在原版本重放旧报告。
