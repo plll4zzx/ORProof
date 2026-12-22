@@ -1,0 +1,20 @@
+program v1
+
+# Divide the free capacity into pairs. Either admissible batch consumes whole pairs.
+procedure Pairs(room: Int) -> Nat
+  requires 0 <= room
+  ensures 2 * result <= room
+  ensures room < 2 * (result + 1)
+  decreases room
+  if room < 2
+    return 0
+  state extra = 0
+  choose extra in range(2) where 2 * (1 + extra) <= room prefer 1 - extra
+  call rest = Pairs(room - 2 * (1 + extra))
+  return rest + 1 + extra
+
+algorithm Fill() implements host
+  call count = Pairs(capacity)
+  if 7 < count
+    return x = 7
+  return x = count

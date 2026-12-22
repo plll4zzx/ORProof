@@ -1,0 +1,14 @@
+program v1
+
+# Process one or two pairs, charging each unit of consumed capacity separately.
+algorithm Batches() implements host
+  state count = 0
+  state used = 0
+  state extra = 0
+  while count < 7 and used + 2 <= capacity invariant count <= 7 invariant used == 2 * count invariant used <= capacity decreases 7 - count
+    choose extra in range(2) where count + 1 + extra <= 7 and used + 2 * (1 + extra) <= capacity prefer 1 - extra
+    let target = used + 2 * (1 + extra)
+    while used < target invariant used <= target invariant target == 2 * (count + 1 + extra) invariant target <= capacity invariant count + 1 + extra <= 7 decreases target - used
+      update used = used + 1
+    update count = count + 1 + extra
+  return x = count

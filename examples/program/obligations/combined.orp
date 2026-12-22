@@ -1,0 +1,26 @@
+program v1
+
+# Return the number of spare pairs that may fit in this batch.
+procedure Spare(room: Int, slots: Int) -> Nat
+  requires 0 <= room and 0 <= slots
+  ensures result <= slots
+  ensures 2 * result <= room
+  ensures result == slots or room < 2 * (result + 1)
+  decreases slots
+  if slots == 0 or room < 2
+    return 0
+  call rest = Spare(room - 2, slots - 1)
+  return 1 + rest
+
+algorithm Pack() implements host
+  state count = 0
+  state used = 0
+  state extra = 0
+  while count < 7 and used + 2 <= capacity invariant count <= 7 invariant used == 2 * count invariant used <= capacity decreases 7 - count
+    choose extra in range(2) where count + 1 + extra <= 7 prefer 1 - extra
+    call batch = Spare(capacity - used, 1 + extra)
+    let target = used + 2 * batch
+    while used < target invariant used <= target invariant target == 2 * (count + batch) invariant target <= capacity invariant 1 <= batch invariant count + batch <= 7 decreases target - used
+      update used = used + 1
+    update count = count + batch
+  return x = count

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
+CURRENT = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
+STACK_PATHS_PIN = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
 STACK_EXECUTION_PIN = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
 PATH_EXECUTION_PIN = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
 OBSERVATION_TIMING_PIN = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
@@ -208,7 +209,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "f99ab522d1df25e5add42241124b87cb7b3d6dfe0a01cab3a89d445a54be09cf"
+    "9f99e6dd5e900669b8cf16e60fc477331e67716f40bc7a35048d224332fe58b8"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2971,8 +2972,40 @@ STACK_PATHS_EDITS = {
 }
 
 
-def stack_execution_inventory(files):
+FAMILY_COST_SOURCES = {
+    "examples/program/obligations/combined.orp": "c9f352e6daa8474f95e02852cca653322273ee4175991da47d7c2217ea5af4c0",
+    "examples/program/obligations/nested.orp": "3057a1165e1a2129d4767b5430bae325baae5b4f7fdd3d1c40fcffd58857764c",
+    "examples/program/obligations/recursive.orp": "c2e4746d886745392242fe9f4d001f242d946654c1a04ce59f4d9551d0636a0e",
+    "formal/ORProof/FamilyCost.lean": "caa38b0146a3d53507b18ff412612f4ffb0f5ff72a961fd0f1a89ff5f970e998",
+    "formal/family_cost.py": "a540c57d97ab34618835b46c74afcf400e0968c972787c9039709d3fede44c5c",
+    "formal/potentials.py": "c5834f05222e2690a362e979650e516e78d6bfbd96a2dca63a0dac01b8c11756",
+    "frontends/family_cost.py": "97d391f1f1bccfa04126d6b3a531205d2a59248cffa0fa5184037300c25af900",
+    "tests/test_family_cost.py": "6b2dcc5610d878439f37df7cc43924f16b40163963a03c3d54ac0021db44ff99"
+}
+FAMILY_COST_EDITS = {
+    "formal/stack_machine.py": [
+        "5302bd40c2c19ad5be616440c857602c81a78bf78ff3e79ac6bdef03e6beadbb",
+        "f723971e20a7d0a69ae3d3563a572e0fc20414bb9bc9f284997b70df43763c2b"
+    ],
+    "tests/test_local_proofs.py": [
+        "ab443adf608ac6de78de5b372d5394292c3227cf6e4d0617fe6aad942c4f5f14",
+        "42f1d0e7e6015e148d257d6328d1a18ea3590e3cb1a55613300038e68c978ba7"
+    ]
+}
+
+
+def stack_paths_inventory(files):
     previous = dict(files)
+    for name, expected in FAMILY_COST_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/family_cost/"+name, "missing or changed family_cost source")
+    for name, (old, current) in FAMILY_COST_EDITS.items():
+        require(previous.get(name) == current, "/family_cost/"+name, "unreviewed family_cost change")
+        previous[name] = old
+    return previous
+
+
+def stack_execution_inventory(files):
+    previous = stack_paths_inventory(files)
     for name, expected in STACK_PATHS_SOURCES.items():
         require(previous.pop(name, None) == expected, "/stack_paths/"+name, "missing or changed stack_paths source")
     for name, (old, current) in STACK_PATHS_EDITS.items():

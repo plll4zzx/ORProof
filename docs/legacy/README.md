@@ -1482,7 +1482,7 @@ python -B -m unittest tests.test_p7_jsp_replay.ReportInput.test_exact_archive_in
 
 ## 141. 核验含选择的完整执行树
 
-[分支执行树清单](../../checks/p7.lock.json)保护 1017 项。相对[调用栈执行清单](../../tests/p7/p7-stack-execution.lock.json)新增[分支执行关系与覆盖定理](../../formal/ORProof/StackPaths.lean)、[证明生成器](../../formal/stack_paths.py)、[分批派工程序](../../examples/program/batches.orp)、[任务](../../examples/tasks/schedule-batches.json)和[反例测试](../../tests/test_stack_paths.py)。修订[公共计费](../../formal/ORProof/StackMachine.lean)、[控制流解码](../../formal/ORProof/StackDecode.lean)和[任务入口](../../frontends/stack_machine.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项核对五项新增和三项修改，复原上一版 1,012 项清单。
+[分支执行树清单](../../tests/p7/p7-stack-paths.lock.json)保护 1017 项。相对[调用栈执行清单](../../tests/p7/p7-stack-execution.lock.json)新增[分支执行关系与覆盖定理](../../formal/ORProof/StackPaths.lean)、[证明生成器](../../formal/stack_paths.py)、[分批派工程序](../../examples/program/batches.orp)、[任务](../../examples/tasks/schedule-batches.json)和[反例测试](../../tests/test_stack_paths.py)。修订[公共计费](../../formal/ORProof/StackMachine.lean)、[控制流解码](../../formal/ORProof/StackDecode.lean)和[任务入口](../../frontends/stack_machine.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项核对五项新增和三项修改，复原上一版 1,012 项清单。
 
 ```powershell
 python -B -m checks.freeze --expect f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c
@@ -1504,3 +1504,28 @@ Table 141-1. 执行树报告。两版任务按修改前后顺序列出首选路�
 另查六个拒绝用例。旧清单、删光动作且没有回退、跨合同修订、跨合同报告、删去非首选路径再重算摘要和旧格式报告均遭拒绝。已有报告未被覆盖。直接提交给 Lean 的[反例](../../tests/test_stack_paths.py)另覆盖伪造合法动作、替换首选、删去断言失败的后继、重复路径、错误出口或成本、虚报最大步数和伪造回退。
 
 对分批派工独立枚举长度 $n=0,\ldots,4$、每项时长取 0、1、2 的 121 个序列。逐一列出全部二元方案，只保留每次都选取当前最低负载机器的方案。设批数 $b=\lceil n/2\rceil$，派工前两台机器均有正负载的次数为 $f$。每个方案应有 $6+3b+3n+4f$ 步，写入 $4+5n+b+f$ 次。对照共 511 条解释器路径及各输入的默认执行。该穷举检查宿主实现，Lean 的分批派工回执只覆盖任务给出的三项输入。
+
+## 142. 核验标量程序族的终止与步数
+
+[标量程序族成本清单](../../checks/p7.lock.json)保护 1025 项。相对[分支执行树清单](../../tests/p7/p7-stack-paths.lock.json)新增[组合定理](../../formal/ORProof/FamilyCost.lean)、[证明生成器](../../formal/family_cost.py)、[系数搜索](../../formal/potentials.py)、[命令入口](../../frontends/family_cost.py)、[回归](../../tests/test_family_cost.py)及[递归](../../examples/program/obligations/recursive.orp)、[嵌套](../../examples/program/obligations/nested.orp)、[组合](../../examples/program/obligations/combined.orp)三个程序。修改[栈编码](../../formal/stack_machine.py)以接收已定型的程序和输入。[局部证明测试](../../tests/test_local_proofs.py)改用内存中的完整导入快照，避免并行测试写入临时合同引起清单变化。前版清单逐字节归档，迁移测试核对八项新增与两项修改。
+
+```powershell
+python -B -m checks.freeze --expect 6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc
+python -B -m unittest tests.test_family_cost tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms
+```
+
+本版 121 项定向回归通过。开发时，优先压低输入系数的搜索在无界输入上反复增加常数，64 轮仍未收敛。改成先最小化系数总和，再比较入口的输入系数及各项权重。早期 Lean 脚本的引入语法和换行错误已修正。带负数的最小化测试首次因自然数状态收到 `E_TYPE`，保留原写法的拒绝检查，正例改用整数初值。随后补齐空合取的证明，核对了 $-4$ 和 $8$ 两个端点。
+
+Table 142-1. [程序族报告](../guides/commands.md#2653-核验标量程序族的终止与步数)。原程序不传候选，其余文件均在同目录。各列按容量 2、4 的顺序列出，分号分隔两组输入。五份报告均以首次输出的摘要在新进程中重建一致。
+
+| 程序 | 路径步数 | 上界 | 报告摘要 |
+| --- | --- | --- | --- |
+| `base.orp` | 8；12、8 | 32；32 | `f1b747f68305ef5b888159d0df8272130a582c18ed6e45199f3ac66f8fcac361` |
+| `recursive.orp` | 10；15、10 | 11；17 | `def74aa6b9a3af6398cceffae766cbc49ec17042d7ca568caf93b13c5e27be11` |
+| `nested.orp` | 14；23、18 | 68；68 | `c7d63f18eef1a2970b0d0e0be34266beceec60659d69820a964e4a04b3aaa168` |
+| `combined.orp` | 20、20；35、35、27 | 131；131 | `368e088b9eff6daa967ab8035389f704d17e0f694301082e2cccea6efc235d5b` |
+| `prefer_two.orp` | 8；12、8 | 32；32 | `e2b8232657a45caa832edd19226e9b82d466eafea3ca4caa3ef88d4fe05bfc44` |
+
+旧基线、跨程序替换和调低容量系数后重算摘要均收到 `E_EVIDENCE`。只在容量 11 时返回零的修订通过两条回归输入，在族级核验收到 `E_PROOF`。`guard.orp` 和 `missing.orp` 均收到 `E_COVERAGE`。六次拒绝都未写入或覆盖报告。另在 Lean 中核对了下调预算、同一段连续调用两次却只支付一次、下降量不变和辅助过程后置条件过强等反例。把容量 4 换成 5 虽保持返回值与步数不变，输入等式仍拒绝这次替换。
+
+独立枚举容量 $c=0,\ldots,19$，令 $m=\min(7,\lfloor c/2\rfloor)$。长度为 $k$ 的二元动作序列中，每次尝试取一对或两对。递归程序须恰好取完 $\lfloor c/2\rfloor$ 对，嵌套程序须恰好取完 $m$ 对。组合程序每次申请不得超过剩余槽位，可按剩余容量截短最后一批，到达 $m$ 后不得再选。三者步数依次为 $5+5k$、$5+5k+4m$、$5+8k+7m$。与解释器逐条核对动作、步数、最优决策 $m$ 及入口上界，分别有 286、192、232 条路径。此对照用于检查实现，程序族的量词由 Lean 定理给出。

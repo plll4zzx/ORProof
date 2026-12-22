@@ -36,9 +36,18 @@ def components(procs):
 
 class Encode:
     def __init__(self, current):
-        self.procs = current.revision.program.procedures
+        self._bind(current.revision.program, current.instance)
+
+    @classmethod
+    def from_program(cls, program, instance):
+        enc = cls.__new__(cls)
+        enc._bind(program, instance)
+        return enc
+
+    def _bind(self, program, instance):
+        self.procs = program.procedures
         self.index = {p.name: i for i, p in enumerate(self.procs)}
-        self.inputs = dict(current.instance.parameters)
+        self.inputs = dict(instance.parameters)
         self.params = {name: i for i, name in enumerate(self.inputs)}
         self.edges = components(self.procs)
 

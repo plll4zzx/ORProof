@@ -3,7 +3,6 @@ from copy import deepcopy
 import json
 from pathlib import Path
 from subprocess import TimeoutExpired
-from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -12,7 +11,7 @@ from core.math import Diagnostic, load
 from formal import kernel
 from formal.local_proofs import LocalSession, environment
 from formal.revision import verifier
-from frontends.task import compile_task, execute
+from frontends.task import compile_task, execute, source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,28 +63,26 @@ class LocalProofTests(TestCase):
         self.assertEqual(work[1]["modules"][-1]["status"], "accepted")
 
     def test_score_is_a_dependency_of_fixed_successors_only(self):
-        with TemporaryDirectory(dir=ROOT) as folder:
-            m = example("schedule")
-            path = Path(folder)/"fixed.json"
-            data = dict(load(ROOT/m["imports"]["contract"]["path"]), actions="fixed")
-            text = json.dumps(data)
-            path.write_bytes(text.encode())
-            m["imports"]["contract"] = dict(path=path.relative_to(ROOT).as_posix(), sha256=kernel.digest(text))
-            fixed = compile_task(ROOT,m)
-            universal = compile_task(ROOT,example("schedule"))
-            work = []
-            prover = LocalSession(work=work)
-            for seed in (universal,fixed):
-                old = prover.check(seed,self.env)
-                self.assertFalse(work[-1]["reused"])
-                new = prover.check(edit(seed,preference=["-",1,"machine"]),self.env)
-                self.assertEqual(old["status"],"local_only")
-                self.assertEqual(new["status"],"local_only")
-                for kind in ("guard_domain","progress_or_fallback"):
-                    self.assertEqual(goal(old,kind)["key"],goal(new,kind)["key"])
-                self.assertNotEqual(goal(old,"selector_membership")["key"],goal(new,"selector_membership")["key"])
-                for kind in ("preserve","rank_decrease","definedness"):
-                    self.assertEqual(goal(old,kind)["key"]==goal(new,kind)["key"], seed is universal)
+        # A root-level fixture changes the inventory during parallel proof replays.
+        m = example("schedule")
+        docs = {k:source(ROOT,k,ref) for k,ref in m["imports"].items()}
+        docs["contract"] = json.dumps(dict(json.loads(docs["contract"]), actions="fixed"))
+        m["imports"]["contract"] = dict(path="fixed.json", sha256=kernel.digest(docs["contract"]))
+        fixed = compile_task(None,m,documents=docs)
+        universal = compile_task(ROOT,example("schedule"))
+        work = []
+        prover = LocalSession(work=work)
+        for seed in (universal,fixed):
+            old = prover.check(seed,self.env)
+            self.assertFalse(work[-1]["reused"])
+            new = prover.check(edit(seed,preference=["-",1,"machine"]),self.env)
+            self.assertEqual(old["status"],"local_only")
+            self.assertEqual(new["status"],"local_only")
+            for kind in ("guard_domain","progress_or_fallback"):
+                self.assertEqual(goal(old,kind)["key"],goal(new,kind)["key"])
+            self.assertNotEqual(goal(old,"selector_membership")["key"],goal(new,"selector_membership")["key"])
+            for kind in ("preserve","rank_decrease","definedness"):
+                self.assertEqual(goal(old,kind)["key"]==goal(new,kind)["key"], seed is universal)
 
     def test_cycle_and_callers_lose_implementation_even_when_interface_survives(self):
         c = compile_task(ROOT,example("pack"))
