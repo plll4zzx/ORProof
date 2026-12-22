@@ -15,21 +15,28 @@ class ReportInput(TestCase):
     def test_exact_archive_inventory_with_domain_observer(self):
         current = interpreter()
         sources = jsp.archive_sources(current)
-        self.assertEqual(set(current["sources"])-set(sources),
-                         {"problem/definedness.py", "analysis/scopes.py", "program/draft.py"})
+        additions = {"problem/definedness.py", "analysis/scopes.py", "program/draft.py",
+                     "analysis/polynomial.py", "analysis/histories.py", "analysis/bellman.py",
+                     "analysis/decomposition.py", "analysis/timing.py", "analysis/path_execution.py"}
+        self.assertEqual(set(current["sources"])-set(sources), additions)
         # Rebuild the historical inventory as data. Never change the running interpreter.
         original = read_report(RECEIPTS/"jsp-report.json")[0]["host"]["python"]
         manifest = dict(engine=current["engine"], version=original, sources=sources)
         self.assertEqual(jsp.identity("python-interpreter.v1", manifest), jsp.ARCHIVE_RUNTIME)
         self.assertNotEqual(jsp.identity("python-interpreter.v1", dict(manifest, version="different")),
                             jsp.ARCHIVE_RUNTIME)
-        for new in (None, "0"*64):
-            altered = dict(current["sources"])
-            del altered["problem/definedness.py"]
-            if new:
-                altered["problem/definedness.py"] = new
-            with self.assertRaisesRegex(Mismatch, "problem/definedness"):
-                jsp.archive_sources(dict(current, sources=altered))
+        for path in sorted(additions):
+            for new in (None, "0"*64):
+                altered = dict(current["sources"])
+                del altered[path]
+                if new:
+                    altered[path] = new
+                with self.subTest(path=path, new=new), self.assertRaisesRegex(Mismatch, path):
+                    jsp.archive_sources(dict(current, sources=altered))
+        for previous in jsp.relocation.HISTORY_POLICIES_EDITS["core/analysis/scopes.py"]:
+            mixed = {**current["sources"], "analysis/scopes.py": previous}
+            with self.assertRaisesRegex(Mismatch, "analysis/scopes"):
+                jsp.archive_sources(dict(current, sources=mixed))
 
     def test_project_only_reviewed_interpreter_sources(self):
         program = jsp.PROGRAMS["cyclic"]

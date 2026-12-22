@@ -1460,3 +1460,22 @@ Table 140-1. 调用栈执行报告的首次输出。第一行同时核对原程�
 四份报告在新进程中重放一致。命令行拒绝错误基线、动作选择、异任务修订、漏交修订，以及少报局部向量峰值后重算摘要。另对[相互递归用例](../../tests/test_stack_machine.py)逐一输入容量 $c=0,\ldots,47$。设 $n=\min(7,\lfloor c/2\rfloor)$，$d=\sum_{j=0}^{n-1}(c-2j)$。宿主执行的返回值为 $n$，共有 $4+12n+3d$ 步、$2+7n+d$ 次写入、$1+d+n$ 次调用。若 $n=0$ 则栈深峰值为 1，否则为 $c+2$。这 48 次对照只检查解释器，容量 0、4、5 另有 Lean 核验。
 
 表格程序有 5 行递推，每行 11 列，32 个单元满足当前物品可放入的条件，回溯选中 3 件物品。预处理、计算、后处理及核验分别计 4、$2+5(4+5\times11)+32=329$、$5+5\times5+3=33$ 和 4 步。下标更新共 $55+3=58$ 次，局部向量峰值为 $6\times11+5=71$ 个单元。
+
+### 140.1 合并后的调度观测复核
+
+在提交 `c41f7e2` 上发现历史调度对照仍要求最早的情景模块摘要。公开调度程序不依赖后续加入的多项式、历史策略、阶段递推、共享容量分解、观察时点和单循环执行分析。按[版本清单](../../tests/p7/relocation.py)核对这六项的精确摘要，按阶段递推、历史策略的逆序还原情景模块摘要，再检查历史解释器身份。缺少任一文件、替换摘要或混入旧情景模块都会被拒绝。原始回执、运行中解释器和 1,012 项受保护清单均未改动。
+
+Table 140-2. 调度测试扩展的版本变化。
+
+| 文件 | 修订前 | 修订后 |
+| --- | --- | --- |
+| [复核器](../../tests/p7/jsp_replay.py) | `902d34de59f358a397ffbd879508aee0e36466b926f569c7ab5275a94c3dbfb8` | `330f18a5e37f0ed8a81aafe640fa7113c8a75f6a04409a0b003910ca263f884c` |
+| [拒绝测试](../../tests/test_p7_jsp_replay.py) | `042f142d24c1126abb9adc3895b921b33bdf56183d4a8d8d6440de30cd6f2519` | `81f88947d47163b79c30be1a22ac0531c940498841542c86d1d2bd2b87a67618` |
+
+修订后重跑第 140 节列出的测试，连同以下三项共 108 项通过。
+
+```powershell
+python -B -m unittest tests.test_p7_jsp_replay.ReportInput.test_exact_archive_inventory_with_domain_observer tests.test_p7_jsp_replay.ReportInput.test_only_strict_finite_bounded_json tests.test_p7_jsp_replay.ReportInput.test_event_sweep_requires_every_operation_and_half_open_intervals
+```
+
+按[跨环境对照命令](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复算 52 次调度执行、选型和 B03 的两条执行。主报告摘要为 `a2b9c1e4110ad362b2fea1af55361211329e557ca2980170ce892aee9a927c50`，修复报告摘要为 `e39ad13c77a1a2229b71e489826cda6418e63a0c1e04d94ef27dd7a10e169bb5`。完整源码标识为 `dbf3091c1d076fa7f515aa7cb868d7073ac27a572cc7a54c0cffad7a16a332b8`，本机对照标识为 `242692b353926c6e76c194cc5d06dcb632817c8e09cbcb06cb01778371a2e4ec`。另起进程重放一致。两边的执行身份分别保留，不授予原环境重放结论。

@@ -33,8 +33,20 @@ ARCHIVE_RUNTIME = "8f26cd062808b0100cba132e6ffeb2e7f6a8d65c7a235268f74a787a304da
 def archive_sources(current):
     """Only remove exact additions outside the archived JSP execution path."""
     sources = dict(current["sources"])
+    # Reverse both splits before checking the original scopes module.
+    scope = "analysis/scopes.py"
+    for edits in (relocation.BELLMAN_EDITS, relocation.HISTORY_POLICIES_EDITS):
+        old, new = edits["core/"+scope]
+        require(sources.get(scope) == new, "/runtime/"+scope, "unreviewed scope revision")
+        sources[scope] = old
     for path, changes in (("program/draft.py", relocation.PATHS),
-                          ("analysis/scopes.py", relocation.SCOPE_SOURCES),
+                          (scope, relocation.SCOPE_SOURCES),
+                          ("analysis/polynomial.py", relocation.REAL_BOUNDS_SOURCES),
+                          ("analysis/histories.py", relocation.HISTORY_POLICIES_SOURCES),
+                          ("analysis/bellman.py", relocation.BELLMAN_SOURCES),
+                          ("analysis/decomposition.py", relocation.BENDERS_SOURCES),
+                          ("analysis/timing.py", relocation.OBSERVATION_TIMING_SOURCES),
+                          ("analysis/path_execution.py", relocation.PATH_EXECUTION_SOURCES),
                           ("problem/definedness.py", relocation.DOMAIN_SOURCES)):
         require(sources.pop(path,None) == changes["core/"+path], "/runtime/"+path, "unreviewed source")
     return sources
