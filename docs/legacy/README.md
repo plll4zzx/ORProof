@@ -1402,7 +1402,7 @@ Table 138-1. 两班排程的本机报告摘要。重放从首次运行的标准�
 
 ## 139. 核验单循环执行路径与步数
 
-[单循环执行清单](../../checks/p7.lock.json)保护 1007 项。相对[排程观察清单](../../tests/p7/p7-observation-timing.lock.json)新增[执行事件提取](../../core/analysis/path_execution.py)、[路径枚举与成本定理](../../formal/ORProof/PathExecution.lean)、[程序证明生成](../../formal/path_execution.py)、[审查与重放](../../frontends/path_execution.py)、[任务引用](../../examples/program/obligations/execution.json)和[回归](../../tests/test_path_execution.py)。按精确摘要核对后可还原上一版 1,001 项清单。
+[单循环执行清单](../../tests/p7/p7-path-execution.lock.json)保护 1007 项。相对[排程观察清单](../../tests/p7/p7-observation-timing.lock.json)新增[执行事件提取](../../core/analysis/path_execution.py)、[路径枚举与成本定理](../../formal/ORProof/PathExecution.lean)、[程序证明生成](../../formal/path_execution.py)、[审查与重放](../../frontends/path_execution.py)、[任务引用](../../examples/program/obligations/execution.json)和[回归](../../tests/test_path_execution.py)。按精确摘要核对后可还原上一版 1,001 项清单。
 
 ```powershell
 python -B -m checks.freeze --expect f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05
@@ -1436,3 +1436,27 @@ for name, text in [("fallback", fallback), ("mixed", mixed)]:
 ```
 
 另用容量 0 到 19、37 和 10,000,000 核对解释器。令 $n=\min(7,\lfloor c/2\rfloor)$。前两版按升序枚举和为 $n$ 的所有 1、2 序列。序列长 $k$ 时应有 $4+4k$ 步与 $2+2k$ 次写入。回退版将 $n$ 写成 $2q+r$，选 $q$ 次 2，再按余数决定是否回退，对应 $4+4q+5r$ 步与 $2+2(q+r)$ 次写入。混合版在容量 2 时提前返回，计 7 步、3 次写入。其余输入计 $4+6k$ 步，遇到动作 2 时并行更新再多计一次写入。四版分别核对 234、234、22、234 条路径，并逐个输入另查默认执行。此项只作宿主差分检查。
+
+## 140. 核验调用栈与嵌套循环
+
+[调用栈执行清单](../../checks/p7.lock.json)保护 1012 项。相对[单循环执行清单](../../tests/p7/p7-path-execution.lock.json)新增[定型程序解码](../../formal/ORProof/StackDecode.lean)、[调用栈语义和唯一性证明](../../formal/ORProof/StackMachine.lean)、[证明生成](../../formal/stack_machine.py)、[任务核验](../../frontends/stack_machine.py)和[回归](../../tests/test_stack_machine.py)。迁移测试按路径和摘要排除这五项，恢复 1,007 项旧清单并逐项核对历史版本。
+
+```powershell
+python -B -m checks.freeze --expect eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2
+python -B -m unittest tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_knapsack_proof tests.test_source_program tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms
+```
+
+开发期首次运行七项调用栈测试，四项通过，两项失败，一项超时。内核拒绝记录后，诊断阶段再次展开完整计算。保留原命题和内核判定，将二次展开改为显式失败提示。修订后八项调用栈测试均通过。本版分组回归共运行 100 项，均通过，另有 `tests.test_run_correspondence` 在初始化时因 `analysis/scopes.py` 摘要变化中断，不能记作整组通过。
+
+Table 140-1. 调用栈执行报告的首次输出。第一行同时核对原程序和 `pack-changes.json` 中的修订，二者计数相同。其余三行只使用原任务。
+
+| 任务 | 步数 | 读 / 写 | 比较 | 下标更新 | 峰值栈深 / 局部向量单元 | 报告摘要 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pack` | 286 | 1080 / 89 | 374 | 3 | 6 / 5 | `7d91e1a1c79e19cd0303f4cbbca89523feb8b79d4a0a6cfa2d9ae6dee083dd66` |
+| `pack-table` | 370 | 1422 / 358 | 250 | 58 | 1 / 71 | `21a628f762d2c195b74e0e2428d39150dc8a9285e404d9ca0265cc346e99601e` |
+| `pack-scan` | 24 | 89 / 18 | 24 | 3 | 1 / 5 | `e87af561d121c8b5d28fbd3273ca085a7bc2a80c0f618020251246fc0bfce629` |
+| `pack-swapped` | 297 | 1174 / 95 | 403 | 3 | 6 / 5 | `15d163ed77aad39bbebb18f686d9a56eadf3625db99d33c66de10946a9a46962` |
+
+四份报告在新进程中重放一致。命令行拒绝错误基线、动作选择、异任务修订、漏交修订，以及少报局部向量峰值后重算摘要。另对[相互递归用例](../../tests/test_stack_machine.py)逐一输入容量 $c=0,\ldots,47$。设 $n=\min(7,\lfloor c/2\rfloor)$，$d=\sum_{j=0}^{n-1}(c-2j)$。宿主执行的返回值为 $n$，共有 $4+12n+3d$ 步、$2+7n+d$ 次写入、$1+d+n$ 次调用。若 $n=0$ 则栈深峰值为 1，否则为 $c+2$。这 48 次对照只检查解释器，容量 0、4、5 另有 Lean 核验。
+
+表格程序有 5 行递推，每行 11 列，32 个单元满足当前物品可放入的条件，回溯选中 3 件物品。预处理、计算、后处理及核验分别计 4、$2+5(4+5\times11)+32=329$、$5+5\times5+3=33$ 和 4 步。下标更新共 $55+3=58$ 次，局部向量峰值为 $6\times11+5=71$ 个单元。

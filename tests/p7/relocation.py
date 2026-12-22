@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
+CURRENT = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
+PATH_EXECUTION_PIN = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
 OBSERVATION_TIMING_PIN = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
 BENDERS_PIN = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
 BELLMAN_PIN = "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
@@ -206,7 +207,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4eac8a44ca28bd6877733ff139fcbe473a5976d40accbb1df825069c174cb1fb"
+    "299b0680762c98f0f1f32dc2e659ff4bfa4be32fa64f26051a284846c8557fd4"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2936,8 +2937,28 @@ PATH_EXECUTION_SOURCES = {
 PATH_EXECUTION_EDITS = {}
 
 
-def observation_timing_inventory(files):
+STACK_EXECUTION_SOURCES = {
+    "formal/ORProof/StackDecode.lean": "23bc143148ba56dda3090ca91a33d269079ba2e59ad143112632be9a6f095fb0",
+    "formal/ORProof/StackMachine.lean": "7e04a27f80a43706dffa3ab2030e1d6a42790e57ab6704c7dc3b484432db915f",
+    "formal/stack_machine.py": "5302bd40c2c19ad5be616440c857602c81a78bf78ff3e79ac6bdef03e6beadbb",
+    "frontends/stack_machine.py": "f1e5d017aec62f67969168e8f5a14815cc42520ba1e39c30bbf06fa0f74f03a3",
+    "tests/test_stack_machine.py": "6c85347fcf49b36fe3cc05f3425e1cd72da777dd2ba8d890d83a1fd483403cf3"
+}
+STACK_EXECUTION_EDITS = {}
+
+
+def path_execution_inventory(files):
     previous = dict(files)
+    for name, expected in STACK_EXECUTION_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/stack_execution/"+name, "missing or changed stack_execution source")
+    for name, (old, current) in STACK_EXECUTION_EDITS.items():
+        require(previous.get(name) == current, "/stack_execution/"+name, "unreviewed stack_execution change")
+        previous[name] = old
+    return previous
+
+
+def observation_timing_inventory(files):
+    previous = path_execution_inventory(files)
     for name, expected in PATH_EXECUTION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/path_execution/"+name, "missing or changed path_execution source")
     for name, (old, current) in PATH_EXECUTION_EDITS.items():
