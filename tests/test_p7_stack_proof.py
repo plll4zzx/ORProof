@@ -14,6 +14,7 @@ PINS = {
     "Location": "c6cac2473e0663115cb9621148195b09eeabfbfd30e5c21c54e4eb00add55adf",
     "Priority": "8b68876ce04aeacb2509abe624265d78dab275289a14f882df0614d46e7246ae",
     "Secondary": "33e4a4c021c2a392753e539e68d1f9166c0ce13f5486b3c95c02fc8e1f3d0c6f",
+    "Center": "3c09837aa8a66ef8dffc2ddfa688622e1eb0aca8f1bc1048ba831fa0b4d45074",
 }
 PREFIX = "ORProof.Auto."
 
@@ -44,6 +45,7 @@ class StackProof(TestCase):
         profiles = [graph.package(k+"Auto.json", pin)[0] for k,pin in PINS.items()]
         self.assertTrue(all(p["proof"] == profiles[0]["proof"] for p in profiles))
         self.assertEqual(profiles[0]["source"], profiles[2]["source"])
+        self.assertEqual(profiles[1]["source"], profiles[3]["source"])
         for profile,kind in [("Location","sourceRatio"), ("Priority","sourceOptimal"), ("Secondary","sourceRatio")]:
             with self.subTest(profile=profile):
                 result = review(profile, EXAMPLES/profile.lower()/"task.json")
@@ -74,6 +76,28 @@ class StackProof(TestCase):
         self.assertEqual([r["status"] for r in outputs],
                          ["execution_checked","execution_checked","counterexample","execution_error"])
         self.assertEqual(outputs[-1]["diagnostic"]["code"], "E_POST")
+        self.assertEqual(execute(c,7,7)["diagnostic"]["code"], "E_POST")
+
+    def test_exact_minimax_and_early_stop_share_sample_and_proof_code(self):
+        paths = [LOCATION/name for name in ("center-task.json","early-task.json")]
+        good, early = [review("Center", path) for path in paths]
+        for report in (good,early):
+            self.assertEqual(report["task"]["proof"]["status"], "proved")
+            self.assertEqual(report["task"]["proof"]["point"], {"x":4})
+        left, right = good["revisions"][0], early["revisions"][0]
+        self.check_proved(left, "sourceOptimal")
+        self.assertEqual(right["status"], "open")
+        self.assertEqual(right["failed_declarations"], [PREFIX+"sourceOptimal"])
+        self.assertEqual(left["optimality"]["statement"], right["optimality"]["statement"])
+        self.assertNotEqual(left["optimality"]["obligation"], right["optimality"]["obligation"])
+        center, capped = [task.compile_task(ROOT, load(path)) for path in paths]
+        for a,b in product(range(-2,10),repeat=2):
+            scores = [max(abs(a-x),abs(b-x)) for x in range(8)]
+            best = min(scores)
+            self.assertEqual(execute(center,a,b)["output"]["point"]["x"], scores.index(best))
+            result = execute(capped,a,b)
+            self.assertEqual(result["status"],
+                             "execution_checked" if min(scores[:7]) == best else "counterexample")
 
     def test_loop_coverage_and_insufficient_proof_search(self):
         path = LOCATION/"loop-task.json"

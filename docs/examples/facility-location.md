@@ -1,8 +1,8 @@
-# 容量选址的上下界和一维选址的近似保证
+# 容量选址的上下界与一维选址的算法保证
 
 > 写作日期：2026-12-22
 >
-> 范围：从流证书恢复开仓决策，分清可行费用、全域下界和剩余证明目标。另用一维选址验证固定核验器后的算法接入。
+> 范围：从流证书恢复开仓决策，分清可行费用、全域下界和剩余证明目标。另用一维选址验证固定核验器后的近似和精确算法。
 
 以下命令从仓库根目录运行。环境和工具链见[命令指南](../guides/commands.md)。
 
@@ -119,4 +119,58 @@ PYTHON
 
 ```sh
 (cd formal && lake env lean "../$dir/Control.lean")
+```
+
+## 5. 共用一套自动证明策略
+
+第 4 节给出手工数学引理和程序证明。现在把程序交给[通用执行策略](../language/proofs.md#229-按实际执行路径自动构造证明)，检验更换控制流后能否直接获得全输入定理。先审阅[近似证明包](../../library/p7/LocationAuto.json)和[最优证明包](../../library/p7/CenterAuto.json)固定的 Lean 文件，按[清单 153](../legacy/README.md#153-从契约生成近似保证)设置 `ORPROOF_BASELINE`。
+
+### 5.1 哪些修改保留近似保证
+
+[直接投影](../../examples/p7/location/location.orp)、[调用过程](../../examples/p7/location/branch.orp)与[逐步移动](../../examples/p7/location/loop.orp)共享问题、分析、近似契约和证明包。三者都返回区间内离第一个客户最近的点。过程有两个提前返回出口，循环按实际输入执行零至七次更新。
+
+[分支修订](../../examples/p7/location/branch-changes.json)只修改过程。样例中两个客户位于 1 和 7，四版均返回 1，均有实例证明。设第一位客户的位置为 $a$。
+
+Table 5-1-1. 分支修订对二倍近似的影响。
+
+| 版本 | 对过程的修改 | 当两位客户均在 8 时 | 全输入结果 |
+| --- | --- | --- | --- |
+| 初始 | 当 $a>7$ 时返回 7 | 费用 1 | 已证 |
+| 第一次 | 当 $a>7$ 时返回 6 | 费用 2 | 已证 |
+| 第二次 | 当 $a>7$ 时返回 5 | 费用 3 | 质量条件未通过 |
+| 第三次 | 恢复返回 7，另要求所有返回值至多为 6 | 违反过程后置条件 | 无法证明合法执行 |
+
+第一次修改仅在 $a>7$ 时改变答案。对任意合法站点 $y$，若 $y\le6$，则 6 在 $y$ 与 $a$ 之间。若 $y=7$，则 $|6-y|=1\le |a-y|$，且 $|a-6|=|a-y|+1\le2|a-y|$。两种情况下，第二位客户的服务距离均至多为 $|6-y|+|y-b|\le2R(y)$。这一修改仍有二倍保证。第 4.1 节的错误版本在 $a=7$ 时也返回 6，结论不同。
+
+```sh
+dir=$(mktemp -d .tools/auto.XXXXXX)
+src=examples/p7/location
+pin=c6cac2473e0663115cb9621148195b09eeabfbfd30e5c21c54e4eb00add55adf
+python -B -m frontends.family_evidence run "$src/branch-task.json" --changes "$src/branch-changes.json" --baseline "${ORPROOF_BASELINE:?}" --profile LocationAuto.json --profile-pin "$pin" --report "$dir/branch.json"
+python -B -m frontends.family_evidence run "$src/loop-task.json" --baseline "$ORPROOF_BASELINE" --profile LocationAuto.json --profile-pin "$pin" --report "$dir/loop.json"
+```
+
+分别保存摘要。第一份报告的 `typed_family` 应依次为 `proved`、`proved`、`open`、`open`，第二份为 `proved`。比较四版 `approximation.statement` 和 `approximation.obligation`，前者相同，后者随程序与修订变化。最后两版没有获得任何族结论。具体反例来自另行执行，不能仅凭自动策略失败断言算法为假。
+
+### 5.2 不增加证明代码的精确算法
+
+固定 `8ce0a62` 的策略与宿主，换成[最优契约](../../examples/contracts/family_optimal.json)。[精确算法](../../examples/p7/location/center.orp)从最左端出发，在 $x<7$ 且 $2x+1<a+b$ 时右移一步。由
+
+$$
+2R(x)=|a-b|+|2x-a-b|
+$$
+
+可知，继续右移恰好对应下一点更接近中点。等距时停在靠左的位置。算法不使用除法，对负坐标也成立。提交 `b307b62` 只增加两份 ORProof 程序和三份 JSON 声明。其证明包与双产品最优算法引用相同的 Lean 源文件。
+
+```sh
+pin=3c09837aa8a66ef8dffc2ddfa688622e1eb0aca8f1bc1048ba831fa0b4d45074
+for name in center early; do
+  python -B -m frontends.family_evidence run "$src/$name-task.json" --baseline "$ORPROOF_BASELINE" --profile CenterAuto.json --profile-pin "$pin" --report "$dir/$name.json"
+done
+```
+
+[早停版](../../examples/p7/location/early.orp)最多走到 6。两版在样例中都返回 4，最远距离为 3。两位客户都在 7 时，早停版产生费用 1，最优值为 0。全输入最优性只对原版成立。将每条命令的 `run` 换成 `replay`，其余参数保持不变，再追加 `--expect` 和对应的独立摘要即可重放。用下列命令复核证明搜索轮数、错误契约和不同实现。
+
+```sh
+python -B -m unittest -v tests.test_p7_stack_proof
 ```
