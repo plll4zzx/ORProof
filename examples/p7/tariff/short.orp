@@ -1,0 +1,11 @@
+program v1
+
+algorithm Tariff() implements host
+  state i = 0
+  state total = 0 - 0
+  while i + 1 < n invariant i <= n decreases n - i
+    update total = total + rate[i]
+    update i = i + 1
+  if total < 0
+    return x = 1
+  return x = 0

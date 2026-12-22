@@ -1,0 +1,9 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {"n": "Nat", "rate": ["Vec", "n", "Int"]},
+  "decisions": {"x": {"type": "Int", "domain": [0, 1]}},
+  "assumptions": [],
+  "constraints": [],
+  "direction": "minimize",
+  "objective": ["*", "x", ["sum", "j", "n", ["at", "rate", "j"]]]
+}

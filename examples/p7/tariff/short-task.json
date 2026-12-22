@@ -1,0 +1,41 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/tariff/problem.json",
+      "sha256": "dc0a4f47c46d56609ec78eecbb30c7ac2b8be8826557e27d13fd572f7e131655"
+    },
+    "instance": {
+      "path": "examples/p7/tariff/periods.json",
+      "sha256": "3bf9d07d1d978da226262e108e118246f65016ed311f373593202cb92e05a3ec"
+    },
+    "contract": {
+      "path": "examples/contracts/family_optimal.json",
+      "sha256": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830"
+    },
+    "analysis": {
+      "path": "examples/p7/tariff/analysis.json",
+      "sha256": "f68b03897d1a56d10b546e1dae70e2b4cfa62a2dd9688f306e038a560b58a6e2"
+    },
+    "program": {
+      "path": "examples/p7/tariff/short.orp",
+      "sha256": "1193ebed043d7892a91fa4405a0d304a32e4eb26c8e114496b50c27ebbf2850b"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "n": "count",
+      "rate": "cost"
+    },
+    "decisions": {
+      "x": "binary"
+    },
+    "objective": "cost"
+  },
+  "editable": [],
+  "transforms": []
+}
