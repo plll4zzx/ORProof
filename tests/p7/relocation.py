@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
+CURRENT = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
+QUEUE_WORK_PIN = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
 RETENTION_BACKUP_PIN = "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
 RETENTION_DELIVERY_PIN = "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
 RETENTION_REVIEW_PIN = "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
@@ -199,7 +200,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "6c69cde1252f24b9c864478299e93337a5b1c4371e98c97682f82e4f0839613f"
+    "714e1743346603e09e49bacbfaaa9a0348f74bcfa67dc455688dcd42aed546bc"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2828,8 +2829,34 @@ QUEUE_WORK_EDITS = {
 }
 
 
-def retention_backup_inventory(files):
+DESCENT_SOURCES = {
+    "formal/ORProof/Descent.lean": "e677fd9ef49e84b75e4dfd0a5a5d04048f5ce5612f5c3f0b8a8f5e8370aa9679",
+    "tests/test_descent.py": "2612595d68abbc7744c60ca9a03834fa092b71cef53be3f390e5e42a4cbaaca3"
+}
+DESCENT_EDITS = {
+    "formal/reversal.py": [
+        "663f6ef7d35ac6605073871691efa7f8d176e67f9f643ee43cba06873f5b7b29",
+        "95b0abafcf4bdf3f9d3f5140cd197baf06f1db2a483a7a347d2d0d9ae0fa01ad"
+    ],
+    "library/two_opt.py": [
+        "22453c7da6d9d8a3e955dbae2662741c2d2e10c53571b28a03ebd930a6395c5f",
+        "b9b36b74daff399b082add45bfe6cb92a0ccb87a0f5c2f7979117121a9cd2df7"
+    ]
+}
+
+
+def queue_work_inventory(files):
     previous = dict(files)
+    for name, expected in DESCENT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/descent/"+name, "missing or changed descent source")
+    for name, (old, current) in DESCENT_EDITS.items():
+        require(previous.get(name) == current, "/descent/"+name, "unreviewed descent change")
+        previous[name] = old
+    return previous
+
+
+def retention_backup_inventory(files):
+    previous = queue_work_inventory(files)
     for name, expected in QUEUE_WORK_SOURCES.items():
         require(previous.pop(name, None) == expected, "/queue_work/"+name, "missing or changed queue_work source")
     for name, (old, current) in QUEUE_WORK_EDITS.items():

@@ -128,7 +128,8 @@ def improve(instance, contract, start, saved=UNSAVED, *, pricing="full", budget=
         result["exit"] = check_exit(contract, instance, output)
         result["output"] = output
     if lean:
-        proof = kernel(d, routes, actions, costs, pricing == "symmetric", complete)
+        proof = kernel(d, routes, actions, costs, pricing == "symmetric", complete, budget=budget,
+                       evaluated=used, last_scan=[row["action"] for row in cert["rows"]])
         result["kernel"] = proof
         if proof["status"] != "kernel_checked":
             result["status"] = "incomplete"

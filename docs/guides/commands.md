@@ -28,7 +28,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030
+python -B -m checks.freeze --expect 138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -293,6 +293,23 @@ python -B -m frontends.analysis examples/two_machines.json examples/analysis/b01
 ### 2.18 区段反转与旅行商局优
 
 [2-opt 核验指南](../legacy/p4/two-opt.md)演示如何核验局部改进、检查对称距离公式的前提，并将局优结论限定在最终路线和指定邻域内。
+
+在仓库根目录按[局部改进契约](../language/proofs.md#19-局部改进的终止和早停)核对两种预算。每次使用新的报告路径。
+
+```powershell
+foreach ($b in 14,15) {
+    $file = ".tools/two-opt-$b-$([guid]::NewGuid()).json"
+    $raw = python -B -X utf8 -m library.two_opt --budget $b
+    if ($LASTEXITCODE -ne 0) { throw "Run failed" }
+    [IO.File]::WriteAllText($file, ($raw -join "`n"), [Text.UTF8Encoding]::new($false))
+    $again = python -B -X utf8 -m library.two_opt --budget $b --replay $file
+    if ($LASTEXITCODE -ne 0 -or ($again -join "`n") -cne ($raw -join "`n")) { throw "Replay failed" }
+    ($again | ConvertFrom-Json).kernel.policy | Select-Object budget,evaluated,closed,sufficient
+}
+python -B -X utf8 -m unittest tests.test_descent tests.test_two_opt
+```
+
+两次费用均为 37、35、34。预算 14 时末轮只查 4 个动作，`closed=false`。预算 15 时查完 5 个动作，`closed=true`。充分预算 190 来自初始费用和邻域大小，数值可能偏大。
 
 ### 2.19 问题变换与解恢复
 
@@ -861,11 +878,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#132-核对限额队列的区域工作量)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#133-核对局部改进的终止和早停)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
+$core = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -1151,10 +1168,10 @@ python -B -m frontends.task domains examples/tasks/pack.json --changes examples/
 
 `goals` 中每条[义务](../language/mathematics.md#2-定义域也是证明目标)给出参数位置、上下文和到达次数。调度检查 8 个决策，背包检查 32 个。命令限直接模型、4,096 个决策和 1,000,000 次表达式求值观察回调。超限返回 `E_BUDGET`。这些限额不包括任务编译，也不代表进程资源隔离。成功时 `instance_checked` 仅覆盖给定输入的模型和契约参照，`family` 保持 `open`。
 
-**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#132-核对限额队列的区域工作量)取得源码摘要。复核另一版本时相应更换基线。
+**使用 Mathlib 复核整数向量任务。** 在可信本地工作区按[扩展说明](../../formal/README.md#4-可选-mathlib-扩展)准备桥接依赖。下列命令核验最后一次修订的返回点与最优值，普通的任务重放仍须逐版运行。新建回执时，先从独立保存的[开发基线](../legacy/README.md#133-核对局部改进的终止和早停)取得源码摘要。复核另一版本时相应更换基线。
 
 ```powershell
-$pin = "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
+$pin = "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
 $receipt = Join-Path ".tools" ("order-" + [Guid]::NewGuid() + ".json")
 $task = "examples/tasks/schedule.json"
 $check = python -B -m checks.vector_order $task --baseline $pin --output $receipt | ConvertFrom-Json
@@ -1275,7 +1292,7 @@ foreach ($name in "schedule", "pack") {
 
 **定位中断。** 先看 `status`，再看两组 `attempts`。`worker_failures` 仅在进程启动失败、退出异常或输出不完整时出现。`retained` 为该模式已经接收的完整行数。`stage=worker` 的下标是第一条无法确认的记录，不能据此断言已开始执行。即使所有比较均为 `equal`，进程异常也会阻止出具完整观测。保留失败报告，重跑时换用新路径。
 
-**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#132-核对限额队列的区域工作量)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
+**重算证明和成本计数。** 在上段循环中，对每份完整报告执行下列命令。先从[开发清单](../legacy/README.md#133-核对局部改进的终止和早停)取得与测量版本相符的 `$pin`。复核已有报告时从独立保管处取得报告标识。
 
 ```powershell
 $observed = Get-Content -Raw $file | ConvertFrom-Json

@@ -1317,9 +1317,18 @@ python -B -m unittest checks.test_retention_backup checks.test_retention_deliver
 
 ## 132. 核对限额队列的区域工作量
 
-[队列区域工作量清单](../../checks/p7.lock.json)保护 964 项。相对[空闲清理复核清单](../../tests/p7/p7-retention-backup.lock.json)新增[队列工作量定理](../../formal/ORProof/QueueWork.lean)和[计费测试](../../tests/test_queue_work.py)，更新[表达式特化](../../formal/enclosure.py)和[队列证明](../../formal/queue_proof.py)。核对[限额搜索](../guides/commands.md#266-核对限额搜索)时按当前源码重新生成报告。M1 冻结候选及其验收记录不变。
+[队列区域工作量清单](../../tests/p7/p7-queue-work.lock.json)保护 964 项。相对[空闲清理复核清单](../../tests/p7/p7-retention-backup.lock.json)新增[队列工作量定理](../../formal/ORProof/QueueWork.lean)和[计费测试](../../tests/test_queue_work.py)，更新[表达式特化](../../formal/enclosure.py)和[队列证明](../../formal/queue_proof.py)。核对[限额搜索](../guides/commands.md#266-核对限额搜索)时按当前源码重新生成报告。M1 冻结候选及其验收记录不变。
 
 ```powershell
 python -B -m checks.freeze --expect b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030
 python -B -m unittest tests.test_queue tests.test_cost tests.test_cost_prefix tests.test_cost_review tests.test_cost_scans tests.test_box_search tests.test_frontier tests.test_m2 tests.test_queue_work tests.test_traceability tests.test_m1 tests.test_p7_relocation
+```
+
+## 133. 核对局部改进的终止和早停
+
+[局部改进清单](../../checks/p7.lock.json)保护 966 项。相对[队列区域工作量清单](../../tests/p7/p7-queue-work.lock.json)新增[局部改进定理](../../formal/ORProof/Descent.lean)与[拒绝测试](../../tests/test_descent.py)，更新[反转证明](../../formal/reversal.py)及[程序核验入口](../../library/two_opt.py)。按[重放指南](../guides/commands.md#218-区段反转与旅行商局优)区分可行暂停与完整扫描。
+
+```powershell
+python -B -m checks.freeze --expect 138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167
+python -B -m unittest tests.test_descent tests.test_two_opt tests.test_contracts tests.test_regions tests.test_audit tests.test_traceability tests.test_m1 tests.test_p7_relocation tests.test_queue_work
 ```
