@@ -17,7 +17,7 @@ BOXES, TABLE = [(ROOT/f"examples/tasks/pack-{name}.json").read_text(encoding="ut
 
 
 def example(weights, values, capacity, *, search=(), table=()):
-    result = []
+    result, texts = [], []
     for raw, edits in ((BOXES,search),(TABLE,table)):
         manifest = json.loads(raw)
         docs = {k:task.source(ROOT,k,r) for k,r in manifest["imports"].items()}
@@ -27,14 +27,16 @@ def example(weights, values, capacity, *, search=(), table=()):
             docs["program"] = docs["program"].replace(old,new)
         for k,v in docs.items():
             manifest["imports"][k]["sha256"] = kernel.digest(v)
+        texts.append(docs["program"])
         result.append(task.compile_task(None,manifest,documents=docs))
-    return (*result,docs["program"])
+    return (*result,texts[1],texts[0])
 
 
 class ExactComparison(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.TableSource",
+                    "ORProof.QueueSource","ORProof.FamilySource",
                     "ORProof.TableWork","ORProof.QueueWork","ORProof.Audit","ORProof.Expected").check_returncode()
 
     def test_empty_signed_zero_weight_and_ties(self):
@@ -55,7 +57,8 @@ class ExactComparison(TestCase):
                 self.assertEqual(proof["optimum"],optimum)
                 for name in ("ORProof.Selection.forward","ORProof.Selection.backward",
                              "ORProof.Selection.observed","host_allInputs","host_allBoxes","host_compared",
-                             "tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
+                             "host_searchRaw","host_searchProgram","host_decisionMeaning","host_dataLink",
+                             "host_sourcePair","host_sourceResult","tableSource","Observed.checked","decisionPolicy","sharedModel","reported",
                              "ORProof.Monitor.balance","Observed.priced","host_tableFamilyWork",
                              "host_tableWorst","host_tableRunWork","host_tableTotals"):
                     self.assertIn(name,proof["axioms"])
@@ -83,8 +86,79 @@ class ExactComparison(TestCase):
                 if w == [1,1]:
                     self.assertFalse(cli.summarize(report)["same_point"])
 
+    def test_queue_syntax_and_control_edges(self):
+        source = """program v1
+algorithm Inspect() implements host
+  frontier bag
+  if bag_found or bag_closed and (bag - 1 + 2 <= 12) # inline
+    focus bag at bag - (1 + 2)
+    if bag_empty
+      exclude bag
+  else
+    suspend bag
+  finish bag
+"""
+        check = f"""import ORProof.QueueSource
+import ORProof.Audit
+open ORProof ORProof.Queue
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 8192
+theorem layout : QueueSource.read {json.dumps(source)} = some [
+  .start 1,
+  .test (.either .found (.both .closed (.le (.add (.sub .count (.lit 1)) (.lit 2)) (.lit 12)))) 2 5,
+  .focus (.sub .count (.add (.lit 1) (.lit 2))) 3,
+  .test .empty 4 6, .exclude 6, .pause, .finish] := by rfl
+run_cmd ORProof.audit `layout
+"""
+        names = ["layout"]
+        for i,bad in enumerate((source+"  unknown bag\n", source.replace("bag_empty","bag"),
+                                source.replace("suspend bag","suspend other"),
+                                source.replace("  finish bag","  focus bag at 0"),
+                                source.replace("  else","   else"))):
+            name = f"reject{i}"
+            names.append(name)
+            check += f"theorem {name} : QueueSource.read {json.dumps(bad)} = none := by rfl\n"
+            check += f"run_cmd ORProof.audit `{name}\n"
+        status,_,log = kernel.audited_module(kernel.ROOT,check,names)
+        self.assertEqual(status,"accepted",log)
+
+    def test_reencoded_source_must_still_match_the_proof(self):
+        a,b,src,raw = example([1],[2],1)
+        with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+            cli.prove(a,b,src,raw+"\n")
+        code,names,_,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance),raw)
+        # Change both the submitted definition and the host copy. Only the
+        # semantic links can catch these, even if the old trace still works.
+        docs = dict(a.documents)
+        for before,after in [
+            (raw,raw.replace("q_left < 10","q_left < 11")),
+            (docs["problem"],docs["problem"].replace("maximize","minimize")),
+            (docs["problem"],docs["problem"].replace("[0, 1]","[0, 2]")),
+            (docs["instance"],docs["instance"].replace('"v": [2]','"v": [3]')),
+            (docs["contract"],docs["contract"].replace("optimal","feasible")),
+        ]:
+            with self.subTest(after=after):
+                self.assertNotEqual(before,after)
+                edited = code.replace(json.dumps(before),json.dumps(after))
+                self.assertNotEqual(edited,code)
+                status,_,log = kernel.audited_module(kernel.ROOT,edited,names)
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("error:",log)
+                if before == docs["contract"]:
+                    # Both elaborations must reject the unsupported guarantee
+                    # before their error placeholders reach declaration checks.
+                    self.assertEqual(log.count("error: invalid direct contract:"),2)
+                    self.assertIn("expected direct decision contract",log)
+                    self.assertIn("ORPROOF_FORBIDDEN sorryAx",log)
+                else:
+                    self.assertNotIn("ORPROOF_INPUT",log)
+        renamed = code.replace("algorithm Boxes()", "algorithm Other()", 1)
+        status,_,log = kernel.audited_module(kernel.ROOT,renamed,names)
+        self.assertNotEqual(status,"accepted")
+        self.assertIn("ORPROOF_INPUT searchText",log)
+
     def test_misreported_work(self):
-        _,b,_ = example([0],[1],0)
+        _,b,_,_ = example([0],[1],0)
         row = cli.observe(b)
         data = cli._model(b.instance)
         table_work.summary(data,row)
@@ -106,15 +180,15 @@ class ExactComparison(TestCase):
 
     def test_wrong_unreached_recurrence(self):
         args = ([2],[7],1)
-        _,old,_ = example(*args)
-        a,b,src = example(*args,table=(("previous - w[i]","previous + stride - w[i]"),))
+        _,old,_,_ = example(*args)
+        a,b,src,raw = example(*args,table=(("previous - w[i]","previous + stride - w[i]"),))
         self.assertEqual(cli.observe(old)["output"],cli.observe(b)["output"])
         with self.assertRaises(Diagnostic):
-            cli.prove(a,b,src)
+            cli.prove(a,b,src,raw)
 
     def test_false_flag_wrong_model_control_and_optimum(self):
-        a,b,src = example([1],[2],1)
-        code,names,_,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance))
+        a,b,src,raw = example([1],[2],1)
+        code,names,_,_ = selection.generate(a,cli.observe(a),b,cli.observe(b),src,cli._model(a.instance),raw)
         start = code.index("theorem tableSource :")
         end = code.index("theorem sharedModel",start)
         weaker = code[:start]+"theorem tableSource : True := by trivial\n"+code[end:]
@@ -138,19 +212,22 @@ class ExactComparison(TestCase):
                 self.assertNotEqual(status,"accepted")
 
     def test_different_task_source_and_unmatched_strategy(self):
-        a,b,src = example([1],[1],1)
-        _,other,_ = example([1],[1],0)
+        a,b,src,raw = example([1],[1],1)
+        _,other,_,_ = example([1],[1],0)
         with self.assertRaisesRegex(Diagnostic,"E_SCOPE"):
             cli.common(a,other)
         with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
-            cli.prove(a,b,src+"\n")
-        changed,_,_ = example([1],[1],1,search=(("q - 1","q - q"),))
+            cli.prove(a,b,src+"\n",raw)
+        changed,_,_,changed_src = example([1],[1],1,search=(("q - 1","q - q"),))
         with self.assertRaisesRegex(Diagnostic,"E_CAPABILITY"):
-            cli.prove(changed,b,src)
+            cli.prove(changed,b,src,changed_src)
 
     def test_replay_must_rebuild_even_with_a_fresh_digest(self):
         with patch.object(cli.scope_proof,"check_baseline"), patch.object(cli,"prove",return_value={"tested":True}):
             report,digest = cli.review(BOXES,TABLE,"local")
+            legacy = dict(report,schema="orproof.exact-comparison.v2")
+            with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
+                cli.review(BOXES,TABLE,"local",saved=legacy,expected=identity(cli.SCHEMA,legacy))
             fake = dict(report,tested=False)
             with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):
                 cli.review(BOXES,TABLE,"local",saved=fake,expected=identity(cli.SCHEMA,fake))

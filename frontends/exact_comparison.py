@@ -8,7 +8,7 @@ from formal import kernel, selection
 from frontends import scope_proof, task
 from library.knapsack import _model
 
-SCHEMA = "orproof.exact-comparison.v2"
+SCHEMA = "orproof.exact-comparison.v3"
 
 
 def read(raw):
@@ -47,15 +47,23 @@ def observe(current):
     return row
 
 
-def prove(search, table, source):
+def prove(search, table, source, search_source):
     a,b = common(search,table)
     require(kernel.digest(source) == table.sources["program"]["sha256"],
             "E_EVIDENCE","/table/source","bound program text","changed")
+    require(kernel.digest(search_source) == search.sources["program"]["sha256"],
+            "E_EVIDENCE","/search/source","bound program text","changed")
+    for role in ("problem","instance","contract"):
+        text = dict(search.documents).get(role)
+        require(isinstance(text,str) and text == dict(table.documents).get(role)
+                and kernel.digest(text) == search.sources[role]["sha256"] == table.sources[role]["sha256"],
+                "E_EVIDENCE","/imports/"+role,"bound common text","changed")
     data = _model(search.instance)
     branch, dynamic = observe(search), observe(table)
-    code,names,info,work = selection.generate(search,branch,table,dynamic,source,data)
+    code,names,info,work = selection.generate(search,branch,table,dynamic,source,data,search_source)
     version = kernel.build(kernel.ROOT)
     built = kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.QueueWork",
+                        "ORProof.QueueSource","ORProof.FamilySource",
                         "ORProof.TableSource","ORProof.TableWork","ORProof.Audit","ORProof.Expected")
     require(not built.returncode,"E_KERNEL","/build","search and table semantics","failed")
     status,axioms,_ = kernel.audited_module(kernel.ROOT,code,names)
@@ -64,9 +72,10 @@ def prove(search, table, source):
                 table=dict(compiled=b,execution=dynamic,work=work),
                 proof=dict(toolchain=version,module=kernel.digest(code),axioms=axioms,
                            family="all_binary_selections_with_natural_weights_and_integer_values",
-                           theorem="tableSource", execution="compared", optimum=-info["normalized_lower"],
-                           search_source="trusted_typed_cfg", table_source="canonical_lean",
-                           problem_translation="trusted", runtime_refinement="open",
+                           theorem="sourcePair", execution="sourceResult", optimum=-info["normalized_lower"],
+                           search_source="lean_kernel_frontier", table_source="canonical_lean",
+                           problem_translation="trusted_lean_json_elaborator", semantics="decisionMeaning",
+                           instance="dataLink", runtime_refinement="open",
                            search_steps="8 * 3^n + 5", search_transitions="3^n",
                            table_work="tableFamilyWork", table_totals="tableTotals", table_worst="tableWorst",
                            table_step_bound="15 + 10*n + 6*n*(W+1)", bit_complexity="open"))
@@ -85,7 +94,7 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
                 "original tasks, imports and retained digest","mismatch")
     for k in ("problem","instance","contract","analysis"):
         require(first[k] == second[k],"E_SCOPE","/imports/"+k,"same input bytes","different")
-    result = prove(search,table,second["program"].replace("\r\n","\n"))
+    result = prove(search,table,second["program"].replace("\r\n","\n"),first["program"].replace("\r\n","\n"))
     scope_proof.check_baseline(freeze.verify,baseline)
     result.update(schema=SCHEMA,binding=binding,origin="submitted",acceptance="open",publication="withheld")
     digest = identity(SCHEMA,result)
@@ -96,6 +105,7 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
 def summarize(result):
     branch, table = (result[k]["execution"] for k in ("search","table"))
     return dict(optimum=result["proof"]["optimum"], same_point=branch["output"]["point"]==table["output"]["point"],
+                **{k:result["proof"][k] for k in ("theorem","execution","semantics","instance")},
                 steps=[e["counts"]["steps"] for e in (branch,table)],
                 table_work=result["table"]["work"],
                 transitions=result["search"]["queue"]["preservation"]["transitions"],

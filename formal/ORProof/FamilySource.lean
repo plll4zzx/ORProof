@@ -291,4 +291,59 @@ elab "readFamilyGoal " problem:str contract:str keys:str requested:str : term =>
 elab "readBranchGoal " problem:str contract:str keys:str requested:str : term =>
   elaborateGoal problem.getString contract.getString keys.getString requested.getString true
 
+/-- A direct decision contract with no dependency on a particular executable.
+    Keep feasibility, the signed objective and comparison with every feasible
+    rival separate. No unproved precondition may be silently discarded. -/
+private def direct (model contract keys : Json) : Read String := do
+  let goal := Json.mkObj [("kind", .str "optimal")]
+  unless contract == Json.mkObj [("schema", .str "orproof.contract.v1"),
+    ("scope", .str "instance"), ("stop", .str "decision"), ("actions", .str "all"),
+    ("steps", .null), ("guarantees", .arr #[goal])] do throw "expected direct decision contract"
+  unless (← model.getObjVal? "schema") == .str "orproof.problem.v1" &&
+      (← model.getObjVal? "assumptions") == .arr #[] do throw "expected unconditional problem"
+  let ps ← readVars (← model.getObjVal? "params") false
+  let xs ← readVars (← model.getObjVal? "decisions") true
+  unless !xs.isEmpty && xs.all (fun x => ps.all (·.key != x.key)) &&
+      keys == toJson [ps.map Var.key, xs.map Var.key] do throw "decision binder order"
+  let ys := xs.zipIdx.map fun (v,i) => {v with id := "y" ++ toString i}
+  let ((ok,cost,ty),checks) ← (decision model ps xs).run []
+  let ((valid,other,_),rival) ← (decision model ps ys).run []
+  unless checks.isEmpty && rival.isEmpty do throw "unresolved indirect reads"
+  let compare ← quality goal ps (quant "∀" ys ++ s!"{valid} → ") cost other ty
+    (← model.getObjValAs? String "direction")
+  let binders := (quant "fun" (ps ++ xs)).dropRight 2
+  return s!"{binders} => ({ok}, {asInt cost ty}, ({ok} ∧ ({compare})))"
+
+elab "readDecisionSpec " problem:str contract:str names:str : term => do
+  let parsed := do
+    direct (← Json.parse problem.getString) (← Json.parse contract.getString) (← Json.parse names.getString)
+  let .ok source := parsed | throwError "invalid direct contract: {repr parsed}"
+  let .ok stx := Parser.runParserCategory (← getEnv) `term source | throwError "invalid decision term"
+  Elab.Term.elabTerm stx none
+
+private def dataCells (model data : Json) : Read (List (List Int)) := do
+  let ps ← readVars (← model.getObjVal? "params") false
+  unless (← fields data).length == ps.length do throw "input field count"
+  ps.mapM fun p => do
+    let raw ← data.getObjVal? p.key
+    let values ← match p.dim with
+      | none => pure [← raw.getInt?]
+      | some dim => do
+        let n ← match dim with
+          | .str k => do
+            let axis ← findVar ps k
+            unless axis.dim.isNone && axis.base == "Nat" do throw "invalid input axis"
+            data.getObjValAs? Nat k
+          | _ => dim.getNat?
+        let xs ← (← items raw).mapM Json.getInt?
+        unless xs.length == n do throw "wrong vector length"
+        pure xs
+    if p.base == "Nat" && values.any (· < 0) then throw "negative natural input"
+    return values
+
+elab "readDecisionData " problem:str instanceText:str : term => do
+  let parsed := do dataCells (← Json.parse problem.getString) (← Json.parse instanceText.getString)
+  let .ok data := parsed | throwError "invalid decision data: {repr parsed}"
+  return toExpr data
+
 end ORProof.FamilySource

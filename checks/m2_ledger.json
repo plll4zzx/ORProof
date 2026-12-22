@@ -104,13 +104,17 @@
       "negative": "tests.test_exact_comparison.ExactComparison.test_wrong_unreached_recurrence",
       "goal": "同一最优契约下分别复核搜索、表格、恢复和费用",
       "reject": "未走到的递推错误仍被拒绝",
-      "trust": "保留问题翻译、搜索指令提取和宿主对应假设",
+      "trust": "单前沿和规范填表源文在 Lean 中重读，问题与契约的 Lean JSON 翻译和宿主执行对应仍受信",
       "inputs": [
         "examples/tasks/pack-boxes.json",
         "examples/tasks/pack-table.json"
       ],
       "driver": "exact_comparison",
       "expected": {
+        "theorem": "sourcePair",
+        "execution": "sourceResult",
+        "semantics": "decisionMeaning",
+        "instance": "dataLink",
         "optimum": 15,
         "steps": [
           360,

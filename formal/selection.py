@@ -6,10 +6,66 @@ from library import pack_trace
 
 LIBRARY = ["ORProof.Queue.Policy."+n for n in ("drain","uniqueExit","extend")] + [
     "ORProof.Selection."+n for n in ("inside","dot","mass","agrees","forward","backward",
-                                      "exhaust","cube","recover","compare","observed")]
+                                      "exhaust","cube","recover","compare","observed")] + [
+    "ORProof.QueueSource.Stmt.length", "ORProof.QueueSource.decisionCode"]
 
 
-def generate(search, branch, table, dynamic, source, data):
+def source_links(expected, documents, search_source, n, cap, value):
+    model, contract, instance = (literal(documents[k]) for k in ("problem","contract","instance"))
+    keys = literal('[["capacity","n","v","w"],["x"]]')
+    definitions = [
+        ("searchText","String",literal(search_source)),
+        ("requested","Nat → Nat → Knapsack.Values → Indexed.Vec → Indexed.Vec → Prop × Int × Prop",
+         f"readDecisionSpec {model} {contract} {keys}"),
+        ("submittedData","List (List Int)",f"readDecisionData {model} {instance}"),
+    ]
+    lines, names = [], []
+    for name, kind, expr in definitions:
+        expected.data(name,kind,expr)
+        lines.append(f"def {name} : {kind} := {expr}")
+
+    def claim(name, statement, proof):
+        expected.theorem(name,statement)
+        names.append(name)
+        lines.append(f"theorem {name} : {statement} := {proof}")
+
+    claim("searchRaw","QueueSource.read searchText = some rawCode","by rfl")
+    claim("searchProgram","QueueSource.interpret searchText = some program",
+          "by rw [QueueSource.decisionCode searchRaw]; rfl")
+    claim("dataLink",f"""submittedData = [[{cap}], [{n}],
+    List.ofFn (fun i : Fin {n} => Observed.values i.val),
+    List.ofFn (fun i : Fin {n} => Int.ofNat (Observed.weights i.val))]""","by decide +kernel")
+    meaning = """∀ (n W : Nat) (w : Indexed.Vec) (v : Knapsack.Values) (x : Indexed.Vec),
+    ((requested W n v w x).1 ↔ Knapsack.feasible w n W x) ∧
+    (requested W n v w x).2.1 = Knapsack.value v n x ∧
+    ((requested W n v w x).2.2 ↔ Selection.Optimal w v n W x)"""
+    claim("decisionMeaning",meaning,"""by
+  intro n W w v x
+  have sums (k : Nat) (a : Knapsack.Values) : FamilySource.sumI k a = Knapsack.sumI k a := by
+    induction k with
+    | zero => rfl
+    | succ k ih => simp only [FamilySource.sumI, Knapsack.sumI, ih]
+  have bin (a : Nat) : 0 ≤ a ∧ a ≤ 1 ↔ a < 2 := by omega
+  simp only [requested, Selection.Optimal, Knapsack.feasible, Knapsack.weight, Knapsack.value, sums, bin]
+  exact ⟨trivial, rfl, Iff.rfl⟩""")
+    claim("sourcePair",f"""∃ code p, QueueSource.interpret searchText = some code ∧
+    TableSource.interpret FromText.submitted FromText.names = some p ∧
+    Selection.Equivalent code p ∧ ({meaning})""",
+          "⟨_, _, searchProgram, FromText.link, allInputs, decisionMeaning⟩")
+    req = f"requested {cap} {n} Observed.values Observed.weights"
+    claim("sourceResult",f"""∃ z f,
+    target.best = some (Selection.encode {n} z, -Knapsack.value Observed.values {n} z) ∧
+    Extracted.program {n} {cap} Observed.weights Observed.values {{}} = some f ∧
+    ({req} z).2.2 ∧ ({req} f.answer).2.2 ∧
+    ({req} z).2.1 = ({value} : Int) ∧ ({req} f.answer).2.1 = ({value} : Int)""",f"""by
+  obtain ⟨z,f,exec,_,_,_,best,hz,hf,same,_,price⟩ := compared
+  have spec := decisionMeaning {n} {cap} Observed.weights Observed.values
+  exact ⟨z,f,best,exec,(spec z).2.2.mpr hz,(spec f.answer).2.2.mpr hf,
+    (spec z).2.1.trans (same.trans price),(spec f.answer).2.1.trans price⟩""")
+    return lines, names
+
+
+def generate(search, branch, table, dynamic, source, data, search_source):
     proc = search.revision.program.procedures[0]
     original = queue.instruction_set(proc)
     shape = queue.policy_shape(proc, original)
@@ -102,8 +158,12 @@ theorem compared : {compared} := by
 """)
     names += ["submittedPolicy", "decisionPolicy", "allBoxes", "allInputs", "tableSource",
               "sharedModel", "sharedBox", "exactLabels", "reported", "compared"]
+    links, extra = source_links(expected,dict(search.documents),search_source,n,cap,value)
+    lines.extend(links)
+    names.extend(extra)
     checks = "".join(f"run_cmd ORProof.audit `{k}\n" for k in names+LIBRARY)
     code = ("import ORProof.TableWork\nimport ORProof.Selection\nimport ORProof.QueueWork\n"
+            "import ORProof.QueueSource\nimport ORProof.FamilySource\n"
             +prefix+"\n"+work_proof+"\n"+"\n".join(lines)+checks)
     expected.library.update(set(trace_names+names+LIBRARY)-set(expected.goals))
     code,audits = expected.attach(code,trace_names+names+LIBRARY)

@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
+CURRENT = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
+REPLAY_TESTS_PIN = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
 ARRAY_FACTS_PIN = "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
 LOCAL_RANGES_PIN = "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
 FAMILY_REUSE_PIN = "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
@@ -227,7 +228,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "d7ac2a97d6fbc0ec8d26f5a2a9eabb777eb628e41246f5c447f4df79238a50d4"
+    "4044f29cbb6222a6218a686777f87d11e28d62601acd366422ca77cef6f53c46"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3198,6 +3199,43 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+QUEUE_SOURCE_SOURCES = {
+    "formal/ORProof/QueueSource.lean": "b1992b31e5754f47d365b2c536a94176c6b994303922f220aeb0fcf4148a0933"
+}
+QUEUE_SOURCE_EDITS = {
+    "checks/m2_ledger.json": [
+        "d80e65545f6ecf4c648784863a763090296dc1ecec20f67e0a9fd71847e7bf66",
+        "81134c716496e56705d2cb1619f0ac9fbd66f6b35348a7802aeabe4e6a4f65c2"
+    ],
+    "formal/ORProof/FamilySource.lean": [
+        "1cb1187b0dde92a657b40c01e0c47885f6f625bc1c0393ba6a34f1d32de27806",
+        "506ae3edc3cc7001faaaaebfcb4622915e0613d4ef767b76c2d15839521778a2"
+    ],
+    "formal/selection.py": [
+        "917ee72f4539685f529266cf2b9483e937965baa483fb44a16c543d1bd080d6c",
+        "31613614a8ac60e0c9319ed658c6b970f864d0e6e9bb043500fa126e5b90ea8c"
+    ],
+    "frontends/exact_comparison.py": [
+        "86429fafc0f20c5dc5904c7cc627ac392729a1560f31e24147f0a11383b53d1e",
+        "d4fc6dc7e55b77ea2c130141e2860dc8a4a473e52b5a3291145c9845a5bbfba4"
+    ],
+    "tests/test_exact_comparison.py": [
+        "14d0524c0ec4e835805da0441d6cb6da338ed2efc2be1962b5323b93c3bcd476",
+        "dd7f8b99853e4fafc73d73e32ba465f71720ea598258e268fcc2d60bd2fdb447"
+    ]
+}
+
+
+def replay_tests_inventory(files):
+    previous = dict(files)
+    for name, current in QUEUE_SOURCE_SOURCES.items():
+        require(previous.pop(name, None) == current, "/queue_source/"+name, "missing or changed queue source")
+    for name, (old, current) in QUEUE_SOURCE_EDITS.items():
+        require(previous.get(name) == current, "/queue_source/"+name, "unreviewed source correspondence")
+        previous[name] = old
+    return previous
+
+
 REPLAY_TEST_EDITS = {
     "tests/test_family_reuse.py": [
         "ee15ce839b4317be097b8e0aac2f0b5994f69257ddec2bb35d6799ed06fe970f",
@@ -3211,7 +3249,7 @@ REPLAY_TEST_EDITS = {
 
 
 def array_facts_inventory(files):
-    previous = dict(files)
+    previous = replay_tests_inventory(files)
     for name, (old, current) in REPLAY_TEST_EDITS.items():
         require(previous.get(name) == current, "/replay_tests/"+name, "unreviewed proof test")
         previous[name] = old
