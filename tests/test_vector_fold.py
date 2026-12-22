@@ -37,7 +37,7 @@ class FoldTests(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.build(kernel.ROOT)
-        kernel.lake(kernel.ROOT,"build","ORProof.VectorFold","ORProof.StackPaths",
+        kernel.lake(kernel.ROOT,"build","ORProof.PrefixComparison","ORProof.StackPaths",
                     "ORProof.Expected").check_returncode()
 
     def audit(self, generated, error=None):
@@ -49,7 +49,7 @@ class FoldTests(TestCase):
         else:
             self.assertEqual(status,"accepted",log[:430])
             for key in ("host_prefixLaws","host_familyBound","host_decisionBound","ORProof.VectorFold.Model.write",
-                        "ORProof.VectorFold.Model.sound"):
+                        "ORProof.VectorFold.Model.sound","host_directExecution"):
                 self.assertIn(key,axioms)
 
     def test_feasibility_is_not_a_quality_comparison(self):

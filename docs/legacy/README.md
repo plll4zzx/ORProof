@@ -1532,7 +1532,7 @@ Table 142-1. [程序族报告](../guides/commands.md#2653-核验标量程序族�
 
 ## 143. 核验任意长度向量的单次扫描
 
-[向量扫描清单](../../checks/p7.lock.json)保护 1037 项。相对[标量程序族成本清单](../../tests/p7/p7-family-cost.lock.json)新增[向量组合定理](../../formal/ORProof/VectorFold.lean)、[定型程序提取](../../formal/vector_fold.py)、[回归测试](../../tests/test_vector_fold.py)及[扫描](../../examples/program/obligations/scan.json)和[选择](../../examples/program/obligations/select.json)的九份任务文件。修改[分析目标](../../core/analysis/spec.py)、[点核对](../../core/analysis/evidence.py)、[解释器](../../core/program/runtime.py)和[证明入口](../../frontends/family_cost.py)。上一版清单逐字节归档，迁移检查逐项拒绝遗漏或未审查的变动。下列命令覆盖本机可执行的定向回归。
+[向量扫描清单](../../tests/p7/p7-vector-fold.lock.json)保护 1037 项。相对[标量程序族成本清单](../../tests/p7/p7-family-cost.lock.json)新增[向量组合定理](../../formal/ORProof/VectorFold.lean)、[定型程序提取](../../formal/vector_fold.py)、[回归测试](../../tests/test_vector_fold.py)及[扫描](../../examples/program/obligations/scan.json)和[选择](../../examples/program/obligations/select.json)的九份任务文件。修改[分析目标](../../core/analysis/spec.py)、[点核对](../../core/analysis/evidence.py)、[解释器](../../core/program/runtime.py)和[证明入口](../../frontends/family_cost.py)。上一版清单逐字节归档，迁移检查逐项拒绝遗漏或未审查的变动。下列命令覆盖本机可执行的定向回归。
 
 ```powershell
 python -B -m checks.freeze --expect 0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9
@@ -1586,3 +1586,39 @@ algorithm Mark() implements host
 **历史排程。** 首轮 40 项中两项因解释器源码身份变化未通过。逐文件审查可行性分支，限定[历史投影](../../tests/p7/jsp_replay.py)只接收原比值任务，按精确摘要还原三份历史文件的标识。首次扩大回归时两份重放测试文件的开发清单仍指向旧版，导致迁移、归档及预选检查失败。更新两项审查记录后复查通过。严格重放中的 `ReportInput.test_project_only_reviewed_interpreter_sources` 和 `JSPReplay.setUpClass` 仍在 `/runtime` 拒绝本机 Python 构建，后者阻断类内六项。复验原环境时执行 `python -B -m unittest tests.test_p7_jsp_replay`。
 
 按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)使用[第 140.1 节](#1401-合并后的调度观测复核)的两份原始报告摘要，完整源码标识为 `cdf5dccc7f3197889e78d1b720808b5f54067186693f19cad63a6b4587f60774`。新建与重放均核对 52 次执行和 B03 对照，报告标识为 `18662db3c4870e56e990963095892f8975c874d6e5968196cb957e15b454f268`，结论为 `observations_match`，原环境重放仍为 `not_claimed`。
+
+## 144. 核验跨项比较与直接执行
+
+[跨项比较清单](../../checks/p7.lock.json)保护 1052 项。相对[向量扫描清单](../../tests/p7/p7-vector-fold.lock.json)新增[前缀比较定理](../../formal/ORProof/PrefixComparison.lean)、[关系生成器](../../formal/prefix_comparison.py)、[比较测试](../../tests/test_prefix_comparison.py)及[容量](../../examples/program/obligations/sizes.json)和[配额](../../examples/program/obligations/quota.json)的十二份输入与源文。修改[向量提取](../../formal/vector_fold.py)、[命令入口](../../frontends/family_cost.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
+
+```powershell
+python -B -m checks.freeze --expect 52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55
+python -B -m unittest tests.test_prefix_comparison tests.test_vector_fold tests.test_family_cost tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_analysis tests.test_contracts tests.test_analysis_bounds tests.test_p7_jsp_replay.ReportInput.test_only_strict_finite_bounded_json tests.test_p7_jsp_replay.ReportInput.test_exact_archive_inventory_with_domain_observer tests.test_p7_jsp_replay.ReportInput.test_event_sweep_requires_every_operation_and_half_open_intervals tests.test_p7_jsp_archive tests.test_p7_jobs tests.test_p7_weighted tests.test_revision_source tests.test_source_program tests.test_extension
+```
+
+[复现命令](../guides/commands.md#2655-核验跨项比较与直接执行)列出前四组任务，后两组沿用第 143 节的输入与源文。六份报告均另开进程按留存摘要重放。使用本机 Python 和 Lean 4.19.0。历史工作区导出仅在测试进程内设置 `core.autocrlf=true`。
+
+Table 144-1. 各输入的路径数、最长路径步数、证明上界与报告摘要。
+
+| 程序 | 路径数 | 实际步数 | 证明上界 | 报告摘要 |
+| --- | --- | --- | --- | --- |
+| `sizes` | 1、2、1 | 6、12、18 | 6、12、18 | `fc254126013e514f18f2683ee0d851c8e403ce726b1e57bea52488f5150ca21d` |
+| `quota` | 1、1 | 15、15 | 17、17 | `78622c6045b5dc24af9b2faa2455625996c1dd05e871c831f6a792ef10e3d1ff` |
+| `sizes` 反转评分 | 1、2、1 | 6、12、18 | 6、12、18 | `9238b40f4d4d36731af4a2654d3a4b5ddbdddf104f63b35cd44bf6ee0bfc0a7a` |
+| `sizes` 换用 `pack_scan` | 1、1、1 | 6、14、21 | 6、14、22 | `9838324c59ec17bec5a4c91bd3f207971b7952abca560dde455ce9f0587b6172` |
+| `select` | 1、2 | 5、14 | 5、14 | `71328032a4b0bd4f07b126f4d564d004ad24f06370658df712929a57b2ec5fcc` |
+| `execution` 换用 `combined` | 2、3 | 20、35 | 131、131 | `12e6fbb2ac99a9f5ae6043c5d1c73ccc329a4f8a8a3767f1b52ed903581e9da3` |
+
+**独立穷举。** 对长度 0 至 4、重量取 0、1、2 的每个向量，容量取最大重量的三倍及其加一，空向量最大重量取零。枚举所有二元向量，在容量内取最大目标，并取字典序最大的可行向量作扫描参考。所有零重项可自由选择。两种评分均核对 242 组输入、682 条路径、默认选择和 $6+3n$ 步。`pack_scan` 另核对这 242 组输入，选中 $k$ 项时用 $6+3n+k$ 步。配额任务取同样长度，收益取 $-3,0,1$，名额从 0 到长度。逐一比较 547 组输入的最优目标和 $5+3n+k$ 步。
+
+**界的适用范围。** 容量为 $3t$，重量为 $[t,t,1,t]$，整数 $t \ge 2$ 时扫描取得 $2t+1$，最优值为 $3t$。最优值与扫描值之比趋于 $3/2$。实测 $t=2,5,2^{100}$，后两组违反 $4/3$，尽管报告中三组输入均满足这个更强的界。去掉重量假设后，容量为 9、重量为 $[1,9]$ 时连 $3/2$ 也不满足。另在重量至多为 2 时证明加性误差至多 1。容量为 2、重量为 $[1,2]$ 时达到该界。空向量的最大值使用默认值，非空时不引入默认值。
+
+**拒绝记录。** 七次命令行检查均未创建或覆盖报告。前版清单、替换评分后沿用原报告、篡改比值后重新计算摘要均收到 `E_EVIDENCE`。把长度 1 时跳过正重量的动作放在非首选位置，或令分配程序在长度至少为 5 时停止选取，均收到 `E_PROOF`。零重项无合法动作收到 `E_COVERAGE`，替换辅助关系摘要收到 `E_VERSION`。另用 Lean 拒绝排除可行竞争解的辅助条件、负资源贡献、负目标比值、遗漏第二个上限所需关系和擅改质量命题。
+
+**修正记录。** 首次 Lean 构建遇到最大值的序结构、前缀和改写及分支求值的等式问题，改为按长度递归并显式证明。首次生成的保持义务未展开资源加法，审计拒绝未完成证明。显式展开后重验。首轮 202 项中有 1 项失败、10 项报错。配额任务虽已绑定第六份导入，解析仍沿用五项列表，收到 `E_SCHEMA`。修正解析后仍在运行的旧进程拒绝了变化的清单。该轮作废，旧报告不计入本版。更换清单后，迁移检查指出 `unweighted.py` 的开发摘要仍指向中间版本，核对仅有清单标识变化后更新该摘要。同期已载入旧摘要的历史排程与归档测试出现 1 项失败和 3 项报错。两组分别用新进程重跑 45 项和 81 项。
+
+**最小化复核。** 在 `select` 的问题中令收益向量 $g$ 为非负整数，改为最小化 $\sum_i g_i(2+x_i)$，选择条件改为 `i < n`，沿用 `sizes` 的比值合同。直接生成并审计 Lean 模块。空向量与 $[0,0]$ 的全部路径成本为零。$[1,0,4]$ 的八条路径成本依次为 10、14、10、14、11、15、11、15。族级 $3/2$ 保证通过。改为 $4/3$ 后默认路径通过，全动作执行给出反例，Lean 保持义务未闭合。
+
+**历史排程。** 首次跨环境核对期间写入文档，冻结快照发生变化，在 `/frozen` 被拒绝。保持工作区内容稳定，按[跨环境核对流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)和[第 140.1 节](#1401-合并后的调度观测复核)的两份原始摘要重做。完整源码标识为 `87714cde71c8204b7934f65ac01edd9659db028ae3b30071fd37f3b1d3b6d54d`。新建和重放均核对 52 次执行与 B03 对照，报告标识为 `6572e2c31ebdee6ea9153dcab267dc3b1f3350c5a57dd7f025c9f1ee9ec9fae5`，结论为 `observations_match`，原环境重放仍为 `not_claimed`。
+
+最终五组分别通过 34、15、27、45、81 项，共 202 项。未执行第 143 节所列需原 Python 构建的七项严格重放，S17 保持暂停。本次只核对[跨项比较的证明范围](../language/proofs.md#56-跨项比较与直接执行)，不签发里程碑验收。

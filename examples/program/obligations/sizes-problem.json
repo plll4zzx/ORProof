@@ -1,0 +1,89 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat",
+    "capacity": "Nat",
+    "w": [
+      "Vec",
+      "n",
+      "Nat"
+    ]
+  },
+  "decisions": {
+    "x": {
+      "type": [
+        "Vec",
+        "n",
+        "Nat"
+      ],
+      "domain": [
+        0,
+        1
+      ]
+    }
+  },
+  "assumptions": [
+    [
+      "<=",
+      [
+        "maximum",
+        "j",
+        "n",
+        [
+          "*",
+          3,
+          [
+            "at",
+            "w",
+            "j"
+          ]
+        ],
+        0
+      ],
+      "capacity"
+    ]
+  ],
+  "constraints": [
+    [
+      "<=",
+      [
+        "sum",
+        "i",
+        "n",
+        [
+          "*",
+          [
+            "at",
+            "w",
+            "i"
+          ],
+          [
+            "at",
+            "x",
+            "i"
+          ]
+        ]
+      ],
+      "capacity"
+    ]
+  ],
+  "direction": "maximize",
+  "objective": [
+    "sum",
+    "i",
+    "n",
+    [
+      "*",
+      [
+        "at",
+        "w",
+        "i"
+      ],
+      [
+        "at",
+        "x",
+        "i"
+      ]
+    ]
+  ]
+}

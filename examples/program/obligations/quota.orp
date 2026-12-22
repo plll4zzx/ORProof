@@ -1,0 +1,11 @@
+program v1
+
+algorithm Allocate() implements host
+  state plan = fill(n, 0)
+  state i = 0
+  state used = 0
+  while i < n invariant i <= n invariant used <= slots decreases n - i
+    if 0 < gain[i] and used < slots
+      update plan[i] = 1, used = used + 1
+    update i = i + 1
+  return x = plan

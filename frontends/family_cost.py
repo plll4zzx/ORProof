@@ -35,10 +35,11 @@ def observe(program, analysis, case):
     return record, enc, bundle
 
 
-def prove(program, analysis, cases, raw_cases, contract):
+def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
     vector = any(isinstance(d.kind,Vector) for d in analysis.contract.problem.decisions)
-    generator = vector_fold if vector else family_cost
-    g = generator.Generator(program, analysis)
+    require(vector or comparison is None, "E_SCOPE", "/comparison", "vector family", "scalar")
+    g = (vector_fold.Generator(program, analysis, comparison=comparison) if vector
+         else family_cost.Generator(program, analysis))
     require(0 < len(cases) == len(raw_cases), "E_COVERAGE", "/data", "every regression input", "mismatch")
     results, trials = [], []
     for case, data in zip(cases, raw_cases):
@@ -48,7 +49,7 @@ def prove(program, analysis, cases, raw_cases, contract):
         results.append(row)
     code, names, potentials = g.generate(trials=trials)
     version = kernel.build(kernel.ROOT)
-    semantics = "ORProof.VectorFold" if vector else "ORProof.FamilyCost"
+    semantics = "ORProof.PrefixComparison" if vector else "ORProof.FamilyCost"
     build = kernel.lake(kernel.ROOT, "build", semantics, "ORProof.StackPaths", "ORProof.Expected")
     require(build.returncode == 0, "E_KERNEL", "/build", "compiled cost semantics", "failed")
     status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
@@ -60,22 +61,30 @@ def prove(program, analysis, cases, raw_cases, contract):
         require(all(0 < r["steps"] <= bound for r in row["paths"]), "E_EVIDENCE",
                 "/steps", "positive and within proved bound", "mismatch")
         row["bound"] = bound
-    return dict(module=kernel.digest(code), toolchain=version, axioms=axioms, potentials=potentials,
+    report = dict(module=kernel.digest(code), toolchain=version, axioms=axioms, potentials=potentials,
                 cases=results, task=analysis.id, contract=analysis.contract.id, program=program.id,
                 subject=program.bind(analysis).id, actions="all",
                 scope="lifted_vector_fold" if vector else "lifted_scalar_family",
                 total="proved", feasible="proved", step_bound="proved", runtime_refinement="open",
                 optimal="proved" if analysis.guarantee.kind=="optimal" else "unclaimed",
                 translation="trusted_typed_cfg_and_lifting", bit_complexity="open")
+    if vector:
+        report["direct_execution"] = "same_decisions_and_steps"
+    if vector and g.comparison:
+        report["comparison"] = dict(g.comparison.summary, status="proved")
+    return report
 
 
 def review(raw, submitted, baseline, *, saved=None, expected=None):
     manifest = MODULE.parse(raw, "/task")
     fields(manifest, "/task", ("schema","imports"))
-    require(manifest["schema"] == "orproof.path-study.v1", "E_SCHEMA", "/task", "path study", "invalid")
+    require(manifest["schema"] in ("orproof.path-study.v1","orproof.path-comparison.v1"),
+            "E_SCHEMA", "/task", "path study", "invalid")
     refs = manifest["imports"]
-    fields(refs, "/imports", ROLES)
-    docs = {k:task.source(kernel.ROOT.parent,k,refs[k],original=True) for k in ROLES}
+    related = manifest["schema"] == "orproof.path-comparison.v1"
+    roles = (*ROLES, "comparison") if related else ROLES
+    fields(refs, "/imports", roles)
+    docs = {k:task.source(kernel.ROOT.parent,k,refs[k],original=True) for k in roles}
     binding = dict(scope_proof.binding(raw,submitted,baseline),
                    imports={k:kernel.digest(v) for k,v in docs.items()})
     if expected is not None:
@@ -84,12 +93,14 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
                 "original task, source, imports and retained digest", "mismatch")
     scope_proof.check_baseline(freeze.verify, baseline)
     source = docs["program"] if submitted is None else submitted
-    spec = {k:MODULE.parse(docs[k],"/imports/"+k) for k in ROLES if k != "program"}
+    spec = {k:MODULE.parse(docs[k],"/imports/"+k) for k in roles if k != "program"}
     require(type(spec["data"]) is list and 0 < len(spec["data"]) <= 32, "E_BUDGET", "/data",
             "1..32 inputs", "out of range")
+    comparison = spec.pop("comparison", None)
+    require(not related or type(comparison) is dict, "E_SCHEMA", "/comparison", "prefix data", "invalid")
     analysis, cases = bind(spec)
     program = lower(analysis.contract.problem, parse(source)[0])
-    proof = prove(program, analysis, cases, spec["data"], docs["contract"])
+    proof = prove(program, analysis, cases, spec["data"], docs["contract"], comparison=comparison)
     scope_proof.check_baseline(freeze.verify, baseline)
     result = dict(schema=SCHEMA, binding=binding, proof=proof, origin="submitted" if submitted is not None
                   else "source", acceptance="open", publication="withheld")
@@ -101,7 +112,8 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
 
 def summarize(result):
     proof = result["proof"]
-    return dict(scope=proof["scope"], entry=proof["potentials"][0],
+    detail = {k:proof[k] for k in ("direct_execution","comparison") if k in proof}
+    return dict(**detail, scope=proof["scope"], entry=proof["potentials"][0],
                 feasible=proof["feasible"], optimal=proof["optimal"],
                 paths=[len(r["paths"]) for r in proof["cases"]],
                 observed=[max(p["steps"] for p in r["paths"]) for r in proof["cases"]],

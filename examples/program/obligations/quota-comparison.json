@@ -1,0 +1,15 @@
+{
+  "schema": "orproof.prefix-comparison.v1",
+  "invariants": [
+    [
+      "==",
+      "own",
+      "used0"
+    ],
+    [
+      "<=",
+      "other",
+      "spent0"
+    ]
+  ]
+}

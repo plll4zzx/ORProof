@@ -1,0 +1,19 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "family",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [
+    {
+      "kind": "ratio",
+      "reference": "optimum",
+      "amount": {
+        "rat": [
+          3,
+          2
+        ]
+      }
+    }
+  ]
+}

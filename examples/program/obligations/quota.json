@@ -1,0 +1,29 @@
+{
+  "schema": "orproof.path-comparison.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/program/obligations/quota-problem.json",
+      "sha256": "79a0ca088cc78f608997ad51347278d39131614858857122023f6c31872f952a"
+    },
+    "analysis": {
+      "path": "examples/program/obligations/quota-analysis.json",
+      "sha256": "6bd971c2d8447f24a6e9d169d22d440ab36e3e74bcb8f700f4a327f9fb607d24"
+    },
+    "program": {
+      "path": "examples/program/obligations/quota.orp",
+      "sha256": "89a41385c57ba45f4522a9bdc5dc9d084f3a44cf46040cea95d1b33aab6a87de"
+    },
+    "data": {
+      "path": "examples/program/obligations/quota-inputs.json",
+      "sha256": "38ad93738fe21278f761aa41d13a24d0cc83d492feb5af18d8f7a635a808db57"
+    },
+    "comparison": {
+      "path": "examples/program/obligations/quota-comparison.json",
+      "sha256": "5175798eb1f62d14c53a43bad7a3652c4c7c67301789885e0cabb9da9a143682"
+    },
+    "contract": {
+      "path": "examples/contracts/family_optimal.json",
+      "sha256": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830"
+    }
+  }
+}

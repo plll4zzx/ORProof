@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
+CURRENT = "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
+VECTOR_FOLD_PIN = "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
 FAMILY_COST_PIN = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
 STACK_PATHS_PIN = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
 STACK_EXECUTION_PIN = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
@@ -210,7 +211,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "77a20815afffadefa654c5423031939374d3a13aa3f5e6d833dc017869c23cae"
+    "755114eda097b35960f2e40267cb2064f5e6e6cd2792765733de78df19c5dd27"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3029,8 +3030,51 @@ VECTOR_FOLD_EDITS = {
 }
 
 
-def family_cost_inventory(files):
+PREFIX_COMPARISON_SOURCES = {
+    "examples/program/obligations/quota-analysis.json": "6bd971c2d8447f24a6e9d169d22d440ab36e3e74bcb8f700f4a327f9fb607d24",
+    "examples/program/obligations/quota-comparison.json": "5175798eb1f62d14c53a43bad7a3652c4c7c67301789885e0cabb9da9a143682",
+    "examples/program/obligations/quota-inputs.json": "38ad93738fe21278f761aa41d13a24d0cc83d492feb5af18d8f7a635a808db57",
+    "examples/program/obligations/quota-problem.json": "79a0ca088cc78f608997ad51347278d39131614858857122023f6c31872f952a",
+    "examples/program/obligations/quota.json": "abd64e68341963709054ea8e8b03a9ab24d1291427c8738bcfe610cffe2a9e22",
+    "examples/program/obligations/quota.orp": "89a41385c57ba45f4522a9bdc5dc9d084f3a44cf46040cea95d1b33aab6a87de",
+    "examples/program/obligations/sizes-analysis.json": "124135461666f7155a3dbfb3d54142b52c41ed940dec452596fbef40f2347278",
+    "examples/program/obligations/sizes-contract.json": "f813810f636549aca58f2adfb0a771630198d6ca5a4123d47b4a7ffd2d8f528d",
+    "examples/program/obligations/sizes-inputs.json": "979a225e643022f042c0d91a52ed3d882fca79e4df63543ab2a62b92ebbdf905",
+    "examples/program/obligations/sizes-problem.json": "0ba705a9a48ca97945110c740757b7da16ac1c70c95f440a138590d9a8740d47",
+    "examples/program/obligations/sizes.json": "6d1eecd48703efd6b9717ce752f07a8a0b22e036a8d9c2248fcf350331081e9f",
+    "examples/program/obligations/sizes.orp": "0d30cb198fddc052d795aeb0ef6c240ade13eeeb0849f459376abc756df01a08",
+    "formal/ORProof/PrefixComparison.lean": "25900e9560073e5551db328c04d86b51557cfefc872180a6d7b4429a78142f27",
+    "formal/prefix_comparison.py": "705c0fa753a3a44909ce13b409340fcc4a9208c7f991f7d2e84ff1d4d70f0702",
+    "tests/test_prefix_comparison.py": "c928d0dfa1117ff80b1499f70936071624c93a22fa28707cb5ae397c166ebf5a"
+}
+PREFIX_COMPARISON_EDITS = {
+    "formal/vector_fold.py": [
+        "a952f3db32a0da12f3e0f3a8758a6a8c82fc85389407c976fa28b2153b824b2a",
+        "72f9268e4221df414a7d5f7837d99646e35be5ff1be769cce3dd2952ced9f8fb"
+    ],
+    "frontends/family_cost.py": [
+        "e97bb4a10c16936b14d091589dcb414dcae8c3cf97c2cdc42c37144917c24411",
+        "38bfe0fc0ac6486aba962a3f428d8a708c06378544952162f5c58fce0e7ca28e"
+    ],
+    "tests/test_vector_fold.py": [
+        "1291c629beafae212be2e011c3fcc9a8bb14456b1ead5b3f5d184bdecf073eca",
+        "10fc18d4b4eda5d74b70d91a1051be89fcfed821692144c7d1fce6c5f0640aa5"
+    ]
+}
+
+
+def vector_fold_inventory(files):
     previous = dict(files)
+    for name, expected in PREFIX_COMPARISON_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/prefix_comparison/"+name, "missing or changed prefix_comparison source")
+    for name, (old, current) in PREFIX_COMPARISON_EDITS.items():
+        require(previous.get(name) == current, "/prefix_comparison/"+name, "unreviewed prefix_comparison change")
+        previous[name] = old
+    return previous
+
+
+def family_cost_inventory(files):
+    previous = vector_fold_inventory(files)
     for name, expected in VECTOR_FOLD_SOURCES.items():
         require(previous.pop(name, None) == expected, "/vector_fold/"+name, "missing or changed vector_fold source")
     for name, (old, current) in VECTOR_FOLD_EDITS.items():

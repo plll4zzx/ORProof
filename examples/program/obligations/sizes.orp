@@ -1,0 +1,11 @@
+program v1
+
+algorithm Fit() implements host
+  state plan = fill(n, 0)
+  state i = 0
+  state used = 0
+  state take = 0
+  while i < n invariant i <= n invariant used <= capacity decreases n - i
+    choose take in range(2) where (take == 1 and used + w[i] <= capacity) or (take == 0 and (w[i] == 0 or capacity < used + w[i])) prefer take
+    update plan[i] = take, used = used + take * w[i], i = i + 1
+  return x = plan

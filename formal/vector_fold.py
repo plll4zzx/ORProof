@@ -2,6 +2,7 @@
 from core.math import Vector
 from core.revision import require
 from core.wire import REPORT
+from formal.prefix_comparison import Comparison
 from formal.expected import Expectations, literal
 from formal.family_cost import alternatives
 from formal.loops import _and, _require
@@ -46,16 +47,16 @@ def test(cond, yes, no="Round.stuck"):
 
 
 class Generator:
-    def __init__(self, program, task):
+    def __init__(self, program, task, *, comparison=None):
         c, m = task.contract, task.computation
         _require(c.scope=="family" and c.actions=="all" and c.steps is None and c.stop=="solution"
-                 and [g.kind for g in c.guarantees] in (["feasible"],["optimal"]),
-                 "/contract","all-action feasible or optimal family",c.id)
+                 and len(c.guarantees)==1 and task.guarantee.kind in ("feasible","optimal","ratio","additive"),
+                 "/contract","all-action solution family",c.id)
         _require(task.trust=="lean" and task.algorithm_class.membership=="total" and m.stream is None
                  and not m.oracles and all(o.when=="start" for o in m.observations)
                  and all(v is None for _,v in m.limits),"/analysis","offline total without limits",m.id)
         p = self.problem = c.problem
-        self.optimize = c.guarantees[0].kind == "optimal"
+        self.optimize = task.guarantee.kind == "optimal" and comparison is None
         _require(program.problem==p.id and len(p.decisions)==1 and isinstance(p.decisions[0].kind,Vector)
                  and p.decisions[0].kind.element in ("Int","Nat"),"/problem","integer vector",p.id)
         self.decision = d = p.decisions[0]
@@ -110,7 +111,10 @@ class Generator:
             self.resources.append((self.column(total),expr(limit,self.params),self.regs[slots.pop()]))
         self.score = self.column(p.objective)
         lo,hi = d.domain
-        require(not self.optimize or hi-lo <= 15,"E_BUDGET","/domain","at most 16 comparison values",hi-lo+1)
+        self.comparison = None
+        if comparison is not None or task.guarantee.kind in ("ratio","additive"):
+            self.comparison = Comparison(self,task.guarantee,comparison,expr)
+        require(not (self.optimize or self.comparison) or hi-lo <= 15,"E_BUDGET","/domain","at most 16 comparison values",hi-lo+1)
 
     def column(self, t):
         _require(t.op=="sum" and global_ref(t.args[0],self.length),t.path,"same-length sum",t.op)
@@ -176,7 +180,7 @@ class Generator:
         p,d = self.problem,self.decision
         checks = Expectations()
         names = []
-        chunks = ["""import ORProof.VectorFold
+        chunks = ["""import ORProof.PrefixComparison
 import ORProof.StackPaths
 open ORProof.FamilyCost ORProof.VectorFold
 set_option maxHeartbeats 20000000
@@ -215,7 +219,17 @@ set_option linter.unusedVariables false
                     valid.append(f"({key}.all (fun x => decide (0 ≤ x)) = true)")
                     hints.append(f"    have hn{j} : 0 ≤ {key}.getD i 0 := readNat "
                                  f"(by rw [hp{len(valid)-2}]; exact hi) hp{len(valid)-1}")
-        valid.extend(expr(t,self.params) for t in p.assumptions)
+        for j,t in enumerate(p.assumptions):
+            if t.op=="<=" and t.args[0].op=="maximum":
+                size,body,default = t.args[0].args
+                _require(global_ref(size,self.length),t.path,"maximum over current indices",size.op)
+                f = expr(body,self.params,decision=d.name)
+                fallback,limit = expr(default,self.params),expr(t.args[1],self.params)
+                valid.append(f"(maximum {self.n} (fun i => {f}) {fallback} ≤ {limit})")
+                hints.append(f"    have hm{j} := atMost hi hp{len(valid)-1}")
+            else:
+                valid.append(expr(t,self.params))
+        depend("VectorFold","atMost","Round.evaluated","Model.suffix","Model.execute_iff")
         define("validInput","Inputs → Prop","fun p => "+_and(valid))
         lo,hi = d.domain
         dom = [f"{integer(lo)} ≤ x",f"x ≤ {integer(hi)}"]
@@ -252,17 +266,19 @@ set_option linter.unusedVariables false
 }}""")
         compare = ""
         split = ""
-        if self.optimize:
+        if self.optimize or self.comparison:
             values = range(lo,hi+1)
             compare = "  have finite (y : Int) (hy : domain y) : "+" ∨ ".join(
                 f"y = {integer(x)}" for x in values)+" := by unfold domain at hy; omega\n"
             split = " | (intro y h; rcases finite y h with "+" | ".join("rfl" for _ in values)+")"
+        unpack = ("rcases hp with ⟨"+", ".join("hp"+str(i) for i in range(len(valid)))+"⟩"
+                  if len(valid)>1 else "skip")
         solve = ("    repeat' first | (apply And.intro) | (intro r; cases (r : Resource))"+split+
                  " | (intro) | (solve | simp [model,domain,amount,capacity,delta,Model.better] at * <;> omega)")
         theorem("prefixLaws","∀ p, validInput p → (model p).Laws",f"""by
   intro p hp
   unfold validInput at hp
-  {("rcases hp with ⟨"+", ".join("hp"+str(i) for i in range(len(valid)))+"⟩") if len(valid)>1 else "skip"}
+  {unpack}
 {compare}  constructor
   · simp only [model]
 {solve}
@@ -300,6 +316,31 @@ set_option linter.unusedVariables false
   · simp only [Model.bound, Model.cost, model] at b
     omega{proof}
 """)
+        if self.comparison:
+            self.comparison.emit(define,theorem,depend,unpack,"\n".join(hints),compare,split)
+        theorem("directExecution","""∀ p, validInput p →
+    ∃ rs, (model p).execute = some rs ∧ rs ≠ [] ∧
+      ∀ y n, (y,n) ∈ rs ↔ Runs (model p).body (model p).start y n""",
+                """by
+  intro p hp
+  obtain ⟨rs,eq,mem⟩ := (model p).execute_iff (prefixLaws p hp)
+  obtain ⟨y,n,run⟩ := (familyBound p hp).2.1
+  exact ⟨rs,eq,List.ne_nil_of_mem ((mem y n).mpr run),mem⟩""")
+        if self.comparison:
+            theorem("directGuarantee",f"""∀ p, validInput p →
+    ∃ rs, (model p).execute = some rs ∧ rs ≠ [] ∧
+    ∀ y n, (y,n) ∈ rs → (model p).feasible y ∧
+      n ≤ {entry['constant']} + {self.n} * {entry['inputs'][self.length]} ∧
+      ∀ z, (model p).feasible z →
+        quality (sum (model p).score y (model p).n) (sum (model p).score z (model p).n)""",
+                    """by
+  intro p hp
+  obtain ⟨rs,eq,live,mem⟩ := directExecution p hp
+  refine ⟨rs,eq,live,?_⟩
+  intro y n hit
+  have run := (mem y n).mp hit
+  obtain ⟨feasible,bound⟩ := decisionBound p hp y n run
+  exact ⟨feasible,bound,globalComparison p hp y n run⟩""")
         if trials:
             depend("StackPaths","certified","coverage")
         for i,(instance,enc,raw,contract,bundle) in enumerate(trials):
@@ -322,6 +363,8 @@ set_option linter.unusedVariables false
             theorem(f"matches{i}",f"""all{i} = true ∧ validInput input{i} ∧
     cfg{i}.inputs = {array(cells[k] for k in enc.params)} ∧
     (model input{i}).bound = {bound} ∧
+    (model input{i}).execute.map (fun rs => rs.map (fun r => ([r.1],r.2))) =
+      some (paths{i}.paths.map (fun r => (r.answer,r.events.length))) ∧
     (compute (model input{i}).body {fuel} (model input{i}).start).map
       (fun rs => rs.map (fun r => ([r.1],r.2))) =
     some (paths{i}.paths.map (fun r => (r.answer,r.events.length)))""",
