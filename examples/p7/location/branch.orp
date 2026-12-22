@@ -1,0 +1,14 @@
+program v1
+
+procedure Clamp(z: Int) -> Int
+  ensures 0 <= result
+  ensures result <= 7
+  if z < 0
+    return 0
+  if 7 < z
+    return 7
+  return z
+
+algorithm ProjectByCase() implements host
+  call placed = Clamp(a)
+  return x = placed

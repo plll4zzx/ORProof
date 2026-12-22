@@ -1,0 +1,58 @@
+{
+  "schema": "orproof.stack-family.v2",
+  "namespace": "ORProof.Auto",
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "a",
+      "b",
+      "capacity"
+    ],
+    "decision_order": [
+      "x",
+      "y"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "maximize",
+    "units": {
+      "parameters": {
+        "a": "count",
+        "b": "count",
+        "capacity": "count"
+      },
+      "decisions": {
+        "x": "count",
+        "y": "count"
+      },
+      "objective": "count"
+    }
+  },
+  "imports": {
+    "problem": "f19e253143336ca667b45cf8654173cb3cbf43e1b99cbaba39760ee2af1ed829",
+    "contract": "1e22a8ae340f2dd9c3b4ed967ec11437dd32c80ebd4161d499f625f620f26189",
+    "analysis": "0ff456037df5dc108228add736246535d01d888968337ffc5a4539be0079ea55",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "modules": [],
+  "target": null,
+  "proof": [
+    {
+      "file": "StackProof.lean",
+      "sha256": "9944e90c35b2ba8bffff7e55883acef0b00c6f49ebca2583ce31d6e586a2bd1a"
+    }
+  ],
+  "declarations": [
+    "ORProof.Auto.complete",
+    "ORProof.Auto.advance",
+    "ORProof.Auto.finish",
+    "ORProof.Auto.sourceRatio",
+    "ORProof.Auto.translation",
+    "ORProof.Auto.checked"
+  ],
+  "links": {},
+  "source": {
+    "file": "StackRatio.lean",
+    "sha256": "1fd7b99382a41ac00a60969738c9ecfb14e216093e6eaeed23fbc3abce6f5e84"
+  }
+}

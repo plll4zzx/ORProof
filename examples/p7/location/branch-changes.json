@@ -1,0 +1,221 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "6f3f4785e8b349c67aefd24d8be1c014885f73b9736e95f1fdf16ff8a8ec0f83",
+    "base": "641ce526e3772e56815060a9b65f63312b4811e84c8c7422db643dd6cbf2aba0",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "placement",
+        "body": [
+          {
+            "name": "Clamp",
+            "params": [
+              [
+                "z",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ],
+              [
+                "<=",
+                "result",
+                7
+              ]
+            ],
+            "decreases": null,
+            "body": [
+              [
+                "if",
+                [
+                  "<",
+                  "z",
+                  0
+                ],
+                [
+                  [
+                    "return",
+                    0
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<",
+                  7,
+                  "z"
+                ],
+                [
+                  [
+                    "return",
+                    6
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "z"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "orproof.revise.v1",
+    "task": "6f3f4785e8b349c67aefd24d8be1c014885f73b9736e95f1fdf16ff8a8ec0f83",
+    "base": "c90983e83b64bbf37891af6f6f2f7fced14d991f2fd8b635dbf4a9ab057b81fb",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "placement",
+        "body": [
+          {
+            "name": "Clamp",
+            "params": [
+              [
+                "z",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ],
+              [
+                "<=",
+                "result",
+                7
+              ]
+            ],
+            "decreases": null,
+            "body": [
+              [
+                "if",
+                [
+                  "<",
+                  "z",
+                  0
+                ],
+                [
+                  [
+                    "return",
+                    0
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<",
+                  7,
+                  "z"
+                ],
+                [
+                  [
+                    "return",
+                    5
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "z"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "orproof.revise.v1",
+    "task": "6f3f4785e8b349c67aefd24d8be1c014885f73b9736e95f1fdf16ff8a8ec0f83",
+    "base": "aca1b4f3400b0da1b51399c153a75d6e8b779acb2c865c4028796a70a1587986",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "placement",
+        "body": [
+          {
+            "name": "Clamp",
+            "params": [
+              [
+                "z",
+                "Int"
+              ]
+            ],
+            "result": "Int",
+            "requires": [],
+            "ensures": [
+              [
+                "<=",
+                0,
+                "result"
+              ],
+              [
+                "<=",
+                "result",
+                6
+              ]
+            ],
+            "decreases": null,
+            "body": [
+              [
+                "if",
+                [
+                  "<",
+                  "z",
+                  0
+                ],
+                [
+                  [
+                    "return",
+                    0
+                  ]
+                ],
+                []
+              ],
+              [
+                "if",
+                [
+                  "<",
+                  7,
+                  "z"
+                ],
+                [
+                  [
+                    "return",
+                    7
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                "z"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

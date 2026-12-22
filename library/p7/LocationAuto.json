@@ -1,0 +1,54 @@
+{
+  "schema": "orproof.stack-family.v2",
+  "namespace": "ORProof.Auto",
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "a",
+      "b"
+    ],
+    "decision_order": [
+      "x"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "minimize",
+    "units": {
+      "parameters": {
+        "a": "distance",
+        "b": "distance"
+      },
+      "decisions": {
+        "x": "distance"
+      },
+      "objective": "distance"
+    }
+  },
+  "imports": {
+    "problem": "e48a19055d7662456f269fc94808757897c0db024e6a63c3d4c6b12d92dfc8d5",
+    "contract": "6dc585655366bdc0247b9bf28d30bcfd9e2da8091f1e68a7338bf9d15c7018ad",
+    "analysis": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "modules": [],
+  "target": null,
+  "proof": [
+    {
+      "file": "StackProof.lean",
+      "sha256": "9944e90c35b2ba8bffff7e55883acef0b00c6f49ebca2583ce31d6e586a2bd1a"
+    }
+  ],
+  "declarations": [
+    "ORProof.Auto.complete",
+    "ORProof.Auto.advance",
+    "ORProof.Auto.finish",
+    "ORProof.Auto.sourceRatio",
+    "ORProof.Auto.translation",
+    "ORProof.Auto.checked"
+  ],
+  "links": {},
+  "source": {
+    "file": "StackRatio.lean",
+    "sha256": "1fd7b99382a41ac00a60969738c9ecfb14e216093e6eaeed23fbc3abce6f5e84"
+  }
+}
