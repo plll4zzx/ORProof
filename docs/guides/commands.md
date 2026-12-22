@@ -1,6 +1,6 @@
 # ORProof 命令与示例索引
 
-> 写作日期：2026-12-22
+> 写作日期：2026-12-23
 >
 > 范围：从符号模型到公开基准的重放入口。命令均从仓库根目录执行。
 
@@ -3080,6 +3080,48 @@ python -B -m unittest -v tests.test_p7_stack_stream
 ```
 
 前三份 `typed_family` 应为 `["proved"]`。第四份只通过原实例，`typed_family` 为 `["open"]`，失败声明为 `ORProof.Auto.sourceOptimal`。每份均应有 `cold = identical_single_file`。用 `revisions[0].dependencies` 查看哪份定理需要两条分支的保持证明。四次运行分属不同任务，不能把相同的公共源文件计为跨任务缓存命中。[原理与反例](../language/proofs.md#2221-只写前缀不变量怎样核对循环)说明如何迁移到新程序。
+
+#### 2.65.22 从程序断言重建循环证明
+
+按[清单 164](../legacy/README.md#164-在有界整数模型上核对局部改进)设置 `ORPROOF_BASELINE`。审查[容量配置](../../library/p7/ScalarWhile.json)和[时点配置](../../library/p7/CenterWhile.json)的原文绑定、方向、单位与摘要。两份配置使用相同的[证明入口](../../library/p7/ScalarWhile.lean)。在已配置 Lean 的仓库根目录执行。
+
+```sh
+out=$(mktemp -d .tools/while.XXXXXX)
+capacity_pin=bf0fcaf3196a0754e17b4ac9f41d1a02d77509786399ce1d1dc466b39711fd93
+center_pin=3866b112758b1911f95e351e45e7dc3d332ffe6f8976e2da9b06ef438bdd6664
+scalar_review() {
+  local op="$1" name="$2" folder=spare profile=ScalarWhile.json pin="$capacity_pin"
+  shift 2
+  if [ "$name" = center ]; then
+    folder=center
+    profile=CenterWhile.json
+    pin="$center_pin"
+  fi
+  local src="examples/p7/$folder/$name-task.json"
+  if [ "$op" = goal ]; then
+    python -B -m frontends.family_evidence goal "$src" --baseline "${ORPROOF_BASELINE:?}" \
+      --report "$out/$name.goal"
+    return
+  fi
+  python -B -m frontends.family_evidence "$op" "$src" --baseline "${ORPROOF_BASELINE:?}" \
+    --profile "$profile" --profile-pin "$pin" --shared 5 --report "$out/$name.json" "$@"
+}
+for name in batch residual withhold center; do
+  scalar_review goal "$name" && scalar_review run "$name" || break
+done
+```
+
+对每个程序，核对 `goal` 的义务标识与 `run` 的唯一义务标识。将四个 `run` 摘要独立保管并分别设置为以下环境变量。在同一终端重放。
+
+```sh
+scalar_review replay batch --expect "${BATCH_EXPECT:?}"
+scalar_review replay residual --expect "${RESIDUAL_EXPECT:?}"
+scalar_review replay withhold --expect "${WITHHOLD_EXPECT:?}"
+scalar_review replay center --expect "${CENTER_EXPECT:?}"
+python -B -m unittest -v tests.test_p7_stack_while
+```
+
+四份报告均应有 `instance = proved` 和 `cold = identical_single_file`。仅 `withhold` 的 `typed_family` 应为 `["open"]`，失败声明为 `ORProof.Auto.sourceOptimal`。其余三份均应为 `["proved"]`。各任务独立重建共享模块。证明源文相同不代表跨任务命中缓存。见[原理与适用边界](../language/proofs.md#2222-循环次数未知时怎样直接使用程序断言)。
 
 ### 2.66 核对限额搜索
 
