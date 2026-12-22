@@ -2555,7 +2555,7 @@ python -B -m checks.m2_ledger replay --baseline "${ORPROOF_BASELINE:?}" --direct
 
 #### 2.65.11 逐版重建程序族证明图
 
-先核对[源码清单](../legacy/README.md#153-从契约生成近似保证)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
+先核对[源码清单](../legacy/README.md#157-程序族证明的模块复用)并设置 `ORPROOF_BASELINE`。下列命令运行已复核的[本地证明包](../../library/p7/RollingFamily.json)。证明包含可执行 Lean 代码，摘要由复核者在任务和报告之外保管。不能直接使用待验材料自报的摘要。
 
 ```sh
 profile=RollingFamily.json
@@ -2576,7 +2576,7 @@ python -B -m frontends.family_evidence replay "$task" --changes "$edits" --basel
 
 #### 2.65.12 在提交证明前生成目标
 
-按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
 
 ```sh
 dir=$(mktemp -d .tools/goals.XXXXXX)
@@ -2602,7 +2602,7 @@ PYTHON
 
 #### 2.65.13 核验近似保证
 
-按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
+按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
 
 ```sh
 dir=$(mktemp -d .tools/ratio.XXXXXX)
@@ -2631,7 +2631,7 @@ PYTHON
 
 #### 2.65.14 核对含选择的程序族
 
-按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
+按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
 
 ```sh
 dir=$(mktemp -d .tools/branch.XXXXXX)
@@ -2662,7 +2662,7 @@ PYTHON
 
 #### 2.65.15 核对覆盖程序的评分和动作删除
 
-按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
+按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
 
 ```sh
 dir=$(mktemp -d .tools/cover.XXXXXX)
@@ -2688,6 +2688,39 @@ python -B -m unittest -v tests.test_p7_cover_stack
 ```
 
 按[对照表](../examples/vertex-cover.md#3-评分改变了什么)检查 `typed_family` 和 `failed_declarations`。四个评分版本均为 `proved`。删除动作后的样例仍通过，族证明为 `open`。另用[阻塞见证](../../library/p7/StackBlocked.lean)复核另一输入的失败，检查空集回退和逐次评分费用。重放成功只说明原记录可以复现。
+
+#### 2.65.16 对照公共引理和逐版定理
+
+先按[清单 157](../legacy/README.md#157-程序族证明的模块复用)设置 `ORPROOF_BASELINE`，逐一核对[选址](../../library/p7/CenterAuto.json)、[背包](../../library/p7/RollingFamily.json)和[覆盖](../../library/p7/CoverFamily.json)证明包及其引用的 Lean 文件。以下命令只用于可信的本地环境。公共文件数由操作者选定，不能让待验任务指定要执行的证明代码。
+
+```sh
+out=$(mktemp -d .tools/family-reuse.XXXXXX)
+review_family_change() {
+  python -B -m frontends.family_evidence "$1" "$2" --changes "$3" \
+    --profile "$4" --profile-pin "$5" --shared "$6" \
+    --baseline "${ORPROOF_BASELINE:?}" --report "$out/$7.json" "${@:8}"
+}
+site=examples/p7/location
+bag=examples/p7/rolling
+graph=examples/p7/cover
+site_pin=3c09837aa8a66ef8dffc2ddfa688622e1eb0aca8f1bc1048ba831fa0b4d45074
+bag_pin=8cd12d63c77913af690aab2092f3db500166f59b7523b3e92b3afa4e8d502383
+graph_pin=6528e26fad4ea47c992fa799300146b6e04d6d5e70af68fbdf505bdb8f4d7128
+review_family_change run "$site/seek-task.json" "$site/seek-changes.json" CenterAuto.json "$site_pin" 1 seek
+review_family_change run "$bag/five-task.json" "$bag/five-forward.json" RollingFamily.json "$bag_pin" 3 rolling
+for rev in reprice remove; do
+  review_family_change run "$graph/task.json" "$graph/$rev.json" CoverFamily.json "$graph_pin" 11 "$rev"
+done
+```
+
+用 Bash 或 Zsh 执行。独立保存四次输出的 `digest`。重放时保留报告路径、文件数和摘要。以下以选址为例，`SEEK_EXPECT` 取首次输出。其他三份同样把 `run` 改成 `replay` 并追加各自的 `--expect`。
+
+```sh
+review_family_change replay "$site/seek-task.json" "$site/seek-changes.json" CenterAuto.json "$site_pin" 1 seek --expect "${SEEK_EXPECT:?}"
+python -B -m unittest tests.test_family_reuse tests.test_p7_family_reuse
+```
+
+查看 `cold` 是否为 `identical_single_file`，按[报告字段](../language/proofs.md#2214-修改程序后哪些证明可以复用)核对每版的执行和证明。预期[选址替换](../examples/facility-location.md#53-只换程序能否从扫描改成二分查找)前两版成立，漏步版失败。背包改成正向覆盖后失去全输入定理。[四版评分](../examples/vertex-cover.md#5-哪些引理真正参与了新证明)均成立，删动作版失败。试图共享引用当前程序的文件时，公共模块无法独立编译。缩小前缀要重新生成报告，省略 `--shared` 可单独核对完整单文件。
 
 ### 2.66 核对限额搜索
 

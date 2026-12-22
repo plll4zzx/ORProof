@@ -1837,3 +1837,15 @@ python -B -m unittest tests.test_indirect_goal tests.test_p7_relocation tests.te
 ```
 
 间接下标的边界由证明者从输入假设推出。空集最大值取零，非空时按实际数据计算。[覆盖修订](../guides/commands.md#26515-核对覆盖程序的评分和动作删除)使用独立固定的扩展。旧版报告按其原始身份在原版本重放。
+
+## 157. 程序族证明的模块复用
+
+[当前清单](../../checks/p7.lock.json)保护 1089 项。[上版清单](../../tests/p7/p7-indirect-goals.lock.json)保留 1087 项。提交 `64985ca` 修改[证明图](../../formal/family_graph.py)和[对照入口](../../frontends/family_evidence.py)，新增[模块复用](../../formal/family_reuse.py)和[拒绝测试](../../tests/test_family_reuse.py)。[逆向迁移](../../tests/p7/relocation.py)检查两对摘要及两个新增文件。[迁移测试](../../tests/test_p7_relocation.py)拒绝错版清单、缺项与未审核改动。
+
+```sh
+export ORPROOF_BASELINE=7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_family_reuse tests.test_p7_relocation tests.test_p7_family_reuse
+```
+
+旧报告仍在原版本按原基线重放。省略 `--shared` 保持单文件格式。使用[模块对照](../guides/commands.md#26516-对照公共引理和逐版定理)时须独立保存新报告摘要，不能沿用单文件摘要。选址替换在此清单上只增加三个扩展文件，后续的公开回归测试单独记录。
