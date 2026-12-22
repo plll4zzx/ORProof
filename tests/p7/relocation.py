@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
+CURRENT = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
+QUEUE_EXEC_PIN = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
 REPLACEMENT_PIN = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
 QUEUE_SOURCE_PIN = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
 REPLAY_TESTS_PIN = "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
@@ -230,7 +231,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "95858da884d55f363ff973f9ad606355776ecc31f90a56ab6998e63032ecbb6d"
+    "4613fdc439ea6fa570922d9872c84acff76940a848fcadc47216592e9e86c969"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3201,6 +3202,47 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+HAMMING_SOURCES = {
+    "examples/search/empty-pack.json": "a51819b205be34bac567a5abf3795871842d291be242f47b572af7ed3008681f",
+    "examples/search/hamming-edits.json": "dd817586d76bb80c528727d6f9af7e09a8a91b24f8b978c59b15485656dc99a9",
+    "examples/search/hamming.json": "1c3f6abc5e8693b93c801c7c20566a1d17416f362bfefd199f977c353f77df19",
+    "formal/ORProof/Hamming.lean": "7f2b5b2fcff7c940a0ba20f472ddd7ef902528ea3b5b0d2cdcbbcef062a07084",
+    "tests/test_hamming_descent.py": "2cf2075cef2847af43adbfc826bd169825255a1123dbb220a2eb5b0ff5942f50"
+}
+HAMMING_EDITS = {
+    "checks/m2_ledger.json": [
+        "e682ad43a1b4b9c2c36bdd2e6ac281bbb210c08ed7b156793ef9168253daf590",
+        "b643a846f222f8041f705d18c0ea51b5f24e7790349c04d9132280b2edff37a9"
+    ],
+    "core/contracts/check.py": [
+        "feec04a01e1fa5c7d898ac8dd93d67ca320c8be08d1582f7ff560e5bbffe6d9e",
+        "14fa219ead6b4944bbc89c4cb1c689c09b22a245d1f6b6bdb6fcd98dcc1fa54a"
+    ],
+    "core/search/neighborhood.py": [
+        "b2d50fe245eb13f08629b07d0af33d6c0f9ff00b9c2ed0412d91bc020c4ef839",
+        "050ef333598c73d358312865b3332931ebb7a98e073bc0922e05f4c12d9a9c5b"
+    ],
+    "formal/neighborhood.py": [
+        "8275f488ca6e02a15e72f79b7c725bdf4321fcb77980586df1f46fd979b5d8ce",
+        "d19e9633e8183c21f597bf5797ab187441c9e7f5fe8bfbcb4b68c99fb57424b7"
+    ],
+    "frontends/neighborhood_revisions.py": [
+        "df4dd10af5ec1e6948b49b1dfb7fd7176def628a611cfd4cfe79bbd2ffeda490",
+        "5993451667aec4f4331c5f1891dce2bd2313e5e7f9c60a35869e8e9c436b13cc"
+    ]
+}
+
+
+def queue_exec_inventory(files):
+    previous = dict(files)
+    for name, current in HAMMING_SOURCES.items():
+        require(previous.pop(name, None) == current, "/hamming/"+name, "missing or changed neighborhood source")
+    for name, (old, current) in HAMMING_EDITS.items():
+        require(previous.get(name) == current, "/hamming/"+name, "unreviewed neighborhood change")
+        previous[name] = old
+    return previous
+
+
 QUEUE_EXEC_SOURCES = {
     "formal/ORProof/QueueExec.lean": "04d15cad031bef0be4ec9f300186918be109430cdc633d304a6a73b40d9f72bb",
     "tests/test_queue_exec.py": "66a3c57944a43380aaf38874b9c2166fe2cee9d33b4bb3857fe0bedd433d81b2"
@@ -3246,7 +3288,7 @@ QUEUE_EXEC_EDITS = {
 
 
 def replacement_inventory(files):
-    previous = dict(files)
+    previous = queue_exec_inventory(files)
     for name, current in QUEUE_EXEC_SOURCES.items():
         require(previous.pop(name, None) == current, "/queue_exec/"+name, "missing or changed queue source")
     for name, (old, current) in QUEUE_EXEC_EDITS.items():

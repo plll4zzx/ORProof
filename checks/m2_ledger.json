@@ -163,6 +163,32 @@
         "versions.5.original": "refuted"
       }
     },
+    "hamming": {
+      "step": "M2.4",
+      "layers": ["L1", "L4", "L5", "L6", "L7", "L8"],
+      "positive": "tests.test_hamming_descent.CoordinateDescent.test_ordered_prefixes_and_cold_rebuild",
+      "negative": "tests.test_hamming_descent.CoordinateDescent.test_local_not_global_and_no_cross_radius_replay",
+      "goal": "对有界整数决策按原目标核验汉明半径一的完整扫描与预算早停",
+      "reject": "不可行候选不得提交，原邻域漏扫不能签收，局优不能转成全局最优或扩大半径",
+      "trust": "从宿主定型项生成两个 Lean 表达式，源文翻译及宿主运行时对应仍受信",
+      "inputs": [
+        "examples/search/hamming.json",
+        "examples/search/hamming-edits.json"
+      ],
+      "driver": "neighborhood_revisions",
+      "expected": {
+        "cold": "identical_single_file",
+        "versions.0.original": "refuted",
+        "versions.1.original": "open",
+        "versions.2.original": "proved",
+        "versions.2.used": 20,
+        "versions.2.cost": 10,
+        "versions.3.original": "open",
+        "versions.3.revised": "proved",
+        "versions.4.used": 0,
+        "versions.4.original": "open"
+      }
+    },
     "changes": {
       "step": "M2.5",
       "layers": ["L2", "L3", "L5", "L7", "L8"],

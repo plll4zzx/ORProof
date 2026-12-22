@@ -31,6 +31,10 @@ def violation(guarantee, direction, cost, benchmark):
     raise Diagnostic("E_GUARANTEE", "/kind", "scalar quality comparison", guarantee.kind)
 
 
+def _radius_one(g):
+    return g.kind == "local" and g.reference == "hamming" and g.amount == 1
+
+
 def _quality(instance, key, cost, feasible, best, guarantee, path, *, local=None, limit=100000):
     kind = guarantee.kind
     minimize = instance.problem.direction == "minimize"
@@ -44,8 +48,11 @@ def _quality(instance, key, cost, feasible, best, guarantee, path, *, local=None
     if kind == "feasible":
         return result
     if kind == "local":
-        if guarantee.neighborhood is not None:
+        if guarantee.neighborhood is not None or (local is not None and _radius_one(guarantee)):
             center, moves = _witness(key), guarantee.neighborhood
+            if moves is None:
+                moves = neighborhood.HammingOne.bind(instance)
+                result["hamming"] = 1
             if local is None:
                 local = neighborhood.scan(instance, center, moves, limit=limit)
             proof = neighborhood.verify(instance, center, moves, local, limit=limit)
@@ -144,8 +151,11 @@ def check_exit(contract, instance, output, *, limit=100000):
                   conclusion="unknown", checked_points=0, exit=kind)
     cert = output.get("certificate")
     local = None
+    certified_ball = False
     if type(cert) is dict and cert.get("schema") == neighborhood.SCHEMA:
-        if kind != "solution" or sum(g.neighborhood is not None for g in contract.guarantees) != 1:
+        named = sum(g.neighborhood is not None for g in contract.guarantees)
+        certified_ball = len(contract.guarantees) == 1 and _radius_one(contract.guarantees[0])
+        if kind != "solution" or not (named == 1 or certified_ball):
             raise Diagnostic("E_SCOPE", "/exit/certificate", "one matching neighborhood goal", kind)
         fields(output, "/exit", ("kind", "point", "certificate"))
         local = cert
@@ -205,8 +215,9 @@ def check_exit(contract, instance, output, *, limit=100000):
     elif kind == "infeasible":
         fields(output, "/exit", ("kind",))
     feasible, best = [], None
-    if kind != "solution" or any(g.kind not in ("feasible", "nonworse") and g.neighborhood is None
-                                 for g in contract.guarantees):
+    needs_domain = any(g.kind not in ("feasible", "nonworse") and g.neighborhood is None
+                       for g in contract.guarantees)
+    if kind != "solution" or (needs_domain and not certified_ball):
         domain = decision_domain(instance, limit)
         if domain is None:
             return dict(report, status="unknown", reason="enumeration_limit", limit=limit)
@@ -226,7 +237,7 @@ def check_exit(contract, instance, output, *, limit=100000):
     if best is not None and best[1] == evaluation.objective:
         report["conclusion"] = "optimal"
     goals = [_quality(instance, key, evaluation.objective, feasible, best, g, f"/contract/guarantees/{i}",
-                      local=local, limit=limit)
+                      local=local if certified_ball or g.neighborhood is not None else None, limit=limit)
              for i, g in enumerate(contract.guarantees)]
     status = next((s for s in ("refuted", "blocked") if any(g["status"] == s for g in goals)),
                   "exit_checked")

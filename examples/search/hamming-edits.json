@@ -1,0 +1,68 @@
+{
+  "schema": "orproof.neighborhood-edits.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/knapsack.json",
+      "sha256": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4"
+    },
+    "instance": {
+      "path": "examples/items.json",
+      "sha256": "571ce9cc2db0b31497bf7e0aacc5e9e5ad78835efd29115a068242956a506ea2"
+    },
+    "start": {
+      "path": "examples/search/empty-pack.json",
+      "sha256": "a51819b205be34bac567a5abf3795871842d291be242f47b572af7ed3008681f"
+    }
+  },
+  "budget": 2,
+  "edits": [
+    {
+      "order": [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [2, 0],
+        [2, 1],
+        [3, 0],
+        [3, 1],
+        [4, 0],
+        [4, 1]
+      ],
+      "budget": 12
+    },
+    {
+      "order": [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [2, 0],
+        [2, 1],
+        [3, 0],
+        [3, 1],
+        [4, 0],
+        [4, 1]
+      ],
+      "budget": 20
+    },
+    {
+      "order": [
+        [0, 0],
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [2, 0],
+        [2, 1],
+        [3, 0],
+        [3, 1],
+        [4, 0]
+      ],
+      "budget": 36
+    },
+    {
+      "order": [],
+      "budget": 0
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Finite reversal neighborhoods, keyed by their exact center and action domain."""
+"""Finite integer neighborhoods, keyed by their exact center and action domain."""
 from dataclasses import dataclass
 
 from core.math import Diagnostic, SEMANTICS, Vector, canonical, fields, identity, scalar
@@ -45,11 +45,62 @@ class Reversals:
         return {**center, self.variable: v[:a] + v[a:b+1][::-1] + v[b+1:]}
 
 
+@dataclass(frozen=True)
+class HammingOne:
+    """All single-coordinate absolute assignments in declaration order."""
+    axes: tuple
+
+    @classmethod
+    def bind(cls, instance):
+        params = dict(instance.parameters)
+        axes = []
+        for d in instance.problem.decisions:
+            vector = isinstance(d.kind, Vector)
+            size = d.kind.size if vector else 1
+            if isinstance(size, str):
+                size = params[size]
+            if len(axes) + size > 64:
+                raise Diagnostic("E_BUDGET", "/decisions", "at most 64 scalar slots", size)
+            axes.extend((d.name, i if vector else None, *d.domain) for i in range(size))
+        return cls(tuple(axes))
+
+    def key(self):
+        return ["hamming.v1", 1, canonical(self.axes)]
+
+    def pack(self, point):
+        return [point[k] if i is None else point[k][i] for k, i, _, _ in self.axes]
+
+    def size(self, n):
+        return sum(hi-lo+1 for _, _, lo, hi in self.axes)
+
+    def actions(self, n):
+        for slot, (_, _, lo, hi) in enumerate(self.axes):
+            for v in range(lo, hi+1):
+                yield slot, v
+
+    def apply(self, center, action):
+        if (type(action) not in (tuple, list) or len(action) != 2
+                or any(type(i) is not int for i in action) or not 0 <= action[0] < len(self.axes)):
+            raise Diagnostic("E_ACTION", "/neighborhood/action", "axis and integer value", action)
+        k, i, lo, hi = self.axes[action[0]]
+        v = action[1]
+        if not lo <= v <= hi:
+            raise Diagnostic("E_ACTION", "/neighborhood/value", [lo, hi], v)
+        if i is None:
+            return {**center, k: v}
+        xs = list(center[k])
+        xs[i] = v
+        return {**center, k: xs}
+
+
 def _center(instance, center, neighborhood):
     value = instance.evaluate(center)
     if not value.feasible:
         raise Diagnostic("E_FEASIBILITY", "/center", "feasible center", center)
-    if (not isinstance(neighborhood, Reversals) or type(neighborhood.variable) is not str
+    if isinstance(neighborhood, HammingOne):
+        if HammingOne.bind(instance) != neighborhood:
+            raise Diagnostic("E_NEIGHBORHOOD", "/neighborhood", "instance coordinate layout", "mismatch")
+    elif (not isinstance(neighborhood, Reversals) or type(neighborhood.variable) is not str
             or type(neighborhood.first) is not int or neighborhood.first < 0
             or type(neighborhood.exclude_full) is not bool
             or type(center.get(neighborhood.variable)) not in (list, tuple)):
@@ -62,7 +113,7 @@ def _center(instance, center, neighborhood):
 
 def scan(instance, center, neighborhood, actions=None, *, limit=100000):
     scope, cost = _center(instance, center, neighborhood)
-    n = len(center[neighborhood.variable])
+    n = len(neighborhood.axes) if isinstance(neighborhood, HammingOne) else len(center[neighborhood.variable])
     total = neighborhood.size(n)
     if actions is not None and type(actions) is not list:
         raise Diagnostic("E_TYPE", "/actions", "list", type(actions).__name__)

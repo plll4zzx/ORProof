@@ -1,0 +1,13 @@
+{
+  "schema": "orproof.contract.v1",
+  "scope": "instance",
+  "actions": "all",
+  "stop": "solution",
+  "steps": null,
+  "guarantees": [
+    {
+      "kind": "local",
+      "hamming": 1
+    }
+  ]
+}
