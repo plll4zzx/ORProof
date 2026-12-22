@@ -2,6 +2,7 @@
 from core.math import Vector
 from core.revision import require
 from core.wire import REPORT
+from formal.stack_refinement import Refinement
 from formal.prefix_comparison import Comparison
 from formal.expected import Expectations, literal
 from formal.family_cost import alternatives
@@ -180,8 +181,8 @@ class Generator:
         p,d = self.problem,self.decision
         checks = Expectations()
         names = []
-        chunks = ["""import ORProof.PrefixComparison
-import ORProof.StackPaths
+        chunks = ["""import ORProof.StackRefinement
+open ORProof.StackMachine ORProof.StackRefinement
 open ORProof.FamilyCost ORProof.VectorFold
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 16000
@@ -341,6 +342,7 @@ set_option linter.unusedVariables false
   have run := (mem y n).mp hit
   obtain ⟨feasible,bound⟩ := decisionBound p hp y n run
   exact ⟨feasible,bound,globalComparison p hp y n run⟩""")
+        Refinement(self,expr,step).emit(define,theorem,depend)
         if trials:
             depend("StackPaths","certified","coverage")
         for i,(instance,enc,raw,contract,bundle) in enumerate(trials):
@@ -351,6 +353,7 @@ set_option linter.unusedVariables false
             keys = literal(REPORT.encode(enc.keys(),"/keys").decode())
             tree = literal(REPORT.encode(bundle,"/tree").decode())
             define(f"cfg{i}","ORProof.StackMachine.Program",f"readStackMachine {keys} {literal(raw)}")
+            theorem(f"sameMachine{i}",f"cfg{i} = machine input{i}","rfl")
             define(f"paths{i}","ORProof.StackPaths.Bundle","readStackPaths "+tree)
             define(f"all{i}","Bool","readActionContract "+literal(contract))
             decide = 'by first | decide +kernel | fail "ORPROOF_VECTOR_REJECTED"'

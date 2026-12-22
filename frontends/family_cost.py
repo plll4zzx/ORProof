@@ -49,7 +49,7 @@ def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
         results.append(row)
     code, names, potentials = g.generate(trials=trials)
     version = kernel.build(kernel.ROOT)
-    semantics = "ORProof.PrefixComparison" if vector else "ORProof.FamilyCost"
+    semantics = "ORProof.StackRefinement" if vector else "ORProof.FamilyCost"
     build = kernel.lake(kernel.ROOT, "build", semantics, "ORProof.StackPaths", "ORProof.Expected")
     require(build.returncode == 0, "E_KERNEL", "/build", "compiled cost semantics", "failed")
     status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
@@ -69,6 +69,9 @@ def prove(program, analysis, cases, raw_cases, contract, *, comparison=None):
                 optimal="proved" if analysis.guarantee.kind=="optimal" else "unclaimed",
                 translation="trusted_typed_cfg_and_lifting", bit_complexity="open")
     if vector:
+        report["stack_family"] = dict(status="proved",inputs="all_valid",actions="all",
+            semantics="StackPaths.Walk",termination="closed",equivalence="answers_and_event_lengths")
+        report["translation"] = "trusted_source_to_typed_cfg_and_contract_expressions"
         report["direct_execution"] = "same_decisions_and_steps"
     if vector and g.comparison:
         report["comparison"] = dict(g.comparison.summary, status="proved")
@@ -112,7 +115,7 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
 
 def summarize(result):
     proof = result["proof"]
-    detail = {k:proof[k] for k in ("direct_execution","comparison") if k in proof}
+    detail = {k:proof[k] for k in ("direct_execution","stack_family","comparison") if k in proof}
     return dict(**detail, scope=proof["scope"], entry=proof["potentials"][0],
                 feasible=proof["feasible"], optimal=proof["optimal"],
                 paths=[len(r["paths"]) for r in proof["cases"]],

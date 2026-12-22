@@ -1589,7 +1589,7 @@ algorithm Mark() implements host
 
 ## 144. 核验跨项比较与直接执行
 
-[跨项比较清单](../../checks/p7.lock.json)保护 1052 项。相对[向量扫描清单](../../tests/p7/p7-vector-fold.lock.json)新增[前缀比较定理](../../formal/ORProof/PrefixComparison.lean)、[关系生成器](../../formal/prefix_comparison.py)、[比较测试](../../tests/test_prefix_comparison.py)及[容量](../../examples/program/obligations/sizes.json)和[配额](../../examples/program/obligations/quota.json)的十二份输入与源文。修改[向量提取](../../formal/vector_fold.py)、[命令入口](../../frontends/family_cost.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
+[跨项比较清单](../../tests/p7/p7-prefix-comparison.lock.json)保护 1052 项。相对[向量扫描清单](../../tests/p7/p7-vector-fold.lock.json)新增[前缀比较定理](../../formal/ORProof/PrefixComparison.lean)、[关系生成器](../../formal/prefix_comparison.py)、[比较测试](../../tests/test_prefix_comparison.py)及[容量](../../examples/program/obligations/sizes.json)和[配额](../../examples/program/obligations/quota.json)的十二份输入与源文。修改[向量提取](../../formal/vector_fold.py)、[命令入口](../../frontends/family_cost.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
 
 ```powershell
 python -B -m checks.freeze --expect 52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55
@@ -1622,3 +1622,42 @@ Table 144-1. 各输入的路径数、最长路径步数、证明上界与报告�
 **历史排程。** 首次跨环境核对期间写入文档，冻结快照发生变化，在 `/frozen` 被拒绝。保持工作区内容稳定，按[跨环境核对流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)和[第 140.1 节](#1401-合并后的调度观测复核)的两份原始摘要重做。完整源码标识为 `87714cde71c8204b7934f65ac01edd9659db028ae3b30071fd37f3b1d3b6d54d`。新建和重放均核对 52 次执行与 B03 对照，报告标识为 `6572e2c31ebdee6ea9153dcab267dc3b1f3350c5a57dd7f025c9f1ee9ec9fae5`，结论为 `observations_match`，原环境重放仍为 `not_claimed`。
 
 最终五组分别通过 34、15、27、45、81 项，共 202 项。未执行第 143 节所列需原 Python 构建的七项严格重放，S17 保持暂停。本次只核对[跨项比较的证明范围](../language/proofs.md#56-跨项比较与直接执行)，不签发里程碑验收。
+
+## 145. 核对定型栈程序的全输入对应
+
+[定型栈对应清单](../../checks/p7.lock.json)保护 1055 项。相对[跨项比较清单](../../tests/p7/p7-prefix-comparison.lock.json)新增[通用定理](../../formal/ORProof/StackRefinement.lean)、[指令证明生成器](../../formal/stack_refinement.py)和[反例与回退测试](../../tests/test_stack_refinement.py)。修改[向量程序族](../../formal/vector_fold.py)、[报告入口](../../frontends/family_cost.py)、[前缀比较测试](../../tests/test_prefix_comparison.py)与[向量测试](../../tests/test_vector_fold.py)，无删除。
+
+```powershell
+python -B -m checks.freeze --expect b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8
+python -B -m unittest tests.test_stack_refinement tests.test_prefix_comparison tests.test_vector_fold tests.test_family_cost tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_analysis tests.test_contracts tests.test_analysis_bounds tests.test_p7_jsp_replay.ReportInput.test_only_strict_finite_bounded_json tests.test_p7_jsp_replay.ReportInput.test_exact_archive_inventory_with_domain_observer tests.test_p7_jsp_replay.ReportInput.test_event_sweep_requires_every_operation_and_half_open_intervals tests.test_p7_jsp_archive tests.test_p7_jobs tests.test_p7_weighted tests.test_revision_source tests.test_source_program tests.test_extension
+```
+
+[复现命令](../guides/commands.md#2656-核对定型栈程序的全输入对应)沿用前两节任务。前六行输入及候选与第 144 节相同，末行按命令说明构造回退。每份报告均在独立进程中按首次摘要重放。六个向量程序均证明全输入对应，`combined` 是标量回归对照。
+
+Table 145-1. 逐输入的路径数、最长路径步数、证明上界与报告摘要。
+
+| 程序 | 路径数 | 实际步数 | 证明上界 | 报告摘要 |
+| --- | --- | --- | --- | --- |
+| `sizes` | 1、2、1 | 6、12、18 | 6、12、18 | `f0bc0b6bd2a514831d901e8962e26af40245e2a6b7db69fc408e5ac79f367b2b` |
+| `quota` | 1、1 | 15、15 | 17、17 | `df4e3a7119357892f7e0057e8ac83cb6fe0cd2681cc57649cbf064e765896bf9` |
+| `sizes` 反转评分 | 1、2、1 | 6、12、18 | 6、12、18 | `038863fabe929e959d4b15e5555252c85cbe091601ed9d8853e3c51c8ed9b2f8` |
+| `sizes` 换用 `pack_scan` | 1、1、1 | 6、14、21 | 6、14、22 | `0d407023df8abc1faa6ee39bd88aff0863a393ffea9105b46f5f22bb3c8c45fd` |
+| `select` | 1、2 | 5、14 | 5、14 | `56f0a4c8c537674eca72db28f4d5a795ea3a629e1599453c355aa2647781d5cb` |
+| `execution` 换用 `combined` | 2、3 | 20、35 | 131、131 | `53ea2872e6148582aace24710c0553d48b48ba88cfd3b41e69bf55ff8330d909` |
+| `select` 空集回退 | 1、1 | 5、16 | 5、17 | `0e0491f451906a3e30aa1977d1898ab96aad696caacbd50f98200660802bdc46` |
+
+**执行范围。** 用 Lean 4.19.0 核验[定型栈程序的全输入对应](../language/proofs.md#57-定型栈程序的全输入对应)。`sizes` 与 `quota` 报告分别审计 62 和 56 条声明。每一份回归输入都重验定型栈程序与代入参数的程序相同。另用第 143 节的三值最小化规则核验带符号向量。起初用 `fill(n, 0)` 初始化，按自然数定型后不能写入有符号值，收到 `E_TYPE`。改为 `fill(n, 0 - 0)` 明确整数类型后通过 30 条声明审计。
+
+**较大输入。** 从本版两份报告重新生成 Lean 模块。最初用普通 JSON 序列化回归输入，模块摘要不符，未用于复核。改用入口的 `MODULE.encode` 后，两个模块摘要分别与报告中的 `7fdd7faffb991e0299d7fdc564344735eae7b3230ecccb071705644cf137ee10`、`2d659319d40008bc203fbc80d80c23ff6cc6654c1d6af534fc76fb026d1a97e4` 一致。从中取出 `machine` 和 `model` 定义，分别运行 `StackPaths.enumerate` 与 `Model.execute`，逐项核对有序结果、事件数、记账步数和默认选择。这是另行执行的对照，未提高命令入口的轨迹预算。
+
+1. 容量为 15，先放九项零重量，再放 $[5,5,1,5]$。独立枚举长度 9 的二元前缀并附上 $[1,1,1,0]$。512 条结果各用 45 步，第一条为默认路径。
+2. 长度 193，配额 43，收益按 $[1,0,-2]$ 循环。前 43 个正收益位置入选，唯一结果用 627 步。
+3. 栈枚举深度还需包含最终状态。深度分别取 46 和 628 时得到完整列表，分别取 45 和 627 时均返回 `none`。
+
+**拒绝路径。** [对应测试](../../tests/test_stack_refinement.py)在提取后独立改动定型指令。新增长度条件时，原有两组输入仍得到相同结果和步数，长度 6 时输出不同。另插入恒真的退出断言时，结果相同但多执行一步。两次原模型的 `familyBound` 均通过，`atHead` 与 `stackFamily` 均无法闭合。测试初版仅比对公理列表开头，误把含有 `sorryAx` 的恢复声明当作通过，造成两项断言失败。修正为检查完整审计状态及各声明依赖。
+
+七次命令行拒绝均未写入或覆盖报告。旧清单、替换候选、篡改等价范围、删除关键定理和擅自签发宿主解释器对应均收到 `E_EVIDENCE`，后三次按篡改内容重算了摘要。空动作没有回退收到 `E_COVERAGE`。长度 1 时加入违反保证的非首选动作收到 `E_PROOF`。
+
+**开发记录。** 首轮证明在状态投影、条件化简和生成的归纳分支上未闭合。一次索引化简反复展开默认取值并触发 Lean 栈溢出，现已限制改写方向。短路条件、评分次序、回退和两个用量相等时的上限义务分别重验。沿用历史清单测试的进程单独设置 `core.autocrlf=true`。六组分别通过 36、18、31、49、65、7 项，共 206 项。
+
+**历史排程。** 使用[第 140.1 节](#1401-合并后的调度观测复核)两份原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复算 52 次执行和 B03 对照。完整源码标识为 `9a0a11a253696ccdc236b32c08c34f856e47a64636a1152b53b7d84e6153e565`，新建和重放均得到报告 `6cfc1100cf09a27d4c7991c37fd6b4b153fb1811ad69834343ba3c526d116fbe`，结论为 `observations_match`。原环境重放仍为 `not_claimed`。第 143 节所列七项需原 Python 构建的严格重放未执行。S17 保持暂停，M1 及 M2 均未签发正式验收。

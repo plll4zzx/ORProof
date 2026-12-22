@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
+CURRENT = "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
+PREFIX_COMPARISON_PIN = "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
 VECTOR_FOLD_PIN = "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
 FAMILY_COST_PIN = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
 STACK_PATHS_PIN = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
@@ -211,7 +212,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "755114eda097b35960f2e40267cb2064f5e6e6cd2792765733de78df19c5dd27"
+    "cc2374e9a0cc2b5660cf56e4d2772319e981cb46c3e1eb276bd05f0c0a1cb92c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3063,8 +3064,43 @@ PREFIX_COMPARISON_EDITS = {
 }
 
 
-def vector_fold_inventory(files):
+STACK_REFINEMENT_SOURCES = {
+    "formal/ORProof/StackRefinement.lean": "340fef637400a248d0f6b2d18a34ab2d4092a477142f1c9344b8d55582beeac6",
+    "formal/stack_refinement.py": "57525435a058f5b0fb0dd686620c453bf8e92dbca8be20cf6a5bf0354bfa5396",
+    "tests/test_stack_refinement.py": "1fbc921353d5fff73f8a1a17439233fdef446be35873ce9862f8fce2c8221e77"
+}
+STACK_REFINEMENT_EDITS = {
+    "formal/vector_fold.py": [
+        "72f9268e4221df414a7d5f7837d99646e35be5ff1be769cce3dd2952ced9f8fb",
+        "08cadfad7dc5c39c825bed67e126fd9fad33c3b17642df7aaec2953d37c7cfd5"
+    ],
+    "frontends/family_cost.py": [
+        "38bfe0fc0ac6486aba962a3f428d8a708c06378544952162f5c58fce0e7ca28e",
+        "207fc69019ecb345cce7dcd342aac43e87fa30a3be0ec3735a23859b94f40d8b"
+    ],
+    "tests/test_prefix_comparison.py": [
+        "c928d0dfa1117ff80b1499f70936071624c93a22fa28707cb5ae397c166ebf5a",
+        "f2cbcfb852efdb15461a2b4bca8c59bc120050c588368a8af7ee4663032a2412"
+    ],
+    "tests/test_vector_fold.py": [
+        "10fc18d4b4eda5d74b70d91a1051be89fcfed821692144c7d1fce6c5f0640aa5",
+        "4a1cf1d1dbcb73af23a86b0f59df12a0060bdbfd723d522c1a0d759f5c5210d0"
+    ]
+}
+
+
+def prefix_comparison_inventory(files):
     previous = dict(files)
+    for name, expected in STACK_REFINEMENT_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/stack_refinement/"+name, "missing or changed stack_refinement source")
+    for name, (old, current) in STACK_REFINEMENT_EDITS.items():
+        require(previous.get(name) == current, "/stack_refinement/"+name, "unreviewed stack_refinement change")
+        previous[name] = old
+    return previous
+
+
+def vector_fold_inventory(files):
+    previous = prefix_comparison_inventory(files)
     for name, expected in PREFIX_COMPARISON_SOURCES.items():
         require(previous.pop(name, None) == expected, "/prefix_comparison/"+name, "missing or changed prefix_comparison source")
     for name, (old, current) in PREFIX_COMPARISON_EDITS.items():

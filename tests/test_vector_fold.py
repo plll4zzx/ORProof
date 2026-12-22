@@ -37,7 +37,7 @@ class FoldTests(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.build(kernel.ROOT)
-        kernel.lake(kernel.ROOT,"build","ORProof.PrefixComparison","ORProof.StackPaths",
+        kernel.lake(kernel.ROOT,"build","ORProof.StackRefinement","ORProof.StackPaths",
                     "ORProof.Expected").check_returncode()
 
     def audit(self, generated, error=None):
@@ -49,7 +49,7 @@ class FoldTests(TestCase):
         else:
             self.assertEqual(status,"accepted",log[:430])
             for key in ("host_prefixLaws","host_familyBound","host_decisionBound","ORProof.VectorFold.Model.write",
-                        "ORProof.VectorFold.Model.sound","host_directExecution"):
+                        "ORProof.VectorFold.Model.sound","host_directExecution","host_stackFamily","host_stackGuarantee"):
                 self.assertIn(key,axioms)
 
     def test_feasibility_is_not_a_quality_comparison(self):
@@ -161,6 +161,8 @@ class FoldTests(TestCase):
         self.assertEqual([len(row["paths"]) for row in proof["cases"]],[1,2])
         self.assertEqual(proof["scope"],"lifted_vector_fold")
         self.assertEqual(proof["runtime_refinement"],"open")
+        self.assertEqual(proof["stack_family"]["termination"],"closed")
+        self.assertEqual(proof["stack_family"]["equivalence"],"answers_and_event_lengths")
         proof["actions"] = "fixed"
         with self.assertRaisesRegex(Diagnostic,"identical cold reconstruction"):
             family_cost.review(raw,None,PIN,saved=report,expected=identity(family_cost.SCHEMA,report))

@@ -28,7 +28,7 @@ class ComparisonTests(TestCase):
     @classmethod
     def setUpClass(cls):
         kernel.build(kernel.ROOT)
-        kernel.lake(kernel.ROOT,"build","ORProof.PrefixComparison","ORProof.StackPaths",
+        kernel.lake(kernel.ROOT,"build","ORProof.StackRefinement","ORProof.StackPaths",
                     "ORProof.Expected").check_returncode()
 
     def audit(self, generated, error=None):
@@ -53,6 +53,9 @@ class ComparisonTests(TestCase):
         self.assertEqual(result["runtime_refinement"],"open")
         self.assertEqual([len(c["paths"]) for c in result["cases"]],[1,2,1])
         self.assertIn("host_directGuarantee",result["axioms"])
+        self.assertIn("host_stackGuarantee",result["axioms"])
+        self.assertIn("host_sameMachine2",result["axioms"])
+        self.assertEqual(result["stack_family"]["inputs"],"all_valid")
         for n in range(5):
             for w in product((0,1,2),repeat=n):
                 c = 3*max(w,default=0)
