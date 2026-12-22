@@ -891,6 +891,32 @@ python -B -m unittest tests.test_mps
 
 自备[整数 MPS 文件](../language/modeling.md#6-有界整数-mps-输入)时，执行 `python -B -m frontends.mps model.mps` 可只检查模型。`--candidate projected.json` 指定要核对的 `orproof.fixed.v1` 投影。`--witness point.json` 读取形如 `{"point":[2,0],"value":15}` 的给定解，坐标按 MPS 中的列顺序排列。`--require-proved-translation` 要求解码器与项提取都已证明，目前会被拒绝。
 
+#### 2.50.1 复核 MIPLIB 2017 开发样本
+
+先按上节准备 `p0033` 和临时目录。以[官方清单](https://miplib.zib.de/download.html)和[结构表](https://miplib.zib.de/tag_benchmark.html)为准，按[预登记规则](../../examples/p7/miplib/selection.json)复算名单。只在本地使用[六份指定模型](../../examples/p7/miplib/inputs.json)。仓库不分发模型或参考答案。测试程序本身不联网。
+
+```powershell
+$env:ORPROOF_MIPLIB_2017 = $dir
+$selection = Get-Content examples/p7/miplib/selection.json -Raw -Encoding utf8 | ConvertFrom-Json
+$files = Get-Content examples/p7/miplib/inputs.json -Raw -Encoding utf8 | ConvertFrom-Json
+curl.exe --fail --location --output (Join-Path $dir "benchmark-v2.test") $selection.listing
+if ($LASTEXITCODE) { throw "MIPLIB index unavailable" }
+curl.exe --fail --location --output (Join-Path $dir "tag.html") $selection.metadata
+if ($LASTEXITCODE) { throw "MIPLIB metadata unavailable" }
+foreach ($item in $files.entries) {
+    curl.exe --fail --location --max-filesize 5000000 --output (Join-Path $dir $item.filename) $item.url
+    if ($LASTEXITCODE) { Write-Warning $item.filename }
+}
+$batch = Join-Path $dir "batch.json"
+python -B -m tests.p7.miplib $dir --p0033 $env:ORPROOF_P0033 --save $batch
+python -B -m tests.p7.miplib $dir --p0033 $env:ORPROOF_P0033 --expect $batch
+python -B -m unittest tests.test_p7_miplib tests.test_mps
+```
+
+批次要求清单原始摘要、结构列、实例名集合和分层名单一致。压缩包或原文摘要错误、缺文件均记入 `unavailable`，保留六例分母并返回非零状态。原入口拒绝记入 `rejected`。命令正常结束只表示复核过程完成，须另看 `correspondence` 计数。对照例 `p0033` 单列。报告写入新文件，重放逐字段比较，包括当前源码和 Lean 版本。
+
+在 `85fca7e` 上预期六例拒绝、零例缺失。[稀疏行换算](../language/modeling.md#65-精确换算稀疏行)的 53 项核验只覆盖宿主提交的算术。更换环境或版本请重建报告，保留原结果。未设置 `ORPROOF_MIPLIB_2017` 时跳过需要六份外部文件的单测。
+
 ### 2.51 在 MPS 模型间传递界并恢复原解
 
 先按[第 2.50 节](#250-核对有界整数-mps-输入)取得原始文件并设置 `ORPROOF_P0033`。下面的命令直接使用[给定点和有理乘子](../../examples/miplib/p0033-map.json)，只运行核验器和 Lean。省略 `--proposal` 和 `--replay` 时会调用 Z3 生成候选。
