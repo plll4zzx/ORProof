@@ -1,0 +1,108 @@
+"""Check two submitted programs, their traces and common all-input optimality in Lean."""
+from checks import freeze
+from core.math import identity
+from core.program import replay, run
+from core.revision import require
+from core.wire import MODULE
+from formal import kernel, selection
+from frontends import scope_proof, task
+from library.knapsack import _model
+
+SCHEMA = "orproof.exact-comparison.v1"
+
+
+def read(raw):
+    manifest = MODULE.parse(raw, "/task")
+    require(type(manifest) is dict and type(manifest.get("imports")) is dict,
+            "E_SCHEMA", "/task", "task manifest", "invalid")
+    root = kernel.ROOT.parent
+    imports = {k:task.source(root,k,manifest["imports"].get(k),original=True) for k in task.ROLES}
+    current = task.compile_task(None,manifest,documents=imports)
+    return current, imports
+
+
+def common(a, b):
+    left, right = a.index(), b.index()
+    for field in ("problem_ref","instance_ref","contract_ref","analysis_ref","reference_ref",
+                  "actions","scope","direction","units","transform_refs"):
+        require(left[field] == right[field], "E_SCOPE", "/"+field, "same decision task", "different")
+    contract = a.analysis.contract
+    require(not a.projection and not b.projection and contract.actions == "all"
+            and contract.stop == "decision" and contract.scope == "instance"
+            and [g.kind for g in contract.guarantees] == ["optimal"]
+            and a.analysis.trust == "exact_finite",
+            "E_SCOPE", "/contract", "direct optimal decision on all actions", "unsupported")
+    return left, right
+
+
+def observe(current):
+    args = current.revision.program, current.analysis, current.instance
+    row = run(*args)
+    replay(*args,row)
+    require(row["status"] == "execution_checked" or
+            (row["status"] == "unknown" and row.get("exit",{}).get("reason") == "enumeration_limit"),
+            "E_EVIDENCE", "/execution", "completed run", row["status"])
+    require(row["output"]["kind"] == "solution" and not row["actions"] and not row["arrived"],
+            "E_EVIDENCE", "/output", "deterministic solution", "different")
+    return row
+
+
+def prove(search, table, source):
+    a,b = common(search,table)
+    require(kernel.digest(source) == table.sources["program"]["sha256"],
+            "E_EVIDENCE","/table/source","bound program text","changed")
+    data = _model(search.instance)
+    branch, dynamic = observe(search), observe(table)
+    code,names,info = selection.generate(search,branch,table,dynamic,source,data)
+    version = kernel.build(kernel.ROOT)
+    built = kernel.lake(kernel.ROOT,"build","ORProof.Selection","ORProof.QueueWork",
+                        "ORProof.TableSource","ORProof.Monitor","ORProof.Audit","ORProof.Expected")
+    require(not built.returncode,"E_KERNEL","/build","search and table semantics","failed")
+    status,axioms,_ = kernel.audited_module(kernel.ROOT,code,names)
+    require(status == "accepted","E_PROOF","/comparison","all declarations",status)
+    return dict(search=dict(compiled=a,execution=branch,queue=info),
+                table=dict(compiled=b,execution=dynamic),
+                proof=dict(toolchain=version,module=kernel.digest(code),axioms=axioms,
+                           family="all_binary_selections_with_natural_weights_and_integer_values",
+                           theorem="tableSource", execution="compared", optimum=-info["normalized_lower"],
+                           search_source="trusted_typed_cfg", table_source="canonical_lean",
+                           problem_translation="trusted", runtime_refinement="open",
+                           search_steps="8 * 3^n + 5", search_transitions="3^n",
+                           table_step_bound="open"))
+
+
+def review(raw, submitted, baseline, *, saved=None, expected=None):
+    require(submitted is not None,"E_SCOPE","/candidate","table task manifest","missing")
+    scope_proof.check_baseline(freeze.verify,baseline)
+    search, first = read(raw)
+    table, second = read(submitted)
+    refs = [{k:kernel.digest(v) for k,v in doc.items()} for doc in (first,second)]
+    binding = dict(scope_proof.binding(raw,submitted,baseline), search=refs[0], table=refs[1])
+    if expected is not None:
+        require(type(saved) is dict and saved.get("schema") == SCHEMA and saved.get("binding") == binding
+                and identity(SCHEMA,saved) == expected, "E_EVIDENCE","/report",
+                "original tasks, imports and retained digest","mismatch")
+    for k in ("problem","instance","contract","analysis"):
+        require(first[k] == second[k],"E_SCOPE","/imports/"+k,"same input bytes","different")
+    result = prove(search,table,second["program"].replace("\r\n","\n"))
+    scope_proof.check_baseline(freeze.verify,baseline)
+    result.update(schema=SCHEMA,binding=binding,origin="submitted",acceptance="open",publication="withheld")
+    digest = identity(SCHEMA,result)
+    require(expected is None or expected == digest,"E_EVIDENCE","/report","identical reconstruction","changed")
+    return result,digest
+
+
+def summarize(result):
+    branch, table = (result[k]["execution"] for k in ("search","table"))
+    return dict(optimum=result["proof"]["optimum"], same_point=branch["output"]["point"]==table["output"]["point"],
+                steps=[e["counts"]["steps"] for e in (branch,table)],
+                transitions=result["search"]["queue"]["preservation"]["transitions"],
+                runtime_refinement="open")
+
+
+def main(argv=None):
+    return scope_proof.main(__doc__,review,summarize,argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

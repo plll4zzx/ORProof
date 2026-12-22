@@ -182,11 +182,11 @@ private theorem exhausted (p : Plan) {r : Region} (positive : 0 < rank [r])
   · exact ⟨[],initial r 0,rfl,rfl,rfl,rfl⟩
   · exact ⟨[(0,.start)],state 1 1 none,rfl,rfl,rfl,rfl⟩
   · refine ⟨xs.take 2,state 2 2 (some (rank [r])),?_,rfl,rfl,rfl⟩
-    simp [xs,state,run,initial,Plan.code,step,test,number,guard,pos]
+    simp [xs,state,run,initial,Plan.code,Plan.compile,step,test,number,guard,pos]
   · refine ⟨xs.take 3,state 4 3 (some (rank [r])),?_,rfl,rfl,rfl⟩
-    simp [xs,state,run,initial,Plan.code,step,test,number,guard,pos,improves]
+    simp [xs,state,run,initial,Plan.code,Plan.compile,step,test,number,guard,pos,improves]
   · refine ⟨xs,state 5 4 (some (rank [r])),?_,rfl,rfl,rfl⟩
-    simp [xs,state,run,initial,Plan.code,step,test,number,guard,pos,improves,rpos]
+    simp [xs,state,run,initial,Plan.code,Plan.compile,step,test,number,guard,pos,improves,rpos]
 
 theorem minimum (p : Plan) (reserve : 9 ≤ p.reserve) {box : Box} {es : Trace}
     (well : Well box) (labels : Exact m es)

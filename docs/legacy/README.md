@@ -1664,7 +1664,7 @@ Table 145-1. 逐输入的路径数、最长路径步数、证明上界与报告�
 
 ## 146. 核对程序族的增量证明
 
-[程序族增量清单](../../checks/p7.lock.json)保护 1062 项。相对[定型栈对应清单](../../tests/p7/p7-stack-refinement.lock.json)新增[证明分段与复用](../../formal/family_parts.py)、[修订入口](../../frontends/family_revisions.py)、[测试](../../tests/test_family_revisions.py)、两份修改后的程序与两份修订清单。修改[标量生成器](../../formal/family_cost.py)、[向量生成器](../../formal/vector_fold.py)、[栈对应证明](../../formal/stack_refinement.py)及[程序族入口](../../frontends/family_cost.py)，无删除。
+[程序族增量清单](../../tests/p7/p7-family-revisions.lock.json)保护 1062 项。相对[定型栈对应清单](../../tests/p7/p7-stack-refinement.lock.json)新增[证明分段与复用](../../formal/family_parts.py)、[修订入口](../../frontends/family_revisions.py)、[测试](../../tests/test_family_revisions.py)、两份修改后的程序与两份修订清单。修改[标量生成器](../../formal/family_cost.py)、[向量生成器](../../formal/vector_fold.py)、[栈对应证明](../../formal/stack_refinement.py)及[程序族入口](../../frontends/family_cost.py)，无删除。
 
 ```powershell
 python -B -m checks.freeze --expect 6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf
@@ -1689,3 +1689,27 @@ Table 146-1. 两组程序族证明的运行与重放。
 **拒绝路径。** [定向测试](../../tests/test_family_revisions.py)确认上游证明变化会使正文未变的下游模块失效，篡改编译文件不能复用。另把选择守卫改为长度 1 时只允许零动作。三个样例仍与原版一致，容量 3、重量为 1 时删去唯一最优动作。程序族证明在第一段即被拒绝。七次命令行拒绝覆盖旧清单、已占用的报告路径、替换修订清单、父版本错序、外加复用字段、空修订序列和重算摘要的伪造复用记录。均未写入新报告或覆盖已有报告。
 
 **同版回归。** 六组分别通过 36、18、31、54、65、7 项，共 211 项。另运行 `python -B -m unittest tests.test_guarded tests.retention`，12 项通过。后者使用临时目录和替代核验器检查授权、撤权与清理，未执行 Linux 原生隔离。历史清单检查沿用进程级 `core.autocrlf=true`。按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)使用第 140.1 节的两份原始摘要，完整源码标识为 `4a25b43ced247b6bdd3623d3e3d5eba2409325d690a77c7d52195abab3c1eabf`。52 次执行及 B03 对照的创建与重放摘要均为 `e74237c217d88a7976bdcf8b8da83168d56ace3bd1c08bf1e1eea58bdfe14023`，结论为 `observations_match`。第 143 节列出的七项严格历史重放仍需要原 Python 构建。S17 未执行，M1 与 M2 仍待正式验收。
+
+## 147. 核对两种精确算法的全输入保证
+
+[精确算法对照清单](../../checks/p7.lock.json)保护 1066 项。相对[程序族增量清单](../../tests/p7/p7-family-revisions.lock.json)新增[共同定义域与最优性定理](../../formal/ORProof/Selection.lean)、[证明生成器](../../formal/selection.py)、[对照入口](../../frontends/exact_comparison.py)和[拒绝与并列最优测试](../../tests/test_exact_comparison.py)。修改[队列策略](../../formal/ORProof/Policy.lean)、[限额策略的完备性证明](../../formal/ORProof/PolicyTotal.lean)与[队列翻译](../../formal/queue_proof.py)，无删除。
+
+```powershell
+python -B -m checks.freeze --expect 52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4
+python -B -m unittest tests.test_exact_comparison tests.test_monitor tests.test_run_correspondence tests.test_queue_work tests.test_frontier tests.test_box_search tests.test_knapsack_proof tests.test_local_proofs tests.test_source_program tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_audit tests.test_expected tests.test_family_revisions tests.test_guarded tests.retention tests.test_box_exchange tests.test_program tests.test_contracts tests.test_analysis tests.test_task_cost tests.test_queue
+```
+
+**联合核验。** 依照[复现命令](../guides/commands.md#2658-对照两种精确算法)绑定两份任务、原文与各自的义务。报告首次生成和重放的摘要均为 `6e2da76e1af123d186ec323393a851988ab64c5cc02df59ef86604304168f459`。Lean 核对 68 个声明，包含全输入比较、实际执行及预期命题。两份程序都得到收益 15。搜索初始秩为 243，核验时钟为 1949，实际用 360 步，49 次区域操作后前沿为空，区域工作量为 5206。表格轨迹有 370 个事件。未证明宿主解释器全输入细化和表格指令数的一般上界。
+
+**独立对照。** 长度取 0 至 3，容量取 0 至 3。每项的重量与收益依次从 $(0,-1)$、$(0,2)$、$(1,0)$、$(2,2)$ 中取值。每组输入重新绑定实例契约，穷举全部二元向量求可行最大值。对照表格执行和四种队列执行。340 组输入中，表格与每种搜索的见证均可行且达到相同的最优值。分别检查前沿排空、上下界相等、区域操作数和指令数上界。
+
+Table 147-1. 340 组输入中搜索与表格选择不同最优点的次数。
+
+| 选区顺序 | 第一个自由轴 | 最后一个自由轴 |
+| --- | --- | --- |
+| 队尾 | 115 | 134 |
+| 队首 | 22 | 0 |
+
+**失败与拒绝。** 开发时混用磁盘入口和内存快照触发 `E_SCOPE`，现以完整快照编译。另一次尝试把新输入直接交给旧实例契约也被拒绝，改为逐组重建契约。首轮并列最优测试已通过 Lean，但摘要读取缺失的操作计数时失败。现按轨迹在 Lean 中重新核对区域操作次数。回归还包括未执行的错误递推、错误跳转、改变限额标志、改动容量、虚报最优值和将全输入定理弱化为恒真命题。七次命令行拒绝覆盖旧清单、占用报告路径、颠倒任务、不同停止契约、替换重放对象、未匹配策略、篡改最优值与宿主细化后重算摘要。均未创建或覆盖目标报告。
+
+**同版回归。** 七组分别通过 17、28、25、116、7、7、7 项，共 207 项。历史清单核对使用进程级 `core.autocrlf=true`。沿用第 140.1 节两份原始摘要，按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复核 52 次执行及 B03 对照。完整源码标识为 `27248c5ba0b83187295d2f7144cf6507b791c15e7e6af73143fe36e60c3653c0`，创建与重放均得到 `bbdfbab405aa8c2ecefda057db1e4c883791f68c618f2f407133210cbc09fe88`，状态为 `observations_match`。未执行原 Windows 环境的严格重放及 S17，M1 和 M2 均未正式验收。

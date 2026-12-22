@@ -19,7 +19,7 @@ def tuple_of(items):
     return "(" + ", ".join([*items, "()"]) + ")" if items else "()"
 
 
-def instruction_set(proc):
+def instruction_set(proc, *, decision=False):
     root = proc.blocks[proc.entry]
     require(
         root.op == "frontier" and sum(b.op == "while" for b in proc.blocks) <= 1,
@@ -48,6 +48,8 @@ def instruction_set(proc):
         if t.op == "literal" and type(t.value) is int:
             return f"(.lit ({t.value}))"
         if t.op == "global" and t.value in fields:
+            if decision and fields[t.value] == "bounded":
+                return "(.lt (.lit 0) (.lit 0))"
             return "." + variables[fields[t.value]]
         require(t.op in binary and len(t.args) == 2, "E_CAPABILITY", t.path, "queue expression", t.op)
         return f"(.{binary[t.op]} {term(t.args[0])} {term(t.args[1])})"
@@ -253,18 +255,19 @@ def work_theorems(lines, names, work):
               "meterCap", "chargeAgreement", "measuredPeak", "regionWork", "workBound"]
 
 
-def encode(current, execution):
+def encode(current, execution, *, decision=False):
     task, inst = current.analysis, current.instance
     prog = current.revision.program
+    mode = "decision" if decision else "bounded"
     require(
-        not current.projection and task.contract.stop == "bounded" and len(prog.procedures) == 1,
+        not current.projection and task.contract.stop == mode and len(prog.procedures) == 1,
         "E_CAPABILITY",
         "/queue",
-        "direct bounded search",
+        f"direct {mode} search",
         task.contract.stop,
     )
     proc = prog.procedures[0]
-    code = instruction_set(proc)
+    code = instruction_set(proc, decision=decision)
     x = replay(prog, task, inst, execution)
     partial = x.get("status") == "partial_checked"
     require(
@@ -278,9 +281,14 @@ def encode(current, execution):
     require(len(x["trace"]) <= 4096, "E_BUDGET", "/trace", "4096 steps", len(x["trace"]))
     cert = x["output"]["certificate"]
     machine_budget = dict(task.computation.limits).get("steps")
-    budget = task.contract.steps if machine_budget is None else min(task.contract.steps, machine_budget)
     require(len(cert["events"]) <= 1024, "E_BUDGET", "/events", "1024 region operations", len(cert["events"]))
     ledger = _WorkLedger(inst)
+    if decision:
+        require(not partial and task.contract.steps is None and machine_budget is None,
+                "E_SCOPE", "/queue", "decision without a step cap", "limited")
+        budget = 8 * ledger.root.rank + 5
+    else:
+        budget = task.contract.steps if machine_budget is None else min(task.contract.steps, machine_budget)
     seed = ledger.layout.unpack(tuple(lo for lo, _ in ledger.root.box))
     layout = Encoder(inst, seed)
     scale = Encoder(inst, seed).emit(inst.problem.objective).denominator
@@ -405,7 +413,7 @@ def encode(current, execution):
         domain_size=cardinality,
         enumeration_control=cardinality <= 256,
         status="proved",
-        scope="bounded_queue_execution",
+        scope=mode+"_queue_execution",
         exit=x["output"]["kind"],
         trace=identity("queue-steps.v1", x["trace"]),
         queue=identity("queue-state.v1", cert),
