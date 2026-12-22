@@ -1929,3 +1929,15 @@ export ORPROOF_BASELINE=1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_queue tests.test_queue_work tests.test_queue_exec tests.test_exact_comparison
 ```
+
+## 164. 在有界整数模型上核对局部改进
+
+[上版清单](../../tests/p7/p7-queue-exec.lock.json)保留 1097 项，标识为 `1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e`。五项变更涉及动作扫描、原契约出口、证明生成、修订入口和 M2 台账。新增[汉明邻域定理](../../formal/ORProof/Hamming.lean)、[拒绝测试](../../tests/test_hamming_descent.py)及三份输入，共 1102 项。
+
+[迁移测试](../../tests/test_p7_relocation.py)逐项还原上版清单，拒绝缺失、更换摘要和交叉使用基线。按[新命令](../guides/commands.md#2182-核对单坐标局部改进)另存修订报告和摘要。原旅行商反转案例保留，旧证据按对应版本重放。
+
+```sh
+export ORPROOF_BASELINE=d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_m2_ledger tests.test_contracts tests.test_neighborhood_revisions tests.test_hamming_descent
+```

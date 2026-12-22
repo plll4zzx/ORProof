@@ -313,7 +313,7 @@ python -B -X utf8 -m unittest tests.test_descent tests.test_two_opt
 
 #### 2.18.1 核对邻域修订与早停
 
-使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#153-从契约生成近似保证)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
+使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#164-在有界整数模型上核对局部改进)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
 
 ```powershell
 $report = ".tools/neighborhood-$([guid]::NewGuid()).json"
@@ -339,6 +339,60 @@ Table 2-18-1. 六次执行的最后中心与局优范围。
 在 `revisions[].run` 中查看每轮中心和费用 `frames`、末轮更优见证 `witness`、原邻域未查动作 `pending` 及两项局优结论。第五版末轮遗漏的唯一动作能把费用降至 34。[反例测试](../../tests/test_neighborhood_revisions.py)独立检查该动作，修订版执行没有为它付费。第六版发现了更优邻居，尚未提交。
 
 入口支持 1 至 8 次修改，每版预算为 0 至 100000 的整数。原邻域至多 512 个动作，每版至多提交 512 次候选检查。超出入口限制会拒绝报告。[通用定理](../language/proofs.md#191-邻域修改与同一中心的剩余义务)适用于任意有限动作表和自然数预算。
+
+#### 2.18.2 核对单坐标局部改进
+
+[汉明半径一契约](../../examples/search/hamming.json)适用于有界整数标量与向量。选择[背包修订](../../examples/search/hamming-edits.json)或[库存调拨修订](../../examples/p7/rebalance/plan.json)，两者使用相同的契约与命令。按[本版清单](../legacy/README.md#164-在有界整数模型上核对局部改进)设置 `ORPROOF_BASELINE`。
+
+```powershell
+$plans = @("examples/search/hamming-edits.json", "examples/p7/rebalance/plan.json")
+foreach ($plan in $plans) {
+    $report = ".tools/hamming-$([guid]::NewGuid()).json"
+    $opts = @("examples/search/hamming.json", "--candidate", $plan, "--baseline", $env:ORPROOF_BASELINE, "--report", $report)
+    $result = python -B -X utf8 -m frontends.neighborhood_revisions run @opts | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw "Revision check failed" }
+    $result.versions
+    python -B -X utf8 -m frontends.neighborhood_revisions replay @opts --expect $result.digest
+    if ($LASTEXITCODE -ne 0) { throw "Replay failed" }
+}
+python -B -m unittest tests.test_hamming_descent
+```
+
+**如何换问题。** 在计划的 `imports` 中登记问题、实例和可行起点的路径及摘要。使用单个实例、`actions=all`、`stop=solution`、`steps=null` 和单项 `local` 保证。决策按名称排序，向量按下标展开。`[i,v]` 表示把从零计的第 $i$ 个坐标设为整数 $v$。首版包含所有坐标的全部允许值。保留原值、不可行提议均消耗一次检查。修订沿用上节的顺序、删除和预算规则。当前支持至多 64 个坐标，目标和约束须可按静态下标、求和范围及常数分母转成[整数表达式](../language/proofs.md#192-有约束的单坐标改进)。
+
+**如何读结果。** 查看 `run.frames` 内的 `center`、`prices`、`feasible` 和 `chosen`。只有完整扫描才提交动作。末轮覆盖整个原动作表时，`run.certificate` 和 `run.exit` 记录原契约重验。局优范围以 `original_local` 与 `revised_local` 分别表示。`global_optimality` 仍为 `open`。[背包示例](../examples/knapsack.md#131-为什么局部收益-10-和全局收益-15-都正确)的五次执行分别检查 2、12、20、27、0 个候选。
+
+**调拨示例。** [合成模型](../../examples/p7/rebalance/problem.json)有一个中心仓和两个分仓。变量依次为采购量 $q$ 和两项净调出量 $a,b$，负数表示分仓回运。三个地点的期末库存为 $(4+q-a-b,a,1+b)$，各项不得为负。目标是库存相对 $(1,2,2)$ 的偏差平方和，加上采购费 $q/2$ 和调拨费 $(|a|+|b|)/4$。
+
+Table 2-18-2. 同一调拨模型的三个执行结果。
+
+| 动作表 | 预算 | 检查次数 | 最后中心 | 费用 | 修订邻域 | 原邻域 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 全部动作 | 8 | 8 | $(0,0,0)$ | 14 | 已反驳 | 已反驳 |
+| 全部动作 | 65 | 39 | $(0,2,1)$ | $3/4$ | 已证 | 已证 |
+| 删除赋值 `[1,2]` | 60 | 36 | $(0,1,1)$ | $5/2$ | 已证 | 待证 |
+
+在另一进程运行以下标准库代码可逐点复查末行遗漏的动作。它能找到改进点。该动作没有计入删改版的费用和局优结论。
+
+```python
+from fractions import Fraction
+from itertools import product
+
+def cost(q, a, b):
+    stock = (4 + q - a - b, a, 1 + b)
+    if min(stock) < 0:
+        return None
+    loss = sum((s - t)**2 for s, t in zip(stock, (1, 2, 2)))
+    return loss + Fraction(q, 2) + Fraction(abs(a) + abs(b), 4)
+
+points = product(range(3), range(-2, 3), range(-2, 3))
+feasible = {x: value for x in points if (value := cost(*x)) is not None}
+center = (0, 1, 1)
+better = {x: v for x, v in feasible.items() if v < feasible[center]
+          and sum(a != b for a, b in zip(x, center)) <= 1}
+assert len(feasible) == 36 and feasible[center] == Fraction(5, 2)
+assert better == {(0, 2, 1): Fraction(3, 4)}
+```
 
 ### 2.19 问题变换与解恢复
 
@@ -990,11 +1044,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#163-从源文执行队列并核对时钟)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#164-在有界整数模型上核对局部改进)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
+$core = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -2576,7 +2630,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#163-从源文执行队列并核对时钟)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#164-在有界整数模型上核对局部改进)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
