@@ -1507,7 +1507,7 @@ Table 141-1. 执行树报告。两版任务按修改前后顺序列出首选路�
 
 ## 142. 核验标量程序族的终止与步数
 
-[标量程序族成本清单](../../checks/p7.lock.json)保护 1025 项。相对[分支执行树清单](../../tests/p7/p7-stack-paths.lock.json)新增[组合定理](../../formal/ORProof/FamilyCost.lean)、[证明生成器](../../formal/family_cost.py)、[系数搜索](../../formal/potentials.py)、[命令入口](../../frontends/family_cost.py)、[回归](../../tests/test_family_cost.py)及[递归](../../examples/program/obligations/recursive.orp)、[嵌套](../../examples/program/obligations/nested.orp)、[组合](../../examples/program/obligations/combined.orp)三个程序。修改[栈编码](../../formal/stack_machine.py)以接收已定型的程序和输入。[局部证明测试](../../tests/test_local_proofs.py)改用内存中的完整导入快照，避免并行测试写入临时合同引起清单变化。前版清单逐字节归档，迁移测试核对八项新增与两项修改。
+[标量程序族成本清单](../../tests/p7/p7-family-cost.lock.json)保护 1025 项。相对[分支执行树清单](../../tests/p7/p7-stack-paths.lock.json)新增[组合定理](../../formal/ORProof/FamilyCost.lean)、[证明生成器](../../formal/family_cost.py)、[系数搜索](../../formal/potentials.py)、[命令入口](../../frontends/family_cost.py)、[回归](../../tests/test_family_cost.py)及[递归](../../examples/program/obligations/recursive.orp)、[嵌套](../../examples/program/obligations/nested.orp)、[组合](../../examples/program/obligations/combined.orp)三个程序。修改[栈编码](../../formal/stack_machine.py)以接收已定型的程序和输入。[局部证明测试](../../tests/test_local_proofs.py)改用内存中的完整导入快照，避免并行测试写入临时合同引起清单变化。前版清单逐字节归档，迁移测试核对八项新增与两项修改。
 
 ```powershell
 python -B -m checks.freeze --expect 6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc
@@ -1529,3 +1529,60 @@ Table 142-1. [程序族报告](../guides/commands.md#2653-核验标量程序族�
 旧基线、跨程序替换和调低容量系数后重算摘要均收到 `E_EVIDENCE`。只在容量 11 时返回零的修订通过两条回归输入，在族级核验收到 `E_PROOF`。`guard.orp` 和 `missing.orp` 均收到 `E_COVERAGE`。六次拒绝都未写入或覆盖报告。另在 Lean 中核对了下调预算、同一段连续调用两次却只支付一次、下降量不变和辅助过程后置条件过强等反例。把容量 4 换成 5 虽保持返回值与步数不变，输入等式仍拒绝这次替换。
 
 独立枚举容量 $c=0,\ldots,19$，令 $m=\min(7,\lfloor c/2\rfloor)$。长度为 $k$ 的二元动作序列中，每次尝试取一对或两对。递归程序须恰好取完 $\lfloor c/2\rfloor$ 对，嵌套程序须恰好取完 $m$ 对。组合程序每次申请不得超过剩余槽位，可按剩余容量截短最后一批，到达 $m$ 后不得再选。三者步数依次为 $5+5k$、$5+5k+4m$、$5+8k+7m$。与解释器逐条核对动作、步数、最优决策 $m$ 及入口上界，分别有 286、192、232 条路径。此对照用于检查实现，程序族的量词由 Lean 定理给出。
+
+## 143. 核验任意长度向量的单次扫描
+
+[向量扫描清单](../../checks/p7.lock.json)保护 1037 项。相对[标量程序族成本清单](../../tests/p7/p7-family-cost.lock.json)新增[向量组合定理](../../formal/ORProof/VectorFold.lean)、[定型程序提取](../../formal/vector_fold.py)、[回归测试](../../tests/test_vector_fold.py)及[扫描](../../examples/program/obligations/scan.json)和[选择](../../examples/program/obligations/select.json)的九份任务文件。修改[分析目标](../../core/analysis/spec.py)、[点核对](../../core/analysis/evidence.py)、[解释器](../../core/program/runtime.py)和[证明入口](../../frontends/family_cost.py)。上一版清单逐字节归档，迁移检查逐项拒绝遗漏或未审查的变动。下列命令覆盖本机可执行的定向回归。
+
+```powershell
+python -B -m checks.freeze --expect 0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9
+python -B -m unittest tests.test_vector_fold tests.test_family_cost tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms tests.test_analysis tests.test_contracts tests.test_analysis_bounds tests.test_p7_jsp_replay.ReportInput.test_only_strict_finite_bounded_json tests.test_p7_jsp_replay.ReportInput.test_exact_archive_inventory_with_domain_observer tests.test_p7_jsp_replay.ReportInput.test_event_sweep_requires_every_operation_and_half_open_intervals tests.test_p7_jsp_archive tests.test_p7_jobs tests.test_p7_weighted tests.test_revision_source tests.test_source_program tests.test_extension
+```
+
+[复现说明](../guides/commands.md#2654-核验任意长度向量的单次扫描)给出入口与输入。首次 Lean 构建时，批量计步的减法等式未能自动化简，改成显式证明等式。首次绑定可行性任务时，分析入口仅支持数值比较，收到 `E_CHOICE`。现已把可行性作为独立目标，同时保留把同一程序换成最优性合同时的反例。
+
+Table 143-1. 六份报告均按首次输出的摘要在新进程中重放一致。前五行输入长度依次为 0 和 3，末行容量依次为 2 和 4。步数取该次输入的最长路径。
+
+| 程序 | 路径数 | 实际步数 | 证明上界 | 报告摘要 |
+| --- | --- | --- | --- | --- |
+| `scan` | 1、1 | 6、17 | 6、18 | `c13188f97a2168bab62ddc4e7458af54a43b2c869108d02bdd3148cc46707f30` |
+| `select` | 1、2 | 5、14 | 5、14 | `cbfbfa5b29e20509e5d9f1c90ddbc3b95432ff78e024ac906208c20af3225d9f` |
+| `select` 反转评分 | 1、2 | 5、14 | 5、14 | `c4f9f32a509e6b5bc85e8fa676a6ec43ed7870d49f65ab90fabcde709f99d267` |
+| `select` 改用条件分支 | 1、1 | 4、14 | 4、16 | `98d0f8bd380865a4a9eb84d85d072b3e974b1a78f0049586327c171a43fcd250` |
+| `select` 空集回退 | 1、1 | 5、16 | 5、17 | `eab5ab75a5581cbdec91eaf64d4b7f5c28f7c7f219d82030157cc9ac3eb51225` |
+| 第 142 节的 `combined.orp` | 2、3 | 20、35 | 131、131 | `e6f5bd72fa0acbb78caae1de8a6e9e45c14da404a1da4e5c9c0548d5bae03875` |
+
+条件分支版本按以下原文保存为 UTF-8，行尾用 LF，保留最后一个换行。使用 `select.json` 并指定该候选。两种评分版本均覆盖两个最优解。换用条件分支后只在收益严格为正时取 1。
+
+```text
+program v1
+
+algorithm Mark() implements host
+  state mask = fill(n, 0)
+  state pos = 0
+  while pos < n invariant pos <= n decreases n - pos
+    if 0 < gain[pos]
+      update mask[pos] = 1
+    update pos = pos + 1
+  return x = mask
+```
+
+空集回退版本只把原 `select.orp` 中的 `choose` 一行替换为以下三行。
+
+```text
+    choose take in range(2) where take == 1 and 0 < gain[i] prefer take
+    else
+      update take = 0
+```
+
+七次命令行反例均遭拒绝，未写入或覆盖报告。旧基线、替换评分、删除第二个最优解后重算摘要、把可行性改为最优后重算摘要均收到 `E_EVIDENCE`。写零却增加用量和只在长度 9 时放入错误动作均收到 `E_PROOF`。读取下一项的用例原预计在提取时收到 `E_ENCODING`，命令实际先执行回归输入，因越界在 `/cases` 收到 `E_COVERAGE`，首次外部断言失败。直接调用提取器的拒绝测试仍检查 `E_ENCODING`。
+
+另用整数决策域 $\{-1,0,1\}$ 核对最小化。令 $p$ 为整数价格向量，目标为 $\sum_i x_i p_i$。动作 $a$ 取 0、1、2，写入 $x_i=a-1$。价格为零时允许全部动作，正价只允许 0，负价只允许 2。价格 $[-4,0,8]$ 的三条最优路径各用 14 步。直接生成并审计 Lean 模块，族级步数上界为 $5+3n$。
+
+另对长度 0 至 4 的向量独立穷举。背包重量取 0、1、3，容量取 0 至 4，按字典序取最大的可行二元向量，对照 605 组扫描结果。设入选项数为 $k$，实测步数均为 $6+3n+k$。收益选择的每项取 $-3,0,4$，穷举全部可行向量的目标值。两种评分均核对 121 组输入的 341 条路径，条件分支版本另有 121 条路径。三者同时核对默认选择和步数。
+
+**宿主工作量。** 直接将 $6+4n$ 作为 `fuel` 时，三个长向量均提前收到 `E_FUEL`。[解释器](../../core/program/runtime.py)还对表达式访问和向量初始化扣减工作量。对当前扫描源文，初始化扣 $7+n$，每次循环头扣 13，条件和游标更新扣 11，入选时另扣 7，退出断言和返回扣 6。使用 $26+25n+7k$ 在 `limit=1` 下运行并重放，少给一个单位时均收到 `E_FUEL`。令第 $i$ 项重量为 $(17i+3)\bmod 29$，价值为 $(9i+11)\bmod 31-15$，下标从 0 开始。三个长度、容量、入选项数、步数分别为 $(257,0,9,786)$、$(1024,1536,143,3221)$ 和 $(4096,65536,4096,16390)$。这是实现对照，Lean 的上界只涉及指令步数。
+
+**历史排程。** 首轮 40 项中两项因解释器源码身份变化未通过。逐文件审查可行性分支，限定[历史投影](../../tests/p7/jsp_replay.py)只接收原比值任务，按精确摘要还原三份历史文件的标识。首次扩大回归时两份重放测试文件的开发清单仍指向旧版，导致迁移、归档及预选检查失败。更新两项审查记录后复查通过。严格重放中的 `ReportInput.test_project_only_reviewed_interpreter_sources` 和 `JSPReplay.setUpClass` 仍在 `/runtime` 拒绝本机 Python 构建，后者阻断类内六项。复验原环境时执行 `python -B -m unittest tests.test_p7_jsp_replay`。
+
+按[跨环境流程](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)使用[第 140.1 节](#1401-合并后的调度观测复核)的两份原始报告摘要，完整源码标识为 `cdf5dccc7f3197889e78d1b720808b5f54067186693f19cad63a6b4587f60774`。新建与重放均核对 52 次执行和 B03 对照，报告标识为 `18662db3c4870e56e990963095892f8975c874d6e5968196cb957e15b454f268`，结论为 `observations_match`，原环境重放仍为 `not_claimed`。

@@ -12,6 +12,10 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        family_cost = moved.family_cost_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(family_cost), moved.FAMILY_COST_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-family-cost.lock.json").read_bytes()),
+                         dict(lock, files=family_cost, id=moved.FAMILY_COST_PIN))
         stack_paths = moved.stack_paths_inventory(lock["files"])
         self.assertEqual(freeze._stamp(stack_paths), moved.STACK_PATHS_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-stack-paths.lock.json").read_bytes()),
@@ -404,7 +408,8 @@ class DocumentationMigration(TestCase):
                      *moved.PATH_EXECUTION_SOURCES, *moved.PATH_EXECUTION_EDITS,
                      *moved.STACK_EXECUTION_SOURCES, *moved.STACK_EXECUTION_EDITS,
                      *moved.STACK_PATHS_SOURCES, *moved.STACK_PATHS_EDITS,
-                     *moved.FAMILY_COST_SOURCES, *moved.FAMILY_COST_EDITS):
+                     *moved.FAMILY_COST_SOURCES, *moved.FAMILY_COST_EDITS,
+                     *moved.VECTOR_FOLD_SOURCES, *moved.VECTOR_FOLD_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

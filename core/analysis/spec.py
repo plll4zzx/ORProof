@@ -178,7 +178,8 @@ class AnalysisTask:
     def reference(self):
         g = self.guarantee
         return dict(problem=self.contract.problem.id, direction=self.contract.problem.direction,
-                    domain=self.algorithm_class.domain, kind=g.reference or "optimum",
+                    domain=self.algorithm_class.domain,
+                    kind="feasibility" if g.kind == "feasible" else g.reference or "optimum",
                     bound=g.bound.key() if g.bound else None, baselines=canonical(g.baselines))
 
     @property
@@ -193,7 +194,9 @@ class AnalysisTask:
     def describe(self):
         g = self.guarantee
         minimize = self.contract.problem.direction == "minimize"
-        if g.kind == "ratio":
+        if g.kind == "feasible":
+            violation = None
+        elif g.kind == "ratio":
             violation = "C - rho * B" if minimize else "B - rho * C"
         else:
             violation = "C - B" if minimize else "B - C"
@@ -204,7 +207,8 @@ class AnalysisTask:
                     membership=self.algorithm_class.membership, reference=self.reference,
                     reference_id=self.reference_id, scope=self.contract.scope, actions=self.contract.actions,
                     trust=self.trust, target=self.target, kind=g.kind, amount=canonical(g.amount),
-                    violation=violation, extremum="supremum", comparison="<= 0")
+                    violation=violation, extremum="supremum" if violation else None,
+                    comparison="<= 0" if violation else None)
 
     def bind_subject(self, program, selector=None):
         _name(program, "/subject/program")
@@ -227,7 +231,9 @@ class AnalysisProblem:
 
     def goals(self):
         names = ["initial", "definedness", "progress", "termination", "observation_permissions",
-                 "budget", "membership", "exit_coverage", "feasibility", "reference_validity", "quality"]
+                 "budget", "membership", "exit_coverage", "feasibility"]
+        if self.task.guarantee.kind != "feasible":
+            names.extend(["reference_validity", "quality"])
         if self.task.contract.stop in ("decision", "bounded"):
             names.append("infeasibility")
         if self.task.contract.stop == "bounded":
@@ -242,7 +248,8 @@ def declare_analysis(contract, raw):
     target = scalar("Nat", raw["target"], path + "/target")
     if target >= len(contract.guarantees):
         raise Diagnostic("E_INDEX", path + "/target", len(contract.guarantees), target)
-    choice(contract.guarantees[target].kind, ("optimal", "ratio", "additive", "nonworse"), path + "/target")
+    choice(contract.guarantees[target].kind, ("optimal", "ratio", "additive", "nonworse", "feasible"),
+           path + "/target")
     model = computation_model(contract.problem, raw["computation"])
     spec = raw["algorithm_class"]
     loc = path + "/algorithm_class"

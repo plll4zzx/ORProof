@@ -1,0 +1,45 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat",
+    "gain": [
+      "Vec",
+      "n",
+      "Int"
+    ]
+  },
+  "decisions": {
+    "x": {
+      "type": [
+        "Vec",
+        "n",
+        "Nat"
+      ],
+      "domain": [
+        0,
+        1
+      ]
+    }
+  },
+  "assumptions": [],
+  "constraints": [],
+  "direction": "maximize",
+  "objective": [
+    "sum",
+    "j",
+    "n",
+    [
+      "*",
+      [
+        "at",
+        "gain",
+        "j"
+      ],
+      [
+        "at",
+        "x",
+        "j"
+      ]
+    ]
+  ]
+}

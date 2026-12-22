@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
+CURRENT = "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
+FAMILY_COST_PIN = "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
 STACK_PATHS_PIN = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
 STACK_EXECUTION_PIN = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
 PATH_EXECUTION_PIN = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
@@ -181,7 +182,7 @@ PAIRS = {
 DEVELOPMENT = {
   "tests/p7/jsp_replay.py": [
     "965d6a6da2f8d5a33233b5410ef914a1d8ed34c988a90da4a455f196783c028e",
-    "330f18a5e37f0ed8a81aafe640fa7113c8a75f6a04409a0b003910ca263f884c"
+    "82116d71299e20a3e012085c82a2654715994b5fc8f8c2d3bf19fe17122874a8"
   ],
   "tests/p7/dispatch_search.py": [
     "fa0102bd8ac57b97c1af8ed8f7cf90b11daa4e660b396eac736014b15ea34713",
@@ -197,7 +198,7 @@ DEVELOPMENT = {
   ],
   "tests/test_p7_jsp_replay.py": [
     "d8c4fb6226f06d6bc27ee8ff661e1e87c72922b7728028f064a8e3421e3e944b",
-    "81f88947d47163b79c30be1a22ac0531c940498841542c86d1d2bd2b87a67618"
+    "79a123a3973e7983eb62b430409a7ff34db4afe6b6782fc92806f2a76669d211"
   ],
   ".gitignore": [
     "55bab47c89e3d766894bc7bfbdcf537f6e802cfffd0e9a2441e145fd5bdc8a65",
@@ -209,7 +210,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "9f99e6dd5e900669b8cf16e60fc477331e67716f40bc7a35048d224332fe58b8"
+    "77a20815afffadefa654c5423031939374d3a13aa3f5e6d833dc017869c23cae"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2994,8 +2995,52 @@ FAMILY_COST_EDITS = {
 }
 
 
-def stack_paths_inventory(files):
+VECTOR_FOLD_SOURCES = {
+    "examples/analysis/scan.json": "1d8d0ed6f28ec6e2fcb8ae46d3a94c6bbb65ef5c5c2708e3e3ee54d7bad5155f",
+    "examples/analysis/select.json": "5aeff83934fec7a01008d1c7f4faaae025b0373e9d66516fac80022a31376889",
+    "examples/contracts/family_feasible.json": "bc15043966b86003ddf2de3752554187023b212d80a6767fdb04aa6e38b64643",
+    "examples/independent.json": "669d821e7f3d9689f390a5d7eb91ec09696f2f508392fb1b9d23200b8ef4e704",
+    "examples/program/obligations/scan-inputs.json": "4f84e7a6be6a41456ced38b6a81c0e853ea99f6971b8b5cba6a5420c12b07cac",
+    "examples/program/obligations/scan.json": "cc9ed418355a7ed240d56d7919d61ec819ae118c5509ece73cbbb090b62eb3f4",
+    "examples/program/obligations/select-inputs.json": "63f0c7c2093de6a95cd162f59e020811bfe4099b4faac321f50fa52114a87d70",
+    "examples/program/obligations/select.json": "25a07280e9708242e56beaab590a1aaca1eaaf61010692708b29d1dc173cbd79",
+    "examples/program/obligations/select.orp": "49b4b8089a3f1d470666b070367990a7ddf793b7e9ce97155869888c0d0bd8af",
+    "formal/ORProof/VectorFold.lean": "e914592d5e030b0dd5dbcd859fc258d004f26282086641e0643ab48f9822e5eb",
+    "formal/vector_fold.py": "a952f3db32a0da12f3e0f3a8758a6a8c82fc85389407c976fa28b2153b824b2a",
+    "tests/test_vector_fold.py": "1291c629beafae212be2e011c3fcc9a8bb14456b1ead5b3f5d184bdecf073eca"
+}
+VECTOR_FOLD_EDITS = {
+    "core/analysis/evidence.py": [
+        "b6b4e159b43293d564fb47d4f4cc21654d4ff9f24895123f74d459a4710be6ff",
+        "825c9a9f355efd2875754e63c31844c65b1d23c8bdc07b56b3de7188120ceec6"
+    ],
+    "core/analysis/spec.py": [
+        "d4e1927d90438ebb01c80fcbaa02da48c652b850811b7ae60efc5ee74936018d",
+        "7872de80632b61d818028f66584f538d77b38fa9c038f6a32cf79ec89b5eccaf"
+    ],
+    "core/program/runtime.py": [
+        "dd1c1653b7df405766ac2f2d88111d8186043774f859d38494ec28fc723442aa",
+        "b3a3461af26cb2a45fc57f459c4371f73131ad6fbdbbada8d3ff7705e15a8cf9"
+    ],
+    "frontends/family_cost.py": [
+        "97d391f1f1bccfa04126d6b3a531205d2a59248cffa0fa5184037300c25af900",
+        "e97bb4a10c16936b14d091589dcb414dcae8c3cf97c2cdc42c37144917c24411"
+    ]
+}
+
+
+def family_cost_inventory(files):
     previous = dict(files)
+    for name, expected in VECTOR_FOLD_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/vector_fold/"+name, "missing or changed vector_fold source")
+    for name, (old, current) in VECTOR_FOLD_EDITS.items():
+        require(previous.get(name) == current, "/vector_fold/"+name, "unreviewed vector_fold change")
+        previous[name] = old
+    return previous
+
+
+def stack_paths_inventory(files):
+    previous = family_cost_inventory(files)
     for name, expected in FAMILY_COST_SOURCES.items():
         require(previous.pop(name, None) == expected, "/family_cost/"+name, "missing or changed family_cost source")
     for name, (old, current) in FAMILY_COST_EDITS.items():

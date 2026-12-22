@@ -1,0 +1,25 @@
+{
+  "schema": "orproof.path-study.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/independent.json",
+      "sha256": "669d821e7f3d9689f390a5d7eb91ec09696f2f508392fb1b9d23200b8ef4e704"
+    },
+    "program": {
+      "path": "examples/program/obligations/select.orp",
+      "sha256": "49b4b8089a3f1d470666b070367990a7ddf793b7e9ce97155869888c0d0bd8af"
+    },
+    "contract": {
+      "path": "examples/contracts/family_optimal.json",
+      "sha256": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830"
+    },
+    "analysis": {
+      "path": "examples/analysis/select.json",
+      "sha256": "5aeff83934fec7a01008d1c7f4faaae025b0373e9d66516fac80022a31376889"
+    },
+    "data": {
+      "path": "examples/program/obligations/select-inputs.json",
+      "sha256": "63f0c7c2093de6a95cd162f59e020811bfe4099b4faac321f50fa52114a87d70"
+    }
+  }
+}

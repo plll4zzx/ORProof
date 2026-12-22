@@ -292,7 +292,7 @@ def _execution(program, task, instance, arrived, actions, fork, fuel, limit, tim
         result["exit"] = checked
         result["status"] = {"exit_checked": "execution_checked", "refuted": "counterexample"}.get(
             checked["status"], checked["status"])
-        if "goals" in checked:
+        if "goals" in checked and task.guarantee.kind != "feasible":
             detail = checked["goals"][task.target]
             if detail["status"] != "blocked":
                 if task.guarantee.kind == "optimal":

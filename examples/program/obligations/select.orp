@@ -1,0 +1,10 @@
+program v1
+
+algorithm Select() implements host
+  state plan = fill(n, 0)
+  state i = 0
+  state take = 0
+  while i < n invariant i <= n decreases n - i
+    choose take in range(2) where (take == 1 and 0 <= gain[i]) or (take == 0 and gain[i] <= 0) prefer take
+    update plan[i] = take, i = i + 1
+  return x = plan

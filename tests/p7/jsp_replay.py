@@ -31,8 +31,12 @@ ARCHIVE_RUNTIME = "8f26cd062808b0100cba132e6ffeb2e7f6a8d65c7a235268f74a787a304da
 
 
 def archive_sources(current):
-    """Only remove exact additions outside the archived JSP execution path."""
+    """Undo only reviewed additions or revisions outside the archived ratio path."""
     sources = dict(current["sources"])
+    for path in ("analysis/spec.py", "analysis/evidence.py", "program/runtime.py"):
+        old, new = relocation.VECTOR_FOLD_EDITS["core/"+path]
+        require(sources.get(path) == new, "/runtime/"+path, "unreviewed feasibility revision")
+        sources[path] = old
     # Reverse both splits before checking the original scopes module.
     scope = "analysis/scopes.py"
     for edits in (relocation.BELLMAN_EDITS, relocation.HISTORY_POLICIES_EDITS):
@@ -54,6 +58,7 @@ def archive_sources(current):
 
 def archive_binding(program, task, trace):
     """Re-encode a fresh run for the exact original JSP interpreter inventory."""
+    require(task.guarantee.kind == "ratio", "/runtime/target", "archived ratio tasks only")
     current = interpreter()
     compare(trace["implementation"], binding(program,task), "/implementation")
     sources = archive_sources(current)

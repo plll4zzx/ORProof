@@ -1,11 +1,11 @@
-"""Prove total all-action scalar families and compare each supplied input to the stack semantics."""
+"""Prove total all-action families and compare each supplied input to the stack semantics."""
 from checks import freeze
 from core.agent_worker import bind
-from core.math import fields, identity
+from core.math import Vector, fields, identity
 from core.program import explore, lower, replay, run
 from core.revision import require
 from core.wire import MODULE
-from formal import family_cost, kernel, stack_paths
+from formal import family_cost, kernel, stack_paths, vector_fold
 from frontends import scope_proof, task
 from frontends.program_text import parse
 
@@ -36,7 +36,9 @@ def observe(program, analysis, case):
 
 
 def prove(program, analysis, cases, raw_cases, contract):
-    g = family_cost.Generator(program, analysis)
+    vector = any(isinstance(d.kind,Vector) for d in analysis.contract.problem.decisions)
+    generator = vector_fold if vector else family_cost
+    g = generator.Generator(program, analysis)
     require(0 < len(cases) == len(raw_cases), "E_COVERAGE", "/data", "every regression input", "mismatch")
     results, trials = [], []
     for case, data in zip(cases, raw_cases):
@@ -46,20 +48,24 @@ def prove(program, analysis, cases, raw_cases, contract):
         results.append(row)
     code, names, potentials = g.generate(trials=trials)
     version = kernel.build(kernel.ROOT)
-    build = kernel.lake(kernel.ROOT, "build", "ORProof.FamilyCost", "ORProof.StackPaths", "ORProof.Expected")
+    semantics = "ORProof.VectorFold" if vector else "ORProof.FamilyCost"
+    build = kernel.lake(kernel.ROOT, "build", semantics, "ORProof.StackPaths", "ORProof.Expected")
     require(build.returncode == 0, "E_KERNEL", "/build", "compiled cost semantics", "failed")
     status, axioms, _ = kernel.audited_module(kernel.ROOT, code, names)
-    require(status == "accepted", "E_PROOF", "/family", "totality, optimality and step bound", status)
+    require(status == "accepted", "E_PROOF", "/family", "totality, contract and step bound", status)
     for row,case in zip(results,cases):
         entry = potentials[0]
-        bound = entry["constant"] + sum(entry["inputs"][k]*x for k,x in case.parameters)
+        values = dict(case.parameters)
+        bound = entry["constant"] + sum(w*values[k] for k,w in entry["inputs"].items())
         require(all(0 < r["steps"] <= bound for r in row["paths"]), "E_EVIDENCE",
                 "/steps", "positive and within proved bound", "mismatch")
         row["bound"] = bound
     return dict(module=kernel.digest(code), toolchain=version, axioms=axioms, potentials=potentials,
                 cases=results, task=analysis.id, contract=analysis.contract.id, program=program.id,
-                subject=program.bind(analysis).id, actions="all", scope="lifted_scalar_family",
-                total="proved", optimal="proved", step_bound="proved", runtime_refinement="open",
+                subject=program.bind(analysis).id, actions="all",
+                scope="lifted_vector_fold" if vector else "lifted_scalar_family",
+                total="proved", feasible="proved", step_bound="proved", runtime_refinement="open",
+                optimal="proved" if analysis.guarantee.kind=="optimal" else "unclaimed",
                 translation="trusted_typed_cfg_and_lifting", bit_complexity="open")
 
 
@@ -96,6 +102,7 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
 def summarize(result):
     proof = result["proof"]
     return dict(scope=proof["scope"], entry=proof["potentials"][0],
+                feasible=proof["feasible"], optimal=proof["optimal"],
                 paths=[len(r["paths"]) for r in proof["cases"]],
                 observed=[max(p["steps"] for p in r["paths"]) for r in proof["cases"]],
                 bounds=[r["bound"] for r in proof["cases"]], runtime_refinement="open")

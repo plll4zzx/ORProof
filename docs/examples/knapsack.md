@@ -143,6 +143,8 @@ foreach ($name in @("pack-table", "pack-scan")) {
 
 [扫描定理](../../formal/ORProof/Scan.lean)证明每次到达循环头时，已处理的前缀取值为 0 或 1，后缀全零，累计重量正好等于前缀重量且不超过容量。循环每次前进一件。该证明允许零重量和负收益，没有给出近似比。扫描程序的原文解析仍由 Python 负责。详见[执行证明范围](../language/proofs.md#14-执行事件与求解保证)。
 
+若只要求任意长度输入都返回可行解，可以给同一源程序绑定[可行性任务](../../examples/program/obligations/scan.json)。[单次扫描证明](../guides/commands.md#2654-核验任意长度向量的单次扫描)从累计重量不变量出发，核对当前物品的决策与重量增量。每项最多 4 步，初始化、最后一次循环判断、断言和返回共 6 步。上表的五项输入选中三项，实际为 $6+3\times5+3=24$ 步，低于 26 步的上界。原最优性合同的反例继续保留。
+
 ## 9. 删去最优动作之后
 
 [两件物品](../../examples/tasks/pick-items.json)都重 1，价值分别为 1 和 2，容量为 1。[原程序](../../examples/program/pack_pick.orp)优先选择价值高的物品。[固定选择器](../../examples/tasks/pick-fixed.json)返回价值 2。[改为检查所有合法动作](../../examples/tasks/pick-all.json)后，第一件物品也是合法选择，价值只有 1。默认执行成功无法证明所有路径都最优。

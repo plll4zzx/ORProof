@@ -25,7 +25,13 @@ class ReportInput(TestCase):
         self.assertEqual(jsp.identity("python-interpreter.v1", manifest), jsp.ARCHIVE_RUNTIME)
         self.assertNotEqual(jsp.identity("python-interpreter.v1", dict(manifest, version="different")),
                             jsp.ARCHIVE_RUNTIME)
-        for path in sorted(additions):
+        revised = {"analysis/spec.py", "analysis/evidence.py", "program/runtime.py"}
+        for path in revised:
+            old, new = jsp.relocation.VECTOR_FOLD_EDITS["core/"+path]
+            self.assertEqual((sources[path],current["sources"][path]), (old,new))
+            with self.assertRaisesRegex(Mismatch, path):
+                jsp.archive_sources(dict(current, sources={**current["sources"], path:old}))
+        for path in sorted(additions | revised):
             for new in (None, "0"*64):
                 altered = dict(current["sources"])
                 del altered[path]

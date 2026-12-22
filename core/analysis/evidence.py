@@ -49,7 +49,9 @@ def compare(task, instance, *, limit=100000):
     if count == 0:
         return Comparison(*scope, None, None, (), total, 0, "empty", "no_feasible_decision")
     base, reason = optimum, ""
-    if g.kind == "nonworse":
+    if g.kind == "feasible":
+        base = None
+    elif g.kind == "nonworse":
         base = instance.evaluate(dict(dict(g.baselines)[instance.id])).objective
     elif g.bound is not None:
         base = g.bound.evaluate(dict(instance.parameters))
@@ -69,6 +71,8 @@ def assess_point(task, instance, point, *, limit=100000):
                   objective=canonical(row.objective), execution="open", status=comparison.status)
     if not row.feasible:
         return dict(report, status="infeasible_decision")
+    if task.guarantee.kind == "feasible":
+        return dict(report, status="satisfied")
     if comparison.status != "instance_checked":
         return report
     delta = violation(task.guarantee, row.direction, row.objective, comparison.benchmark)
