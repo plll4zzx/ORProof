@@ -1,0 +1,48 @@
+{
+  "schema": "orproof.dev.miplib.files.v1",
+  "selection_commit": "5ec3c6f",
+  "entries": [
+    {
+      "filename": "glass-sc.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/glass-sc.mps.gz",
+      "gzip_sha256": "2660c530ab32975e55c881d33208098eb0c4b281c6c3d50b029c7fd5a242019c",
+      "mps_sha256": "51183ff96e9d8ac965eb782e9cb77d0734ed1b716261e75f329b2b1a465caa6d",
+      "size": 3462052
+    },
+    {
+      "filename": "cod105.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/cod105.mps.gz",
+      "gzip_sha256": "f0007f47d356d70d1843e371ac75c7dbfdef4a2947785d47059e61821097e15a",
+      "mps_sha256": "243f5816b0d494edca2e0d77b90fd0b119697a89cd116d172cfe773bfd7b2a5d",
+      "size": 2913441
+    },
+    {
+      "filename": "gen-ip054.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/gen-ip054.mps.gz",
+      "gzip_sha256": "b5089ebc97c43bd583fcadf30955b8800861044d632d747c0b7ac73f19b9e6f3",
+      "mps_sha256": "8b71b70a6f92ea9bde78b375f4366e7cc021cfb517df87130775f8b8bdf47333",
+      "size": 29589
+    },
+    {
+      "filename": "gen-ip002.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/gen-ip002.mps.gz",
+      "gzip_sha256": "cb37e723fa2187947981215bf9c8ba40d452984d7b9be3467e9f9d18f0343f78",
+      "mps_sha256": "30ed071e531beea561b330dd8e590eb641a5ec6d4e3f41a8d54735ce27db01b6",
+      "size": 48940
+    },
+    {
+      "filename": "markshare_4_0.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/markshare_4_0.mps.gz",
+      "gzip_sha256": "1a1feb04f5637db9f69be53bd6224fcd9fe5b8d750870d9b2002b535d25f4353",
+      "mps_sha256": "a05d1c8c1a1e0646ea31965fd5e05af7a41801db3cb1820b2ab4cd95c7bc32db",
+      "size": 5377
+    },
+    {
+      "filename": "neos5.mps.gz",
+      "url": "https://miplib.zib.de/WebData/instances/neos5.mps.gz",
+      "gzip_sha256": "2888e9aeb10a4cf16d3b9ad221302fd3de815ce1454b31e660ebd060589c1072",
+      "mps_sha256": "6004edda3e48c0d2e6b109e88c059bd874875535fa420cd486461e68a7375870",
+      "size": 69767
+    }
+  ]
+}
