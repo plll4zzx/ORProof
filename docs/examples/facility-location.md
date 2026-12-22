@@ -62,3 +62,61 @@ done
 分别保存两次 `run` 的摘要，按[重放命令](../guides/commands.md#26513-核验近似保证)替换文件名、证明包和各自的摘要。检查 `typed_family` 和 `failed_declarations`。进程正常退出只表示完成了记录。
 
 **拒绝路径。** [修改版](../../examples/p7/location/capped.orp)把上限 7 改成 6。两版在客户位于 1 和 7 时仍返回同一站点，实例证明均通过。质量命题正文保持不变，程序身份和证明义务编号变化。修改版的 `sourceRatio` 无法证明返回点与投影相同。当 $a=b=7$ 时，原程序的最远距离为零，修改版为 1，违背所有有限倍数的乘性保证。这里检验已知公开问题的接入，不计入独立未见题。
+
+### 4.1 直接证明原契约为假
+
+未能证明 `typedGoal` 时，还需检查程序有错还是证明不完整。对修改版，两个客户重合在可选位置 $a$ 时，比较站点 $y=a$ 的费用为零，因此满足契约的报告必须返回 $a$。在 $a=7$ 处重建修改版的实际指令，Lean 化简得到返回值 6。两条结论矛盾，故可直接证明 `¬ sourceGoal`。
+
+把下面的 Lean 片段保存为 `$dir/Negation.lean`。证明只使用预览中给出的原始契约、按定型键解码的程序和栈语义，无需运行候选证明包。
+
+```lean
+namespace ORProof.FamilyTask
+open StackMachine
+
+/-- At two coincident customers inside the interval, every accepted
+    report must place the facility exactly at their coordinate. -/
+theorem fixedPoint (h : typedGoal) (a : Int) (ha : 0 ≤ a ∧ a ≤ 7)
+    (r : Report) (ok : check ⟨[[a],[a]], submitted.procs⟩ r = true) :
+    r.answer = [[a]] := by
+  obtain ⟨s,_,⟨x,answer,_,quality⟩,unique⟩ := h a a
+  have tight := (quality a ha).2
+  have eq : x = a := by omega
+  rw [← unique r ok, answer, eq]
+
+theorem refuted : ¬ sourceGoal := by
+  rw [aligned]
+  intro h
+  let m : Program := ⟨[[7],[7]],submitted.procs⟩
+  have actual : ∃ s e t, start m = some s ∧ step m s = some (e,t) ∧
+      t.stack = [] ∧ t.answer = some [[6]] := by
+    exact ⟨_,_,_,rfl,rfl,rfl,rfl⟩
+  obtain ⟨s,e,t,initial,edge,done,ans⟩ := actual
+  let r : Report := ⟨[e],[[6]],t.account⟩
+  have cert : Certified m r := ⟨s,t,initial,.cons edge (.nil _),done,ans,rfl⟩
+  have eq := fixedPoint h 7 (by decide) r ((StackMachine.exact m r).mpr cert)
+  exact (by decide : ([[6]] : List Cell) ≠ [[7]]) eq
+
+end ORProof.FamilyTask
+run_cmd ORProof.audit `ORProof.FamilyTask.fixedPoint
+run_cmd ORProof.audit `ORProof.FamilyTask.refuted
+```
+
+沿用第 4 节的预览路径，在仓库根目录运行。
+
+```sh
+python -B - "$dir" <<'PYTHON'
+import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+proof = (d / "Negation.lean").read_text(encoding="utf8")
+for name, output in (("capped-task", "Refute"), ("task", "Control")):
+    goal = json.loads((d / (name + "-goal.json")).read_bytes())
+    (d / (output + ".lean")).write_text(goal["source"] + "\n" + proof, encoding="utf8")
+PYTHON
+(cd formal && lake env lean "../$dir/Refute.lean")
+```
+
+检查 `fixedPoint` 和 `refuted` 两条声明的公理记录。再单独执行下列命令。正确程序在坐标 7 返回 7，无法证明返回 6，预期非零退出。该反证独立于程序族报告。保留修改版的原始 `open` 记录。
+
+```sh
+(cd formal && lake env lean "../$dir/Control.lean")
+```
