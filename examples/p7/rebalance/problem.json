@@ -1,0 +1,56 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "n": "Nat",
+    "stockHub": "Nat",
+    "targetHub": "Nat",
+    "stock": ["Vec", "n", "Nat"],
+    "target": ["Vec", "n", "Nat"],
+    "price": "Rat",
+    "fee": "Rat"
+  },
+  "decisions": {
+    "buy": {"type": "Nat", "domain": [0, 2]},
+    "ship": {"type": ["Vec", "n", "Int"], "domain": [-2, 2]}
+  },
+  "assumptions": [["<=", 0, "fee"], ["<=", 0, "price"]],
+  "constraints": [
+    ["<=", 0, ["-", ["+", "stockHub", "buy"], ["sum", "i", "n", ["at", "ship", "i"]]]],
+    ["==", ["sum", "i", "n", ["min", 0, ["+", ["at", "stock", "i"], ["at", "ship", "i"]]]], 0]
+  ],
+  "objective": [
+    "+",
+    [
+      "+",
+      [
+        "+",
+        [
+          "*",
+          [
+            "-",
+            ["-", ["+", "stockHub", "buy"], ["sum", "i", "n", ["at", "ship", "i"]]],
+            "targetHub"
+          ],
+          [
+            "-",
+            ["-", ["+", "stockHub", "buy"], ["sum", "i", "n", ["at", "ship", "i"]]],
+            "targetHub"
+          ]
+        ],
+        [
+          "sum",
+          "i",
+          "n",
+          [
+            "*",
+            ["-", ["+", ["at", "stock", "i"], ["at", "ship", "i"]], ["at", "target", "i"]],
+            ["-", ["+", ["at", "stock", "i"], ["at", "ship", "i"]], ["at", "target", "i"]]
+          ]
+        ]
+      ],
+      ["*", "buy", "price"]
+    ],
+    ["*", "fee", ["sum", "i", "n", ["max", ["at", "ship", "i"], ["-", 0, ["at", "ship", "i"]]]]]
+  ],
+  "direction": "minimize"
+}

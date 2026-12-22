@@ -1,0 +1,9 @@
+{
+  "n": 2,
+  "stockHub": 4,
+  "targetHub": 1,
+  "stock": [0, 1],
+  "target": [2, 2],
+  "price": {"rat": [1, 2]},
+  "fee": {"rat": [1, 4]}
+}

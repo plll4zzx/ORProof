@@ -1,0 +1,55 @@
+{
+  "schema": "orproof.neighborhood-edits.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/rebalance/problem.json",
+      "sha256": "b0abe50a0d6933d8f06017850a9ab76babd2ec17cea460c2b2ba2155131976e4"
+    },
+    "instance": {
+      "path": "examples/p7/rebalance/instance.json",
+      "sha256": "d901d72770356c99333746c22994166ef99b2f271d93e5299a033748a8a72e6b"
+    },
+    "start": {
+      "path": "examples/p7/rebalance/start.json",
+      "sha256": "b4e00a27e1821ee9f0c1eac142a33d541bef9673a89050c02ffbd388d7bcb6b5"
+    }
+  },
+  "budget": 8,
+  "edits": [
+    {
+      "order": [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, -2],
+        [1, -1],
+        [1, 0],
+        [1, 1],
+        [1, 2],
+        [2, -2],
+        [2, -1],
+        [2, 0],
+        [2, 1],
+        [2, 2]
+      ],
+      "budget": 65
+    },
+    {
+      "order": [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, -2],
+        [1, -1],
+        [1, 0],
+        [1, 1],
+        [2, -2],
+        [2, -1],
+        [2, 0],
+        [2, 1],
+        [2, 2]
+      ],
+      "budget": 60
+    }
+  ]
+}
