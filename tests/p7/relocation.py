@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
+CURRENT = "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
+STACK_EXECUTION_PIN = "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
 PATH_EXECUTION_PIN = "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
 OBSERVATION_TIMING_PIN = "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
 BENDERS_PIN = "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
@@ -207,7 +208,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "299b0680762c98f0f1f32dc2e659ff4bfa4be32fa64f26051a284846c8557fd4"
+    "f99ab522d1df25e5add42241124b87cb7b3d6dfe0a01cab3a89d445a54be09cf"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -2947,8 +2948,41 @@ STACK_EXECUTION_SOURCES = {
 STACK_EXECUTION_EDITS = {}
 
 
-def path_execution_inventory(files):
+STACK_PATHS_SOURCES = {
+    "examples/program/batches.orp": "bc961f5483b1ee28b15e5b5b2ba3d2043ef0458baede3cc7f3335071d2e727d3",
+    "examples/tasks/schedule-batches.json": "d3371862e7b2cdb48a808a70d0e9bb9379b5586bdeb7663cdad69ebe1a07cac1",
+    "formal/ORProof/StackPaths.lean": "fd3d43818708dbcb00764d4afde2d2525a872fdf161226301599a4cd544a9593",
+    "formal/stack_paths.py": "f390a6ffb18b6c4dacfee934488f44f84dfafad2deddfde79691e6d125077687",
+    "tests/test_stack_paths.py": "eaaf86a5424054aac66064ae92a5f72672c542c46ece85c526536f536c805114"
+}
+STACK_PATHS_EDITS = {
+    "formal/ORProof/StackDecode.lean": [
+        "23bc143148ba56dda3090ca91a33d269079ba2e59ad143112632be9a6f095fb0",
+        "9de555b9a729ad697bba3e77ab40e5efb79a1f110e9471c6308191d3de4c7ccc"
+    ],
+    "formal/ORProof/StackMachine.lean": [
+        "7e04a27f80a43706dffa3ab2030e1d6a42790e57ab6704c7dc3b484432db915f",
+        "ed7ad23afc6098153539c5b164dd773098aa5c6b2c6d3e455ee8b9238498b431"
+    ],
+    "frontends/stack_machine.py": [
+        "f1e5d017aec62f67969168e8f5a14815cc42520ba1e39c30bbf06fa0f74f03a3",
+        "215c75aaa63e924a46149bdc98b8dece769b1fa12738ce55a2de9e4f93c97364"
+    ]
+}
+
+
+def stack_execution_inventory(files):
     previous = dict(files)
+    for name, expected in STACK_PATHS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/stack_paths/"+name, "missing or changed stack_paths source")
+    for name, (old, current) in STACK_PATHS_EDITS.items():
+        require(previous.get(name) == current, "/stack_paths/"+name, "unreviewed stack_paths change")
+        previous[name] = old
+    return previous
+
+
+def path_execution_inventory(files):
+    previous = stack_execution_inventory(files)
     for name, expected in STACK_EXECUTION_SOURCES.items():
         require(previous.pop(name, None) == expected, "/stack_execution/"+name, "missing or changed stack_execution source")
     for name, (old, current) in STACK_EXECUTION_EDITS.items():

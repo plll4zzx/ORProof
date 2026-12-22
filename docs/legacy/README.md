@@ -1439,7 +1439,7 @@ for name, text in [("fallback", fallback), ("mixed", mixed)]:
 
 ## 140. 核验调用栈与嵌套循环
 
-[调用栈执行清单](../../checks/p7.lock.json)保护 1012 项。相对[单循环执行清单](../../tests/p7/p7-path-execution.lock.json)新增[定型程序解码](../../formal/ORProof/StackDecode.lean)、[调用栈语义和唯一性证明](../../formal/ORProof/StackMachine.lean)、[证明生成](../../formal/stack_machine.py)、[任务核验](../../frontends/stack_machine.py)和[回归](../../tests/test_stack_machine.py)。迁移测试按路径和摘要排除这五项，恢复 1,007 项旧清单并逐项核对历史版本。
+[调用栈执行清单](../../tests/p7/p7-stack-execution.lock.json)保护 1012 项。相对[单循环执行清单](../../tests/p7/p7-path-execution.lock.json)新增[定型程序解码](../../formal/ORProof/StackDecode.lean)、[调用栈语义和唯一性证明](../../formal/ORProof/StackMachine.lean)、[证明生成](../../formal/stack_machine.py)、[任务核验](../../frontends/stack_machine.py)和[回归](../../tests/test_stack_machine.py)。迁移测试按路径和摘要排除这五项，恢复 1,007 项旧清单并逐项核对历史版本。
 
 ```powershell
 python -B -m checks.freeze --expect eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2
@@ -1479,3 +1479,28 @@ python -B -m unittest tests.test_p7_jsp_replay.ReportInput.test_exact_archive_in
 ```
 
 按[跨环境对照命令](../guides/commands.md#235-公开作业车间基准与跨问题方法迁移)复算 52 次调度执行、选型和 B03 的两条执行。主报告摘要为 `a2b9c1e4110ad362b2fea1af55361211329e557ca2980170ce892aee9a927c50`，修复报告摘要为 `e39ad13c77a1a2229b71e489826cda6418e63a0c1e04d94ef27dd7a10e169bb5`。完整源码标识为 `dbf3091c1d076fa7f515aa7cb868d7073ac27a572cc7a54c0cffad7a16a332b8`，本机对照标识为 `242692b353926c6e76c194cc5d06dcb632817c8e09cbcb06cb01778371a2e4ec`。另起进程重放一致。两边的执行身份分别保留，不授予原环境重放结论。
+
+## 141. 核验含选择的完整执行树
+
+[分支执行树清单](../../checks/p7.lock.json)保护 1017 项。相对[调用栈执行清单](../../tests/p7/p7-stack-execution.lock.json)新增[分支执行关系与覆盖定理](../../formal/ORProof/StackPaths.lean)、[证明生成器](../../formal/stack_paths.py)、[分批派工程序](../../examples/program/batches.orp)、[任务](../../examples/tasks/schedule-batches.json)和[反例测试](../../tests/test_stack_paths.py)。修订[公共计费](../../formal/ORProof/StackMachine.lean)、[控制流解码](../../formal/ORProof/StackDecode.lean)和[任务入口](../../frontends/stack_machine.py)。[迁移测试](../../tests/test_p7_relocation.py)逐项核对五项新增和三项修改，复原上一版 1,012 项清单。
+
+```powershell
+python -B -m checks.freeze --expect f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c
+python -B -m unittest tests.test_stack_paths tests.test_stack_machine tests.test_program tests.test_loop_frames tests.test_run_correspondence tests.test_local_proofs tests.test_path_execution tests.test_knapsack_proof tests.test_task_cost tests.test_audit tests.test_m1 tests.test_m2 tests.test_p7_relocation tests.test_traceability checks.test_frozen_terms
+```
+
+本版 114 项定向回归通过。并行测试期间，首次启动 `pack-scan` 在 `/baseline` 收到 `E_EVIDENCE`，未生成报告。复核时受保护文件未变，旧清单与上一提交逐字节一致。[评分依赖测试](../../tests/test_local_proofs.py)会在仓库根目录临时写入固定动作合同。复现时等回归退出再生成报告，保持完整清单检查开启。以下扫描报告来自单独重跑。五份成功报告均在独立进程中按首次输出的摘要重放一致。
+
+Table 141-1. 执行树报告。两版任务按修改前后顺序列出首选路径下标。分别使用 `schedule-changes.json` 和 `pick-delete.json`，其余任务不提供修订。
+
+| 任务 | 每版路径数 | 首选下标 | 最大步数 | 报告摘要 |
+| --- | --- | --- | --- | --- |
+| `schedule` | 4 | 0、3 | 28 | `c58987a21cbf33dbf0850da5619304cbe96cacdccf566feb64c8b9d68b0731f2` |
+| `schedule-batches` | 4 | 0 | 25 | `e5844336bb5bce270708019ecc2f241d98d38d852701515c40d0ab5a3daaa32c` |
+| `pick-all` | 2 | 1 | 7 | `2c08f5b272e05c3eefd8085ced37f63a25f9e7e8373f36532ce04d7720818952` |
+| `pick-fixed` | 1 | 0、0 | 7 | `359e605378756cc8fb98fc8fc492ee1f0edf17edf3d97c6678cde0a0939bea1d` |
+| `pack-scan` | 1 | 0 | 24 | `54b3451b5c6af39a02d49955f6351828eb46725fe0f6e911a6b7e2947b964a55` |
+
+另查六个拒绝用例。旧清单、删光动作且没有回退、跨合同修订、跨合同报告、删去非首选路径再重算摘要和旧格式报告均遭拒绝。已有报告未被覆盖。直接提交给 Lean 的[反例](../../tests/test_stack_paths.py)另覆盖伪造合法动作、替换首选、删去断言失败的后继、重复路径、错误出口或成本、虚报最大步数和伪造回退。
+
+对分批派工独立枚举长度 $n=0,\ldots,4$、每项时长取 0、1、2 的 121 个序列。逐一列出全部二元方案，只保留每次都选取当前最低负载机器的方案。设批数 $b=\lceil n/2\rceil$，派工前两台机器均有正负载的次数为 $f$。每个方案应有 $6+3b+3n+4f$ 步，写入 $4+5n+b+f$ 次。对照共 511 条解释器路径及各输入的默认执行。该穷举检查宿主实现，Lean 的分批派工回执只覆盖任务给出的三项输入。

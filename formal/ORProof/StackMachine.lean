@@ -35,6 +35,7 @@ structure Update where
   deriving Lean.ToExpr
 
 inductive Instr where
+  | choose (slot : Nat) (size test score : Term) (fallback : Bool)
   | init (slot : Nat) (vector : Bool) (size : Option Term) (value : Term)
   | update (writes : List Update)
   | branch (test : Term)
@@ -256,6 +257,7 @@ def perform (p : Program) (s : State) (f : Frame) (rest : List Frame)
     (proc : Proc) (b : Block) : Eval State := do
   let next := {f with pc := b.next}
   match b.instr with
+  | .choose .. => failure -- Branching requires the explicit action contract in StackPaths.
   | .init i vec size rhs =>
     let xs ← match size with
       | none => cell p f rhs
@@ -332,22 +334,26 @@ def start (p : Program) : Option State := do
   let calls := (List.replicate p.procs.length 0).set 0 1
   return {stack := [f], account := {calls}}
 
+def charge (t : State) (w : Work) : Option State := do
+  let depth := w.event.depth
+  let old ← t.account.phases[t.phase]?
+  let phases := t.account.phases.set t.phase (old.plus w.counts)
+  let loops := if w.event.rank.isSome && w.event.taken == some true then
+    tick (w.event.proc,w.event.pc,0) 1 t.account.loops else t.account.loops
+  let sites := if w.counts.indexed == 0 then t.account.sites else
+    tick (w.event.proc,w.event.pc,t.phase) w.counts.indexed t.account.sites
+  let account := {t.account with
+    phases, loops, sites, total := t.account.total.plus w.counts
+    peakFrames := max depth t.account.peakFrames, peakCells := max t.cells t.account.peakCells}
+  return {t with account}
+
 def step (p : Program) (s : State) : Option (Event × State) := do
   let f :: rest := s.stack | none
   let proc ← p.procs[f.proc]?
   let b ← proc.blocks[f.pc]?
   let depth := s.stack.length
   let (t,w) ← perform p s f rest proc b {event := {proc := f.proc,pc := f.pc,depth}}
-  let old ← t.account.phases[t.phase]?
-  let phases := t.account.phases.set t.phase (old.plus w.counts)
-  let loops := if w.event.rank.isSome && w.event.taken == some true then
-    tick (f.proc,f.pc,0) 1 t.account.loops else t.account.loops
-  let sites := if w.counts.indexed == 0 then t.account.sites else
-    tick (f.proc,f.pc,t.phase) w.counts.indexed t.account.sites
-  let account := {t.account with
-    phases, loops, sites, total := t.account.total.plus w.counts
-    peakFrames := max depth t.account.peakFrames, peakCells := max t.cells t.account.peakCells}
-  return (w.event,{t with account})
+  return (w.event, ← charge t w)
 
 structure Report where
   events : List Event

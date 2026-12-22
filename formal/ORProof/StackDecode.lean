@@ -67,6 +67,8 @@ def readBlock (params names : List String) (main : Bool) (row : Json) : Decode B
   let args ← items raw
   let op ← tag.getStr?
   let instr : Instr ← match op,args with
+    | "choose", [i,n,test,score,fallback] => do
+      pure (.choose (← slot i) (← t n) (← t test) (← t score) (← fallback.getBool?))
     | "phase", [a] => do
       let phases := ["preprocess","train","query","compute","postprocess","verify"]
       pure (.phase (← position phases a))

@@ -1,24 +1,33 @@
-"""Recheck deterministic nested loops, calls and charges from each typed revision."""
+"""Recheck complete paths, nested loops, calls and charges from each typed revision."""
 from checks import freeze
 from core.math import fields, identity
 from core.revision import require
 from core.wire import MODULE
-from formal import changes, kernel, stack_machine
+from formal import changes, kernel, stack_machine, stack_paths
 from frontends import scope_proof, task
 
-SCHEMA = "orproof.stack-study.v1"
+SCHEMA = "orproof.stack-study.v2"
 
 
-def inspect(current, data, engine, compare_cold):
+def inspect(current, docs, engine, compare_cold):
     require(not current.projection and not current.analysis.computation.oracles, "E_CAPABILITY",
             "/task", "direct local program", "transform or external operation")
-    stack_machine.Encode(current).model()
-    row, effort = engine.observe(current, paths=1)
-    require(row["coverage"] == "complete" and len(row["paths"]) == 1 and row["selected"] == 0,
-            "E_COVERAGE", "/paths", "one complete deterministic execution", row["verdict"])
+    data = docs["instance"]
+    branching = any(b.op == "choose" for p in current.revision.program.procedures for b in p.blocks)
+    backend = stack_paths if branching else stack_machine
+    backend.Encode(current).model()
+    limit = stack_paths.MAX_PATHS if branching else 1
+    row, effort = engine.observe(current, paths=limit)
+    require(row["coverage"] == "complete", "E_COVERAGE", "/paths",
+            "every path returned a decision", row["verdict"])
     if compare_cold:
-        fresh, _ = changes.Study(cold=True).observe(current, paths=1)
+        fresh, _ = changes.Study(cold=True).observe(current, paths=limit)
         require(changes.same(fresh, row), "E_EVIDENCE", "/cold", "same complete revision", "different")
+    if branching:
+        proof = stack_paths.certify(current, data, docs["contract"], row)
+        return dict(review=row, work=effort, execution_proof=proof)
+    require(len(row["paths"]) == 1 and row["selected"] == 0, "E_COVERAGE", "/paths",
+            "one deterministic execution", row["verdict"])
     leaf = changes.choice(row)
     decision = leaf["proof"]
     require(decision and decision["revision"] == current.id and decision["scope"] == "instance_decision"
@@ -45,11 +54,11 @@ def review(raw, submitted, baseline, *, saved=None, expected=None):
     task.check_changes(edits)
     current = task.compile_task(None, manifest, documents=docs)
     engine = changes.Study(cold=not edits)
-    rows = [inspect(current, docs["instance"], engine, bool(edits))]
+    rows = [inspect(current, docs, engine, bool(edits))]
     deltas = []
     for edit in edits:
         current = current.revise(edit)
-        row = inspect(current, docs["instance"], engine, True)
+        row = inspect(current, docs, engine, True)
         deltas.append(changes.compare(rows[-1]["review"], row["review"]))
         rows.append(row)
     scope_proof.check_baseline(freeze.verify, baseline)
@@ -67,7 +76,11 @@ def summarize(result):
     for r in result["revisions"]:
         leaf = changes.choice(r["review"])
         decision, execution = leaf["proof"], leaf["execution"]
-        rows.append(dict(exit=decision["status"], objective=decision["objective"], optimum=decision["optimum"],
+        review = r["review"]
+        rows.append(dict(exit=review["verdict"], selected_exit=decision["status"],
+                         actions=review["actions"], paths=len(review["paths"]), selected=review["selected"],
+                         max_steps=r["execution_proof"].get("max_steps", execution["counts"]["steps"]),
+                         objective=decision["objective"], optimum=decision["optimum"],
                          calls=execution["cost"]["calls"], peak_frames=execution["cost"]["peak_frames"],
                          counts=execution["counts"]))
     return dict(execution="verified_typed_instance", revisions=rows, runtime_refinement="open")
