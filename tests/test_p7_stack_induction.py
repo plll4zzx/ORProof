@@ -29,6 +29,11 @@ def execute(current, rates):
 
 
 class StackInduction(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        kernel.build(kernel.ROOT)
+        kernel.lake(kernel.ROOT, "build", *graph.MODULES).check_returncode()
+
     def test_equivalent_and_shortened_guards(self):
         rows = []
         for name in GUARDS:
