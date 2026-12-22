@@ -2574,7 +2574,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#161-核对搜索源文与原决策契约)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#162-分别恢复答案与核对替换成本)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
@@ -2588,9 +2588,21 @@ python -B -m unittest tests.test_exact_comparison
 
 [示例结果](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)的 `optimum` 为 15，`steps` 依次为 360、370，`transitions` 为 49。检查 `proof.axioms` 中的 `host_searchRaw`、`host_sourcePair`、`host_decisionMeaning`、`host_dataLink` 和 `host_sourceResult`。分别核对完整指令、两份程序的全输入定理、原问题语义、实例数据和两份运行见证。单份表格轨迹最多 512 个事件，队列轨迹最多 4096 步、1024 次区域操作。超过入口预算会拒绝本次报告。
 
+检查 `$result.replacement`。示例的 `obligations` 应有 49 项退出、63 项新增、0 项保留。两边的 `rechecked` 为 21、26，`reused` 均为 0。要核对失败批次及恢复依据，用下列命令打开同一份报告。
+
+```powershell
+$change = (Get-Content $report -Raw -Encoding utf8 | ConvertFrom-Json).replacement
+$change.before.verification.modules | Select-Object module,status
+$change.after.verification.modules | Select-Object module,status
+$change.joint.recovery.roots.searchRecovery
+$change.joint.recovery.roots.tableRecovery
+```
+
+重放时关闭局部缓存。删掉失败批次后，即使重新计算报告摘要，也无法通过完整重建。参见[核验成本解释](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)。
+
 #### 2.65.9 核对表格程序的执行成本
 
-运行上节命令后，检查 `$result.table_work`。报告 `orproof.exact-comparison.v3` 中对应字段是 `table.work`。旧版报告仍绑定上版清单，重建时使用新路径。
+运行上节命令后，检查 `$result.table_work`。报告 `orproof.exact-comparison.v4` 中对应字段是 `table.work`。旧版报告仍绑定上版清单，重建时使用新路径。
 
 ```powershell
 $result.table_work

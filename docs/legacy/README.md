@@ -1899,3 +1899,20 @@ python -B -m unittest tests.test_p7_relocation tests.test_backend_gate tests.tes
 ```
 
 按[联合核验](../guides/commands.md#2658-对照两种精确算法)在新路径生成 v3 报告。v2 原报告仍由原版本重放。新版本从两份原程序、共同问题、实例与契约重建证明。即使重算摘要，也拒绝将旧模式报告冒充新版。各次运行见[同版记录](../development-status.md#15-m2-同版运行记录)。
+
+## 162. 分别恢复答案与核对替换成本
+
+[上版清单](../../tests/p7/p7-queue-source.lock.json)与[本版清单](../../checks/p7.lock.json)各保护 1095 项。[迁移表](../../tests/p7/relocation.py)逐项核对七份改动。两处开发测试更新清单标识，并登记无权覆盖入口的变更摘要。保留前版清单及历史拒绝用例。
+
+- [Lean 数学证明](../../formal/ORProof/Selection.lean)从搜索轨迹恢复最优点，并证明按给定长度重新读取向量保持最优性。
+- [联合证明生成](../../formal/selection.py)为两份执行分别构造原契约证明。[依赖读取](../../formal/family_graph.py)复用程序族的声明检查，保留命题和依赖核对。
+- [修订比较](../../formal/changes.py)复用义务及局部证明差异检查。[联合入口](../../frontends/exact_comparison.py)将编译、执行、局部核验与恢复声明写入同一个报告。[场景登记](../../checks/m2_ledger.json)在原有结果之上核对义务、重验、复用和恢复结论。
+- [拒绝测试](../../tests/test_exact_comparison.py)覆盖错误剪枝、同值换点、借用对方证明、失败批次、跨任务冒用和旧版报告。[迁移测试](../../tests/test_p7_relocation.py)核对按摘要还原上版清单及新旧版本隔离。
+
+```sh
+export ORPROOF_BASELINE=45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_m2 tests.test_m2_ledger tests.test_family_graph tests.test_exact_comparison
+```
+
+按[命令指南](../guides/commands.md#2658-对照两种精确算法)另存 v4 报告及其摘要。重放 v3 报告时使用上版代码和清单。成本口径见[背包示例](../examples/knapsack.md#13-两种精确算法怎样核对同一个最优值)。
