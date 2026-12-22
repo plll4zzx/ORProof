@@ -1,0 +1,54 @@
+[
+  {
+    "schema": "orproof.revise.v1",
+    "task": "c5124e855bc16358bab8a4d7024bcdf8fa8c6eb22219e0187f53ae5cbe35ca06",
+    "base": "709ed572384e8c784349396574c8f32c50fef87a1a4e8c0d755b1f82133554a8",
+    "edits": [
+      {
+        "op": "fill",
+        "node": "guard",
+        "expression": [
+          "and",
+          [
+            "==",
+            [
+              "+",
+              [
+                "at",
+                "selected",
+                [
+                  "at",
+                  "left",
+                  "edge"
+                ]
+              ],
+              [
+                "at",
+                "selected",
+                [
+                  "at",
+                  "right",
+                  "edge"
+                ]
+              ]
+            ],
+            0
+          ],
+          [
+            "or",
+            [
+              "==",
+              "edge",
+              0
+            ],
+            [
+              "<",
+              1,
+              "edge"
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+]

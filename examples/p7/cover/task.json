@@ -1,0 +1,72 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/cover/model.json",
+      "sha256": "0c6f180a08cc6d8e56b5355038284e0d747a40f991030ba288f1c0a218f5b610"
+    },
+    "instance": {
+      "path": "examples/p7/cover/path.json",
+      "sha256": "60df09fa6321c8046d1661680ba27b3cbafddd8bf963abdc80f12801a04d829f"
+    },
+    "contract": {
+      "path": "examples/p7/cover/twice.json",
+      "sha256": "5088c5bbafdf6612458add482a2c9b68dd2c26b0bf1765ce20bb5f3200f7b3b9"
+    },
+    "analysis": {
+      "path": "examples/p7/cover/offline.json",
+      "sha256": "28ca06bf4d8d6a47386303ca70392fef560fd5c62c796b423d9fb22184b9256d"
+    },
+    "program": {
+      "path": "examples/p7/cover/matching.orp",
+      "sha256": "d389c64ec257cd47d9ee8e1a47d238d1de2c20b119fcb6d0d51c3571cb0c662e"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "m": "count",
+      "n": "count",
+      "left": "count",
+      "right": "count"
+    },
+    "decisions": {
+      "x": "count"
+    },
+    "objective": "count"
+  },
+  "editable": [
+    {
+      "name": "guard",
+      "kind": "guard",
+      "path": "/body/2/4/0/3",
+      "reads": [
+        "m",
+        "left",
+        "right",
+        "selected",
+        "edge"
+      ],
+      "operations": [],
+      "limit": 1
+    },
+    {
+      "name": "score",
+      "kind": "expression",
+      "path": "/body/2/4/0/4",
+      "reads": [
+        "m",
+        "left",
+        "right",
+        "selected",
+        "edge"
+      ],
+      "operations": [],
+      "limit": 1
+    }
+  ],
+  "transforms": []
+}
