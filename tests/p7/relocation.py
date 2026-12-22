@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071"
+CURRENT = "4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996"
+STACK_AGGREGATES_PIN = "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071"
 RATIO_GOALS_PIN = "2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d"
 SOURCE_GOALS_PIN = "b9693713b99886e83cf0a0ec49c2a89f7a359380a9de0be74c115c7f8053441f"
 FAMILY_GRAPH_PIN = "cbc82ef5545b54b23351557c5059fff2d733b2113c31c0934d369146eebe90d2"
@@ -221,7 +222,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "bc7e5482cf2f89c89896f6822b503ebfdce68a1a2fc2b97fcdebb14f2b72a4a5"
+    "1c24206214a26b678d1042fac4baf4b25970e7c481480f22945687572e7d1f15"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3192,6 +3193,34 @@ NEIGHBORHOOD_REVISIONS_EDITS = {
 }
 
 
+BRANCH_GOALS_SOURCES = {
+    "tests/test_branch_goal.py": "73165b3ff590d03d684f036a2b17cbf6e177bedf0e847ae6fce34e1e913874d7"
+}
+BRANCH_GOALS_EDITS = {
+    "formal/ORProof/FamilySource.lean": [
+        "59c6aeddcd9d497981f8d66d77ce2a1f2f792f9606b60062c3f0aad62eeb65dd",
+        "7d326193f2f158c40365b9bc1e411d729bd6d6c2500a94206fd33773f0273d24"
+    ],
+    "formal/family_goal.py": [
+        "93902391a6edd88786d55f0e01956745fe53b51b54a9f5eaa1aaab2a22578b2d",
+        "6a6f1f679dbfdc1cbcbfef759cf7e3c117a5ebaf4eeb7efa9f27eb268e6b451c"
+    ],
+    "formal/family_graph.py": [
+        "175a957cf7c9a548a1db05f1cf7753b392072a7c3382344f761f3462f1f92f01",
+        "fdb35a4e008e39482daeb2976a09ab29348efc42ab71347dbfb32630bbb05df1"
+    ]
+}
+
+def stack_aggregates_inventory(files):
+    previous = dict(files)
+    for name, expected in BRANCH_GOALS_SOURCES.items():
+        require(previous.pop(name, None) == expected, "/branch_goals/"+name, "missing or changed branch goal source")
+    for name, (old, current) in BRANCH_GOALS_EDITS.items():
+        require(previous.get(name) == current, "/branch_goals/"+name, "unreviewed branch goal change")
+        previous[name] = old
+    return previous
+
+
 STACK_AGGREGATES_SOURCES = {
     "tests/test_stack_aggregates.py": "53e513699ad3b1c42995e1392b521457cea10b6195fd5c2954f15a0b2cd72d95"
 }
@@ -3211,7 +3240,7 @@ STACK_AGGREGATES_EDITS = {
 }
 
 def ratio_goals_inventory(files):
-    previous = dict(files)
+    previous = stack_aggregates_inventory(files)
     for name, expected in STACK_AGGREGATES_SOURCES.items():
         require(previous.pop(name, None) == expected, "/stack_aggregates/"+name, "missing or changed aggregate source")
     for name, (old, current) in STACK_AGGREGATES_EDITS.items():

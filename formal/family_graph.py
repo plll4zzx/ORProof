@@ -1,10 +1,10 @@
-"""Check a host-reviewed proof package against freshly compiled deterministic programs."""
+"""Check a host-reviewed proof package against freshly compiled typed programs."""
 import re
 
 from core.math import fields, identity
 from core.revision import require
 from core.wire import MODULE, REPORT
-from formal import family_goal, kernel
+from formal import family_goal, kernel, stack_paths
 from formal.expected import literal
 from formal.stack_machine import Encode
 
@@ -16,6 +16,9 @@ LINKS = {"termination": "finite_report", "exit_coverage": "unique_checked_report
          "feasibility": "feasible_answer", "quality": "global_optimum"}
 MODULES = ("ORProof.StackDecode", "ORProof.FamilyAudit", "ORProof.StackMachine", "ORProof.Audit",
            "ORProof.FamilySource")
+
+
+BRANCH = "orproof.branch-family.v1"
 
 
 def ratio_package(profile):
@@ -51,7 +54,7 @@ def package(name, pin):
     target_ref = profile["target"]
     if target_ref is not None:
         fields(target_ref, "/target", ("file", "sha256"))
-    require(profile["schema"] == "orproof.stack-family.v2" and type(ns) is str and kernel.NAME.fullmatch(ns)
+    require(profile["schema"] in ("orproof.stack-family.v2", BRANCH) and type(ns) is str and kernel.NAME.fullmatch(ns)
             and type(names) is list and kernel.valid_declarations(names)
             and ratio_package(profile) != (ns+".sourceOptimal" in names)
             and all(ns+"."+k in names for k in roots(profile))
@@ -94,20 +97,32 @@ def generate(bundle, current, execution):
     ns, names = profile["namespace"], profile["declarations"]
     require(ratio_package(profile) == (current.analysis.guarantee.kind == "ratio"),
             "E_SCOPE", "/profile", "proof root matching original guarantee", "mismatch")
-    encoder = Encode(current)
+    branch = profile["schema"] == BRANCH
+    require(branch == family_goal.branching(current), "E_SCOPE", "/profile",
+            "proof mode matching submitted control flow", "mismatch")
+    encoder = stack_paths.Encode(current) if branch else Encode(current)
     require(execution["program"] == current.revision.program.id and execution["instance"] == current.instance.id
             and execution["subject"] == current.revision.program.bind(current.analysis).id
-            and execution["status"] in ("execution_checked", "counterexample") and not execution["actions"],
-            "E_EVIDENCE", "/execution", "completed deterministic execution", "mismatch")
+            and execution["status"] in ("execution_checked", "counterexample") and (branch or not execution["actions"]),
+            "E_EVIDENCE", "/execution", "completed default execution", "mismatch")
     require(0 < len(execution["trace"]) <= 1024, "E_BUDGET", "/trace", "1..1024 steps", len(execution["trace"]))
-    events = REPORT.encode(encoder.report(execution), "/execution").decode()
+    if branch:
+        # Only the default invocation was recorded by task.execute. The universal
+        # goal checks every allowed edge independently of this singleton bundle.
+        events = REPORT.encode(encoder.bundle([execution], 0), "/execution").decode()
+        observed = f"StackPaths.Bundle := readStackPaths {literal(events)}"
+        claim = "StackPaths.Certified submitted false observed"
+    else:
+        events = REPORT.encode(encoder.report(execution), "/execution").decode()
+        observed = f"Report := readStackReport {literal(events)}"
+        claim = "check submitted observed = true"
     header = [f"import {module}" for module in (*MODULES, *profile["modules"])]
     data = f"""
 namespace {ns}
 open StackMachine
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 20000
-{family_goal.goals(current, ns)}
+{family_goal.goals(current, ns, branch=branch)}
 {target}
 end {ns}
 """
@@ -117,9 +132,9 @@ end {ns}
 namespace {ns}
 open StackMachine
 def encoded : Program := {encoder.model()}
-def observed : Report := readStackReport {literal(events)}
+def observed : {observed}
 def encodingGoal : Prop := submitted = encoded
-def reportGoal : Prop := check submitted observed = true
+def reportGoal : Prop := {claim}
 end {ns}
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 20000
@@ -158,14 +173,17 @@ def graph(bundle, current, execution, proof, version):
         nodes[leaf["obligation"]]["local"].append({k:leaf[k] for k in ("site", "key", "status")})
     source = generate(bundle, current, execution)
     status, axioms, log = kernel.audited_module(kernel.ROOT, source, profile["declarations"])
+    branch = profile["schema"] == BRANCH
     receipt = dict(task=current.task_ref, revision=current.id, parent=index["parent"],
                    subject=index["subject_ref"], program=index["program_ref"],
                    typed=identity("stack-machine.keys", Encode(current).keys()),
                    record=identity("stack-machine.run", execution), instance_proof=proof["id"],
                    module=kernel.digest(source), toolchain=version, kernel=status,
                    scope="typed_stack_family", translation="host_parser_cfg",
-                   **{family_goal.goal_field(current):family_goal.description(current)},
+                   **{family_goal.goal_field(current):family_goal.description(current, branch=branch)},
                    runtime_refinement="open", acceptance="open", goals=nodes)
+    if branch:
+        receipt.update(execution_scope="preferred_path", family_paths="all")
     if status != "accepted":
         family_goal.diagnose(current, log)
         failed = sorted(k for k,v in axioms.items() if not kernel.APPROVED_AXIOMS.issuperset(v))
@@ -176,10 +194,12 @@ def graph(bundle, current, execution, proof, version):
         return dict(receipt, status="open", failed_declarations=failed)
     closure = dependencies(profile, log)
     links = LINKS
+    if branch:
+        links = dict(links, termination="finite_tree", exit_coverage="all_legal_paths")
     theorem = profile["namespace"]+".sourceOptimal"
     if ratio_package(profile):
         theorem = profile["namespace"]+".sourceRatio"
-        links = dict(LINKS, quality="multiplicative_ratio", reference_validity="nonnegative_"+current.analysis.guarantee.reference)
+        links = dict(links, quality="multiplicative_ratio", reference_validity="nonnegative_"+current.analysis.guarantee.reference)
     for node in nodes.values():
         if "path" in node:
             continue

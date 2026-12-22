@@ -1,4 +1,5 @@
 import ORProof.StackDecode
+import ORProof.StackPaths
 import ORProof.Indexed
 import ORProof.Expected
 
@@ -99,12 +100,16 @@ private def term (env : List Var) (scope : Scope) : Nat → Json → Read (Strin
       let some (_,id,axis) := scope.find? (·.1 == pos) | throw "unbounded index"
       unless v.dim == some axis do throw "mismatched vector axis"
       return (s!"({v.id} {id})", v.base)
-    | .arr #[.str "sum", .str name, dim, body] =>
+    | .arr #[.str "sum", .str name, dim, body]
+    | .arr #[.str "maximum", .str name, dim, body, _] =>
       if let .str k := dim then
         unless scope.all (·.1 != k) do throw "shadowed extent"
       let n ← size env dim
       let id := "j" ++ toString scope.length
       let (arg,kind) ← term env ((name,id,dim)::scope) fuel body
+      if let .arr #[.str "maximum", _, _, _, empty] := raw then
+        unless kind == "Nat" && empty == toJson (0 : Nat) do throw "expected Nat maximum with empty zero"
+        return (s!"(ORProof.Indexed.peak {n} (fun {id} : Nat => {arg}))",kind)
       unless kind != "Bool" do throw "boolean sum"
       let fn := if kind == "Nat" then "ORProof.Indexed.sumN" else "ORProof.FamilySource.sumI"
       return (s!"({fn} {n} (fun {id} : Nat => {arg}))",kind)
@@ -120,6 +125,10 @@ private def term (env : List Var) (scope : Scope) : Nat → Json → Read (Strin
       let l := if signed then asInt x t else x
       let r := if signed then asInt y u else y
       match op with
+      | "ceil_div" =>
+        let d ← b.getNat?
+        unless !signed && d > 0 do throw "expected Nat ceiling with positive literal divisor"
+        return (s!"(({x} + ({d-1} : Nat)) / {y})","Nat")
       | "+" => return (s!"({l} + {r})",ty)
       | "-" => return (s!"({l} - {r})",ty)
       | "*" => return (s!"({l} * {r})",ty)
@@ -154,7 +163,7 @@ private def decision (model : Json) (params vars : List Var) : Read (String × S
 
 /-- Stack decoding preserves positional cells. Check their names before
     erasing them, including the return blocks not visited on this run. -/
-private def layout (keys : Json) (params vars : List Var) : Read Unit := do
+private def layout (keys : Json) (params vars : List Var) (branch : Bool) : Read Unit := do
   unless (← keys.getObjValAs? (List String) "parameters") == params.map Var.key do
     throw "parameter order"
   let procs ← items (← keys.getObjVal? "procedures")
@@ -164,7 +173,7 @@ private def layout (keys : Json) (params vars : List Var) : Read Unit := do
     unless (result == .null) == (i == 0) do throw "main result type"
     for b in ← items blocks do
       let [tag,raw,_,_] ← items b | throw "bad block"
-      if tag == .str "choose" then throw "non-deterministic instruction"
+      if !branch && tag == .str "choose" then throw "non-deterministic instruction"
       if i == 0 && tag == .str "return" then
         let outputs ← (← items raw).mapM fun pair => do
           let [.str key,_] ← items pair | throw "decision name"
@@ -206,7 +215,7 @@ private def quality (goal : Json) (params : List Var) (universal cost other ty d
   let valid := if minimize then s!"{b} ≤ {rival}" else s!"{rival} ≤ {b}"
   return s!"0 ≤ {b} ∧ ({domain}{valid}) ∧ {compare b}"
 
-private def formula (model contract keys : Json) (requested : String) : Read String := do
+private def formula (model contract keys : Json) (requested : String) (branch : Bool) : Read String := do
   unless (← model.getObjVal? "schema") == .str "orproof.problem.v1" &&
     (← contract.getObjVal? "schema") == .str "orproof.contract.v1" &&
     (← contract.getObjVal? "actions") == .str "all" && (← contract.getObjVal? "steps") == .null do
@@ -222,7 +231,7 @@ private def formula (model contract keys : Json) (requested : String) : Read Str
   let params ← readVars (← model.getObjVal? "params") false
   let xs ← readVars (← model.getObjVal? "decisions") true
   unless !xs.isEmpty && xs.all (fun x => params.all (·.key != x.key)) do throw "decision domain"
-  layout keys params xs
+  layout keys params xs branch
   let ys := xs.zipIdx.map fun (v,i) => {v with id := "y" ++ toString i}
   let assumptions ← conditions params (← model.getObjVal? "assumptions")
   let (ok,cost,ty) ← decision model params xs
@@ -232,17 +241,26 @@ private def formula (model contract keys : Json) (requested : String) : Read Str
   let args ← cells params params
   let answer ← cells params xs
   let pre := String.join (assumptions.map (· ++ " → "))
-  return quant "∀" params ++ pre ++
-    s!"let m : Program := ⟨{args}, submitted.procs⟩; ∃ r : Report, check m r = true ∧ " ++
-    "(" ++ quant "∃" xs ++ s!"r.answer = {answer} ∧ {ok} ∧ " ++
-    s!"({compare})) ∧ ∀ s : Report, check m s = true → r = s"
+  let initialPart := quant "∀" params ++ pre ++ s!"let m : Program := ⟨{args}, submitted.procs⟩; "
+  let result := quant "∃" xs ++ s!"r.answer = {answer} ∧ {ok} ∧ ({compare})"
+  if branch then
+    return initialPart ++ "∃ s, start m = some s ∧ (∃ d, ORProof.StackPaths.Closed m true d s) ∧ " ++
+      "(∃ r, ORProof.StackPaths.Walk m true s r) ∧ ∀ r, ORProof.StackPaths.Walk m true s r → " ++ result
+  return initialPart ++ "∃ r : Report, check m r = true ∧ (" ++ result ++
+    ") ∧ ∀ s : Report, check m s = true → r = s"
 
-elab "readFamilyGoal " problem:str contract:str keys:str requested:str : term => do
+private def elaborateGoal (problem contract keys requested : String) (branch : Bool) :
+    Elab.Term.TermElabM Expr := do
   let parse := do
-    formula (← Json.parse problem.getString) (← Json.parse contract.getString) (← Json.parse keys.getString)
-      requested.getString
+    formula (← Json.parse problem) (← Json.parse contract) (← Json.parse keys) requested branch
   let .ok source := parse | throwError "invalid family goal: {repr parse}"
   let .ok stx := Parser.runParserCategory (← getEnv) `term source | throwError "invalid generated goal"
   Elab.Term.elabTerm stx (some (mkSort .zero))
+
+elab "readFamilyGoal " problem:str contract:str keys:str requested:str : term =>
+  elaborateGoal problem.getString contract.getString keys.getString requested.getString false
+
+elab "readBranchGoal " problem:str contract:str keys:str requested:str : term =>
+  elaborateGoal problem.getString contract.getString keys.getString requested.getString true
 
 end ORProof.FamilySource

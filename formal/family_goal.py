@@ -32,14 +32,23 @@ def expression(t, names, bound=()):
         return bound[t.value][0]
     a, b, *_ = t.args
     left = expression(a, names, bound)
-    if op == "sum":
+    if op in ("sum", "maximum"):
         require(a.op in ("literal", "global"), "E_ENCODING", a.path,
-                "declared dimension or constant", "computed sum extent")
+                "declared dimension or constant", "computed aggregate extent")
         var = f"j{len(bound)}"
         body = expression(b, names, ((var, a.key()), *bound))
+        if op == "maximum":
+            empty = t.args[2]
+            require(b.kind == "Nat" and empty.op == "literal" and empty.kind == "Nat" and empty.value == 0,
+                    "E_ENCODING", t.path, "Nat maximum with empty zero", "unsupported")
+            return f"(ORProof.Indexed.peak {left} (fun {var} : Nat => {body}))"
         fn = "ORProof.Indexed.sumN" if b.kind == "Nat" else "ORProof.FamilySource.sumI"
         return f"({fn} {left} (fun {var} : Nat => {body}))"
     right = expression(b, names, bound)
+    if op == "ceil_div":
+        require(a.kind == b.kind == "Nat" and b.op == "literal" and b.value > 0,
+                "E_ENCODING", t.path, "Nat ceiling with positive literal divisor", "unsupported")
+        return f"(({left} + {number(b.value-1, 'Nat')}) / {right})"
     if op == "at":
         size = a.kind.size
         key = ["global", "Nat", size, []] if isinstance(size, str) else ["literal", "Nat", size, []]
@@ -74,7 +83,11 @@ def quality(goal, model, params, cost, ys, other, rival):
     return f"0 ≤ {bound} ∧ ({domain}{valid}) ∧ {compare(cost, bound)}"
 
 
-def statement(current):
+def branching(current):
+    return any(b.op == "choose" for p in current.revision.program.procedures for b in p.blocks)
+
+
+def statement(current, *, branch=False):
     contract = current.analysis.contract
     model = current.instance.problem
     require(not current.projection and contract.problem == model
@@ -88,9 +101,10 @@ def statement(current):
     require(list(params) == [k for k,_ in current.instance.parameters],
             "E_BINDING", "/params", "canonical argument order", "different")
     outputs = [d.name for d in model.decisions]
-    for proc in current.revision.program.procedures:
-        for block in proc.blocks:
-            require(block.op != "choose", "E_CAPABILITY", block.path, "deterministic instruction", block.op)
+    if not branch:
+        for proc in current.revision.program.procedures:
+            for block in proc.blocks:
+                require(block.op != "choose", "E_CAPABILITY", block.path, "deterministic instruction", block.op)
     for block in current.revision.program.procedures[0].blocks:
         if block.op == "return":
             require([name for name,_ in block.args] == outputs, "E_BINDING", block.path,
@@ -139,7 +153,16 @@ def statement(current):
     ys, other, rival, _ = decision("y")
     relation = quality(contract.guarantees[0], model, params, cost, ys, other, rival)
     prefix = f"∀ {inputs},\n" if inputs else ""
-    return f"""{prefix}{assumptions}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩
+    start = f"{prefix}{assumptions}let m : Program := ⟨{cells(model.params, params)}, submitted.procs⟩"
+    if branch:
+        return f"""{start}
+∃ s, start m = some s ∧ (∃ d, ORProof.StackPaths.Closed m true d s) ∧
+  (∃ r, ORProof.StackPaths.Walk m true s r) ∧
+  ∀ r, ORProof.StackPaths.Walk m true s r →
+    ∃ {xs}, r.answer = {cells(model.decisions, result)} ∧
+      {valid} ∧
+      ({relation})"""
+    return f"""{start}
 ∃ r : Report, check m r = true ∧
   (∃ {xs}, r.answer = {cells(model.decisions, result)} ∧
     {valid} ∧
@@ -147,11 +170,12 @@ def statement(current):
   ∀ s : Report, check m s = true → r = s"""
 
 
-def goals(current, namespace):
+def goals(current, namespace, *, branch=False):
     raw = dict(current.documents)
     keys = REPORT.encode(Encode(current).keys(), "/keys").decode()
-    typed = statement(current)
-    source = (f"readFamilyGoal {literal(raw['problem'])} {literal(raw['contract'])} {literal(keys)} "
+    typed = statement(current, branch=branch)
+    reader = "readBranchGoal" if branch else "readFamilyGoal"
+    source = (f"{reader} {literal(raw['problem'])} {literal(raw['contract'])} {literal(keys)} "
               f"{literal(current.analysis.contract.scope)}")
     return f"""def submitted : Program := readStackMachine {literal(keys)} {literal(raw['instance'])}
 def sourceGoal : Prop := {source}
@@ -164,8 +188,8 @@ def goal_field(current):
     return "approximation" if current.analysis.guarantee.kind == "ratio" else "optimality"
 
 
-def description(current):
-    text = statement(current)
+def description(current, *, branch=False):
+    text = statement(current, branch=branch)
     obligation = identity("orproof.family-goal.v1", [current.task_ref, current.id, current.analysis.id,
                           current.revision.program.id, Encode(current).keys(), text])
     g = current.analysis.guarantee
@@ -213,12 +237,13 @@ def diagnose(current, log):
 def preview(current):
     """Produce an independently checkable proof context, without a candidate proof."""
     ns = "ORProof.FamilyTask"
+    branch = branching(current)
     source = f"""import ORProof.FamilySource
 namespace {ns}
 open StackMachine
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 20000
-{goals(current, ns)}
+{goals(current, ns, branch=branch)}
 theorem aligned : sourceGoal = typedGoal := rfl
 end {ns}
 run_cmd ORProof.audit `{ns}.aligned
@@ -227,6 +252,6 @@ run_cmd ORProof.audit `{ns}.aligned
     if status != "accepted":
         diagnose(current, log)
     require(status == "accepted", "E_KERNEL", "/goal", "matching source and typed proposition", status)
-    return dict(**{goal_field(current):description(current)}, task=current.task_ref, revision=current.id,
+    return dict(**{goal_field(current):description(current, branch=branch)}, task=current.task_ref, revision=current.id,
                 program=current.revision.program.id, module=kernel.digest(source), source=source,
                 axioms=axioms, alignment="matched", family="open")

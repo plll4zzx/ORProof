@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        stack_aggregates = moved.stack_aggregates_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(stack_aggregates), moved.STACK_AGGREGATES_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-stack-aggregates.lock.json").read_bytes()),
+                         dict(lock, files=stack_aggregates, id=moved.STACK_AGGREGATES_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.STACK_AGGREGATES_PIN)
         ratio_goals = moved.ratio_goals_inventory(lock["files"])
         self.assertEqual(freeze._stamp(ratio_goals), moved.RATIO_GOALS_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-ratio-goals.lock.json").read_bytes()),
@@ -466,7 +472,8 @@ class DocumentationMigration(TestCase):
                      *moved.FAMILY_GRAPH_SOURCES, *moved.FAMILY_GRAPH_EDITS,
                      *moved.SOURCE_GOALS_SOURCES, *moved.SOURCE_GOALS_EDITS,
                      *moved.RATIO_GOALS_SOURCES, *moved.RATIO_GOALS_EDITS,
-                     *moved.STACK_AGGREGATES_SOURCES, *moved.STACK_AGGREGATES_EDITS):
+                     *moved.STACK_AGGREGATES_SOURCES, *moved.STACK_AGGREGATES_EDITS,
+                     *moved.BRANCH_GOALS_SOURCES, *moved.BRANCH_GOALS_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
