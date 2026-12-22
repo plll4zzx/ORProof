@@ -2841,6 +2841,37 @@ python -B -m unittest tests.test_array_facts tests.test_p7_connection
 - **最优性。** 两组的 `typed_family` 都从 `proved` 变成 `open`。五件时末版仍有实例证明，两件时实例反驳旧保证。核验命令成功只表示报告已生成或已重建。
 - **跨任务复用。** [班次衔接](../examples/scheduling.md#6-能接上的班次是否都被考虑了)的 `proof.local.array_facts.candidates` 给出守卫、写入位置和条件。局部推导失败时查 `failed` 和 `local_work` 中的 `discarded`。没有匹配候选时不会启动加强证明批次。
 
+#### 2.65.19 核对班次衔接的程序族
+
+按[清单 160](../legacy/README.md#160-核对证明模式与审计调用)设置 `ORPROOF_BASELINE`。在可信的本地环境中先从[任务](../../examples/p7/connection/family-task.json)生成目标，核对[证明包](../../library/p7/ConnectionFamily.json)及引用文件，再运行证明。
+
+```sh
+out=$(mktemp -d .tools/connection.XXXXXX)
+task_file=examples/p7/connection/family-task.json
+pin=9ab89573c1114d1da990a50766a606e62d3428d250ebefd0570b8fd613fea92a
+python -B -m frontends.family_evidence goal "$task_file" \
+  --baseline "${ORPROOF_BASELINE:?}" --report "$out/goal.json"
+check_connection_family() {
+  operation=$1
+  shift
+  python -B -m frontends.family_evidence "$operation" "$task_file" \
+    --profile ConnectionFamily.json --profile-pin "$pin" --shared 6 --array-facts \
+    --baseline "${ORPROOF_BASELINE:?}" --report "$out/family.json" "$@"
+}
+check_connection_family run
+```
+
+把第二次输出的 `digest` 单独保存为 `FAMILY_EXPECT`。在同一终端重放。若更换工作区，应先将 `out` 指向原始报告目录。
+
+```sh
+check_connection_family replay --expect "${FAMILY_EXPECT:?}"
+python -B -m unittest tests.test_p7_connection tests.test_p7_connection_family
+```
+
+- **先看目标。** `goal` 返回的 `obligation` 要与 `run` 的首条 `obligations` 一致。生成目标时 `family` 仍为 `open`。
+- **再看证明。** `typed_family` 为 `["proved"]`，`cold` 为 `identical_single_file`。在 `revisions[0].goals` 检查终止、出口覆盖、可行性及质量。样例上的 29 条局部义务和实例最优性分别核对。`runtime_refinement` 和 `acceptance` 仍为 `open`。
+- **核对规模。** 测试另换程序名和输入，3 个前段与 6 个后段共有 512 份二元赋值，超过实例证明入口的 256 份限额。此项直接审计程序族定理、翻译与执行报告。[两次扫描](../language/proofs.md#2218-两次扫描怎样证明最优性)的归纳不使用该枚举限额。
+
 ### 2.66 核对限额搜索
 
 在具备固定 Lean 工具链的可信副本里运行[限额任务](../../examples/tasks/pack-pause.json)。报告路径须空闲。将首次输出的摘要独立保存，再用于重放。
