@@ -19,7 +19,7 @@ SCHEMA = "orproof.m2-ledger.v1"
 REGISTRY = ROOT / "checks/m2_ledger.json"
 PACKAGES = {k for k in packages.EXPECTED if k[1] in "2346"}
 LAYERS = [f"L{i}" for i in range(1, 10)]
-DRIVERS = {"stack_machine", "exact_comparison", "neighborhood_revisions", "family_revisions",
+DRIVERS = {"stack_machine", "exact_comparison", "neighborhood_revisions", "family_revisions", "family_evidence",
            "timing", "polynomial", "histories", "bellman", "decomposition", "comparisons"}
 
 
@@ -76,6 +76,9 @@ def validate(registry, plan, requirements):
         if "driver" in case:
             require(case["driver"] in DRIVERS and (case["driver"] == "comparisons" or len(files) <= 2)
                     and type(case["expected"]) is dict and case["expected"], "case verifier")
+            if case["driver"] == "family_evidence":
+                require(re.fullmatch(r"[a-zA-Z0-9_]+\.json", case["profile"])
+                        and re.fullmatch("[0-9a-f]{64}", case["profile_pin"]), "reviewed proof package")
     require(Counter(seen) == Counter(extensions.keys()), "extension roster")
     require(set().union(*(c["layers"] for c in cases.values())) == set(layers), "unexercised layer")
     require({c["step"] for c in cases.values()} == {f"M2.{i}" for i in range(2, 7)}, "missing step")
@@ -134,6 +137,10 @@ def command(case, pin, path, digest):
     if driver == "comparisons":
         return ["checks.m2", *args, "--expect", pin] + (["--digest", digest] if replay else [])
     task, *candidate = case["inputs"]
+    if driver == "family_evidence":
+        args.extend(["--profile", case["profile"], "--profile-pin", case["profile_pin"]])
+        if candidate:
+            args.extend(["--changes", candidate.pop()])
     return ["frontends."+driver, *args, task, "--baseline", pin] + (
         ["--candidate", candidate[0]] if candidate else []) + (["--expect", digest] if replay else [])
 

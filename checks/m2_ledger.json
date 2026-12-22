@@ -27,6 +27,36 @@
         "examples/analysis/offline.json"
       ]
     },
+    "family_graph": {
+      "step": "M2.2",
+      "layers": ["L2", "L4", "L5", "L7"],
+      "positive": "tests.test_family_graph.FamilyGraph.test_local_and_typed_proofs_have_distinct_dependencies",
+      "negative": "tests.test_family_graph.FamilyGraph.test_same_answer_does_not_transfer_theorem",
+      "goal": "从定型程序重建目标、核验整族定理并回查义务",
+      "reject": "同一实例仍最优时，错误列号过程不能复用原族定理",
+      "trust": "固定问题与目标对应、已审阅的 Lean 源码和定型翻译受信，回溯保持及宿主全输入对应待证",
+      "inputs": [
+        "examples/p7/rolling/five-task.json",
+        "examples/p7/rolling/five-forward.json"
+      ],
+      "driver": "family_evidence",
+      "profile": "RollingFamily.json",
+      "profile_pin": "ce67565e9859f785669acedf44dcb4896b10e12ee5098d137e2c17f787a982d2",
+      "expected": {
+        "typed_family": ["proved", "open"],
+        "instance": "proved",
+        "failed_declarations.1": [
+          "ORProof.RollingStep.actual",
+          "ORProof.RollingStep.blocks",
+          "ORProof.RollingStep.caller",
+          "ORProof.RollingStep.contract",
+          "ORProof.RollingStep.initCode",
+          "ORProof.RollingStep.loop",
+          "ORProof.RollingStep.measured",
+          "ORProof.RollingStep.verified"
+        ]
+      }
+    },
     "paths": {
       "step": "M2.2",
       "layers": ["L2", "L4", "L5"],

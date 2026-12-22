@@ -1769,3 +1769,14 @@ Table 149-1. 各版声明及相对直接父版的变化。
 python -B -m checks.freeze --expect 3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555
 python -B -m unittest tests.test_m2_ledger tests.test_m2 tests.test_m1 tests.test_traceability tests.test_p7_relocation
 ```
+
+## 151. 逐版重建程序族证明图
+
+[当前源码清单](../../checks/p7.lock.json)保护 1080 项。相对[同版验收索引清单](../../tests/p7/p7-m2-ledger.lock.json)新增 [Lean 类型与依赖检查](../../formal/ORProof/FamilyAudit.lean)、[义务连接](../../formal/family_graph.py)、[重放入口](../../frontends/family_evidence.py)与[拒绝测试](../../tests/test_family_graph.py)。[场景登记](../../checks/m2_ledger.json)和[索引入口](../../checks/m2_ledger.py)各有一次变更。保留前后摘要并从新清单反推旧清单。证明包与目标按扩展材料单独固定，见[逐版核对命令](../guides/commands.md#26511-逐版重建程序族证明图)。
+
+```sh
+python -B -m checks.freeze --expect cbc82ef5545b54b23351557c5059fff2d733b2113c31c0934d369146eebe90d2
+python -B -m unittest tests.test_family_graph tests.test_p7_relocation tests.test_m2_ledger
+```
+
+首次接入时，提前声明实例报告名遮蔽了同名引理。该次编译虽有全部审计行，仍未通过。随后将实例报告放在通用引理之后、最终绑定之前。数学目标仍在加载算法证明前确定。

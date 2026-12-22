@@ -1,0 +1,188 @@
+{
+  "schema": "orproof.stack-family.v1",
+  "namespace": "ORProof.RollingStep",
+  "context": {
+    "scope": "instance",
+    "parameter_order": [
+      "capacity",
+      "n",
+      "v",
+      "w"
+    ],
+    "decision_order": [
+      "x"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "maximize",
+    "units": {
+      "parameters": {
+        "n": "count",
+        "capacity": "mass",
+        "w": "mass",
+        "v": "value"
+      },
+      "decisions": {
+        "x": "binary"
+      },
+      "objective": "value"
+    }
+  },
+  "imports": {
+    "problem": "c5e6ad019f2777189c396ecde76b4e3767d82eeca84271eea3ad5865ceec12a4",
+    "contract": "24eeba8ea07a8cc97a94315bdd17dbb39a3f9d1051df37814f580a66d6a57942",
+    "analysis": "7ab0bd8ad94d26dc818300fa8364596d850db3b51e92a07527bd4020984f0256",
+    "library": "b255a68eece27e8c62358137d173abc65222400f736488d59d0673f9eef71bbc"
+  },
+  "modules": [
+    "ORProof.Knapsack",
+    "ORProof.TableLoop"
+  ],
+  "target": {
+    "file": "KnapsackGoal.lean",
+    "sha256": "20f410340d6731c2cb55699f58bff45aa38e1a639d4436e0e04225fe315ad079"
+  },
+  "proof": [
+    {
+      "file": "InPlace.lean",
+      "sha256": "52d59e4df9f30149f5de42d6eb173ea65a681c3de36990cf36a81aa331e9c248"
+    },
+    {
+      "file": "StackSegment.lean",
+      "sha256": "9a41e1d7fde3e56cb1220ff95a2853a43e0ba81efe6169cbe404818d35b71e27"
+    },
+    {
+      "file": "StackStorage.lean",
+      "sha256": "282802b3a1ee5e7400c9ff266b08dc43e9b887eb20c40788b9b8b2506b633f29"
+    },
+    {
+      "file": "RollingStep.lean",
+      "sha256": "77a5097ca7563858c43f3e520248cec38e0c27ac96da442209341c9e7f0f1207"
+    },
+    {
+      "file": "RollingRecover.lean",
+      "sha256": "45b08945a9518254462782542cc6f575f8f09b3b37d444f301d407a210688336"
+    },
+    {
+      "file": "RollingBind.lean",
+      "sha256": "3314814f8b8c71876ba1cfddf738f9024f5f0059512032a25257d4953d87ff35"
+    }
+  ],
+  "declarations": [
+    "ORProof.InPlace.cut",
+    "ORProof.InPlace.complete",
+    "ORProof.InPlace.rows_correct",
+    "ORProof.InPlace.replenish_safe",
+    "ORProof.InPlace.equal_values_wrong_mark",
+    "ORProof.InPlace.marker_not_safe",
+    "ORProof.InPlace.Selection.backward_safe",
+    "ORProof.InPlace.Selection.solved",
+    "ORProof.InPlace.Selection.recovery",
+    "ORProof.InPlace.Selection.optimality",
+    "ORProof.InPlace.Selection.forward_counterexample",
+    "ORProof.InPlace.address",
+    "ORProof.InPlace.disjoint",
+    "ORProof.InPlace.buffer_cut",
+    "ORProof.InPlace.buffer_correct",
+    "ORProof.InPlace.Selection.skips",
+    "ORProof.InPlace.Selection.predecessor",
+    "ORProof.InPlace.Selection.packedOptimal",
+    "ORProof.InPlace.Selection.restore_eq",
+    "ORProof.InPlace.Selection.restoreOptimal",
+    "ORProof.InPlace.Cells.commit_index",
+    "ORProof.InPlace.Cells.commit_pair",
+    "ORProof.InPlace.Cells.Represents.frame",
+    "ORProof.InPlace.Cells.replaced",
+    "ORProof.InPlace.Cells.step",
+    "ORProof.InPlace.Cells.perform_update",
+    "ORProof.InPlace.Cells.block",
+    "ORProof.InPlace.Cells.offset",
+    "ORProof.InPlace.Cells.indexed",
+    "ORProof.InPlace.Cells.prepare_pair",
+    "ORProof.Segment.Path.nil",
+    "ORProof.Segment.append",
+    "ORProof.Segment.Path.thenDo",
+    "ORProof.Segment.charged",
+    "ORProof.Segment.single",
+    "ORProof.Segment.Keeps.trans",
+    "ORProof.Segment.literal",
+    "ORProof.Segment.localRead",
+    "ORProof.Segment.indexed",
+    "ORProof.Segment.observed",
+    "ORProof.Segment.binaryOp",
+    "ORProof.Segment.branch",
+    "ORProof.Segment.temp",
+    "ORProof.Segment.transition",
+    "ORProof.Segment.assign",
+    "ORProof.Segment.loopTest",
+    "ORProof.Segment.inputRead",
+    "ORProof.Segment.zero",
+    "ORProof.Segment.lookupOutside",
+    "ORProof.Segment.lookupCleared",
+    "ORProof.Segment.fill",
+    "ORProof.Segment.validateAll",
+    "ORProof.Segment.paired",
+    "ORProof.Segment.mixed",
+    "ORProof.RollingStep.Ready.weightRead",
+    "ORProof.RollingStep.Ready.fitRead",
+    "ORProof.RollingStep.Ready.offer",
+    "ORProof.RollingStep.Ready.test",
+    "ORProof.RollingStep.Ready.save",
+    "ORProof.RollingStep.execute",
+    "ORProof.RollingStep.enterColumn",
+    "ORProof.RollingStep.leaveColumn",
+    "ORProof.RollingStep.callPath",
+    "ORProof.RollingStep.Row.afterCall",
+    "ORProof.RollingStep.body",
+    "ORProof.RollingStep.checkHead",
+    "ORProof.RollingStep.progress",
+    "ORProof.RollingStep.clear",
+    "ORProof.RollingStep.bounds",
+    "ORProof.RollingStep.finish",
+    "ORProof.RollingStep.nextRow",
+    "ORProof.RollingStep.Prefix.reset",
+    "ORProof.RollingStep.Row.next",
+    "ORProof.RollingStep.itemTest",
+    "ORProof.RollingStep.fresh",
+    "ORProof.RollingStep.nextRank",
+    "ORProof.RollingStep.table",
+    "ORProof.RollingStep.begun",
+    "ORProof.RollingStep.readWidth",
+    "ORProof.RollingStep.setup",
+    "ORProof.RollingStep.computed",
+    "ORProof.RollingStep.Back.temp",
+    "ORProof.RollingStep.Back.lower",
+    "ORProof.RollingStep.Back.test",
+    "ORProof.RollingStep.Back.accept",
+    "ORProof.RollingStep.Back.headPath",
+    "ORProof.RollingStep.nextBackRank",
+    "ORProof.RollingStep.Back.dec",
+    "ORProof.RollingStep.recover",
+    "ORProof.RollingStep.startBack",
+    "ORProof.RollingStep.endAt",
+    "ORProof.RollingStep.solves",
+    "ORProof.RollingStep.uniqueChecked",
+    "ORProof.RollingStep.allReports",
+    "ORProof.RollingStep.dispatch",
+    "ORProof.RollingStep.caller",
+    "ORProof.RollingStep.loop",
+    "ORProof.RollingStep.blocks",
+    "ORProof.RollingStep.initCode",
+    "ORProof.RollingStep.backCode",
+    "ORProof.RollingStep.actual",
+    "ORProof.RollingStep.data",
+    "ORProof.RollingStep.verified",
+    "ORProof.RollingStep.translation",
+    "ORProof.RollingStep.instanceBinding",
+    "ORProof.RollingStep.checked",
+    "ORProof.RollingStep.measured",
+    "ORProof.RollingStep.contract"
+  ],
+  "links": {
+    "termination": "finite_report",
+    "exit_coverage": "unique_checked_report",
+    "feasibility": "feasible_answer",
+    "quality": "global_optimum",
+    "budget": "event_count_bounds"
+  }
+}
