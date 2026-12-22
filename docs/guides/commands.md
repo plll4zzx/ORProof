@@ -3044,6 +3044,43 @@ python -B -m unittest tests.test_p7_cover_budget tests.test_p7_cover_stack tests
 - **评分修订。** `reprice` 四版和 `degree` 两版的 `typed_family` 均为 `proved`，`cold` 为 `identical_single_file`。每次修订复用 110 条声明并重验 7 条。查看 `reuse[].theorems` 区分已编译的声明和各定理实际依赖的部分。
 - **删除动作。** `remove` 末版仍能通过给定实例。程序族为 `open`，失效的是 `layout`、`sourceRatio` 和 `contract`。核对[阻塞原因](../examples/vertex-cover.md#4-删除动作为什么还要证明能继续)。不得将未关联的预算节点当作通过。
 
+#### 2.65.21 用同一契约核对不同扫描程序
+
+按[清单 164](../legacy/README.md#164-在有界整数模型上核对局部改进)设置 `ORPROOF_BASELINE`，在已配置 Lean 的仓库根目录执行。先独立核对两份证明包 [Regret](../../library/p7/Regret.json) 和 [RegretTwo](../../library/p7/RegretTwo.json) 中的来源及摘要。五个公共文件包含[循环规则](../../library/p7/StackStream.lean)和[问题引理](../../library/p7/RegretMath.lean)。每份新程序仍需重证定理。
+
+```sh
+out=$(mktemp -d .tools/stream.XXXXXX)
+stream_family_check() {
+  local op="$1" program="$2" profile="$3" pin="$4"
+  shift 4
+  python -B -m frontends.family_evidence "$op" "examples/p7/regret/$program-task.json" \
+    --baseline "${ORPROOF_BASELINE:?}" --profile "$profile" --profile-pin "$pin" \
+    --shared 5 --report "$out/$program.json" "$@"
+}
+one=6ef93a5b3f7d5e10536896acfe1c4ce8631f00616a35af50d6ae1fa18be4bea7
+two=78069f41b14d6b018d761ac71136550bbf672487dfbb0df184fde2f3ac3199ea
+for program in fused records separate skip; do
+  python -B -m frontends.family_evidence goal "examples/p7/regret/$program-task.json" \
+    --baseline "${ORPROOF_BASELINE:?}" --report "$out/goal-$program.json" || break
+done
+stream_family_check run fused Regret.json "$one"
+stream_family_check run records Regret.json "$one"
+stream_family_check run separate RegretTwo.json "$two"
+stream_family_check run skip Regret.json "$one"
+```
+
+每份 `goal` 的 `obligation` 应当等于对应 `run` 的唯一一项 `obligations`。分别保管四份 `run` 的 `digest`，按程序名设置下列环境变量。在同一终端重放。
+
+```sh
+stream_family_check replay fused Regret.json "$one" --expect "${FUSED_EXPECT:?}"
+stream_family_check replay records Regret.json "$one" --expect "${RECORDS_EXPECT:?}"
+stream_family_check replay separate RegretTwo.json "$two" --expect "${SEPARATE_EXPECT:?}"
+stream_family_check replay skip Regret.json "$one" --expect "${SKIP_EXPECT:?}"
+python -B -m unittest -v tests.test_p7_stack_stream
+```
+
+前三份 `typed_family` 应为 `["proved"]`。第四份只通过原实例，`typed_family` 为 `["open"]`，失败声明为 `ORProof.Auto.sourceOptimal`。每份均应有 `cold = identical_single_file`。用 `revisions[0].dependencies` 查看哪份定理需要两条分支的保持证明。四次运行分属不同任务，不能把相同的公共源文件计为跨任务缓存命中。[原理与反例](../language/proofs.md#2221-只写前缀不变量怎样核对循环)说明如何迁移到新程序。
+
 ### 2.66 核对限额搜索
 
 在具备固定 Lean 工具链的可信副本里运行[限额任务](../../examples/tasks/pack-pause.json)。报告路径须空闲。将首次输出的摘要独立保存，再用于重放。
