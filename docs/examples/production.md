@@ -2,7 +2,7 @@
 
 > 写作日期：2026-12-22
 >
-> 范围：在合成订单上核对交付规则、模型变换、修复授权和目标次序。另用双产品分配检查程序族证明。
+> 范围：在合成订单上核对交付规则、模型变换、修复授权和目标次序。另用双产品分配和费率选择检查程序族证明。
 
 以下命令从仓库根目录运行。环境和工具链见[命令指南](../guides/commands.md)。
 
@@ -99,3 +99,36 @@ python -B -m unittest -v tests.test_p7_priority
 **怎样区分实例与全输入。** 需求为 4 和 8、产能为 9 时，实例入口核对 64 个决策点，交付 4 和 5，收益为 13。全输入定理证明定型栈对所有合法输入都有唯一报告，决策最优且恰有一条返回事件。终止结论限于该语义，事件数没有计入表达式的位运算成本。
 
 [测试](../../tests/test_p7_priority.py)在两项需求各取 0 至 9、产能取 0 至 16 的 1700 组输入上逐点枚举。若仅把程序中第二条线的上限从 7 改成 5，原样例仍最优，旧全输入证明却失效。需求为 0 和 6、产能为 6 时，修改版只交付 5 件，原版可交付 6 件。这是公开的开发对照。[最优性证明](../../library/p7/PrioritySource.lean)直接引用从原问题和定型项分别生成的命题。源文到程序控制流、量纲、解释器全域对应和业务含义仍需复核。
+
+## 6. 按任意期数选择生产费率
+
+**决策。** 在排产前统一选择整段合同的费率方案。原方案的费用差为零，替代方案第 $i$ 期相对原方案的费用差为整数 $r_i$。正值表示加价，负值表示节省。选替代方案时 $x=1$，沿用原方案时 $x=0$。[目标](../../examples/p7/tariff/problem.json)为最小化 $x\sum_{i=0}^{n-1}r_i$。
+
+**算法与证明。** [程序](../../examples/p7/tariff/scan.orp)从零开始累计，只在总差为负时切换。[Lean 证明](../../library/p7/Tariff.lean)在第 $i$ 次到达循环头时把两个变量分别对应到 $i$ 和前 $i$ 项的和。读下一项前必须证明 $i<n$。在 $i=n$ 时，与两个可行选择逐一比较即可。空合同和总额相等时程序都沿用原方案。验证不要求对期数设统一上限。
+
+**为什么需要反例。** 用同一个[证明包](../../library/p7/TariffFamily.json)核对三份程序。样例为 $[3,-5,0]$，最后一期恰好为零，三者都会选择替代方案。将输入改为 $[-2]$ 即可发现漏读。
+
+Table 6-1-1. 循环条件与证明结果。
+
+| 程序 | 继续条件 | 样例执行步数 | 单期费用差为 $-2$ 时的决策 | 全输入结论 |
+| --- | --- | --- | --- | --- |
+| [逐期扫描](../../examples/p7/tariff/scan.orp) | `i < n` | 14 | 1 | 最优 |
+| [等价改写](../../examples/p7/tariff/next.orp) | `i + 1 <= n` | 14 | 1 | 最优 |
+| [漏读末期](../../examples/p7/tariff/short.orp) | `i + 1 < n` | 11 | 0 | 证明未通过，已找到反例 |
+
+**复核。** 按[命令指南](../guides/commands.md#26511-逐版重建程序族证明图)核对源码、证明包和基线。将 `name` 依次设为 `scan`、`next`、`short`，每份报告使用独立路径。重放时使用同一版本首次运行后另存的摘要。
+
+```sh
+name=scan
+dir=$(mktemp -d .tools/tariff.XXXXXX)
+task=examples/p7/tariff/$name-task.json
+pin=9ca9aaa08c0c467270457ba8ecaa3fcf31b46b74d94ec80604c4b2b91877c661
+python -B -m frontends.family_evidence run "$task" --baseline "${ORPROOF_BASELINE:?}" --profile TariffFamily.json --profile-pin "$pin" --report "$dir/$name.json"
+```
+
+```sh
+python -B -m frontends.family_evidence replay "$task" --baseline "${ORPROOF_BASELINE:?}" --profile TariffFamily.json --profile-pin "$pin" --report "$dir/$name.json" --expect "${ORPROOF_EXPECT:?}"
+python -B -m unittest -v tests.test_p7_stack_induction tests.test_p7_stack_all
+```
+
+核对[归纳规则](../language/proofs.md#2210-循环次数由输入决定时怎样证明)时，还应测试错误断言、过小的下降量和错误累加。三者都能完成原样例。测试分别用更长的输入触发断言与度量错误，并用 $[0,1]$ 暴露每期多扣一单位的错误。以上实例为公开开发材料，未计入未见题验收。

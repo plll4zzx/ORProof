@@ -14,6 +14,8 @@
 
 [安全台账](#5-安全需求台账)另列 35 条安全要求。适用项必须 100% 通过，不能折算成九层评分。以下按提交区分结论。
 
+**M2 循环与全动作。** [通用归纳规则](language/proofs.md#2210-循环次数由输入决定时怎样证明)将实际指令与循环不变量相连。[按期选择费率](examples/production.md#6-按任意期数选择生产费率)已证明任意长度输入上终止且最优，两种等价守卫共用证明，漏读版在同一样例上通过但有反例。[全动作规则](language/proofs.md#2211-怎样覆盖非首选动作)已连接确定性片段与分支。程序仍需提供不变量与数学证明，双机原程序的栈语义对应仍待核对。
+
 **M2 可复用的执行证明。** [通用策略](language/proofs.md#229-按实际执行路径自动构造证明)从定型程序构造有限执行证明，逐条检查实际指令、分支、过程返回条件和整数质量保证。在固定库上，[精确选址及早停对照](examples/facility-location.md#52-不增加证明代码的精确算法)只提交 ORProof 程序及 JSON 声明。该路径受符号执行轮数与算术能力限制。输入规模决定循环次数且无统一上限时，仍需归纳或其他数学证明。
 
 **M2 固定近似核验器后的选址实验。** [一维选址](examples/facility-location.md#4-固定核验器后接入一维选址)复用 `8220400` 的通用入口。只新增声明、ORProof 程序和 Lean 证明。实例最优值用有限枚举核验，全输入二倍保证直接比较所有可行站点。适用范围仍限于已有语言、整数语义和定型栈。
@@ -823,7 +825,7 @@ Table 1-4-1. M2 分步证据与剩余工作。
 | 步骤 | 已核对的证据 | 尚待关闭 |
 | --- | --- | --- |
 | M2.1 范围与版本 | [同版索引](../checks/m2_ledger.py)从矩阵和台账提取适用编号，绑定[场景](../checks/m2_ledger.json)、原始文件、测试及重放入口，含[三类修订](../checks/m2.py) | 逐项复核适用范围、翻译信任和独立证据。保留未覆盖项，不导入历史得分 |
-| M2.2 程序与义务 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)、[执行树](language/proofs.md#53-含选择的完整执行树)、[定型栈](language/proofs.md#57-定型栈程序的全输入对应)已有实现。[滚动数组](examples/knapsack.md#142-定型栈程序的全输入保证)已核对过程调用、循环、分支、恢复和指令数。[逐版证明图](guides/commands.md#26511-逐版重建程序族证明图)核对定理类型、依赖及改动后的失效。[契约目标](guides/commands.md#26512-在提交证明前生成目标)已交叉核对原文与定型项。[自动执行证明](examples/facility-location.md#5-共用一套自动证明策略)覆盖过程、分支及有界循环 | 复核源文到控制流及原文解释器的语义，补回溯保持证明。双机程序仍需核对提取与宿主对应 |
+| M2.2 程序与义务 | [统一任务](guides/commands.md#260-编译修订和重放统一任务)、[执行树](language/proofs.md#53-含选择的完整执行树)、[定型栈](language/proofs.md#57-定型栈程序的全输入对应)已有实现。[滚动数组](examples/knapsack.md#142-定型栈程序的全输入保证)已核对过程调用、循环、分支、恢复和指令数。[逐版证明图](guides/commands.md#26511-逐版重建程序族证明图)核对定理类型、依赖及改动后的失效。[契约目标](guides/commands.md#26512-在提交证明前生成目标)已交叉核对原文与定型项。[自动执行证明](examples/facility-location.md#5-共用一套自动证明策略)覆盖过程、分支及有界循环。[循环归纳与全动作](language/proofs.md#2210-循环次数由输入决定时怎样证明)覆盖任意长度费用差和两组有限分支对照 | 复核源文到控制流及原文解释器的语义，补回溯保持证明。双机程序仍需核对提取与宿主对应 |
 | M2.3 精确算法替换 | [背包联合核验](guides/commands.md#2658-对照两种精确算法)复核两种程序的最优性、实际见证和步数 | 搜索源文到指令及问题翻译仍受信。把全输入定理与替换前后的义务变化、恢复、核验成本按同一版本对齐 |
 | M2.4 近似与局部改进 | [近似契约](language/proofs.md#228-从原始契约生成全输入近似命题)可核对两种优化方向、最优值和显式界。[匹配法](../library/p7/Matching.lean)有全动作二倍保证。[邻域六版](legacy/README.md#149-核对邻域修订与早停)已验证删动作、并列次序与早停 | 对齐覆盖程序改评分、改动作域后的可选动作存在性、质量与费用。通用邻域定理已成立，[执行入口](../frontends/neighborhood_revisions.py)仍限定旅行商区段反转 |
 | M2.5 三类修订 | [过程四版](examples/facility-location.md#51-哪些修改保留近似保证)区分保持保证、质量失败与后置条件失败。[实例对照](guides/commands.md#265-重放三类算法修改)、[程序族修订](guides/commands.md#2657-核对程序族的增量证明)及邻域对照均有冷启动结果 | 将局部义务、族定理和模块依赖的去留按同一修订解释给 Agent，逐项复查缓存失效和核验开销 |
@@ -845,6 +847,29 @@ python -B -m unittest tests.test_m2 tests.test_traceability tests.test_neighborh
 ```
 
 ### 1.5 M2 同版运行记录
+
+**任意期数与全动作。** `79ca037` 增加[循环归纳](../library/p7/StackInduction.lean)，`d179e13` 增加[费用差任务](examples/production.md#6-按任意期数选择生产费率)和证明，`b4d07a0` 将确定性片段接到[全动作语义](../library/p7/StackAll.lean)。源码标识为 `f30937bcbe11773d2535ed526daafa0b0954caf4b847e3c1fc4480a56de3b615`。[清单 153](legacy/README.md#153-从契约生成近似保证)的 1084 个受保护文件均未改变。只新增通用 Lean 引理、任务和证明材料及测试，未增加问题专用的 Python 核验器。
+
+同一[证明包](../library/p7/TariffFamily.json)逐版重新生成目标并在新进程重放。三个实例都证明最优。前两份族定理在内核依赖中均引用 `ranked`、`counted`、`loopTest`、`observed` 和 `assign`。第三份在 $i=n-1$ 不能推出循环条件，`sourceOptimal` 留下未解目标，报告保留 `open`。对应报告摘要如下。
+
+- `scan` 为 `f54b430f7108490e2a3483d935e92d7e8b28a1300d1de085a9435cb25e43e07f`。
+- `next` 为 `6e761743d9113a5427c0fd07f732533101c14e942a5c9bace94f143cbe3292fa`。
+- `short` 为 `985af87bc41b6f0ed9d3c9d223b146b9cc638b51cb69dac5452884a2a4cce252`。
+
+长度从 0 至 5，每项取 $-2$ 至 $2$ 的整数，共 3906 组。逐一比较两种合同的费用，前两版全部最优，漏读版有 428 个反例。额外检查 97 期、仅末期节省的输入，前两版各执行 296 步。步数来自这些执行，尚无全输入费用签收。
+
+[全动作测试](../tests/test_p7_stack_all.py)将逐期扫描的任意长度结论提升至全路径。另以双机贪心的两件单位工时作业和递归调用的容量 6 为输入，分别核对全部合法返回。只保留首选答案的命题在两例都存在反例。清洁构建重验三份费用差报告的生成模块，以及双机、递归、任意期数全路径三个模块。逐条展开递归分支的原型超过 120 秒，最终采用已有整树枚举与新证明的对应关系。
+
+**P3-02 仍待验。** 原版 [MoveFirst](../examples/program/move_first.orp) 在初始化界时使用 `maximum` 和 `ceil_div`。[栈编码器](../formal/stack_machine.py)在第一项返回 `E_ENCODING`，两项在 [Lean 解码器](../formal/ORProof/StackDecode.lean)和[栈机](../formal/ORProof/StackMachine.lean)均缺少对应表示。应先对齐两项运算的数值、空输入、定义域、读取和比较计数，再核对原程序键、每个合法动作、回写和历史数学证明的对应关系。双机贪心的有限实例不能替代此项。
+
+本版四组定向回归分别通过 10、25、24 和 39 项，共 98 项。未运行完整回归、独立未见题、全部 M2 登记或 S17。历史版本的系统限制和未通过项仍保留。
+
+```sh
+python -B -m unittest tests.test_p7_stack_induction tests.test_p7_stack_all tests.test_p7_stack_proof
+python -B -m unittest tests.test_family_goal tests.test_family_ratio tests.test_p7_priority tests.test_family_graph
+python -B -m unittest tests.test_stack_machine tests.test_stack_paths tests.test_stack_refinement tests.test_move_first
+python -B -m unittest tests.test_p7_relocation tests.test_m2_ledger tests.test_m2 tests.test_m1 tests.test_traceability
+```
 
 **自动构造执行证明。** 在 `8ce0a62` 固定[三条执行引理与证明策略](../library/p7/StackProof.lean)后，`b307b62` 仅增加五份声明和程序，接入精确选址与早停反例。随后另加回归与说明。完整源码标识为 `4c70603e80031dc3e3e91b2cf13ac6a968b6c89d80e723775d760d15125654f1`。[清单 153](legacy/README.md#153-从契约生成近似保证)内 1084 个受保护文件均未改变。新证明包和示例按扩展文件另验。
 
