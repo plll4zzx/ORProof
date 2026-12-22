@@ -2848,7 +2848,7 @@ python -B -m unittest tests.test_array_facts tests.test_p7_connection
 ```sh
 out=$(mktemp -d .tools/connection.XXXXXX)
 task_file=examples/p7/connection/family-task.json
-pin=9ab89573c1114d1da990a50766a606e62d3428d250ebefd0570b8fd613fea92a
+pin=1f60f84ab3599388c351305e30ebb04bcc6bfde3c8532b7e6ea1bc5dd233fcd5
 python -B -m frontends.family_evidence goal "$task_file" \
   --baseline "${ORPROOF_BASELINE:?}" --report "$out/goal.json"
 check_connection_family() {
@@ -2869,7 +2869,7 @@ python -B -m unittest tests.test_p7_connection tests.test_p7_connection_family
 ```
 
 - **先看目标。** `goal` 返回的 `obligation` 要与 `run` 的首条 `obligations` 一致。生成目标时 `family` 仍为 `open`。
-- **再看证明。** `typed_family` 为 `["proved"]`，`cold` 为 `identical_single_file`。在 `revisions[0].goals` 检查终止、出口覆盖、可行性及质量。样例上的 29 条局部义务和实例最优性分别核对。`runtime_refinement` 和 `acceptance` 仍为 `open`。
+- **再看证明。** `typed_family` 为 `["proved"]`，`cold` 为 `identical_single_file`。在 `revisions[0].goals` 检查终止、出口覆盖、可行性、质量和步数界。预算节点的 `family.aspect` 为 `event_count_bounds`，`family.theorem` 为 `ORProof.Connection.contract`。节点原始状态与程序族证据分列。样例上的 29 条局部义务和实例最优性分别核对。`runtime_refinement` 和 `acceptance` 仍为 `open`。
 - **核对规模。** 测试另换程序名和输入，3 个前段与 6 个后段共有 512 份二元赋值，超过实例证明入口的 256 份限额。此项直接审计程序族定理、翻译与执行报告。[两次扫描](../language/proofs.md#2218-两次扫描怎样证明最优性)的归纳不使用该枚举限额。
 
 ### 2.66 核对限额搜索
