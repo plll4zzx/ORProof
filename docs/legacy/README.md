@@ -1825,3 +1825,15 @@ python -B -m unittest tests.test_p7_relocation tests.test_branch_goal tests.test
 ```
 
 程序是否包含选择指令决定证明模式。既有确定性程序仍须证明唯一报告。新增的[双机任务](../examples/scheduling.md#5-任意长度下的分配和保证)按扩展规则单独固定任务和 Lean 证明包。重放须核对任务、保护清单、证明包及原报告摘要。请在原版本重放旧报告。
+
+## 156. 间接下标与有符号最大值
+
+[当前清单](../../checks/p7.lock.json)保护 1087 项。[上版清单](../../tests/p7/p7-branch-goals.lock.json)保留 1086 项。提交 `1d6e16a` 修改[原文解释器](../../formal/ORProof/FamilySource.lean)与[定型目标](../../formal/family_goal.py)，增加[间接下标测试](../../tests/test_indirect_goal.py)。[逆向迁移](../../tests/p7/relocation.py)逐项核对新增文件和两对摘要。[迁移测试](../../tests/test_p7_relocation.py)拒绝错版清单、漏文件及第三种摘要。
+
+```sh
+export ORPROOF_BASELINE=6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_indirect_goal tests.test_p7_relocation tests.test_family_goal tests.test_family_ratio tests.test_branch_goal tests.test_family_graph tests.test_p7_schedule_placement
+```
+
+间接下标的边界由证明者从输入假设推出。空集最大值取零，非空时按实际数据计算。[覆盖修订](../guides/commands.md#26515-核对覆盖程序的评分和动作删除)使用独立固定的扩展。旧版报告按其原始身份在原版本重放。

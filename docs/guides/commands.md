@@ -2576,7 +2576,7 @@ python -B -m frontends.family_evidence replay "$task" --changes "$edits" --basel
 
 #### 2.65.12 在提交证明前生成目标
 
-按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
+按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`。该入口不执行程序、不读取候选证明包。它编译任务和修订，用 Lean 独立核对原问题与定型目标。报告内嵌实例和定型程序，只向获准查看这些输入的人员提供。
 
 ```sh
 dir=$(mktemp -d .tools/goals.XXXXXX)
@@ -2602,7 +2602,7 @@ PYTHON
 
 #### 2.65.13 核验近似保证
 
-按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
+按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置基线，先核对[证明包](../../library/p7/SecondaryFamily.json)和获准执行的 Lean 文件。以下[算法](../../examples/p7/secondary/secondary.orp)与原双产品算法复用问题、单位和分析。预览只读取任务，运行和重放才加载证明包。
 
 ```sh
 dir=$(mktemp -d .tools/ratio.XXXXXX)
@@ -2631,7 +2631,7 @@ PYTHON
 
 #### 2.65.14 核对含选择的程序族
 
-按[清单 155](../legacy/README.md#155-从含选择的程序生成全路径保证)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
+按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`，核对[任务](../../examples/p7/schedule/task.json)和[证明包](../../library/p7/ScheduleFamily.json)内获准执行的 Lean 文件。先生成目标，再提交证明。
 
 ```sh
 dir=$(mktemp -d .tools/branch.XXXXXX)
@@ -2659,6 +2659,35 @@ PYTHON
 ```
 
 [全路径目标](../language/proofs.md#2212-怎样从原契约核对全路径保证)从原任务生成。运行时只记录样例的首选路径。程序族证明须覆盖所有允许的动作。若 `failed_declarations` 非空，先核对变动指令和失败声明。旧证明失败仍需另找反例或构造新证明。
+
+#### 2.65.15 核对覆盖程序的评分和动作删除
+
+按[清单 156](../legacy/README.md#156-间接下标与有符号最大值)设置 `ORPROOF_BASELINE`。核对[覆盖任务](../../examples/p7/cover/task.json)、[评分修订](../../examples/p7/cover/reprice.json)、[删除修订](../../examples/p7/cover/remove.json)及[获准执行的证明包](../../library/p7/CoverFamily.json)。两组修订从同一个初版开始，不能依次拼接。
+
+```sh
+dir=$(mktemp -d .tools/cover.XXXXXX)
+t=examples/p7/cover
+pin=6528e26fad4ea47c992fa799300146b6e04d6d5e70af68fbdf505bdb8f4d7128
+for rev in reprice remove; do
+  python -B -m frontends.family_evidence goal "$t/task.json" --baseline "${ORPROOF_BASELINE:?}" --changes "$t/$rev.json" --report "$dir/$rev-goal.json"
+  python -B -m frontends.family_evidence run "$t/task.json" --baseline "$ORPROOF_BASELINE" --changes "$t/$rev.json" --profile CoverFamily.json --profile-pin "$pin" --report "$dir/$rev.json"
+done
+```
+
+独立保存两次 `run` 输出的 `digest`，分别设为 `REPRICE_EXPECT`、`REMOVE_EXPECT`。重放会重建任务和每次修改的证明。
+
+```sh
+for rev in reprice remove; do
+  case "$rev" in
+    reprice) expected=${REPRICE_EXPECT:?} ;;
+    remove) expected=${REMOVE_EXPECT:?} ;;
+  esac
+  python -B -m frontends.family_evidence replay "$t/task.json" --baseline "$ORPROOF_BASELINE" --changes "$t/$rev.json" --profile CoverFamily.json --profile-pin "$pin" --report "$dir/$rev.json" --expect "$expected"
+done
+python -B -m unittest -v tests.test_p7_cover_stack
+```
+
+按[对照表](../examples/vertex-cover.md#3-评分改变了什么)检查 `typed_family` 和 `failed_declarations`。四个评分版本均为 `proved`。删除动作后的样例仍通过，族证明为 `open`。另用[阻塞见证](../../library/p7/StackBlocked.lean)复核另一输入的失败，检查空集回退和逐次评分费用。重放成功只说明原记录可以复现。
 
 ### 2.66 核对限额搜索
 
