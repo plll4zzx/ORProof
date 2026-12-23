@@ -1991,3 +1991,13 @@ export ORPROOF_BASELINE=7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_p7_research_session
 ```
+
+## 170. 跨问题结构迁移与引理复用
+
+保留[上版 1111 项清单](../../tests/p7/p7-m3-cover.lock.json)，标识为 `7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3`。新增[结构迁移前端](../../frontends/research_transfer.py)，共 1112 项。旧受保护源码、数学核验器和 Lean 审计逻辑不变。新前端提交候选程序和证明片段。任务清单与程序库分别绑定来源。旧结果不迁移。[迁移测试](../../tests/test_p7_relocation.py)重建上版清单，拒绝错误版本及文件缺失或改动。
+
+```sh
+export ORPROOF_BASELINE=b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_p7_research_transfer
+```

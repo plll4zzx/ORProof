@@ -244,10 +244,10 @@ Table 14-2-1. 本次复用的组件边界。
 | 条件与更新 | 从当前帧取守卫与右式，分支分别核验 | 只提交指令指定的写入，保留真实后继和路径 | 按实际路径计读、写、比较及指令 |
 | 连续阶段 | 读取当前程序计数器和后继指令，下一段须重新满足入口条件 | 沿用同一组标量寄存器，最终返回仍须满足原契约 | 复用证明规则不减免程序实际执行费用 |
 
-**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#169-从保证选路与迭代补证)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
+**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#170-跨问题结构迁移与引理复用)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3
+base=b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -312,7 +312,7 @@ python -B -m frontends.research --goal examples/research/goal.json --budget 16 -
 
 ### 16.1 保留预算的自主研究会话
 
-在配置好 Lean 的可信工作区按[清单 169](../legacy/README.md#169-从保证选路与迭代补证)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
+在配置好 Lean 的可信工作区按[清单 170](../legacy/README.md#170-跨问题结构迁移与引理复用)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
 
 ```sh
 mkdir -p .tools
@@ -331,3 +331,30 @@ run_cover_session --replay "$session_dir/full.json" --expect "$full"
 第一次试删应被拒绝。续跑保留该记录，生成含恢复操作的程序，重新核验原实例的可行性和二倍保证。查看 `graph` 中的推导与代入、`seed` 中的起始程序和 `attempts` 中的修改、执行与证明。独立运行 `run_cover_session --withdraw round.0.optimal` 撤回舍入前提，或用 `run_cover_session --withdraw-entry tight_endpoints@1` 移除原始对偶路线。改变撤回项后须新开会话。
 
 当前最多修订两轮。预算统计逻辑动作，重放会再次执行，实际耗时和资源另计。用 `python -B -m tests.p7.session_study` 输出三点简单图两组权重的全部结果，每行一个任务。该对照只用于开发，未评估跨问题迁移。
+
+### 16.2 从未证条件生成引理并迁移程序结构
+
+按[清单 170](../legacy/README.md#170-跨问题结构迁移与引理复用)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
+
+```sh
+mkdir -p .tools
+work=$(mktemp -d .tools/transfer.XXXXXX)
+run_transfer() {
+  python -B -m frontends.research_transfer examples/p7/session/transfer.json \
+    --baseline "$ORPROOF_BASELINE" "$@"
+}
+run_transfer --save "$work/report.json"
+```
+
+独立保存标准输出中的 `digest` 和 `proofs` 中状态为 `accepted` 的证明标识。依次输入这两个值。第一条命令用相同输入重建整个报告。第二条撤回已证引理，两个目标都应为 `withdrawn`，退出码为 2。
+
+```sh
+read -r digest
+read -r lemma
+run_transfer --replay "$work/report.json" --expect "$digest"
+run_transfer --withdraw "$lemma" --save "$work/withdrawn.json"
+```
+
+查看 `conjectures` 中的原始猜想、Lean 日志与反馈关系。每个任务的 `retrieval` 记录装配结果，`trials` 记录循环位置、变量代入、完整候选程序及执行成本。采纳项的 `evidence.graph.dependencies` 应在 `ORProof.Auto.sourceOptimal` 下列出 `ORProof.Auto.discoveredStep`。只在审计名单中出现不足以证明实际使用。
+
+一次程序装配、一次猜想核验、一次候选试跑或一次程序族核验各计一个逻辑动作。每轮独立运行，重放也会重新消耗资源。当前搜索限于顶层单位递增循环，批量步长搜索 2 至 4。只对样例步数严格减少的候选请求全输入证明。证明保证原问题的最优性，未保证所有输入都加速。
