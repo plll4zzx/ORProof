@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
+CURRENT = "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
+HAMMING_PIN = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
 QUEUE_EXEC_PIN = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
 REPLACEMENT_PIN = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
 QUEUE_SOURCE_PIN = "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
@@ -231,7 +232,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4613fdc439ea6fa570922d9872c84acff76940a848fcadc47216592e9e86c969"
+    "4ec43d100fa6fa47e3e34992dabee15c38d6ff3554970399bd5640be7d5440bf"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3233,8 +3234,30 @@ HAMMING_EDITS = {
 }
 
 
-def queue_exec_inventory(files):
+PREVIEW_SOURCES = {
+    "frontends/demo.py": "e776283d0a844e79b6db6dd6008eb280c8a357de1b2f36d85aa26d2ac2a4b68d",
+    "tests/test_demo.py": "ae9ca97463e15e75d06ad57c26de7ca975d36cfffdf1c373d1eeed7c168cab89"
+}
+PREVIEW_EDITS = {
+    "README.md": [
+        "31cfd5a25b78cb643ccc32618c8aaa0fa11c642e89d622f8f3cdabc0ebbd44bd",
+        "73d0f517197c939334f8f7e931be3a8e8493e6ca2810ee83c0b7f5cca06799d0"
+    ]
+}
+
+
+def hamming_inventory(files):
     previous = dict(files)
+    for name, current in PREVIEW_SOURCES.items():
+        require(previous.pop(name, None) == current, "/preview/"+name, "missing or changed demo source")
+    for name, (old, current) in PREVIEW_EDITS.items():
+        require(previous.get(name) == current, "/preview/"+name, "unreviewed preview change")
+        previous[name] = old
+    return previous
+
+
+def queue_exec_inventory(files):
+    previous = hamming_inventory(files)
     for name, current in HAMMING_SOURCES.items():
         require(previous.pop(name, None) == current, "/hamming/"+name, "missing or changed neighborhood source")
     for name, (old, current) in HAMMING_EDITS.items():

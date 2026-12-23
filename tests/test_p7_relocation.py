@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        hamming = moved.hamming_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(hamming), moved.HAMMING_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-hamming.lock.json").read_bytes()),
+                         dict(lock, files=hamming, id=moved.HAMMING_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.HAMMING_PIN)
         queue_exec = moved.queue_exec_inventory(lock["files"])
         self.assertEqual(freeze._stamp(queue_exec), moved.QUEUE_EXEC_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-queue-exec.lock.json").read_bytes()),
@@ -534,7 +540,8 @@ class DocumentationMigration(TestCase):
                      *moved.ARRAY_FACTS_SOURCES, *moved.ARRAY_FACTS_EDITS, *moved.REPLAY_TEST_EDITS,
                      *moved.QUEUE_SOURCE_SOURCES, *moved.QUEUE_SOURCE_EDITS, *moved.REPLACEMENT_EDITS,
                      *moved.QUEUE_EXEC_SOURCES, *moved.QUEUE_EXEC_EDITS,
-                     *moved.HAMMING_SOURCES, *moved.HAMMING_EDITS):
+                     *moved.HAMMING_SOURCES, *moved.HAMMING_EDITS,
+                     *moved.PREVIEW_SOURCES, *moved.PREVIEW_EDITS):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):

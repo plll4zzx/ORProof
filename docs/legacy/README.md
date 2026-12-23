@@ -1941,3 +1941,13 @@ export ORPROOF_BASELINE=d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39c
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_m2_ledger tests.test_contracts tests.test_neighborhood_revisions tests.test_hamming_descent
 ```
+
+## 165. 预览版体验入口
+
+保留[上版 1102 项清单](../../tests/p7/p7-hamming.lock.json)，标识为 `d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a`。本次更新首页，新增[有限输入实验入口](../../frontends/demo.py)与[回归测试](../../tests/test_demo.py)，受保护文件共 1104 项。沿用既有编译、执行和证明机制。[迁移复核](../../tests/test_p7_relocation.py)逐项还原上版，拒绝遗漏、更换摘要与错版重放。历史结果仅适用于对应版本。
+
+```sh
+export ORPROOF_BASELINE=77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_demo tests.test_p7_relocation tests.test_m2_ledger
+```
