@@ -1,0 +1,59 @@
+{
+  "project": "local",
+  "grant": "cover-study",
+  "engine": "cover",
+  "budget": 80,
+  "request": {
+    "data": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "goal": {
+      "schema": "orproof.cover-goal.v1",
+      "scope": "instance",
+      "guarantees": [
+        {
+          "kind": "feasible"
+        },
+        {
+          "kind": "ratio",
+          "amount": 2,
+          "reference": "optimum"
+        }
+      ],
+      "allow": [
+        "change_program",
+        "change_model",
+        "change_abstraction",
+        "propose_lemma",
+        "provide_proof"
+      ]
+    },
+    "budget": 24,
+    "absent": [],
+    "withdraw": []
+  }
+}

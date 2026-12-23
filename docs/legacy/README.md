@@ -2001,3 +2001,13 @@ export ORPROOF_BASELINE=b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345c
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_p7_research_transfer
 ```
+
+## 171. 持久研究预算与同版复核
+
+保留[上版 1112 项清单](../../tests/p7/p7-m3-transfer.lock.json)，标识为 `b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9`。新增[研究宿主](../../frontends/research_host.py)，共 1113 项。旧受保护文件未改动。沿用原有搜索、证明与日志核对逻辑，另加[迁移拒绝测试](../../tests/test_p7_relocation.py)。[同版汇总](../../tests/p7/m3_review.py)按当前工作区绑定文档和源码清单，历史实验只作历史复核。
+
+```sh
+export ORPROOF_BASELINE=7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_p7_research_host tests.test_p7_m3_review
+```

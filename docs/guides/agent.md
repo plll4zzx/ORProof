@@ -244,10 +244,10 @@ Table 14-2-1. 本次复用的组件边界。
 | 条件与更新 | 从当前帧取守卫与右式，分支分别核验 | 只提交指令指定的写入，保留真实后继和路径 | 按实际路径计读、写、比较及指令 |
 | 连续阶段 | 读取当前程序计数器和后继指令，下一段须重新满足入口条件 | 沿用同一组标量寄存器，最终返回仍须满足原契约 | 复用证明规则不减免程序实际执行费用 |
 
-**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#170-跨问题结构迁移与引理复用)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
+**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#171-持久研究预算与同版复核)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9
+base=7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -312,7 +312,7 @@ python -B -m frontends.research --goal examples/research/goal.json --budget 16 -
 
 ### 16.1 保留预算的自主研究会话
 
-在配置好 Lean 的可信工作区按[清单 170](../legacy/README.md#170-跨问题结构迁移与引理复用)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
+在配置好 Lean 的可信工作区按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
 
 ```sh
 mkdir -p .tools
@@ -334,7 +334,7 @@ run_cover_session --replay "$session_dir/full.json" --expect "$full"
 
 ### 16.2 从未证条件生成引理并迁移程序结构
 
-按[清单 170](../legacy/README.md#170-跨问题结构迁移与引理复用)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
+按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
 
 ```sh
 mkdir -p .tools
@@ -391,3 +391,49 @@ python -B -m tests.p7.research_matrix --plan "$plan" --replay "$work/first/repor
 ```sh
 python -B -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e510d0419d0dba683197b8b530b7985181464898940b034c1795193d2f15547d --output results.csv
 ```
+
+### 16.4 在中断后按原授权续跑
+
+按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)设置 `ORPROOF_BASELINE`。使用可信 POSIX 宿主，由宿主管理[授权书](../../examples/p7/session/grant.json)、状态目录和检查点。每个项目下的授权编号只初始化一次。同一授权必须一直使用原目录。不要向候选程序开放宿主命令或文件写权限。
+
+```bash
+mkdir -p .tools
+state=$(mktemp -d .tools/host.XXXXXX)
+research_host() {
+  python -B -m frontends.research_host "$1" "$state" examples/p7/session/grant.json \
+    --baseline "$ORPROOF_BASELINE" "${@:2}"
+}
+research_host init
+```
+
+上段函数使用 Bash。独立保存上一步的 `checkpoint`，在各次 `read` 时输入最新值。若上次运行被中断，先执行 `research_host inspect` 查看仍被扣留的额度和最新检查点。发生 `E_BUSY` 时等正在运行的宿主退出。不得使用旧检查点重试。
+
+```bash
+read -r initial
+research_host advance --expect "$initial" --limit 19
+read -r first
+research_host advance --expect "$first" --limit 24
+research_host inspect
+```
+
+`--limit` 是这次搜索允许到达的累计动作上限，须高于上次正常返回的范围。示例总额为 80，搜索上限为 24。首次预扣 19，执行 18。第二次预扣 43，旧范围复核使用 18，新范围使用 21，结余 23。若首次还发生过一次预扣 18 后的强制中断，结余为 5。日志中的 `charged` 包含复核动作，`result.spent` 仅表示本次新范围执行量。
+
+授权中的 `engine` 也可取 `transfer`，此时 `request` 使用[迁移请求](../../examples/p7/session/transfer.json)的完整对象。宿主可在空闲时使用 `research_host revoke --expect "$latest"` 终止后续授权，变量 `latest` 使用最近的检查点。撤权不会抹除已发生的消耗。
+
+### 16.5 汇总同版 M3 开发证据
+
+先按[第 16.3 节](#163-以相同预算比较算法与三项消融)在当前版本独立运行并重放实验，保留两份不同的观测回执。以下命令沿用该节的 `work` 和首次运行的 `receipt`，依次读取第二份回执和首次汇总的 `digest`。
+
+```bash
+read -r second
+review_m3() {
+  python -B -m tests.p7.m3_review --baseline "$ORPROOF_BASELINE" \
+    --matrix "$work/first/report.json" "$work/second/report.json" \
+    --receipts "$receipt" "$second" "$@"
+}
+review_m3 --output "$work/review.json"
+read -r review_digest
+review_m3 --replay "$work/review.json" --expect "$review_digest" --output "$work/again.json"
+```
+
+入口核对同版 M1、M2 的登记表，再运行九层场景与 M3 首验安全项的相关测试。可附加 `--regression` 与 `--digest` 核对完整回归文件及其独立 SHA-256。带审计日志的回归还须提供 `--journal` 和 `--head`。失败或不完整的回归不能登记为通过。退出码 0 只表示登记场景执行成功，`acceptance` 保持开放。独立评分、前置签收及安全适用性须另外复核。

@@ -12,6 +12,12 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        transfer = moved.m3_transfer_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(transfer), moved.M3_TRANSFER_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-m3-transfer.lock.json").read_bytes()),
+                         dict(lock, files=transfer, id=moved.M3_TRANSFER_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.M3_TRANSFER_PIN)
         session = moved.m3_cover_inventory(lock["files"])
         self.assertEqual(freeze._stamp(session), moved.M3_COVER_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-m3-cover.lock.json").read_bytes()),
@@ -574,7 +580,7 @@ class DocumentationMigration(TestCase):
                      *moved.PREVIEW_SOURCES, *moved.PREVIEW_EDITS,
                      *moved.COMPOSE_SOURCES, *moved.COMPOSE_EDITS,
                      *moved.LAUNCH_SOURCES, *moved.LAUNCH_EDITS,
-                     *moved.SERIES_SOURCES, *moved.SERIES_EDITS, *moved.SESSION_SOURCES, *moved.TRANSFER_SOURCES):
+                     *moved.SERIES_SOURCES, *moved.SERIES_EDITS, *moved.SESSION_SOURCES, *moved.TRANSFER_SOURCES, *moved.HOST_BUDGET_SOURCES):
             changed = dict(lock["files"])
             del changed[name]
             with self.subTest(missing=name), self.assertRaises(Mismatch):
