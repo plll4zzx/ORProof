@@ -41,6 +41,12 @@ EDITS = (
 
 
 class ScalarLoops(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Mutation tests call the kernel directly, before family review runs.
+        kernel.build(kernel.ROOT)
+        kernel.lake(kernel.ROOT, "build", *family_graph.MODULES).check_returncode()
+
     def test_unchanged_rules_across_objectives(self):
         a, b = [family_graph.package(*pair)[0] for pair in (SPARE, CENTER)]
         for field in ("proof", "source", "declarations"):
@@ -90,6 +96,7 @@ class ScalarLoops(TestCase):
                 code = family_graph.generate(bundle, current, sample)
                 status, axioms, _ = kernel.audited_module(kernel.ROOT, code, bundle[0]["declarations"])
                 self.assertNotEqual(status, "accepted")
+                self.assertIn(THEOREM, axioms, status)
                 self.assertIn("sorryAx", axioms[THEOREM])
                 for decl in ("checked", "translation"):
                     self.assertEqual(axioms["ORProof.Auto." + decl], [])

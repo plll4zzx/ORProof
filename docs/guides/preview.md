@@ -32,7 +32,7 @@ python -B -m frontends.demo --json
 
 ## 3. 用 Lean 复核全输入保证
 
-需要 Lean 和 Lake 4.19.0，版本见[工具链声明](../../formal/lean-toolchain)。执行前使用可信的完整源码副本，并从独立保留的发布记录核对[源码清单](../legacy/README.md#165-预览版体验入口)和[证明配置](../../library/p7/ScalarWhile.json)。此流程会在本机编译并运行 Lean 源码，只运行自己信任的版本。
+需要 Lean 4.19.0 和该工具链附带的 Lake，版本见[工具链声明](../../formal/lean-toolchain)。执行前使用可信的完整源码副本，并从独立保留的发布记录核对[源码清单](../legacy/README.md#165-预览版体验入口)和[证明配置](../../library/p7/ScalarWhile.json)。此流程会在本机编译并运行 Lean 源码，只运行自己信任的版本。
 
 ```sh
 lean --version
