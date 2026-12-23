@@ -1,0 +1,14 @@
+program v1
+
+algorithm StagedHiring() implements host
+  state hired = 0
+  while hired < min(4, a) invariant 0 <= hired invariant hired <= min(4, a) decreases 4 - hired
+    update hired = hired + 1
+  while hired < min(12, a) invariant 0 <= hired invariant hired <= min(12, a) decreases 12 - hired
+    if hired + 2 <= min(12, a)
+      update hired = hired + 2
+    else
+      update hired = hired + 1
+  while hired < min(12, a + b) invariant 0 <= hired invariant hired <= min(12, a + b) decreases 12 - hired
+    update hired = hired + 1
+  return staff = hired

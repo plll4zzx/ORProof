@@ -215,6 +215,8 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 
 ### 14.1 接入此前没有实现过的算法
 
+每次提交新算法都先执行[冻结与接入规则](../implementation-plan.md#151-v02-五阶段开发与周末目标)。在干净候选上用 `python -B -m checks.freeze --expect "$ORPROOF_BASELINE"` 核对事先保存的清单，接入后再跑一次。比较 `changed`、`deleted`、`prohibited` 和 `additions`，逐项复核新增声明、证明源码和测试。源码一致不能代替 Lean 核验。若入口拒绝，把失败和所缺通用能力一起登记，先解决该缺口，再继续接入。
+
 对于确定性标量程序，先试[自动核验](compose.md)。提交新的 ORProof 源文，保留原任务，核对计划列出的原契约、入口和行号。单循环程序自行提供不变量与下降量。把计划和报告摘要分别留存。若入口不支持所需指令，记录缺少的通用规则。
 
 先区分两种权限。修订入口可以替换宿主开放的选择守卫、评分表达式和辅助过程。若算法需要重写主过程，宿主须另行装配任务，保留原始问题、保证、输入和旧版标识。比较两版前核对契约、单位、动作范围、信息时点和计费方式。新任务不能沿用旧任务的签收结果。
@@ -229,6 +231,57 @@ Table 13-1-1. `orproof.branch-methods.v1` 的阅读顺序。
 **处理随输入增长的循环。** 对需要数学前缀函数的扫描，先写出处理前 $i$ 项后各寄存器的数学值，包括暂未使用的累加量。用 [`stack_stream`](../language/proofs.md#2221-只写前缀不变量怎样核对循环) 核对初态、每个守卫分支、下降量和下一次入口。连续扫描需分别给出不变量。若控制流改变而不变量仍成立，先用旧证明源文重新核对新程序。若状态含义也改变，保留仍适用的数学引理，另写新程序对应的证明。用[同一契约下的四份任务](commands.md#26521-用同一契约核对不同扫描程序)核查做法。
 
 证明包包含可执行 Lean 源码。当前流程不向受限修订接口开放任意源码。即使定型栈程序的数学定理成立，源文翻译、宿主执行器及实际性能也各有独立的验证范围。
+
+### 14.2 在冻结核验器上衔接多段循环
+
+**先确认失败层次。** 在清单 167 上，`python -B -m frontends.compose examples/p7/sequence/queues-task.json` 返回 `E_CAPABILITY`，因为有两个循环。原 [ScalarWhile](../../library/p7/ScalarWhile.lean) 在第一段退出后尝试直接返回，不能接到第二个循环头。保留该限制。[连续循环规则](../../library/p7/SequenceOptimal.lean)走已有的 `family_evidence` 入口，按真实后继指令选择再次进入归纳证明或核验返回。每段从上一段退出的机器状态开始，重新检查入口不变量、守卫、保持性和非负下降量。不能把上一段的下降量当成下一段的初值。
+
+Table 14-2-1. 本次复用的组件边界。
+
+| 组件 | 前提与读取 | 结果与写入 | 费用口径 |
+| --- | --- | --- | --- |
+| 标量循环 | 从实际循环头读取寄存器、断言和下降量，进入新段时无旧循环记录 | 每次回边重证断言及严格下降，退出时保留守卫为假的事实 | 包括最后一次守卫检查 |
+| 条件与更新 | 从当前帧取守卫与右式，分支分别核验 | 只提交指令指定的写入，保留真实后继和路径 | 按实际路径计读、写、比较及指令 |
+| 连续阶段 | 读取当前程序计数器和后继指令，下一段须重新满足入口条件 | 沿用同一组标量寄存器，最终返回仍须满足原契约 | 复用证明规则不减免程序实际执行费用 |
+
+**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#167-英文首页与实验复现)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
+
+```sh
+base=0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8
+queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
+cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
+python -B -m checks.freeze --expect "$base"
+mkdir -p .tools
+out=$(mktemp -d .tools/sequence.XXXXXX)
+for name in weak repair short queues batch
+do
+  python -B -m frontends.family_evidence run "examples/p7/sequence/$name-task.json" --baseline "$base" --profile QueueStages.json --profile-pin "$queue" --shared 6 --report "$out/$name.json"
+done
+python -B -m frontends.family_evidence run examples/p7/sequence/cut-task.json --baseline "$base" --profile CutStages.json --profile-pin "$cut" --shared 6 --report "$out/cut.json"
+python -B -m unittest tests.test_p7_sequence
+```
+
+`recorded` 只表示报告已保存。另看 `typed_family`、`instance` 和 `cold`。重放时将 `run` 换为 `replay`，保留任务、配置、共享前缀、报告和基线，另用 `--expect` 提交独立留存的报告摘要。
+
+**先看未解命题。** [断言不足版](../../examples/p7/sequence/weak.orp)和[补证版](../../examples/p7/sequence/repair.orp)接收两批人员需求 $a,b$，最多安排 12 人。雇用一人花费 2，每缺一人损失 5。命题中的 `v0`、`v1` 是两批需求，`v2` 是当前人数。用报告内的义务标识关联源码位置与依赖。
+
+```sh
+python -B - "$out/weak.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf8") as stream:
+    task = json.load(stream)["task"]
+for goal in task["proof"]["local"]["goals"]:
+    if goal["status"] == "open":
+        site = task["compiled"]["origin_map"][goal["obligation"]]
+        print(site["line"], goal["kind"], goal["proposition"], goal["uses"])
+PY
+```
+
+第 5 行只知道人数非负，推不出 $12-\mathrm{hired}\ge0$。第 7 行还需要 $\mathrm{hired}\le\min(12,a+b)$。因此给第一段加一条 `invariant hired <= min(12, a + b)` 就能同时关闭两个目标，计算过程不变。原 [queues](../../examples/p7/sequence/queues.orp) 使用更强的第一批人数上界。两种证明都成立，义务标识各自独立。
+
+**再看反例。** [提前停止版](../../examples/p7/sequence/short.orp)的八个局部义务都通过，但第二段少处理一人。当 $a=0,b=1$ 时，返回 0 人花费 5，安排 1 人只需 2。完整最优性证明仍须开放。仅凭局部通过不能推断最终质量。三段[分批程序](../../examples/p7/sequence/batch.orp)在第二段加入条件分支。[切割程序](../../examples/p7/sequence/cut.orp)改为最大化 $5x+2y$，要求 $2x+y\le a$、$x\le b$ 且两种产量均为 0 到 8 的整数。两者使用同一份 Lean 入口。
+
+当前规则只处理现有标量策略支持的连续顶层循环。没有开放任意嵌套、通用不变量合成或自动选择多循环配置。两份配置分别绑定问题、单位和原始契约，不得相互替换。
 
 ## 15. 请求受限核验
 

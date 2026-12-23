@@ -1,0 +1,10 @@
+program v1
+
+algorithm CutStock() implements host
+  state pairs = 0
+  state singles = 0
+  while 2 * pairs + 2 <= min(a, 2 * min(8, b)) invariant 0 <= pairs invariant 2 * pairs <= min(a, 2 * min(8, b)) invariant singles == 0 decreases 8 - pairs
+    update pairs = pairs + 1
+  while singles < min(8, a - 2 * pairs) invariant 0 <= pairs invariant 2 * pairs <= min(a, 2 * min(8, b)) invariant min(a, 2 * min(8, b)) < 2 * pairs + 2 invariant 0 <= singles invariant singles <= min(8, a - 2 * pairs) decreases 8 - singles
+    update singles = singles + 1
+  return x = pairs, y = singles

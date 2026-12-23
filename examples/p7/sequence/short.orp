@@ -1,0 +1,9 @@
+program v1
+
+algorithm TwoQueues() implements host
+  state hired = 0
+  while hired < min(12, a) invariant 0 <= hired invariant hired <= min(12, a) decreases 12 - hired
+    update hired = hired + 1
+  while hired + 1 < min(12, a + b) invariant 0 <= hired invariant hired <= min(12, a + b) decreases 12 - hired
+    update hired = hired + 1
+  return staff = hired
