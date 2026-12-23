@@ -37,6 +37,11 @@ def archive_sources(current):
         old, new = relocation.VECTOR_FOLD_EDITS["core/"+path]
         require(sources.get(path) == new, "/runtime/"+path, "unreviewed feasibility revision")
         sources[path] = old
+    # Hamming certificates are confined to local guarantees. Archived jobs use ratio.
+    for path in ("contracts/check.py", "search/neighborhood.py"):
+        old, new = relocation.HAMMING_EDITS["core/"+path]
+        require(sources.get(path) == new, "/runtime/"+path, "unreviewed neighborhood revision")
+        sources[path] = old
     # Reverse both splits before checking the original scopes module.
     scope = "analysis/scopes.py"
     for edits in (relocation.BELLMAN_EDITS, relocation.HISTORY_POLICIES_EDITS):

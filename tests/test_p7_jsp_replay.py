@@ -26,8 +26,11 @@ class ReportInput(TestCase):
         self.assertNotEqual(jsp.identity("python-interpreter.v1", dict(manifest, version="different")),
                             jsp.ARCHIVE_RUNTIME)
         revised = {"analysis/spec.py", "analysis/evidence.py", "program/runtime.py"}
+        hamming = {"contracts/check.py", "search/neighborhood.py"}
+        revised.update(hamming)
         for path in revised:
-            old, new = jsp.relocation.VECTOR_FOLD_EDITS["core/"+path]
+            edits = jsp.relocation.HAMMING_EDITS if path in hamming else jsp.relocation.VECTOR_FOLD_EDITS
+            old, new = edits["core/"+path]
             self.assertEqual((sources[path],current["sources"][path]), (old,new))
             with self.assertRaisesRegex(Mismatch, path):
                 jsp.archive_sources(dict(current, sources={**current["sources"], path:old}))
