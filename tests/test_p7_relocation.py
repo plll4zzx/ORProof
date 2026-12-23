@@ -12,6 +12,14 @@ from tests.p7.unweighted import PIN, ROOT
 class DocumentationMigration(TestCase):
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
+        host = moved.m3_host_inventory(lock["files"])
+        self.assertEqual(freeze._stamp(host), moved.M3_HOST_PIN)
+        self.assertEqual(json.loads((ROOT/"tests/p7/p7-m3-host.lock.json").read_bytes()),
+                         dict(lock, files=host, id=moved.M3_HOST_PIN))
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.M3_HOST_PIN)
+        with self.assertRaises(Mismatch):
+            moved.m3_host_inventory(host)
         transfer = moved.m3_transfer_inventory(lock["files"])
         self.assertEqual(freeze._stamp(transfer), moved.M3_TRANSFER_PIN)
         self.assertEqual(json.loads((ROOT/"tests/p7/p7-m3-transfer.lock.json").read_bytes()),

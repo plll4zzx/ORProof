@@ -44,6 +44,27 @@ class Review(TestCase):
         with self.assertRaises(ValueError):
             review.combine(changed, failed, None)
 
+    def test_missing_or_relabelled_observations(self):
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        with self.assertRaisesRegex(ValueError, "two complete"):
+            review.matrices([], [])
+        with TemporaryDirectory() as folder:
+            paths, receipts = [], []
+            for i in range(2):
+                report = dict(label=i, observations=[dict(elapsed_ns=123)])
+                path = Path(folder)/str(i)
+                path.write_text(review.json.dumps(report))
+                paths.append(path)
+                receipts.append(identity(review.research_matrix.SCHEMA, report))
+            evidence = dict(summary=dict(reformulation=[dict(agreement=True)]))
+            with patch.object(review.research_matrix, "read_prior", return_value=evidence), \
+                 patch.object(review.matrix_results, "rows", return_value=[dict(status="open")]), \
+                 self.assertRaisesRegex(ValueError, "distinct observations"):
+                review.matrices(paths, receipts)
+
     def test_old_matrix_is_not_current(self):
         path = ROOT/"tests/p7/receipts/m3-matrix.json"
         receipt = identity(review.research_matrix.SCHEMA, review.json.loads(path.read_bytes()))

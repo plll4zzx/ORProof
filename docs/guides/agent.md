@@ -244,10 +244,10 @@ Table 14-2-1. 本次复用的组件边界。
 | 条件与更新 | 从当前帧取守卫与右式，分支分别核验 | 只提交指令指定的写入，保留真实后继和路径 | 按实际路径计读、写、比较及指令 |
 | 连续阶段 | 读取当前程序计数器和后继指令，下一段须重新满足入口条件 | 沿用同一组标量寄存器，最终返回仍须满足原契约 | 复用证明规则不减免程序实际执行费用 |
 
-**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#171-持久研究预算与同版复核)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
+**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec
+base=ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -312,7 +312,7 @@ python -B -m frontends.research --goal examples/research/goal.json --budget 16 -
 
 ### 16.1 保留预算的自主研究会话
 
-在配置好 Lean 的可信工作区按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
+在配置好 Lean 的可信工作区按[清单 172](../legacy/README.md#172-研究引理调用审计)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
 
 ```sh
 mkdir -p .tools
@@ -334,7 +334,7 @@ run_cover_session --replay "$session_dir/full.json" --expect "$full"
 
 ### 16.2 从未证条件生成引理并迁移程序结构
 
-按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
+按[清单 172](../legacy/README.md#172-研究引理调用审计)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
 
 ```sh
 mkdir -p .tools
@@ -394,7 +394,7 @@ python -B -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e
 
 ### 16.4 在中断后按原授权续跑
 
-按[清单 171](../legacy/README.md#171-持久研究预算与同版复核)设置 `ORPROOF_BASELINE`。使用可信 POSIX 宿主，由宿主管理[授权书](../../examples/p7/session/grant.json)、状态目录和检查点。每个项目下的授权编号只初始化一次。同一授权必须一直使用原目录。不要向候选程序开放宿主命令或文件写权限。
+按[清单 172](../legacy/README.md#172-研究引理调用审计)设置 `ORPROOF_BASELINE`。使用可信 POSIX 宿主，由宿主管理[授权书](../../examples/p7/session/grant.json)、状态目录和检查点。每个项目下的授权编号只初始化一次。同一授权必须一直使用原目录。不要向候选程序开放宿主命令或文件写权限。
 
 ```bash
 mkdir -p .tools

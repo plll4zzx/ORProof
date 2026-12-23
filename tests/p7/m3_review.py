@@ -70,6 +70,7 @@ def prepare(pin):
 
 def matrices(paths, receipts):
     plan = research_matrix.manifest()
+    m1.require(len(paths) == len(receipts) == 2, "two complete observations required")
     evidence, runs = [], []
     for path, digest in zip(paths, receipts, strict=True):
         ev = research_matrix.read_prior(path, digest, plan)
@@ -80,8 +81,10 @@ def matrices(paths, receipts):
                    and all(pair["agreement"] is True for pair in ev["summary"]["reformulation"]),
                    "interrupted or inconsistent matrix")
         evidence.append(identity("m3.evidence", ev))
-        runs.append(dict(receipt=digest, cells=len(rows), passed=sum(r["status"] == "proved" for r in rows)))
-    m1.require(len(evidence) == 2 and evidence[0] == evidence[1] and receipts[0] != receipts[1],
+        runs.append(dict(receipt=digest, observations=identity("m3.observations", report["observations"]),
+                         cells=len(rows), passed=sum(r["status"] == "proved" for r in rows)))
+    m1.require(evidence[0] == evidence[1] and receipts[0] != receipts[1]
+               and runs[0]["observations"] != runs[1]["observations"],
                "need matching evidence with distinct observations")
     return dict(plan=identity("m3.plan", plan), evidence=evidence[0], runs=runs)
 

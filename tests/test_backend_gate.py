@@ -86,7 +86,7 @@ class ModuleGate(TestCase):
     def test_adapter_inventory_has_no_unchecked_runner_calls(self):
         # Also reject rebinding the raw checker to a local alias. Only the
         # central gate may invoke it. Isolated and branch builds consume raw logs.
-        sites, callers, m2 = {}, [], []
+        sites, callers, m2, m3 = {}, [], [], []
         for folder in ("core", "frontends", "formal", "library"):
             for _, path in freeze._walk(ROOT, ROOT/folder):
                 if path.suffix != ".py" or path == kernel.ROOT/"kernel.py":
@@ -116,10 +116,15 @@ class ModuleGate(TestCase):
                         if location in M2_CALLS:
                             m2.append((location, ast.dump(parents[node])))
                             continue
+                        if location == "frontends/research_transfer.py:propose":
+                            m3.append(ast.dump(parents[node]))
+                            continue
                         callers.append(location)
                         sites[key] = sites.get(key, 0)+1
         expected = [(location, ast.dump(ast.parse("kernel.audited_module("+args+")", mode="eval").body))
                     for location, signatures in M2_CALLS.items() for args in signatures]
+        proposal = ast.parse("kernel.audited_module(kernel.ROOT, source, [NAME])", mode="eval")
+        self.assertEqual(m3, [ast.dump(proposal.body)])
         self.assertEqual(len(expected), 15)
         self.assertCountEqual(m2, expected)
         self.assertCountEqual(callers, [*ORIGINAL_CALLERS, "formal/repair.py:check", "formal/keyed.py:certify"])

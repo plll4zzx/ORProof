@@ -2011,3 +2011,13 @@ export ORPROOF_BASELINE=7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_p7_research_host tests.test_p7_m3_review
 ```
+
+## 172. 研究引理调用审计
+
+保留[上版 1113 项清单](../../tests/p7/p7-m3-host.lock.json)，标识为 `7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec`。本次只改[后端入口测试](../../tests/test_backend_gate.py)。上次全量回归发现引理提议已使用统一入口，但调用清单遗漏了这处。现单独核对函数位置、调用次数与完整参数语法树。原有调用集合及核验逻辑保持不变。[迁移测试](../../tests/test_p7_relocation.py)拒绝旧清单直接重放。
+
+```sh
+export ORPROOF_BASELINE=ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_backend_gate tests.test_p7_relocation tests.test_p7_research_host tests.test_p7_m3_review
+```
