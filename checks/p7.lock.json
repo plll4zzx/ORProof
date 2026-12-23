@@ -4,7 +4,7 @@
     ".github/workflows/regression.yml": "0769a29861217391129c55217a13920212c93c330fc70680e8342965f4720e5f",
     ".gitignore": "dbd6d57037ba846c90e3bb8279d4f082589f5a9b1f57d7e282f1b1be26d6d004",
     "AGENTS.md": "ea0f2e32e54f259223ad7339185354813cfae74e679ea3fac4408abc3a68dcde",
-    "README.md": "73d0f517197c939334f8f7e931be3a8e8493e6ca2810ee83c0b7f5cca06799d0",
+    "README.md": "41e2460303c09ddbfdfa02a436a9479f368d566e11b0f252d57002db0250d152",
     "checks/Nonattainment.lean": "e8ddb48770f1cfe2b444b569c37d4dd633e91bb3a1465a08ed2e6f98573a0c33",
     "checks/__init__.py": "68ef60c3302987f969e0cac17945b3b027f15a7c3eb582d38bbe8f4257fadf74",
     "checks/acceptance/__init__.py": "83321c8331bdadc96ea1a9f286b7a873634547f6b02196125d6e2eeb309e8752",
@@ -677,7 +677,7 @@
     "formal/face_link.py": "109d25063d9952fadc8d75c51a381d533c20e97ead590b24cf0650b67db435bf",
     "formal/family_cost.py": "ffd7c9e4e954d10b8499c30a0c39e9a26a81df4af903989a02e7df3fd48986a2",
     "formal/family_goal.py": "91b212ed533aa408cb7e33f4a55acb7f1d5d7a4a52af6420c81a0524b8364661",
-    "formal/family_graph.py": "519e0058977670cb40bd522f9217488b7d4d375d6515453dd6d88e21cafc9669",
+    "formal/family_graph.py": "efb2c8060b6326b1fe188c976c08c5f64c4aa825304a7ae1e4fa25239fa57462",
     "formal/family_parts.py": "ee81e57b5fab6747a5205fc0fc007fff62fde35aed4221042bcffa1659f65f0e",
     "formal/family_reuse.py": "8ed5ef9867383e10dad1a4a60d1e731d9a8ec466db9ac611b53d70567d3ef633",
     "formal/fixed_binding.py": "a12bfebc499969bb63c0fad52be196db166d813d4d818de2b950e04217314fd3",
@@ -756,6 +756,7 @@
     "frontends/branch_trial.py": "a11a09fa1a49124e22884d27766bb03ac2fa5436a7ae637571bc07605c45b52e",
     "frontends/capacity.py": "1f0bbbcee32d950610b1b1d16b4f6b2c502b1577690feaf6d0019d1151d87c6f",
     "frontends/capacity_repair.py": "db5de40fffaed994be42ead87f8aa3e85e999bb3639ce67cf2ec5c70aa6ea115",
+    "frontends/compose.py": "5e6e9c811fd0ff98b22638f0ce440a3ec43a353602f1336a374e86cb7ed49b8e",
     "frontends/contact_panel.py": "2341394f725e70c682333b0a8ac004b22545771175478f127afeb4cb4724278c",
     "frontends/contract.py": "504c88f8e06ea2faa6dda837a5afb15af831f975f00d5819187692d0d902293a",
     "frontends/cooperate.py": "4d2435d2224dfa672a798cf4f358d2029322701ea00ce1fd17506f6081cb169c",
@@ -769,7 +770,7 @@
     "frontends/face_link.py": "f4b6cc1e9bb42fd11af6c26789c247c0b48727636da6f1341cefddae3931bf56",
     "frontends/face_trial.py": "23f463935a3474c41b0f815b07f8a278b4d68cc43f92a8e89063c6818c8a4f9b",
     "frontends/family_cost.py": "4dfec9212661b684caa73bbb85c6801d5363cc7642a314632de2847f71850a2a",
-    "frontends/family_evidence.py": "9aca206a1246062f56fb77bc3379652e7e18df0a6f4317632a010b5f1c22083a",
+    "frontends/family_evidence.py": "e7d75a7255d9e54c796fc7b53b58e8761d97aa84c3a384e9ce9d3ec5ad374d1c",
     "frontends/family_revisions.py": "09c003dfc52e2e03f26b1c407ecb36dd99cc6d921ba6f5eee07dcab76744029c",
     "frontends/finite.py": "19502ee3a30fefd33cef2b001e44e64365e75b4091b9c873045b04423f3c66a4",
     "frontends/fixed_events.py": "684eb5077bc1f680826328a4da7665805da28b2420fd4ac0d157a291e1f0e200",
@@ -1105,6 +1106,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56",
+  "id": "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e",
   "schema": "orproof.freeze.v1"
 }

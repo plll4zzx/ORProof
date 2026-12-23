@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
+CURRENT = "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
+PREVIEW_PIN = "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
 HAMMING_PIN = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
 QUEUE_EXEC_PIN = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
 REPLACEMENT_PIN = "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
@@ -232,7 +233,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "4ec43d100fa6fa47e3e34992dabee15c38d6ff3554970399bd5640be7d5440bf"
+    "27510665f06abe3ff683d2a9053737b4337e2c7767e4a84c471b0e621316db4c"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3246,8 +3247,37 @@ PREVIEW_EDITS = {
 }
 
 
-def hamming_inventory(files):
+COMPOSE_SOURCES = {
+    "frontends/compose.py": "5e6e9c811fd0ff98b22638f0ce440a3ec43a353602f1336a374e86cb7ed49b8e"
+}
+COMPOSE_EDITS = {
+    "README.md": [
+        "73d0f517197c939334f8f7e931be3a8e8493e6ca2810ee83c0b7f5cca06799d0",
+        "41e2460303c09ddbfdfa02a436a9479f368d566e11b0f252d57002db0250d152"
+    ],
+    "formal/family_graph.py": [
+        "519e0058977670cb40bd522f9217488b7d4d375d6515453dd6d88e21cafc9669",
+        "efb2c8060b6326b1fe188c976c08c5f64c4aa825304a7ae1e4fa25239fa57462"
+    ],
+    "frontends/family_evidence.py": [
+        "9aca206a1246062f56fb77bc3379652e7e18df0a6f4317632a010b5f1c22083a",
+        "e7d75a7255d9e54c796fc7b53b58e8761d97aa84c3a384e9ce9d3ec5ad374d1c"
+    ]
+}
+
+
+def preview_inventory(files):
     previous = dict(files)
+    for name, current in COMPOSE_SOURCES.items():
+        require(previous.pop(name, None) == current, "/compose/"+name, "missing or changed composition source")
+    for name, (old, current) in COMPOSE_EDITS.items():
+        require(previous.get(name) == current, "/compose/"+name, "unreviewed composition change")
+        previous[name] = old
+    return previous
+
+
+def hamming_inventory(files):
+    previous = preview_inventory(files)
     for name, current in PREVIEW_SOURCES.items():
         require(previous.pop(name, None) == current, "/preview/"+name, "missing or changed demo source")
     for name, (old, current) in PREVIEW_EDITS.items():

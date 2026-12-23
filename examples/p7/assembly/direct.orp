@@ -1,0 +1,4 @@
+program v1
+
+algorithm DirectAllocation() implements host
+  return x = min(8, min(a, b)), y = min(8, a - min(8, min(a, b)))

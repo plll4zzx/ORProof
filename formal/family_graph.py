@@ -34,18 +34,58 @@ def roots(profile):
     return names
 
 
+SCALAR = "@scalar"
+SCALAR_PIN = "0ba0c0754ce67e7379ae9bc514c4bdf422cc56032c1e927a7cc95cf1f09ddab5"
+
+
+def _read(filename, suffix, expected):
+    require(type(filename) is str and re.fullmatch(r"[a-zA-Z0-9_]+", filename.removesuffix(suffix))
+            and filename.endswith(suffix), "E_SCOPE", "/profile", "local library file", filename)
+    path = LIB / filename
+    require(not path.is_symlink(), "E_SCOPE", "/profile", "regular library file", filename)
+    body = MODULE.read(path, "/profile").replace("\r\n", "\n")
+    require(kernel.digest(body) == expected, "E_VERSION", "/profile", "reviewed source", filename)
+    return body
+
+
+def scalar_profile(current):
+    """Route by typed control flow and guarantee. All Lean sources are pinned by the kit."""
+    index = current.index()
+    kind = current.analysis.guarantee.kind
+    require(index["scope"] == "family" and index["actions"] == "all" and
+            kind in ("optimal", "ratio") and not family_goal.branching(current)
+            and not index["transform_refs"] and not index["editable_nodes"],
+            "E_CAPABILITY", "/task", "direct deterministic optimal or ratio family without edit sites", "unsupported")
+    kit = MODULE.parse(_read("ScalarKit.json", ".json", SCALAR_PIN), "/kit")
+    require(kit["schema"] == "orproof.scalar-kit.v1", "E_SCHEMA", "/kit", "scalar kit", "invalid")
+    procs = current.revision.program.procedures
+    loops = sum(b.op == "while" for proc in procs for b in proc.blocks)
+    require(not loops or (loops == 1 and len(procs) == 1), "E_CAPABILITY", "/program",
+            "straight-line control flow or one top-level loop", loops)
+    route = kit["routes"]["loop" if loops else "direct"]
+    source = route.pop("entries")[kind]
+    root = "sourceOptimal" if kind == "optimal" else "sourceRatio"
+    route["declarations"].extend(route["namespace"]+"."+k for k in (root, "translation", "checked"))
+    profile = dict(route, source=source,
+                   context={k:index[k] for k in CONTEXT},
+                   imports={k:index["source_refs"][k]["sha256"] for k in IMPORTS})
+    context(profile, index)
+    return profile, identity("orproof.scalar-profile.v1", profile)
+
+
+def scalar_package(current, pin):
+    profile, actual = scalar_profile(current)
+    require(pin == actual, "E_VERSION", "/profile", "same kit, imports and context", "mismatch")
+    return _bundle(profile)
+
+
 def package(name, pin):
     """The operator pins executable Lean sources independently of both task and receipt."""
-    def read(filename, suffix, expected):
-        require(type(filename) is str and re.fullmatch(r"[a-zA-Z0-9_]+", filename.removesuffix(suffix))
-                and filename.endswith(suffix), "E_SCOPE", "/profile", "local library file", filename)
-        path = LIB / filename
-        require(not path.is_symlink(), "E_SCOPE", "/profile", "regular library file", filename)
-        body = MODULE.read(path, "/profile").replace("\r\n", "\n")
-        require(kernel.digest(body) == expected, "E_VERSION", "/profile", "reviewed source", filename)
-        return body
+    profile = MODULE.parse(_read(name, ".json", pin), "/profile")
+    return _bundle(profile)
 
-    profile = MODULE.parse(read(name, ".json", pin), "/profile")
+
+def _bundle(profile):
     fields(profile, "/profile", ("schema", "namespace", "modules", "context", "imports", "target",
                                  "proof", "source", "declarations", "links"))
     fields(profile["context"], "/context", CONTEXT)
@@ -67,7 +107,7 @@ def package(name, pin):
 
     def fragment(ref):
         fields(ref, "/source", ("file", "sha256"))
-        return read(ref["file"], ".lean", ref["sha256"])
+        return _read(ref["file"], ".lean", ref["sha256"])
 
     target = fragment(target_ref) if target_ref else ""
     fragments = []

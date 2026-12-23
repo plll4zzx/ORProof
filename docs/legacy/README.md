@@ -1951,3 +1951,13 @@ export ORPROOF_BASELINE=77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284f
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_demo tests.test_p7_relocation tests.test_m2_ledger
 ```
+
+## 166. 通用组件与自动核验
+
+保留[上版 1104 项清单](../../tests/p7/p7-preview.lock.json)，标识为 `77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56`。本版更新首页、证明配置装配和冷重建，新增[自动入口](../../frontends/compose.py)，受保护文件共 1105 项。[迁移测试](../../tests/test_p7_relocation.py)还原上版，拒绝遗漏、更改摘要和跨版重放。[组件目录](../../library/p7/ScalarKit.json)由受保护代码固定，各 Lean 文件按目录中的独立摘要读取。清单一致只说明受保护源码一致，扩展和验收另行核验。
+
+```sh
+export ORPROOF_BASELINE=076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_compose tests.test_p7_stack_parallel tests.test_p7_relocation
+```

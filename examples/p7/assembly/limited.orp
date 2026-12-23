@@ -1,0 +1,9 @@
+program v1
+
+algorithm LimitedSingles() implements host
+  state stock = a - 0
+  state parts = b - 0
+  state kits = 0 - 0
+  while 0 < min(stock, parts) invariant 0 <= stock invariant 0 <= parts invariant 0 <= kits invariant stock + kits == a invariant parts + kits == b decreases stock + parts
+    update stock = stock - min(4, min(stock, parts)), parts = parts - min(4, min(stock, parts)), kits = kits + min(4, min(stock, parts))
+  return x = min(8, kits), y = min(4, a - min(8, kits))

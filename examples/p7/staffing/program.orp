@@ -1,0 +1,4 @@
+program v1
+
+algorithm Staff() implements host
+  return staff = min(12, a + b)

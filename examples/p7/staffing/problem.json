@@ -1,0 +1,44 @@
+{
+  "schema": "orproof.problem.v1",
+  "params": {
+    "a": "Nat",
+    "b": "Nat"
+  },
+  "decisions": {
+    "staff": {
+      "type": "Int",
+      "domain": [
+        0,
+        12
+      ]
+    }
+  },
+  "assumptions": [],
+  "constraints": [],
+  "direction": "minimize",
+  "objective": [
+    "+",
+    [
+      "*",
+      2,
+      "staff"
+    ],
+    [
+      "*",
+      5,
+      [
+        "max",
+        0,
+        [
+          "-",
+          [
+            "+",
+            "a",
+            "b"
+          ],
+          "staff"
+        ]
+      ]
+    ]
+  ]
+}

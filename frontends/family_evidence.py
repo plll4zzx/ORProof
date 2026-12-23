@@ -84,11 +84,19 @@ def attach_local(rows, graphs, work):
     require(next(attempts, None) is None, "E_EVIDENCE", "/local", "no extra work", "mismatch")
 
 
+def resolve(profile, pin, manifest, changes):
+    if profile != family.SCALAR:
+        return family.package(profile, pin)
+    require(not changes, "E_SCOPE", "/changes", "one frozen scalar candidate", "edits")
+    current, _ = snapshot(manifest, changes)
+    return family.scalar_package(current, pin)
+
+
 def cold():
     request = REPORT.parse(REPORT.text(sys.stdin.buffer.read(REPORT.size+1), "/request"), "/request")
-    bundle = family.package(request["profile"], request["pin"])
     manifest = MODULE.parse(request["task"], "/task")
     changes = [] if request["edits"] is None else MODULE.parse(request["edits"], "/changes")
+    bundle = resolve(request["profile"], request["pin"], manifest, changes)
     report = reconstruct(manifest, changes, bundle, details=True, array_facts=request["array_facts"])
     sys.stdout.buffer.write(REPORT.encode(report, "/cold"))
 
@@ -138,9 +146,9 @@ def review(raw, edits, baseline, profile, pin, *, saved=None, expected=None, sha
             (type(saved) is dict and saved.get("binding") == binding and identity(schema, saved) == expected)),
             "E_EVIDENCE", "/report", "original inputs and independently retained digest", "mismatch")
     check_baseline(freeze.verify, baseline)
-    bundle = family.package(profile, pin)
     manifest = MODULE.parse(raw, "/task")
     changes = [] if edits is None else MODULE.parse(edits, "/changes")
+    bundle = resolve(profile, pin, manifest, changes)
     if shared is None:
         report = reconstruct(manifest, changes, bundle, array_facts=array_facts)
     else:

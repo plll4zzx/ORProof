@@ -6,7 +6,7 @@
 
 ## 1. 从哪一份文档开始
 
-首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
+要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
 
 **当前开发主线是 M2 通用算法与证明。M1 仍待正式验收。** 先看[里程碑进度](development-status.md#11-里程碑进度)，再看[五个里程碑的通过条件](implementation-plan.md#11-怎样阅读计划)。[严格整数界对照](guides/commands.md#259-在切分前核验严格整数界)已完成。双机调度和背包已接入[统一任务入口](guides/commands.md#260-编译修订和重放统一任务)，可核对[源输入回执](language/proofs.md#9-统一任务的源输入回执)和[修订后失效的局部引理](language/proofs.md#10-局部引理与失效范围)，参见[装配和核验边界](detailed-design.md#271-现行任务装配接口)。合成实例可[在受限环境中核验](guides/commands.md#263-在受限环境中核验实例)。另可[重放共同排程](guides/commands.md#261-核对共同排程)和[检查七类扩展](guides/commands.md#262-检查七类扩展的语义)。核验当前版本时查看[量纲规则](language/mathematics.md#4-统一任务的量纲规则)并[汇总 M1 核验记录](guides/commands.md#264-汇总-m1-核验记录)。首次运行见[项目首页](../ORProof.md)。
 
