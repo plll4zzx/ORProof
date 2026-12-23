@@ -534,3 +534,25 @@ LEAN
 ```
 
 预期退出码为 0，审计输出含 `rejected` 和 `noDouble`。这些反例针对当前线性模型，模型中的路线列、作业开始时间和情景信息仍需从独立原始输入核对。
+
+### 17.5 把领域决策和回溯结果带回原契约
+
+在仓库根目录使用第 17.1 节的可信环境。新加入的 [Lean 声明](../../library/p7/DomainTransfer.lean)和[实验入口](../../tests/p7/m4_domains.py)改变了实验摘要。保留旧版记录，独立核对本版摘要再运行。命令使用 Bash，输出目录须为新路径。
+
+```bash
+work=$(mktemp -d .tools/m4-domain.XXXXXXXX)
+plan=$(python -B -m tests.p7.m4_transfer)
+printf '%s\n' "$plan"
+python -B -m tests.p7.m4_domains --plan "$plan" --output "$work/first"
+read -r receipt
+python -B -m tests.p7.m4_domains --plan "$plan" --output "$work/replay" \
+  --replay "$work/first/report.json" --expect "$receipt"
+cmp "$work/first/Transfer.lean" "$work/replay/Transfer.lean"
+python -B -m unittest tests.test_p7_m4_domains
+```
+
+将第一轮末行的 `receipt` 值交给 `read`。检查 `comparison/report.json` 中每题三个组的输入、生成程序、未证分支与资源观测。再看顶层 `report.json` 的选中点、费用、证明源码摘要及传递公理。重放会重建全部对照和领域定理，计时及采样单独保留。公理检查和声明范围由原 Lean 后端核对。
+
+**复核顺序。** 先看 `Transfer.roles` 与各题的 `Recovery`，确认变量顺序、单位、双向可行性、费用与恢复点。再看 `Facility.globalCost`、`Routing.noMissedColumn`、`Cover.rounded` 与 `Shop.representations`。最后核对 `DP.knapsack`、`DP.stock`、`DP.continuationOptimal` 和 `DP.realized`，区分最优路径、所有状态的最优续策和每个可行点的回溯。各名称使用 `Transfer` 命名空间。
+
+**拒绝对照。** [破坏性测试](../../tests/test_p7_m4_domains.py)在内存中分别修改原时间窗、返回点、固定费、列池、日历、对偶价格、共同前缀与状态转移。每次都要看到相应声明在 Lean 中失败。将目标改成两倍保证会在装配时拒绝，因为本组只登记比率 1。此处实验仅覆盖表内公开输入，完整任务来源与独立性须按第 17.3 节另验。
