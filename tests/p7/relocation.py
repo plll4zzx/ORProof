@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3"
+CURRENT = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
+M3_COVER_PIN = "7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3"
 SERIES_PIN = "51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04"
 LAUNCH_PIN = "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
 COMPOSE_PIN = "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
@@ -236,7 +237,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "db6a8be8b6e26f16f7e54d9bfadb1582fefcf7ed69d3720fc2b9fa67a206b392"
+    "26f3fb8b5e3933de829bf2d49709777d77dcb2f2541d1dc30eb3010690eceaeb"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3303,8 +3304,20 @@ SESSION_SOURCES = {
 }
 
 
-def series_inventory(files):
+TRANSFER_SOURCES = {
+    "frontends/research_transfer.py": "5da9241baab408c52d1e1b89c6adee9314f8d58b180b74a428f144420d752d7f"
+}
+
+
+def m3_cover_inventory(files):
     previous = dict(files)
+    for name, current in TRANSFER_SOURCES.items():
+        require(previous.pop(name, None) == current, "/session/"+name, "missing or changed session source")
+    return previous
+
+
+def series_inventory(files):
+    previous = m3_cover_inventory(files)
     for name, current in SESSION_SOURCES.items():
         require(previous.pop(name, None) == current, "/session/"+name, "missing or changed session source")
     return previous
