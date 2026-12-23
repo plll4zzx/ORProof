@@ -358,3 +358,36 @@ run_transfer --withdraw "$lemma" --save "$work/withdrawn.json"
 查看 `conjectures` 中的原始猜想、Lean 日志与反馈关系。每个任务的 `retrieval` 记录装配结果，`trials` 记录循环位置、变量代入、完整候选程序及执行成本。采纳项的 `evidence.graph.dependencies` 应在 `ORProof.Auto.sourceOptimal` 下列出 `ORProof.Auto.discoveredStep`。只在审计名单中出现不足以证明实际使用。
 
 一次程序装配、一次猜想核验、一次候选试跑或一次程序族核验各计一个逻辑动作。每轮独立运行，重放也会重新消耗资源。当前搜索限于顶层单位递增循环，批量步长搜索 2 至 4。只对样例步数严格减少的候选请求全输入证明。证明保证原问题的最优性，未保证所有输入都加速。
+
+### 16.3 以相同预算比较算法与三项消融
+
+[实验入口](../../tests/p7/research_matrix.py)采用[算法对照](commands.md#246-比较算法和证明成本)的三组程序和[自动重构](commands.md#247-比较自动重构与直接求界)的仿射变换。每题三组程序各跑四种配置。完整组同时允许知识检索、自动重构与跨路线证明复用。其余组各关闭一项。只有结构组允许检索方法库，另外两组的关闭检索对照用于检查无关操作是否改变结果。
+
+在可信的 POSIX 工作区配置 Python 3.11、Lean 4.19.0、Lake 与 `psutil`，确认可采样自己启动的子进程。以下命令先打印计划摘要。独立保留它，核对[输入及实验规则](../../tests/p7/research_matrix.py)后在 `read` 处输入。输出目录须为新路径。
+
+```sh
+mkdir -p .tools
+work=$(mktemp -d .tools/matrix.XXXXXX)
+python -B -m tests.p7.research_matrix
+read -r plan
+python -B -m tests.p7.research_matrix --plan "$plan" --output "$work/first"
+```
+
+独立保存最后一行的 `receipt`，在下面的 `read` 处输入。导出命令只整理结果。重放命令启动新的 36 个进程，重新生成、证明和比较全部证据，保留两轮各自的观测。不同环境生成新的计划，不能直接套用旧回执。
+
+```sh
+read -r receipt
+python -B -m tests.p7.matrix_results "$work/first/report.json" --expect "$receipt" --output "$work/results.csv"
+python -B -m tests.p7.research_matrix --plan "$plan" --replay "$work/first/report.json" --expect "$receipt" --output "$work/second"
+```
+
+**如何读报告。** `plan.json` 保存输入、人工提示、库、预算及版本。编号文件按任务、配置、算法顺序保留各次运行。`report.json` 中的 `evidence.cells` 与 `observations` 按下标对应。查看 `trace.routes` 中用于判定的上下界和点，查看 `trace.graph` 中的候选程序、依赖与失败。`times.curve` 是核验前的可行费用变化，`certified_ns` 为整组证明闭合时刻。生成耗时已含仿射重构，避免重复相加。表中 `supporting_lower` 属于被选路线，`strongest_compared_lower` 可能来自另一条路线。
+
+**预算与退出。** 每次规则上限 64，墙钟上限 120 秒，Lean 线程设置为 1。约每 20 毫秒采样一次工作进程及后代的 RSS 合计，读数超过 4 GiB 时中断。共享页可能重复计数，间隔内的峰值可能遗漏。此项不提供 S17 的硬限制保证。`open` 表示未证成目标，仍计入分母。出现中断、缺少子进程读数或直接求界与重构结论不一致时返回 2。摘要或证据不符时重放失败。
+
+
+**读取本轮存档。** 只整理[首轮回执](../../tests/p7/receipts/m3-matrix.json)时，使用下面的命令。输出须为新文件。重新执行时，只有在本地计划摘要与原登记相同时才能将存档用于严格重放。
+
+```sh
+python -B -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e510d0419d0dba683197b8b530b7985181464898940b034c1795193d2f15547d --output results.csv
+```

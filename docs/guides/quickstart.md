@@ -151,3 +151,15 @@ With `--json`, compare `items[].counts.steps` for execution and `items[].verific
 - **Exit codes** for a valid `compose` invocation are 0 for success at the requested level, 1 for setup or evidence errors, and 2 for a failed sample, counterexample or requested proof left open. Argument parsing can also return 2.
 
 The automatic strategies cover a restricted set of deterministic integer programs. Proofs concern the typed stack semantics. Parsing, elaboration and the Python interpreter's all-input correspondence remain outside this proof. A passing preview does not certify the full implementation.
+
+## 6. Inspect the M3 ablation study
+
+The [retained report](../../tests/p7/receipts/m3-matrix.json) contains 36 runs. Each public problem uses one contract across three algorithm groups and four configurations. To export all rows, use Python 3.11 with `psutil` installed. Choose a new output path.
+
+```sh
+python -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e510d0419d0dba683197b8b530b7985181464898940b034c1795193d2f15547d --output results.csv
+```
+
+Filter on `control=full`. The original, parameter-only and structural groups met the requested guarantees on one, two and three tasks respectively. On the two tasks where tuning and structural edits both succeeded, they tied on cost and execution steps. The additional success came from [sourcing](../../examples/p7/session/sourcing.json), where a retrieved scan found a solution costing 12 and Lean checked a matching lower bound. With retrieval disabled, the best feasible candidate cost 15 and missed the guarantee.
+
+A blank `best_verified_cost` means the guarantee was not established. Keep these rows in the denominator. The CSV summarizes saved observations. To rerun Lean on a trusted POSIX machine, follow the [matrix instructions](agent.md#163-以相同预算比较算法与三项消融). These are public development examples. Timing and sampled memory depend on the machine.

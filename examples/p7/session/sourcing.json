@@ -1,0 +1,31 @@
+{
+  "schema": "orproof.gap.v1",
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "CNY",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "variables": [
+      {"name": "local", "lo": 0, "hi": 6},
+      {"name": "remote", "lo": 0, "hi": 6}
+    ],
+    "scenarios": [
+      {"name": "order", "rows": [{"rule": "volume", "coefficients": [1, 1], "sense": "ge", "rhs": 6}]},
+      {"name": "transport", "rows": [{"rule": "slots", "coefficients": [0, 1], "sense": "le", "rhs": 4}]}
+    ],
+    "direction": "minimize",
+    "objective": [4, 1],
+    "constant": 0
+  },
+  "ratio": 1,
+  "seed": ["order"],
+  "constructor": {
+    "extent": 7,
+    "guard": true,
+    "score": ["-", 6, "index"],
+    "return": {"local": "picked", "remote": ["-", 6, "picked"]}
+  },
+  "allow": ["change_program", "provide_proof"],
+  "fuel": 10000
+}
