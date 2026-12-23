@@ -1,0 +1,19 @@
+program v1
+
+algorithm PruneSelection() implements host
+  ? construct
+  state priority = fill(n, 0)
+  ? priority
+  state cursor = 0
+  state edge = 0
+  while cursor < n invariant cursor <= n decreases n - cursor
+    let item = priority[cursor]
+    if selected[item] == 1
+      update selected[item] = 0
+      update edge = 0
+      while edge < m invariant edge <= m decreases m - edge
+        if selected[left[edge]] + selected[right[edge]] == 0
+          update selected[item] = 1
+        update edge = edge + 1
+    update cursor = cursor + 1
+  return x = selected

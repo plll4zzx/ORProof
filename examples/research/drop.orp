@@ -1,0 +1,8 @@
+program v1
+
+algorithm DropOne() implements host
+  ? construct
+  state probe = 0
+  ? probe
+  update selected[probe] = 0
+  return x = selected

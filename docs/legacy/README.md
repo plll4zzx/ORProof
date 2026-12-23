@@ -1981,3 +1981,13 @@ export ORPROOF_BASELINE=51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2f
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_compose tests.test_p7_compose_series tests.test_p7_relocation
 ```
+
+## 169. 从保证选路与迭代补证
+
+保留[上版 1108 项清单](../../tests/p7/p7-series.lock.json)，标识为 `51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04`。本版新增[会话前端](../../frontends/research_session.py)、[单点试删](../../examples/research/drop.orp)和[带恢复的扫描](../../examples/research/prune.orp)，共 1111 项。原有受保护文件未改动。保留[清单迁移与错误重放测试](../../tests/test_p7_relocation.py)，历史回执只属于原候选。
+
+```sh
+export ORPROOF_BASELINE=7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_p7_research_session
+```

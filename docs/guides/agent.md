@@ -244,10 +244,10 @@ Table 14-2-1. 本次复用的组件边界。
 | 条件与更新 | 从当前帧取守卫与右式，分支分别核验 | 只提交指令指定的写入，保留真实后继和路径 | 按实际路径计读、写、比较及指令 |
 | 连续阶段 | 读取当前程序计数器和后继指令，下一段须重新满足入口条件 | 沿用同一组标量寄存器，最终返回仍须满足原契约 | 复用证明规则不减免程序实际执行费用 |
 
-**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#168-连续循环与跨任务复用)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
+**复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#169-从保证选路与迭代补证)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04
+base=7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -309,3 +309,25 @@ python -B -m frontends.research --goal examples/research/goal.json --budget 16 -
 检查 `discovery.matches` 的代入、缺失前提、阻塞来源及生成结果。第三条命令撤销实例证据，仍可看到受阻的舍入推导。第四条命令撤销目录组件，在生成前排除依赖该组件的路线。实例标识按实际生成顺序编号，换目录后应从报告重新读取。
 
 `selected` 指最先关闭原目标的证明。`discovery.recommendation` 指通过原保证且费用最低的候选，费用相同时按候选标识排序。两者都不代表已证明全局最优。每次生成和每次证明图检查各计一次尝试，增广次数另记。预算不约束墙钟时间。发现模式只支持原预算冷重放，拒绝用 `--resume` 增加预算。当前仅支持已登记的两类算法和实例级两倍保证。
+
+### 16.1 保留预算的自主研究会话
+
+在配置好 Lean 的可信工作区按[清单 169](../legacy/README.md#169-从保证选路与迭代补证)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
+
+```sh
+mkdir -p .tools
+session_dir=$(mktemp -d .tools/session.XXXXXX)
+run_cover_session() {
+  python -B -m frontends.research_session examples/p7/session/graph.json \
+    --goal examples/research/goal.json --budget 24 --baseline "$ORPROOF_BASELINE" "$@"
+}
+run_cover_session --rounds 1 --save "$session_dir/first.json"
+read -r first
+run_cover_session --resume "$session_dir/first.json" --expect "$first" --save "$session_dir/full.json"
+read -r full
+run_cover_session --replay "$session_dir/full.json" --expect "$full"
+```
+
+第一次试删应被拒绝。续跑保留该记录，生成含恢复操作的程序，重新核验原实例的可行性和二倍保证。查看 `graph` 中的推导与代入、`seed` 中的起始程序和 `attempts` 中的修改、执行与证明。独立运行 `run_cover_session --withdraw round.0.optimal` 撤回舍入前提，或用 `run_cover_session --withdraw-entry tight_endpoints@1` 移除原始对偶路线。改变撤回项后须新开会话。
+
+当前最多修订两轮。预算统计逻辑动作，重放会再次执行，实际耗时和资源另计。用 `python -B -m tests.p7.session_study` 输出三点简单图两组权重的全部结果，每行一个任务。该对照只用于开发，未评估跨问题迁移。

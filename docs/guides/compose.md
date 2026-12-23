@@ -35,10 +35,10 @@ python -B -m frontends.compose "$task" --program .tools/trial.orp
 
 ## 2. 让 Lean 复核
 
-从可信来源独立核对[清单 168](../legacy/README.md#168-连续循环与跨任务复用)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
+从可信来源独立核对[清单 169](../legacy/README.md#169-从保证选路与迭代补证)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
 
 ```sh
-export ORPROOF_BASELINE=51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04
+export ORPROOF_BASELINE=7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m frontends.compose "$task" --program .tools/trial.orp --prove "$ORPROOF_BASELINE" --report .tools/trial.json
 ```

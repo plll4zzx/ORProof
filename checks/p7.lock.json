@@ -457,8 +457,10 @@
     "examples/proofs/base.json": "1e309814f03fd210ef6ee9ff4f1d55efbc34f24ca0a90104c5bc1c61291cf1f3",
     "examples/proofs/local.json": "ccd85fa442c4ed3eeae1e8f2689166d1911168ddf6096b3e5a78aca4709fcbe4",
     "examples/proofs/withdraw.json": "ba197e27a021d3e9811a26a7ab0ce3081b5850dfbc2dbf0e2053e9a06abfde83",
+    "examples/research/drop.orp": "7695e5102d4c658a1245e1b175dc17c11c1d73ca31e71b818347e7a0650c255d",
     "examples/research/dual.orp": "347bd31dde853a79cfbf51843405126170237b046dbc832eb37687ff2d20fd95",
     "examples/research/goal.json": "25af70b9662edbdd6bfeb7a0bb9f6db4ab2f73b55b9fe85cc04c973c43ecf66d",
+    "examples/research/prune.orp": "9df9efec98e8f8d4c01ad43bfe4808ecdc9cc6a7604ecf5a5c5b8e24eb890317",
     "examples/research/round.orp": "73d1fc457d597434d70fe53ab0fc519eda5ecd0e535a64eda8a576558a46930f",
     "examples/research/routes.json": "104ffaca3c8c13da0b7770e3d6f3ee2e5ce3f95893829fdb3ca7b48c3bb36c5c",
     "examples/research/triangle.json": "1105a42c75dfd68533fbe493fc6eb7b57ba59e86fb53ef8e33a09d9cc4fc11f5",
@@ -803,6 +805,7 @@
     "frontends/regions.py": "19dd531511d3859c276068e4c75a24be886e238ec46ea4f9df27d79a09ed3974",
     "frontends/relaxation.py": "edcf88adc44fb476274cece868fc53923c471c970757445853d22cd35b9ef13a",
     "frontends/research.py": "94b8677edb22c8184053b4943162754d99a12debf6c90c14fd66b97a3240ccab",
+    "frontends/research_session.py": "9eac2d3bdef62c53440fa0370e43a1b1d2edba32e5ee7158b8dd89dd702ea55c",
     "frontends/research_worker.py": "acfdc9bfbd0f0fce2bbf289a72f839edf078497979cfdee18549b799dd0b349f",
     "frontends/scale_review.py": "f612f6124f74b2887e8453aa9bc834b0fc2a2cd3eeb4c087f8253ecc4ef0a01e",
     "frontends/schedule_research.py": "bb333d44c9e396ada328efed6ea809ae2001e28a7a4a21db56cd8f63f9377ac4",
@@ -1109,6 +1112,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04",
+  "id": "7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3",
   "schema": "orproof.freeze.v1"
 }
