@@ -1,0 +1,10 @@
+program v1
+
+algorithm Doubling() implements host
+  state stock = a - 0
+  state parts = b - 0
+  state kits = 0 - 0
+  state width = 1
+  while 0 < min(stock, parts) invariant 0 < width invariant 0 <= stock invariant 0 <= parts invariant 0 <= kits invariant stock + kits == a invariant parts + kits == b decreases stock + parts
+    update width = width + width, kits = kits + min(width, min(stock, parts)), stock = stock - min(width, min(stock, parts)), parts = parts - min(width, min(stock, parts))
+  return x = min(8, kits), y = min(8, a - min(8, kits))

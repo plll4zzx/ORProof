@@ -1,0 +1,42 @@
+{
+  "schema": "orproof.task.v1",
+  "imports": {
+    "problem": {
+      "path": "examples/p7/assembly/problem.json",
+      "sha256": "31085adb1a06448772b1c2873e21b9932bd2678bc8cba12df068fe6e80a7cda7"
+    },
+    "instance": {
+      "path": "examples/p7/assembly/stock.json",
+      "sha256": "cfe086b047a114782cfb2ba5581c198e51dffadba7f476f47a7ece0455290cee"
+    },
+    "contract": {
+      "path": "examples/contracts/family_optimal.json",
+      "sha256": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830"
+    },
+    "analysis": {
+      "path": "examples/p7/assembly/analysis.json",
+      "sha256": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7"
+    },
+    "program": {
+      "path": "examples/p7/assembly/match.orp",
+      "sha256": "468fe007e19e41d71d85305be764e01874055a714261e136a5af464a5c7ba6de"
+    },
+    "library": {
+      "path": "library/instance_lemmas.json",
+      "sha256": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+    }
+  },
+  "units": {
+    "parameters": {
+      "a": "count",
+      "b": "count"
+    },
+    "decisions": {
+      "x": "count",
+      "y": "count"
+    },
+    "objective": "count"
+  },
+  "editable": [],
+  "transforms": []
+}

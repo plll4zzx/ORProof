@@ -1,0 +1,121 @@
+{
+  "schema": "orproof.stack-family.v2",
+  "namespace": "ORProof.Auto",
+  "context": {
+    "scope": "family",
+    "parameter_order": [
+      "a",
+      "b"
+    ],
+    "decision_order": [
+      "x",
+      "y"
+    ],
+    "selector": null,
+    "actions": "all",
+    "direction": "maximize",
+    "units": {
+      "parameters": {
+        "a": "count",
+        "b": "count"
+      },
+      "decisions": {
+        "x": "count",
+        "y": "count"
+      },
+      "objective": "count"
+    }
+  },
+  "imports": {
+    "problem": "31085adb1a06448772b1c2873e21b9932bd2678bc8cba12df068fe6e80a7cda7",
+    "contract": "939bb0258df218821970e74609e2e5b529b07c50d049ea4b4edb618fc15df830",
+    "analysis": "e214e1619105f0c4d7041ca8a78f8494e2a32d38eaca4cfadb760128250730f7",
+    "library": "69fa285904fdace933b13071c31c599f51ebc17835f6998420e0150e396b652e"
+  },
+  "modules": [],
+  "target": null,
+  "proof": [
+    {
+      "file": "StackSegment.lean",
+      "sha256": "9a41e1d7fde3e56cb1220ff95a2853a43e0ba81efe6169cbe404818d35b71e27"
+    },
+    {
+      "file": "StackProof.lean",
+      "sha256": "9944e90c35b2ba8bffff7e55883acef0b00c6f49ebca2583ce31d6e586a2bd1a"
+    },
+    {
+      "file": "StackInduction.lean",
+      "sha256": "7912ee0ac30221d98926066e791ee838cb712c41fabb4a650a501a78d0db90f1"
+    },
+    {
+      "file": "StackStream.lean",
+      "sha256": "b8a225742c59816334f7d75f849601cdd86bf64f4d9120d8153d7a28115efc5e"
+    },
+    {
+      "file": "StackWhile.lean",
+      "sha256": "2e1e11e68da0dcf89cfe66aa73dab137fc230c358f8ca7d887d3ce3273bbdbd1"
+    },
+    {
+      "file": "StackParallel.lean",
+      "sha256": "b8a1384b5f9ea3990335252ea698a560380e2c903969174f33cc41ef7c0788f4"
+    }
+  ],
+  "declarations": [
+    "ORProof.Segment.Path.nil",
+    "ORProof.Segment.append",
+    "ORProof.Segment.Path.thenDo",
+    "ORProof.Segment.charged",
+    "ORProof.Segment.single",
+    "ORProof.Segment.Keeps.trans",
+    "ORProof.Segment.literal",
+    "ORProof.Segment.localRead",
+    "ORProof.Segment.indexed",
+    "ORProof.Segment.observed",
+    "ORProof.Segment.binaryOp",
+    "ORProof.Segment.branch",
+    "ORProof.Segment.temp",
+    "ORProof.Segment.transition",
+    "ORProof.Segment.assign",
+    "ORProof.Segment.loopTest",
+    "ORProof.Segment.inputRead",
+    "ORProof.Segment.zero",
+    "ORProof.Segment.lookupOutside",
+    "ORProof.Segment.lookupCleared",
+    "ORProof.Segment.fill",
+    "ORProof.Segment.validateAll",
+    "ORProof.Auto.complete",
+    "ORProof.Auto.advance",
+    "ORProof.Auto.finish",
+    "ORProof.Auto.via",
+    "ORProof.Auto.ranked",
+    "ORProof.Auto.counted",
+    "ORProof.Auto.returning",
+    "ORProof.Auto.valueEq",
+    "ORProof.Auto.sameFrame",
+    "ORProof.Auto.connectStep",
+    "ORProof.Auto.beginFrame",
+    "ORProof.Auto.stream",
+    "ORProof.Auto.connectBranch",
+    "ORProof.Auto.exitBranch",
+    "ORProof.Auto.forScalars",
+    "ORProof.Auto.whileLoop",
+    "ORProof.Auto.yielded",
+    "ORProof.Auto.useFact",
+    "ORProof.Auto.useMeasure",
+    "ORProof.Auto.useGuard",
+    "ORProof.Auto.scalarInit",
+    "ORProof.Auto.prepareNil",
+    "ORProof.Auto.prepareCons",
+    "ORProof.Auto.applyNil",
+    "ORProof.Auto.applyCons",
+    "ORProof.Auto.parallelUpdate",
+    "ORProof.Auto.sourceOptimal",
+    "ORProof.Auto.translation",
+    "ORProof.Auto.checked"
+  ],
+  "links": {},
+  "source": {
+    "file": "ScalarWhile.lean",
+    "sha256": "f66221a05e82842f654f4984288ae71b7c07955c9dc4d7619626b0416b3453d0"
+  }
+}
