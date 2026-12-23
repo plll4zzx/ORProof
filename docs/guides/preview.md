@@ -32,12 +32,12 @@ python -B -m frontends.demo --json
 
 ## 3. 用 Lean 复核全输入保证
 
-需要 Lean 4.19.0 和该工具链附带的 Lake，版本见[工具链声明](../../formal/lean-toolchain)。执行前使用可信的完整源码副本，并从独立保留的发布记录核对[源码清单](../legacy/README.md#166-通用组件与自动核验)和[证明配置](../../library/p7/ScalarWhile.json)。此流程会在本机编译并运行 Lean 源码，只运行自己信任的版本。
+需要 Lean 4.19.0 和该工具链附带的 Lake，版本见[工具链声明](../../formal/lean-toolchain)。执行前使用可信的完整源码副本，并从独立保留的发布记录核对[源码清单](../legacy/README.md#167-英文首页与实验复现)和[证明配置](../../library/p7/ScalarWhile.json)。此流程会在本机编译并运行 Lean 源码，只运行自己信任的版本。
 
 ```sh
 lean --version
 lake --version
-python -B -m frontends.demo --prove 076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e
+python -B -m frontends.demo --prove 0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8
 ```
 
 每个程序分别调用同一个[证明入口](../../library/p7/ScalarWhile.lean)，比较共享模块与独立进程从头核验的报告。首次运行包含构建耗时。计算过程中终端依次显示正在核验的程序名。附加 `--json` 可查看任务身份、报告摘要、失败声明与核验状态。

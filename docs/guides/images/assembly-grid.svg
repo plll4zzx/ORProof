@@ -1,0 +1,691 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="532" viewBox="0 0 940 532" role="img" aria-labelledby="title desc">
+<title id="title">When a sample hides an error</title>
+<desc id="desc">Each panel shows the same stock and parts grid. The serial program breaks its invariant on some inputs. The limited program always meets its guarantee but sometimes earns less than the optimum.</desc>
+<rect width="940" height="532" rx="16" fill="#f6f8fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#18293d">
+<text x="86" y="40" font-size="23" font-weight="700" text-anchor="start">serial  /  Split update</text>
+<rect x="86" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 17, score 0 of 0</title></rect>
+<rect x="105" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 17, E_INVARIANT</title></rect>
+<rect x="124" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 17, E_INVARIANT</title></rect>
+<rect x="143" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 17, E_INVARIANT</title></rect>
+<rect x="162" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 17, E_INVARIANT</title></rect>
+<rect x="181" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 17, E_INVARIANT</title></rect>
+<rect x="200" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 17, E_INVARIANT</title></rect>
+<rect x="219" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 17, E_INVARIANT</title></rect>
+<rect x="238" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 17, E_INVARIANT</title></rect>
+<rect x="257" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 17, E_INVARIANT</title></rect>
+<rect x="276" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 17, E_INVARIANT</title></rect>
+<rect x="295" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 17, E_INVARIANT</title></rect>
+<rect x="314" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 17, E_INVARIANT</title></rect>
+<rect x="333" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 17, E_INVARIANT</title></rect>
+<rect x="352" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 17, E_INVARIANT</title></rect>
+<rect x="371" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 17, E_INVARIANT</title></rect>
+<rect x="390" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 16, parts 17, E_INVARIANT</title></rect>
+<rect x="409" y="94" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 17, parts 17, E_INVARIANT</title></rect>
+<rect x="86" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 16, score 0 of 0</title></rect>
+<rect x="105" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 16, E_INVARIANT</title></rect>
+<rect x="124" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 16, E_INVARIANT</title></rect>
+<rect x="143" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 16, E_INVARIANT</title></rect>
+<rect x="162" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 16, E_INVARIANT</title></rect>
+<rect x="181" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 16, E_INVARIANT</title></rect>
+<rect x="200" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 16, E_INVARIANT</title></rect>
+<rect x="219" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 16, E_INVARIANT</title></rect>
+<rect x="238" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 16, E_INVARIANT</title></rect>
+<rect x="257" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 16, E_INVARIANT</title></rect>
+<rect x="276" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 16, E_INVARIANT</title></rect>
+<rect x="295" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 16, E_INVARIANT</title></rect>
+<rect x="314" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 16, E_INVARIANT</title></rect>
+<rect x="333" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 16, E_INVARIANT</title></rect>
+<rect x="352" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 16, E_INVARIANT</title></rect>
+<rect x="371" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 16, E_INVARIANT</title></rect>
+<rect x="390" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 16, parts 16, E_INVARIANT</title></rect>
+<rect x="409" y="113" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 17, parts 16, E_INVARIANT</title></rect>
+<rect x="86" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 15, score 0 of 0</title></rect>
+<rect x="105" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 15, E_INVARIANT</title></rect>
+<rect x="124" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 15, E_INVARIANT</title></rect>
+<rect x="143" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 15, E_INVARIANT</title></rect>
+<rect x="162" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 15, E_INVARIANT</title></rect>
+<rect x="181" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 15, E_INVARIANT</title></rect>
+<rect x="200" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 15, E_INVARIANT</title></rect>
+<rect x="219" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 15, E_INVARIANT</title></rect>
+<rect x="238" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 15, E_INVARIANT</title></rect>
+<rect x="257" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 15, E_INVARIANT</title></rect>
+<rect x="276" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 15, E_INVARIANT</title></rect>
+<rect x="295" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 15, E_INVARIANT</title></rect>
+<rect x="314" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 15, E_INVARIANT</title></rect>
+<rect x="333" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 15, E_INVARIANT</title></rect>
+<rect x="352" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 15, E_INVARIANT</title></rect>
+<rect x="371" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 15, E_INVARIANT</title></rect>
+<rect x="390" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 16, parts 15, E_INVARIANT</title></rect>
+<rect x="409" y="132" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 17, parts 15, E_INVARIANT</title></rect>
+<rect x="86" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 14, score 0 of 0</title></rect>
+<rect x="105" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 14, E_INVARIANT</title></rect>
+<rect x="124" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 14, E_INVARIANT</title></rect>
+<rect x="143" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 14, E_INVARIANT</title></rect>
+<rect x="162" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 14, E_INVARIANT</title></rect>
+<rect x="181" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 14, E_INVARIANT</title></rect>
+<rect x="200" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 14, E_INVARIANT</title></rect>
+<rect x="219" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 14, E_INVARIANT</title></rect>
+<rect x="238" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 14, E_INVARIANT</title></rect>
+<rect x="257" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 14, E_INVARIANT</title></rect>
+<rect x="276" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 14, E_INVARIANT</title></rect>
+<rect x="295" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 14, E_INVARIANT</title></rect>
+<rect x="314" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 14, E_INVARIANT</title></rect>
+<rect x="333" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 14, E_INVARIANT</title></rect>
+<rect x="352" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 14, E_INVARIANT</title></rect>
+<rect x="371" y="151" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 14, E_INVARIANT</title></rect>
+<rect x="390" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 14, score 32 of 32</title></rect>
+<rect x="409" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 14, score 32 of 32</title></rect>
+<rect x="86" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 13, score 0 of 0</title></rect>
+<rect x="105" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 13, E_INVARIANT</title></rect>
+<rect x="124" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 13, E_INVARIANT</title></rect>
+<rect x="143" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 13, E_INVARIANT</title></rect>
+<rect x="162" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 13, E_INVARIANT</title></rect>
+<rect x="181" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 13, E_INVARIANT</title></rect>
+<rect x="200" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 13, E_INVARIANT</title></rect>
+<rect x="219" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 13, E_INVARIANT</title></rect>
+<rect x="238" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 13, E_INVARIANT</title></rect>
+<rect x="257" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 13, E_INVARIANT</title></rect>
+<rect x="276" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 13, E_INVARIANT</title></rect>
+<rect x="295" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 13, E_INVARIANT</title></rect>
+<rect x="314" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 13, E_INVARIANT</title></rect>
+<rect x="333" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 13, E_INVARIANT</title></rect>
+<rect x="352" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 13, E_INVARIANT</title></rect>
+<rect x="371" y="170" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 13, E_INVARIANT</title></rect>
+<rect x="390" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 13, score 32 of 32</title></rect>
+<rect x="409" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 13, score 32 of 32</title></rect>
+<rect x="86" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 12, score 0 of 0</title></rect>
+<rect x="105" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 12, E_INVARIANT</title></rect>
+<rect x="124" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 12, E_INVARIANT</title></rect>
+<rect x="143" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 12, E_INVARIANT</title></rect>
+<rect x="162" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 12, E_INVARIANT</title></rect>
+<rect x="181" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 12, E_INVARIANT</title></rect>
+<rect x="200" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 12, E_INVARIANT</title></rect>
+<rect x="219" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 12, E_INVARIANT</title></rect>
+<rect x="238" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 12, E_INVARIANT</title></rect>
+<rect x="257" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 12, E_INVARIANT</title></rect>
+<rect x="276" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 12, E_INVARIANT</title></rect>
+<rect x="295" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 12, E_INVARIANT</title></rect>
+<rect x="314" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 12, E_INVARIANT</title></rect>
+<rect x="333" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 12, E_INVARIANT</title></rect>
+<rect x="352" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 14, parts 12, E_INVARIANT</title></rect>
+<rect x="371" y="189" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 15, parts 12, E_INVARIANT</title></rect>
+<rect x="390" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 12, score 32 of 32</title></rect>
+<rect x="409" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 12, score 32 of 32</title></rect>
+<rect x="86" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 11, score 0 of 0</title></rect>
+<rect x="105" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 11, E_INVARIANT</title></rect>
+<rect x="124" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 11, E_INVARIANT</title></rect>
+<rect x="143" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 11, E_INVARIANT</title></rect>
+<rect x="162" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 11, E_INVARIANT</title></rect>
+<rect x="181" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 11, E_INVARIANT</title></rect>
+<rect x="200" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 11, E_INVARIANT</title></rect>
+<rect x="219" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 11, E_INVARIANT</title></rect>
+<rect x="238" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 11, E_INVARIANT</title></rect>
+<rect x="257" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 11, E_INVARIANT</title></rect>
+<rect x="276" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 11, E_INVARIANT</title></rect>
+<rect x="295" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 11, E_INVARIANT</title></rect>
+<rect x="314" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 12, parts 11, E_INVARIANT</title></rect>
+<rect x="333" y="208" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 13, parts 11, E_INVARIANT</title></rect>
+<rect x="352" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 11, score 30 of 30</title></rect>
+<rect x="371" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 11, score 31 of 31</title></rect>
+<rect x="390" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 11, score 32 of 32</title></rect>
+<rect x="409" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 11, score 32 of 32</title></rect>
+<rect x="86" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 10, score 0 of 0</title></rect>
+<rect x="105" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 10, E_INVARIANT</title></rect>
+<rect x="124" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 10, E_INVARIANT</title></rect>
+<rect x="143" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 10, E_INVARIANT</title></rect>
+<rect x="162" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 10, E_INVARIANT</title></rect>
+<rect x="181" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 10, E_INVARIANT</title></rect>
+<rect x="200" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 10, E_INVARIANT</title></rect>
+<rect x="219" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 10, E_INVARIANT</title></rect>
+<rect x="238" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 10, E_INVARIANT</title></rect>
+<rect x="257" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 10, E_INVARIANT</title></rect>
+<rect x="276" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 10, E_INVARIANT</title></rect>
+<rect x="295" y="227" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 10, E_INVARIANT</title></rect>
+<rect x="314" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 10, score 28 of 28</title></rect>
+<rect x="333" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 10, score 29 of 29</title></rect>
+<rect x="352" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 10, score 30 of 30</title></rect>
+<rect x="371" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 10, score 31 of 31</title></rect>
+<rect x="390" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 10, score 32 of 32</title></rect>
+<rect x="409" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 10, score 32 of 32</title></rect>
+<rect x="86" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 9, score 0 of 0</title></rect>
+<rect x="105" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 9, E_INVARIANT</title></rect>
+<rect x="124" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 9, E_INVARIANT</title></rect>
+<rect x="143" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 9, E_INVARIANT</title></rect>
+<rect x="162" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 9, E_INVARIANT</title></rect>
+<rect x="181" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 9, E_INVARIANT</title></rect>
+<rect x="200" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 9, E_INVARIANT</title></rect>
+<rect x="219" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 9, E_INVARIANT</title></rect>
+<rect x="238" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 9, E_INVARIANT</title></rect>
+<rect x="257" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 9, E_INVARIANT</title></rect>
+<rect x="276" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 9, E_INVARIANT</title></rect>
+<rect x="295" y="246" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 9, E_INVARIANT</title></rect>
+<rect x="314" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 9, score 28 of 28</title></rect>
+<rect x="333" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 9, score 29 of 29</title></rect>
+<rect x="352" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 9, score 30 of 30</title></rect>
+<rect x="371" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 9, score 31 of 31</title></rect>
+<rect x="390" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 9, score 32 of 32</title></rect>
+<rect x="409" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 9, score 32 of 32</title></rect>
+<rect x="86" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 8, score 0 of 0</title></rect>
+<rect x="105" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 8, E_INVARIANT</title></rect>
+<rect x="124" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 8, E_INVARIANT</title></rect>
+<rect x="143" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 8, E_INVARIANT</title></rect>
+<rect x="162" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 8, E_INVARIANT</title></rect>
+<rect x="181" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 8, E_INVARIANT</title></rect>
+<rect x="200" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 8, E_INVARIANT</title></rect>
+<rect x="219" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 8, E_INVARIANT</title></rect>
+<rect x="238" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 8, E_INVARIANT</title></rect>
+<rect x="257" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 8, E_INVARIANT</title></rect>
+<rect x="276" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 10, parts 8, E_INVARIANT</title></rect>
+<rect x="295" y="265" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 11, parts 8, E_INVARIANT</title></rect>
+<rect x="314" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 8, score 28 of 28</title></rect>
+<rect x="333" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 8, score 29 of 29</title></rect>
+<rect x="352" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 8, score 30 of 30</title></rect>
+<rect x="371" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 8, score 31 of 31</title></rect>
+<rect x="390" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 8, score 32 of 32</title></rect>
+<rect x="409" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 8, score 32 of 32</title></rect>
+<rect x="86" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 7, score 0 of 0</title></rect>
+<rect x="105" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 7, E_INVARIANT</title></rect>
+<rect x="124" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 7, E_INVARIANT</title></rect>
+<rect x="143" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 7, E_INVARIANT</title></rect>
+<rect x="162" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 7, E_INVARIANT</title></rect>
+<rect x="181" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 7, E_INVARIANT</title></rect>
+<rect x="200" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 7, E_INVARIANT</title></rect>
+<rect x="219" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 7, E_INVARIANT</title></rect>
+<rect x="238" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 8, parts 7, E_INVARIANT</title></rect>
+<rect x="257" y="284" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 9, parts 7, E_INVARIANT</title></rect>
+<rect x="276" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 7, score 24 of 24</title></rect>
+<rect x="295" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 7, score 25 of 25</title></rect>
+<rect x="314" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 7, score 26 of 26</title></rect>
+<rect x="333" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 7, score 27 of 27</title></rect>
+<rect x="352" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 7, score 28 of 28</title></rect>
+<rect x="371" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 7, score 29 of 29</title></rect>
+<rect x="390" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 7, score 29 of 29</title></rect>
+<rect x="409" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 7, score 29 of 29</title></rect>
+<rect x="86" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 6, score 0 of 0</title></rect>
+<rect x="105" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 6, E_INVARIANT</title></rect>
+<rect x="124" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 6, E_INVARIANT</title></rect>
+<rect x="143" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 6, E_INVARIANT</title></rect>
+<rect x="162" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 6, E_INVARIANT</title></rect>
+<rect x="181" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 6, E_INVARIANT</title></rect>
+<rect x="200" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 6, E_INVARIANT</title></rect>
+<rect x="219" y="303" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 6, E_INVARIANT</title></rect>
+<rect x="238" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 6, score 20 of 20</title></rect>
+<rect x="257" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 6, score 21 of 21</title></rect>
+<rect x="276" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 6, score 22 of 22</title></rect>
+<rect x="295" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 6, score 23 of 23</title></rect>
+<rect x="314" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 6, score 24 of 24</title></rect>
+<rect x="333" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 6, score 25 of 25</title></rect>
+<rect x="352" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 6, score 26 of 26</title></rect>
+<rect x="371" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 6, score 26 of 26</title></rect>
+<rect x="390" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 6, score 26 of 26</title></rect>
+<rect x="409" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 6, score 26 of 26</title></rect>
+<rect x="86" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 5, score 0 of 0</title></rect>
+<rect x="105" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 5, E_INVARIANT</title></rect>
+<rect x="124" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 5, E_INVARIANT</title></rect>
+<rect x="143" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 5, E_INVARIANT</title></rect>
+<rect x="162" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 5, E_INVARIANT</title></rect>
+<rect x="181" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 5, E_INVARIANT</title></rect>
+<rect x="200" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 5, E_INVARIANT</title></rect>
+<rect x="219" y="322" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 5, E_INVARIANT</title></rect>
+<rect x="238" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 5, score 18 of 18</title></rect>
+<rect x="257" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 5, score 19 of 19</title></rect>
+<rect x="276" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 5, score 20 of 20</title></rect>
+<rect x="295" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 5, score 21 of 21</title></rect>
+<rect x="314" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 5, score 22 of 22</title></rect>
+<rect x="333" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 5, score 23 of 23</title></rect>
+<rect x="352" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 5, score 23 of 23</title></rect>
+<rect x="371" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 5, score 23 of 23</title></rect>
+<rect x="390" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 5, score 23 of 23</title></rect>
+<rect x="409" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 5, score 23 of 23</title></rect>
+<rect x="86" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 4, score 0 of 0</title></rect>
+<rect x="105" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 4, E_INVARIANT</title></rect>
+<rect x="124" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 4, E_INVARIANT</title></rect>
+<rect x="143" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 4, E_INVARIANT</title></rect>
+<rect x="162" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 4, E_INVARIANT</title></rect>
+<rect x="181" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 4, E_INVARIANT</title></rect>
+<rect x="200" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 6, parts 4, E_INVARIANT</title></rect>
+<rect x="219" y="341" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 7, parts 4, E_INVARIANT</title></rect>
+<rect x="238" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 4, score 16 of 16</title></rect>
+<rect x="257" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 4, score 17 of 17</title></rect>
+<rect x="276" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 4, score 18 of 18</title></rect>
+<rect x="295" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 4, score 19 of 19</title></rect>
+<rect x="314" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 4, score 20 of 20</title></rect>
+<rect x="333" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 4, score 20 of 20</title></rect>
+<rect x="352" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 4, score 20 of 20</title></rect>
+<rect x="371" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 4, score 20 of 20</title></rect>
+<rect x="390" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 4, score 20 of 20</title></rect>
+<rect x="409" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 4, score 20 of 20</title></rect>
+<rect x="86" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 3, score 0 of 0</title></rect>
+<rect x="105" y="360" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 3, E_INVARIANT</title></rect>
+<rect x="124" y="360" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 3, E_INVARIANT</title></rect>
+<rect x="143" y="360" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 3, E_INVARIANT</title></rect>
+<rect x="162" y="360" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 4, parts 3, E_INVARIANT</title></rect>
+<rect x="181" y="360" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 5, parts 3, E_INVARIANT</title></rect>
+<rect x="200" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 6, parts 3, score 12 of 12</title></rect>
+<rect x="219" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 7, parts 3, score 13 of 13</title></rect>
+<rect x="238" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 3, score 14 of 14</title></rect>
+<rect x="257" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 3, score 15 of 15</title></rect>
+<rect x="276" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 3, score 16 of 16</title></rect>
+<rect x="295" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 3, score 17 of 17</title></rect>
+<rect x="314" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 3, score 17 of 17</title></rect>
+<rect x="333" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 3, score 17 of 17</title></rect>
+<rect x="352" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 3, score 17 of 17</title></rect>
+<rect x="371" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 3, score 17 of 17</title></rect>
+<rect x="390" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 3, score 17 of 17</title></rect>
+<rect x="409" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 3, score 17 of 17</title></rect>
+<rect x="86" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 2, score 0 of 0</title></rect>
+<rect x="105" y="379" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 2, E_INVARIANT</title></rect>
+<rect x="124" y="379" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 2, parts 2, E_INVARIANT</title></rect>
+<rect x="143" y="379" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 3, parts 2, E_INVARIANT</title></rect>
+<rect x="162" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 4, parts 2, score 8 of 8</title></rect>
+<rect x="181" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 5, parts 2, score 9 of 9</title></rect>
+<rect x="200" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 6, parts 2, score 10 of 10</title></rect>
+<rect x="219" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 7, parts 2, score 11 of 11</title></rect>
+<rect x="238" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 2, score 12 of 12</title></rect>
+<rect x="257" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 2, score 13 of 13</title></rect>
+<rect x="276" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 2, score 14 of 14</title></rect>
+<rect x="295" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 2, score 14 of 14</title></rect>
+<rect x="314" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 2, score 14 of 14</title></rect>
+<rect x="333" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 2, score 14 of 14</title></rect>
+<rect x="352" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 2, score 14 of 14</title></rect>
+<rect x="371" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 2, score 14 of 14</title></rect>
+<rect x="390" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 2, score 14 of 14</title></rect>
+<rect x="409" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 2, score 14 of 14</title></rect>
+<rect x="86" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 1, score 0 of 0</title></rect>
+<rect x="105" y="398" width="17" height="17" rx="2" fill="#b33152"><title>serial, stock 1, parts 1, E_INVARIANT</title></rect>
+<rect x="124" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 2, parts 1, score 4 of 4</title></rect>
+<rect x="143" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 3, parts 1, score 5 of 5</title></rect>
+<rect x="162" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 4, parts 1, score 6 of 6</title></rect>
+<rect x="181" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 5, parts 1, score 7 of 7</title></rect>
+<rect x="200" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 6, parts 1, score 8 of 8</title></rect>
+<rect x="219" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 7, parts 1, score 9 of 9</title></rect>
+<rect x="238" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 1, score 10 of 10</title></rect>
+<rect x="257" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 1, score 11 of 11</title></rect>
+<rect x="276" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 1, score 11 of 11</title></rect>
+<rect x="295" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 1, score 11 of 11</title></rect>
+<rect x="314" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 1, score 11 of 11</title></rect>
+<rect x="333" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 1, score 11 of 11</title></rect>
+<rect x="352" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 1, score 11 of 11</title></rect>
+<rect x="371" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 1, score 11 of 11</title></rect>
+<rect x="390" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 1, score 11 of 11</title></rect>
+<rect x="409" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 1, score 11 of 11</title></rect>
+<rect x="86" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 0, parts 0, score 0 of 0</title></rect>
+<rect x="105" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 1, parts 0, score 1 of 1</title></rect>
+<rect x="124" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 2, parts 0, score 2 of 2</title></rect>
+<rect x="143" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 3, parts 0, score 3 of 3</title></rect>
+<rect x="162" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 4, parts 0, score 4 of 4</title></rect>
+<rect x="181" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 5, parts 0, score 5 of 5</title></rect>
+<rect x="200" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 6, parts 0, score 6 of 6</title></rect>
+<rect x="219" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 7, parts 0, score 7 of 7</title></rect>
+<rect x="238" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 8, parts 0, score 8 of 8</title></rect>
+<rect x="257" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 9, parts 0, score 8 of 8</title></rect>
+<rect x="276" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 10, parts 0, score 8 of 8</title></rect>
+<rect x="295" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 11, parts 0, score 8 of 8</title></rect>
+<rect x="314" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 12, parts 0, score 8 of 8</title></rect>
+<rect x="333" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 13, parts 0, score 8 of 8</title></rect>
+<rect x="352" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 14, parts 0, score 8 of 8</title></rect>
+<rect x="371" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 15, parts 0, score 8 of 8</title></rect>
+<rect x="390" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 16, parts 0, score 8 of 8</title></rect>
+<rect x="409" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>serial, stock 17, parts 0, score 8 of 8</title></rect>
+<rect x="86" y="58" width="14" height="14" rx="2" fill="#b33152"/>
+<text x="109" y="71" font-size="18" font-weight="400" text-anchor="start">181 invariant failures in 324 runs</text>
+<text x="94" y="458" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<text x="75" y="431" font-size="16" font-weight="400" text-anchor="end">0</text>
+<text x="170" y="458" font-size="16" font-weight="400" text-anchor="middle">4</text>
+<text x="75" y="355" font-size="16" font-weight="400" text-anchor="end">4</text>
+<text x="246" y="458" font-size="16" font-weight="400" text-anchor="middle">8</text>
+<text x="75" y="279" font-size="16" font-weight="400" text-anchor="end">8</text>
+<text x="322" y="458" font-size="16" font-weight="400" text-anchor="middle">12</text>
+<text x="75" y="203" font-size="16" font-weight="400" text-anchor="end">12</text>
+<text x="417" y="458" font-size="16" font-weight="400" text-anchor="middle">17</text>
+<text x="75" y="108" font-size="16" font-weight="400" text-anchor="end">17</text>
+<text x="256" y="484" font-size="17" font-weight="400" text-anchor="middle">Stock (a)</text>
+<text transform="translate(38 264) rotate(-90)" text-anchor="middle" font-size="17">Parts (b)</text>
+<rect x="332" y="321" width="19" height="19" rx="3" fill="none" stroke="#18293d" stroke-width="3"/>
+<text x="544" y="40" font-size="23" font-weight="700" text-anchor="start">limited  /  Capped singles</text>
+<rect x="544" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 17, score 0 of 0</title></rect>
+<rect x="563" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 17, score 3 of 3</title></rect>
+<rect x="582" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 17, score 6 of 6</title></rect>
+<rect x="601" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 17, score 9 of 9</title></rect>
+<rect x="620" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 17, score 12 of 12</title></rect>
+<rect x="639" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 17, score 15 of 15</title></rect>
+<rect x="658" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 17, score 18 of 18</title></rect>
+<rect x="677" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 17, score 21 of 21</title></rect>
+<rect x="696" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 17, score 24 of 24</title></rect>
+<rect x="715" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 17, score 25 of 25</title></rect>
+<rect x="734" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 17, score 26 of 26</title></rect>
+<rect x="753" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 17, score 27 of 27</title></rect>
+<rect x="772" y="94" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 17, score 28 of 28</title></rect>
+<rect x="791" y="94" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 17, score 28 of 29</title></rect>
+<rect x="810" y="94" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 17, score 28 of 30</title></rect>
+<rect x="829" y="94" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 17, score 28 of 31</title></rect>
+<rect x="848" y="94" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 17, score 28 of 32</title></rect>
+<rect x="867" y="94" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 17, score 28 of 32</title></rect>
+<rect x="544" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 16, score 0 of 0</title></rect>
+<rect x="563" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 16, score 3 of 3</title></rect>
+<rect x="582" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 16, score 6 of 6</title></rect>
+<rect x="601" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 16, score 9 of 9</title></rect>
+<rect x="620" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 16, score 12 of 12</title></rect>
+<rect x="639" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 16, score 15 of 15</title></rect>
+<rect x="658" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 16, score 18 of 18</title></rect>
+<rect x="677" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 16, score 21 of 21</title></rect>
+<rect x="696" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 16, score 24 of 24</title></rect>
+<rect x="715" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 16, score 25 of 25</title></rect>
+<rect x="734" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 16, score 26 of 26</title></rect>
+<rect x="753" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 16, score 27 of 27</title></rect>
+<rect x="772" y="113" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 16, score 28 of 28</title></rect>
+<rect x="791" y="113" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 16, score 28 of 29</title></rect>
+<rect x="810" y="113" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 16, score 28 of 30</title></rect>
+<rect x="829" y="113" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 16, score 28 of 31</title></rect>
+<rect x="848" y="113" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 16, score 28 of 32</title></rect>
+<rect x="867" y="113" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 16, score 28 of 32</title></rect>
+<rect x="544" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 15, score 0 of 0</title></rect>
+<rect x="563" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 15, score 3 of 3</title></rect>
+<rect x="582" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 15, score 6 of 6</title></rect>
+<rect x="601" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 15, score 9 of 9</title></rect>
+<rect x="620" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 15, score 12 of 12</title></rect>
+<rect x="639" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 15, score 15 of 15</title></rect>
+<rect x="658" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 15, score 18 of 18</title></rect>
+<rect x="677" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 15, score 21 of 21</title></rect>
+<rect x="696" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 15, score 24 of 24</title></rect>
+<rect x="715" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 15, score 25 of 25</title></rect>
+<rect x="734" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 15, score 26 of 26</title></rect>
+<rect x="753" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 15, score 27 of 27</title></rect>
+<rect x="772" y="132" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 15, score 28 of 28</title></rect>
+<rect x="791" y="132" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 15, score 28 of 29</title></rect>
+<rect x="810" y="132" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 15, score 28 of 30</title></rect>
+<rect x="829" y="132" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 15, score 28 of 31</title></rect>
+<rect x="848" y="132" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 15, score 28 of 32</title></rect>
+<rect x="867" y="132" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 15, score 28 of 32</title></rect>
+<rect x="544" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 14, score 0 of 0</title></rect>
+<rect x="563" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 14, score 3 of 3</title></rect>
+<rect x="582" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 14, score 6 of 6</title></rect>
+<rect x="601" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 14, score 9 of 9</title></rect>
+<rect x="620" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 14, score 12 of 12</title></rect>
+<rect x="639" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 14, score 15 of 15</title></rect>
+<rect x="658" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 14, score 18 of 18</title></rect>
+<rect x="677" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 14, score 21 of 21</title></rect>
+<rect x="696" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 14, score 24 of 24</title></rect>
+<rect x="715" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 14, score 25 of 25</title></rect>
+<rect x="734" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 14, score 26 of 26</title></rect>
+<rect x="753" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 14, score 27 of 27</title></rect>
+<rect x="772" y="151" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 14, score 28 of 28</title></rect>
+<rect x="791" y="151" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 14, score 28 of 29</title></rect>
+<rect x="810" y="151" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 14, score 28 of 30</title></rect>
+<rect x="829" y="151" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 14, score 28 of 31</title></rect>
+<rect x="848" y="151" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 14, score 28 of 32</title></rect>
+<rect x="867" y="151" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 14, score 28 of 32</title></rect>
+<rect x="544" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 13, score 0 of 0</title></rect>
+<rect x="563" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 13, score 3 of 3</title></rect>
+<rect x="582" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 13, score 6 of 6</title></rect>
+<rect x="601" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 13, score 9 of 9</title></rect>
+<rect x="620" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 13, score 12 of 12</title></rect>
+<rect x="639" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 13, score 15 of 15</title></rect>
+<rect x="658" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 13, score 18 of 18</title></rect>
+<rect x="677" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 13, score 21 of 21</title></rect>
+<rect x="696" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 13, score 24 of 24</title></rect>
+<rect x="715" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 13, score 25 of 25</title></rect>
+<rect x="734" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 13, score 26 of 26</title></rect>
+<rect x="753" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 13, score 27 of 27</title></rect>
+<rect x="772" y="170" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 13, score 28 of 28</title></rect>
+<rect x="791" y="170" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 13, score 28 of 29</title></rect>
+<rect x="810" y="170" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 13, score 28 of 30</title></rect>
+<rect x="829" y="170" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 13, score 28 of 31</title></rect>
+<rect x="848" y="170" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 13, score 28 of 32</title></rect>
+<rect x="867" y="170" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 13, score 28 of 32</title></rect>
+<rect x="544" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 12, score 0 of 0</title></rect>
+<rect x="563" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 12, score 3 of 3</title></rect>
+<rect x="582" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 12, score 6 of 6</title></rect>
+<rect x="601" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 12, score 9 of 9</title></rect>
+<rect x="620" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 12, score 12 of 12</title></rect>
+<rect x="639" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 12, score 15 of 15</title></rect>
+<rect x="658" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 12, score 18 of 18</title></rect>
+<rect x="677" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 12, score 21 of 21</title></rect>
+<rect x="696" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 12, score 24 of 24</title></rect>
+<rect x="715" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 12, score 25 of 25</title></rect>
+<rect x="734" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 12, score 26 of 26</title></rect>
+<rect x="753" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 12, score 27 of 27</title></rect>
+<rect x="772" y="189" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 12, score 28 of 28</title></rect>
+<rect x="791" y="189" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 12, score 28 of 29</title></rect>
+<rect x="810" y="189" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 12, score 28 of 30</title></rect>
+<rect x="829" y="189" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 12, score 28 of 31</title></rect>
+<rect x="848" y="189" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 12, score 28 of 32</title></rect>
+<rect x="867" y="189" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 12, score 28 of 32</title></rect>
+<rect x="544" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 11, score 0 of 0</title></rect>
+<rect x="563" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 11, score 3 of 3</title></rect>
+<rect x="582" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 11, score 6 of 6</title></rect>
+<rect x="601" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 11, score 9 of 9</title></rect>
+<rect x="620" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 11, score 12 of 12</title></rect>
+<rect x="639" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 11, score 15 of 15</title></rect>
+<rect x="658" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 11, score 18 of 18</title></rect>
+<rect x="677" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 11, score 21 of 21</title></rect>
+<rect x="696" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 11, score 24 of 24</title></rect>
+<rect x="715" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 11, score 25 of 25</title></rect>
+<rect x="734" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 11, score 26 of 26</title></rect>
+<rect x="753" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 11, score 27 of 27</title></rect>
+<rect x="772" y="208" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 11, score 28 of 28</title></rect>
+<rect x="791" y="208" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 11, score 28 of 29</title></rect>
+<rect x="810" y="208" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 11, score 28 of 30</title></rect>
+<rect x="829" y="208" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 11, score 28 of 31</title></rect>
+<rect x="848" y="208" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 11, score 28 of 32</title></rect>
+<rect x="867" y="208" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 11, score 28 of 32</title></rect>
+<rect x="544" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 10, score 0 of 0</title></rect>
+<rect x="563" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 10, score 3 of 3</title></rect>
+<rect x="582" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 10, score 6 of 6</title></rect>
+<rect x="601" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 10, score 9 of 9</title></rect>
+<rect x="620" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 10, score 12 of 12</title></rect>
+<rect x="639" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 10, score 15 of 15</title></rect>
+<rect x="658" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 10, score 18 of 18</title></rect>
+<rect x="677" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 10, score 21 of 21</title></rect>
+<rect x="696" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 10, score 24 of 24</title></rect>
+<rect x="715" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 10, score 25 of 25</title></rect>
+<rect x="734" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 10, score 26 of 26</title></rect>
+<rect x="753" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 10, score 27 of 27</title></rect>
+<rect x="772" y="227" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 10, score 28 of 28</title></rect>
+<rect x="791" y="227" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 10, score 28 of 29</title></rect>
+<rect x="810" y="227" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 10, score 28 of 30</title></rect>
+<rect x="829" y="227" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 10, score 28 of 31</title></rect>
+<rect x="848" y="227" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 10, score 28 of 32</title></rect>
+<rect x="867" y="227" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 10, score 28 of 32</title></rect>
+<rect x="544" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 9, score 0 of 0</title></rect>
+<rect x="563" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 9, score 3 of 3</title></rect>
+<rect x="582" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 9, score 6 of 6</title></rect>
+<rect x="601" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 9, score 9 of 9</title></rect>
+<rect x="620" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 9, score 12 of 12</title></rect>
+<rect x="639" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 9, score 15 of 15</title></rect>
+<rect x="658" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 9, score 18 of 18</title></rect>
+<rect x="677" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 9, score 21 of 21</title></rect>
+<rect x="696" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 9, score 24 of 24</title></rect>
+<rect x="715" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 9, score 25 of 25</title></rect>
+<rect x="734" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 9, score 26 of 26</title></rect>
+<rect x="753" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 9, score 27 of 27</title></rect>
+<rect x="772" y="246" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 9, score 28 of 28</title></rect>
+<rect x="791" y="246" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 9, score 28 of 29</title></rect>
+<rect x="810" y="246" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 9, score 28 of 30</title></rect>
+<rect x="829" y="246" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 9, score 28 of 31</title></rect>
+<rect x="848" y="246" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 9, score 28 of 32</title></rect>
+<rect x="867" y="246" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 9, score 28 of 32</title></rect>
+<rect x="544" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 8, score 0 of 0</title></rect>
+<rect x="563" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 8, score 3 of 3</title></rect>
+<rect x="582" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 8, score 6 of 6</title></rect>
+<rect x="601" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 8, score 9 of 9</title></rect>
+<rect x="620" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 8, score 12 of 12</title></rect>
+<rect x="639" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 8, score 15 of 15</title></rect>
+<rect x="658" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 8, score 18 of 18</title></rect>
+<rect x="677" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 8, score 21 of 21</title></rect>
+<rect x="696" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 8, score 24 of 24</title></rect>
+<rect x="715" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 8, score 25 of 25</title></rect>
+<rect x="734" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 8, score 26 of 26</title></rect>
+<rect x="753" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 8, score 27 of 27</title></rect>
+<rect x="772" y="265" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 12, parts 8, score 28 of 28</title></rect>
+<rect x="791" y="265" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 8, score 28 of 29</title></rect>
+<rect x="810" y="265" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 8, score 28 of 30</title></rect>
+<rect x="829" y="265" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 8, score 28 of 31</title></rect>
+<rect x="848" y="265" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 8, score 28 of 32</title></rect>
+<rect x="867" y="265" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 8, score 28 of 32</title></rect>
+<rect x="544" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 7, score 0 of 0</title></rect>
+<rect x="563" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 7, score 3 of 3</title></rect>
+<rect x="582" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 7, score 6 of 6</title></rect>
+<rect x="601" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 7, score 9 of 9</title></rect>
+<rect x="620" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 7, score 12 of 12</title></rect>
+<rect x="639" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 7, score 15 of 15</title></rect>
+<rect x="658" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 7, score 18 of 18</title></rect>
+<rect x="677" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 7, score 21 of 21</title></rect>
+<rect x="696" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 7, score 22 of 22</title></rect>
+<rect x="715" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 7, score 23 of 23</title></rect>
+<rect x="734" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 7, score 24 of 24</title></rect>
+<rect x="753" y="284" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 11, parts 7, score 25 of 25</title></rect>
+<rect x="772" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 7, score 25 of 26</title></rect>
+<rect x="791" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 7, score 25 of 27</title></rect>
+<rect x="810" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 7, score 25 of 28</title></rect>
+<rect x="829" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 7, score 25 of 29</title></rect>
+<rect x="848" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 7, score 25 of 29</title></rect>
+<rect x="867" y="284" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 7, score 25 of 29</title></rect>
+<rect x="544" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 6, score 0 of 0</title></rect>
+<rect x="563" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 6, score 3 of 3</title></rect>
+<rect x="582" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 6, score 6 of 6</title></rect>
+<rect x="601" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 6, score 9 of 9</title></rect>
+<rect x="620" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 6, score 12 of 12</title></rect>
+<rect x="639" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 6, score 15 of 15</title></rect>
+<rect x="658" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 6, score 18 of 18</title></rect>
+<rect x="677" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 6, score 19 of 19</title></rect>
+<rect x="696" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 6, score 20 of 20</title></rect>
+<rect x="715" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 6, score 21 of 21</title></rect>
+<rect x="734" y="303" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 10, parts 6, score 22 of 22</title></rect>
+<rect x="753" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 6, score 22 of 23</title></rect>
+<rect x="772" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 6, score 22 of 24</title></rect>
+<rect x="791" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 6, score 22 of 25</title></rect>
+<rect x="810" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 6, score 22 of 26</title></rect>
+<rect x="829" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 6, score 22 of 26</title></rect>
+<rect x="848" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 6, score 22 of 26</title></rect>
+<rect x="867" y="303" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 6, score 22 of 26</title></rect>
+<rect x="544" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 5, score 0 of 0</title></rect>
+<rect x="563" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 5, score 3 of 3</title></rect>
+<rect x="582" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 5, score 6 of 6</title></rect>
+<rect x="601" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 5, score 9 of 9</title></rect>
+<rect x="620" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 5, score 12 of 12</title></rect>
+<rect x="639" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 5, score 15 of 15</title></rect>
+<rect x="658" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 5, score 16 of 16</title></rect>
+<rect x="677" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 5, score 17 of 17</title></rect>
+<rect x="696" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 5, score 18 of 18</title></rect>
+<rect x="715" y="322" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 9, parts 5, score 19 of 19</title></rect>
+<rect x="734" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 5, score 19 of 20</title></rect>
+<rect x="753" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 5, score 19 of 21</title></rect>
+<rect x="772" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 5, score 19 of 22</title></rect>
+<rect x="791" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 5, score 19 of 23</title></rect>
+<rect x="810" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 5, score 19 of 23</title></rect>
+<rect x="829" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 5, score 19 of 23</title></rect>
+<rect x="848" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 5, score 19 of 23</title></rect>
+<rect x="867" y="322" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 5, score 19 of 23</title></rect>
+<rect x="544" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 4, score 0 of 0</title></rect>
+<rect x="563" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 4, score 3 of 3</title></rect>
+<rect x="582" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 4, score 6 of 6</title></rect>
+<rect x="601" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 4, score 9 of 9</title></rect>
+<rect x="620" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 4, score 12 of 12</title></rect>
+<rect x="639" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 4, score 13 of 13</title></rect>
+<rect x="658" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 4, score 14 of 14</title></rect>
+<rect x="677" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 4, score 15 of 15</title></rect>
+<rect x="696" y="341" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 8, parts 4, score 16 of 16</title></rect>
+<rect x="715" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 9, parts 4, score 16 of 17</title></rect>
+<rect x="734" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 4, score 16 of 18</title></rect>
+<rect x="753" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 4, score 16 of 19</title></rect>
+<rect x="772" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 4, score 16 of 20</title></rect>
+<rect x="791" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 4, score 16 of 20</title></rect>
+<rect x="810" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 4, score 16 of 20</title></rect>
+<rect x="829" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 4, score 16 of 20</title></rect>
+<rect x="848" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 4, score 16 of 20</title></rect>
+<rect x="867" y="341" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 4, score 16 of 20</title></rect>
+<rect x="544" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 3, score 0 of 0</title></rect>
+<rect x="563" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 3, score 3 of 3</title></rect>
+<rect x="582" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 3, score 6 of 6</title></rect>
+<rect x="601" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 3, score 9 of 9</title></rect>
+<rect x="620" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 3, score 10 of 10</title></rect>
+<rect x="639" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 3, score 11 of 11</title></rect>
+<rect x="658" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 3, score 12 of 12</title></rect>
+<rect x="677" y="360" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 7, parts 3, score 13 of 13</title></rect>
+<rect x="696" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 8, parts 3, score 13 of 14</title></rect>
+<rect x="715" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 9, parts 3, score 13 of 15</title></rect>
+<rect x="734" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 3, score 13 of 16</title></rect>
+<rect x="753" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 3, score 13 of 17</title></rect>
+<rect x="772" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 3, score 13 of 17</title></rect>
+<rect x="791" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 3, score 13 of 17</title></rect>
+<rect x="810" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 3, score 13 of 17</title></rect>
+<rect x="829" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 3, score 13 of 17</title></rect>
+<rect x="848" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 3, score 13 of 17</title></rect>
+<rect x="867" y="360" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 3, score 13 of 17</title></rect>
+<rect x="544" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 2, score 0 of 0</title></rect>
+<rect x="563" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 2, score 3 of 3</title></rect>
+<rect x="582" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 2, score 6 of 6</title></rect>
+<rect x="601" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 2, score 7 of 7</title></rect>
+<rect x="620" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 2, score 8 of 8</title></rect>
+<rect x="639" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 2, score 9 of 9</title></rect>
+<rect x="658" y="379" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 6, parts 2, score 10 of 10</title></rect>
+<rect x="677" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 7, parts 2, score 10 of 11</title></rect>
+<rect x="696" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 8, parts 2, score 10 of 12</title></rect>
+<rect x="715" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 9, parts 2, score 10 of 13</title></rect>
+<rect x="734" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 2, score 10 of 14</title></rect>
+<rect x="753" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 2, score 10 of 14</title></rect>
+<rect x="772" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 2, score 10 of 14</title></rect>
+<rect x="791" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 2, score 10 of 14</title></rect>
+<rect x="810" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 2, score 10 of 14</title></rect>
+<rect x="829" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 2, score 10 of 14</title></rect>
+<rect x="848" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 2, score 10 of 14</title></rect>
+<rect x="867" y="379" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 2, score 10 of 14</title></rect>
+<rect x="544" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 1, score 0 of 0</title></rect>
+<rect x="563" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 1, score 3 of 3</title></rect>
+<rect x="582" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 1, score 4 of 4</title></rect>
+<rect x="601" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 1, score 5 of 5</title></rect>
+<rect x="620" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 1, score 6 of 6</title></rect>
+<rect x="639" y="398" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 5, parts 1, score 7 of 7</title></rect>
+<rect x="658" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 6, parts 1, score 7 of 8</title></rect>
+<rect x="677" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 7, parts 1, score 7 of 9</title></rect>
+<rect x="696" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 8, parts 1, score 7 of 10</title></rect>
+<rect x="715" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 9, parts 1, score 7 of 11</title></rect>
+<rect x="734" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 1, score 7 of 11</title></rect>
+<rect x="753" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 1, score 7 of 11</title></rect>
+<rect x="772" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 1, score 7 of 11</title></rect>
+<rect x="791" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 1, score 7 of 11</title></rect>
+<rect x="810" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 1, score 7 of 11</title></rect>
+<rect x="829" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 1, score 7 of 11</title></rect>
+<rect x="848" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 1, score 7 of 11</title></rect>
+<rect x="867" y="398" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 1, score 7 of 11</title></rect>
+<rect x="544" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 0, parts 0, score 0 of 0</title></rect>
+<rect x="563" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 1, parts 0, score 1 of 1</title></rect>
+<rect x="582" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 2, parts 0, score 2 of 2</title></rect>
+<rect x="601" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 3, parts 0, score 3 of 3</title></rect>
+<rect x="620" y="417" width="17" height="17" rx="2" fill="#c8e5e3"><title>limited, stock 4, parts 0, score 4 of 4</title></rect>
+<rect x="639" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 5, parts 0, score 4 of 5</title></rect>
+<rect x="658" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 6, parts 0, score 4 of 6</title></rect>
+<rect x="677" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 7, parts 0, score 4 of 7</title></rect>
+<rect x="696" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 8, parts 0, score 4 of 8</title></rect>
+<rect x="715" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 9, parts 0, score 4 of 8</title></rect>
+<rect x="734" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 10, parts 0, score 4 of 8</title></rect>
+<rect x="753" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 11, parts 0, score 4 of 8</title></rect>
+<rect x="772" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 12, parts 0, score 4 of 8</title></rect>
+<rect x="791" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 13, parts 0, score 4 of 8</title></rect>
+<rect x="810" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 14, parts 0, score 4 of 8</title></rect>
+<rect x="829" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 15, parts 0, score 4 of 8</title></rect>
+<rect x="848" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 16, parts 0, score 4 of 8</title></rect>
+<rect x="867" y="417" width="17" height="17" rx="2" fill="#b76206"><title>limited, stock 17, parts 0, score 4 of 8</title></rect>
+<rect x="544" y="58" width="14" height="14" rx="2" fill="#b76206"/>
+<text x="567" y="71" font-size="18" font-weight="400" text-anchor="start">126 suboptimal scores in 324 runs</text>
+<text x="552" y="458" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<text x="533" y="431" font-size="16" font-weight="400" text-anchor="end">0</text>
+<text x="628" y="458" font-size="16" font-weight="400" text-anchor="middle">4</text>
+<text x="533" y="355" font-size="16" font-weight="400" text-anchor="end">4</text>
+<text x="704" y="458" font-size="16" font-weight="400" text-anchor="middle">8</text>
+<text x="533" y="279" font-size="16" font-weight="400" text-anchor="end">8</text>
+<text x="780" y="458" font-size="16" font-weight="400" text-anchor="middle">12</text>
+<text x="533" y="203" font-size="16" font-weight="400" text-anchor="end">12</text>
+<text x="875" y="458" font-size="16" font-weight="400" text-anchor="middle">17</text>
+<text x="533" y="108" font-size="16" font-weight="400" text-anchor="end">17</text>
+<text x="714" y="484" font-size="17" font-weight="400" text-anchor="middle">Stock (a)</text>
+<text transform="translate(496 264) rotate(-90)" text-anchor="middle" font-size="17">Parts (b)</text>
+<rect x="790" y="321" width="19" height="19" rx="3" fill="none" stroke="#18293d" stroke-width="3"/>
+<rect x="264" y="503" width="15" height="15" rx="2" fill="#c8e5e3"/>
+<rect x="440" y="503" width="15" height="15" rx="2" fill="none" stroke="#18293d" stroke-width="2"/>
+<text x="289" y="516" font-size="16" font-weight="400" text-anchor="start">Optimal score</text>
+<text x="466" y="516" font-size="16" font-weight="400" text-anchor="start">Sample (13 stock, 5 parts)</text>
+</g>
+</svg>

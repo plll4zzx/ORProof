@@ -1961,3 +1961,13 @@ export ORPROOF_BASELINE=076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc51982
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_compose tests.test_p7_stack_parallel tests.test_p7_relocation
 ```
+
+## 167. 英文首页与实验复现
+
+保留[上版 1105 项清单](../../tests/p7/p7-compose.lock.json)，标识为 `076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e`。更新[英文首页](../../README.md)，将原实验提取到[公开入口](../../frontends/experiment.py)，新增[输入分布图](../guides/images/assembly-grid.svg)，受保护文件共 1107 项。[迁移测试](../../tests/test_p7_relocation.py)还原上一版并拒绝缺项、改动摘要和跨版重放。历史证明保留在原候选名下，本版需单独重建。程序、契约和 Lean 证明策略没有改变。
+
+```sh
+export ORPROOF_BASELINE=0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_experiment tests.test_p7_relocation
+```

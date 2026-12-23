@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
+CURRENT = "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
+COMPOSE_PIN = "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
 PREVIEW_PIN = "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
 HAMMING_PIN = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
 QUEUE_EXEC_PIN = "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
@@ -233,7 +234,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "27510665f06abe3ff683d2a9053737b4337e2c7767e4a84c471b0e621316db4c"
+    "17fbd10428c25c1590cf7619fa2949c3c5a2b7a6b2163d34881ebdb693b2b533"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3266,8 +3267,30 @@ COMPOSE_EDITS = {
 }
 
 
-def preview_inventory(files):
+LAUNCH_SOURCES = {
+    "docs/guides/images/assembly-grid.svg": "aedaa914fbd7f9f9bd241f69b6bd941bb0f853e1d4d2a7ef972a3067fe75a314",
+    "frontends/experiment.py": "d2908452b90991cce4518f5660611ba15b52d05e3d6180ae1c919221337208d1"
+}
+LAUNCH_EDITS = {
+    "README.md": [
+        "41e2460303c09ddbfdfa02a436a9479f368d566e11b0f252d57002db0250d152",
+        "c8ba0f49e4c4e6fba274976a926b48a9c4c5290229a46ed1b8c1d6a09729560f"
+    ]
+}
+
+
+def compose_inventory(files):
     previous = dict(files)
+    for name, current in LAUNCH_SOURCES.items():
+        require(previous.pop(name, None) == current, "/launch/"+name, "missing or changed release source")
+    for name, (old, current) in LAUNCH_EDITS.items():
+        require(previous.get(name) == current, "/launch/"+name, "unreviewed release change")
+        previous[name] = old
+    return previous
+
+
+def preview_inventory(files):
+    previous = compose_inventory(files)
     for name, current in COMPOSE_SOURCES.items():
         require(previous.pop(name, None) == current, "/compose/"+name, "missing or changed composition source")
     for name, (old, current) in COMPOSE_EDITS.items():

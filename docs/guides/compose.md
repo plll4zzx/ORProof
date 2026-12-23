@@ -4,6 +4,18 @@
 >
 > 范围：在确定性整数程序中更换算法、复核最优性或近似比，并复现实验。从完整源码根目录运行。
 
+[English walkthrough](quickstart.md) · [项目首页](../../README.md) · [中文文档](../README.md)
+
+**第一次运行。** 下载并解压完整源码，在能看到 `frontends` 和 `examples` 的目录使用 Python 3.11 运行以下命令。仅需标准库，无需安装 Lean 或求解器。Windows 也可将 `python` 替换为 `py -3.11`。
+
+```sh
+python -m frontends.experiment
+python -m frontends.experiment --case 13 5
+python -m frontends.experiment --case 1 1
+```
+
+先看最后一行程序 `serial`。第一组输入中它得到了最优的 23 分，第二组输入中它消耗了库存却没有记录完成的组合订单。此时 `E_INVARIANT` 表示循环不变量不成立。命令成功退出表示按预期复现了错误对照。转到[完整实验](#4-复现实验)查看各版本差异，或继续替换算法。
+
 ## 1. 只换算法
 
 [订单任务](../../examples/p7/assembly/match-task.json)给定主件数 $a$ 与配件数 $b$。组合订单 $x$ 和单件订单 $y$ 各为 0 到 8 的整数，满足 $x+y\le a$ 和 $x\le b$。目标是最大化 $3x+y$。样例输入为 $(13,5)$。
@@ -23,10 +35,10 @@ python -B -m frontends.compose "$task" --program .tools/trial.orp
 
 ## 2. 让 Lean 复核
 
-从可信来源独立核对[清单 166](../legacy/README.md#166-通用组件与自动核验)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
+从可信来源独立核对[清单 167](../legacy/README.md#167-英文首页与实验复现)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
 
 ```sh
-export ORPROOF_BASELINE=076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e
+export ORPROOF_BASELINE=0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m frontends.compose "$task" --program .tools/trial.orp --prove "$ORPROOF_BASELINE" --report .tools/trial.json
 ```
@@ -69,7 +81,9 @@ python -B -m frontends.compose "$task" --program examples/p7/assembly/serial.orp
 ## 4. 复现实验
 
 ```sh
-python -B -m tests.p7.assembly_experiment --csv .tools/cases.csv
+mkdir -p .tools
+python -m frontends.experiment --csv .tools/cases.csv
+python -m frontends.experiment --case 13 5 --json
 ```
 
 对 $0\le a,b\le17$ 的 324 组输入逐例运行五份程序。用独立枚举的 81 对候选决策过滤不可行点，取最高分对照。每行保存输入、输出、最优值、步数和诊断。CSV 路径须未使用。
@@ -83,6 +97,10 @@ Table 4-1. 订单分配实验，共 1620 次执行。
 | direct | 最优 | 324 | 324 | 0 | 324 |
 | limited | 二倍 | 324 | 198 | 0 | 2750 |
 | serial | 最优 | 143 | 143 | 181 | 2888 |
+
+![拆开更新导致 181 次不变量失败，限制单件数量导致 126 次未达最优](images/assembly-grid.svg)
+
+Fig. 4-1. 横轴为主件数，纵轴为配件数。黑框标出样例。左图红色表示不变量失败，右图橙色表示满足二倍保证但未达最优，浅绿色表示最优。用 `python -m tests.p7.assembly_figure` 可从本次执行重新生成 SVG。
 
 步数包含失败前已执行的指令，不衡量表达式成本或耗时。实验显示单一样例会漏掉错误，也能区分近似与最优。它没有比较求解器性能。程序族结论来自单独的 Lean 核验。
 
