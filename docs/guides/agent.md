@@ -1,6 +1,6 @@
 # Agent 修订与核验指南
 
-> 写作日期：2026-12-23
+> 写作日期：2026-12-24
 >
 > 范围：以 JSON Lines 查询目标、提交修改、重验、恢复中断并比较数学保证。
 
@@ -437,3 +437,100 @@ review_m3 --replay "$work/review.json" --expect "$review_digest" --output "$work
 ```
 
 入口核对同版 M1、M2 的登记表，再运行九层场景与 M3 首验安全项的相关测试。可附加 `--regression` 与 `--digest` 核对完整回归文件及其独立 SHA-256。带审计日志的回归还须提供 `--journal` 和 `--head`。失败或不完整的回归不能登记为通过。退出码 0 只表示登记场景执行成功，`acceptance` 保持开放。独立评分、前置签收及安全适用性须另外复核。
+
+## 17. 复核 M4 跨领域迁移
+
+**运行范围。** 在可信本地工作区使用 Python 3.11、psutil 7.2.2 和 Lean 4.19.0。用[源码清单 172](../legacy/README.md#172-研究引理调用审计)核对核心。实验按[迁移计划](../implementation-plan.md#17-m4-跨领域迁移分步计划)另行绑定实验程序、方法库、样本和预算。只使用有权处理的非敏感输入。报告会保留原始任务内容和执行轨迹。
+
+### 17.1 冻结后运行公开对照
+
+在仓库根目录用 Bash 执行。首次冻结时由评估者另存计划摘要、版本、输入权限和接触史。复验须与独立保留的摘要比较。环境或受试源码变化时，重新登记候选。以下变量 `work` 在后续命令中沿用。
+
+```bash
+work=$(mktemp -d .tools/m4-review.XXXXXXXX)
+transfer() { python -B -m tests.p7.m4_transfer "$@"; }
+plan=$(transfer)
+printf '%s\n' "$plan" > "$work/plan"
+public=$(transfer --plan "$plan")
+transfer --plan "$plan" --batch "$public" --output "$work/public"
+read -r receipt
+transfer --plan "$plan" --batch "$public" --output "$work/repeated" \
+  --replay "$work/public/report.json" --expect "$receipt"
+```
+
+将首次运行末行的 `receipt` 值交给 `read`。每次都用新目录。[统一入口](../../tests/p7/m4_transfer.py)逐题执行原程序、仅调参和允许结构修改三组。同一个模型使用相同的保证、方法库、可见信息、每组 64 次规则尝试、100000 燃料、120 秒、一个 Lean 线程和 4 GiB 采样阈值。计时范围为子进程生成到核验结束，不含外层收件与去重。采样无法提供内核硬限制。
+
+`intake.json` 保留输入次序及拒绝原因。分组文件记录每次运行，`report.json` 汇总证明与资源观测。每组证明数的分母均为 `tasks`。只有前两组均为 `open` 且结构组为 `proved` 才列入 `structure_only`。三个组都由同一个 Lean 入口核验。重放比较全部确定性证据，独立保留计时和采样。缺失、污染、超时、无法核验或结构组未证时退出码为 2。进程意外终止时只保留已落盘的记录，缺失终报不能通过。
+
+### 17.2 生成内部留出对照
+
+[样本生成器](../../tests/p7/m4_sample.py)在核对计划摘要后抽种子，先保存种子，再生成 3、4、5 个二元变量的环形需求约束。每档一个实例，不按结果筛选。由 `draw.json` 取出种子可在新目录用 `--seed` 重建。
+
+```bash
+python -B -m tests.p7.m4_sample --plan "$plan" --output "$work/draw"
+files=("$work/draw/task3.json" "$work/draw/task4.json" "$work/draw/task5.json")
+batch=$(transfer --plan "$plan" --tasks "${files[@]}")
+transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" --output "$work/sample"
+read -r receipt
+transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" \
+  --output "$work/replay" --replay "$work/sample/report.json" --expect "$receipt"
+```
+
+**复现四组扩样。** 用[迁移台账](../development-status.md#17-m4-跨领域迁移台账)的四个种子按登记顺序重建。以下命令在新的 `work` 目录中执行，沿用上面的函数和计划变量。初次运行末行的回执对应本批次，不能换用三例试跑的摘要。
+
+```bash
+files=()
+for seed in 4063728b4974c3538d5a85965ed5be3a 241cfbaa05fe39cc11dd501a9afac3af \
+            6eda9670b282442cadca2575f83646c8 26f416cbdb4fa1601b8294ec7fd454fb
+do
+  python -B -m tests.p7.m4_sample --plan "$plan" --output "$work/$seed" --seed "$seed"
+  files+=("$work/$seed/task3.json" "$work/$seed/task4.json" "$work/$seed/task5.json")
+done
+batch=$(transfer --plan "$plan" --tasks "${files[@]}")
+transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" --output "$work/series"
+read -r receipt
+transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" \
+  --replay "$work/series/report.json" --expect "$receipt" --output "$work/series-repeat"
+```
+
+### 17.3 接收外部候选
+
+独立评估者在冻结后选题，记录时间、参与者、全部接触与尝试，独立保留计划、批次摘要和原始字节。将上节的文件数组换为评估者按登记次序提供的路径，省略生成步骤。不要提供答案、算法模板或引理提示。输入仅含 `model` 和 `ratio`，参见[示例](../../examples/p7/m4/B05.json)。当前限固定决策整数最小化，最多六个变量、64 个点、每份文件 64 KiB。其他输入仍登记为未解决。
+
+筛查涵盖五个公开模型、三道 M3 对照题及同批先前输入，忽略名称、行列顺序、费用、比率与约束的等比例改写。可能误拒相同约束的新目标，也无法识别所有等价重构。跨批接触、题目来源、保密边界与选题先后由独立评估者另行核对。外部输入始终标为 `unattested`。批次摘要本身不能证明独立性。
+
+### 17.4 在 Lean 中复核破坏性决策
+
+沿用第 17.1 节在仓库根目录创建的相对路径 `work`。以下命令只从公开文件提取模型，调用已有 Lean 定义。按文件中变量顺序检查漏访、超期、机器冲突、工序逆序、不开设就发货、漏收固定费及共同前缀不一致。集合覆盖另给一个可行费用 4，足以否定费用 10 的两倍保证。
+
+```bash
+proof="$work/Counterexamples.lean"
+python -B - <<'PY' > "$proof"
+from tests.p7.m4_transfer import CASES, PUBLIC, load
+from formal.semantics import _literal
+import json
+print("import ORProof.Gap\nopen ORProof ORProof.Semantics")
+for case in CASES:
+    raw = json.dumps(load(PUBLIC/(case+".json"))["model"])
+    print(f"def {case} : Task := readTask {_literal(raw)}")
+PY
+cat >> "$proof" <<'LEAN'
+theorem rejected :
+    safe B07 [1,0,0,0] = false ∧ safe B07 [0,0,0,1] = false ∧
+    safe B08 [1,0,0,1] = false ∧ safe B08 [0,1,1,0] = false ∧
+    safe B05 [0,0,2] = false ∧ cost B05 [1,0,2] = 7 ∧
+    safe B09 [0,1,1,1] = false := by decide +kernel
+theorem noDouble : ¬ Gap.Ratio B06 [0,0,0,1] 2 1 := by
+  intro ratio
+  have alt : Possible B06 [1,0,1,0] :=
+    witness _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have bad := (ratio.2.2.2.2 _ alt.2).2
+  exact (by decide +kernel :
+    ¬ (1 : Int) * cost B06 [0,0,0,1] ≤ 2 * cost B06 [1,0,1,0]) bad
+run_cmd ORProof.audit `rejected
+run_cmd ORProof.audit `noDouble
+LEAN
+(cd formal && lake env lean "../$proof")
+```
+
+预期退出码为 0，审计输出含 `rejected` 和 `noDouble`。这些反例针对当前线性模型，模型中的路线列、作业开始时间和情景信息仍需从独立原始输入核对。
