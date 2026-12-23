@@ -1,0 +1,102 @@
+{
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "USD",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "direction": "minimize",
+    "variables": [
+      {
+        "name": "earlyLow",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "lowOrder",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "highOrder",
+        "lo": 0,
+        "hi": 2
+      },
+      {
+        "name": "earlyHigh",
+        "lo": 0,
+        "hi": 1
+      }
+    ],
+    "objective": [
+      1,
+      2,
+      4,
+      2
+    ],
+    "constant": 0,
+    "scenarios": [
+      {
+        "name": "contract",
+        "rows": [
+          {
+            "rule": "lowDemand",
+            "coefficients": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "highDemand",
+            "coefficients": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 2
+          },
+          {
+            "rule": "storage",
+            "coefficients": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "sense": "le",
+            "rhs": 1
+          },
+          {
+            "rule": "prefixge",
+            "coefficients": [
+              1,
+              0,
+              0,
+              -1
+            ],
+            "sense": "ge",
+            "rhs": 0
+          },
+          {
+            "rule": "prefixle",
+            "coefficients": [
+              1,
+              0,
+              0,
+              -1
+            ],
+            "sense": "le",
+            "rhs": 0
+          }
+        ]
+      }
+    ]
+  },
+  "ratio": 1
+}

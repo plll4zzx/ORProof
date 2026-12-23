@@ -1,0 +1,61 @@
+{
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "USD",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "direction": "minimize",
+    "variables": [
+      {
+        "name": "openA",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "openB",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "shippedA",
+        "lo": 0,
+        "hi": 2
+      }
+    ],
+    "objective": [
+      5,
+      2,
+      -2
+    ],
+    "constant": 6,
+    "scenarios": [
+      {
+        "name": "contract",
+        "rows": [
+          {
+            "rule": "capacityA",
+            "coefficients": [
+              -2,
+              0,
+              1
+            ],
+            "sense": "le",
+            "rhs": 0
+          },
+          {
+            "rule": "capacityB",
+            "coefficients": [
+              0,
+              2,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 2
+          }
+        ]
+      }
+    ]
+  },
+  "ratio": 1
+}

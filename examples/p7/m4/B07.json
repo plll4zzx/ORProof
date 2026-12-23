@@ -1,0 +1,102 @@
+{
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "USD",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "direction": "minimize",
+    "variables": [
+      {
+        "name": "soloB",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "soloA",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "both",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "late",
+        "lo": 0,
+        "hi": 1
+      }
+    ],
+    "objective": [
+      5,
+      4,
+      7,
+      2
+    ],
+    "constant": 0,
+    "scenarios": [
+      {
+        "name": "contract",
+        "rows": [
+          {
+            "rule": "visitA",
+            "coefficients": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "visitB",
+            "coefficients": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "deadline",
+            "coefficients": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "sense": "le",
+            "rhs": 0
+          },
+          {
+            "rule": "visitAOnce",
+            "coefficients": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "sense": "le",
+            "rhs": 1
+          },
+          {
+            "rule": "visitBOnce",
+            "coefficients": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "sense": "le",
+            "rhs": 1
+          }
+        ]
+      }
+    ]
+  },
+  "ratio": 1
+}

@@ -1,0 +1,80 @@
+{
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "USD",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "direction": "minimize",
+    "variables": [
+      {
+        "name": "north",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "south",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "west",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "allSites",
+        "lo": 0,
+        "hi": 1
+      }
+    ],
+    "objective": [
+      2,
+      3,
+      2,
+      10
+    ],
+    "constant": 0,
+    "scenarios": [
+      {
+        "name": "contract",
+        "rows": [
+          {
+            "rule": "a",
+            "coefficients": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "b",
+            "coefficients": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "c",
+            "coefficients": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          }
+        ]
+      }
+    ]
+  },
+  "ratio": 1
+}

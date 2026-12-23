@@ -1,0 +1,113 @@
+{
+  "model": {
+    "schema": "orproof.fixed.v1",
+    "unit": "USD",
+    "quantifier": "fixed_all",
+    "coverage": "complete",
+    "guarantee": "feasible",
+    "direction": "minimize",
+    "variables": [
+      {
+        "name": "earlyM",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "earlyN",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "afterM",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "afterN",
+        "lo": 0,
+        "hi": 1
+      }
+    ],
+    "objective": [
+      2,
+      4,
+      1,
+      5
+    ],
+    "constant": 0,
+    "scenarios": [
+      {
+        "name": "contract",
+        "rows": [
+          {
+            "rule": "first",
+            "coefficients": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "second",
+            "coefficients": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "sense": "ge",
+            "rhs": 1
+          },
+          {
+            "rule": "overlap",
+            "coefficients": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "sense": "le",
+            "rhs": 0
+          },
+          {
+            "rule": "precedence",
+            "coefficients": [
+              0,
+              1,
+              1,
+              0
+            ],
+            "sense": "le",
+            "rhs": 1
+          },
+          {
+            "rule": "firstOnce",
+            "coefficients": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "sense": "le",
+            "rhs": 1
+          },
+          {
+            "rule": "secondOnce",
+            "coefficients": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "sense": "le",
+            "rhs": 1
+          }
+        ]
+      }
+    ]
+  },
+  "ratio": 1
+}
