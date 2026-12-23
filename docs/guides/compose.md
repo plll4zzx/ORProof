@@ -35,10 +35,10 @@ python -B -m frontends.compose "$task" --program .tools/trial.orp
 
 ## 2. 让 Lean 复核
 
-从可信来源独立核对[清单 167](../legacy/README.md#167-英文首页与实验复现)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
+从可信来源独立核对[清单 168](../legacy/README.md#168-连续循环与跨任务复用)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
 
 ```sh
-export ORPROOF_BASELINE=0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8
+export ORPROOF_BASELINE=51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m frontends.compose "$task" --program .tools/trial.orp --prove "$ORPROOF_BASELINE" --report .tools/trial.json
 ```
@@ -57,7 +57,7 @@ Table 2-1. 根据定型程序结构与原契约选择的证明入口。
 | 程序结构 | 最优性 | 近似比 |
 | --- | --- | --- |
 | 无循环 | [StackOptimal](../../library/p7/StackOptimal.lean) | [StackRatio](../../library/p7/StackRatio.lean) |
-| 单个顶层循环 | [ScalarWhile](../../library/p7/ScalarWhile.lean) | [ScalarRatio](../../library/p7/ScalarRatio.lean) |
+| 一个或连续多个顶层标量循环 | [ScalarWhile](../../library/p7/ScalarWhile.lean) | [ScalarRatio](../../library/p7/ScalarRatio.lean) |
 
 入口从任务取得问题、方向、单位、分析和契约。算法作者无需为下列程序另写 Python 核验器、Lean 定理或证明配置。可以把上面的任务换成[人员配置](../../examples/p7/staffing/task.json)。需求为 $a+b$，安排 $s$ 人，每人费用 2，每个缺口损失 5，最多安排 12 人。原目标改为最小化 $2s+5\max(0,a+b-s)$，核验器仍从同一组件目录选取入口。
 
@@ -66,6 +66,21 @@ python -B -m frontends.compose examples/p7/staffing/task.json --prove "$ORPROOF_
 python -B -m frontends.compose examples/p7/assembly/limited-task.json --prove "$ORPROOF_BASELINE"
 python -B -m frontends.compose examples/p7/secondary/task.json --prove "$ORPROOF_BASELINE"
 ```
+
+### 2.1 连续循环与跨任务复用
+
+[三段人员配置](../../examples/p7/sequence/batch.orp)在第二段根据剩余人数决定一次增加一人或两人。[两段材料切割](../../examples/p7/sequence/cut.orp)使用不同的约束和目标方向。每段都要写明不变量和下降量。入口按程序结构加入[后继规则](../../library/p7/StackSequence.lean)，在退出后检查下一段的初始条件。以下命令沿用本节已核对的清单。
+
+```sh
+first=examples/p7/sequence/batch-task.json
+second=examples/p7/sequence/cut-task.json
+python -B -m frontends.compose "$first" --also "$second"
+python -B -m frontends.compose "$first" --also "$second" --prove "$ORPROOF_BASELINE" --report .tools/series.json
+```
+
+一次可核验一至八个不同任务，重复使用 `--also` 追加任务。`--program` 和 `--instance` 只替换首项。用 `--plan` 固定整批的 `Batch plan`。重放在第二条 Python 命令后追加 `--expect` 和另存的整批摘要。顺序、原任务、替换文件或证明组件改变时，旧报告不能重放。
+
+加 `--json` 可逐项比较 `items[].counts` 的样本执行费用和 `items[].verification` 的核验工作。相邻任务只有公共库、审计声明及环境完全匹配时才复用。每项重新核验局部义务和当前程序的定理。报告中的 `proof.changes` 列出声明差异与定理依赖，`proof.reports` 保存各任务的独立运行与证明。缓存仅在本批有效，销毁后由新进程逐项从单文件重建。核验源码字节数不衡量用时。
 
 ## 3. 哪些错误能被发现
 
@@ -108,5 +123,5 @@ Fig. 4-1. 横轴为主件数，纵轴为配件数。黑框标出样例。左图�
 
 - 正常调用返回 0 表示样例通过，并且本次请求的程序族核验已通过。省略 `--prove` 时只检查样例。来源、摘要或运行环境错误返回 1。实例错误、反例或请求的证明未闭合返回 2。命令行参数错误由参数解析器单独提示。
 - `instance_proof` 只覆盖指定实例。`typed_family=proved` 覆盖该定型栈程序和原契约下的全部合法输入。共享组件检查与独立进程从头核验须一致。`open` 本身不能判定算法错误。
-- 自动入口要求确定性、无变换和无可编辑节点。无循环策略有搜索深度限制。单循环程序需要作者给出不变量与下降量，取值和算术须在现有引理能力内。嵌套循环、任意非线性推理和通用不变量合成仍未覆盖。
+- 自动入口要求确定性、无变换和无可编辑节点。无循环策略有搜索深度限制。各段循环需要作者给出不变量与下降量，取值和算术须在现有引理能力内。嵌套循环、任意非线性推理和通用不变量合成仍未覆盖。
 - 原文解析、定型及宿主解释器的全输入对应仍待核验。交叉模型实验由开发者设计，不能替代独立未见题验收。

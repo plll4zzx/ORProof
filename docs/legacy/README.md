@@ -1971,3 +1971,13 @@ export ORPROOF_BASELINE=0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7e
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_experiment tests.test_p7_relocation
 ```
+
+## 168. 连续循环与跨任务复用
+
+保留[上版 1107 项清单](../../tests/p7/p7-launch.lock.json)，标识为 `0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8`。检查过的变更包括[自动入口](../../frontends/compose.py)、[通用选路和批处理](../../frontends/compose_series.py)和[英文首页](../../README.md)，受保护文件共 1108 项。[迁移测试](../../tests/test_p7_relocation.py)逐项还原上版并拒绝缺失、改动和跨版重放。原编译器、运行时、数学核验器与报告重建逻辑保持不变。新入口独立绑定[后继规则](../../library/p7/StackSequence.lean)的摘要。旧证据留在原版本。
+
+```sh
+export ORPROOF_BASELINE=51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_compose tests.test_p7_compose_series tests.test_p7_relocation
+```

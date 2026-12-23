@@ -62,7 +62,7 @@ Look for `"x": 5` and `"y": 8`. The command selects a proof strategy from the pr
 
 ## 4. Research scope
 
-The automatic proof path targets deterministic integer programs with no loops or one supported top-level loop. Authors supply loop invariants and a decreasing measure. Lean checks the typed stack program. Parsing, elaboration and the correspondence with the Python interpreter still have trust assumptions. This research preview is unsuitable for production decisions.
+The automatic proof path targets deterministic integer programs with straight-line code or consecutive top-level scalar loops, including conditional branches inside loops. Authors supply loop invariants and a decreasing measure. Lean checks the typed stack program. Parsing, elaboration and the correspondence with the Python interpreter still have trust assumptions. This research preview is unsuitable for production decisions.
 
 - [Another experiment](docs/guides/preview.md) compares three ways to use spare capacity. Run `python -m frontends.demo` for the English output.
 - [Project overview](ORProof.md), [agent guide](docs/guides/agent.md) and [development ledger](docs/development-status.md) are in Chinese. M1 and M2 remain open.

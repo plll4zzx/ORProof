@@ -6,7 +6,8 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
+CURRENT = "51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04"
+LAUNCH_PIN = "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
 COMPOSE_PIN = "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
 PREVIEW_PIN = "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
 HAMMING_PIN = "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
@@ -234,7 +235,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "17fbd10428c25c1590cf7619fa2949c3c5a2b7a6b2163d34881ebdb693b2b533"
+    "e779204c82baec46e92d1bdacac7deadbc6b51836879e0990b2697aae25dbc6b"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3279,8 +3280,33 @@ LAUNCH_EDITS = {
 }
 
 
-def compose_inventory(files):
+SERIES_SOURCES = {
+    "frontends/compose_series.py": "fb8c74711a38bbb01f465bb05ab2ccd399441cecd75542f801c2fa387d2c9bf5"
+}
+SERIES_EDITS = {
+    "README.md": [
+        "c8ba0f49e4c4e6fba274976a926b48a9c4c5290229a46ed1b8c1d6a09729560f",
+        "a2e6e441711f35e9ff1e38a04432d890a5d4f6c313f0ec96288464aab241eb45"
+    ],
+    "frontends/compose.py": [
+        "5e6e9c811fd0ff98b22638f0ce440a3ec43a353602f1336a374e86cb7ed49b8e",
+        "9bd99ad166b0d2c707cbffbb1ac58547aeedbe82b647707a537898e32bf9263e"
+    ]
+}
+
+
+def launch_inventory(files):
     previous = dict(files)
+    for name, current in SERIES_SOURCES.items():
+        require(previous.pop(name, None) == current, "/series/"+name, "missing or changed release source")
+    for name, (old, current) in SERIES_EDITS.items():
+        require(previous.get(name) == current, "/series/"+name, "unreviewed release change")
+        previous[name] = old
+    return previous
+
+
+def compose_inventory(files):
+    previous = launch_inventory(files)
     for name, current in LAUNCH_SOURCES.items():
         require(previous.pop(name, None) == current, "/launch/"+name, "missing or changed release source")
     for name, (old, current) in LAUNCH_EDITS.items():

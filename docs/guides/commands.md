@@ -315,7 +315,7 @@ python -B -X utf8 -m unittest tests.test_descent tests.test_two_opt
 
 #### 2.18.1 核对邻域修订与早停
 
-使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#167-英文首页与实验复现)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
+使用[原契约](../../examples/search/two_opt.json)及[修订计划](../../examples/search/neighborhood-edits.json)。按[本版清单](../legacy/README.md#168-连续循环与跨任务复用)设置 `ORPROOF_BASELINE`。首版按字典序考虑所有合法反转。后续版本显式列出完整的保留动作表 `order` 和候选检查预算 `budget`。可以重排或永久删除动作，不能重复或重新引入已删动作。每版从相同起点重算。
 
 ```powershell
 $report = ".tools/neighborhood-$([guid]::NewGuid()).json"
@@ -344,7 +344,7 @@ Table 2-18-1. 六次执行的最后中心与局优范围。
 
 #### 2.18.2 核对单坐标局部改进
 
-[汉明半径一契约](../../examples/search/hamming.json)适用于有界整数标量与向量。选择[背包修订](../../examples/search/hamming-edits.json)或[库存调拨修订](../../examples/p7/rebalance/plan.json)，两者使用相同的契约与命令。按[本版清单](../legacy/README.md#167-英文首页与实验复现)设置 `ORPROOF_BASELINE`。
+[汉明半径一契约](../../examples/search/hamming.json)适用于有界整数标量与向量。选择[背包修订](../../examples/search/hamming-edits.json)或[库存调拨修订](../../examples/p7/rebalance/plan.json)，两者使用相同的契约与命令。按[本版清单](../legacy/README.md#168-连续循环与跨任务复用)设置 `ORPROOF_BASELINE`。
 
 ```powershell
 $plans = @("examples/search/hamming-edits.json", "examples/p7/rebalance/plan.json")
@@ -1046,11 +1046,11 @@ python -B -m unittest tests.test_branch_bound
 
 预期 `required_target` 为上界 4676，最终 `original_bound` 为下界 2551，`gap` 为 538，`stop` 为 `budget_exhausted`。重放成功只说明已声明的证据成立。`met` 为假，原下界 2600 尚未证得。
 
-**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#167-英文首页与实验复现)分别来自独立保存的记录。目录须为新路径。
+**换平台后重新核验。** 上述严格重放要求 Lean 的完整版本文本一致。换到同一 Lean 发布版本和提交的其他目标平台后，用下列命令重建本机证据。保留上段的三个文件变量。原回执标识与本机[基线摘要](../legacy/README.md#168-连续循环与跨任务复用)分别来自独立保存的记录。目录须为新路径。
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
+$core = "51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
@@ -2478,6 +2478,12 @@ python -B -X utf8 -m checks.m2 replay --expect $env:ORPROOF_BASELINE --report .t
 
 重放会重新执行两组核验。预期 `replayed` 且 `acceptance` 仍为 `open`。检查[删除动作的反例](../examples/knapsack.md#9-删去最优动作之后)、调度评分、读取未来信息、三种精确程序的目标差异，以及先做共同决策与逐情景决策的区别。`summary` 内的步数只对应默认路径。`evidence.records` 保存全部已查路径。
 
+**分开统计两种费用。** [成本表](../../tests/p7/m2_costs.py)读取同版报告和独立保存的摘要。每行给出默认路径的指令步数、读写次数，以及局部证明在增量和冷启动时的复用数、重验数、模块尝试次数及提交的声明次数。多次尝试会重复计数。声明次数不能当作通过数或时间。表中 `selected` 是默认路径结论，`all_permitted` 则覆盖该任务要求的所有路径。报告重放仍用上一条命令。
+
+```powershell
+python -B -X utf8 -m tests.p7.m2_costs .tools/m2.json --expect $env:ORPROOF_BASELINE --digest $result.digest
+```
+
 查看分支搜索时，分别读取[控制路径条件和实例命题](../language/proofs.md#15-搜索前沿与区域证明)。在第 2.65 节报告生成后执行以下命令。
 
 ```powershell
@@ -2632,7 +2638,7 @@ python -B -m unittest tests.test_family_revisions
 
 #### 2.65.8 对照两种精确算法
 
-[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#167-英文首页与实验复现)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
+[搜索任务](../../examples/tasks/pack-boxes.json)和[表格任务](../../examples/tasks/pack-table.json)应使用相同的问题、实例、契约和分析原文。两个任务分别编译并保留各自的义务图。按[本版清单](../legacy/README.md#168-连续循环与跨任务复用)设置 `ORPROOF_BASELINE`。首次运行使用空闲报告路径，另存输出摘要。
 
 ```powershell
 $report = ".tools/exact-$([guid]::NewGuid()).json"
@@ -2674,7 +2680,7 @@ $result.table_work.phases
 
 #### 2.65.10 核对同版验收索引
 
-从[本版清单](../legacy/README.md#167-英文首页与实验复现)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
+从[本版清单](../legacy/README.md#168-连续循环与跨任务复用)独立保存源码摘要到 `ORPROOF_BASELINE`。在仓库根目录使用配置好的 Python、Lean 和 Mathlib 环境。输出目录须尚不存在，放在 `.tools` 下或仓库外。并行数可用 `--workers` 指定，默认 4。
 
 ```sh
 out=$(mktemp -d .tools/m2.XXXXXX)
@@ -3048,7 +3054,7 @@ python -B -m unittest tests.test_p7_cover_budget tests.test_p7_cover_stack tests
 
 #### 2.65.21 用同一契约核对不同扫描程序
 
-按[清单 167](../legacy/README.md#167-英文首页与实验复现)设置 `ORPROOF_BASELINE`，在已配置 Lean 的仓库根目录执行。先独立核对两份证明包 [Regret](../../library/p7/Regret.json) 和 [RegretTwo](../../library/p7/RegretTwo.json) 中的来源及摘要。五个公共文件包含[循环规则](../../library/p7/StackStream.lean)和[问题引理](../../library/p7/RegretMath.lean)。每份新程序仍需重证定理。
+按[清单 168](../legacy/README.md#168-连续循环与跨任务复用)设置 `ORPROOF_BASELINE`，在已配置 Lean 的仓库根目录执行。先独立核对两份证明包 [Regret](../../library/p7/Regret.json) 和 [RegretTwo](../../library/p7/RegretTwo.json) 中的来源及摘要。五个公共文件包含[循环规则](../../library/p7/StackStream.lean)和[问题引理](../../library/p7/RegretMath.lean)。每份新程序仍需重证定理。
 
 ```sh
 out=$(mktemp -d .tools/stream.XXXXXX)
@@ -3085,7 +3091,7 @@ python -B -m unittest -v tests.test_p7_stack_stream
 
 #### 2.65.22 从程序断言重建循环证明
 
-按[清单 167](../legacy/README.md#167-英文首页与实验复现)设置 `ORPROOF_BASELINE`。审查[容量配置](../../library/p7/ScalarWhile.json)和[时点配置](../../library/p7/CenterWhile.json)的原文绑定、方向、单位与摘要。两份配置使用相同的[证明入口](../../library/p7/ScalarWhile.lean)。在已配置 Lean 的仓库根目录执行。
+按[清单 168](../legacy/README.md#168-连续循环与跨任务复用)设置 `ORPROOF_BASELINE`。审查[容量配置](../../library/p7/ScalarWhile.json)和[时点配置](../../library/p7/CenterWhile.json)的原文绑定、方向、单位与摘要。两份配置使用相同的[证明入口](../../library/p7/ScalarWhile.lean)。在已配置 Lean 的仓库根目录执行。
 
 ```sh
 out=$(mktemp -d .tools/while.XXXXXX)

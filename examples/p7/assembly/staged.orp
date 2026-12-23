@@ -1,0 +1,13 @@
+program v1
+
+algorithm AssembleThenFill() implements host
+  state kits = 0
+  state spare = 0
+  while kits < min(8, min(a, b)) invariant 0 <= kits invariant kits <= min(8, min(a, b)) invariant spare == 0 decreases 8 - kits
+    if kits + 2 <= min(8, min(a, b))
+      update kits = kits + 2
+    else
+      update kits = kits + 1
+  while spare < min(8, a - kits) invariant kits == min(8, min(a, b)) invariant 0 <= spare invariant spare <= min(8, a - kits) decreases 8 - spare
+    update spare = spare + 1
+  return x = kits, y = spare
