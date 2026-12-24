@@ -815,3 +815,31 @@ python -B -m tests.p7.m413_mps --design "$work/run/search.json" \
 ```
 
 [迁移入口](../../tests/p7/m413_mps.py)只读取两组策略参数。新运行重新构造程序、推导不变量、求解并生成 Lean 证据。原始 MPS 可行性及费用由 `RawTask.feasibleCost` 证明。另查 `transferred`，它要求原题与重组模型在所有点的约束判定和费用一致。即使同一决策在新旧模型都可行，改变约束仍可能破坏该证明。开发对照不提供最优性保证，不同运行的中间解和调用次数也可能不同。
+
+### 17.16 复测 M4.14 的适用条件和误选代价
+
+沿用 17.13 的编译环境。主实验使用 12 道历史训练题和 30 道生成题。先保存训练设计，再抽取开发输入并写入全部选择。以下命令使用历史种子复现比较。省略种子会重新抽题，省略两个数据参数可只运行开发题。
+
+```sh
+work=$(mktemp -d .tools/m414.XXXXXXXX)
+python -B -m tests.p7.m414_study --output "$work/run" \
+  --seed 9643e600611a11540c0ee56191cb5430 \
+  --batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"
+```
+
+包含真实组时，缺少原模型上下界的题会使命令返回 2。先检查 `report.json` 中的 `comparison.results` 和 `miplib.results`。失败、费用不同或超时的比较不能解释为收益。每次训练重算策略和证据，求解器的中间点、返回状态、运行时间和报告摘要可能变化。
+
+1. 在 `design.json` 中检查 `plans`、训练记录 `records`、条件树 `policy` 和固定策略 `static`。分组后的累计行数加求解请求数是工作量指标。训练时优先减少失败，再最小化该指标，平局时比较控制步数。
+2. 在 `predictions.json` 中检查输入摘要、分支路径和训练支持题数。`abandon` 保留原题分组，`adopt` 采用 M4.13 单行策略，`modify` 开头的策略重新生成分支并调整分组。每题对照去除重复策略。`regret` 表示选中方案比本题已比较方案中的最低工作量多出的数值。
+3. 在各题目录核对 `algorithm.orp` 和 Lean 日志。分段评分方案的 `scoreCeiling`、`absorbing`、`jumpSound`、`skipExactly` 分别检查评分上界、任意后缀保持、触顶跳转和停止阈值的充要条件。
+4. 对混合整数题查看 `witness.json` 中的候选轨迹和终止原因。分子向量用 `den` 还原，原始费用为 `cost / den`。证书报告中的上下界统一除以 `scale`。求解器返回 `cutoff_unknown` 只说明后续改进未决，已获证的区间单独保留。
+
+使用上一步训练记录运行[全候选诊断](../../tests/p7/m414_diagnosis.py)。下列命令从该次预测文件读取设计摘要。单独复核历史设计时，须与台账记录的设计摘要比对。
+
+```sh
+digest=$(python -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["design"])' "$work/run/predictions.json")
+python -B -m tests.p7.m414_diagnosis --design "$work/run/design.json" \
+  --digest "$digest" --output "$work/diagnosis"
+```
+
+诊断任务先固定选择，再执行全部候选。查看 `trials.json` 和报告中的 `failures`、`regrets`、`worst`。只有代价差最大的一对方案在 `chosen` 和 `best` 目录重新求解并交给 Lean。其余观测用于分析决策质量，不能充当数学验收。单独运行 `python -B -m unittest tests.test_p7_m414` 可检查分支、错误命题、变量类型和误选统计。
