@@ -2,10 +2,13 @@
 from itertools import product
 from tests.p7 import m411 as lab, m412_native as native
 from tests.p7.research_matrix import check
+from tests.p7 import m414_control as control
 
 
 def program(plan):
     """Build a loop nest from a strip size, register encoding and reduction."""
+    if control.bands(plan["score"]):
+        return control.program(plan)
     lanes, nested, offset, score = (plan[k] for k in ("lanes","nested","offset","score"))
     check(lanes in (1,2,4) and offset in (1,2) and score in (0,1,"positive"),"invalid plan")
     short = score == "positive"

@@ -3,6 +3,7 @@ from itertools import combinations
 from core.math import identity
 from tests.p7 import m411 as lab
 from tests.p7.research_matrix import check
+from tests.p7 import m414_control as control
 
 
 def test(k, lean):
@@ -13,6 +14,8 @@ def test(k, lean):
 
 def render(tree, lean=False):
     h, g = ("h", "g") if lean else ("hits[i]", "gaps[i]")
+    if control.bands(tree) and lean:
+        return control.expression(tree[1])
     if tree == "positive" and lean:
         return "(if h = 0 then 0 else 1)"
     if isinstance(tree, int):
@@ -101,6 +104,8 @@ def learn(tree):
     h, g = z3.Ints("h g")
 
     def score(t):
+        if control.bands(t):
+            return control.expression(t[1],g)
         if t == "positive":
             return z3.If(h == 0, 0, 1)
         if isinstance(t, int):

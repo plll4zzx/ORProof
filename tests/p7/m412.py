@@ -111,7 +111,7 @@ def discovery(out, seed):
                                                    for row in results.values() for k in arms))
 
 
-def real(out, batch, pilot, *, improve=None, splits=12):
+def batch_bounds(out, batch, *, improve=None, fallback=bounds.incidence):
     cases, excluded = sf.batch(batch)
     proposals = load(miplib.DATA/"implied-box.json")
     check(cases.keys()==proposals.keys(),"sparse scope changed")
@@ -131,12 +131,17 @@ def real(out, batch, pilot, *, improve=None, splits=12):
                 else:
                     row = improve(p,proposal,folder)
             else:
-                row = bounds.incidence(raw,folder)
+                row = fallback(raw,folder)
         except (ValueError,TimeoutExpired) as e:
             row = dict(status="unresolved",source=miplib.fingerprint(raw),reason=str(e))
         save(folder/"report.json",row)
         results[key] = {k:v for k,v in row.items() if k not in ("names","axioms")}
         print(key,row["status"],row.get("lower"),row.get("upper"),flush=True)
+    return results,excluded
+
+
+def real(out, batch, pilot, *, improve=None, splits=12):
+    results,excluded = batch_bounds(out,batch,improve=improve)
     raw,_ = miplib.registered(miplib.read_file(pilot))
     model = miplib.parse(raw)
     folder = out/"p0033"

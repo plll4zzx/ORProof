@@ -2,6 +2,7 @@
 from itertools import combinations, permutations
 import z3
 from tests.p7.research_matrix import check
+from tests.p7 import m414_control as control
 
 
 def discover(plan):
@@ -98,4 +99,9 @@ theorem foldAction{i} :
   exact ⟨by decide +kernel,
     (exitFold _ _ _ _ (allPrefixes scores{i} 0 0 0 0 startFold)).1⟩
 """
-    return source+"".join(f"run_cmd ORProof.audit `{k}\n" for k in names),names
+    source += "".join(f"run_cmd ORProof.audit `{k}\n" for k in names)
+    if control.bands(plan["score"]):
+        proof,labels = control.suffix(plan["score"][1])
+        source += proof
+        names.extend(labels)
+    return source,names
