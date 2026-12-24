@@ -1,0 +1,138 @@
+"""Emit concrete execution obligations from a restricted typed CFG, never source strings."""
+from tests.p7.research_matrix import check
+
+
+def machine(program):
+    proc, = program.procedures
+    slots = {k:f"v{i}" for i,(k,kind,_) in enumerate(proc.layout)}
+    inputs = {k:k for k in ("n","loaded","hits","gaps","costs")}
+    heads = [b.path for b in proc.blocks if b.op == "while"]
+    check(heads and not any(x.startswith(y+"/") for x in heads for y in heads if x != y),
+          "expected sequential loops")
+    code = ["def drive (n loaded : Int) (hits gaps costs : List Int) : Nat → Nat → "
+            + "Int → "*(1+len(slots)) + "Option Int", "  | 0, _, " + "_, "*(len(slots)) + "_ => none",
+            "  | fuel+1, pc, prev, " + ", ".join(slots.values()) + " => match pc with"]
+    for pc, b in enumerate(proc.blocks):
+        checks = []
+        env = {**inputs, **slots}
+
+        def expr(t):
+            if t.op == "literal" and type(t.value) is int:
+                return f"({t.value} : Int)"
+            if t.op == "global":
+                return env[t.value]
+            if t.op == "at":
+                a, i = map(expr, t.args)
+                checks.append(f"0 ≤ {i} ∧ {i} < Int.ofNat {a}.length")
+                return f"({a}.getD {i}.toNat 0)"
+            signs = {"+":"+", "-":"-", "*":"*", "<":"<", "<=":"≤", "==":"="}
+            check(t.op in signs, "unsupported expression "+t.op)
+            sign = signs[t.op]
+            x, y = map(expr, t.args)
+            return f"({x} {sign} {y})"
+
+        def go(target, prev="prev", writes=None):
+            values = " ".join((writes or {}).get(k,v) for k,v in slots.items())
+            return f"drive n loaded hits gaps costs fuel {target} {prev} {values}"
+
+        if b.op == "state":
+            slot, t, size = b.args
+            check(size is None, "scalar locals")
+            body = go(b.next, writes={slot:expr(t)})
+        elif b.op == "update":
+            check(all(i is None for _,i,_ in b.args), "scalar update")
+            body = go(b.next, writes={k:expr(t) for k,_,t in b.args})
+        elif b.op in ("if", "while"):
+            rank = "prev"
+            if b.op == "while":
+                rank = expr(b.args[2])
+                checks.extend(expr(t) for t in b.args[1])
+                checks.append(f"0 ≤ {rank} ∧ (prev < 0 ∨ {rank} < prev)")
+            otherwise = go(b.alternate, "(-1)" if b.op == "while" else "prev")
+            body = f"if {expr(b.args[0])} then {go(b.next, rank)} else {otherwise}"
+        elif b.op == "return":
+            body = "some "+expr(b.args[0][1])
+        else:
+            raise ValueError("unsupported control block "+b.op)
+        if checks:
+            body = "if "+" ∧ ".join(checks)+" then ("+body+") else none"
+        code.append(f"    | {pc} => {body}")
+    return code+["    | _ => none"]
+
+
+def execution(program, calls):
+    lines = machine(program)
+    names = []
+    proc, = program.procedures
+    for i, call in enumerate(calls):
+        data = call["data"]
+        args = " ".join(str(data[k]) for k in ("n","loaded","hits","gaps","costs"))
+        fuel = len(call["record"]["trace"])
+        name = f"transition{i}"
+        names.append(name)
+        lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry} (-1)"
+                     + " 0"*len(proc.layout)+f" = some {call['move']} := by decide +kernel")
+    lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
+    return "\n".join(lines)+"\n", names
+
+
+def link(host, model, history, calls):
+    """Relate actual feedback and chosen actions to source points and scenario indices."""
+    lines = ["""def excess (x : Point) (r : Row) : Int :=
+  let a := dot r.coefficients x
+  max 0 (if r.sense == "ge" then r.rhs - a else a - r.rhs)
+def signals (pairs : List (Point × List Row)) : List Int × List Int × List Int :=
+  let errors := pairs.map fun (x, rs) => rs.map (excess x)
+  (errors.map (fun ds => Int.ofNat (ds.filter (· > 0)).length),
+   errors.map List.sum, pairs.map (fun (x, _) => cost """+host+""" x))"""]
+    names = []
+    indices = {s["name"]:j for j,s in enumerate(model["scenarios"])}
+    scan = calls[-1]["data"]["loaded"] == 1
+    check(len(calls) == len(history)+int(scan), "feedback length")
+    for i, call in enumerate(calls):
+        d = call["data"]
+        if scan and i == len(history):
+            from itertools import product
+            axes = [range(v["lo"],v["hi"]+1) for v in model["variables"]]
+            points = list(map(list, product(*axes)))
+            pairs = f"({points} : List Point).map (fun x => (x, {host}.scenarios.flatMap Scenario.rows))"
+            goal = f"({points} : List Point)[{call['move']-2}]? = some {history[-1]['point']}"
+            n, loaded = len(points), 1
+        else:
+            point = history[i]["point"]
+            if scan and i == len(history)-1:
+                point = call["query"]
+                expected = 1
+            elif i+1 < len(history):
+                expected = indices[history[i+1]["active"][0]]+2
+            else:
+                expected = 0
+            goal = f"({call['move']} : Nat) = {expected}"
+            pairs = f"{host}.scenarios.map (fun s => ({point}, s.rows))"
+            n, loaded = len(indices), 0
+        name = f"feedback{i}"
+        names.append(name)
+        lines.append(f"theorem {name} : {goal} ∧ ({d['n']}, {d['loaded']}) = ({n}, {loaded}) ∧ "
+                     f"signals ({pairs}) = ({d['hits']}, {d['gaps']}, {d['costs']}) := by decide +kernel")
+    lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
+    return "\n".join(lines)+"\n", names
+
+
+def wide_cuts(model, history):
+    names, lines = [], []
+    indices = {s["name"]:i for i,s in enumerate(model["scenarios"])}
+    for i, (old, new) in enumerate(zip(history, history[1:])):
+        check(new["active"][1:] == old["active"], "invalid revision")
+        active = ", ".join(f"host0.scenarios[{indices[k]}]" for k in old["active"])
+        added = indices[new["active"][0]]
+        names.extend([f"cut{i}", f"progress{i}"])
+        lines.extend([f"def a{i} : Separation.Active := [{active}]",
+                      f"def s{i} : Scenario := host0.scenarios[{added}]",
+                      f"theorem cut{i} : Separation.Cut host0 a{i} "
+                      f"(some ({old['point']}, ({old['cost']} : Int))) s{i} := by",
+                      "  unfold Separation.Cut; decide +kernel",
+                      f"theorem progress{i} : Separation.missing (s{i} :: a{i}) host0.scenarios <",
+                      f"    Separation.missing a{i} host0.scenarios :=",
+                      f"  Separation.decrease _ _ _ cut{i}.2.1 cut{i}.1"])
+    lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
+    return "\n".join(lines)+"\n", names
