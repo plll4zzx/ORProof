@@ -16,6 +16,7 @@ from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
+from .cost import measured, observe
 from . import transfer, family, feedback
 from checks import freeze
 from frontends.analysis import inputs
@@ -222,10 +223,10 @@ def compare_receipt(folder,out,report):
             check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
 
 
+@observe
 def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
           previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
-    out.mkdir(parents=True)
     report = dict(inventory=inventory(),source=kernel.digest(source),
                   input=sha256(raw).hexdigest() if raw is not None else None,
                   schema=SCHEMA,agent="not_run",status="open",family="open",native_refinement="open",
@@ -239,7 +240,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             spec = loads(source)
         else:
             profile = Profile(source)
-            spec,spans = profile.compile()
+            spec,spans = measured("compile",profile.compile)
         if profile.blocks:
             check(raw is not None and depth is None,"integer blocks require direct fixed-task execution")
             check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
@@ -249,14 +250,14 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         versions,ir,task,instance,program,model = {},None,None,None,None,None
         stage = "task"
         if raw is not None:
-            ir = semantics.lower(raw)
+            ir = measured("compile",semantics.lower,raw)
             analysis = load(ROOT/"examples/analysis/offline.json")
             analysis["computation"]["observations"] = {}
             task = declare_analysis(ir.contract,analysis)
             instance,model = ir.instance,report["input"]
         elif standard is not None:
             problem,contract,analysis,data = standard
-            task,cases = inputs(problem,contract,analysis,data)
+            task,cases = measured("compile",inputs,problem,contract,analysis,data)
             instance = cases[0] if cases else None
             model = [sha256(Path(f).read_bytes()).hexdigest() for f in (problem,contract,analysis,*data)]
         else:
@@ -267,13 +268,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             clashes = profile.functions.intersection(p.name for p in task.contract.problem.params)
             if clashes:
                 raise Diagnostic("E_NAME","/params","input distinct from indexed function",sorted(clashes))
-            program = lower(task.contract.problem,spec)
-        unit = revision(spec,profile,spans,task,instance,program,source,model)
+            program = measured("compile",lower,task.contract.problem,spec)
+        unit = measured("compile",revision,spec,profile,spans,task,instance,program,source,model)
         report["revision"] = unit["id"]
         save(out/"ir.json",unit)
         if previous:
             stage = "revision"
-            old = load(previous/"ir.json")
+            old = measured("revision",load,previous/"ir.json")
             base = set(unit)-{"integer","recovery"}
             check(type(old) is dict and set(old) in (base,base|{"integer","recovery"})
                   and old.get("schema")==unit["schema"],
@@ -281,7 +282,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             prior = old.pop("id")
             check(prior==identity("orproof.ir.v1",old),"invalid previous IR")
             report["parent"] = prior
-            report["declaration_changes"] = feedback.declaration_changes(old["declarations"],profile.declarations)
+            report["declaration_changes"] = measured("revision",feedback.declaration_changes,old["declarations"],profile.declarations)
             keys = set(unit)-{"id"}
             report["changed"] = sorted((keys ^ set(old)) | {
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
@@ -298,9 +299,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             check(not profile.solves,"family proof with interval calls unsupported")
             if any(d["kind"]=="lemma" for d in profile.declarations):
                 stage = "math"
-                code,names = obligations(profile,None,None,{})
+                code,names = measured("proof",obligations,profile,None,None,{})
                 (out/"Math.lean").write_text(code,encoding="utf8")
-                status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+                status,axioms,log = measured("proof",kernel.audited_module,kernel.ROOT,code,names)
                 (out/"math.log").write_text(log,encoding="utf8")
                 report.update(math_audit=status,math_module=kernel.digest(code),math_axioms=axioms)
                 if status!="accepted":
@@ -309,7 +310,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                                            **feedback.failing_math(code,log,profile.declarations))
             if "issue" not in report:
                 stage = "family"
-                proof = family.prove(program,task,reviewed,old,spec)
+                proof = measured("proof",family.prove,program,task,reviewed,old,spec)
                 report.update(family=proof["program_theorem"],backend=proof["backend"])
                 if "target_source" in proof:
                     report["module"] = kernel.digest(proof["target_source"])
@@ -320,7 +321,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 else:
                     report["proof_diagnostic"] = proof.get("log","")[:2400]
                     report["issue"] = dict(stage=stage,reason=proof["status"])
-                    proof["witnesses"] = feedback.witnesses(program,task,load(data[0]) if data else None,
+                    proof["witnesses"] = measured("diagnosis",feedback.witnesses,program,task,load(data[0]) if data else None,
                                                              spans,fuel,limit)
                 save(out/"family.json",proof)
         else:
@@ -331,13 +332,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 finally:
                     save(out/"requests.json",profile.transcript)
                 save(out/"specialized.json",filled)
-                program = lower(task.contract.problem,filled)
+                program = measured("compile",lower,task.contract.problem,filled)
             if program is not None:
                 check(instance is not None,"run requires a data instance")
                 for tag in (("before","after") if depth is not None else ("before",)):
                     stage = tag
                     version = program if tag=="before" else replace(program,procedures=(flatten(program,depth),))
-                    versions[tag] = execute(version,task,instance,tag,dict(fuel=fuel,limit=limit),
+                    versions[tag] = measured("execution",execute,version,task,instance,tag,dict(fuel=fuel,limit=limit),
                                             out,report,profile,spans)
                 if depth is not None:
                     check(versions["before"][1]["output"]==versions["after"][1]["output"],
@@ -351,10 +352,10 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 stage = "translation"
                 check(all(not r["actions"] for _,r in versions.values()),"expected deterministic completion")
                 report["instance_goals"] = {}
-                code,names = obligations(profile,raw,ir,versions,report["instance_goals"])
+                code,names = measured("proof",obligations,profile,raw,ir,versions,report["instance_goals"])
                 (out/"Replay.lean").write_text(code,encoding="utf8")
                 stage = "lean"
-                status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+                status,axioms,log = measured("proof",kernel.audited_module,kernel.ROOT,code,names)
                 (out/"lean.log").write_text(log,encoding="utf8")
                 report.update(audit=status,axioms=axioms,module=kernel.digest(code))
                 if status=="accepted":
@@ -379,7 +380,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                             break
         if receipt and report["status"]!="open":
             stage = "replay"
-            compare_receipt(receipt,out,report)
+            measured("replay",compare_receipt,receipt,out,report)
             check(identity("feedback",load(receipt/"feedback.json"))==
                   identity("feedback",feedback.collect(report,spans,proof)),"feedback mismatch")
     except RecursionError as error:

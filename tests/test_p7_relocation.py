@@ -10,6 +10,21 @@ from tests.p7.unweighted import PIN, ROOT
 
 
 class DocumentationMigration(TestCase):
+    def test_cost_frontend_migration(self):
+        lock = json.loads((ROOT/freeze.LOCK).read_bytes())
+        old = json.loads((ROOT/"tests/p7/p7-u789.lock.json").read_bytes())
+        self.assertEqual(old["id"],moved.U789_PIN)
+        self.assertEqual(freeze._stamp(old["files"]),moved.U789_PIN)
+        self.assertEqual(old["files"],moved.u789_inventory(lock["files"]))
+        self.assertEqual(set(moved.COST_FRONTEND),
+                         {"orproof/"+n+".py" for n in ("binary","driver","family","cost","integer")}
+                         | {"library/p7/BinaryRows.lean"})
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.U789_PIN)
+        for file in moved.COST_FRONTEND:
+            with self.assertRaises(Mismatch):
+                moved.u789_inventory(dict(lock["files"],**{file:"0"*64}))
+
     def test_family_frontend_migration(self):
         lock = json.loads((ROOT/freeze.LOCK).read_bytes())
         old = json.loads((ROOT/"tests/p7/p7-u456.lock.json").read_bytes())

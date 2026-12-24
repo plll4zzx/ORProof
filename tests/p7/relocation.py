@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338"
+CURRENT = "c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757"
 M414_PIN = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
 M3_HOST_PIN = "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
 M3_TRANSFER_PIN = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
@@ -240,7 +240,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "772aacfecb260b0fe383abfe68648f169ddcef28ed659dc7a0f1d685cb5c99e8"
+    "7863d09bdaf61c83de7bb337e5d7689d4ae12e0dbe846338538d28e527796396"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3343,8 +3343,28 @@ FAMILY_FRONTEND = {
     "orproof/language.py": "458afd4003c181cbdf9f2fc00f470ba8b2f84818ff22a5aa9a0bd35d0012e445"
 }
 
-def u456_inventory(files):
+U789_PIN = "284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338"
+COST_FRONTEND = {
+    "library/p7/BinaryRows.lean": "17204cd72f794981056caa3b70acb21f96cd8a9e3179faa47802cc8c18c310a7",
+    "orproof/binary.py": "63c09c6f088d2ef51b2a37c0ba738a5c026c5e857fbaba80892b1c708e3ee009",
+    "orproof/cost.py": "5f5190068157bcee909d51d4698aa4da4cb433c68314b9d3f53bd3ea518e7bbd",
+    "orproof/driver.py": "089ee5dd46352c459580a2f03690ea3b0e59997e27ea7e775507f27ae3fbb9e4",
+    "orproof/family.py": "25dd0e16650b7e2ff24594ac90ca4f33641e8d2afda3de8c9f2781a0ee9955e3",
+    "orproof/integer.py": "d5b708bfd1b64b2168c4f8502afdcb03b08bd1324ce01a50ba9a4672641c3f5a"
+}
+
+def u789_inventory(files):
     previous = dict(files)
+    for name,digest in COST_FRONTEND.items():
+        require(previous.pop(name,None)==digest,"/cost/"+name,"changed cost frontend")
+    for name in ("orproof/driver.py","orproof/family.py"):
+        previous[name] = FAMILY_FRONTEND[name]
+    previous["orproof/integer.py"] = INTEGER_FRONTEND["orproof/integer.py"]
+    return previous
+
+
+def u456_inventory(files):
+    previous = u789_inventory(files)
     for name,digest in FAMILY_FRONTEND.items():
         require(previous.pop(name,None)==digest,"/family/"+name,"changed proof frontend")
     previous["orproof/driver.py"] = INTEGER_FRONTEND["orproof/driver.py"]

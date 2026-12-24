@@ -1,5 +1,6 @@
 """Select existing universal proof backends from the typed program and contract."""
 import re
+from .cost import measured
 from core.math import Diagnostic, Vector, identity
 from core.program import lower
 from formal import kernel, loops, vector, vector_fold
@@ -15,7 +16,7 @@ def path_proof(program,task,previous):
     # proof state or run a module from the previous evidence directory.
     typed = previous.get("typed") if previous else None
     if isinstance(typed,dict) and typed.get("task")==task.id:
-        old = lower(task.contract.problem,previous["syntax"])
+        old = measured("revision",lower,task.contract.problem,previous["syntax"])
         if old.id!=typed.get("program"):
             raise ValueError("previous typed program mismatch")
         try:
@@ -24,10 +25,10 @@ def path_proof(program,task,previous):
             if exc.code!="E_ENCODING":
                 raise
         else:
-            prior = engine.check(old,task)
-    result = engine.check(program,task)
+            prior = measured("prior_proof",engine.check,old,task)
+    result = measured("incremental_proof" if prior else "proof",engine.check,program,task)
     if prior:
-        cold = Prover().check(program,task,cold=True)
+        cold = measured("cold_proof",Prover().check,program,task,cold=True)
         def verdict(row):
             return identity("paths.result",{k:v for k,v in row.items() if k!="work"})
         if verdict(cold)!=verdict(result):

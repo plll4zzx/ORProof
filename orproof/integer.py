@@ -7,6 +7,7 @@ import sys
 from core.math import Diagnostic, elaborate, identity, loads, require_kind
 from core.program import lower, run
 from core.wire import MODULE
+from .cost import measured
 from .language import Profile as Base, render
 
 CAPTURE = "ORProofCapture"
@@ -177,8 +178,8 @@ def specialize(profile,spec,task,instance,report,out,solver,timeout_ms,audit):
     filled = deepcopy(spec)
     history = []
     for i,block in enumerate(profile.blocks):
-        program = lower(task.contract.problem,filled)
-        result = run(program,task,instance,fuel=report["fuel"],limit=report["limit"])
+        program = measured("compile",lower,task.contract.problem,filled)
+        result = measured("execution",run,program,task,instance,fuel=report["fuel"],limit=report["limit"])
         err = result.get("diagnostic",{})
         trace = result["trace"]
         last = trace[-1] if trace else {}
@@ -197,10 +198,10 @@ def specialize(profile,spec,task,instance,report,out,solver,timeout_ms,audit):
         req["id"] = identity("orproof.request.v1",req)
         entry = dict(request=req,parameters=params,line=block["line"],prefix_steps=len(trace))
         profile.transcript.append(entry)
-        reply = exchange(req,solver)
+        reply = measured("solver",exchange,req,solver)
         entry["reply"] = reply
         decode(req,reply)
-        audit(entry,out,i)
+        measured("proof",audit,entry,out,i)
         if reply["status"]!="optimal":
             raise ValueError("checked child "+reply["status"]+"; no parent solution")
         point = reply["certificate"]["point"]

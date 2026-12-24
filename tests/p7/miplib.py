@@ -13,7 +13,7 @@ from frontends.mps import read_file, registered
 from tests.p7.miplib_index import DATA, GROUPS, select
 from tests.p7.sparse_rows import audit, demand, profile, read
 
-PIN = "284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338"
+PIN = "c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757"
 REGISTRATION = "dfcaf2920bb155e27903790ea0d6ad0775b840564c697f7a73f5a16abc658198"
 
 
