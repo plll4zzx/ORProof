@@ -1,4 +1,4 @@
-"""Experimental .orp profile. Expand declarations into ordinary v1 before frozen lowering."""
+"""Typed .orp mathematical declarations. Expand declarations into ordinary v1 before frozen lowering."""
 from pathlib import Path
 
 from core.math import Diagnostic, elaborate, require_kind
@@ -38,40 +38,81 @@ class Profile(_Parser):
         self.symbols = {}
         self.declarations = []
         self.solves = {}
+        self.sets = set()
+        self.functions = set()
+        self.dependencies = None
+        self.scope = None
 
     def expand(self,node,line):
         if not isinstance(node,list):
             return node
         op,*args = node
+        if op=="at" and isinstance(args[0],str) and args[0] in self.functions:
+            op,args = args[0],args[1:]
         if op not in self.symbols:
             return [op,*(self.expand(t,line) for t in args)]
         params,body = self.symbols[op]
         if len(params)!=len(args):
             line.fail(f"{len(params)} arguments for {op}")
-        value = substitute(body,dict(zip(params,(self.expand(t,line) for t in args))))
+        actual = [self.expand(t,line) for t in args]
+        if self.dependencies is not None:
+            self.dependencies.add(op)
+            for arg in actual:
+                require_kind(elaborate(arg,self.scope,f"/line/{line.number}"),("Int","Nat"))
+        value = substitute(body,dict(zip(params,actual)))
         MODULE.check(value,f"/line/{line.number}")
         return value
 
     def declaration(self,line):
-        kind,name = line.take(),line.name()
-        reserved = set(OPERATIONS)|{"at","sum","maximum","ceil_div","rat","fill","IntervalMin"}
+        form,name = line.take(),line.name()
+        kind = {"function":"define","set":"predicate","relation":"predicate"}.get(form,form)
+        reserved = set(OPERATIONS)|{"at","sum","maximum","ceil_div","rat","fill","IntervalMin","forall","exists","witness","in"}
         if name in reserved or any(d["name"]==name for d in self.declarations):
             line.fail("fresh mathematical name")
         params = line.args(line.name)
-        if len(params)!=len(set(params)):
-            line.fail("distinct integer parameters")
+        if len(params)!=len(set(params)) or any(k in self.symbols or k==name for k in params):
+            line.fail("distinct integer parameters without name capture")
+        if form=="set" and not params:
+            line.fail("set element followed by optional integer parameters")
         path = f"/line/{line.number}"
         env = dict.fromkeys(params,"Int")
         variables = {p:f"x{i}" for i,p in enumerate(params)}
+        self.dependencies = set()
+        self.scope = env
         guard = None
         if kind=="lemma" and line.accept("when"):
             guard = elaborate(self.expand(line.expr(),line),env,path)
             require_kind(guard,("Bool",))
         line.take("=")
+        binders = []
+        while kind=="lemma" and line.token in ("forall","exists"):
+            quant,index = line.take(),line.name()
+            if index in env or index in self.symbols or index==name:
+                line.fail("fresh bound index")
+            line.take("in")
+            domain = line.name()
+            if domain not in self.sets:
+                line.fail("previously declared integer set")
+            args = line.args(line.expr)
+            for arg in args:
+                require_kind(elaborate(arg,env,path),("Int","Nat"))
+            witness = None
+            if quant=="exists":
+                line.take("witness")
+                term = elaborate(line.expr(),env,path)
+                require_kind(term,("Int","Nat"))
+                witness = render(term,variables)
+            line.take(",")
+            env[index] = "Int"
+            var = variables[index] = f"j{len(binders)}"
+            test = self.expand([domain,index,*args],line)
+            binders.append(dict(kind=quant,index=index,var=var,domain=domain,
+                                test=render(elaborate(test,env,path),variables),witness=witness))
         tree = self.expand(line.expr(),line)
         use = None
         if kind=="lemma" and line.accept("using"):
             ref = line.name()
+            self.dependencies.add(ref)
             match = next(((i,d) for i,d in enumerate(self.declarations)
                           if d["kind"]=="lemma" and d["name"]==ref),None)
             if match is None:
@@ -90,11 +131,22 @@ class Profile(_Parser):
         typed = elaborate(tree,env,path)
         require_kind(typed,("Nat","Int") if kind=="define" else ("Bool",))
         rhs = render(typed,variables)
-        if guard is not None:
-            rhs = f"{render(guard,variables)} → {rhs}"
+        for b in reversed(binders):
+            symbol,link = ("∀","→") if b["kind"]=="forall" else ("∃","∧")
+            rhs = f'{symbol} {b["var"]} : Int, ({b["test"]}) {link} ({rhs})'
+        premise = render(guard,variables) if guard is not None else None
+        if premise:
+            rhs = f"{premise} → {rhs}"
+        if form=="set":
+            self.sets.add(name)
+        if form=="function":
+            self.functions.add(name)
         if kind!="lemma":
             self.symbols[name] = params,tree
-        self.declarations.append(dict(kind=kind,name=name,params=params,line=line.number,rhs=rhs,use=use))
+        self.declarations.append(dict(kind=kind,name=name,params=params,line=line.number,rhs=rhs,use=use,
+                                      form=form,dependencies=sorted(self.dependencies),binders=binders,
+                                      premise=premise))
+        self.dependencies = self.scope = None
 
     def read(self,indent):
         line = super().read(indent)
@@ -103,6 +155,9 @@ class Profile(_Parser):
         return line
 
     def stmt(self,line,path,main):
+        if (line.token in ("let","state","call","query","memo","solve") and
+                len(line.tokens)>1 and line.tokens[1] in self.functions):
+            line.fail("local name distinct from indexed functions")
         if line.accept("solve"):
             dest = line.name()
             line.take("=")
@@ -120,12 +175,15 @@ class Profile(_Parser):
 
     def compile(self):
         # Remove only declarations following the mandatory version header.
-        while len(self.lines)>1 and self.lines[1].token in ("define","predicate","lemma"):
+        while len(self.lines)>1 and self.lines[1].token in ("define","predicate","lemma","set","function","relation"):
             line = self.lines.pop(1)
             if line.indent:
                 line.fail("top-level declaration")
             self.declaration(line)
         spec,spans = self.parse()
+        for proc in spec["procedures"]:
+            if proc["name"] in self.symbols or any(n in self.functions for n,_ in proc["params"]):
+                raise Diagnostic("E_NAME","/procedures","distinct program and math names",proc["name"])
         if self.solves:
             library = _Parser(INTERVAL.read_text(encoding="utf8"))
             helper = library.procedure(f'/procedures/{len(spec["procedures"])}')

@@ -78,14 +78,14 @@ The following optional commands require [Lean 4.19.0](../../formal/lean-toolchai
 ```sh
 lean --version
 lake --version
-python -m checks.freeze --expect dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a
+python -m checks.freeze --expect 284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338
 ```
 
 Check for `status` equal to `unchanged`. If you skipped the export step, create `.tools` now. Choose an unused report path.
 
 ```sh
 python -c "from pathlib import Path; Path('.tools').mkdir(exist_ok=True)"
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a --report .tools/direct.json
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338 --report .tools/direct.json
 ```
 
 Expect `Lean family proved`, `Instance proof proved` and `cold check identical_single_file`. These distinguish the theorem about the typed program, the sample proof and agreement with a fresh reconstruction. Save the printed **Digest** separately from the report.
@@ -95,7 +95,7 @@ Expect `Lean family proved`, `Instance proof proved` and `cold check identical_s
 Replace `SAVED_DIGEST` with the value you retained. Use the original inputs, report and toolchain. A valid replay prints `Replayed`. You can additionally require a reviewed plan by passing `--plan` with the earlier `Plan` value.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a --report .tools/direct.json --expect SAVED_DIGEST
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338 --report .tools/direct.json --expect SAVED_DIGEST
 ```
 
 Changing the original task, candidate, evidence or expected digest invalidates replay. On another platform, generate a fresh report and retain its own digest. Do not derive the expected digest from a report you are trying to verify.
@@ -127,7 +127,7 @@ python -m frontends.compose examples/p7/assembly/match-task.json --program examp
 Copy [doubling.orp](../../examples/p7/assembly/doubling.orp) to `.tools/trial.orp` and change `state width = 1` to `state width = 2`. Preserve the original file and its task.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program .tools/trial.orp --prove dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a
+python -m frontends.compose examples/p7/assembly/match-task.json --program .tools/trial.orp --prove 284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338
 ```
 
 The sample still earns 23 points. Its instruction count drops from 12 to 10. You should get a new obligation and the same `ScalarWhile.lean` entry. For this supported change, no new Python checker, Lean lemma or proof configuration is needed. The loop author still specifies the invariants and decreasing measure.
@@ -139,7 +139,7 @@ The [staffing task](../../examples/p7/staffing/task.json) changes the objective 
 Try [AssembleThenFill](../../examples/p7/assembly/staged.orp) under the original contract. The first loop makes kits in pairs when possible. The second fills the remaining orders with singles. The same command can check another model in the same run.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/staged.orp --also examples/p7/sequence/cut-task.json --prove dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a --report .tools/stages.json
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/staged.orp --also examples/p7/sequence/cut-task.json --prove 284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338 --report .tools/stages.json
 ```
 
 Look for `StackSequence.lean` and a separate family result for each task. Substitutions apply only to the first task. The second task can reuse the audited library while Lean checks its own program and obligations afresh. A new process reconstructs both results without this cache. Keep the batch digest and replay in the same order.

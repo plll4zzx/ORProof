@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a"
+CURRENT = "284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338"
 M414_PIN = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
 M3_HOST_PIN = "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
 M3_TRANSFER_PIN = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
@@ -240,7 +240,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "ca805db47942a56a60eaa98b745723757062858fe0ae780cfab243d3bc74cd81"
+    "772aacfecb260b0fe383abfe68648f169ddcef28ed659dc7a0f1d685cb5c99e8"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3335,8 +3335,25 @@ INTEGER_FRONTEND = {
     "orproof/transfer.py": "eae21b587b4f7ba7bfaa72af997c5d56b8f23ca93422158964965a32dd3ee4b6"
 }
 
-def u123_inventory(files):
+U456_PIN = "dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a"
+FAMILY_FRONTEND = {
+    "orproof/driver.py": "03d961f6445aa67da464b84284c4ac1e09c67f28ee77242e9ce2cfd5f22757d3",
+    "orproof/family.py": "53ec0000c5575ed1071d282b24b830cf68a14cfb0374d5df13849a0ee43a84fc",
+    "orproof/feedback.py": "68dbbd46c1e8336461f9630799863914d6c954bef911208e70744e791eadc352",
+    "orproof/language.py": "458afd4003c181cbdf9f2fc00f470ba8b2f84818ff22a5aa9a0bd35d0012e445"
+}
+
+def u456_inventory(files):
     previous = dict(files)
+    for name,digest in FAMILY_FRONTEND.items():
+        require(previous.pop(name,None)==digest,"/family/"+name,"changed proof frontend")
+    previous["orproof/driver.py"] = INTEGER_FRONTEND["orproof/driver.py"]
+    previous["orproof/language.py"] = PUBLIC_ENTRY["orproof/language.py"]
+    return previous
+
+
+def u123_inventory(files):
+    previous = u456_inventory(files)
     for name,digest in INTEGER_FRONTEND.items():
         require(previous.pop(name,None)==digest,"/integer/"+name,"changed integer frontend")
         if name in PUBLIC_ENTRY:

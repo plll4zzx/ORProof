@@ -16,7 +16,7 @@ from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
-from . import transfer
+from . import transfer, family, feedback
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -46,7 +46,7 @@ def literal(data):
     return expected.literal(REPORT.encode(data,"/stack").decode())
 
 
-def obligations(profile, raw, ir, versions):
+def obligations(profile, raw, ir, versions, goals=None):
     bridge = (ROOT/"library/p7/ExecutionBridge.lean").read_text(encoding="utf8")
     lines = [bridge,"open ORProof ORProof.Semantics ORProof.StackMachine",
              "set_option maxHeartbeats 20000000","set_option maxRecDepth 20000"]
@@ -60,6 +60,8 @@ def obligations(profile, raw, ir, versions):
 
     def theorem(name,statement,proof):
         lines.append(f"theorem {name} : {statement} := {proof}")
+        if goals is not None and not name.startswith("lemma"):
+            goals[name] = statement
         host.theorem(name,statement)
         names.append(name)
 
@@ -72,6 +74,14 @@ def obligations(profile, raw, ir, versions):
             proof = ["by"]
             if args:
                 proof.append("  intro "+" ".join(f"x{j}" for j in range(len(d["params"]))))
+            if d["binders"] and d["premise"]:
+                proof.append("  intro premise")
+            for j,b in enumerate(d["binders"]):
+                if b["kind"]=="forall":
+                    proof.append(f'  intro {b["var"]} h{j}')
+                else:
+                    proof.append(f'  let {b["var"]} : Int := {b["witness"]}')
+                    proof.append(f'  refine ⟨{b["var"]}, by omega, ?_⟩')
             if d["use"]:
                 use = d["use"]
                 proof.append(f'  have prior := lemma{use["index"]} '+" ".join(use["arguments"]))
@@ -206,7 +216,7 @@ def compare_receipt(folder,out,report):
         for i in range(len(report["children"])):
             name = f"Child{i}.lean"
             check((folder/name).read_bytes()==(out/name).read_bytes(),name+" mismatch")
-    for name in ("requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
+    for name in ("Math.lean","requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
         path = out/name
         if path.exists():
             check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
@@ -220,7 +230,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                   input=sha256(raw).hexdigest() if raw is not None else None,
                   schema=SCHEMA,agent="not_run",status="open",family="open",native_refinement="open",
                   depth=depth,versions={},action=action,fuel=fuel,limit=limit)
-    spans = {}
+    spans,proof,old = {},{},None
     try:
         stage = "parse"
         if structured:
@@ -254,6 +264,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if task is not None:
             report.update(task=task.id,instance=instance.id if instance else None)
             stage = "lower"
+            clashes = profile.functions.intersection(p.name for p in task.contract.problem.params)
+            if clashes:
+                raise Diagnostic("E_NAME","/params","input distinct from indexed function",sorted(clashes))
             program = lower(task.contract.problem,spec)
         unit = revision(spec,profile,spans,task,instance,program,source,model)
         report["revision"] = unit["id"]
@@ -268,6 +281,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             prior = old.pop("id")
             check(prior==identity("orproof.ir.v1",old),"invalid previous IR")
             report["parent"] = prior
+            report["declaration_changes"] = feedback.declaration_changes(old["declarations"],profile.declarations)
             keys = set(unit)-{"id"}
             report["changed"] = sorted((keys ^ set(old)) | {
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
@@ -281,16 +295,34 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             report["status"] = "lowered"
         elif action=="prove" and standard is not None:
             stage = "family"
-            check(not profile.declarations and not profile.solves,
-                  "extended family proof is unsupported; use a fixed task")
-            from formal import loops,vector
-            proof = vector.verify(program,task,reviewed) if reviewed else loops.verify(program,task)
-            save(out/"family.json",proof)
-            report.update(family=proof["program_theorem"],module=kernel.digest(proof["target_source"]))
-            if report["family"]=="proved":
-                report["status"] = "family_checked"
-            else:
-                report["issue"] = dict(stage=stage,reason=proof["status"])
+            check(not profile.solves,"family proof with interval calls unsupported")
+            if any(d["kind"]=="lemma" for d in profile.declarations):
+                stage = "math"
+                code,names = obligations(profile,None,None,{})
+                (out/"Math.lean").write_text(code,encoding="utf8")
+                status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+                (out/"math.log").write_text(log,encoding="utf8")
+                report.update(math_audit=status,math_module=kernel.digest(code),math_axioms=axioms)
+                if status!="accepted":
+                    report["proof_diagnostic"] = log[:2400]
+                    report["issue"] = dict(stage=stage,reason=status,
+                                           **feedback.failing_math(code,log,profile.declarations))
+            if "issue" not in report:
+                stage = "family"
+                proof = family.prove(program,task,reviewed,old,spec)
+                report.update(family=proof["program_theorem"],backend=proof["backend"])
+                if "target_source" in proof:
+                    report["module"] = kernel.digest(proof["target_source"])
+                else:
+                    report["path_goal"] = proof["all_paths"]["key"]
+                if report["family"]=="proved":
+                    report["status"] = "family_checked"
+                else:
+                    report["proof_diagnostic"] = proof.get("log","")[:2400]
+                    report["issue"] = dict(stage=stage,reason=proof["status"])
+                    proof["witnesses"] = feedback.witnesses(program,task,load(data[0]) if data else None,
+                                                             spans,fuel,limit)
+                save(out/"family.json",proof)
         else:
             if profile.blocks:
                 stage = "solver"
@@ -318,7 +350,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             else:
                 stage = "translation"
                 check(all(not r["actions"] for _,r in versions.values()),"expected deterministic completion")
-                code,names = obligations(profile,raw,ir,versions)
+                report["instance_goals"] = {}
+                code,names = obligations(profile,raw,ir,versions,report["instance_goals"])
                 (out/"Replay.lean").write_text(code,encoding="utf8")
                 stage = "lean"
                 status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
@@ -331,6 +364,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                         report.update(status="instance_checked",point=versions["before"][1]["output"]["point"],
                                       objective=versions["before"][1]["exit"]["objective"])
                 else:
+                    report["proof_diagnostic"] = log[:2400]
                     report["issue"] = dict(stage=stage,reason=status)
                     for row in re.findall(r"Replay.lean:(\d+):",log):
                         text = code.splitlines()[:int(row)]
@@ -346,7 +380,11 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if receipt and report["status"]!="open":
             stage = "replay"
             compare_receipt(receipt,out,report)
-    except (OSError,subprocess.SubprocessError) as error:
+            check(identity("feedback",load(receipt/"feedback.json"))==
+                  identity("feedback",feedback.collect(report,spans,proof)),"feedback mismatch")
+    except RecursionError as error:
+        report["issue"] = dict(stage=stage,reason=str(error),classification="budget")
+    except (OSError,subprocess.SubprocessError,RuntimeError) as error:
         kind = "budget" if isinstance(error,(TimeoutError,subprocess.TimeoutExpired)) else "tool_or_environment"
         report["issue"] = dict(stage=stage,reason=str(error),classification=kind)
     except Diagnostic as e:
@@ -355,7 +393,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             report["issue"]["classification"] = "budget"
     except Unsupported as e:
         report["issue"] = dict(stage=stage,reason=str(e),source=issue_location(e.path,spans))
-    except (ValueError,RecursionError,KeyError) as e:
+    except (ValueError,KeyError) as e:
         report["issue"] = dict(stage=stage,reason=str(e))
     if "issue" in report and stage=="solver" and report.get("children"):
         child = report["children"][-1]
@@ -374,5 +412,6 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             report.pop("point",None)
             report.pop("objective",None)
     check(inventory()==report["inventory"],"source drift")
+    save(out/"feedback.json",feedback.collect(report,spans,proof))
     save(out/"report.json",report)
     return report

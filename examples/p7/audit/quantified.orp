@@ -1,0 +1,17 @@
+program v1
+set positions(i, n) = 0 <= i and i < n
+function twice(i) = 2 * i
+relation ordered(i, j) = twice[i] <= twice[j]
+lemma monotone(n) = forall i in positions(n), forall j in positions(n), j < i or ordered(i, j)
+lemma first(n) when 0 < n = exists i in positions(n) witness 0, twice[i] == 0
+
+algorithm Increase() implements host
+  state count = 0
+  state delta = 0
+  while count < 7 and twice[count + 1] <= capacity invariant count <= 7 invariant twice[count] <= capacity decreases 7 - count
+    choose delta in range(3) where 1 <= delta and count + delta <= 7 and twice[count + delta] <= capacity prefer delta
+    if delta == 1
+      update count = count + 1
+    else
+      update count = count + delta
+  return x = count
