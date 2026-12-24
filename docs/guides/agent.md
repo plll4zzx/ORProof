@@ -784,3 +784,34 @@ python -B -m tests.p7.m412 --output "$work/run" \
 [结构搜索](../../tests/p7/m412_search.py)在最多五个叶子的加乘表达式中按初始反馈去重。训练缓存只用于同题、同活动集和同一请求。优先减少失败、修订和运算次数，再取动作不同于基线的候选。查看 `report.json` 下的 `attempts` 和对应日志，检查失败及重试记录。
 
 [整数界实验](../../tests/p7/m412_bounds.py)在各题目录保存证书和 Lean 审计日志。原模型上下界需除以 `scale`。`incidence_projection_only` 仅适用于投影，`unresolved` 保留排除原因。真实组只要有一题缺原模型证明，命令即返回 2。未提供真实数据的运行不计入该组。
+
+### 17.14 重放 M4.13 的结构搜索和消融实验
+
+沿用 17.13 的工具链和数据路径。在仓库根目录运行以下命令。省略两个数据参数可只跑算法实验，省略种子可重新抽取开发题。保留完整的输出目录，避免不同候选混用回执。
+
+```sh
+work=$(mktemp -d .tools/m413.XXXXXXXX)
+python -B -m tests.p7.m413_study --output "$work/run" \
+  --seed 81c54ac0a0ea4db2bf69d963287f111f \
+  --batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"
+```
+
+1. 在 `search.json` 中查看 [结构搜索](../../tests/p7/m413.py) 的训练结果和选定程序。先比较失败数，再比较求解请求数与累计输入行数之和，最后比较控制步数。该权重是实验选择，无法换算成实际求解时间。初始盒点和停止动作不计为求解请求。重复进入后续子问题的行按实际提交次数累计。
+2. 在 `arms` 下查看 [命题发现](../../tests/p7/m413_infer.py) 的 `rejected` 和 `clauses`。反例为归纳步骤中的状态，可以是不可达状态。只有 Lean 检查过的命题才有证明效力。每个程序的 `foldAction` 将抽象归纳和实例动作联系起来。
+3. 在 `draw.json` 中核对训练设计与各题的摘要。四个 `sample` 题各运行四组。`base` 为原结构，`loop` 改循环及位置编码，`partition` 只重组情景，`joint` 同时应用两项。三道 `wide` 题只运行原结构与联合方案。各组的 `grouped.json` 保留求解任务，`sourceRatio` 回到分组前的任务。
+4. 在 `native.json` 和 `replay.json` 中核对各次请求。原生执行器单独保存各循环的度量。对形如 n 减游标的度量，下一帧到达时先补入新增的宽度，再检验是否严格下降。该实现支持当前帧的标量控制，不能读取任意历史帧。
+5. 对真实组查看 `path.json`、`prices.json` 或 `tree.json` 及对应证书。整数点由[求解端](../../tests/p7/m413_integer.py)提出。对照 `improvedAllowed` 和 `improvedCost` 核对原模型可行性与费用。原模型证据不齐时进程返回 2，具体范围按各题的 `scope` 和 `status` 判断。
+
+运行 `python -B -m unittest tests.test_p7_m413` 可单独复测嵌套循环、跨帧度量、缺失不变量、删行及错误费用。
+
+### 17.15 把训练选出的结构迁移到登记的 MPS 对照题
+
+先按 17.14 运行搜索。从该次 `draw.json` 取得 `design`，按此摘要绑定训练记录。下面命令沿用同一个 `work`。重跑搜索时计时可能变化，不能直接套用另一次搜索的摘要。
+
+```sh
+digest=$(python -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["design"])' "$work/run/draw.json")
+python -B -m tests.p7.m413_mps --design "$work/run/search.json" \
+  --digest "$digest" --pilot "$ORPROOF_P0033" --output "$work/transfer"
+```
+
+[迁移入口](../../tests/p7/m413_mps.py)只读取两组策略参数。新运行重新构造程序、推导不变量、求解并生成 Lean 证据。原始 MPS 可行性及费用由 `RawTask.feasibleCost` 证明。另查 `transferred`，它要求原题与重组模型在所有点的约束判定和费用一致。即使同一决策在新旧模型都可行，改变约束仍可能破坏该证明。开发对照不提供最优性保证，不同运行的中间解和调用次数也可能不同。
