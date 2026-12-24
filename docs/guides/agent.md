@@ -734,3 +734,34 @@ for i, source in enumerate(programs):
     single(out/f"shared{i}", path, digest, source)
 PY
 ```
+
+### 17.12 重放 M4.11 的求解请求与反馈
+
+使用项目 Python 环境和 Lean 4.19.0。在仓库根目录执行。下列摘要来自公开文件，供开发重放。独立评估需要另行登记实际接触史。
+
+```bash
+work=$(mktemp -d .tools/m411.XXXXXXXX)
+task=examples/p7/m4/B05.json
+digest=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$task")
+python -B -m tests.p7.m411 --input "$task" --digest "$digest" --output "$work/one"
+```
+
+[主程序](../../examples/p7/control/session.orp)与第 17.11 节的单轮策略使用不同的输入约定。程序初次收到空向量，返回 1 请求初始端点。之后每轮增加一个长度为 `loaded` 的反馈块，块内顺序与原情景一致。`n` 为已收到的向量总长，`hits`、`gaps` 和 `costs` 分别保存违反行数、违反量之和和原始费用。返回 `i + 2` 要求把情景 i 加入当前松弛并求解，返回 0 提交当前点。
+
+[请求接口](../../tests/p7/m411.py)每次都用已收到的前缀从头运行程序。该设计允许在冻结运行时上重建状态，代价是重复执行前缀。不能用最后一次的步骤数代表总成本。每个请求均受本轮剩余时间和请求总数限制。初始点与求解目标取决于登记的保证。只求可行时使用常数目标，原始费用仍由原问题计算。比率任务必须重验原保证，求解失败不能自动改用可行性结论。
+
+查看 `binding.json` 和 `report.json` 核对输入、版本、程序和证明尝试。查看 `execution.json` 中每个前缀的请求和反馈。Lean 文件中的 `transition` 核对控制流返回值，`prefixGoal` 从原模型重算反馈和已加入情景的可行性，并比较抽象策略选出的动作。终点的比率或可行性单独核验。
+
+#### 17.12.1 生成新分支并重验
+
+```bash
+python -B -m tests.p7.m411_study --output "$work/study"
+arm="$work/study/new0-candidate"
+python -B -m tests.p7.m411 --input "$task" --digest "$digest" --program "$arm/algorithm.orp" --reference "$arm/report.json" --output "$work/edited"
+```
+
+可通过 `--seed` 重放 `draw.json` 中的种子。要复测登记的真实输入，在研究命令后加上 `--batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"`，分别指向原登记目录和压缩文件。只使用本机已经具备的原始文件。程序按注册清单逐项核对来源，当前入口遇到未覆盖样本时保留报告并返回 2。
+
+[结构搜索](../../tests/p7/m411_search.py)先在训练任务上尝试基本评分，再利用观察到的违反行数和违反量阈值生成嵌套分支。比较条件包括未完成数量、修订次数和树的大小。为检查迁移，另取训练动作与基线不同的最优分支程序。该组未必胜过基线。训练缓存只复用同题同序的松弛提议，测试重新求解。
+
+`--reference` 只读上次回执中的评分树。重验会重新构造和证明引理，未指定时使用最大违反量。选择条件变化可能使原引理或参考动作失效。[程序族证明](../../library/p7/Feedback.lean)要求每个非空可采纳子问题的求解器满足其契约。它证明抽象策略的进度和终止，最优性、实际求解器的全输入正确性、宿主到 Lean 的完整编译对应需要其他证据。
