@@ -93,3 +93,15 @@ class Proof(TestCase):
         self.check_goal(model, policy, history, calls, True)
         history[0]["point"] = history[-1]["point"]
         self.check_goal(model, policy, history, calls, False)
+
+    def test_retry_retains_original_goal(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from tests.p7.m4_symbolic import parse
+        model, ratio = parse(study.m4_challenge.draw("373d6de150887f788616cd97e12660bb", 5))
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"retry"
+            result = study.trial(model, ratio, next(search.programs()), out)
+            self.assertEqual([a["status"] for a in result["attempts"]], ["open", "accepted"])
+            self.assertEqual((out/"omega.lean").read_text().replace("<;> omega", "<;> grind"),
+                             (out/"grind.lean").read_text())

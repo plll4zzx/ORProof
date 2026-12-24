@@ -43,11 +43,18 @@ def trial(model, ratio, source, out):
         save(out/"execution.json", dict(history=history, calls=calls))
         result.update(edits=len(history)-1, moves=[c["move"] for c in calls],
                       cost=history[-1]["cost"], execution=ctl.identity(SCHEMA, [history, calls]))
-        code, names = ctl.generate(model, ratio, policy, history, calls)
-        (out/"proof.lean").write_text(code, encoding="utf8")
-        status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
-        (out/"audit.log").write_text(log, encoding="utf8")
-        result.update(status=status, proof=kernel.digest(code), axioms=axioms, declarations=names)
+        result["attempts"] = []
+        for tactic in (m4_challenge.TACTICS if len(model["variables"]) <= 6 else ("prices",)):
+            code, names = ctl.generate(model, ratio, policy, history, calls, tactic)
+            (out/f"{tactic}.lean").write_text(code, encoding="utf8")
+            attempt = dict(method=tactic, proof=kernel.digest(code), status="timeout")
+            result["attempts"].append(attempt)
+            status, axioms, log = kernel.audited_module(kernel.ROOT, code, names)
+            (out/f"{tactic}.log").write_text(log, encoding="utf8")
+            attempt.update(status=status)
+            result.update(status=status, proof=attempt["proof"], axioms=axioms, declarations=names)
+            if not (tactic == "omega" and status == "open" and "omega could not prove the goal" in log):
+                break
     except (ValueError, TimeoutExpired) as error:
         result.update(status="timeout" if isinstance(error, TimeoutExpired) else "open",
                       reason=str(error))

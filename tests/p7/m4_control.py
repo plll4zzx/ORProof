@@ -123,11 +123,11 @@ def propose(model, policy, budget_ms=10000):
     raise ValueError("revision budget")
 
 
-def generate(model, factor, policy, history, calls):
+def generate(model, factor, policy, history, calls, tactic="omega"):
     from tests.p7 import m4_codegen, m4_scale, m4_symbolic
     if len(model["variables"]) <= 6:
         host = "input"
-        source, names = m4_symbolic.render(model, factor, history)
+        source, names = m4_symbolic.render(model, factor, history, tactic)
     else:
         host = "host0"
         last = history[-1]
