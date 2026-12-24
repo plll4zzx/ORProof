@@ -94,3 +94,15 @@ class ApplicabilityTests(TestCase):
                                   (MIXED,dict(claim,trace=[dict(point=[2,1],den=2,cost=2)]),False)):
                 result = mixed.certify(raw,guess,Path(d))
                 self.assertEqual(result["status"]=="accepted",ok)
+
+    def test_diagnostic_counts_ties_and_exposes_largest_miss(self):
+        from tests.p7.m414_diagnosis import diagnose
+        row = dict(decision=dict(action="adopt"))
+        a = dict(calls=1,rows=3,cost=10)
+        b = dict(a,rows=6)
+        result = diagnose([row]*4,[dict(adopt=a,abandon=a),dict(adopt=b,abandon=a),
+                                    dict(adopt=a,abandon=dict(error="timeout")),
+                                    dict(adopt=a,abandon=dict(b,cost=12))])
+        self.assertEqual(result["totals"]["tied"],1)
+        self.assertEqual(result["failures"],[2,3])
+        self.assertEqual(result["worst"],dict(index=1,chosen="adopt",best="abandon",regret=3))
