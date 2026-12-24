@@ -1,0 +1,183 @@
+"""Experimental, untrusted native executor for scalar ORProof feedback loops."""
+from ctypes import CDLL, POINTER, c_longlong
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from formal import kernel
+from tests.p7 import m411 as lab
+from tests.p7.research_matrix import check
+
+
+def number(x):
+    check(type(x) is int and -(2**63) < x < 2**63, "native integer range")
+    return x
+
+
+def emit(program):
+    """Compile only typed operations. No names, source text or strings enter C."""
+    proc, = program.procedures
+    slots = {name:f"s[{j+2}]" for j,(name,_,_) in enumerate(proc.layout)}
+    check(sum(b.op == "while" for b in proc.blocks) == 1, "expected one feedback loop")
+    lines = ["""typedef long long I;
+I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
+  I rank = -1;
+  while (s[1] < 1000000) {
+    ++s[1];
+    switch (s[0]) {"""]
+    for pc,b in enumerate(proc.blocks):
+        lines.append(f"case {pc}: {{")
+        def temp():
+            return f"v{len(lines)}"
+
+        def expression(t, end=False):
+            if t.op == "literal":
+                return f"({number(t.value)}LL)"
+            if t.op == "global":
+                if t.value == "loaded":
+                    return "width"
+                if t.value == "n" and end:
+                    return "n"
+                check(t.value in slots, "unsupported feedback dependency")
+                return slots[t.value]
+            if t.op == "at":
+                a,i = t.args
+                check(a.op == "global" and a.value in ("hits","gaps","costs"), "unknown vector")
+                index = expression(i)
+                lines.append(f"if ({index} < n-width || {index} >= n || n == 0) return -2;")
+                return f"{a.value}[{index}-(n-width)]"
+            x,y = (expression(z,end) for z in t.args)
+            if t.op in ("==","<","<="):
+                return f"({x} {t.op} {y})"
+            op = {"+":"add","-":"sub","*":"mul"}.get(t.op)
+            check(op, "unsupported arithmetic")
+            v = temp()
+            lines.append(f"I {v}; if (__builtin_{op}_overflow({x},{y},&{v})) return -3;")
+            return v
+
+        target = number(b.next)
+        if b.op in ("state","update"):
+            writes = [(b.args[0],None,b.args[1])] if b.op == "state" else b.args
+            pending = []
+            for k,idx,rhs in writes:
+                check(idx is None, "only scalar writes")
+                expr = expression(rhs)
+                v = temp()
+                lines.append(f"I {v} = {expr};")
+                pending.append(f"{slots[k]} = {v};")
+            lines.extend(pending)
+            lines.append(f"s[0] = {target};")
+        elif b.op in ("while","if"):
+            test = b.args[0]
+            if b.op == "while":
+                check(test.op == "<" and test.args[1].value == "n", "expected input cursor")
+                for inv in b.args[1]:
+                    lines.append(f"if (!{expression(inv,True)}) return -4;")
+                val = expression(b.args[2],True)
+                lines.append(f"if ({val}<0 || (rank>=0 && rank<={val})) return -5; rank={val};")
+            end = test.op == "==" and any(t.op == "global" and t.value == "n" for t in test.args)
+            guard = expression(test, end or b.op == "while")
+            other = number(b.alternate)
+            if end:
+                # An end-of-stream return is a yield. Resume on the continuation
+                # edge of the same test after extending the input by one frame.
+                ret = proc.blocks[target]
+                check(ret.op == "return", "end guard must yield")
+                lines.append(f"if {guard} {{")
+                result = expression(ret.args[0][1])
+                lines.append(f"s[0]={other}; ++s[1]; return {result}; }} s[0]={other};")
+            else:
+                lines.append(f"s[0]={guard} ? {target} : {other};")
+        elif b.op == "return":
+            lines.append(f"s[0]=-1; return {expression(b.args[0][1])};")
+        else:
+            raise ValueError("unsupported native instruction")
+        lines.append("break; }")
+    return "\n".join(lines+["default: return -6; } } return -7; }\n"])
+
+
+class Native:
+    def __init__(self, algorithm):
+        start = perf_counter_ns()
+        self.policy = lab.ctl.compile_policy(algorithm)
+        self.source = emit(self.policy[0])
+        self.digest = kernel.digest(self.source)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"controller.so"
+            mode = "-dynamiclib" if sys.platform == "darwin" else "-shared"
+            subprocess.run(["/usr/bin/cc","-std=c11","-O2","-fPIC",mode,"-x","c","-","-o",str(path)],
+                           input=self.source,text=True,timeout=30,check=True)
+            self.resume = CDLL(str(path)).resume
+        word = c_longlong
+        self.resume.argtypes = [POINTER(word),word,word,*([POINTER(word)]*3)]
+        self.resume.restype = word
+        self.compile_ns = perf_counter_ns()-start
+
+    def session(self, width):
+        return Session(self,width)
+
+
+class Session:
+    def __init__(self, native, width):
+        check(type(width) is int and 1 <= width <= 64, "feedback width")
+        self.native, self.width, self.frames = native, width, -1
+        proc, = native.policy[0].procedures
+        self.state = (c_longlong*(2+len(proc.layout)))(proc.entry)
+        self.closed = False
+
+    def send(self, frame):
+        check(not self.closed and (frame is None) == (self.frames == -1), "invalid continuation")
+        width = self.width
+        data = []
+        for k in ("hits","gaps","costs"):
+            xs = [0]*width if frame is None else frame[k]
+            check(len(xs)==width and (k=="costs" or min(xs)>=0), "invalid feedback")
+            data.append((c_longlong*width)(*map(number,xs)))
+        self.frames += 1
+        self.closed = True
+        move = self.native.resume(self.state,self.frames*width,width,*data)
+        check(0 <= move <= width+1 and ((move==0) == (self.state[0]==-1)), f"native exit {move}")
+        self.closed = move == 0
+        return move
+
+
+def execute(model, native, *, serve=lab.port, budget_ms=10000):
+    width = len(model["scenarios"])
+    session = native.session(width)
+    frame,active = None,None
+    history,moves,frames = [],[],[]
+    start = perf_counter_ns()
+    runtime = 0
+    for _ in range(width+2):
+        before = perf_counter_ns()
+        move = session.send(frame)
+        runtime += perf_counter_ns()-before
+        moves.append(move)
+        remaining = budget_ms-(perf_counter_ns()-start)//1000000
+        check(remaining>0,"native deadline")
+        if move == 0:
+            check(history,"empty return")
+            return dict(history=history,frames=frames,moves=moves,steps=session.state[1],
+                        runtime_ns=runtime,total_ns=perf_counter_ns()-start)
+        active,point,reply = serve(model,active,move,remaining)
+        frame = lab.ctl.feedback(model,point)
+        frames.append(frame)
+        history.append(dict(point=point,cost=frame["costs"][0],active=[s["name"] for s in active],reply=reply))
+    raise ValueError("request budget")
+
+
+def reference(native, run):
+    """Offline differential replay, separate from the native execution budget."""
+    calls = []
+    data = dict(n=0, loaded=run["frames"][0]["n"], hits=[], gaps=[], costs=[])
+    for i,move in enumerate(run["moves"]):
+        if i:
+            frame = run["frames"][i-1]
+            data = dict(n=data["n"]+frame["n"],loaded=data["loaded"],
+                        **{k:data[k]+frame[k] for k in ("hits","gaps","costs")})
+        call = lab.ctl.step(native.policy,data)
+        check(call["move"] == move,"native and interpreter disagree")
+        calls.append(call)
+    return calls

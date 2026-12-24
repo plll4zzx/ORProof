@@ -73,7 +73,17 @@ run_cmd ORProof.audit `feasibleOnly
 def generate(model, ratio, tree, history, calls, *, method="omega", used=None, algorithm=None):
     from tests.p7 import m411_search as search
     check(len(calls) == len(history)+1 and history, "missing prefix")
-    program, _ = ctl.compile_policy(search.program(tree) if algorithm is None else algorithm)
+    if type(tree) is dict:
+        from tests.p7 import m412_search as circuits
+        native_source, _, nodes = circuits.compile_term(tree)
+        score_source = circuits.family(tree, circuits.derive(tree)["used"] if used is None else used)
+        names_extra = ["zero_"+k for k,_,_ in nodes]
+    else:
+        native_source = search.program(tree) if algorithm is None else algorithm
+        learned = search.learn(tree) if used is None else dict(used=used)
+        score_source = search.family(tree, learned["used"])
+        names_extra = []
+    program, _ = ctl.compile_policy(native_source if algorithm is None else algorithm)
     host = "host0"
     last = history[-1]
     if ratio is None:
@@ -92,8 +102,8 @@ def generate(model, ratio, tree, history, calls, *, method="omega", used=None, a
     source += body
     names.extend(transitions)
     library = (ctl.ROOT/"library/p7/Feedback.lean").read_text(encoding="utf8")
-    learned = search.learn(tree) if used is None else dict(used=used)
-    lines = [library, search.family(tree, learned["used"]),
+    names.extend(names_extra)
+    lines = [library, score_source,
              f"abbrev original := {host}",
              """def observed (ps : List Point) : List Nat × List Nat × List Int :=
   (ps.flatMap fun p => original.scenarios.map fun s => hits p s.rows,
