@@ -843,3 +843,25 @@ python -B -m tests.p7.m414_diagnosis --design "$work/run/design.json" \
 ```
 
 诊断任务先固定选择，再执行全部候选。查看 `trials.json` 和报告中的 `failures`、`regrets`、`worst`。只有代价差最大的一对方案在 `chosen` 和 `best` 目录重新求解并交给 Lean。其余观测用于分析决策质量，不能充当数学验收。单独运行 `python -B -m unittest tests.test_p7_m414` 可检查分支、错误命题、变量类型和误选统计。
+
+### 17.17 用已知算法和证明检查基础设施
+
+准备 Lean 和本机 C 编译器。在仓库根目录运行以下命令，每次使用新的输出目录。
+
+```bash
+mkdir -p .tools
+work=$(mktemp -d .tools/m415.XXXXXXXX)
+python -B -m tests.p7.m415_audit --output "$work/full"
+python -B -m unittest tests.test_p7_m415
+```
+
+先读 `report.json`。核对 `inventory`、两份 `controls` 的任务和程序身份、`family` 与 `without_library`。对照 `*-goals.json` 与 `*-proof.json` 区分义务和证明。再看 `census.json` 的 `library_imports`、`paths` 和 `programs`。静态导入路径需要结合调用条件复查。
+
+单独检查反馈程序时，换入自己的两份输入。程序遵循 [compile_policy](../../tests/p7/m4_control.py) 的宿主契约。每帧给出等宽的 hits、gaps 和 costs，moves 从空前缀开始，每增加一帧给出一个预期动作。动作 0 结束会话。
+
+```bash
+python -B -m tests.p7.m415_audit --output "$work/trace" \
+  --source examples/p7/audit/memory.orp --fixture examples/p7/audit/memory.json
+```
+
+若返回 2，先看 `trace.issue` 或未通过的对照。对照 `sites.json` 找出源行和义务，`calls.json` 只含已经与预期相符的前缀。修订后在新目录重跑。只有解释器重放和预期一致后才比较原生路径。Lean 对 `execution.lean` 的结论限于给定前缀的返回值。退出码 0 也保留 `agent=not_run` 和 `acceptance=open`。
