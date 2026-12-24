@@ -603,3 +603,19 @@ python -B -m unittest tests.test_p7_m4_challenge
 3. 独立环境检出同一源码，核对版本、原始字节、首次报告、回执与接触史。复制冻结和登记文件，在新目录运行 `replay`，不提供首次候选和证明作为搜索输入。核对 `contact.json`、`toolchain.json`、`timings.json` 及逐次证明日志。独立性、未申报接触及跨批历史完整性须另行审查。
 
 **判读。** 每题按端点、全部情景、逐次修订三组运行。每组求解预算 10 秒，每次 Lean 调用上限 120 秒。只有明确的算术未证才触发第二策略。退出码 2 表示有未完成的对照、未解决的任务或未发生必要的修改。仍应重放已生成的报告。无完整回执的中断另行保留。外部记录始终标为 `unattested`，内部记录为 `development`。
+
+### 17.8 运行三档规模与消融对照
+
+从仓库根目录使用安装了 Z3、psutil 和 Lean 的环境。进程采样需要本机普通用户能够读取自己的子进程。预登记和执行时使用同一硬件与解释器，执行前先检查 `plan.json` 的源码清单、预算、种子、行数和顺序。该实验只使用本地合成数据。
+
+```bash
+python -B -m unittest tests.test_p7_m4_scale
+work=$(mktemp -d .tools/m4-scale.XXXXXXXX)
+pin=$(python -B -m tests.p7.m4_benchmark "$work/study")
+printf '%s\n' "$work" "$pin"
+python -B -m tests.p7.m4_benchmark "$work/study" --plan "$pin"
+```
+
+每次使用新目录。逐格输出写入 `first`，汇总保存在 `first/report.json`。进程超时、内存采样超限、缺失子进程观测和核验失败保留在分母内，存在未通过格时返回 2。若在汇总前中断，保留原目录并记录缺格。峰值为进程树 RSS 采样和，可能漏掉短峰或重复计算共享页。
+
+复核时从 `cells` 按输入摘要和组名匹配，按 `state.metrics` 的数组顺序读取两版首次可行时间和费用。每格另留候选点、乘子、证明摘要、传递公理和日志。用 `draw(n, seed)` 重建两版模型，调用 `render(models, state["results"])` 可重建声明并交给 `kernel.audited_module`。检查 `paired_delta_ns` 时，正值表示该组比同输入的协同组耗时更久。硬件变化或重测须另存计划与回执。
