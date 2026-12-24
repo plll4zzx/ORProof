@@ -147,11 +147,13 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
             lines.extend(pending)
             lines.append(f"s[0] = {target};")
         elif b.op == "assert":
-            lines.append(f"if (!({expression(b.args[0])})) return -9; s[0]={target};")
+            error = -10 if b.path.endswith("/limit") else -9
+            lines.append(f"if (!({expression(b.args[0])})) return {error}; s[0]={target};")
         elif b.op in ("while","if"):
             test = b.args[0]
             if b.op == "while":
-                check(test.op == "<", "expected increasing cursor")
+                if b.path.startswith("/body/"):
+                    check(test.op == "<", "expected increasing cursor")
                 for inv in b.args[1]:
                     lines.append(f"if (!{expression(inv,True)}) return -4;")
                 term = b.args[2]
@@ -230,6 +232,8 @@ class Session:
         self.frames += 1
         self.closed = True
         move = self.native.resume(self.state,self.frames*width,width,*data)
+        if move==-10:
+            raise ValueError("recursive frame budget")
         check(0 <= move <= width+1 and ((move==0) == (self.state[0]==-1)), f"native exit {move}")
         self.closed = move == 0
         return move

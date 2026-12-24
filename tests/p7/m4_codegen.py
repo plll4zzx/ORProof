@@ -109,7 +109,9 @@ def execution(program, calls):
         args = " ".join(str(data[k]) for k in ("n","loaded","hits","gaps","costs"))
         fuel = len(call["record"]["trace"])
         if len(program.procedures)>1:
-            fuel *= 1+sum(b.op=="assert" for b in proc.blocks)
+            # A call expands to parameter bindings, contracts and recursive rank checks.
+            fuel *= max(1+len(p.params)+len(p.requires)+len(p.ensures)+2
+                        for p in program.procedures[1:])
         name = f"transition{i}"
         names.append(name)
         lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry}"

@@ -1,0 +1,40 @@
+program v1
+procedure Count(k: Int) -> Nat
+  requires 0 <= k
+  ensures result == k
+  decreases k
+  if k == 0
+    return 0
+  call prior = Count(k - 1)
+  return prior + 1
+
+procedure Add(base: Nat, units: Int) -> Nat
+  requires 0 <= units
+  ensures result == base + units
+  state i = 0
+  state total = base
+  while i < units invariant total == base + i decreases units - i
+    update i = i + 1, total = total + 1
+  return total
+
+algorithm Remember() implements host
+  if n == 0
+    return move = 1
+  let width = loaded
+  state seen = fill(loaded, 0)
+  state i = 0
+  state column = 0
+  state selected = 0
+  while i < n invariant i <= n decreases n - i
+    if seen[column] < gaps[i]
+      call offset = Count(column)
+      call action = Add(offset, 2)
+      update selected = action
+    update seen[column] = gaps[i], i = i + 1, column = column + 1
+    if column == width
+      if selected == 0
+        return move = 0
+      if i == n
+        return move = selected
+      update selected = 0, column = 0
+  return move = 0
