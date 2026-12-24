@@ -1,0 +1,328 @@
+"""Generate instance obligations, with independent decoding and replay by the frozen Lean stack."""
+import json
+import os
+import re
+import subprocess
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+
+from core import semantics
+from core.analysis import declare_analysis
+from core.math import Diagnostic, identity, load
+from core.program import lower, replay, run
+from core.wire import REPORT
+from formal import expected, kernel, stack_machine
+from frontends.program import _location
+from .inline import Unsupported, flatten
+from .language import Profile
+from checks import freeze
+from frontends.analysis import inputs
+from frontends.program import inspect
+
+ROOT = kernel.ROOT.parent
+SCHEMA = "orproof.session.v1"
+
+
+def check(ok,message):
+    if not ok:
+        raise ValueError(message)
+
+
+def save(path,data):
+    with path.open("x",encoding="utf8") as f:
+        json.dump(data,f,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+        f.write("\n")
+
+
+def inventory():
+    result = freeze.verify(expect=os.environ.get('ORPROOF_BASELINE'))
+    check(result["status"]=="unchanged","protected source drift")
+    return result["current"]
+
+
+def literal(data):
+    return expected.literal(REPORT.encode(data,"/stack").decode())
+
+
+def obligations(profile, raw, ir, versions):
+    bridge = (ROOT/"library/p7/ExecutionBridge.lean").read_text(encoding="utf8")
+    lines = [bridge,"open ORProof ORProof.Semantics ORProof.StackMachine",
+             "set_option maxHeartbeats 20000000","set_option maxRecDepth 20000"]
+    names = ["ORProof.ExecutionBridge.endpoint","ORProof.ExecutionBridge.compare"]
+    host = expected.Expectations()
+    host.require("ExecutionBridge","endpoint","compare")
+
+    def data(name,kind,value):
+        lines.append(f"def {name} : {kind} := {value}")
+        host.data(name,kind,value)
+
+    def theorem(name,statement,proof):
+        lines.append(f"theorem {name} : {statement} := {proof}")
+        host.theorem(name,statement)
+        names.append(name)
+
+    if ir is not None:
+        data("target","Task","readTask "+expected.literal(raw.decode("ascii")))
+    for i,d in enumerate(profile.declarations):
+        args = " ".join(f"(x{j} : Int)" for j in range(len(d["params"])))
+        if d["kind"]=="lemma":
+            statement = ("∀ "+args+", " if args else "")+d["rhs"]
+            proof = ["by"]
+            if args:
+                proof.append("  intro "+" ".join(f"x{j}" for j in range(len(d["params"]))))
+            if d["use"]:
+                use = d["use"]
+                proof.append(f'  have prior := lemma{use["index"]} '+" ".join(use["arguments"]))
+            proof.append("  first | assumption | omega")
+            theorem(f"lemma{i}",statement,"\n".join(proof))
+        else:
+            kind = "Int" if d["kind"]=="define" else "Prop"
+            lines.append(f'def term{i} {args} : {kind} := {d["rhs"]}')
+
+    if ir is None:
+        check(host.goals,"no lemma declarations")
+        lines.extend(f"run_cmd ORProof.audit `{n}" for n in names)
+        return host.attach("\n".join(lines)+"\n",names)
+
+    for tag,(program,record) in versions.items():
+        enc = stack_machine.Encode.from_program(program,ir.instance)
+        data(tag+"Source","Program",'readStackMachine '+literal(enc.keys())+' "{}"')
+        data(tag+"IR","Program",enc.model())
+        data(tag+"Log","Report","readStackReport "+literal(enc.report(record)))
+        theorem(tag+"Translation",f"{tag}Source = {tag}IR","rfl")
+        theorem(tag+"Run",f"Certified {tag}Source {tag}Log",f"""by
+  rw [{tag}Translation]
+  exact (StackMachine.exact _ _).mp (by first | decide +kernel | fail "invalid execution")""")
+
+    if profile.solves:
+        solver = len(versions["before"][0].procedures)-1
+        theorem("children",f"ExecutionBridge.Solves beforeSource {solver} beforeLog",
+                "ExecutionBridge.solves beforeRun (by decide +kernel)")
+    point = versions["before"][1]["output"]["point"]
+    answer = [point[key] for key in ir.order]
+    names_in_order = [d.name for d in ir.instance.problem.decisions]
+    cells = "["+",".join(f"[recovered.getD {ir.order.index(k)} 0]" for k in names_in_order)+"]"
+    check(all(type(v) is int for v in answer),"integer answer required")
+    data("recovered","Point",str(answer))
+    if "after" in versions:
+        theorem("correspondence",f"ExecutionBridge.Agree beforeSource afterSource {cells}",
+                "ExecutionBridge.compare beforeRun afterRun (by decide +kernel) (by decide +kernel)")
+    else:
+        theorem("answer",f"∀ r, Certified beforeSource r → r.answer = {cells}",
+                """by
+  intro r h
+  rw [StackMachine.unique h beforeRun]
+  decide +kernel""")
+    # Split list shape only. omega proves the universally quantified integer bound.
+    split = []
+    for j in range(len(answer)):
+        split.extend(["  cases tail with", "  | nil => simp [target,inside] at h",f"  | cons x{j} tail =>"])
+    cases = "\n".join("  "*(i//3)+line for i,line in enumerate(split))
+    indent = "  "*len(answer)
+    value = versions["before"][1]["exit"].get("objective")
+    check(type(value) is int,"expected integer objective")
+    theorem("original",f"Claim target recovered ({value} : Int)",f"""by
+  refine ⟨show valid target = true by decide +kernel, by decide +kernel, ?_, ?_⟩
+  · change inside target.variables recovered ∧ safe target recovered = true
+    simp [target, recovered, inside, safe, accepts, dot]
+  intro tail h
+  change inside target.variables tail ∧ safe target tail = true at h
+  change better target (cost target recovered) (cost target tail) = true
+{cases}
+{indent}  cases tail with
+{indent}  | cons _ _ => simp [target,inside] at h
+{indent}  | nil =>
+{indent}    simp [target, inside, safe, accepts, dot, cost, better, recovered] at h ⊢
+{indent}    <;> omega""")
+    lines.extend(f"run_cmd ORProof.audit `{n}" for n in names)
+    return host.attach("\n".join(lines)+"\n",names)
+
+
+def issue_location(path,spans):
+    if path.startswith("/line/"):
+        parts = path.split("/")
+        return dict(line=int(parts[2]),column=1)
+    return _location(path,spans)
+
+
+def revision(spec,profile,spans,task,instance,program,source,model):
+    """Canonical source binding, shared by inspection, execution and proof generation."""
+    typed = None
+    if program is not None:
+        typed = dict(program=program.id,task=task.id,contract=task.contract.id,
+                     problem=program.problem,subject=program.bind(task).id,
+                     instance=instance.id if instance else None,
+                     procedures=[p.key() for p in program.procedures],
+                     index=inspect(program,task,spans))
+    body = dict(schema="orproof.ir.v1",source=kernel.digest(source),model=model,
+                syntax=spec,declarations=profile.declarations,solves=profile.solves,
+                typed=typed,locations={k:list(v) for k,v in spans.items()})
+    return dict(body,id=identity("orproof.ir.v1",body))
+
+
+def execute(version,task,instance,tag,options,out,report,profile,spans):
+    record = run(version,task,instance,**options)
+    replay(version,task,instance,record,**options)
+    save(out/(tag+".json"),record)
+    report["versions"][tag] = dict(program=version.id,steps=len(record["trace"]),
+                                    record=identity(SCHEMA,record),exit=record.get("exit"),
+                                    status=record["status"])
+    if "diagnostic" in record:
+        error = record["diagnostic"]
+        path = error["path"]
+        if record["trace"] and tag=="before":
+            event = record["trace"][-1]
+            proc = next(p for p in version.procedures if p.name==event["procedure"])
+            site = proc.blocks[event["block"]].path
+            if site in profile.solves:
+                spans[path] = spans[site]
+        if path.endswith("/limit"):
+            raise Diagnostic("E_BUDGET",path,"more recursive frames",report["depth"])
+        raise Diagnostic(error["code"],path,error["expected"],error["actual"])
+    check("output" in record,"incomplete execution")
+    return version,record
+
+
+def compare_receipt(folder,out,report):
+    """Compare independently rebuilt artifacts. Never run a module from the prior directory."""
+    saved = load(folder/"report.json")
+    check(identity(SCHEMA,saved)==identity(SCHEMA,report),"report mismatch")
+    for name in ("ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
+        path = out/name
+        if path.exists():
+            check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
+
+
+def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
+          previous=None,receipt=None,reviewed=(),structured=False):
+    """Use one typed program. Bounded inlining is a separately requested experiment."""
+    out.mkdir(parents=True)
+    report = dict(inventory=inventory(),source=kernel.digest(source),
+                  input=sha256(raw).hexdigest() if raw is not None else None,
+                  schema=SCHEMA,agent="not_run",status="open",family="open",native_refinement="open",
+                  depth=depth,versions={},action=action,fuel=fuel,limit=limit)
+    spans = {}
+    try:
+        stage = "parse"
+        if structured:
+            from core.math import loads
+            profile = Profile("")
+            spec = loads(source)
+        else:
+            profile = Profile(source)
+            spec,spans = profile.compile()
+        save(out/"program.json",spec)
+        report.update(declarations=profile.declarations,solves=profile.solves,lowered=identity(SCHEMA,spec))
+        versions,ir,task,instance,program,model = {},None,None,None,None,None
+        stage = "task"
+        if raw is not None:
+            ir = semantics.lower(raw)
+            analysis = load(ROOT/"examples/analysis/offline.json")
+            analysis["computation"]["observations"] = {}
+            task = declare_analysis(ir.contract,analysis)
+            instance,model = ir.instance,report["input"]
+        elif standard is not None:
+            problem,contract,analysis,data = standard
+            task,cases = inputs(problem,contract,analysis,data)
+            instance = cases[0] if cases else None
+            model = [sha256(Path(f).read_bytes()).hexdigest() for f in (problem,contract,analysis,*data)]
+        else:
+            check(action=="lemmas","expected fixed task or problem, contract and analysis")
+        if task is not None:
+            report.update(task=task.id,instance=instance.id if instance else None)
+            stage = "lower"
+            program = lower(task.contract.problem,spec)
+        unit = revision(spec,profile,spans,task,instance,program,source,model)
+        report["revision"] = unit["id"]
+        save(out/"ir.json",unit)
+        if previous:
+            stage = "revision"
+            old = load(previous/"ir.json")
+            check(type(old) is dict and set(old)==set(unit) and old.get("schema")==unit["schema"],
+                  "expected previous ORProof IR")
+            prior = old.pop("id")
+            check(prior==identity("orproof.ir.v1",old),"invalid previous IR")
+            report["parent"] = prior
+            report["changed"] = sorted(k for k,v in old.items() if identity(k,unit[k])!=identity(k,v))
+        if receipt:
+            stage = "replay"
+            saved = load(receipt/"report.json")
+            check(type(saved) is dict and saved.get("revision")==unit["id"],"revision mismatch")
+            check(saved.get("inventory")==report["inventory"],"inventory mismatch")
+            check(saved.get("action")==action,"action mismatch")
+        if action=="check":
+            report["status"] = "lowered"
+        elif action=="prove" and standard is not None:
+            stage = "family"
+            check(not profile.declarations and not profile.solves,
+                  "extended family proof is unsupported; use a fixed task")
+            from formal import loops,vector
+            proof = vector.verify(program,task,reviewed) if reviewed else loops.verify(program,task)
+            save(out/"family.json",proof)
+            report.update(family=proof["program_theorem"],module=kernel.digest(proof["target_source"]))
+            if report["family"]=="proved":
+                report["status"] = "family_checked"
+            else:
+                report["issue"] = dict(stage=stage,reason=proof["status"])
+        else:
+            if program is not None:
+                check(instance is not None,"run requires a data instance")
+                for tag in (("before","after") if depth is not None else ("before",)):
+                    stage = tag
+                    version = program if tag=="before" else replace(program,procedures=(flatten(program,depth),))
+                    versions[tag] = execute(version,task,instance,tag,dict(fuel=fuel,limit=limit),
+                                            out,report,profile,spans)
+                if depth is not None:
+                    check(versions["before"][1]["output"]==versions["after"][1]["output"],
+                          "expanded output mismatch")
+            if action=="run":
+                record = versions["before"][1]
+                report.update(output=record["output"],status="executed",exit_status=record["status"])
+                if record["status"]=="counterexample":
+                    report["issue"] = dict(stage="exit",reason="counterexample")
+            else:
+                stage = "translation"
+                check(all(not r["actions"] for _,r in versions.values()),"expected deterministic completion")
+                code,names = obligations(profile,raw,ir,versions)
+                (out/"Replay.lean").write_text(code,encoding="utf8")
+                stage = "lean"
+                status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+                (out/"lean.log").write_text(log,encoding="utf8")
+                report.update(audit=status,axioms=axioms,module=kernel.digest(code))
+                if status=="accepted":
+                    if ir is None:
+                        report.update(status="lemmas_checked")
+                    else:
+                        report.update(status="instance_checked",point=versions["before"][1]["output"]["point"],
+                                      objective=versions["before"][1]["exit"]["objective"])
+                else:
+                    report["issue"] = dict(stage=stage,reason=status)
+                    for row in re.findall(r"Replay.lean:(\d+):",log):
+                        text = code.splitlines()[:int(row)]
+                        decl = next((t for t in reversed(text) if t.startswith("theorem ")), "")
+                        match = re.match(r"theorem lemma(\d+) ",decl)
+                        if match:
+                            d = profile.declarations[int(match[1])]
+                            report["issue"].update(lemma=d["name"],source=dict(line=d["line"],column=1))
+                            break
+        if receipt and report["status"]!="open":
+            stage = "replay"
+            compare_receipt(receipt,out,report)
+    except (OSError,subprocess.SubprocessError) as error:
+        kind = "budget" if isinstance(error,subprocess.TimeoutExpired) else "tool_or_environment"
+        report["issue"] = dict(stage=stage,reason=str(error),classification=kind)
+    except Diagnostic as e:
+        report["issue"] = dict(stage=stage,diagnostic=e.record(),source=issue_location(e.path,spans))
+    except Unsupported as e:
+        report["issue"] = dict(stage=stage,reason=str(e),source=issue_location(e.path,spans))
+    except (ValueError,RecursionError,KeyError) as e:
+        report["issue"] = dict(stage=stage,reason=str(e))
+    if "issue" in report:
+        report.update(status="open",family="open")
+        if stage=="replay":
+            report.pop("point",None)
+            report.pop("objective",None)
+    check(inventory()==report["inventory"],"source drift")
+    save(out/"report.json",report)
+    return report

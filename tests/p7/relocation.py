@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7"
+CURRENT = "7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078"
 M414_PIN = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
 M3_HOST_PIN = "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
 M3_TRANSFER_PIN = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
@@ -240,7 +240,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "91f854dc41157fa0b31712c266a8a04804fa72748515537e9f4c4c590f9272f4"
+    "c7f93ae66b551d965bcfbf5350c43f5db3171065bcfbbe0df2a49ee6d5ce39cb"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3317,8 +3317,24 @@ HOST_BUDGET_SOURCES = {
 }
 
 
-def m414_inventory(files):
+M415_PIN = "9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7"
+PUBLIC_ENTRY = {
+    "orproof/__init__.py": "b85d99729369c89bc4b109f05d1d64b176272e8c777568c8454690830d993161",
+    "orproof/__main__.py": "23e2b9339b04cc6c9f176b5f460ff04f268954f03803defbbb3823df5afa9cec",
+    "orproof/driver.py": "b86368f1f943f3ca5933be5442cbd76dae14de573f0fb56e9239c8514eaadc62",
+    "orproof/inline.py": "ae74ba7de3887937f9dd8ed5f62af754cfb4df1cb692835893bb9e59a6b9ce2e",
+    "orproof/language.py": "c2af2a225a181c64bdc4f1347f06b1eb5c806098f9a90e6cbc12db3b401aae2a"
+}
+
+def m415_inventory(files):
     previous = dict(files)
+    for name, digest in PUBLIC_ENTRY.items():
+        require(previous.pop(name,None)==digest,"/entry/"+name,"changed public entry")
+    return previous
+
+
+def m414_inventory(files):
+    previous = m415_inventory(files)
     require(previous.get("AGENTS.md") == "3710aabc1c3affc1bddb7562b9f25de49ccf338c26ca967f6099e2b26bd9bfb1",
             "/handoff/AGENTS.md", "changed development principles")
     previous["AGENTS.md"] = "ea0f2e32e54f259223ad7339185354813cfae74e679ea3fac4408abc3a68dcde"

@@ -1,0 +1,76 @@
+"""Check, run or prove a program. Use a fresh evidence directory for each revision."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from tempfile import mkdtemp
+
+from .driver import ROOT, study
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1]==["task"]:
+        from frontends.task import main as task_main
+        return task_main(argv[1:])
+    p = argparse.ArgumentParser(prog="python -m orproof",description=__doc__,
+        epilog="For import-bound manifests use python -m orproof task --help.")
+    p.add_argument("action",choices=("check","run","prove","lemmas"))
+    p.add_argument("--program",type=Path,required=True,help=".orp source or v1 .json")
+    p.add_argument("--task",type=Path,help="fixed integer task")
+    p.add_argument("--problem",type=Path,help="standard problem declaration")
+    p.add_argument("--contract",type=Path)
+    p.add_argument("--analysis",type=Path)
+    p.add_argument("--data",type=Path,help="one instance of a standard problem")
+    p.add_argument("--reviewed-lemma",action="append",type=Path,default=[],
+                   help="trusted local Lean library for a vector family proof")
+    p.add_argument("--fuel",type=int,default=100000)
+    p.add_argument("--limit",type=int,default=1,help="enumeration limit for the interpreter's exit check")
+    p.add_argument("--compare-depth",type=int,choices=range(1,33),metavar="1..32",
+                   help="also compare bounded call expansion (fixed tasks only)")
+    p.add_argument("--previous",type=Path,help="prior evidence directory for revision comparison")
+    p.add_argument("--replay",type=Path,help="rebuild and compare an earlier receipt for this action")
+    p.add_argument("--output",type=Path,help="new directory under .tools or outside the checkout")
+    a = p.parse_args(argv)
+    parts = (a.problem,a.contract,a.analysis)
+    standard = None
+    if a.action=="lemmas":
+        if a.task or any(parts) or a.data:
+            p.error("lemmas checks the declarations in --program alone")
+    elif a.task:
+        if any(parts) or a.data:
+            p.error("choose either --task or standard declarations")
+    elif all(parts):
+        if a.action=="run" and not a.data:
+            p.error("run requires --data for a standard problem")
+        standard = (*parts,[a.data] if a.data else [])
+    else:
+        p.error("provide --task or --problem, --contract and --analysis")
+    if a.reviewed_lemma and not (standard and a.action=="prove"):
+        p.error("--reviewed-lemma requires a standard family proof")
+    if a.compare_depth and not (a.task and a.action in ("run","prove")):
+        p.error("--compare-depth requires run or prove with --task")
+    if min(a.fuel,a.limit)<1:
+        p.error("budgets must be positive")
+    try:
+        out = a.output
+        if out is None:
+            (ROOT/".tools").mkdir(exist_ok=True)
+            out = Path(mkdtemp(dir=ROOT/".tools",prefix="orproof-"))/"evidence"
+        if ROOT in out.resolve().parents and ROOT/".tools" not in out.resolve().parents:
+            p.error("use .tools or a directory outside the protected checkout")
+        report = study(a.task.read_bytes() if a.task else None,a.program.read_bytes().decode("utf8"),
+                       out,a.compare_depth,action=a.action,standard=standard,fuel=a.fuel,limit=a.limit,
+                       previous=a.previous,receipt=a.replay,reviewed=a.reviewed_lemma,
+                       structured=a.program.suffix==".json")
+    except (OSError,ValueError,UnicodeError) as exc:
+        print(json.dumps(dict(status="open",reason=str(exc))))
+        return 2
+    summary = {k:report[k] for k in ("status","revision","task","point","objective","output",
+                "exit_status","family","changed","issue") if k in report}
+    print(json.dumps(dict(summary,directory=str(out)),ensure_ascii=False))
+    return 2 if report["status"]=="open" else 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
