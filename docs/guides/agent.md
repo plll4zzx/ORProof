@@ -928,7 +928,7 @@ python -B -m unittest tests.test_p7_m415_bridge
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#175-动态整数子问题与解恢复)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#176-数学声明与程序族证明入口)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -959,7 +959,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#175-动态整数子问题与解恢复)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#176-数学声明与程序族证明入口)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -990,3 +990,48 @@ Table 17-21-1. 求解器返回状态
 | `unknown` | `reason` | 不生成数学结论 |
 
 [适配器实现](../../orproof/solver.py)和[拒绝测试](../../tests/test_p7_integer.py)提供可运行对照。错误的请求标识、证据缺失和无法通过 Lean 的候选都会停止该次执行。
+
+### 17.22 从失败程序到程序族重验
+
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#176-数学声明与程序族证明入口)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+
+```bash
+work=$(mktemp -d)
+src=examples/p7/audit/quantified.orp
+scalar=(--problem examples/step_capacity.json --analysis examples/analysis/increments.json --contract examples/contracts/family_optimal.json)
+python -B -m orproof lemmas --program "$src" --output "$work/math"
+python -B -m orproof prove "${scalar[@]}" --program examples/program/obligations/guard.orp --output "$work/bad"
+```
+
+最后一条命令预期退出码为 2。读取 `$work/bad/feedback.json`。按 `pending` 中的标识查找 `goals`，这里的 `progress` 要求在满足循环条件时存在可行动作。第 7 行把增量下限设为 2。当容量为 2 时，最多只能增加 1。重放见证给出 `E_NO_ACTION`。
+
+```bash
+python -B -m orproof prove "${scalar[@]}" --program "$src" --previous "$work/bad" --output "$work/good"
+python -B -m orproof prove "${scalar[@]}" --program "$src" --previous "$work/bad" --replay "$work/good" --output "$work/replay"
+```
+
+修订文件把下限改回 1，并用索引函数表达资源消耗。查看 `$work/good/feedback.json`。两个数学引理和十条程序目标均通过。对同任务且能生成路径目标的旧程序，入口用旧中间表示重新定型和核验，只在本次进程内复用已接受的证明。随后另建冷启动证明器，比较去除工作记录后的结果。更换任务或超出路径后端范围时不报告这种复用。
+
+Table 17-22-1. 反馈字段与修订方法
+
+| 字段 | 说明 |
+| --- | --- |
+| `stage`、`issue`、`diagnostics` | 区分解析、定型、数学引理、程序族和重放等失败阶段。自动算术策略给出的可能反例仍需验证 |
+| `goals`、`pending`、`bindings` | 按来源、分支路径、前提和目标查找待证条件。标量路径中 `p.i0` 对应 capacity，`s.v0` 对应 count |
+| `witnesses` | 独立执行并重放得到的失败输入和轨迹摘要。可用 `--data` 提供一个具体输入。省略时仅对单整数参数尝试 0 至 12。没有找到见证时仍保留待证目标 |
+| `declaration_changes`、`changes` | 前者跟踪声明和传递依赖，后者按路径位置区分保留、改变、增删和未解决的目标 |
+| `work`、`cold_work`、`cold_checked` | 分别给出增量核验、冷启动和对照结果。命中数不计前序重验的成本，不能直接换算为提速比例 |
+| `boundary` | 区分路径树、栈机执行与原生实现对应。程序族证明的细节另见 `family.json` |
+
+用相同入口生成[向量程序族证明](../language/algorithms.md#66-全输入程序族证明)。这里无需提供实例或受审引理文件。
+
+```bash
+python -B -m orproof prove --program examples/program/obligations/select.orp \
+  --problem examples/independent.json --contract examples/contracts/family_optimal.json \
+  --analysis examples/analysis/select.json --output "$work/select"
+python -B -m orproof prove --program examples/program/pack_scan.orp \
+  --problem examples/knapsack.json --contract examples/contracts/family_feasible.json \
+  --analysis examples/analysis/scan.json --output "$work/scan"
+```
+
+第一条命令核验最优性，第二条只核验可行性。只有 `family_checked` 时才采信对应程序族的证明和步数界。修改回执或反馈文件后，`--replay` 将拒绝重放。

@@ -2051,3 +2051,13 @@ export ORPROOF_BASELINE=dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc67
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_integer tests.test_p7_relocation tests.test_preflight
 ```
+
+## 176. 数学声明与程序族证明入口
+
+[上版清单](../../tests/p7/p7-u456.lock.json)保留标识 `dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a`。在原有 1121 项中，修改了[数学语法](../../orproof/language.py)和[执行调度](../../orproof/driver.py)，另新增[程序族后端选择](../../orproof/family.py)及[反馈整理](../../orproof/feedback.py)。现有 Python 核验器、Lean 库和冻结规则保持不变。[迁移测试](../../tests/test_p7_relocation.py)逐项检查四个前端文件并恢复旧清单。旧回执仍归原版。
+
+```sh
+export ORPROOF_BASELINE=284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_quantified tests.test_p7_relocation tests.test_preflight
+```

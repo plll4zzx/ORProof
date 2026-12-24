@@ -122,6 +122,18 @@ An open proof alone does not show that the program is wrong. The finite countere
 python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/limited.orp
 ```
 
+### 3.3 Prove a family without writing Lean
+
+With the Lean toolchain ready, try the [capacity program](../../examples/p7/audit/quantified.orp). Its first six lines define a set of positions, an indexed function, a relation and two quantified lemmas.
+
+```sh
+python -B -m orproof prove --program examples/p7/audit/quantified.orp \
+  --problem examples/step_capacity.json --contract examples/contracts/family_optimal.json \
+  --analysis examples/analysis/increments.json
+```
+
+The expected result is `family_checked`. Replace the program with `examples/program/obligations/guard.orp` to see a failure. Inspect `feedback.json` in the printed directory. At capacity 2 the loop needs an increment of 1, but line 7 requires at least 2. Run the original command with `--previous` followed by the failed run's directory to compare incremental and cold proofs.
+
 ## 4. Change the algorithm
 
 Copy [doubling.orp](../../examples/p7/assembly/doubling.orp) to `.tools/trial.orp` and change `state width = 1` to `state width = 2`. Preserve the original file and its task.
