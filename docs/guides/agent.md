@@ -577,3 +577,29 @@ python -B -m unittest tests.test_p7_m4_extensions
 先看 `plan.json` 的源码与目标摘要，再看 `Search.lean` 的备选顺序及 `Search.log` 中的 `PICK`。例如比较 `direct` 与 `revisedLaw`，检查概率改变后的首阶段选择。在 `Proof.lean` 中核对 `choose_dispatch` 的参数，未来目的地只能在选定位置之后出现。核对 `report.json` 中的两份传递公理清单和 [七类记录](../development-status.md#172-m46-七类扩展迁移)。
 
 `resources.json` 分列两轮 Lean 调用耗时、每组建模与定价耗时，单位为纳秒。三种表示均从相同的停靠点序列重新建模。费用相等是实验一致性检查，完整性另查 `pricing`、`originalCost` 与 `splitCost`。编译失败时查看对应的日志，搜索失败只说明当前候选未能证明目标。
+
+### 17.7 冻结后选题与从头重放
+
+[挑战入口](../../tests/p7/m4_challenge.py)沿用第 17.3 节的两字段输入。新路径限 64 KiB ASCII JSON、最多六个有界整数变量、完整情景、固定决策、可行性和最小化比率。使用已有 Z3 后端和 Lean 工具链。无需提交 Lean 声明、候选点、算法或答案。取值组合不受第 17.3 节的 64 点限制。
+
+**内部演练。** 在仓库根目录执行。首次输出与重放输出均使用新目录。若有前次接触史，在 `freeze` 后按批追加 `--prior 路径 回执`，路径指向前次的 `report.json`。内部抽题种子和输入摘要写入 `registered.json`。
+
+```bash
+root=$(mktemp -d .tools/m4-challenge.XXXXXXXX)
+session="$root/study"
+pin=$(python -B -m tests.p7.m4_challenge "$session" freeze)
+registration=$(python -B -m tests.p7.m4_challenge "$session" rehearse "$pin")
+python -B -m tests.p7.m4_challenge "$session" run "$registration" "$session"/task*.json > "$root/receipt"
+receipt=$(cat "$root/receipt")
+python -B -m tests.p7.m4_challenge "$session" replay "$registration" "$receipt" "$root/replay" "$session"/task*.json
+cmp "$session/first/report.json" "$root/replay/report.json"
+python -B -m unittest tests.test_p7_m4_challenge
+```
+
+**外部挑战。** 使用单独的冻结目录，省略 `rehearse`。由评估者先独立保存 `freeze.json` 及输出摘要，再自行选题。若已接触过任务，应如实记录并按原验收规则计失败。不能用内部重抽代替。简化登记文件仅支持同一评估者在交付前选题和保管，其他参与者、授权及交接过程另存完整记录。
+
+1. 评估者在任务交付前提供登记 JSON。`freeze` 填冻结摘要，`actor` 填身份，`selected` 填带时区的 ISO 8601 时间，`draw` 为 `null`，`inputs` 为按登记顺序排列的原始文件 SHA-256 小写十六进制摘要数组。`contacts` 首项包含 `actor`、`at`、`role`，分别等于评估者、选题时间和 `select`。后续保管事件角色为 `custody`。
+2. 执行 `python -B -m tests.p7.m4_challenge "$session" register selection.json`，独立留存 `registered.json` 和输出的登记摘要。之后才能交付原始文件。将上例的 `registration` 设为登记摘要，使用登记顺序的文件路径执行 `run`。保留首次目录，即使执行失败也不覆盖。
+3. 独立环境检出同一源码，核对版本、原始字节、首次报告、回执与接触史。复制冻结和登记文件，在新目录运行 `replay`，不提供首次候选和证明作为搜索输入。核对 `contact.json`、`toolchain.json`、`timings.json` 及逐次证明日志。独立性、未申报接触及跨批历史完整性须另行审查。
+
+**判读。** 每题按端点、全部情景、逐次修订三组运行。每组求解预算 10 秒，每次 Lean 调用上限 120 秒。只有明确的算术未证才触发第二策略。退出码 2 表示有未完成的对照、未解决的任务或未发生必要的修改。仍应重放已生成的报告。无完整回执的中断另行保留。外部记录始终标为 `unattested`，内部记录为 `development`。
