@@ -42,3 +42,45 @@ Table 2-1-1. 主要语句及其义务。
 在[容量例](../../examples/program/obligations/unfilled.orp)中，候选动作替代评分环境里的 `delta`，同时可以读取当前 `count` 和初始输入 `capacity`。`bindings` 给出变量名、槽号及 Lean 投影，`visibility` 列出输入访问位置。`goals` 中的 `domain` 给出动作范围、守卫和是否有回退。`context` 与 `route` 分别记录当前前提和到达路径。填写评分后必须在同一任务下重新提交程序。
 
 [路径证明入口](../guides/commands.md#243-程序草稿与路径证明)目前接受离线、无资源上限、单整数决策的族最优性任务，算法类为 `total`。程序只含一个主过程和一个循环，局部变量在循环前初始化。支持线性整数表达式、断言、分支、并行赋值、提前返回和字面量范围至多 64 的选择。路径展开限制为 1024 次访问、256 条路径边和 96 项上下文。超出范围会保留结构目标并给出诊断。
+
+## 6. 在程序中声明引理、求解子问题和恢复原解
+
+[实验入口](../../tests/p7/m415_bridge.py)接受下列扩展语法。它在冻结的 v1 定型器之前展开程序。常规 `frontends.program` 入口仍使用原语法。下面的[完整示例](../../examples/p7/audit/shift.orp)对应[数量上限模型](../../examples/p7/audit/complement.json)。
+
+```text
+program v1
+define reflect(bound, x) = bound - x
+lemma involution(b, x) = reflect(b, reflect(b, x)) == x
+
+algorithm Translate() implements host
+  solve limit = maximize(0, 8, 3)
+  solve distance = minimize(reflect(12, limit), 12, 1)
+  recover quantity = reflect(12, distance)
+```
+
+第一次求解得到 8，第二次求解的下界因此为 4。恢复后的原决策为 8，原目标为 3 × 8 − 4，即 20。换成另一组数据时，必须重新核验原题。即使子问题都有最优解，恢复映射也可能丢失原问题的最优性。
+
+### 6.1 定义和引理
+
+在 `program v1` 之后、过程和主算法之前按依赖顺序声明。形式参数按整数解释。使用 `define` 声明整数表达式，使用 `predicate` 声明布尔表达式。名称必须唯一。声明按表达式展开，适用于整数加减乘、比较和逻辑连接。当前证明策略适合线性整数算术。
+
+```text
+define remaining(demand, used) = demand - used
+predicate meets(x, y, d) = d <= x + y
+lemma residual(x, y, d) when meets(x, y, d) = remaining(d, x) <= y
+lemma spare(x, y, d) when meets(x, y, d) = remaining(d, x) <= y + 1 using residual(x, y, d)
+```
+
+`when` 给出证明前提。没有 `when` 时，命题对所有整数参数成立才可通过。`using` 将前面声明的一条引理实例化，作为当前证明的可用前提。可用性不代表该前提对证明必不可少。每个声明的引理都必须独立通过 Lean 审计。自动策略没有闭合目标时，结论保持开放。复杂手写证明仍可通过[受审库入口](../guides/agent.md#1718-复测过程调用和解恢复)提交。
+
+### 6.2 求解与恢复
+
+`solve name = minimize(lo, hi, weight)` 在闭整数区间内最小化 weight × x。`maximize` 通过权重取反转为最小化。两个端点和权重都可以依赖前面的结果。权重为零时取下端点。空区间使[求解过程](../../library/p7/Interval.orp)的前置条件失败。可在循环中多次调用，暂不支持一般多变量子模型或外部求解器协议。
+
+`recover` 在主算法中按原决策名返回表达式。入口保留变量在原始模型中的顺序，并核对栈机输出顺序。原题由独立的 `orproof.fixed.v1` 文件给出。两份输入共同决定证明义务。区间最优性、恢复点的可行性和原目标全局最优性分别核验。
+
+### 6.3 对应证明的范围
+
+[Lean 证明](../../library/p7/ExecutionBridge.lean)从实际返回时的栈帧读取上下界、权重与结果，核对返回记录数和调用计数，再从端点比较推出整个区间的最优性。对同一固定输入，原始定型程序和展开后的程序必须各有完整执行，任一认证执行均返回指定答案。执行步数、调用数和栈深按版本单独保留。
+
+递归过程必须声明严格递减且非负的度量。展开只支持标量过程，默认每个递归分量最多 8 层，可在[实验入口](../guides/agent.md#1719-核验扩展程序及展开前后的对应关系)设置 1 到 32 层。展开图有 2048 个块的预算。触及未展开的调用会中止，不能产生默认答案。过程内允许循环和并行标量更新，暂不支持在辅助过程循环体内直接返回。对应证明从定型控制流开始，文本解析、扩展语法展开和原生 C 编译仍在证明范围之外。

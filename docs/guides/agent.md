@@ -902,3 +902,26 @@ cat "$work/result/report.json"
 ```
 
 只验证引理时，去掉 `ResidualProof.lean`、`--point 3 6` 和 `--cost 12`，重新生成摘要。在报告中核对 `scope.declarations` 和 `axioms`。只有 `extensionProof` 和对应宿主声明时，不产生最优性结论。证明失败时，用 `lean.log` 中的行号查询 `source_lines` 对应的库文件和源行。更改任务、依赖或提交内容后，重新审阅并核验。
+
+### 17.19 核验扩展程序及展开前后的对应关系
+
+在仓库根目录使用已配置的 Python、Lean 和本机 C 编译器。执行[扩展语法](../language/algorithms.md#6-在程序中声明引理求解子问题和恢复原解)的两个实例时，无需为每个实例另写 Lean 文件或 Python 适配器。
+
+```bash
+mkdir -p .tools
+work=$(mktemp -d .tools/m415.XXXXXXXX)
+d=examples/p7/audit
+python -B -m tests.p7.m415_bridge --program "$d/dynamic.orp" --task "$d/residual.json" --output "$work/dynamic"
+python -B -m tests.p7.m415_bridge --program "$d/shift.orp" --task "$d/complement.json" --output "$work/shift"
+python -B -m tests.p7.m415_bridge --program "$d/dynamic.orp" --lemmas-only --output "$work/math"
+python -B -m tests.p7.m415_audit --source "$d/recursive.orp" --fixture "$d/memory.json" --output "$work/feedback"
+python -B -m unittest tests.test_p7_m415_bridge
+```
+
+先看 `report.json`，再查看展开为 v1 的 `program.json`、两份执行记录 `before.json` 和 `after.json`、证明文件 `Replay.lean` 与 `lean.log`。
+
+- `instance_checked` 表示原题与对应义务均通过。使用 `solve` 时另核对 `children`。解释器的有限枚举上限设为 1，若其退出报告为 `unknown`，仍然保留原始记录。原题最优性须由 Lean 的 `original` 闭合。
+- `lemmas_checked` 只说明该文件中声明的引理通过。该模式解析程序，不执行算法或核验原题。
+- `trace_checked` 只覆盖反馈输入的给定前缀。这里的原生会话与上面的栈机证明分别记录。
+
+在第一条核验命令中加上 `--depth 2` 并换用新目录，预期返回 2。查看 `issue.diagnostic` 中的 `E_BUDGET` 及递归调用位置。若出现 `E_RANK`，检查递减量和更新式。若子问题出现 `E_PRE`，先核对区间下界是否大于上界。修订后在新目录重新核验。
