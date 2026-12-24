@@ -619,3 +619,18 @@ python -B -m tests.p7.m4_benchmark "$work/study" --plan "$pin"
 每次使用新目录。逐格输出写入 `first`，汇总保存在 `first/report.json`。进程超时、内存采样超限、缺失子进程观测和核验失败保留在分母内，存在未通过格时返回 2。若在汇总前中断，保留原目录并记录缺格。峰值为进程树 RSS 采样和，可能漏掉短峰或重复计算共享页。
 
 复核时从 `cells` 按输入摘要和组名匹配，按 `state.metrics` 的数组顺序读取两版首次可行时间和费用。每格另留候选点、乘子、证明摘要、传递公理和日志。用 `draw(n, seed)` 重建两版模型，调用 `render(models, state["results"])` 可重建声明并交给 `kernel.audited_module`。检查 `paired_delta_ns` 时，正值表示该组比同输入的协同组耗时更久。硬件变化或重测须另存计划与回执。
+
+### 17.9 汇总 M4 同版证据
+
+[同版入口](../../tests/p7/m4_review.py)重新读取九层要求、P7 工作包和安全首验表，在相同的冻结清单下运行三档规模、五类公开模型、七类扩展及定向场景。先准备前几节的工具链和进程采样权限。运行期间保持源文件与文档不变，不并行运行其他计时实验。
+
+```bash
+work=$(mktemp -d .tools/m4-review.XXXXXXXX)
+pin=$(python -B -m tests.p7.m4_review)
+printf '%s\n' "$work" "$pin"
+python -B -m tests.p7.m4_review --plan "$pin" --output "$work/current"
+```
+
+`plan.json` 记录源码、文档、九层主责、全部安全项和各组预登记。依次检查 `scale/first/report.json`、`domains/comparison/report.json`、`domains/report.json`、`extensions/report.json` 以及 `scenarios.json`。顶层 `report.json` 绑定各组回执并列出未解项。定向场景没有覆盖的工作包不能据此判为失败或通过。两个实验采用同一输入时也要分别检查其量词、程序和定理。
+
+如已有同一版本的完整普通回归通过回执，追加 `--regression 文件 --digest 文件的SHA256` 交给原回归检查器。失败、缺失或旧版回执不能签收。退出码 2 表示存在阻断项。独立选题、接触史、跨环境重放、层级评分和安全签收均由独立复核另行提供，入口不自动授予通过。S17 保持暂停。
