@@ -556,3 +556,24 @@ python -B -m unittest tests.test_p7_m4_domains
 **复核顺序。** 先看 `Transfer.roles` 与各题的 `Recovery`，确认变量顺序、单位、双向可行性、费用与恢复点。再看 `Facility.globalCost`、`Routing.noMissedColumn`、`Cover.rounded` 与 `Shop.representations`。最后核对 `DP.knapsack`、`DP.stock`、`DP.continuationOptimal` 和 `DP.realized`，区分最优路径、所有状态的最优续策和每个可行点的回溯。各名称使用 `Transfer` 命名空间。
 
 **拒绝对照。** [破坏性测试](../../tests/test_p7_m4_domains.py)在内存中分别修改原时间窗、返回点、固定费、列池、日历、对偶价格、共同前缀与状态转移。每次都要看到相应声明在 Lean 中失败。将目标改成两倍保证会在装配时拒绝，因为本组只登记比率 1。此处实验仅覆盖表内公开输入，完整任务来源与独立性须按第 17.3 节另验。
+
+### 17.6 重放七类符号迁移
+
+先按[换机指南](commands.md#11-在新电脑恢复工作区)准备 Python、Lean 和 `formal/bridge` 的 Mathlib 缓存。以下命令在仓库根目录运行。每轮使用新目录，第一次成功后把回执作为第二次的预期值。
+
+```bash
+set -e
+work=$(mktemp -d .tools/m4-extension.XXXXXXXX)
+plan=$(python -B -m tests.p7.m4_extensions)
+printf '%s\n' "$work" "$plan"
+receipt=$(python -B -m tests.p7.m4_extensions --plan "$plan" --output "$work/first")
+printf '%s\n' "$receipt"
+python -B -m tests.p7.m4_extensions --plan "$plan" --output "$work/replay" --expect "$receipt"
+cmp "$work/first/Proof.lean" "$work/replay/Proof.lean"
+cmp "$work/first/report.json" "$work/replay/report.json"
+python -B -m unittest tests.test_p7_m4_extensions
+```
+
+先看 `plan.json` 的源码与目标摘要，再看 `Search.lean` 的备选顺序及 `Search.log` 中的 `PICK`。例如比较 `direct` 与 `revisedLaw`，检查概率改变后的首阶段选择。在 `Proof.lean` 中核对 `choose_dispatch` 的参数，未来目的地只能在选定位置之后出现。核对 `report.json` 中的两份传递公理清单和 [七类记录](../development-status.md#172-m46-七类扩展迁移)。
+
+`resources.json` 分列两轮 Lean 调用耗时、每组建模与定价耗时，单位为纳秒。三种表示均从相同的停靠点序列重新建模。费用相等是实验一致性检查，完整性另查 `pricing`、`originalCost` 与 `splitCost`。编译失败时查看对应的日志，搜索失败只说明当前候选未能证明目标。
