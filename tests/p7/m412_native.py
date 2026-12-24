@@ -9,18 +9,13 @@ from time import perf_counter_ns
 from core.math import Vector
 from formal import kernel
 from tests.p7 import m411 as lab
+from tests.p7.m415_inline import Unsupported, flatten
 from tests.p7.research_matrix import check
 
 
 def number(x):
     check(type(x) is int and -(2**63) < x < 2**63, "native integer range")
     return x
-
-
-class Unsupported(ValueError):
-    def __init__(self, path, message):
-        super().__init__(message)
-        self.path = path
 
 
 def storage(proc):
@@ -35,10 +30,10 @@ def storage(proc):
                 vectors[key] = offset,"width"
                 offset += 64
             else:
-                if type(extent) is not int or not 0<=extent<=64:
+                if type(extent) is not int or not 0<=extent<=4096:
                     path = next((b.path for b in proc.blocks
                                  if b.op in ("let","state") and b.args[0]==key),"")
-                    raise Unsupported(path,"vector extent must be loaded or 0..64")
+                    raise Unsupported(path,"vector extent must be loaded or 0..4096")
                 vectors[key] = offset,str(extent)
                 offset += extent
     return vectors,offset
@@ -46,7 +41,7 @@ def storage(proc):
 
 def emit(program):
     """Compile only typed operations. No names, source text or strings enter C."""
-    proc, = program.procedures
+    proc = flatten(program)
     vectors,_ = storage(proc)
     slots = {name:f"s[{j+2}]" for j,(name,_,_) in enumerate(proc.layout)}
     heads = [i for i,b in enumerate(proc.blocks) if b.op == "while"]
@@ -75,6 +70,8 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
             return start,addr
 
         def expression(t, end=False):
+            if t.op == "literal" and type(t.value) is bool:
+                return str(int(t.value))
             if t.op == "literal":
                 return f"({number(t.value)}LL)"
             if t.op == "global":
@@ -95,6 +92,14 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                 check(a.value in ("hits","gaps","costs"),"unknown vector")
                 lines.append(f"if ({index} < n-width || {index} >= n || n == 0) return -2;")
                 return f"{a.value}[{index}-(n-width)]"
+            if t.op in ("and","or"):
+                left = expression(t.args[0],end)
+                v = temp()
+                guard = v if t.op=="and" else "!"+v
+                lines.append(f"I {v}={left}; if ({guard}) {{")
+                right = expression(t.args[1],end)
+                lines.append(f"{v}={right}; }}")
+                return v
             if t.op not in ("==","<","<=","+","-","*"):
                 raise Unsupported(b.path,"unsupported expression "+t.op)
             x,y = (expression(z,end) for z in t.args)
@@ -118,7 +123,8 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                         check(rhs.op=="global" and rhs.value in vectors,"expected local vector copy")
                         src,extent = vectors[rhs.value]
                         check(extent==length,"vector shape")
-                        lines.append(f"I {v}[64]; for(I j=0;j<{length};++j) {v}[j]=s[{src}+j];")
+                        capacity = 64 if length=="width" else max(1,int(length))
+                        lines.append(f"I {v}[{capacity}]; for(I j=0;j<{length};++j) {v}[j]=s[{src}+j];")
                         value = f"{v}[j]"
                     else:
                         check(b.op!="update" and b.args[2] is not None,"expected fill")
@@ -140,6 +146,8 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                 pending.append(f"{dest} = {v};")
             lines.extend(pending)
             lines.append(f"s[0] = {target};")
+        elif b.op == "assert":
+            lines.append(f"if (!({expression(b.args[0])})) return -9; s[0]={target};")
         elif b.op in ("while","if"):
             test = b.args[0]
             if b.op == "while":
@@ -155,7 +163,8 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                     val = expression(term)
                 rank = ranks[pc]
                 lines.append(f"if ({val}<0 || ({rank}>=0 && {rank}<={val})) return -5;")
-            end = test.op == "==" and any(t.op == "global" and t.value == "n" for t in test.args)
+            end = (b.path.startswith("/body/") and test.op == "==" and
+                   any(t.op == "global" and t.value == "n" for t in test.args))
             guard = expression(test, end or b.op == "while")
             other = number(b.alternate)
             if end:
@@ -203,7 +212,7 @@ class Session:
     def __init__(self, native, width):
         check(type(width) is int and 1 <= width <= 64, "feedback width")
         self.native, self.width, self.frames = native, width, -1
-        proc, = native.policy[0].procedures
+        proc = flatten(native.policy[0])
         ranks = [-1 for b in proc.blocks if b.op == "while"]
         initial = [proc.entry,0]+[0]*len(proc.layout)+ranks
         _,size = storage(proc)

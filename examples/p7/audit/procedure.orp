@@ -1,0 +1,31 @@
+program v1
+procedure Next(x: Nat) -> Nat
+  requires 0 <= x
+  ensures x < result
+  let candidate = x + 2
+  if x == 0
+    return 2
+  return candidate
+
+algorithm Remember() implements host
+  if n == 0
+    return move = 1
+  let width = loaded
+  state seen = fill(65, 0)
+  assert width == loaded or seen[65] == 0
+  state i = 0
+  state column = 0
+  state selected = 0
+  while i < n invariant i <= n decreases n - i
+    let rise = seen[column] < gaps[i]
+    if rise and column < width
+      call action = Next(column)
+      update selected = action
+    update seen[column] = gaps[i], i = i + 1, column = column + 1
+    if column == width
+      if selected == 0
+        return move = 0
+      if i == n
+        return move = selected
+      update selected = 0, column = 0
+  return move = 0

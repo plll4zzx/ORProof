@@ -1,10 +1,11 @@
 """Emit concrete execution obligations from a restricted typed CFG, never source strings."""
 from core.math import Vector
+from tests.p7.m415_inline import flatten
 from tests.p7.research_matrix import check
 
 
 def machine(program):
-    proc, = program.procedures
+    proc = flatten(program)
     slots = {k:f"v{i}" for i,(k,kind,_) in enumerate(proc.layout)}
     inputs = {k:k for k in ("n","loaded","hits","gaps","costs")}
     heads = {i:f"rank{i}" for i,b in enumerate(proc.blocks) if b.op == "while"}
@@ -13,8 +14,8 @@ def machine(program):
     types = ["Int"]*len(heads)
     for _,kind,_ in proc.layout:
         scalar = kind.element if isinstance(kind,Vector) else kind
-        check(scalar in ("Int","Nat"),"integer state required")
-        types.append("List Int" if isinstance(kind,Vector) else "Int")
+        check(kind=="Bool" or scalar in ("Int","Nat"),"integer state required")
+        types.append("Bool" if kind=="Bool" else "List Int" if isinstance(kind,Vector) else "Int")
     code = ["def drive (n loaded : Int) (hits gaps costs : List Int) : Nat → Nat → "
             + "".join(t+" → " for t in types) + "Option Int", "  | 0, _, " + ", ".join("_" for _ in args) + " => none",
             "  | fuel+1, pc, " + ", ".join(args) + " => match pc with"]
@@ -23,6 +24,8 @@ def machine(program):
         env = {**inputs, **slots}
 
         def expr(t):
+            if t.op == "literal" and type(t.value) is bool:
+                return str(t.value).lower()
             if t.op == "literal" and type(t.value) is int:
                 return f"({t.value} : Int)"
             if t.op == "global":
@@ -31,11 +34,21 @@ def machine(program):
                 a, i = map(expr, t.args)
                 checks.append(f"0 ≤ {i} ∧ {i} < Int.ofNat {a}.length")
                 return f"({a}.getD {i}.toNat 0)"
+            if t.op in ("and","or"):
+                left = expr(t.args[0])
+                start = len(checks)
+                right = expr(t.args[1])
+                active = "true" if t.op=="and" else "false"
+                for j in range(start,len(checks)):
+                    checks[j] = f"({left} = {active} → ({checks[j]}))"
+                sign = "&&" if t.op=="and" else "||"
+                return f"({left} {sign} {right})"
             signs = {"+":"+", "-":"-", "*":"*", "<":"<", "<=":"≤", "==":"="}
             check(t.op in signs, "unsupported expression "+t.op)
             sign = signs[t.op]
             x, y = map(expr, t.args)
-            return f"({x} {sign} {y})"
+            term = f"({x} {sign} {y})"
+            return f"(decide {term})" if t.kind=="Bool" else term
 
         def go(target, rank=None, writes=None):
             ranks = " ".join(rank if i == pc and rank else v for i,v in heads.items())
@@ -65,6 +78,9 @@ def machine(program):
                     value = f"({base}.set {i}.toNat {value})"
                 writes[slot] = value
             body = go(b.next,writes=writes)
+        elif b.op=="assert":
+            checks.append(expr(b.args[0]))
+            body = go(b.next)
         elif b.op in ("if", "while"):
             rank = None
             if b.op == "while":
@@ -87,16 +103,18 @@ def machine(program):
 def execution(program, calls):
     lines = machine(program)
     names = []
-    proc, = program.procedures
+    proc = flatten(program)
     for i, call in enumerate(calls):
         data = call["data"]
         args = " ".join(str(data[k]) for k in ("n","loaded","hits","gaps","costs"))
         fuel = len(call["record"]["trace"])
+        if len(program.procedures)>1:
+            fuel *= 1+sum(b.op=="assert" for b in proc.blocks)
         name = f"transition{i}"
         names.append(name)
         lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry}"
                      + " (-1)"*sum(b.op == "while" for b in proc.blocks)
-                     + "".join(" []" if isinstance(t,Vector) else " 0" for _,t,_ in proc.layout)+f" = some {call['move']} := by decide +kernel")
+                     + "".join(" []" if isinstance(t,Vector) else " false" if t=="Bool" else " 0" for _,t,_ in proc.layout)+f" = some {call['move']} := by decide +kernel")
     lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
     return "\n".join(lines)+"\n", names
 

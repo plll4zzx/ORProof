@@ -57,10 +57,51 @@ class LanguageAudit(unittest.TestCase):
                     session.send(self.fixture["frames"][0])
 
     def test_backend_limit_after_reference(self):
-        r = self.probe(self.source.replace("loaded, 0","65, 0"))
+        r = self.probe(self.source.replace("loaded, 0","4097, 0"))
         self.assertEqual(r["prefixes"],4)
         self.assertEqual(r["issue"]["classification"],"backend_difference")
         self.assertEqual(r["issue"]["source"]["line"],6)
+
+    def test_procedure_and_contracts(self):
+        source = (audit.ROOT/"examples/p7/audit/procedure.orp").read_text(encoding="utf8")
+        r = self.probe(source)
+        self.assertEqual(r["status"],"trace_checked",r)
+        for old,new,code,line in (("0 <= x","0 < x","E_PRE",3),
+                                  ("x < result","result < x","E_POST",4)):
+            broken = source.replace(old,new)
+            issue = self.probe(broken)["issue"]
+            self.assertEqual(issue["diagnostic"]["code"],code)
+            self.assertEqual(issue["source"]["line"],line)
+            self.assertTrue(issue["obligations"])
+            session = audit.native.Native(broken).session(2)
+            session.send(None)
+            with self.assertRaisesRegex(ValueError,"native exit -9"):
+                session.send(self.fixture["frames"][0])
+
+    def test_type_and_guard_locations(self):
+        source = (audit.ROOT/"examples/p7/audit/procedure.orp").read_text(encoding="utf8")
+        issue = self.probe(source.replace("Next(column)","Next(rise)"))["issue"]
+        self.assertEqual(issue["diagnostic"]["code"],"E_TYPE")
+        self.assertEqual(issue["source"]["line"],22)
+        active = source.replace("width == loaded or","width < loaded or")
+        issue = self.probe(active)["issue"]
+        self.assertEqual(issue["diagnostic"]["code"],"E_INDEX")
+        self.assertEqual(issue["source"]["line"],15)
+        session = audit.native.Native(active).session(2)
+        session.send(None)
+        with self.assertRaisesRegex(ValueError,"native exit -2"):
+            session.send(self.fixture["frames"][0])
+
+    def test_nested_scalar_calls(self):
+        source = (audit.ROOT/"examples/p7/audit/procedure.orp").read_text(encoding="utf8")
+        source = source.replace("procedure Next","""procedure Inc(x: Nat) -> Nat
+  ensures x < result
+  decreases x
+  return x + 1
+
+procedure Next""").replace("let candidate = x + 2","call first = Inc(x)\n  call candidate = Inc(first)")
+        r = self.probe(source)
+        self.assertEqual(r["status"],"trace_checked",r)
 
     def test_wrong_expectation(self):
         self.fixture["moves"][1] = 2

@@ -11,7 +11,7 @@ from core.math import Diagnostic, identity, load
 from core.program import lower, replay, run
 from formal import kernel, vector
 from frontends.analysis import inputs
-from frontends.program import inspect
+from frontends.program import _location, inspect
 from frontends.program_text import parse
 from tests.p7 import m412_native as native, m4_codegen
 from tests.p7.m4_close import inventory
@@ -187,7 +187,7 @@ def probe(source,fixture,out):
         finally:
             times[key] = perf_counter_ns()-start
     try:
-        _,spans = parse(source)
+        spec,spans = parse(source)
         stage = "lower"
         program,task = timed(stage,native.lab.ctl.compile_policy,source)
         stage = "obligations"
@@ -199,6 +199,17 @@ def probe(source,fixture,out):
         save(out/"calls.json",calls)
         result["prefixes"] = len(calls)
         if issue:
+            if "diagnostic" in issue and "source" not in issue:
+                path = issue["diagnostic"]["path"]
+                issue["source"] = _location(path,spans)
+                for i,helper in enumerate(spec["procedures"]):
+                    if path.startswith(f"/procedures/{i}/"):
+                        name = helper["name"]
+                        sites = {(b["procedure"],b["block"]) for b in index["blocks"]
+                                 if b["instruction"][0]=="call" and b["instruction"][1][1]==name}
+                        issue.update(procedure=name,obligations=[g["id"] for g in index["obligations"]
+                            if (g.get("procedure"),g.get("block")) in sites
+                            or (g.get("procedure")==name and g["kind"]=="exit_contract")])
             return dict(result,issue=issue)
         stage = "native_compile"
         engine = timed(stage,native.Native,source)
@@ -224,7 +235,10 @@ def probe(source,fixture,out):
         else:
             result["issue"] = dict(stage=stage,classification="undetermined",status=status)
     except Diagnostic as e:
-        result["issue"] = dict(stage=stage,classification="undetermined",diagnostic=e.record())
+        error = e.record()
+        result["issue"] = dict(stage=stage,classification="undetermined",diagnostic=error)
+        if stage!="parse":
+            result["issue"]["source"] = _location(error["path"],spans)
     except (subprocess.TimeoutExpired,subprocess.CalledProcessError,OSError) as e:
         result["issue"] = dict(stage=stage,classification="budget" if isinstance(e,subprocess.TimeoutExpired)
                                else "tool_or_environment",reason=str(e))
