@@ -1,0 +1,26 @@
+program v1
+algorithm Band() implements host
+  state i = 0
+  state peak = 0
+  while i < n invariant i <= n decreases n - i
+    if peak < gaps[i]
+      update peak = gaps[i]
+    update i = i + 1
+  if peak == 0
+    return move = 0
+  state j = 0
+  state mass = 0
+  state width = 0
+  while j < n invariant j <= n decreases n - j
+    if peak <= 2 * gaps[j]
+      update mass = mass + gaps[j], width = width + 1
+    update j = j + 1
+  state k = 0
+  state action = 0
+  state score = 0
+  while k < n invariant k <= n decreases n - k
+    if mass <= width * gaps[k]
+      if score < hits[k] * (peak + 1) + gaps[k]
+        update score = hits[k] * (peak + 1) + gaps[k], action = k + 2
+    update k = k + 1
+  return move = action
