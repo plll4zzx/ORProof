@@ -1,0 +1,7 @@
+{
+  "schema": "orproof.fixed.v1", "unit": "units", "quantifier": "fixed_all",
+  "coverage": "complete", "guarantee": "optimal", "direction": "minimize",
+  "variables": [{"name":"x","lo":3,"hi":31},{"name":"y","lo":0,"hi":31}],
+  "objective": [2,1], "constant": 0,
+  "scenarios": [{"name":"demand","rows":[{"rule":"total","coefficients":[1,1],"sense":"ge","rhs":9}]}]
+}

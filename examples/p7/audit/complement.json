@@ -1,0 +1,7 @@
+{
+  "schema": "orproof.fixed.v1", "unit": "units", "quantifier": "fixed_all",
+  "coverage": "complete", "guarantee": "optimal", "direction": "maximize",
+  "variables": [{"name":"quantity","lo":0,"hi":12}],
+  "objective": [3], "constant": -4,
+  "scenarios": [{"name":"limit","rows":[{"rule":"cap","coefficients":[1],"sense":"le","rhs":8}]}]
+}
