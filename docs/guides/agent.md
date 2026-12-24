@@ -672,3 +672,65 @@ PY
 ```
 
 核对每次加入的情景和 `cut`、`progress` 声明。中间点的费用可能更低，但若违反尚未加入的约束，就不能作为原问题可行上界。最后重验只覆盖该点与原保证，未证明任意数据转换或整个提议过程的实现对应。
+
+### 17.11 用同一入口运行新的 ORProof 策略
+
+第 17.9 节的独立选题流程保持原状。以下为开发实验，复核源码为 `9465958`。先在仓库根目录激活项目环境，确认 `lean` 和 `lake` 指向 4.19.0。在同一个终端运行下列命令。
+
+#### 17.11.1 单项执行
+
+输入采用[公开模型](../../examples/p7/m4/B05.json)的格式。支持完整覆盖、共同决策、整数线性最小化和不小于 1 的比率。输入上限为 64 KiB、64 变量和 4096 个系数。文中的本地摘要用于复现，正式评估须在接触输入前登记摘要和接触史。
+
+```bash
+work=$(mktemp -d .tools/m4-control.XXXXXXXX)
+task=examples/p7/m4/B05.json
+digest=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$task")
+python -B -m tests.p7.m4_close --output "$work/one" --input "$task" --digest "$digest" --program examples/p7/control/band.orp
+```
+
+输出目录须不存在。用 `--prior 上轮报告文件 上轮打印的摘要` 传入本入口的接触史，可重复指定。若提供历史报告，已接触的结构会被拒绝。六维及以下保持旧键。更高维度先归一化不等式方向和公因子，再按变量边界与系数排序。逐行排序丢失了跨行列对应，可能误拒不同模型。缺省不载入外部历史，单题成功不能认定为未见题。
+
+[控制器](../../tests/p7/m4_control.py)调用现有 `program v1` 编译、执行和重放接口。可编辑[扫描](../../examples/p7/control/scan.orp)、[按违反行数分离](../../examples/p7/control/separate.orp)或[三次扫描选择情景](../../examples/p7/control/band.orp)。输入 `hits` 为违反行数，`gaps` 为违反量绝对值之和，`costs` 为原目标费用。索引从零开始。
+
+- `loaded = 0` 时，每项代表一个情景。返回 0 提交当前点，返回 1 请求加载至多 64 个候选点，返回 `i + 2` 将第 i 个情景加入松弛问题。
+- `loaded = 1` 时，每项代表一个候选点。返回 `i + 2` 提交第 i 个点。大盒会在展开前拒绝扫描。
+- 分离时由宿主按目标方向取初始端点，执行松弛求解并反馈，至多每个情景加入一次。提交后必须在全部原始约束上证明保证。
+
+查看 `run/execution.json` 中的决策、观测和控制流。查看 `run/report.json` 的 `attempts` 和同名 Lean 文件。小模型先用 `omega`，仅在明确的算术未证时切换到 `grind`。高维模型通过原始行的价格组合证明下界，尝试证明比率 1。线性松弛有间隙时可能无法闭合。出口码 2 表示未获证或拒绝输入。
+
+[证明生成器](../../tests/p7/m4_codegen.py)只支持顺序循环、标量局部状态、条件分支、并行赋值、只读向量索引和有限算术运算。Lean 按本次执行的步数上限归约生成的控制流，检查索引域、循环不变量、秩和返回值，并从原模型重算反馈。分离还检查切割和缺失情景数递减。通用控制流义务、宿主求解实现和翻译正确性仍需单独证明。
+
+#### 17.11.2 复现候选搜索和三档对照
+
+```bash
+python -B -m tests.p7.m4_close --output "$work/replay" --seed 373d6de150887f788616cd97e12660bb
+```
+
+省略种子时，入口写完 `plan.json` 后生成新开发样本。用 `inputs.json` 核对输入顺序和摘要。用 `report.json` 查看全部结果和接触记录。生成的程序保存在每个算例的策略目录内。搜索先在 12 道训练题上比较八个程序的修订次数，再对基线、单循环和双循环入选程序分别核验。训练得分不能直接授权返回候选解。
+
+下列补充对照使用一个共享变量和三个需求组。对同一输入分别执行三种策略，比较 `moves`、`cost` 和原问题保证。
+
+```bash
+python -B - "$work" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import sys
+from tests.p7.m4_close import dense, save, single
+
+out = Path(sys.argv[1])
+model = dense(64)
+model["objective"] = [10] + list(range(1, 64))
+model["scenarios"] = []
+for i, demands in enumerate(((7, 6, 5), (13, 12), (28,))):
+    a = [1] + [int(j % 3 == i) for j in range(63)]
+    rows = [dict(rule=f"d{k}", coefficients=a, sense="ge", rhs=b) for k, b in enumerate(demands)]
+    model["scenarios"].append(dict(name=f"s{i}", rows=rows))
+path = out/"shared.json"
+save(path, dict(model=model, ratio=1))
+digest = sha256(path.read_bytes()).hexdigest()
+programs = [Path("examples/p7/control/separate.orp"), out/"replay/B07/gap/policy.orp",
+            Path("examples/p7/control/band.orp")]
+for i, source in enumerate(programs):
+    single(out/f"shared{i}", path, digest, source)
+PY
+```
