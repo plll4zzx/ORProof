@@ -1,6 +1,6 @@
 # ORProof 阶段档案
 
-> 写作日期：2026-12-21
+> 写作日期：2026-12-25
 >
 > 范围：历史判断、原始实施顺序与旧冻结命令。
 
@@ -2060,4 +2060,14 @@ python -B -m unittest tests.test_p7_integer tests.test_p7_relocation tests.test_
 export ORPROOF_BASELINE=284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_quantified tests.test_p7_relocation tests.test_preflight
+```
+
+## 177. 成本记录与二元原模型证明
+
+[上版清单](../../tests/p7/p7-u789.lock.json)保留标识 `284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338`。在 1123 项中调整了执行调度、程序族调度和整数调用的计时，加入[成本记录](../../orproof/cost.py)、[证明生成](../../orproof/binary.py)和[二元行列引理与解码器](../../library/p7/BinaryRows.lean)。现有 Python 核验器与冻结规则保持不变。[迁移测试](../../tests/test_p7_relocation.py)核对六个文件、逐项拒绝改动并恢复旧版清单。新回执须从原输入重建。
+
+```sh
+export ORPROOF_BASELINE=c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_u1012 tests.test_p7_relocation tests.test_preflight
 ```
