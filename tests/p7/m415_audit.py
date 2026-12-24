@@ -15,6 +15,7 @@ from frontends.program import _location, inspect
 from frontends.program_text import parse
 from tests.p7 import m412_native as native, m4_codegen
 from tests.p7.m4_close import inventory
+from tests.p7.m415_language import Profile
 from tests.p7.research_matrix import check, save
 
 ROOT = freeze.ROOT
@@ -73,7 +74,8 @@ def census(root=ROOT):
         if not path.startswith("examples/") or not path.endswith(".orp"):
             continue
         try:
-            spec,spans = parse((root/path).read_text(encoding="utf8"))
+            profile = Profile((root/path).read_text(encoding="utf8"))
+            spec,spans = profile.compile()
             ops = Counter()
             for pointer in spans:
                 if not pointer or "/body/" not in pointer:
@@ -82,7 +84,8 @@ def census(root=ROOT):
                 for part in pointer[1:].split("/"):
                     value = value[int(part)] if isinstance(value,list) else value[part]
                 ops[value[0]] += 1
-            programs[path] = dict(digest=files[path],operations=dict(ops),helpers=len(spec["procedures"]))
+            programs[path] = dict(digest=files[path],operations=dict(ops),helpers=len(spec["procedures"]),
+                                  declarations=len(profile.declarations),solves=len(profile.solves))
         except Diagnostic as e:
             programs[path] = dict(digest=files[path],diagnostic=e.record())
     roots = ("core.program","frontends.program","frontends.compose","frontends.task",
@@ -247,6 +250,8 @@ def probe(source,fixture,out):
                                reason=str(e),**evidence_site(index,e.path))
     except (ValueError,TypeError,KeyError,IndexError) as e:
         # No agent is present. Only attribute a backend discrepancy after reference success.
+        if stage=="native_execution" and str(e)=="recursive frame budget":
+            return dict(result,issue=dict(stage=stage,classification="budget",reason=str(e)))
         backend = stage in ("native_compile","native_execution","translation")
         result["issue"] = dict(stage=stage,classification="backend_difference" if backend
                                else "undetermined",reason=str(e))

@@ -1,0 +1,32 @@
+program v1
+define remaining(demand, used) = demand - used
+predicate meets(x, y, d) = d <= x + y
+lemma residual(x, y, d) when meets(x, y, d) = remaining(d, x) <= y
+
+lemma spare(x, y, d) when meets(x, y, d) = remaining(d, x) <= y + 1 using residual(x, y, d)
+
+procedure Count(k: Int) -> Int
+  requires 0 <= k
+  ensures result == k
+  decreases k
+  if k == 0
+    return 0
+  call prior = Count(k - 1)
+  return prior + 1
+
+procedure Add(base: Int, units: Int) -> Int
+  requires 0 <= units
+  ensures result == base + units
+  state i = 0
+  state total = base
+  while i < units invariant total == base + i decreases units - i
+    update i = i + 1, total = total + 1
+  return total
+
+algorithm Allocate() implements host
+  call minimum = Count(3)
+  solve first = minimize(minimum, 31, 2)
+  call demand = Add(7, 2)
+  solve second = minimize(remaining(demand, first), 31, 1)
+  assert meets(first, second, demand)
+  recover x = first, y = second

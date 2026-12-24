@@ -1,0 +1,7 @@
+procedure IntervalMin(lo: Int, hi: Int, weight: Int) -> Int
+  requires lo <= hi
+  ensures lo <= result and result <= hi
+  ensures weight * result <= weight * lo and weight * result <= weight * hi
+  if weight < 0
+    return hi
+  return lo

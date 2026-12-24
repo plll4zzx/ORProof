@@ -1,0 +1,8 @@
+program v1
+define reflect(bound, x) = bound - x
+lemma involution(b, x) = reflect(b, reflect(b, x)) == x
+
+algorithm Translate() implements host
+  solve limit = maximize(0, 8, 3)
+  solve distance = minimize(reflect(12, limit), 12, 1)
+  recover quantity = reflect(12, distance)
