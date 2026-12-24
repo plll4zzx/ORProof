@@ -18,6 +18,7 @@ from tests.p7.research_matrix import check, save
 SCHEMA = "orproof.m4.challenge.v1"
 MODES = ("box", "full", "refine")
 BUDGET = 10000
+TACTICS = ("omega", "grind")
 OLD_DRAWS = ("4063728b4974c3538d5a85965ed5be3a", "241cfbaa05fe39cc11dd501a9afac3af",
              "6eda9670b282442cadca2575f83646c8", "26f416cbdb4fa1601b8294ec7fd454fb")
 
@@ -41,14 +42,14 @@ def policy():
     seen = set(base["training"])
     for seed in OLD_DRAWS:
         seen.update(transfer.family(m4_sample.sample(seed, n)["model"]) for n in (3, 4, 5))
-    for n in (3, 4, 5):
-        seen.add(transfer.family(agent.parse(draw("regression", n))[0]))
+    for seed in ("regression", "feac7d65c1c3945287866dc3bf38a26e"):
+        seen.update(transfer.family(agent.parse(draw(seed, n))[0]) for n in (3, 4, 5))
     wide = m4_sample.sample("s", 4)["model"]
     for variable in wide["variables"]:
         variable["hi"] = 1000000
     seen.add(transfer.family(wide))
     return dict(schema=SCHEMA, baseline=base["baseline"], inventory=base["inventory"],
-                training=sorted(seen), modes=list(MODES), solver_ms=BUDGET, kernel_seconds=120,
+                training=sorted(seen), modes=list(MODES), solver_ms=BUDGET, kernel_seconds_per_attempt=120, tactics=list(TACTICS),
                 profile="fixed_all.minimize.feasible", variables=6, bytes=65536, acceptance="open")
 
 
@@ -157,14 +158,23 @@ def trial(model, factor, mode, path):
     save(path.with_suffix(".json"), result)
     if state != "candidate":
         return result
-    source, names = agent.render(model, factor, history)
-    path.with_suffix(".lean").write_text(source, encoding="utf8")
-    try:
-        status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
-    except subprocess.TimeoutExpired:
-        status, axioms, log = "timeout", {}, "Lean timeout"
-    path.with_suffix(".log").write_text(log, encoding="utf8")
-    result.update(status=status, proof=kernel.digest(source), axioms=axioms)
+    result["attempts"] = []
+    for tactic in TACTICS:
+        source, names = agent.render(model, factor, history, tactic)
+        path.with_suffix(f".{tactic}.lean").write_text(source, encoding="utf8")
+        try:
+            status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
+        except subprocess.TimeoutExpired:
+            status, axioms, log = "timeout", {}, "Lean timeout"
+        path.with_suffix(f".{tactic}.log").write_text(log, encoding="utf8")
+        attempt = dict(tactic=tactic, status=status, proof=kernel.digest(source), axioms=axioms)
+        result["attempts"].append(attempt)
+        save(path.with_suffix(f".{tactic}.json"), attempt)
+        result["status"] = status
+        # Only an open arithmetic proof may trigger a new search. Never
+        # retry malformed evidence, timeouts or policy rejections as successes.
+        if status != "open" or "omega could not prove the goal" not in log:
+            break
     return result
 
 

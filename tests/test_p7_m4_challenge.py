@@ -120,3 +120,17 @@ class Transfer(TestCase):
         status, axioms, log = self.audit(wrong)
         self.assertNotEqual(status, "accepted")
         self.assertIn("sorryAx", axioms["solution"], log[:1000])
+
+    def test_open_arithmetic_reuses_the_same_claim(self):
+        # The third internal draw exposed an incomplete arithmetic tactic.
+        raw = study.draw("feac7d65c1c3945287866dc3bf38a26e", 5)
+        model, factor = agent.parse(raw)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"retry"
+            result = study.trial(model, factor, "refine", path)
+            self.assertEqual([a["status"] for a in result["attempts"]], ["open", "accepted"])
+            first = path.with_suffix(".omega.lean").read_text()
+            second = path.with_suffix(".grind.lean").read_text()
+            self.assertEqual(first.replace("<;> omega", "<;> grind"), second)
+            self.assertEqual(result["status"], "accepted")
+            self.assertIn(study.transfer.family(model), study.policy()["training"])

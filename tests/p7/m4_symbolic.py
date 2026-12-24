@@ -61,8 +61,9 @@ def propose(model, mode, budget_ms):
         active.insert(0, max(add, key=lambda s: pressure[s["name"]]))
 
 
-def render(model, factor, history):
+def render(model, factor, history, tactic="omega"):
     """Only data literals and list arity depend on the task. Never enumerate the box."""
+    check(tactic in ("omega", "grind"), "unknown proof method")
     point = history[-1]["point"]
     check(all(type(step["point"]) is list and len(step["point"]) == len(model["variables"])
               and all(type(i) is int for i in step["point"]) and type(step["cost"]) is int
@@ -93,7 +94,7 @@ def render(model, factor, history):
     for i in range(len(model["variables"])):
         proof.extend([f"  obtain _ | ⟨x{i}, p⟩ := p", "  · simp [input, inside] at h"])
     proof.extend(["  cases p", "  · simp [safe, accepts, input, inside, cost, dot] at h ok ⊢",
-                  "    <;> omega", "  · simp [input, inside] at h"])
+                  f"    <;> {tactic}", "  · simp [input, inside] at h"])
     proof.extend([f"theorem returnedCost : cost input {point} = ({history[-1]['cost']} : Int) := by decide +kernel",
                   f"theorem outside : ¬ Gap.Ratio input {broken} {factor.numerator} {factor.denominator} := by",
                   "  intro bad", "  have h := bad.2.2.2.1.2.1", "  simp [inside, input] at h"])
