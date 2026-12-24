@@ -2041,3 +2041,13 @@ export ORPROOF_BASELINE=7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f5184
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_unified tests.test_p7_relocation tests.test_preflight
 ```
+
+## 175. 动态整数子问题与解恢复
+
+[上版清单](../../tests/p7/p7-u123.lock.json)保留标识 `7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078`。在原有 1118 项中，只改动 [命令参数](../../orproof/__main__.py)和[执行调度](../../orproof/driver.py)。新增[整数块前端](../../orproof/integer.py)、[求解适配器](../../orproof/solver.py)和[证明生成](../../orproof/transfer.py)，共保护 1121 个文件。Python 核验器、Lean 库和冻结检查规则不变。求解器返回的数值在 Lean 中重新核验。[迁移测试](../../tests/test_p7_relocation.py)逐项比对五个文件，恢复上一版清单并拒绝旧标识。
+
+```sh
+export ORPROOF_BASELINE=dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_integer tests.test_p7_relocation tests.test_preflight
+```

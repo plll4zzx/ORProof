@@ -8,6 +8,8 @@
 
 To inspect a program, run `python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json` from the checkout. Replace `check` with `run` to execute it or `prove` to verify the fixed instance with Lean. All three commands print the same revision ID. Only the proof establishes the optimum of 12.
 
+For a coupled integer model, use `coupled.orp` in place of `dynamic.orp` above. Install the [backend dependency](../../requirements-backend.txt) and set up Lean before running or proving this example. The optimizer proposes a point. Lean checks the child optimum, the projection from the original model and the recovery map. See the [second example](../../examples/p7/audit/offset.orp) for a change of objective direction.
+
 ## 1. Get a first result
 
 Extract the entire source archive or clone the repository. Open a terminal in the folder containing `README.md`, `frontends` and `examples`. Use Python 3.11. The finite experiment requires no third-party packages.
