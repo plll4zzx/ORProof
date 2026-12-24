@@ -2021,3 +2021,13 @@ export ORPROOF_BASELINE=ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fc
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_backend_gate tests.test_p7_relocation tests.test_p7_research_host tests.test_p7_m3_review
 ```
+
+## 173. 研究与基础设施职责分工
+
+[上版清单](../../tests/p7/p7-m414.lock.json)保留标识 `ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee`。在 1113 个受保护文件中，仅 [AGENTS.md](../../AGENTS.md) 的摘要改变。没有改动核验器、删减保护项或更改冻结检查规则。[迁移测试](../../tests/test_p7_relocation.py)逐项恢复旧清单，拒绝旧标识重放。历史实验仍归属原版本。
+
+```sh
+export ORPROOF_BASELINE=9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_relocation tests.test_preflight
+```

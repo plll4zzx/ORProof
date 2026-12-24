@@ -10,6 +10,18 @@ from tests.p7.unweighted import PIN, ROOT
 
 
 class DocumentationMigration(TestCase):
+    def test_principles_migration_changes_only_handoff(self):
+        current = json.loads((ROOT/freeze.LOCK).read_bytes())
+        saved = json.loads((ROOT/"tests/p7/p7-m414.lock.json").read_bytes())
+        previous = moved.m414_inventory(current["files"])
+        self.assertEqual(freeze._stamp(previous),moved.M414_PIN)
+        self.assertEqual(saved,dict(current,id=moved.M414_PIN,files=previous))
+        self.assertEqual([k for k in previous if previous[k]!=current["files"][k]],["AGENTS.md"])
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.M414_PIN)
+        with self.assertRaises(Mismatch):
+            moved.m414_inventory(previous)
+
     def test_domain_migration_requires_exact_handoff_sources(self):
         lock = json.loads((ROOT / freeze.LOCK).read_bytes())
         host = moved.m3_host_inventory(lock["files"])

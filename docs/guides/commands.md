@@ -30,7 +30,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee
+python -B -m checks.freeze --expect 9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -1050,7 +1050,7 @@ python -B -m unittest tests.test_branch_bound
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
+$core = "9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json
