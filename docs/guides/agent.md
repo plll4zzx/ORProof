@@ -865,3 +865,40 @@ python -B -m tests.p7.m415_audit --output "$work/trace" \
 ```
 
 若返回 2，先看 `trace.issue` 或未通过的对照。对照 `sites.json` 找出源行和义务，`calls.json` 只含已经与预期相符的前缀。修订后在新目录重跑。只有解释器重放和预期一致后才比较原生路径。Lean 对 `execution.lean` 的结论限于给定前缀的返回值。退出码 0 也保留 `agent=not_run` 和 `acceptance=open`。
+
+### 17.18 复测过程调用和解恢复
+
+先按上一节准备环境。下面的 [ORProof 程序](../../examples/p7/audit/procedure.orp)用带契约的过程返回动作。第 15 行的短路条件使越界读取不可达。把等号改成小于号后，首个非空前缀应在同一行报告 `E_INDEX`。
+
+```bash
+mkdir -p .tools
+work=$(mktemp -d .tools/m415.XXXXXXXX)
+python -B -m tests.p7.m415_audit --output "$work/calls" \
+  --source examples/p7/audit/procedure.orp --fixture examples/p7/audit/memory.json
+python -B -m unittest tests.test_p7_m415 tests.test_p7_m415_package
+```
+
+**提交数学定义和证明。** 使用本机审阅过的 Lean 源码。入口沿用 `formal.vector` 的本地库信任假设。Lean 构建可执行代码，摘要只绑定内容，不提供隔离。不要把未经审阅的外部源码直接交给该入口。
+
+1. 任务方给出 [原题](../../examples/p7/audit/residual.json)和[目标谓词](../../library/p7/ResidualGoal.lean) `requirement : ORProof.Semantics.Task → Prop`。
+2. 提交者按依赖顺序提供[定义及辅助引理](../../library/p7/Residual.lean)和[任务证明](../../library/p7/ResidualLemma.lean)。独立引理的出口为 `theorem extensionProof : requirement target`。入口从原题生成 `target`。
+3. 需要原题最优解时，提供[恢复构造](../../library/p7/ResidualProof.lean) `solution : Solution (normalized target)`，同时指定待核对的原题解和目标值。可省略独立引理及其接口，参见[最大化实例](../../library/p7/ComplementProof.lean)。
+4. 先生成 `scope.json` 和 `Replay.lean`，核对原题、目标、依赖次序、源码及生成的声明，再用同一摘要复核。每次输出到新目录。
+
+```bash
+set -- --task examples/p7/audit/residual.json \
+  --interface library/p7/ResidualGoal.lean \
+  --library library/p7/Residual.lean library/p7/ResidualProof.lean library/p7/ResidualLemma.lean \
+  --point 3 6 --cost 12
+pin=$(python -B -m tests.p7.m415_package "$@" --output "$work/review")
+cat "$work/review/scope.json" "$work/review/Replay.lean"
+```
+
+审阅完毕后，在同一终端执行以下命令。
+
+```bash
+python -B -m tests.p7.m415_package "$@" --pin "$pin" --output "$work/result"
+cat "$work/result/report.json"
+```
+
+只验证引理时，去掉 `ResidualProof.lean`、`--point 3 6` 和 `--cost 12`，重新生成摘要。在报告中核对 `scope.declarations` 和 `axioms`。只有 `extensionProof` 和对应宿主声明时，不产生最优性结论。证明失败时，用 `lean.log` 中的行号查询 `source_lines` 对应的库文件和源行。更改任务、依赖或提交内容后，重新审阅并核验。
