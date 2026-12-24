@@ -925,3 +925,34 @@ python -B -m unittest tests.test_p7_m415_bridge
 - `trace_checked` 只覆盖反馈输入的给定前缀。这里的原生会话与上面的栈机证明分别记录。
 
 在第一条核验命令中加上 `--depth 2` 并换用新目录，预期返回 2。查看 `issue.diagnostic` 中的 `E_BUDGET` 及递归调用位置。若出现 `E_RANK`，检查递减量和更新式。若子问题出现 `E_PRE`，先核对区间下界是否大于上界。修订后在新目录重新核验。
+
+### 17.20 统一检查、执行和证明
+
+从仓库根目录运行。使用[当前清单](../legacy/README.md#174-公共语言入口)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+
+```sh
+work=$(mktemp -d)
+d=examples/p7/audit
+for action in check run prove
+do
+  python -B -m orproof "$action" --program "$d/dynamic.orp" --task "$d/residual.json" --output "$work/$action"
+done
+python -B -m orproof prove --program "$d/dynamic.orp" --task "$d/residual.json" --replay "$work/prove" --output "$work/replay"
+python -B -m orproof lemmas --program "$d/dynamic.orp" --output "$work/math"
+```
+
+三个动作共享 `ir.json` 的修订标识。检查成功返回 `lowered`。执行返回 `executed`，得到 x 为 3、y 为 6。默认枚举预算为 1，退出检查仍为 `unknown`。证明返回 `instance_checked` 后，才有 Lean 核验的原题最优值 12。单独检查引理不会生成原题结论。
+
+- 修改源码后用 `--previous "$work/check"` 查看 `report.json` 中的 `parent` 和 `changed`。这个比较不授予证明复用。用 `--replay` 时保持输入、动作和选项一致。入口重新生成并比对回执及相应产物，不执行旧目录里的 Lean 文件。
+- 直接执行保留调用栈。用 `--fuel 4` 检查工作预算耗尽的位置。固定任务的执行或证明另加 `--compare-depth 8` 时才生成展开对照 `after.json`。超出深度返回 `E_BUDGET`，度量未递减返回 `E_RANK`。
+- 常规程序接受文本或 v1 结构化 JSON。以下向量程序使用已有的受审引理库。只传入已经审查过的本地 Lean 文件。带导入关系的任务清单继续用 `python -B -m orproof task compile examples/tasks/pack-95.json`，保留原有清单格式。
+
+```sh
+printf '%s\n' '{"n":3}' > "$work/n.json"
+python -B -m orproof prove --program examples/program/initialize.orp \
+  --problem examples/initialize.json --contract examples/contracts/family_optimal.json \
+  --analysis examples/analysis/initialize.json --data "$work/n.json" \
+  --reviewed-lemma library/Initialize.lean --output "$work/family"
+```
+
+这里的 `family_checked` 对应已有向量程序族定理。带扩展声明和动态求解的实例证明仍限于给定模型。

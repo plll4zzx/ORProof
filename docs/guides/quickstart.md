@@ -6,6 +6,8 @@
 
 [Home](../../README.md) · [中文指南](compose.md) · [Program sources](../../examples/p7/assembly)
 
+To inspect a program, run `python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json` from the checkout. Replace `check` with `run` to execute it or `prove` to verify the fixed instance with Lean. All three commands print the same revision ID. Only the proof establishes the optimum of 12.
+
 ## 1. Get a first result
 
 Extract the entire source archive or clone the repository. Open a terminal in the folder containing `README.md`, `frontends` and `examples`. Use Python 3.11. The finite experiment requires no third-party packages.

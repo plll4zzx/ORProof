@@ -2031,3 +2031,13 @@ export ORPROOF_BASELINE=9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2b
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_relocation tests.test_preflight
 ```
+
+## 174. 公共语言入口
+
+[上版清单](../../tests/p7/p7-m415.lock.json)的标识为 `9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7`。原有 1113 个文件逐项未变。将扩展语法、执行调度和可选展开移至 [orproof](../../orproof/driver.py)，连同包和命令入口共增加 5 个受保护文件。现有 Python 核验器、Lean 库和冻结规则保持原样。[迁移测试](../../tests/test_p7_relocation.py)核对这五个摘要、恢复上一版清单并拒绝错误版本。历史结果仍归原版。
+
+```sh
+export ORPROOF_BASELINE=7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078
+python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_unified tests.test_p7_relocation tests.test_preflight
+```
