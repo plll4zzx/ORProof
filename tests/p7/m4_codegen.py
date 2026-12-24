@@ -6,12 +6,12 @@ def machine(program):
     proc, = program.procedures
     slots = {k:f"v{i}" for i,(k,kind,_) in enumerate(proc.layout)}
     inputs = {k:k for k in ("n","loaded","hits","gaps","costs")}
-    heads = [b.path for b in proc.blocks if b.op == "while"]
-    check(heads and not any(x.startswith(y+"/") for x in heads for y in heads if x != y),
-          "expected sequential loops")
+    heads = {i:f"rank{i}" for i,b in enumerate(proc.blocks) if b.op == "while"}
+    check(heads, "expected a loop")
+    args = [*heads.values(), *slots.values()]
     code = ["def drive (n loaded : Int) (hits gaps costs : List Int) : Nat → Nat → "
-            + "Int → "*(1+len(slots)) + "Option Int", "  | 0, _, " + "_, "*(len(slots)) + "_ => none",
-            "  | fuel+1, pc, prev, " + ", ".join(slots.values()) + " => match pc with"]
+            + "Int → "*len(args) + "Option Int", "  | 0, _, " + ", ".join("_" for _ in args) + " => none",
+            "  | fuel+1, pc, " + ", ".join(args) + " => match pc with"]
     for pc, b in enumerate(proc.blocks):
         checks = []
         env = {**inputs, **slots}
@@ -31,9 +31,10 @@ def machine(program):
             x, y = map(expr, t.args)
             return f"({x} {sign} {y})"
 
-        def go(target, prev="prev", writes=None):
+        def go(target, rank=None, writes=None):
+            ranks = " ".join(rank if i == pc and rank else v for i,v in heads.items())
             values = " ".join((writes or {}).get(k,v) for k,v in slots.items())
-            return f"drive n loaded hits gaps costs fuel {target} {prev} {values}"
+            return f"drive n loaded hits gaps costs fuel {target} {ranks} {values}"
 
         if b.op == "state":
             slot, t, size = b.args
@@ -43,12 +44,13 @@ def machine(program):
             check(all(i is None for _,i,_ in b.args), "scalar update")
             body = go(b.next, writes={k:expr(t) for k,_,t in b.args})
         elif b.op in ("if", "while"):
-            rank = "prev"
+            rank = None
             if b.op == "while":
+                prev = heads[pc]
                 rank = expr(b.args[2])
                 checks.extend(expr(t) for t in b.args[1])
-                checks.append(f"0 ≤ {rank} ∧ (prev < 0 ∨ {rank} < prev)")
-            otherwise = go(b.alternate, "(-1)" if b.op == "while" else "prev")
+                checks.append(f"0 ≤ {rank} ∧ ({prev} < 0 ∨ {rank} < {prev})")
+            otherwise = go(b.alternate, "(-1)" if b.op == "while" else None)
             body = f"if {expr(b.args[0])} then {go(b.next, rank)} else {otherwise}"
         elif b.op == "return":
             body = "some "+expr(b.args[0][1])
@@ -70,7 +72,8 @@ def execution(program, calls):
         fuel = len(call["record"]["trace"])
         name = f"transition{i}"
         names.append(name)
-        lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry} (-1)"
+        lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry}"
+                     + " (-1)"*sum(b.op == "while" for b in proc.blocks)
                      + " 0"*len(proc.layout)+f" = some {call['move']} := by decide +kernel")
     lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
     return "\n".join(lines)+"\n", names

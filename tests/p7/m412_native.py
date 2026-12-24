@@ -20,13 +20,20 @@ def emit(program):
     """Compile only typed operations. No names, source text or strings enter C."""
     proc, = program.procedures
     slots = {name:f"s[{j+2}]" for j,(name,_,_) in enumerate(proc.layout)}
-    check(sum(b.op == "while" for b in proc.blocks) == 1, "expected one feedback loop")
+    heads = [i for i,b in enumerate(proc.blocks) if b.op == "while"]
+    check(heads, "expected feedback loop")
     lines = ["""typedef long long I;
 I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
-  I rank = -1;
-  while (s[1] < 1000000) {
+"""]
+    ranks = {pc:f"s[{2+len(slots)+i}]" for i,pc in enumerate(heads)}
+    # Carry active ranks over yields. A new frame extends n by exactly width.
+    for pc,slot in ranks.items():
+        term = proc.blocks[pc].args[2]
+        if term.op == "-" and term.args[0].op == "global" and term.args[0].value == "n":
+            lines.append(f"if ({slot}>=0 && __builtin_add_overflow({slot},width,&{slot})) return -3;")
+    lines.append("""  while (s[1] < 1000000) {
     ++s[1];
-    switch (s[0]) {"""]
+    switch (s[0]) {""")
     for pc,b in enumerate(proc.blocks):
         lines.append(f"case {pc}: {{")
         def temp():
@@ -72,11 +79,18 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
         elif b.op in ("while","if"):
             test = b.args[0]
             if b.op == "while":
-                check(test.op == "<" and test.args[1].value == "n", "expected input cursor")
+                check(test.op == "<", "expected increasing cursor")
                 for inv in b.args[1]:
                     lines.append(f"if (!{expression(inv,True)}) return -4;")
-                val = expression(b.args[2],True)
-                lines.append(f"if ({val}<0 || (rank>=0 && rank<={val})) return -5; rank={val};")
+                term = b.args[2]
+                if term.op == "-" and term.args[0].op == "global" and term.args[0].value == "n":
+                    rhs = expression(term.args[1])
+                    val = temp()
+                    lines.append(f"I {val}; if (__builtin_sub_overflow(n,{rhs},&{val})) return -3;")
+                else:
+                    val = expression(term)
+                rank = ranks[pc]
+                lines.append(f"if ({val}<0 || ({rank}>=0 && {rank}<={val})) return -5;")
             end = test.op == "==" and any(t.op == "global" and t.value == "n" for t in test.args)
             guard = expression(test, end or b.op == "while")
             other = number(b.alternate)
@@ -89,6 +103,8 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                 result = expression(ret.args[0][1])
                 lines.append(f"s[0]={other}; ++s[1]; return {result}; }} s[0]={other};")
             else:
+                if b.op == "while":
+                    lines.append(f"{rank}={guard} ? {val} : -1;")
                 lines.append(f"s[0]={guard} ? {target} : {other};")
         elif b.op == "return":
             lines.append(f"s[0]=-1; return {expression(b.args[0][1])};")
@@ -124,7 +140,9 @@ class Session:
         check(type(width) is int and 1 <= width <= 64, "feedback width")
         self.native, self.width, self.frames = native, width, -1
         proc, = native.policy[0].procedures
-        self.state = (c_longlong*(2+len(proc.layout)))(proc.entry)
+        ranks = [-1 for b in proc.blocks if b.op == "while"]
+        initial = [proc.entry,0]+[0]*len(proc.layout)+ranks
+        self.state = (c_longlong*len(initial))(*initial)
         self.closed = False
 
     def send(self, frame):

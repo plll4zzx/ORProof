@@ -41,7 +41,7 @@ def audit(out, code, names):
     return dict(status=status,proof=kernel.digest(source),axioms=axioms,names=names)
 
 
-def sparse(p, proposal, cert, out):
+def sparse(p, proposal, cert, out, *, witness=None):
     code, names, facts = sf.emit(p, proposal)
     libs = [(sf.box.ROOT/f"library/p7/{k}.lean").read_text(encoding="utf8")
             for k in (*sf.box.LIBS, "SparseFixed")]
@@ -67,8 +67,25 @@ theorem lowerOriginal (x : Point) (hx : allowed original x) :
       (Int.mul_le_mul_of_nonneg_left (Int.le_of_lt (Int.lt_of_not_ge c)) hs)
 """)
     names += ["fixedLower","lowerOriginal"]
+    extra = {}
+    if witness is not None:
+        value = witness["value"]
+        extra["initial"] = facts["scaled_value"]
+        facts["scaled_value"] = value
+        code.append(f"""def improved : List Nat := {witness['point'][1:]}
+theorem improvedAllowed : allowed original (vec 1 improved) :=
+  (originalRows improved).mp (by decide +kernel)
+theorem improvedCost :
+    original.cost.1 * numerator (vec 1 improved) original.cost.2 =
+    denom original.cost.2 * ({value} : Int) := by
+  rw [originalCostAt]
+  exact congrArg (fun x : Int => denom original.cost.2 * x)
+    (show ORProof.Semantics.cost fixed (pack improved) = ({value} : Int) by decide +kernel)
+theorem improvedInterval :
+    ({z} : Int) ≤ {value} ∧ ({value} : Int) ≤ {extra['initial']} := by decide +kernel""")
+        names.extend(["improvedAllowed","improvedCost","improvedInterval"])
     return dict(audit(out,code,names),source=facts["source"],scale=p.cost[0],
-                lower=z,upper=facts["scaled_value"],scope="all_original_feasible")
+                lower=z,upper=facts["scaled_value"],scope="all_original_feasible",**extra)
 
 
 def split_prices(model, cap, limit=12):

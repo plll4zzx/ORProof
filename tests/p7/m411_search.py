@@ -13,6 +13,8 @@ def test(k, lean):
 
 def render(tree, lean=False):
     h, g = ("h", "g") if lean else ("hits[i]", "gaps[i]")
+    if tree == "positive" and lean:
+        return "(if h = 0 then 0 else 1)"
     if isinstance(tree, int):
         check(0 <= tree < 4, "unknown term")
         return (h, g, f"({h} + {g})", f"(2 * {g})")[tree]
@@ -99,6 +101,8 @@ def learn(tree):
     h, g = z3.Ints("h g")
 
     def score(t):
+        if t == "positive":
+            return z3.If(h == 0, 0, 1)
         if isinstance(t, int):
             return (h,g,h+g,2*g)[t]
         k, left, right = t

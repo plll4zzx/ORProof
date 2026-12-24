@@ -111,7 +111,7 @@ def discovery(out, seed):
                                                    for row in results.values() for k in arms))
 
 
-def real(out, batch, pilot):
+def real(out, batch, pilot, *, improve=None, splits=12):
     cases, excluded = sf.batch(batch)
     proposals = load(miplib.DATA/"implied-box.json")
     check(cases.keys()==proposals.keys(),"sparse scope changed")
@@ -124,9 +124,12 @@ def real(out, batch, pilot):
         try:
             if key in cases:
                 p,proposal = cases[key],proposals[key]
-                cert = bounds.dual(sf.reify(sf.compile_task(p,proposal)))
-                save(folder/"prices.json",cert)
-                row = bounds.sparse(p,proposal,cert,folder)
+                if improve is None:
+                    cert = bounds.dual(sf.reify(sf.compile_task(p,proposal)))
+                    save(folder/"prices.json",cert)
+                    row = bounds.sparse(p,proposal,cert,folder)
+                else:
+                    row = improve(p,proposal,folder)
             else:
                 row = bounds.incidence(raw,folder)
         except (ValueError,TimeoutExpired) as e:
@@ -143,7 +146,7 @@ def real(out, batch, pilot):
     save(folder/"native.json",run)
     runtime.reference(controller,run)
     last = run["history"][-1]
-    tree = bounds.split_prices(model,last["cost"])
+    tree = bounds.split_prices(model,last["cost"],limit=splits)
     save(folder/"tree.json",tree)
     pilot_result = bounds.binary(raw,last["point"],last["cost"],tree,folder)
     save(folder/"report.json",pilot_result)
