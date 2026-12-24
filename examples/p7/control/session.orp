@@ -1,0 +1,19 @@
+program v1
+algorithm Session() implements host
+  if n == 0
+    return move = 1
+  state i = 0
+  state column = 0
+  state best = 0
+  state selected = 0
+  while i < n invariant i <= n decreases n - i
+    if best < gaps[i]
+      update best = gaps[i], selected = column + 2
+    update i = i + 1, column = column + 1
+    if column == loaded
+      if selected == 0
+        return move = 0
+      if i == n
+        return move = selected
+      update column = 0, best = 0, selected = 0
+  return move = 0
