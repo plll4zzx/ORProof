@@ -634,3 +634,41 @@ python -B -m tests.p7.m4_review --plan "$pin" --output "$work/current"
 `plan.json` 记录源码、文档、九层主责、全部安全项和各组预登记。依次检查 `scale/first/report.json`、`domains/comparison/report.json`、`domains/report.json`、`extensions/report.json` 以及 `scenarios.json`。顶层 `report.json` 绑定各组回执并列出未解项。定向场景没有覆盖的工作包不能据此判为失败或通过。两个实验采用同一输入时也要分别检查其量词、程序和定理。
 
 如已有同一版本的完整普通回归通过回执，追加 `--regression 文件 --digest 文件的SHA256` 交给原回归检查器。失败、缺失或旧版回执不能签收。退出码 2 表示存在阻断项。独立选题、接触史、跨环境重放、层级评分和安全签收均由独立复核另行提供，入口不自动授予通过。S17 保持暂停。
+
+### 17.10 用同一份原契约比较扫描和情景分离
+
+第 17.9 节的五个公开输入各有一个情景。直接运行分离循环时，首次加入情景即加载全部约束。为了观察多次选择，再将同一模型逐行分组，保持变量、方向、费用和比率不变。只适用于全部情景共用同一决策的合取语义。下列对照不适用于期望目标或观测后可改变的动作。
+
+在仓库根目录运行。每次建立新目录，不需要手写题目专用 Lean。最后一步对原始未拆分模型重新生成并核验命题。即使新分组上的证明通过，也须检查原模型的结果。
+
+```bash
+python -B - <<'PY'
+from pathlib import Path
+from tempfile import mkdtemp
+from formal import kernel
+from tests.p7 import m4_challenge as study, m4_transfer as public
+from tests.p7.m4_symbolic import parse, encode, render
+
+out = Path(mkdtemp(dir=".tools", prefix="public-cross-"))
+print(out, study.build())
+for key in public.CASES:
+    model, ratio = parse((public.PUBLIC / (key+".json")).read_bytes())
+    assert ratio == 1
+    rules = [r for s in model["scenarios"] for r in s["rows"]]
+    split = dict(model, scenarios=[dict(name=f"s{i}", rows=[r]) for i,r in enumerate(rules)])
+    candidate, factor = parse(encode(dict(model=split, ratio=1)))
+    for label, task in (("original", model), ("split", candidate)):
+        result = study.trial(task, factor, "refine", out/f"{key}-{label}")
+        study.save(out/f"{key}-{label}-report.json", result)
+        print(key, label, result["status"], [s.get("cost") for s in result["history"]])
+        if result["status"] != "accepted":
+            continue
+        source, names = render(model, ratio, result["history"][-1:])
+        status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
+        (out/f"{key}-{label}-host.lean").write_text(source, encoding="utf8")
+        (out/f"{key}-{label}-host.log").write_text(log, encoding="utf8")
+        print(key, label, "host", status)
+PY
+```
+
+核对每次加入的情景和 `cut`、`progress` 声明。中间点的费用可能更低，但若违反尚未加入的约束，就不能作为原问题可行上界。最后重验只覆盖该点与原保证，未证明任意数据转换或整个提议过程的实现对应。
