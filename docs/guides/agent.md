@@ -247,7 +247,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078
+base=dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"

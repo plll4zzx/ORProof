@@ -10,6 +10,21 @@ from tests.p7.unweighted import PIN, ROOT
 
 
 class DocumentationMigration(TestCase):
+    def test_integer_frontend_only(self):
+        lock = json.loads((ROOT/freeze.LOCK).read_bytes())
+        old = json.loads((ROOT/"tests/p7/p7-u123.lock.json").read_bytes())
+        self.assertEqual(lock["id"],PIN)
+        self.assertEqual(old["id"],moved.U123_PIN)
+        self.assertEqual(freeze._stamp(old["files"]),moved.U123_PIN)
+        self.assertEqual(old["files"],moved.u123_inventory(lock["files"]))
+        self.assertEqual(set(moved.INTEGER_FRONTEND),
+                         {"orproof/"+n+".py" for n in ("__main__","driver","solver","integer","transfer")})
+        with self.assertRaises(ValueError):
+            freeze.verify(expect=moved.U123_PIN)
+        for file in moved.INTEGER_FRONTEND:
+            with self.assertRaises(Mismatch):
+                moved.u123_inventory(dict(lock["files"],**{file:"0"*64}))
+
     def test_public_entry_additions_leave_all_old_sources_intact(self):
         lock = json.loads((ROOT/freeze.LOCK).read_bytes())
         old = json.loads((ROOT/"tests/p7/p7-m415.lock.json").read_bytes())
@@ -17,7 +32,7 @@ class DocumentationMigration(TestCase):
         self.assertEqual(old["id"],moved.M415_PIN)
         self.assertEqual(freeze._stamp(old["files"]),moved.M415_PIN)
         self.assertEqual(old["files"],moved.m415_inventory(lock["files"]))
-        self.assertEqual(set(lock["files"])-set(old["files"]),set(moved.PUBLIC_ENTRY))
+        self.assertEqual(set(moved.u123_inventory(lock["files"]))-set(old["files"]),set(moved.PUBLIC_ENTRY))
         with self.assertRaises(ValueError):
             freeze.verify(expect=moved.M415_PIN)
         for file in moved.PUBLIC_ENTRY:
@@ -27,10 +42,11 @@ class DocumentationMigration(TestCase):
     def test_principles_migration_changes_only_handoff(self):
         current = json.loads((ROOT/freeze.LOCK).read_bytes())
         saved = json.loads((ROOT/"tests/p7/p7-m414.lock.json").read_bytes())
+        public = moved.u123_inventory(current["files"])
         previous = moved.m414_inventory(current["files"])
         self.assertEqual(freeze._stamp(previous),moved.M414_PIN)
         self.assertEqual(saved,dict(current,id=moved.M414_PIN,files=previous))
-        self.assertEqual([k for k in previous if previous[k]!=current["files"][k]],["AGENTS.md"])
+        self.assertEqual([k for k in previous if previous[k]!=public[k]],["AGENTS.md"])
         with self.assertRaises(ValueError):
             freeze.verify(expect=moved.M414_PIN)
         with self.assertRaises(Mismatch):

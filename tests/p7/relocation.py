@@ -6,7 +6,7 @@ uses these pairs. A third revision must never inherit either identity.
 from tests.p7.evidence import compare, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078"
+CURRENT = "dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a"
 M414_PIN = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
 M3_HOST_PIN = "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
 M3_TRANSFER_PIN = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
@@ -240,7 +240,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "c7f93ae66b551d965bcfbf5350c43f5db3171065bcfbbe0df2a49ee6d5ce39cb"
+    "ca805db47942a56a60eaa98b745723757062858fe0ae780cfab243d3bc74cd81"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3326,8 +3326,26 @@ PUBLIC_ENTRY = {
     "orproof/language.py": "c2af2a225a181c64bdc4f1347f06b1eb5c806098f9a90e6cbc12db3b401aae2a"
 }
 
-def m415_inventory(files):
+U123_PIN = "7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078"
+INTEGER_FRONTEND = {
+    "orproof/__main__.py": "7f5887d4aa1cc364f909af6722e8e32e17393fd07e8f9ce1049a510125f57812",
+    "orproof/driver.py": "70095717684df822b88293ccbbb3d2aa98cc650edf6c0e92c39954cfb79588c3",
+    "orproof/integer.py": "8307b8bca0fe858a08e8062f30d14f2da7e8d35edbe1e6714ff5f699fe5a80e2",
+    "orproof/solver.py": "d21e5d4dcd8fd4fa327bf0d78d22fec99159afc81c1033e643e7ba702a6be0a5",
+    "orproof/transfer.py": "eae21b587b4f7ba7bfaa72af997c5d56b8f23ca93422158964965a32dd3ee4b6"
+}
+
+def u123_inventory(files):
     previous = dict(files)
+    for name,digest in INTEGER_FRONTEND.items():
+        require(previous.pop(name,None)==digest,"/integer/"+name,"changed integer frontend")
+        if name in PUBLIC_ENTRY:
+            previous[name] = PUBLIC_ENTRY[name]
+    return previous
+
+
+def m415_inventory(files):
+    previous = u123_inventory(files)
     for name, digest in PUBLIC_ENTRY.items():
         require(previous.pop(name,None)==digest,"/entry/"+name,"changed public entry")
     return previous

@@ -24,6 +24,8 @@ def main(argv=None):
     p.add_argument("--data",type=Path,help="one instance of a standard problem")
     p.add_argument("--reviewed-lemma",action="append",type=Path,default=[],
                    help="trusted local Lean library for a vector family proof")
+    p.add_argument("--solver",type=Path,help="trusted local executable accepting integer request JSON (default Z3)")
+    p.add_argument("--timeout-ms",type=int,default=10000,help="wall time per integer request including startup")
     p.add_argument("--fuel",type=int,default=100000)
     p.add_argument("--limit",type=int,default=1,help="enumeration limit for the interpreter's exit check")
     p.add_argument("--compare-depth",type=int,choices=range(1,33),metavar="1..32",
@@ -62,7 +64,7 @@ def main(argv=None):
         report = study(a.task.read_bytes() if a.task else None,a.program.read_bytes().decode("utf8"),
                        out,a.compare_depth,action=a.action,standard=standard,fuel=a.fuel,limit=a.limit,
                        previous=a.previous,receipt=a.replay,reviewed=a.reviewed_lemma,
-                       structured=a.program.suffix==".json")
+                       structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms)
     except (OSError,ValueError,UnicodeError) as exc:
         print(json.dumps(dict(status="open",reason=str(exc))))
         return 2

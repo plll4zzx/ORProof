@@ -15,7 +15,8 @@ from core.wire import REPORT
 from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
-from .language import Profile
+from .integer import Profile, specialize
+from . import transfer
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -122,7 +123,7 @@ def obligations(profile, raw, ir, versions):
     indent = "  "*len(answer)
     value = versions["before"][1]["exit"].get("objective")
     check(type(value) is int,"expected integer objective")
-    theorem("original",f"Claim target recovered ({value} : Int)",f"""by
+    direct = f"""by
   refine ⟨show valid target = true by decide +kernel, by decide +kernel, ?_, ?_⟩
   · change inside target.variables recovered ∧ safe target recovered = true
     simp [target, recovered, inside, safe, accepts, dot]
@@ -134,7 +135,18 @@ def obligations(profile, raw, ir, versions):
 {indent}  | cons _ _ => simp [target,inside] at h
 {indent}  | nil =>
 {indent}    simp [target, inside, safe, accepts, dot, cost, better, recovered] at h ⊢
-{indent}    <;> omega""")
+{indent}    <;> omega"""
+    if profile.blocks:
+        child,args = transfer.obligations(profile,versions["before"][0],ir,semantics.read(raw),theorem,cases,indent)
+        direct = f"""by
+  refine ⟨show valid target = true by decide +kernel, by decide +kernel, ?_, ?_⟩
+  · rw [← recoveryPoint]
+    exact recoveryDomain {args} child{child}.1
+  intro tail h
+  change better target (cost target recovered) (cost target tail) = true
+  rw [← recoveryPoint, recoveryCost {args} child{child}.1]
+  exact transferBound tail h"""
+    theorem("original",f"Claim target recovered ({value} : Int)",direct)
     lines.extend(f"run_cmd ORProof.audit `{n}" for n in names)
     return host.attach("\n".join(lines)+"\n",names)
 
@@ -158,6 +170,8 @@ def revision(spec,profile,spans,task,instance,program,source,model):
     body = dict(schema="orproof.ir.v1",source=kernel.digest(source),model=model,
                 syntax=spec,declarations=profile.declarations,solves=profile.solves,
                 typed=typed,locations={k:list(v) for k,v in spans.items()})
+    if profile.blocks:
+        body.update(integer=profile.blocks,recovery=profile.mapping)
     return dict(body,id=identity("orproof.ir.v1",body))
 
 
@@ -188,14 +202,18 @@ def compare_receipt(folder,out,report):
     """Compare independently rebuilt artifacts. Never run a module from the prior directory."""
     saved = load(folder/"report.json")
     check(identity(SCHEMA,saved)==identity(SCHEMA,report),"report mismatch")
-    for name in ("ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
+    if report.get("children"):
+        for i in range(len(report["children"])):
+            name = f"Child{i}.lean"
+            check((folder/name).read_bytes()==(out/name).read_bytes(),name+" mismatch")
+    for name in ("requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
         path = out/name
         if path.exists():
             check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
 
 
 def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
-          previous=None,receipt=None,reviewed=(),structured=False):
+          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
     out.mkdir(parents=True)
     report = dict(inventory=inventory(),source=kernel.digest(source),
@@ -212,6 +230,10 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         else:
             profile = Profile(source)
             spec,spans = profile.compile()
+        if profile.blocks:
+            check(raw is not None and depth is None,"integer blocks require direct fixed-task execution")
+            check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
+            report.update(children=profile.transcript,timeout_ms=timeout_ms)
         save(out/"program.json",spec)
         report.update(declarations=profile.declarations,solves=profile.solves,lowered=identity(SCHEMA,spec))
         versions,ir,task,instance,program,model = {},None,None,None,None,None
@@ -239,12 +261,16 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if previous:
             stage = "revision"
             old = load(previous/"ir.json")
-            check(type(old) is dict and set(old)==set(unit) and old.get("schema")==unit["schema"],
+            base = set(unit)-{"integer","recovery"}
+            check(type(old) is dict and set(old) in (base,base|{"integer","recovery"})
+                  and old.get("schema")==unit["schema"],
                   "expected previous ORProof IR")
             prior = old.pop("id")
             check(prior==identity("orproof.ir.v1",old),"invalid previous IR")
             report["parent"] = prior
-            report["changed"] = sorted(k for k,v in old.items() if identity(k,unit[k])!=identity(k,v))
+            keys = set(unit)-{"id"}
+            report["changed"] = sorted((keys ^ set(old)) | {
+                k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
         if receipt:
             stage = "replay"
             saved = load(receipt/"report.json")
@@ -266,6 +292,14 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             else:
                 report["issue"] = dict(stage=stage,reason=proof["status"])
         else:
+            if profile.blocks:
+                stage = "solver"
+                try:
+                    filled = specialize(profile,spec,task,instance,report,out,solver,timeout_ms,transfer.audit)
+                finally:
+                    save(out/"requests.json",profile.transcript)
+                save(out/"specialized.json",filled)
+                program = lower(task.contract.problem,filled)
             if program is not None:
                 check(instance is not None,"run requires a data instance")
                 for tag in (("before","after") if depth is not None else ("before",)):
@@ -301,6 +335,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                     for row in re.findall(r"Replay.lean:(\d+):",log):
                         text = code.splitlines()[:int(row)]
                         decl = next((t for t in reversed(text) if t.startswith("theorem ")), "")
+                        if profile.blocks and decl:
+                            report["issue"].update(obligation=decl.split()[1],
+                                                   source=dict(line=profile.blocks[-1]["line"],column=1))
                         match = re.match(r"theorem lemma(\d+) ",decl)
                         if match:
                             d = profile.declarations[int(match[1])]
@@ -310,17 +347,30 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             stage = "replay"
             compare_receipt(receipt,out,report)
     except (OSError,subprocess.SubprocessError) as error:
-        kind = "budget" if isinstance(error,subprocess.TimeoutExpired) else "tool_or_environment"
+        kind = "budget" if isinstance(error,(TimeoutError,subprocess.TimeoutExpired)) else "tool_or_environment"
         report["issue"] = dict(stage=stage,reason=str(error),classification=kind)
     except Diagnostic as e:
         report["issue"] = dict(stage=stage,diagnostic=e.record(),source=issue_location(e.path,spans))
+        if e.code=="E_FUEL":
+            report["issue"]["classification"] = "budget"
     except Unsupported as e:
         report["issue"] = dict(stage=stage,reason=str(e),source=issue_location(e.path,spans))
     except (ValueError,RecursionError,KeyError) as e:
         report["issue"] = dict(stage=stage,reason=str(e))
+    if "issue" in report and stage=="solver" and report.get("children"):
+        child = report["children"][-1]
+        issue = report["issue"]
+        if "diagnostic" not in issue:
+            issue.setdefault("source",dict(line=child["line"],column=1))
+        if "audit" in child:
+            category = "child_status" if child["audit"]=="accepted" else "child_proof"
+        else:
+            category = "solver_or_certificate"
+        issue.setdefault("classification",category)
     if "issue" in report:
         report.update(status="open",family="open")
         if stage=="replay":
+            report.pop("output",None)
             report.pop("point",None)
             report.pop("objective",None)
     check(inventory()==report["inventory"],"source drift")

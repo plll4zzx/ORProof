@@ -1,0 +1,11 @@
+program v1
+algorithm Translate() implements host
+  solve integer(a, b)
+    minimize(3, 3)
+    ge(1, 0, 0)
+    ge(0, 1, 0)
+    le(1, 1, 12)
+    ge(1, 1, 4)
+    offset(32)
+    project(12 - quantity, 0)
+  recover quantity = 12 - a - b

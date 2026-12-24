@@ -1,0 +1,13 @@
+program v1
+algorithm Allocate() implements host
+  state demand = 7
+  while demand < 9 invariant demand <= 9 decreases 9 - demand
+    update demand = demand + 1
+  solve integer(left, right)
+    minimize(2, 1)
+    ge(1, 0, 3)
+    ge(0, 1, 0)
+    le(1, 0, 31)
+    le(0, 1, 31)
+    ge(1, 1, demand)
+  recover x = left, y = right
