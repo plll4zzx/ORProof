@@ -1,4 +1,4 @@
-"""Experimental, untrusted native executor for scalar ORProof feedback loops."""
+"""Experimental, untrusted native executor for scalar and bounded-vector ORProof feedback loops."""
 from ctypes import CDLL, POINTER, c_longlong
 from pathlib import Path
 import subprocess
@@ -6,6 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
+from core.math import Vector
 from formal import kernel
 from tests.p7 import m411 as lab
 from tests.p7.research_matrix import check
@@ -16,9 +17,37 @@ def number(x):
     return x
 
 
+class Unsupported(ValueError):
+    def __init__(self, path, message):
+        super().__init__(message)
+        self.path = path
+
+
+def storage(proc):
+    """Reserve private state for each local vector after the scalar and rank slots."""
+    offset = 2+len(proc.layout)+sum(b.op=="while" for b in proc.blocks)
+    vectors = {}
+    for key,kind,_ in proc.layout:
+        if isinstance(kind,Vector):
+            check(kind.element in ("Int","Nat"),"integer vector elements only")
+            extent = kind.size
+            if extent == "loaded":
+                vectors[key] = offset,"width"
+                offset += 64
+            else:
+                if type(extent) is not int or not 0<=extent<=64:
+                    path = next((b.path for b in proc.blocks
+                                 if b.op in ("let","state") and b.args[0]==key),"")
+                    raise Unsupported(path,"vector extent must be loaded or 0..64")
+                vectors[key] = offset,str(extent)
+                offset += extent
+    return vectors,offset
+
+
 def emit(program):
     """Compile only typed operations. No names, source text or strings enter C."""
     proc, = program.procedures
+    vectors,_ = storage(proc)
     slots = {name:f"s[{j+2}]" for j,(name,_,_) in enumerate(proc.layout)}
     heads = [i for i,b in enumerate(proc.blocks) if b.op == "while"]
     check(heads, "expected feedback loop")
@@ -39,6 +68,12 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
         def temp():
             return f"v{len(lines)}"
 
+        def address(key,index):
+            start,length = vectors[key]
+            addr = temp()
+            lines.append(f"I {addr} = {index}; if ({addr}<0 || {addr}>={length}) return -2;")
+            return start,addr
+
         def expression(t, end=False):
             if t.op == "literal":
                 return f"({number(t.value)}LL)"
@@ -47,14 +82,21 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
                     return "width"
                 if t.value == "n" and end:
                     return "n"
+                check(t.value not in vectors,"vector requires an index")
                 check(t.value in slots, "unsupported feedback dependency")
                 return slots[t.value]
             if t.op == "at":
                 a,i = t.args
-                check(a.op == "global" and a.value in ("hits","gaps","costs"), "unknown vector")
+                check(a.op=="global","unknown vector")
                 index = expression(i)
+                if a.value in vectors:
+                    start,addr = address(a.value,index)
+                    return f"s[{start}+{addr}]"
+                check(a.value in ("hits","gaps","costs"),"unknown vector")
                 lines.append(f"if ({index} < n-width || {index} >= n || n == 0) return -2;")
                 return f"{a.value}[{index}-(n-width)]"
+            if t.op not in ("==","<","<=","+","-","*"):
+                raise Unsupported(b.path,"unsupported expression "+t.op)
             x,y = (expression(z,end) for z in t.args)
             if t.op in ("==","<","<="):
                 return f"({x} {t.op} {y})"
@@ -65,15 +107,37 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
             return v
 
         target = number(b.next)
-        if b.op in ("state","update"):
-            writes = [(b.args[0],None,b.args[1])] if b.op == "state" else b.args
-            pending = []
+        if b.op in ("let","state","update"):
+            writes = b.args if b.op=="update" else [(b.args[0],None,b.args[1])]
+            pending,indices = [],{}
             for k,idx,rhs in writes:
-                check(idx is None, "only scalar writes")
+                if k in vectors and idx is None:
+                    start,length = vectors[k]
+                    v = temp()
+                    if isinstance(rhs.kind,Vector):
+                        check(rhs.op=="global" and rhs.value in vectors,"expected local vector copy")
+                        src,extent = vectors[rhs.value]
+                        check(extent==length,"vector shape")
+                        lines.append(f"I {v}[64]; for(I j=0;j<{length};++j) {v}[j]=s[{src}+j];")
+                        value = f"{v}[j]"
+                    else:
+                        check(b.op!="update" and b.args[2] is not None,"expected fill")
+                        fill = expression(rhs)
+                        value = temp()
+                        lines.append(f"I {value}={fill};")
+                    pending.append(f"for(I j=0;j<{length};++j) s[{start}+j]={value};")
+                    continue
+                dest = slots[k]
+                if idx is not None:
+                    start,addr = address(k,expression(idx))
+                    for other in indices.setdefault(k,[]):
+                        lines.append(f"if ({addr}=={other}) return -8;")
+                    indices[k].append(addr)
+                    dest = f"s[{start}+{addr}]"
                 expr = expression(rhs)
                 v = temp()
                 lines.append(f"I {v} = {expr};")
-                pending.append(f"{slots[k]} = {v};")
+                pending.append(f"{dest} = {v};")
             lines.extend(pending)
             lines.append(f"s[0] = {target};")
         elif b.op in ("while","if"):
@@ -109,7 +173,7 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
         elif b.op == "return":
             lines.append(f"s[0]=-1; return {expression(b.args[0][1])};")
         else:
-            raise ValueError("unsupported native instruction")
+            raise Unsupported(b.path,"unsupported native instruction "+b.op)
         lines.append("break; }")
     return "\n".join(lines+["default: return -6; } } return -7; }\n"])
 
@@ -142,7 +206,8 @@ class Session:
         proc, = native.policy[0].procedures
         ranks = [-1 for b in proc.blocks if b.op == "while"]
         initial = [proc.entry,0]+[0]*len(proc.layout)+ranks
-        self.state = (c_longlong*len(initial))(*initial)
+        _,size = storage(proc)
+        self.state = (c_longlong*size)(*initial)
         self.closed = False
 
     def send(self, frame):

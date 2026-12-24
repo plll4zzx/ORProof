@@ -1,4 +1,5 @@
 """Emit concrete execution obligations from a restricted typed CFG, never source strings."""
+from core.math import Vector
 from tests.p7.research_matrix import check
 
 
@@ -9,8 +10,13 @@ def machine(program):
     heads = {i:f"rank{i}" for i,b in enumerate(proc.blocks) if b.op == "while"}
     check(heads, "expected a loop")
     args = [*heads.values(), *slots.values()]
+    types = ["Int"]*len(heads)
+    for _,kind,_ in proc.layout:
+        scalar = kind.element if isinstance(kind,Vector) else kind
+        check(scalar in ("Int","Nat"),"integer state required")
+        types.append("List Int" if isinstance(kind,Vector) else "Int")
     code = ["def drive (n loaded : Int) (hits gaps costs : List Int) : Nat → Nat → "
-            + "Int → "*len(args) + "Option Int", "  | 0, _, " + ", ".join("_" for _ in args) + " => none",
+            + "".join(t+" → " for t in types) + "Option Int", "  | 0, _, " + ", ".join("_" for _ in args) + " => none",
             "  | fuel+1, pc, " + ", ".join(args) + " => match pc with"]
     for pc, b in enumerate(proc.blocks):
         checks = []
@@ -36,13 +42,29 @@ def machine(program):
             values = " ".join((writes or {}).get(k,v) for k,v in slots.items())
             return f"drive n loaded hits gaps costs fuel {target} {ranks} {values}"
 
-        if b.op == "state":
+        if b.op in ("let","state"):
             slot, t, size = b.args
-            check(size is None, "scalar locals")
-            body = go(b.next, writes={slot:expr(t)})
+            value = expr(t)
+            if size is not None:
+                extent = expr(size)
+                checks.append(f"0 ≤ {extent}")
+                value = f"(List.replicate {extent}.toNat {value})"
+            body = go(b.next, writes={slot:value})
         elif b.op == "update":
-            check(all(i is None for _,i,_ in b.args), "scalar update")
-            body = go(b.next, writes={k:expr(t) for k,_,t in b.args})
+            # Read every address and RHS in the old environment, then commit.
+            writes,indices = {},{}
+            for slot,index,t in b.args:
+                value = expr(t)
+                if index is not None:
+                    i = expr(index)
+                    checks.append(f"0 ≤ {i} ∧ {i} < Int.ofNat {slots[slot]}.length")
+                    for previous in indices.setdefault(slot,[]):
+                        checks.append(f"{previous} ≠ {i}")
+                    indices[slot].append(i)
+                    base = writes.get(slot,slots[slot])
+                    value = f"({base}.set {i}.toNat {value})"
+                writes[slot] = value
+            body = go(b.next,writes=writes)
         elif b.op in ("if", "while"):
             rank = None
             if b.op == "while":
@@ -74,7 +96,7 @@ def execution(program, calls):
         names.append(name)
         lines.append(f"theorem {name} : drive {args} {fuel} {proc.entry}"
                      + " (-1)"*sum(b.op == "while" for b in proc.blocks)
-                     + " 0"*len(proc.layout)+f" = some {call['move']} := by decide +kernel")
+                     + "".join(" []" if isinstance(t,Vector) else " 0" for _,t,_ in proc.layout)+f" = some {call['move']} := by decide +kernel")
     lines.extend(f"run_cmd ORProof.audit `{name}" for name in names)
     return "\n".join(lines)+"\n", names
 
