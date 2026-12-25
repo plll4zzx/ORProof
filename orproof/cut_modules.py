@@ -6,6 +6,7 @@ from core.math import Diagnostic, identity
 from core.program import lower
 from formal import kernel
 from formal.family_parts import Session
+from . import revisions
 from .modules import bindings
 from .cost import compilation
 
@@ -130,7 +131,8 @@ def incremental(comp,old,task,code,names,version,policy):
         seed += "".join(f"run_cmd ORProof.audit `{n}\n" for n in declared)
         return seed,declared,OPTIONS+root,names,hits
 
-    result = compare("composition",task.id,version,code,names,work,candidates,project,policy)
+    result = compare("composition",task.id,version,code,names,work,candidates,project,policy,
+                     {i:comp.slices[i][0] for i in common})
     work["sections"] = [i for i in common if f"cut{i}" in work["hits"]]
     return result
 
@@ -163,13 +165,27 @@ def independent(candidates,hints):
     return list(selected)
 
 
-def compare(domain,subject,version,code,names,work,candidates,project,policy):
+def compare(domain,subject,version,code,names,work,candidates,project,policy,dependencies):
     selected = list(candidates)
     work["attempts"] = []
+    saved = revisions.previous(domain)
+    if saved and all(n in candidates for n in saved.selection):
+        # Reproject today's root around the same independent branch. Newly
+        # eligible declarations stay in the root and are checked normally.
+        retained = list(saved.selection)
+        seed,declared,root,remaining,hits = project(retained)
+        scope = revisions.binding(domain,version,kernel.digest(seed),declared,
+                                  [[n,dependencies[n]] for n in retained])
+        if saved.binding==scope:
+            work["excluded"] = [n for n in selected if n not in retained]
+            return attempt(domain,subject,version,code,seed,declared,root,remaining,
+                           names,hits,work,"retained",retained,scope,saved)[0]
     for stage in ("shared","isolated"):
         seed,declared,root,remaining,hits = project(selected)
+        scope = revisions.binding(domain,version,kernel.digest(seed),declared,
+                                  [[n,dependencies[n]] for n in selected])
         result,hints = attempt(domain,subject,version,code,seed,declared,root,remaining,
-                               names,hits,work,stage)
+                               names,hits,work,stage,selected,scope)
         if hints is None or policy=="batch" or stage=="isolated":
             return result
         survivors = independent(candidates,hints)
@@ -179,14 +195,15 @@ def compare(domain,subject,version,code,names,work,candidates,project,policy):
         selected = survivors
 
 
-def attempt(domain,subject,version,code,seed,declared,root,remaining,names,hits,work,stage):
+def attempt(domain,subject,version,code,seed,declared,root,remaining,names,hits,work,stage,selected,scope,saved=None):
     parts = Parts()
     key = parts.add("shared",seed,declared)
     root = "import Part"+key+"\n"+root
     with TemporaryDirectory() as directory:
-        session = ObservedSession(Path(directory),domain+".v1")
+        session = (revisions.restore(saved,Path(directory),key) if saved else
+                   ObservedSession(Path(directory),domain+".v1"))
         session.domain,session.stage,session.hints = domain,stage,{}
-        record = dict(stage=stage,key=key,submitted_bytes=len(seed.encode()),candidates=hits)
+        record = dict(stage=stage,key=key,submitted_bytes=0 if saved else len(seed.encode()),candidates=hits)
         work["attempts"].append(record)
         work["parent_bytes"] = work.get("parent_bytes",0)+record["submitted_bytes"]
         try:
@@ -199,6 +216,9 @@ def attempt(domain,subject,version,code,seed,declared,root,remaining,names,hits,
             record["status"] = exc.actual
             work["parent_status"] = exc.actual
             return dict(work=work),session.hints if exc.actual=="open" else None
+        if saved and session.reused!=[key]:
+            raise ValueError("retained module missing")
+        snapshot = saved or revisions.capture(session,key,selected,scope)
         record["status"] = "accepted"
         session.stage = "root"
         parts.add("root",root,remaining)
@@ -213,7 +233,7 @@ def attempt(domain,subject,version,code,seed,declared,root,remaining,names,hits,
             raise ValueError("shared proof module missing")
     work.update(hits=hits,shared=key,root=kernel.digest(root),
                 submitted_bytes=len(root.encode()))
-    return dict(work=work,comparison=(status,audit)),None
+    return dict(work=work,comparison=(status,audit),snapshot=(domain,snapshot)),None
 
 
 def crosscheck(reuse,status,axioms,code):
@@ -223,5 +243,8 @@ def crosscheck(reuse,status,axioms,code):
     outcome,audit = compared
     if outcome!=status or (status=="accepted" and axioms!=audit):
         raise ValueError("incremental and cold proof audits disagree")
+    snapshot = reuse.pop("snapshot",None)
+    if snapshot and status in ("accepted","open"):
+        revisions.commit(*snapshot)
     reuse.update(cold_checked=True,cold_work=dict(submitted_bytes=len(code.encode())))
     reuse["work"]["outcome"] = outcome

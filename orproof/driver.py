@@ -17,7 +17,7 @@ from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
 from .cost import measured, observe, compilation
-from . import transfer, family, feedback, modules, diagnosis, math_modules, cut_modules
+from . import transfer, family, feedback, modules, diagnosis, math_modules, cut_modules, revisions
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -320,6 +320,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             keys = set(unit)-{"id"}
             report["changed"] = sorted((keys ^ set(old)) | {
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
+        revisions.bind(report,unit)
         partition = None
         if old and shared_policy!="cold" and profile.modules and profile.declarations:
             partition = math_modules.Partition(report["declaration_changes"],shared_policy)
@@ -481,6 +482,22 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
     return report
 
 
+def control_result(folder,report,cost):
+    """Compare cold evidence, never the cache plan or timing observations."""
+    attempts = cost["modules"]["attempts"]
+    check(attempts and report.get("revision") and report.get("backend") in (None,"composition")
+          and report.get("status") in ("open","lemmas_checked","family_checked","instance_checked")
+          and all(a["status"] in ("accepted","open") for a in attempts)
+          and attempts[-1]["stage"]=="cold"
+          and (report["status"]!="open" or attempts[-1]["status"]=="open"),
+          "expected completed mathematical or composition checks")
+    common = {k:v for k,v in report.items() if k not in ("math_work","shared_policy")}
+    common["budgets"] = cost["budgets"]
+    if report.get("backend")=="composition":
+        common["family_axioms"] = load(folder/"family.json")["axioms"]
+    return common
+
+
 def compare_shared(raw,source,out,depth=None,*,shared_policy="compare",**options):
     """Run the three policies from one input. Observations never authorize replay."""
     check(shared_policy=="compare" and options.get("previous") and not options.get("receipt"),
@@ -493,17 +510,8 @@ def compare_shared(raw,source,out,depth=None,*,shared_policy="compare",**options
         report = study(raw,source,folder,depth,shared_policy=policy,**options)
         cost = load(folder/"cost.json")
         feedback_row = load(folder/"feedback.json")
-        attempts = cost["modules"]["attempts"]
-        check(attempts and report.get("parent") and report.get("backend") in (None,"composition")
-              and report.get("status") in ("open","lemmas_checked","family_checked","instance_checked")
-              and all(a["status"] in ("accepted","open") for a in attempts)
-              and attempts[-1]["stage"]=="cold"
-              and (report["status"]!="open" or attempts[-1]["status"]=="open"),
-              "expected completed mathematical or composition checks")
-        common = {k:v for k,v in report.items() if k not in ("math_work","shared_policy")}
-        common["budgets"] = cost["budgets"]
-        if report.get("backend")=="composition":
-            common["family_axioms"] = load(folder/"family.json")["axioms"]
+        check(report.get("parent"),"missing comparison parent")
+        common = control_result(folder,report,cost)
         if control is None:
             control = common
         check(common==control,"shared comparison inputs or results disagree")

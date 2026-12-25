@@ -22,7 +22,7 @@ ORProof 是面向 Agent、以数学保证驱动的运筹优化研究语言。研
 
 ## 2. 从当前入口开始
 
-按[换机指南](docs/guides/commands.md#11-在新电脑恢复工作区)配置环境。在仓库根目录用 Python 3.11 运行。将环境变量 `ORPROOF_BASELINE` 设为[当前基线](docs/legacy/README.md#186-共享批次失败隔离)的独立记录。首次执行看[程序检查与证明](docs/guides/agent.md#1720-统一检查执行和证明)，求解和证明另需对应的 Z3 与 Lean 工具链。
+按[换机指南](docs/guides/commands.md#11-在新电脑恢复工作区)配置环境。在仓库根目录用 Python 3.11 运行。将环境变量 `ORPROOF_BASELINE` 设为[当前基线](docs/legacy/README.md#187-连续修订会话)的独立记录。首次执行看[程序检查与证明](docs/guides/agent.md#1720-统一检查执行和证明)，求解和证明另需对应的 Z3 与 Lean 工具链。
 
 ```sh
 python -B -m orproof --help

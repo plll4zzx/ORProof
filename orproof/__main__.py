@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import mkdtemp
 
 from .driver import ROOT, study, compare_shared
+from .revisions import series
 
 
 def main(argv=None):
@@ -37,6 +38,8 @@ def main(argv=None):
     p.add_argument("--limit",type=int,default=1,help="enumeration limit for the interpreter's exit check")
     p.add_argument("--compare-depth",type=int,choices=range(1,33),metavar="1..32",
                    help="also compare bounded call expansion (fixed tasks only)")
+    p.add_argument("--revision",action="append",type=Path,default=[],
+                   help="next .orp entry in the same process (repeat in order)")
     p.add_argument("--previous",type=Path,help="prior evidence directory for revision comparison")
     p.add_argument("--shared-policy",choices=("isolate","batch","cold","compare"),default="isolate",
                    help="retry independent shared branches, keep the batch intact, recheck from scratch, or compare all three")
@@ -61,9 +64,12 @@ def main(argv=None):
         p.error("--reviewed-lemma requires a standard family proof")
     if a.compare_depth and not (a.task and a.action in ("run","prove")):
         p.error("--compare-depth requires run or prove with --task")
-    if a.shared_policy!="isolate" and (not a.previous or a.action not in ("prove","lemmas")):
+    if a.revision:
+        if a.action not in ("lemmas","prove") or any(p.suffix!=".orp" for p in [a.program,*a.revision]):
+            p.error("revision series require .orp files and lemmas or prove")
+    elif a.shared_policy!="isolate" and (not a.previous or a.action not in ("prove","lemmas")):
         p.error("--shared-policy requires --previous and prove or lemmas")
-    if a.shared_policy=="compare" and a.replay:
+    if not a.revision and a.shared_policy=="compare" and a.replay:
         p.error("replay individual policies separately")
     if min(a.fuel,a.limit)<1:
         p.error("budgets must be positive")
@@ -75,10 +81,13 @@ def main(argv=None):
         if ROOT in out.resolve().parents and ROOT/".tools" not in out.resolve().parents:
             p.error("use .tools or a directory outside the protected checkout")
         run = compare_shared if a.shared_policy=="compare" else study
+        if a.revision:
+            run = series
         report = run(a.task.read_bytes() if a.task else None,a.program.read_bytes().decode("utf8"),
                        out,a.compare_depth,action=a.action,standard=standard,fuel=a.fuel,limit=a.limit,
                        previous=a.previous,shared_policy=a.shared_policy,receipt=a.replay,reviewed=a.reviewed_lemma,
-                       entry=a.program,structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms,request_limit=a.request_limit)
+                       entry=a.program,structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms,request_limit=a.request_limit,
+                       **(dict(revisions=a.revision) if a.revision else {}))
     except (OSError,ValueError,UnicodeError) as exc:
         print(json.dumps(dict(status="open",reason=str(exc))))
         return 2

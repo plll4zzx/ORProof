@@ -8,7 +8,7 @@ class Partition:
     def __init__(self,changes,policy):
         self.policy = policy
         self.candidates = {}
-        self.common = {d["name"] for d in changes if d["change"]=="unchanged"}
+        self.common = {d["name"]:d["after"] for d in changes if d["change"]=="unchanged"}
         self.blocks = []
 
     def begin(self,lines,names):
@@ -31,7 +31,7 @@ class Partition:
             return dict(work=work)
         version = kernel.build(kernel.ROOT)
         return cut_modules.compare("math",revision,version,code,names,work,self.candidates,
-                                   lambda selected:self.project(code,names,selected),self.policy)
+                                   lambda selected:self.project(code,names,selected),self.policy,self.common)
 
     def project(self,code,names,selected):
         chosen = set(selected)

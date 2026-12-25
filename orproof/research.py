@@ -11,7 +11,8 @@ from core.math import fields, identity, load
 from core.wire import MODULE, REPORT
 from formal import kernel
 from frontends.analysis import inputs
-from .driver import ROOT, check, inventory, save, study
+from .driver import ROOT, check, inventory, save
+from .revisions import History
 from .language import Profile
 
 SCHEMA = "orproof.research.v1"
@@ -104,14 +105,14 @@ def files(root):
     return result
 
 
-def attempt(candidate,standard,folder,previous,budget):
+def attempt(candidate,standard,folder,previous,budget,session):
     sources = folder/"sources"
     sources.mkdir(parents=True)
     for name,text in bundle(candidate)["files"].items():
         (sources/name).write_bytes(text.encode())
     entry = sources/candidate["entry"]
     evidence = folder/"proof"
-    r = study(None,candidate["files"][entry.name],evidence,standard=standard,entry=entry,
+    r = session.study(None,candidate["files"][entry.name],evidence,standard=standard,entry=entry,
               previous=previous,fuel=budget["fuel"],limit=budget["limit"])
     feedback = load(evidence/"feedback.json")
     return dict(candidate=identity(SCHEMA,candidate),status=r["status"],revision=r.get("revision"),
@@ -129,20 +130,21 @@ def rebuild(packet,history,out,prior=None):
     save(out/"history.json",history)
     previous = None
     rows = []
-    for i,candidate in enumerate(history):
-        if arm=="A" and i==0:
-            check(candidate==packet["given"],"reference changed")
-        folder = out/str(i)
-        row = attempt(candidate,standard,folder,previous,budget)
-        if arm=="B":
-            try:
-                row["same_algorithm"] = algorithm(candidate)==packet["given"]
-            except ValueError:
-                row["same_algorithm"] = None
-        row["parent"] = rows[-1]["id"] if rows else None
-        row["id"] = identity(SCHEMA,[identity(SCHEMA,packet),row])
-        rows.append(row)
-        previous = folder/"proof" if row["revision"] else None
+    with History() as session:
+        for i,candidate in enumerate(history):
+            if arm=="A" and i==0:
+                check(candidate==packet["given"],"reference changed")
+            folder = out/str(i)
+            row = attempt(candidate,standard,folder,previous,budget,session)
+            if arm=="B":
+                try:
+                    row["same_algorithm"] = algorithm(candidate)==packet["given"]
+                except ValueError:
+                    row["same_algorithm"] = None
+            row["parent"] = rows[-1]["id"] if rows else None
+            row["id"] = identity(SCHEMA,[identity(SCHEMA,packet),row])
+            rows.append(row)
+            previous = folder/"proof" if row["revision"] else None
     first = next((dict(index=i,issue=r["issue"]) for i,r in enumerate(rows)
                   if r["status"]!="family_checked"),None)
     report = dict(schema=SCHEMA,packet=identity(SCHEMA,packet),arm=arm,attempts=rows,
