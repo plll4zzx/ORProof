@@ -6,7 +6,7 @@
 
 ## 1. 从哪一份文档开始
 
-[English quick start](guides/quickstart.md) · [中文入门](guides/compose.md)
+[English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)
 
 要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
 
