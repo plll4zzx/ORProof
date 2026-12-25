@@ -1,0 +1,55 @@
+"""Search completeness, certified bounds and delayed branch evaluation."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from orproof.driver import ROOT, study
+
+
+class Abstraction(TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name)
+        self.entry = ROOT/"examples/p7/construction/SearchRun.orp"
+        self.src = self.entry.read_text()
+
+    def check(self,key,source,action="evaluate"):
+        return study(None,source,self.out/key,action=action,entry=self.entry)
+
+    def test_pruning_and_enumeration(self):
+        r = self.check("base",self.src)
+        self.assertEqual(r.get("output"),dict(result=dict(winner=2,visits=2),
+                         exhaustiveCost=2,candidates=4),r.get("issue"))
+        self.assertEqual(r["fold_correspondence"],["Search"])
+        unpruned = self.src.replace("fork(4,","fork(0,").replace("4 <= lesser(4,5)","0 <= lesser(4,5)")
+        r = self.check("loose",unpruned)
+        self.assertEqual(r.get("output"),dict(result=dict(winner=2,visits=4),
+                         exhaustiveCost=2,candidates=4),r.get("issue"))
+
+    def test_coverage_and_bounds(self):
+        cases = [("incomplete",self.src.replace("x <= 5","x <= 6"),"exhaustive"),
+                 ("false",self.src.replace("fork(4,","fork(5,").replace(
+                     "4 <= lesser(4,5)","5 <= lesser(4,5)"),"trusted"),
+                 ("seed",self.src.replace("Best(5,0)","Best(1,0)"),"certified")]
+        for key,source,goal in cases:
+            with self.subTest(key=key):
+                r = self.check(key,source)
+                self.assertEqual(r["issue"].get("lemma"),goal,r["issue"])
+                self.assertNotIn("output",r)
+
+    def test_scope(self):
+        src = """math v1
+def plus(x:Nat) : Fn[Nat,Nat] = lambdaOf(Nat,y,x + y)
+def applyTo(f:Fn[Nat,Nat],n:Nat) : Nat = f(n)
+emit result() : Nat = applyTo(plus(2),3)
+"""
+        ok = self.check("good",src)
+        self.assertEqual(ok.get("output"),dict(result=5),ok.get("issue"))
+        for i,broken in enumerate([src.replace("Nat,y,","Nat,x,"),
+                                    src.replace("= f(n)","= f(y)")]):
+            bad = self.check(f"bad{i}",broken)
+            self.assertEqual(bad["issue"]["stage"],"parse")
+        tree = (self.entry.parent/"SearchTree.orp").read_text()
+        bad = self.check("leak",tree.replace("inr hit","inr other"),"lemmas")
+        self.assertEqual(bad["issue"]["stage"],"parse")

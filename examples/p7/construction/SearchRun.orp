@@ -1,0 +1,33 @@
+math v1
+import math SearchTree
+def score(x:Nat) : Nat = x
+def legal(x:Nat) : Prop = 2 <= x and x <= 5
+def tree() : Search[Nat] = fork(2,fork(2,tip(3),tip(2)),fork(4,tip(4),tip(5)))
+def seed() : Best[Nat] = Best(5,0)
+def final() : Best[Nat] = run(tree(),seed(),score)
+theorem trusted() = sound(inspect(tree(),score,legal)) by
+  change (legal(3) and (legal(2) and 2 <= lesser(3,2))) and ((legal(4) and (legal(5) and 4 <= lesser(4,5))) and 2 <= lesser(lesser(3,2),lesser(4,5)))
+  unfold legal
+  decide
+theorem objective() = price(final(),score) == lesser(price(seed(),score),low(inspect(tree(),score,legal))) by
+  have ok = trusted()
+  exact achieved(tree(),seed(),score,legal) given ok
+theorem exhaustive() = covers(tree(),legal) by
+  intro x
+  intro valid
+  have interval : 2 <= x and x <= 5 by
+    exact valid
+  change (x == 3 or x == 2) or (x == 4 or x == 5)
+  omega
+theorem certified() = legal(winner(final())) and forEvery(Nat,x,implies(legal(x),price(final(),score) <= score(x))) by
+  have ok = trusted()
+  have all = exhaustive()
+  have valid : legal(winner(seed())) by
+    unfold legal
+    decide
+  have proof = globalBest(tree(),seed(),score,legal) given ok
+  specialize proof(all,valid)
+  exact proof
+emit result() : Best[Nat] = final()
+emit exhaustiveCost() : Nat = low(inspect(tree(),score,legal))
+emit candidates() : Nat = leafCount(tree())

@@ -1,0 +1,162 @@
+math v1
+inductive Search[T]
+  tip(T)
+  fork(Nat,Self,Self)
+object Best[T](winner:T,visits:Nat)
+object Summary(low:Nat,sound:Prop)
+def lesser(a:Nat,b:Nat) : Nat = chooseWhen(a <= b,a,b)
+def merge(k:Nat,l:Summary,r:Summary) : Summary = Summary(lesser(low(l),low(r)),sound(l) and (sound(r) and k <= lesser(low(l),low(r))))
+def inspect[T](tree:Search[T],score:Fn[T,Nat],legal:Fn[T,Prop]) : Summary = foldData Search tree
+  tip(v) = Summary(score(v),legal(v))
+  fork(k,l,r) = merge(k,l,r)
+def price[T](s:Best[T],score:Fn[T,Nat]) : Nat = score(winner(s))
+def tryOne[T](v:T,s:Best[T],score:Fn[T,Nat]) : Best[T] = Best(chooseWhen(score(v) <= price(s,score),v,winner(s)),visits(s) + 1)
+def plan[T](tree:Search[T],score:Fn[T,Nat]) : Fn[Best[T],Best[T]] = foldData Search tree
+  tip(v) = lambdaOf(Best[T],s,tryOne(v,s,score))
+  fork(k,l,r) = lambdaOf(Best[T],s,chooseWhen(price(s,score) <= k,s,r(l(s))))
+def invoke[T](f:Fn[T,T],x:T) : T = f(x)
+def run[T](tree:Search[T],s:Best[T],score:Fn[T,Nat]) : Best[T] = invoke(plan(tree,score),s)
+theorem hits(a:Nat,b:Nat) when a <= b = lesser(a,b) == a by
+  unfold lesser
+  simplify premise
+theorem associate(a:Nat,b:Nat,c:Nat) = lesser(lesser(a,b),c) == lesser(a,lesser(b,c)) by
+  unfold lesser
+  split
+  branch
+    split
+    branch
+      split
+      branch
+        omega
+      branch
+        omega
+    branch
+      split
+      branch
+        omega
+      branch
+        omega
+  branch
+    split
+    branch
+      rfl
+    branch
+      split
+      branch
+        omega
+      branch
+        omega
+theorem achieved[T](tree:Search[T],s:Best[T],score:Fn[T,Nat],legal:Fn[T,Prop]) when sound(inspect(tree,score,legal)) = price(run(tree,s,score),score) == lesser(price(s,score),low(inspect(tree,score,legal))) by
+  inductData tree Search generalizing s
+    tip v
+      change score(chooseWhen(score(v) <= price(s,score),v,winner(s))) == lesser(price(s,score),score(v))
+      unfold lesser
+      split
+      branch
+        split
+        branch
+          omega
+        branch
+          rfl
+      branch
+        change price(s,score) == chooseWhen(price(s,score) <= score(v),price(s,score),score(v))
+        split
+        branch
+          rfl
+        branch
+          omega
+    fork k l r il ir
+      have parts : sound(inspect(l,score,legal)) and (sound(inspect(r,score,legal)) and k <= lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal)))) by
+        exact premise
+      separate parts as leftOk,tail
+      separate tail as rightOk,bound
+      change price(chooseWhen(price(s,score) <= k,s,run(r,run(l,s,score),score)),score) == lesser(price(s,score),lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal))))
+      split
+      branch
+        have ordered : price(s,score) <= lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal))) by
+          omega
+        rewrite hits(price(s,score),lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal)))) given ordered
+      branch
+        specialize il(s,leftOk)
+        specialize ir(run(l,s,score),rightOk)
+        rewrite ir
+        rewrite il
+        exact associate(price(s,score),low(inspect(l,score,legal)),low(inspect(r,score,legal)))
+def represented[T](tree:Search[T],x:T) : Prop = foldData Search tree
+  tip(v) = x == v
+  fork(k,l,r) = l or r
+def covers[T](tree:Search[T],legal:Fn[T,Prop]) : Prop = forEvery(T,x,implies(legal(x),represented(tree,x)))
+theorem below[T](tree:Search[T],score:Fn[T,Nat],legal:Fn[T,Prop],x:T) when represented(tree,x) = low(inspect(tree,score,legal)) <= score(x) by
+  inductData tree Search
+    tip v
+      have same : x == v by
+        exact premise
+      rewrite same
+      change score(v) <= score(v)
+      omega
+    fork k l r il ir
+      have either : represented(l,x) or represented(r,x) by
+        exact premise
+      change lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal))) <= score(x)
+      unfold lesser
+      disjoin either
+        inl hit
+          specialize il(hit)
+          split
+          branch
+            omega
+          branch
+            omega
+        inr hit
+          specialize ir(hit)
+          split
+          branch
+            omega
+          branch
+            omega
+theorem safe[T](tree:Search[T],s:Best[T],score:Fn[T,Nat],legal:Fn[T,Prop]) when sound(inspect(tree,score,legal)) = implies(legal(winner(s)),legal(winner(run(tree,s,score)))) by
+  inductData tree Search generalizing s
+    tip v
+      intro valid
+      change legal(chooseWhen(score(v) <= price(s,score),v,winner(s)))
+      split
+      branch
+        exact premise
+      branch
+        exact valid
+    fork k l r il ir
+      intro valid
+      have parts : sound(inspect(l,score,legal)) and (sound(inspect(r,score,legal)) and k <= lesser(low(inspect(l,score,legal)),low(inspect(r,score,legal)))) by
+        exact premise
+      separate parts as leftOk,tail
+      separate tail as rightOk,bound
+      change legal(winner(chooseWhen(price(s,score) <= k,s,run(r,run(l,s,score),score))))
+      split
+      branch
+        exact valid
+      branch
+        specialize il(s,leftOk,valid)
+        specialize ir(run(l,s,score),rightOk,il)
+        exact ir
+theorem globalBest[T](tree:Search[T],s:Best[T],score:Fn[T,Nat],legal:Fn[T,Prop]) when sound(inspect(tree,score,legal)) = implies(covers(tree,legal),implies(legal(winner(s)),legal(winner(run(tree,s,score))) and forEvery(T,x,implies(legal(x),price(run(tree,s,score),score) <= score(x))))) by
+  intro covered
+  intro valid
+  constructor
+  branch
+    apply safe(tree,s,score,legal) given premise
+    exact valid
+  branch
+    intro x
+    intro feasible
+    specialize covered(x,feasible)
+    have bound = below(tree,score,legal,x) given covered
+    rewrite achieved(tree,s,score,legal) given premise
+    unfold lesser
+    split
+    branch
+      omega
+    branch
+      omega
+def leafCount[T](tree:Search[T]) : Nat = foldData Search tree
+  tip(v) = 1
+  fork(k,l,r) = l + r

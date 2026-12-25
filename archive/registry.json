@@ -1309,6 +1309,11 @@
       "digest": "5f856a8ae3420958f39c512be2062581b00237b76c613ecddd1c125494edab51",
       "kind": "baseline",
       "pin": "c4b73abf967b655338a90554f7b3a7f560a62718240641a68f0197d3c1468827"
+    },
+    "tests/p7/p7-abstraction.lock.json": {
+      "digest": "bbd6c16c611d958fb6f0efa0942ffdca42d14e941a8b208634ed049f757ae3b2",
+      "kind": "baseline",
+      "pin": "ad00e80519718975082678be469928ec42c2cfbeadd4c1e5e72dc93ecafbd6ee"
     }
   }
 }

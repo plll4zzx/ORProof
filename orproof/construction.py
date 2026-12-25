@@ -74,7 +74,7 @@ class Builder:
         if not isinstance(name,str) or not name.isidentifier():
             line.fail("identifier")
         if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse","chooseWhen",
-                     "Self","foldData","matchData","matchList","forEvery")
+                     "Self","foldData","matchData","matchList","forEvery","lambdaOf")
                 or name in self.symbols or name in self.types or name in self.env
                 or name in TYPES or name in PRIMITIVES):
             line.fail("unambiguous fresh name")
@@ -133,9 +133,9 @@ class Builder:
         if not isinstance(node,list):
             self.line.fail("declared variable or expression")
         op,*args = node
-        if op=="forEvery":
+        if op in ("forEvery","lambdaOf"):
             if len(args)!=3:
-                self.line.fail("domain, fresh binder, predicate")
+                self.line.fail("domain, fresh binder, body")
             domain = self.binder_type(args[0])
             name = self.bindable(self.line,args[1])
             slot = "q"+str(len(self.env))
@@ -144,6 +144,8 @@ class Builder:
                 body = self.expr(args[2])
             finally:
                 del self.env[name]
+            if op=="lambdaOf":
+                return f"(fun {slot} : {domain} => {body})"
             return f"(∀ {slot} : {domain}, ({body} : Prop))"
         values = [self.expr(a) for a in args]
         if not isinstance(op,str):
@@ -252,15 +254,15 @@ class Builder:
                 child = self.child(parser,line,level)
                 result.extend(["· "+child[0].lstrip(),*child[1:]])
                 continue
-            elif op in ("induct","inductList","inductData"):
+            elif op in ("induct","inductList","inductData","disjoin"):
                 name = line.name()
                 if name not in self.env:
-                    line.fail("induction parameter")
+                    line.fail("local disjunction" if op=="disjoin" else "induction parameter")
                 variants = None
                 if op=="inductData":
                     data_index,variants = self.datatype(line)
                 extra = []
-                if line.accept("generalizing"):
+                if op!="disjoin" and line.accept("generalizing"):
                     while True:
                         var = line.name()
                         if var not in self.env or var==name or var in extra:
@@ -271,9 +273,12 @@ class Builder:
                 line.end()
                 gen = " generalizing "+" ".join(self.env[v] for v in extra) if extra else ""
                 using = f" using Data{data_index}.rec" if variants else ""
-                result.append("induction "+self.env[name]+using+gen+" with")
+                tactic = "cases " if op=="disjoin" else "induction "
+                result.append(tactic+self.env[name]+using+gen+" with")
                 cases = (("nil",0),("cons",3)) if op=="inductList" else (("zero",0),("succ",2))
-                if variants:
+                if op=="disjoin":
+                    cases = (("inl",1),("inr",1))
+                elif variants:
                     cases = [(tag,len(fields)+fields.count("Self")) for tag,fields in variants]
                 case_indent = parser.nested(line)
                 for index,(tag,count) in enumerate(cases):

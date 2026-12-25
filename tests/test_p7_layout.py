@@ -55,6 +55,7 @@ class Layout(unittest.TestCase):
                 "update-plan": {"construction","driver","feedback"},
                 "universal-domain": {"construction"},
                 "conjunction": {"construction"},
+                "abstraction": {"construction"},
                 "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},
