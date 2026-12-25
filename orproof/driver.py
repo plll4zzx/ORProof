@@ -11,7 +11,7 @@ from core import semantics
 from core.analysis import declare_analysis
 from core.math import Diagnostic, identity, load
 from core.program import lower, replay, run
-from core.wire import REPORT
+from core.wire import REPORT, INTEGER_DIGITS
 from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
@@ -79,6 +79,8 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
             else:
                 data(f"term{i}",item["signature"],item["value"])
                 lines[-1] = item.get("structure","")+lines[-1]
+                if "correspondence" in item:
+                    theorem(f"stateEq{i}",item["correspondence"],"by intros; rfl")
         elif d["kind"]=="lemma":
             statement = ("∀ "+args+", " if args else "")+d["rhs"]
             proof = ["by"]
@@ -190,6 +192,36 @@ def audit_math(partition,report,code,names):
     return status,axioms,log
 
 
+def evaluate(profile,code,names,out,report):
+    """Execute closed observations, then ask Lean to prove each returned integer."""
+    observations = [(i,d["name"]) for i,d in enumerate(profile.declarations) if d.get("form")=="observe"]
+    commands = "".join(f'#eval IO.println ("ORP{i}=" ++ toString term{i})\n' for i,_ in observations)
+    execution = code+commands
+    (out/"Execution.lean").write_text(execution,encoding="utf8")
+    status,_,log = measured("execution",kernel.audited_module,kernel.ROOT,execution,names)
+    (out/"evaluation.log").write_text(log,encoding="utf8")
+    check(status=="accepted","Lean execution failed")
+    output = {}
+    host = expected.Expectations()
+    claims = []
+    for i,key in observations:
+        values = re.findall(rf"^ORP{i}=(-?[0-9]+)$",log,re.M)
+        check(len(values)==1 and len(values[0].lstrip("-"))<=INTEGER_DIGITS,"missing or oversized observation")
+        output[key] = int(values[0])
+        name = f"observed{i}"
+        statement = f"term{i} = ({output[key]} : Int)"
+        claims.append(f"theorem {name} : {statement} := by rfl\nrun_cmd ORProof.audit `{name}\n")
+        host.theorem(name,statement)
+    module = code+"".join(claims+host.body)
+    audited = [*names,*host.goals,*("host_"+n for n in host.goals)]
+    (out/"Evaluation.lean").write_text(module,encoding="utf8")
+    status,axioms,log = measured("proof",kernel.audited_module,kernel.ROOT,module,audited)
+    (out/"evaluation-proof.log").write_text(log,encoding="utf8")
+    check(status=="accepted","unproved execution output")
+    report.update(output=output,status="executed",exit_status="execution_checked",
+                  execution_module=kernel.digest(execution),evaluation_module=kernel.digest(module),evaluation_axioms=axioms)
+
+
 def issue_location(path,spans):
     if path.startswith("/line/"):
         parts = path.split("/")
@@ -254,7 +286,7 @@ def compare_receipt(folder,out,report):
         for i in range(len(report["children"])):
             name = f"Child{i}.lean"
             check((folder/name).read_bytes()==(out/name).read_bytes(),name+" mismatch")
-    for name in ("Family.lean","Math.lean","requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
+    for name in ("Family.lean","Math.lean","requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","Execution.lean","Evaluation.lean","family.json"):
         path = out/name
         if path.exists():
             check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
@@ -280,11 +312,15 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             spec = loads(source)
         else:
             profile = Profile(source)
-            standalone = measured("compile",modules.resolve,profile,entry,declarations_only=action=="lemmas")
+            standalone = measured("compile",modules.resolve,profile,entry,declarations_only=action in ("lemmas","evaluate"))
             if standalone:
                 spec = dict(schema="orproof.math.v1")
             else:
                 spec,spans = measured("compile",profile.compile)
+        if action=="evaluate":
+            check(not structured and standalone and raw is None and standard is None,
+                  "evaluate requires a standalone math module")
+            check(any(d.get("form")=="observe" for d in profile.declarations),"missing observation")
         if profile.hints:
             check(standard is not None and not reviewed,"proof annotations require scalar family input")
         if profile.blocks:
@@ -308,7 +344,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             instance = cases[0] if cases else None
             model = [sha256(Path(f).read_bytes()).hexdigest() for f in (problem,contract,analysis,*data)]
         else:
-            check(action=="lemmas","expected fixed task or problem, contract and analysis")
+            check(action in ("lemmas","evaluate"),"expected fixed task or problem, contract and analysis")
         if task is not None:
             report.update(task=task.id,instance=instance.id if instance else None)
             stage = "lower"
@@ -335,7 +371,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
         revisions.bind(report,unit)
         partition = None
-        if old and shared_policy!="cold" and profile.modules and profile.declarations:
+        if (old and shared_policy!="cold" and profile.modules and profile.declarations
+                and not any(d.get("form")=="machine" for d in profile.declarations)):
             partition = math_modules.Partition(report["declaration_changes"],shared_policy)
         if receipt:
             stage = "replay"
@@ -424,7 +461,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 (out/"lean.log").write_text(log,encoding="utf8")
                 report.update(audit=status,axioms=axioms,module=kernel.digest(code))
                 if status=="accepted":
-                    if ir is None:
+                    states = [d["name"] for d in profile.declarations if d.get("form")=="machine"]
+                    if states:
+                        report["state_correspondence"] = states
+                    if action=="evaluate":
+                        stage = "evaluation"
+                        evaluate(profile,code,names,out,report)
+                    elif ir is None:
                         report.update(status="lemmas_checked")
                     else:
                         report.update(status="instance_checked",point=versions["before"][1]["output"]["point"],
@@ -488,6 +531,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         report.update(status="open",family="open")
         if stage=="replay":
             report.pop("correspondence",None)
+            if action=="evaluate":
+                for field in ("state_correspondence","execution_module","evaluation_module","evaluation_axioms","exit_status"):
+                    report.pop(field,None)
             report.pop("output",None)
             report.pop("point",None)
             report.pop("objective",None)

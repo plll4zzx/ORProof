@@ -1,0 +1,29 @@
+math v1
+import math Buffer
+theorem fusion[T](xs:List[T], ys:List[T], b:Buffer[T]) = batch(appendAll(xs,ys),b) == batch(xs,batch(ys,b)) by
+  inductList xs generalizing ys,b
+    nil
+      rfl
+    cons x rest ih
+      change push(x,batch(appendAll(rest,ys),b)) == push(x,batch(rest,batch(ys,b)))
+      specialize ih(ys,b)
+      rewrite ih
+machine assemble[T](xs:List[T], ys:List[T], b:Buffer[T]) : Buffer[T]
+  state s = batch(ys,b)
+  update items = items(batch(xs,s))
+  update count = count(s) + sizeOfBatch(xs)
+theorem assembled[T](xs:List[T], ys:List[T], b:Buffer[T]) = assemble(xs,ys,b) == batch(appendAll(xs,ys),b) by
+  rewrite fusion(xs,ys,b)
+  change Buffer(items(batch(xs,batch(ys,b))),count(batch(ys,b)) + sizeOfBatch(xs)) == batch(xs,batch(ys,b))
+  backward counted(xs,batch(ys,b))
+def ingest[T](xs:List[T], b:Buffer[T]) : Buffer[T] = foldLeft(xs,b,x,acc,push(x,acc))
+theorem streamed[T](xs:List[T], ys:List[T], b:Buffer[T]) = ingest(appendAll(xs,ys),b) == ingest(ys,ingest(xs,b)) by
+  inductList xs generalizing b
+    nil
+      rfl
+    cons x rest ih
+      specialize ih(push(x,b))
+      exact ih
+def sample() : Buffer[Int] = assemble(cons(4,cons(9,nil())),cons(8,nil()),Buffer(nil(),0))
+observe total() : Int = count(sample())
+observe sum() : Int = foldList(items(sample()),0,x,acc,x + acc)

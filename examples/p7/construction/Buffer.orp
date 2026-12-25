@@ -1,0 +1,22 @@
+math v1
+object Buffer[T](items:List[T], count:Int)
+machine push[T](x:T, b:Buffer[T]) : Buffer[T]
+  state s = b
+  update items = cons(x,items(s))
+  update count = count(s) + 1
+theorem pushed[T](x:T, b:Buffer[T]) = count(push(x,b)) == count(b) + 1 by
+  rfl
+def batch[T](xs:List[T], b:Buffer[T]) : Buffer[T] = foldList(xs,b,x,acc,push(x,acc))
+def appendAll[T](xs:List[T], ys:List[T]) : List[T] = foldList(xs,ys,x,acc,cons(x,acc))
+def sizeOfBatch[T](xs:List[T]) : Int = foldList(xs,0,x,acc,acc + 1)
+theorem counted[T](xs:List[T], b:Buffer[T]) = count(batch(xs,b)) == count(b) + sizeOfBatch(xs) by
+  inductList xs generalizing b
+    nil
+      change count(b) == count(b) + 0
+      omega
+    cons x rest ih
+      change count(push(x,batch(rest,b))) == count(b) + (sizeOfBatch(rest) + 1)
+      rewrite pushed(x,batch(rest,b))
+      specialize ih(b)
+      rewrite ih
+      omega

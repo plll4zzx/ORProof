@@ -3,7 +3,7 @@ from core.math import Diagnostic
 from core.wire import MODULE, limit
 from frontends.program_text import _Parser
 
-FORMS = ("object","def","theorem")
+FORMS = ("object","def","theorem","machine","observe")
 TYPES = {"Int":0,"Nat":0,"Bool":0,"Prop":0,"List":1,"Option":1,"Prod":2,"Fn":2,"Set":1}
 OPS = {"+":"+","-":"-","*":"*","==":"=","<":"<","<=":"≤","and":"∧","or":"∨","implies":"→"}
 PRIMITIVES = {"length":("List.length",1),"cons":("List.cons",2),"some":("Option.some",1),
@@ -33,7 +33,7 @@ class Builder:
 
     def fresh(self,line):
         name = line.name()
-        if (name in ("foldNat","member","implies","rat","btrue","bfalse")
+        if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse")
                 or name in self.symbols or name in self.types or name in self.env
                 or name in TYPES or name in PRIMITIVES):
             line.fail("unambiguous fresh name")
@@ -80,6 +80,8 @@ class Builder:
         values = [self.expr(a) for a in args]
         if not isinstance(op,str):
             self.line.fail("named expression")
+        if op=="nil" and not args:
+            return "List.nil"
         if op=="member" and len(args)==2:
             return call(values[1],[values[0]])
         if op in self.env:
@@ -140,6 +142,16 @@ class Builder:
                 ref = self.reference(line)
                 step = (op+" "+ref if op in ("exact","apply") else
                         "rw ["+("← " if op=="backward" else "")+ref+"]")
+            elif op=="change":
+                step = "change "+self.expr(line.expr())
+            elif op=="specialize":
+                name = line.name()
+                if name not in self.env:
+                    line.fail("local hypothesis")
+                args = line.args(line.expr)
+                if not args:
+                    line.fail("specialization arguments")
+                step = "specialize "+self.env[name]+" "+" ".join(self.expr(a) for a in args)
             elif op=="simplify":
                 name = line.name()
                 if name not in self.env:
@@ -157,29 +169,38 @@ class Builder:
                 child = self.child(parser,line,level)
                 result.extend(["· "+child[0].lstrip(),*child[1:]])
                 continue
-            elif op=="induct":
+            elif op in ("induct","inductList"):
                 name = line.name()
                 if name not in self.env:
-                    line.fail("natural number parameter")
+                    line.fail("induction parameter")
+                extra = []
+                if line.accept("generalizing"):
+                    while True:
+                        var = line.name()
+                        if var not in self.env or var==name or var in extra:
+                            line.fail("distinct parameter to generalize")
+                        extra.append(var)
+                        if not line.accept(","):
+                            break
                 line.end()
-                result.append("induction "+self.env[name]+" with")
-                zero = _Parser.read(parser,parser.nested(line))
-                zero.take("zero")
-                zero.end()
-                self.steps.append(dict(line=zero.number,column=zero.indent+1,operation="zero"))
-                result.append("| zero =>")
-                result.extend(self.child(parser,zero,level))
-                succ = _Parser.read(parser,zero.indent)
-                succ.take("succ")
-                n = self.fresh(succ)
-                self.env[n] = slot+"n"
-                ih = self.fresh(succ)
-                self.env[ih] = slot+"ih"
-                succ.end()
-                self.steps.append(dict(line=succ.number,column=succ.indent+1,operation="succ"))
-                result.append(f"| succ {slot}n {slot}ih =>")
-                result.extend(self.child(parser,succ,level))
-                del self.env[n],self.env[ih]
+                gen = " generalizing "+" ".join(self.env[v] for v in extra) if extra else ""
+                result.append("induction "+self.env[name]+gen+" with")
+                cases = (("nil",0),("cons",3)) if op=="inductList" else (("zero",0),("succ",2))
+                case_indent = parser.nested(line)
+                for tag,count in cases:
+                    arm = _Parser.read(parser,case_indent)
+                    arm.take(tag)
+                    self.steps.append(dict(line=arm.number,column=arm.indent+1,operation=tag))
+                    outer = self.env.copy()
+                    bound = []
+                    for j in range(count):
+                        binder = self.fresh(arm)
+                        self.env[binder] = slot+"b"+str(j)
+                        bound.append(self.env[binder])
+                    arm.end()
+                    result.append("| "+" ".join([tag,*bound])+" =>")
+                    result.extend(self.child(parser,arm,level))
+                    self.env = outer
                 continue
             else:
                 line.fail("structured proof step")
@@ -192,6 +213,52 @@ class Builder:
         block = self.block(parser,line,level+1)
         self.env = env
         return ["  "+s for s in block]
+
+    def machine(self,parser,line,out,owner,prefix,idx,quantified):
+        """Compile updates to endomorphisms and independently specify record updates."""
+        obj = next((d for d in self.profile.declarations
+                    if d["kind"]=="object" and d["name"]==owner),None)
+        if obj is None:
+            line.fail("object state type")
+        line.end()
+        indent = parser.nested(line)
+        self.line = init = _Parser.read(parser,indent)
+        init.take("state")
+        state = self.fresh(init)
+        init.take("=")
+        initial = self.expr(init.expr())
+        init.end()
+        self.env[state] = "st"
+        constructor = self.symbols[owner+"()"][2]
+        fields = obj["params"]
+        actions = []
+        size = 0
+        reference = [f"let st : {out} := {initial}"]
+        while parser.peek() and parser.peek().indent>=indent:
+            self.line = update = _Parser.read(parser,indent)
+            update.take("update")
+            field = update.name()
+            if field not in fields:
+                update.fail("field of state object")
+            update.take("=")
+            expr = self.expr(update.expr())
+            update.end()
+            limit("/machine","nodes",MODULE.nodes,(len(actions)+1)*len(fields))
+            values = [expr if k==field else call(self.symbols[k][2],["st"]) for k in fields]
+            actions.append(f"(fun st : {out} => "+call(constructor,values)+")")
+            size += len(actions[-1].encode())
+            limit("/machine","bytes",MODULE.size,size)
+            reference.append("let st := { st with f"+str(fields.index(field))+" := "+expr+" }")
+        if not actions:
+            init.fail("at least one update")
+        del self.env[state]
+        argnames = [*self.types.values(),*self.env.values()]
+        actual = call("@term"+str(idx),argnames)
+        run = f"(List.foldl (fun s f => f s) ({initial} : {out}) ["+", ".join(actions)+"])"
+        value = (f"fun {prefix} => " if prefix else "")+run
+        spec = "("+"; ".join([*reference,"st"])+")"
+        return run,dict(signature=quantified+out,value=value,
+                        correspondence=quantified+actual+" = "+spec)
 
     def declaration(self,line,parser):
         self.line = line
@@ -233,12 +300,35 @@ class Builder:
             signature = " → ".join(["Type"]*(1+len(types)))
             value = ("fun "+" ".join(types)+" => " if types else "")+rhs
             generated = dict(signature=signature,value=value,structure=structure)
-        elif form=="def":
+        elif form=="machine":
+            kind = "define"
+            line.take(":")
+            owner = line.token
+            out = self.type_expr()
+            rhs,generated = self.machine(parser,line,out,owner,prefix,idx,quantified)
+        elif form in ("def","observe"):
             kind = "define"
             line.take(":")
             out = self.type_expr()
             line.take("=")
-            if line.accept("foldNat"):
+            if form=="observe" and (params or types or out!="Int"):
+                line.fail("closed Int observation")
+            if line.token in ("foldList","foldLeft"):
+                left = line.take()=="foldLeft"
+                line.take("(")
+                xs = self.expr(line.expr())
+                line.take(",")
+                base = self.expr(line.expr())
+                for slot in ("item","acc"):
+                    line.take(",")
+                    self.env[self.fresh(line)] = slot
+                line.take(",")
+                body = self.expr(line.expr())
+                line.take(")")
+                folder = "List.foldl" if left else "List.foldr"
+                step = f"(acc : {out}) item" if left else f"item (acc : {out})"
+                rhs = f"({folder} (fun {step} => {body}) ({base} : {out}) {xs})"
+            elif line.accept("foldNat"):
                 line.take("(")
                 count = self.expr(line.expr())
                 line.take(",")

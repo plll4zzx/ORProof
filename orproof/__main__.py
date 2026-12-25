@@ -1,4 +1,4 @@
-"""Check, run or prove a program. Use a fresh evidence directory for each revision."""
+"""Check, run or prove a program. Use evaluate for closed Int observations in math v1. Use a fresh evidence directory for each revision."""
 import argparse
 import json
 import sys
@@ -22,7 +22,7 @@ def main(argv=None):
         return task_main(argv[1:])
     p = argparse.ArgumentParser(prog="python -m orproof",description=__doc__,
         epilog="For research packets use python -m orproof research --help. For sparse LP/IP use python -m orproof sparse --help. For import-bound manifests use python -m orproof task --help.")
-    p.add_argument("action",choices=("check","run","prove","lemmas"))
+    p.add_argument("action",choices=("check","run","prove","lemmas","evaluate"))
     p.add_argument("--program",type=Path,required=True,help=".orp source or v1 .json")
     p.add_argument("--task",type=Path,help="fixed integer task")
     p.add_argument("--problem",type=Path,help="standard problem declaration")
@@ -48,9 +48,9 @@ def main(argv=None):
     a = p.parse_args(argv)
     parts = (a.problem,a.contract,a.analysis)
     standard = None
-    if a.action=="lemmas":
+    if a.action in ("lemmas","evaluate"):
         if a.task or any(parts) or a.data:
-            p.error("lemmas checks the declarations in --program alone")
+            p.error(a.action+" checks the declarations in --program alone")
     elif a.task:
         if any(parts) or a.data:
             p.error("choose either --task or standard declarations")

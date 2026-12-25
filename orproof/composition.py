@@ -90,6 +90,9 @@ class Composition:
         if name.startswith(("cut","requires")):
             i = int(name.removeprefix("cut").removeprefix("requires").split("_")[0])
             facts = "".join(self.facts.get(i,[]))
+            if facts:
+                # Match the entire goal up to definitional equality before arithmetic.
+                proof = proof.replace("| omega","| assumption | omega",1)
             proof = proof.replace("  intro p s h\n","  intro p s h\n"+facts)
         self.chunks.append(f"theorem {name} : {statement} := {proof}\n")
         self.checks.theorem(name,statement)
