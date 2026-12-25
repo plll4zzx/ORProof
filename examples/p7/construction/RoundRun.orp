@@ -1,0 +1,6 @@
+math v1
+import math Rounding
+input demand() : Nat
+emit scaledLower() : Nat = demand()
+emit integerCount() : Nat = rounded(demand())
+emit scaledCost() : Nat = embed(rounded(demand()))

@@ -74,3 +74,23 @@ theorem nested[T]() = forEvery(List[T],xs,forEvery(Nat,n,length(xs) <= length(xs
                         action="evaluate",data_path=data)
             self.assertEqual(bad["issue"].get("lemma"),"valid",bad["issue"])
             self.assertNotIn("output",bad)
+
+    def test_half_unit_relaxation(self):
+        entry = self.src/"RoundRun.orp"
+        for n,x in [(0,0),(1,1),(4,2),(5,3)]:
+            data = self.out/f"demand{n}.json"
+            data.write_bytes(('{"demand":%d}' % n).encode())
+            r = study(None,entry.read_text(),self.out/f"round{n}",entry=entry,
+                      action="evaluate",data_path=data)
+            self.assertEqual(r.get("output"),dict(scaledLower=n,integerCount=x,scaledCost=2*x),
+                             r.get("issue"))
+
+    def test_invalid_rounding_and_factor(self):
+        src = (self.src/"Rounding.orp").read_text()
+        for key,before,after,lemma in [
+                ("extra","acc < i + 1","acc <= i + 1","tight"),
+                ("small","when 2 <= n","when 1 <= n","threeHalves"),
+                ("den",",3,2)",",3,0)","ratioFive")]:
+            with self.subTest(key=key):
+                bad = self.check(key,"Rounding",src.replace(before,after))
+                self.assertEqual(bad["issue"].get("lemma"),lemma,bad.get("issue"))

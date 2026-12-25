@@ -1,0 +1,74 @@
+math v1
+import math Guarantees
+def rounded(n:Nat) : Nat = foldNat(n,0,i,acc,chooseWhen(2 * acc < i + 1,acc + 1,acc))
+def covers(n:Nat,x:Nat) : Prop = n <= 2 * x
+def relaxed(n:Nat,y:Nat) : Prop = n <= y
+def embed(x:Nat) : Nat = 2 * x
+theorem inclusion(n:Nat,x:Nat) when covers(n,x) = relaxed(n,embed(x)) by
+  exact premise
+theorem relaxedBest(n:Nat) = relaxed(n,n) and forEvery(Nat,y,implies(relaxed(n,y),n <= y)) by
+  constructor
+  branch
+    unfold relaxed
+    omega
+  branch
+    intro quantity
+    intro valid
+    exact valid
+theorem tight(n:Nat) = n <= 2 * rounded(n) and 2 * rounded(n) <= n + 1 by
+  induct n
+    zero
+      decide
+    succ j ih
+      change j + 1 <= 2 * chooseWhen(2 * rounded(j) < j + 1,rounded(j) + 1,rounded(j)) and 2 * chooseWhen(2 * rounded(j) < j + 1,rounded(j) + 1,rounded(j)) <= j + 1 + 1
+      split
+      branch
+        omega
+      branch
+        omega
+theorem restore(n:Nat,y:Nat) when relaxed(n,y) = covers(n,rounded(y)) and embed(rounded(y)) <= y + 1 by
+  have bound : n <= y by
+    exact premise
+  have gap = tight(y)
+  unfold covers
+  unfold embed
+  omega
+theorem minimum(n:Nat) = covers(n,rounded(n)) and forEvery(Nat,x,implies(covers(n,x),rounded(n) <= x)) by
+  have gap = tight(n)
+  constructor
+  branch
+    unfold covers
+    omega
+  branch
+    intro candidate
+    intro valid
+    have bound : n <= 2 * candidate by
+      exact valid
+    omega
+theorem doubled(n:Nat) = embed(rounded(n)) <= n * 2 by
+  have gap = tight(n)
+  unfold embed
+  omega
+theorem threeHalves(n:Nat) when 2 <= n = embed(rounded(n)) * 2 <= n * 3 by
+  have gap = tight(n)
+  unfold embed
+  omega
+def validFive(x:Nat) : Prop = covers(5,x)
+theorem lowFive() = lower(validFive,embed,5) by
+  intro candidate
+  intro legal
+  exact legal
+theorem ratioFive() = rationalFactor(validFive,embed,rounded(5),3,2) by
+  have low = lowFive()
+  apply fraction(validFive,embed,rounded(5),5,3,2) given low
+  branch
+    unfold validFive
+    unfold covers
+    decide
+  branch
+    decide
+  branch
+    decide
+  branch
+    apply threeHalves(5)
+    decide

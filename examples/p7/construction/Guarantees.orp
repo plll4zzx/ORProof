@@ -32,3 +32,14 @@ theorem exactBound[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,bound:Nat) wh
   intro other
   specialize premise(z,other)
   omega
+def rationalFactor[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,num:Nat,den:Nat) : Prop = forEvery(T,y,implies(valid(y),value(candidate) * den <= value(y) * num))
+theorem fraction[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,bound:Nat,num:Nat,den:Nat) when lower(valid,value,bound) = implies(valid(candidate),implies(0 < den,implies(den <= num,implies(value(candidate) * den <= bound * num,rationalFactor(valid,value,candidate,num,den))))) by
+  intro legal
+  intro positive
+  intro ordered
+  intro attained
+  intro y
+  intro other
+  specialize premise(y,other)
+  have scaled = scale(bound,value(y),num) given premise
+  omega
