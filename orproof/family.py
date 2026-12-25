@@ -73,7 +73,8 @@ def prove(program,task,reviewed,previous,spec,*,solves=None,revision=None,instan
         return dict(vector.verify(program,task,reviewed),backend="reviewed_vector")
     if vector_output:
         return traversal(program,task)
-    if solves or any(sum(b.op=="while" for b in proc.blocks)>int(proc.result is None) or
+    # Straight-line and branching programs have no loop head for Paths or loops.
+    if solves or not any(b.op=="while" for b in program.procedures[0].blocks) or any(sum(b.op=="while" for b in proc.blocks)>int(proc.result is None) or
                      any(b.op=="call" and b.args[3] for b in proc.blocks)
                      for proc in program.procedures):
         return composition.prove(program,task,solves,revision,instance,standard,spec)

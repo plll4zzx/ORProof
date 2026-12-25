@@ -50,6 +50,7 @@ class Layout(unittest.TestCase):
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
                 "r8": {"__main__", "containers", "cost", "driver", "integer", "transfer"},
+                "g789": {"__main__", "research", "family"},
                 "g456": {"__main__", "sparse"},
                 "g123": {"__main__", "composition", "driver", "family", "feedback", "language", "modules"},
             }
