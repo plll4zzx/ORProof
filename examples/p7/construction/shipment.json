@@ -1,0 +1,4 @@
+{
+  "tariff": {"upper": 4, "price": 2, "fee": 5},
+  "candidate": {"amount": 3, "active": 1}
+}

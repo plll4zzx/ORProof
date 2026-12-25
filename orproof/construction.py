@@ -68,9 +68,13 @@ class Builder:
                 self.symbols[n] = (n,kind,kind+str(i),len(row["params"]))
 
     def fresh(self,line):
-        name = line.name()
+        return self.bindable(line,line.name())
+
+    def bindable(self,line,name):
+        if not isinstance(name,str) or not name.isidentifier():
+            line.fail("identifier")
         if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse","chooseWhen",
-                     "Self","foldData","matchData","matchList")
+                     "Self","foldData","matchData","matchList","forEvery")
                 or name in self.symbols or name in self.types or name in self.env
                 or name in TYPES or name in PRIMITIVES):
             line.fail("unambiguous fresh name")
@@ -92,6 +96,9 @@ class Builder:
             while line.accept(","):
                 args.append(self.type_expr())
             line.take("]")
+        return self.type_application(name,args)
+
+    def type_application(self,name,args):
         if name in self.types and not args:
             return self.types[name]
         if name=="Fn" and len(args)==2:
@@ -101,6 +108,13 @@ class Builder:
         if TYPES.get(name)==len(args):
             return call(name,args)
         return call(self.lookup(name,"object",len(args)),args)
+
+    def binder_type(self,node):
+        if isinstance(node,str):
+            return self.type_application(node,[])
+        if isinstance(node,list) and len(node)==3 and node[0]=="at" and isinstance(node[1],str):
+            return self.type_application(node[1],[self.binder_type(node[2])])
+        self.line.fail("named quantifier domain")
 
     def expr(self,node):
         if type(node) is int:
@@ -119,6 +133,18 @@ class Builder:
         if not isinstance(node,list):
             self.line.fail("declared variable or expression")
         op,*args = node
+        if op=="forEvery":
+            if len(args)!=3:
+                self.line.fail("domain, fresh binder, predicate")
+            domain = self.binder_type(args[0])
+            name = self.bindable(self.line,args[1])
+            slot = "q"+str(len(self.env))
+            self.env[name] = slot
+            try:
+                body = self.expr(args[2])
+            finally:
+                del self.env[name]
+            return f"(∀ {slot} : {domain}, ({body} : Prop))"
         values = [self.expr(a) for a in args]
         if not isinstance(op,str):
             self.line.fail("named expression")

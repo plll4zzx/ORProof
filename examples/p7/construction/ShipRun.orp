@@ -1,0 +1,14 @@
+math v1
+import math Charge
+input tariff() : Tariff
+input candidate() : Shipment
+theorem valid() = encoded(tariff(),candidate()) by
+  unfold encoded
+  decide
+theorem recovered() = feasible(tariff(),project(candidate())) and charge(tariff(),candidate()) == cost(tariff(),project(candidate())) by
+  have legal = valid()
+  exact recover(tariff(),candidate()) given legal
+emit originalQuantity() : Nat = project(candidate())
+emit originalCost() : Nat = cost(tariff(),project(candidate()))
+emit encodedCost() : Nat = charge(tariff(),candidate())
+emit rebuilt() : Shipment = lift(project(candidate()))

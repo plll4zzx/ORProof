@@ -53,6 +53,7 @@ class Layout(unittest.TestCase):
                 "fold-agreement": {"construction","feedback","driver"},
                 "scalar-call": {"family"},
                 "update-plan": {"construction","driver","feedback"},
+                "universal-domain": {"construction"},
                 "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},

@@ -1,0 +1,29 @@
+math v1
+import math Guarantees
+def domain(x:Nat) : Prop = x <= 4
+def objective(x:Nat) : Nat = x
+theorem zeroLower() = lower(domain,objective,0) by
+  intro x
+  intro ok
+  unfold objective
+  omega
+theorem addTwo() = within(domain,objective,2,2) by
+  have low = zeroLower()
+  apply additive(domain,objective,2,0,2) given low
+  branch
+    unfold domain
+    decide
+  branch
+    unfold objective
+    decide
+theorem zeroFactor() = factor(domain,objective,0,2) by
+  have low = zeroLower()
+  apply multiplicative(domain,objective,0,0,2) given low
+  branch
+    unfold domain
+    decide
+  branch
+    decide
+  branch
+    unfold objective
+    decide

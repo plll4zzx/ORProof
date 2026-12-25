@@ -1299,6 +1299,11 @@
       "digest": "6a97c5c728287cbfa9ff80d1a50abbe27d1ef7e0a6a18582eb4ac2ab2374c3c0",
       "kind": "baseline",
       "pin": "459f681a3fe1b3cc1906792363a7f76c6fb33d0c0310a5824e8e8f957a5f9e8b"
+    },
+    "tests/p7/p7-universal-domain.lock.json": {
+      "digest": "c2c2441528ef8d30c90f7268571c58311815b8189f3691e6fa6ca01bb8e4db5b",
+      "kind": "baseline",
+      "pin": "feb070f8c33aaed96a015a6153c9f17ee198f298ea567398347b70f33e35fbd2"
     }
   }
 }

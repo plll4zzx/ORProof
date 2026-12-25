@@ -1,0 +1,5 @@
+math v1
+object Tariff(upper:Nat,price:Nat,fee:Nat)
+def feasible(t:Tariff,x:Nat) : Prop = x <= upper(t)
+def cost(t:Tariff,x:Nat) : Nat = price(t) * x + chooseWhen(0 < x,fee(t),0)
+def optimalOriginal(t:Tariff,x:Nat) : Prop = forEvery(Nat,y,implies(feasible(t,y),cost(t,x) <= cost(t,y)))

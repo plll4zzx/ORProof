@@ -1,0 +1,75 @@
+math v1
+import math Tariff
+object Shipment(amount:Nat,active:Nat)
+def encoded(t:Tariff,s:Shipment) : Prop = active(s) <= 1 and active(s) <= amount(s) and amount(s) <= upper(t) * active(s)
+def charge(t:Tariff,s:Shipment) : Nat = price(t) * amount(s) + fee(t) * active(s)
+def lift(x:Nat) : Shipment = Shipment(x,chooseWhen(0 < x,1,0))
+def project(s:Shipment) : Nat = amount(s)
+theorem forward(t:Tariff,x:Nat) when feasible(t,x) = encoded(t,lift(x)) by
+  have bound : x <= upper(t) by
+    exact premise
+  change chooseWhen(0 < x,1,0) <= 1 and chooseWhen(0 < x,1,0) <= x and x <= upper(t) * chooseWhen(0 < x,1,0)
+  split
+  branch
+    simp
+    omega
+  branch
+    simp
+    omega
+theorem forwardValue(t:Tariff,x:Nat) = charge(t,lift(x)) == cost(t,x) by
+  change price(t) * x + fee(t) * chooseWhen(0 < x,1,0) == price(t) * x + chooseWhen(0 < x,fee(t),0)
+  split
+  branch
+    simp
+  branch
+    simp
+theorem recover(t:Tariff,s:Shipment) when encoded(t,s) = feasible(t,project(s)) and charge(t,s) == cost(t,project(s)) by
+  have rows : active(s) <= 1 and active(s) <= amount(s) and amount(s) <= upper(t) * active(s) by
+    exact premise
+  change amount(s) <= upper(t) and price(t) * amount(s) + fee(t) * active(s) == price(t) * amount(s) + chooseWhen(0 < amount(s),fee(t),0)
+  cases active(s) == 0
+  branch
+    have off : active(s) == 0 by
+      assumption
+    have product : upper(t) * active(s) == 0 by
+      rewrite off
+      simp
+    have zero : amount(s) == 0 by
+      omega
+    rewrite off
+    rewrite zero
+    simp
+  branch
+    have on : active(s) == 1 by
+      omega
+    have product : upper(t) * active(s) == upper(t) by
+      rewrite on
+      simp
+    have positive : 0 < amount(s) by
+      omega
+    rewrite on
+    simplify positive
+    omega
+def optimalEncoded(t:Tariff,s:Shipment) : Prop = forEvery(Shipment,z,implies(encoded(t,z),charge(t,s) <= charge(t,z)))
+theorem transfer(t:Tariff,s:Shipment) when encoded(t,s) = implies(optimalEncoded(t,s),optimalOriginal(t,project(s))) by
+  intro best
+  intro x
+  intro candidate
+  have legal = forward(t,x) given candidate
+  have same = recover(t,s) given premise
+  have lifted = forwardValue(t,x)
+  specialize best(lift(x),legal)
+  omega
+theorem reflect(t:Tariff,x:Nat) when feasible(t,x) = implies(optimalOriginal(t,x),optimalEncoded(t,lift(x))) by
+  intro best
+  intro s
+  intro plan
+  have recovered = recover(t,s) given plan
+  have legal : feasible(t,project(s)) by
+    change project(s) <= upper(t)
+    have pair : project(s) <= upper(t) and charge(t,s) == cost(t,project(s)) by
+      exact recovered
+    omega
+  have lifted = forwardValue(t,x)
+  specialize best(project(s),legal)
+  omega

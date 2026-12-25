@@ -1,0 +1,15 @@
+math v1
+import math Charge
+def weakened(t:Tariff,s:Shipment) : Prop = active(s) <= 1 and amount(s) <= upper(t) * active(s)
+def example() : Tariff = Tariff(4,2,5)
+def spurious() : Shipment = Shipment(0,1)
+theorem allowed() = weakened(example(),spurious()) by
+  unfold weakened
+  decide
+theorem excluded() = not(encoded(example(),spurious())) by
+  unfold encoded
+  decide
+theorem difference() = charge(example(),spurious()) == cost(example(),project(spurious())) + 5 by
+  decide
+emit transformed() : Nat = charge(example(),spurious())
+emit recovered() : Nat = cost(example(),project(spurious()))

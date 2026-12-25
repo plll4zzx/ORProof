@@ -1,0 +1,34 @@
+math v1
+def lower[T](valid:Fn[T,Prop],value:Fn[T,Nat],bound:Nat) : Prop = forEvery(T,y,implies(valid(y),bound <= value(y)))
+def within[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,error:Nat) : Prop = forEvery(T,y,implies(valid(y),value(candidate) <= value(y) + error))
+def factor[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,ratio:Nat) : Prop = forEvery(T,y,implies(valid(y),value(candidate) <= value(y) * ratio))
+theorem scale(a:Nat,b:Nat,n:Nat) when a <= b = a * n <= b * n by
+  induct n
+    zero
+      simp
+    succ j ih
+      change a * j + a <= b * j + b
+      omega
+theorem additive[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,bound:Nat,error:Nat) when lower(valid,value,bound) = implies(valid(candidate),implies(value(candidate) <= bound + error,within(valid,value,candidate,error))) by
+  intro feasible
+  intro attained
+  intro y
+  intro other
+  specialize premise(y,other)
+  omega
+theorem multiplicative[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,bound:Nat,ratio:Nat) when lower(valid,value,bound) = implies(valid(candidate),implies(1 <= ratio,implies(value(candidate) <= bound * ratio,factor(valid,value,candidate,ratio)))) by
+  intro feasible
+  intro positive
+  intro attained
+  intro y
+  intro other
+  specialize premise(y,other)
+  have scaled = scale(bound,value(y),ratio) given premise
+  omega
+theorem exactBound[T](valid:Fn[T,Prop],value:Fn[T,Nat],candidate:T,bound:Nat) when lower(valid,value,bound) = implies(valid(candidate),implies(value(candidate) == bound,forEvery(T,y,implies(valid(y),value(candidate) <= value(y))))) by
+  intro feasible
+  intro attained
+  intro z
+  intro other
+  specialize premise(z,other)
+  omega
