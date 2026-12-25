@@ -444,3 +444,20 @@ emit pending() : Pending[Int] = enqueueAll(eligible(values(),positive),Pending(n
 ```
 
 [选择模块](../../examples/p7/construction/Select.orp)使用布尔函数筛选列表。`firstMatch` 用空列表或单元素列表表示查找结果。`firstFiltered` 对任意列表和布尔函数证明先过滤后取首项与直接查找相等。`admit` 在仍有空位时将元素压到表头，满时保留原状态。`bounded` 证明已存元素数与剩余容量之和不变。此策略允许满时跳过元素，后续需要完整遍历的搜索栈必须单独处理容量不足。
+
+### 6.19 递归类型与结构归纳
+
+[树模块](../../examples/p7/construction/Tree.orp)声明元素类型为 `T` 的树。构造子名在模块中唯一。至少有一个构造子不递归。`Self` 只能独占一个字段，当前不支持容器内嵌递归或相互递归。
+
+```text
+inductive Tree[T]
+  empty()
+  node(T,Self,Self)
+def preorder[T] (t:Tree[T]) : List[T] = foldData Tree t
+  empty() = nil()
+  node(v,l,r) = cons(v,concatList(l,r))
+```
+
+每个分支按声明顺序出现一次。`foldData` 只对子结构递归，节点分支收到的 `l` 和 `r` 是左右子树的遍历结果。`matchData` 将两棵子树原样交给分支。`matchList` 按空列表和表头加表尾分支。定义体不能通过自身名称递归调用。
+
+[显式栈](../../examples/p7/construction/Traversal.orp)把左子树放在栈顶，右子树紧随其后。每次取出一个构造子，空树也占一步。`inductData t Tree generalizing rest,acc` 允许处理右子树时换用处理左子树后的累积值。节点分支先绑定三个字段，再按递归字段顺序绑定两个归纳假设。`stackOrder` 证明处理完一棵树后原有栈尾保持不变，访问记录恰好追加这棵树的先序序列。
