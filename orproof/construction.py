@@ -281,9 +281,11 @@ class Builder:
         initial = self.expr(init.expr())
         init.end()
         self.env[state] = "st"
+        self.steps.append(dict(line=init.number,column=init.indent+1,operation="state"))
         constructor = self.symbols[owner+"()"][2]
         fields = obj["params"]
         actions = []
+        specs = []
         size = 0
         reference = [f"let st : {out} := {initial}"]
         while parser.peek() and parser.peek().indent>=indent:
@@ -300,16 +302,25 @@ class Builder:
             actions.append(f"(fun st : {out} => "+call(constructor,values)+")")
             size += len(actions[-1].encode())
             limit("/machine","bytes",MODULE.size,size)
-            reference.append("let st := { st with f"+str(fields.index(field))+" := "+expr+" }")
+            spec = "{ st with f"+str(fields.index(field))+" := "+expr+" }"
+            reference.append("let st := "+spec)
+            specs.append(f"(fun st : {out} => "+spec+")")
+            self.steps.append(dict(line=update.number,column=update.indent+1,operation="update",field=field))
         if not actions:
             init.fail("at least one update")
         del self.env[state]
         argnames = [*self.types.values(),*self.env.values()]
         actual = call("@term"+str(idx),argnames)
-        run = f"(List.foldl (fun s f => f s) ({initial} : {out}) ["+", ".join(actions)+"])"
-        value = (f"fun {prefix} => " if prefix else "")+run
+        plan = call("@updates"+str(idx),argnames) if argnames else f"updates{idx}"
+        bind = f"fun {prefix} => " if prefix else ""
+        value = bind+f"({initial}, ["+", ".join(actions)+"])"
+        run = f"(List.foldl (fun s f => f s) {plan}.1 {plan}.2)"
+        goals = [quantified+f"{plan}.1 = {initial}"]
+        goals.extend(quantified+f"{plan}.2[{j}]? = some {fn}" for j,fn in enumerate(specs))
+        goals.append(quantified+f"{plan}.2.length = {len(actions)}")
         spec = "("+"; ".join([*reference,"st"])+")"
-        return run,dict(signature=quantified+out,value=value,
+        return run,dict(signature=quantified+out,value=value,execute=bind+run,updates=goals,
+                        plan_type=quantified+f"Prod {out} (List ({out} → {out}))",
                         correspondence=quantified+actual+" = "+spec)
 
     def datatype(self,line):

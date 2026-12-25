@@ -52,6 +52,7 @@ class Layout(unittest.TestCase):
                 "recursive": {"construction","modules","driver"},
                 "fold-agreement": {"construction","feedback","driver"},
                 "scalar-call": {"family"},
+                "update-plan": {"construction","driver","feedback"},
                 "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},

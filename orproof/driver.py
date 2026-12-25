@@ -78,12 +78,16 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
             if d["kind"]=="lemma":
                 theorem(f"lemma{i}",item["statement"],item["proof"])
             else:
-                data(f"term{i}",item["signature"],item["value"])
+                if "updates" in item:
+                    data(f"updates{i}",item["plan_type"],item["value"])
+                data(f"term{i}",item["signature"],item.get("execute",item["value"]))
                 lines[-1] = item.get("structure","")+lines[-1]
                 if d.get("form")=="inductive":
                     theorem(f"foldEq{i}",*construction.fold_agreement(i,d))
                 if "correspondence" in item:
                     theorem(f"stateEq{i}",item["correspondence"],"by intros; rfl")
+                for j,goal in enumerate(item.get("updates",[])):
+                    theorem(f"updateEq{i}_{j}",goal,"by intros; rfl")
         elif d["kind"]=="lemma":
             statement = ("∀ "+args+", " if args else "")+d["rhs"]
             proof = ["by"]

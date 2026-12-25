@@ -1294,6 +1294,11 @@
       "digest": "059daee82caedd725bcbf8408c6b6bd1a272453fbf79d7a853d9d81ebf55beeb",
       "kind": "baseline",
       "pin": "69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2"
+    },
+    "tests/p7/p7-update-plan.lock.json": {
+      "digest": "6a97c5c728287cbfa9ff80d1a50abbe27d1ef7e0a6a18582eb4ac2ab2374c3c0",
+      "kind": "baseline",
+      "pin": "459f681a3fe1b3cc1906792363a7f76c6fb33d0c0310a5824e8e8f957a5f9e8b"
     }
   }
 }

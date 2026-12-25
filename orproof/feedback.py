@@ -35,7 +35,7 @@ def failing_math(code,log,declarations):
             line = lines[pos]
             if not line or line[0].isspace():
                 continue
-            match = re.match(r"(?:theorem lemma|theorem stateEq|theorem foldEq|def term|structure Obj|inductive Data|def reduce)(\d+) ",line)
+            match = re.match(r"(?:theorem lemma|theorem stateEq|theorem foldEq|theorem updateEq|def updates|def term|structure Obj|inductive Data|def reduce)(\d+)(?:_(\d+))? ",line)
             if not match:
                 break
             d = declarations[int(match[1])]
@@ -45,8 +45,19 @@ def failing_math(code,log,declarations):
                 result["obligation"] = "stateEq"+match[1]
             if line.startswith("theorem foldEq"):
                 result["obligation"] = "foldEq"+match[1]
+            if line.startswith("theorem updateEq"):
+                j = int(match[2])
+                result["obligation"] = f"updateEq{match[1]}_{j}"
+                if j<len(d["steps"]):
+                    step = d["steps"][j]
+                    source.update(line=step["line"],column=step["column"])
+                    result["step"] = step["operation"]
+                    if "field" in step:
+                        result["field"] = step["field"]
+                else:
+                    result["step"] = "length"
             for step in d.get("steps",[]):
-                if step["offset"]==int(row)-1-pos:
+                if step.get("offset")==int(row)-1-pos:
                     source.update(line=step["line"],column=step["column"])
                     result["step"] = step["operation"]
             return result
