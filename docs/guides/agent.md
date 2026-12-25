@@ -637,7 +637,7 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ```bash
 python -B -m checks.m416 --plan
-plan=3d6dce4f1bc17aff21c21913ac6f90f221578055dd8c8f7aae036b0f7b6fb62c
+plan=9d59a0c07adecffd80d6c1025576eb7f205ef5047e732ed1aa7b3e1922f921c1
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -1005,3 +1005,5 @@ python -B -m unittest tests.test_p7_recursive
 ```
 
 [两种遍历](../../examples/p7/construction/TreeRun.orp)都应访问 7、3、5、9，共四个节点，结束时栈为空。[限容程序](../../examples/p7/construction/BudgetTree.orp)在下一步超过容量时保留原状态。`bounded` 对任意合法初态证明容量上限。完成性另行核验。[测试](../../tests/test_p7_recursive.py)将容量从 3 降为 2 时，`stackComplete` 失败。降为 0 时，初始根节点已无法入栈，先检查 `initialFits`。两种失败都不能使用部分访问记录作为结果。
+
+输出中的 `sufficient` 为 3。[容量证明](../../examples/p7/construction/StackBound.orp)中的 `complete` 适用于任意树。把当前已有的栈尾长度加到这个值上，即可获得保证完成的容量。未满足充分条件时仍需单独核对实际执行。

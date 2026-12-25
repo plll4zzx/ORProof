@@ -134,7 +134,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **最小验证。** `evaluate` 应返回 `executed`、`execution_checked`、`total = 3` 和 `sum = 21`。对象状态与外部输入测试应有 10 项通过。`--plan` 只计算计划，结果取决于系统和工具版本。不同环境请另记版本与摘要，保留原有记录。
 
-**同版回归的额外依赖。** 跑当前计划的 106 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
+**同版回归的额外依赖。** 跑当前计划的 107 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
 
 ```bash
 (cd formal/bridge && lake exe cache get && lake build Bridge)

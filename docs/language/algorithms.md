@@ -461,3 +461,5 @@ def preorder[T] (t:Tree[T]) : List[T] = foldData Tree t
 每个分支按声明顺序出现一次。`foldData` 只对子结构递归，节点分支收到的 `l` 和 `r` 是左右子树的遍历结果。`matchData` 将两棵子树原样交给分支。`matchList` 按空列表和表头加表尾分支。定义体不能通过自身名称递归调用。
 
 [显式栈](../../examples/p7/construction/Traversal.orp)把左子树放在栈顶，右子树紧随其后。每次取出一个构造子，空树也占一步。`inductData t Tree generalizing rest,acc` 允许处理右子树时换用处理左子树后的累积值。节点分支先绑定三个字段，再按递归字段顺序绑定两个归纳假设。`stackOrder` 证明处理完一棵树后原有栈尾保持不变，访问记录恰好追加这棵树的先序序列。
+
+[限容遍历](../../examples/p7/construction/StackBound.orp)将空树的栈位需求定为 1。若左右子树各需要 $l$ 和 $r$ 个位置，则父节点的充分容量为 $\max(l+1,r)$。先处理左子树时右子树占用一个位置，处理右子树时左子树已出栈。`complete` 把这两个阶段的归纳结论依次用于同一栈尾。`bounded` 则只要求初态满足容量上限，即使遍历未完成也成立。
