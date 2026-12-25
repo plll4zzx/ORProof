@@ -1289,6 +1289,11 @@
       "digest": "ecf28a40fd0b4365d4944551575f54b8150c932cdf42b66b04b31f5bf3418635",
       "kind": "baseline",
       "pin": "ab17edc84f8d797ef8241ea69e97398cfa2bd4d73ec1492bd6bdbb1fd3af0e8d"
+    },
+    "tests/p7/p7-scalar-call.lock.json": {
+      "digest": "059daee82caedd725bcbf8408c6b6bd1a272453fbf79d7a853d9d81ebf55beeb",
+      "kind": "baseline",
+      "pin": "69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2"
     }
   }
 }

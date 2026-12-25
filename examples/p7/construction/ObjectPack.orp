@@ -1,0 +1,29 @@
+math v1
+object Load(quantity:Nat)
+machine increase(s:Load) : Load
+  state tmp = s
+  update quantity = quantity(tmp) + 1
+def admit(s:Load,c:Nat) : Load = chooseWhen(2 * (quantity(s) + 1) <= c,increase(s),s)
+def fill(n:Nat,c:Nat) : Load = foldNat(n,Load(0),i,acc,admit(acc,c))
+def amount(n:Nat,c:Nat) : Nat = quantity(fill(n,c))
+theorem optimal(n:Nat,c:Nat) = amount(n,c) <= n and 2 * amount(n,c) <= c and (amount(n,c) == n or c < 2 * (amount(n,c) + 1)) by
+  induct n
+    zero
+      change 0 <= 0 and 0 <= c and (0 == 0 or c < 2)
+      omega
+    succ j ih
+      change quantity(admit(fill(j,c),c)) <= j + 1 and 2 * quantity(admit(fill(j,c),c)) <= c and (quantity(admit(fill(j,c),c)) == j + 1 or c < 2 * (quantity(admit(fill(j,c),c)) + 1))
+      have prior : quantity(fill(j,c)) <= j and 2 * quantity(fill(j,c)) <= c and (quantity(fill(j,c)) == j or c < 2 * (quantity(fill(j,c)) + 1)) by
+        exact ih
+      unfold admit
+      split
+      branch
+        change quantity(fill(j,c)) + 1 <= j + 1 and 2 * (quantity(fill(j,c)) + 1) <= c and (quantity(fill(j,c)) + 1 == j + 1 or c < 2 * (quantity(fill(j,c)) + 1 + 1))
+        omega
+      branch
+        omega
+theorem dominates(n:Nat,c:Nat,x:Nat) when x <= n and 2 * x <= c = x <= amount(n,c) by
+  have guarantee = optimal(n,c)
+  omega
+input capacity() : Nat
+emit x() : Nat = amount(7,capacity())

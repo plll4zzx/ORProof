@@ -1,0 +1,10 @@
+program v1
+procedure Increase(current: Nat) -> Nat
+  ensures result == current + 1
+  return current + 1
+algorithm Pack() implements host
+  state count = 0
+  while count < 7 and 2 * (count + 1) <= capacity invariant count <= 7 invariant 2 * count <= capacity decreases 7 - count
+    call added = Increase(count)
+    update count = added
+  return x = count

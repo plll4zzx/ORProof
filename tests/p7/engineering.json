@@ -726,5 +726,23 @@
         "eab9aff5940d412bb701d13b4e7197e11f6fc7220bb6915163ee720d96d5f96b"
       ]
     }
+  },
+  "scalar-call": {
+    "before": "69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2",
+    "after": "459f681a3fe1b3cc1906792363a7f76c6fb33d0c0310a5824e8e8f957a5f9e8b",
+    "delta": {
+      "archive/registry.json": [
+        "5212355fc95ee7a0111b2960bb3163b68b294aa16bcb330cecc901c365f241c6",
+        "a3f03a94d636d11240d609f1ee55250c4f15f67c636d38f5257cafd54da82770"
+      ],
+      "checks/m416.py": [
+        "c206afd4b10c8f14b3cf782850af14cea4b04190c6ee45f9a936c5e0b699a0b5",
+        "6c35d520a75e61737802e1dad2a8ae83c0a160788071e802a9cb26029769940f"
+      ],
+      "orproof/family.py": [
+        "c15c1702f2d3acb431f574d76e6df8e48130af3db0a7e1bd58ad2dcf158f2363",
+        "279cb6a24c00d456413dc77c62f2c243b99956b7b6c792ffd0724246b8046e6a"
+      ]
+    }
   }
 }

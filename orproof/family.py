@@ -85,7 +85,14 @@ def prove(program,task,reviewed,previous,spec,*,annotations=None,shared_policy="
     except Diagnostic as exc:
         if exc.code!="E_ENCODING":
             raise
-        return dict(loops.verify(program,task),backend="loop")
+        try:
+            return dict(loops.verify(program,task),backend="loop")
+        except Diagnostic as shape:
+            # A helper that cannot be inlined still has its own contract obligations.
+            if shape.code!="E_ENCODING" or shape.path!="/procedures" or len(program.procedures)<2:
+                raise
+            return composition.prove(program,task,solves,revision,instance,standard,spec,
+                                     previous,math,shared_policy,annotations)
     if previous and modules.bindings(previous)!=(math or {}):
         previous = None
     return dict(path_proof(program,task,previous),bindings=_bindings(program,spec,task))
