@@ -1314,6 +1314,11 @@
       "digest": "bbd6c16c611d958fb6f0efa0942ffdca42d14e941a8b208634ed049f757ae3b2",
       "kind": "baseline",
       "pin": "ad00e80519718975082678be469928ec42c2cfbeadd4c1e5e72dc93ecafbd6ee"
+    },
+    "tests/p7/p7-cohort.lock.json": {
+      "digest": "df5ec40fca76e5e8d1b6ef8b0367c667e9c19da0269c926e3ba831488073d739",
+      "kind": "baseline",
+      "pin": "cabd22f316b42a393c942e74d4f4f7285e00005d22de796f84f9190db5bae0e1"
     }
   }
 }

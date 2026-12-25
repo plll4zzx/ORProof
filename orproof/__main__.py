@@ -11,6 +11,9 @@ from .revisions import series
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1]==["cohort"]:
+        from .cohort import main as cohort
+        return cohort(argv[1:])
     if argv[:1]==["research"]:
         from .research import main as research
         return research(argv[1:])

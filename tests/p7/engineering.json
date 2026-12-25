@@ -824,5 +824,27 @@
         "a26b6c39f41f26c815ac64dcab11cf517c1b3d25d07fff19dd5a127bfa5327a7"
       ]
     }
+  },
+  "cohort": {
+    "before": "cabd22f316b42a393c942e74d4f4f7285e00005d22de796f84f9190db5bae0e1",
+    "after": "c77cebc400e15f82aab2f2e83bd44eee2d7f16e93086c68f534dfe2fc3201135",
+    "delta": {
+      "archive/registry.json": [
+        "618728bf8a2026bc2b3ed3b726b267cd9da3cebaf03db66599bf13a39db5710e",
+        "de0910b8a2c855fe35d640229b709c419372118268da7e63705194f5e9ad793b"
+      ],
+      "checks/m416.py": [
+        "07cfcf306322077bfdfdcf3e71d4219d7701381c7dc2d1672f4aad6db2998954",
+        "bd8fe0fc825b46a3a50e1539babb1af2ee4305e9395daa734d94b59b4719cc53"
+      ],
+      "orproof/__main__.py": [
+        "d59296e92b9f654d2fa57bd0b14ddd5242c803d294f622d277f9fdfad3ad474c",
+        "9c00c94d6176e867d4efac9b8229b20cb29dfee56dd57cd9d6d905ae9570bd2a"
+      ],
+      "orproof/cohort.py": [
+        null,
+        "4b7901bff311e687dd9bc46616a395e406553f1c2c1a2581b0aa07a504594fcc"
+      ]
+    }
   }
 }

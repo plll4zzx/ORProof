@@ -56,6 +56,7 @@ class Layout(unittest.TestCase):
                 "universal-domain": {"construction"},
                 "conjunction": {"construction"},
                 "abstraction": {"construction"},
+                "cohort": {"__main__","cohort"},
                 "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},
