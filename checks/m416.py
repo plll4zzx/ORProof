@@ -17,7 +17,7 @@ SCHEMA = "orproof.m416.v1"
 GROUPS = {
     "domains": ("m4_domains",),
     "extensions": ("m4_extensions",),
-    "targeted": ("g123","g456","g789","research_api","unified","integer","cut_feedback","math_modules","isolation","revisions"),
+    "targeted": ("g123","g456","g789","research_api","unified","integer","cut_feedback","math_modules","isolation","revisions","construction"),
 }
 
 

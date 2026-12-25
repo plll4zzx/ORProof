@@ -1,0 +1,39 @@
+math v1
+def size[T](xs:List[T]) : Nat = length(xs)
+theorem extended[T](x:T, xs:List[T]) = size(cons(x,xs)) == size(xs) + 1 by
+  rfl
+theorem lower(n:Int) = 0 <= n or n < 0 by
+  cases 0 <= n
+  branch
+    omega
+  branch
+    omega
+theorem reflex(n:Nat) = n + 0 == n by
+  induct n
+    zero
+      rfl
+    succ k ih
+      rfl
+theorem step(n:Int) when 0 <= n = 0 <= n + 1 by
+  have pos : 0 <= n by
+    exact premise
+  omega
+def repeat(n:Nat) : Nat = foldNat(n,0,i,acc,succ(acc))
+theorem same(n:Nat) = repeat(n) == n by
+  unfold repeat
+  induct n
+    zero
+      rfl
+    succ k ih
+      simplify ih
+theorem included[T](s:Set[T], x:T) when member(x,s) = member(x,s) by
+  exact premise
+def twice[T](f:Fn[T,T], x:T) : T = f(f(x))
+theorem doubled[T](f:Fn[T,T], x:T) = twice(f,x) == f(f(x)) by
+  rfl
+theorem propagate(n:Int) when 0 <= n = 0 <= n + 1 by
+  have result = step(n) given premise
+  exact result
+theorem keep[T](s:Set[T], x:T) = implies(member(x,s),member(x,s)) by
+  intro witness
+  exact witness

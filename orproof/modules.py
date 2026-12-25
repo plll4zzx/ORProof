@@ -3,6 +3,8 @@ from hashlib import sha256
 from pathlib import Path
 
 from core.math import Diagnostic, identity
+from frontends.program_text import _Parser
+from . import construction
 from core.wire import MODULE, limit
 
 
@@ -16,7 +18,7 @@ def location(declaration):
 def declaration_keys(rows):
     result = {}
     for row in rows:
-        body = {k:v for k,v in row.items() if k!="line"}
+        body = {k:v for k,v in row.items() if k not in ("line","steps")}
         if row["use"]:
             use = row["use"]
             index = use["index"]
@@ -59,7 +61,7 @@ def resolve(profile, entry, *, declarations_only=False):
     if not profile.lines:
         return
     standalone = declarations_only and profile.lines[0].token=="math"
-    if not standalone and not any(line.token=="import" for line in profile.lines):
+    if not standalone and not any(line.token in ("import","prove",*construction.FORMS) for line in profile.lines):
         return
     path = Path(entry) if entry else None
     root = path.name if path else "<program>"
@@ -119,12 +121,18 @@ def resolve(profile, entry, *, declarations_only=False):
             item.update(source=text,digest=sha256(text.encode("utf8")).hexdigest())
         sources[name] = item
         while parser.peek() and parser.peek().token in profile.forms:
-            line = parser.read(0)
+            typed = parser.peek().token in construction.FORMS
+            line = _Parser.read(parser,0) if typed else parser.read(0)
             symbol = line.tokens[1] if len(line.tokens)>1 else None
             if symbol in definitions:
                 raise Diagnostic("E_NAME",f"/line/{line.number}/1","unique declaration",
                                  dict(name=symbol,previous=definitions[symbol]))
-            profile.declaration(line)
+            if not typed and any(d["kind"]=="object" and symbol in d["params"] for d in profile.declarations):
+                line.fail("name distinct from object fields")
+            if typed:
+                construction.Builder(profile).declaration(line,parser)
+            else:
+                profile.declaration(line)
             d = profile.declarations[-1]
             hidden = set(d["dependencies"])-visible
             if hidden:
@@ -137,6 +145,10 @@ def resolve(profile, entry, *, declarations_only=False):
             if parser.peek():
                 parser.peek().fail("mathematical declarations only")
         else:
+            while parser.peek() and parser.peek().token=="prove":
+                line = _Parser.read(parser,0)
+                construction.annotation(profile,line)
+                profile.hint_lines.append(line)
             # Restore the version line for the ordinary program parser.
             parser.lines = [header,*parser.lines[parser.i:]]
             header.index = parser.i = 0

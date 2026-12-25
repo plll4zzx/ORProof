@@ -29,13 +29,23 @@ def witnesses(program,task,raw,spans,fuel,limit):
 
 
 def failing_math(code,log,declarations):
+    lines = code.splitlines()
     for row in re.findall(r"Replay.lean:(\d+):\d+: error:",log):
-        lines = code.splitlines()[:int(row)]
-        header = next((s for s in reversed(lines) if s.startswith("theorem ")), "")
-        match = re.match(r"theorem lemma(\d+) ",header)
-        if match:
+        for pos in range(int(row)-1,-1,-1):
+            line = lines[pos]
+            if not line or line[0].isspace():
+                continue
+            match = re.match(r"(?:theorem lemma|def term|structure Obj)(\d+) ",line)
+            if not match:
+                break
             d = declarations[int(match[1])]
-            return dict(lemma=d["name"],source=location(d))
+            source = location(d)
+            result = {"lemma" if d["kind"]=="lemma" else "definition":d["name"],"source":source}
+            for step in d.get("steps",[]):
+                if step["offset"]==int(row)-1-pos:
+                    source.update(line=step["line"],column=step["column"])
+                    result["step"] = step["operation"]
+            return result
     return {}
 
 
@@ -67,11 +77,13 @@ def collect(report,spans,proof):
                 report.get("math_axioms",report.get("axioms",{})),ok)
         if d["kind"]!="lemma":
             status = "checked_definition" if ok else "definition"
+            if issue and issue.get("definition")==d["name"]:
+                status = "direct_failure"
         graph[label] = dict(key=key,reused=d["name"] in math_work.get("hits",[]),depends=deps,status=status,blocked_by=blocked,source=location(d))
         if d["kind"]=="lemma":
             rows.append(dict(kind="lemma",name=d["name"],goal=d["rhs"],parameters=d["params"],
                              premises=[d["premise"]] if d["premise"] else [],binders=d["binders"],
-                             dependencies=d["dependencies"],errors=diagnostics.get(name,[]),
+                             dependencies=d["dependencies"],steps=d.get("steps",[]),errors=diagnostics.get(name,[]),
                              **graph[label]))
     for name,statement in report.get("instance_goals",{}).items():
         rows.append(dict(kind=name,goal=statement,premises=[],source=_location("",spans),

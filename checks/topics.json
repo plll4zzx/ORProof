@@ -1,5 +1,5 @@
 {
-  "programs": ["examples/program/**/*", "examples/p7/audit/*", "library/p7/ExecutionBridge.lean", "library/p7/ExtensionGoals.lean", "library/p7/Feedback.lean", "library/p7/Interval.orp", "library/p7/Scalar*", "library/p7/Stack*"],
+  "programs": ["examples/program/**/*", "examples/p7/construction/*", "examples/p7/audit/*", "library/p7/ExecutionBridge.lean", "library/p7/ExtensionGoals.lean", "library/p7/Feedback.lean", "library/p7/Interval.orp", "library/p7/Scalar*", "library/p7/Stack*"],
   "integer_certificates": ["examples/p7/miplib/*", "examples/miplib/**/*", "library/p7/BinaryRows.lean", "library/p7/Sparse*", "library/p7/Incidence.lean", "library/p7/ImpliedBox.lean", "library/p7/MixedNat.lean", "library/p7/BranchSegments.lean", "library/p7/CutStages.json"],
   "recovery": ["examples/p7/audit/*", "library/p7/Residual*", "library/p7/ComplementProof.lean", "library/p7/Recover.lean", "library/p7/Subproblem.lean", "library/p7/Coordinates.lean"],
   "cover": ["examples/p7/cover/**/*", "examples/p7/weighted/**/*", "examples/p7/rounding/**/*", "library/p7/*Cover*", "library/p7/Weighted.lean", "library/p7/Matching.lean", "library/p7/Link.lean", "library/p7/Unit.lean", "library/p7/Round.lean", "library/p7/Raise.lean"],

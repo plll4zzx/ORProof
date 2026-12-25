@@ -9,7 +9,7 @@ from core.wire import REPORT
 from frontends.family_cost import observe
 from .language import render
 from .cost import compilation
-from . import cut_modules, diagnosis
+from . import cut_modules, diagnosis, construction
 
 
 class Generator(fc.Generator):
@@ -30,7 +30,7 @@ class Generator(fc.Generator):
                 items.append(fc.Value(render(claim,{k:v.text for k,v in scope.items()}),self.z.BoolVal(True)))
         return fc.conjunction(items)
 
-    def walk(self, pc, *args, **kwargs):
+    def walk(self,pc,env,path,calls,ticks,depth=0):
         block = self.site.proc.blocks[pc]
         if block.op in ("call","while"):
             key = (block.args[1],-1) if block.op=="call" else (self.site.proc.name,pc)
@@ -43,7 +43,18 @@ class Generator(fc.Generator):
             self.traces[self.site.index] = node
         self.stack.append(node)
         try:
-            return super().walk(pc,*args,**kwargs)
+            return super().walk(pc,env,path,calls,ticks,depth)
+        except Diagnostic as error:
+            if block.op!="return" or error.code!="E_ENCODING" or error.expected!="constant multiplier":
+                raise
+            # A return value does not enter the potential search. Keep the
+            # complete expression in Lean and the independent segment check.
+            value = block.args[0] if self.site.proc.result is not None else block.args[0][1]
+            text = render(value,{k:v.text for k,v in env.items()})
+            if len(text)>8192:
+                raise Diagnostic("E_BUDGET",block.path,"bounded return term",len(text))
+            self.charge(path,calls,ticks+1)
+            return f"(Code.tick (Code.done {self.store({},fc.Value(text,None))}))"
         finally:
             self.stack.pop()
 
@@ -53,6 +64,8 @@ class Generator(fc.Generator):
 class Composition:
     def __init__(self,program,task,solves,revision,spec,math=None):
         self.math = math or {}
+        self.annotations = None
+        self.facts,self.proof_refs = {},{}
         self.spec = spec
         self.gen = Generator(program,task)
         self.gen.edges = {}
@@ -74,6 +87,10 @@ class Composition:
         return f"/procedures/{index-1}" if index else ""
 
     def theorem(self,name,statement,proof,path="",context=(),route=()):
+        if name.startswith(("cut","requires")):
+            i = int(name.removeprefix("cut").removeprefix("requires").split("_")[0])
+            facts = "".join(self.facts.get(i,[]))
+            proof = proof.replace("  intro p s h\n","  intro p s h\n"+facts)
         self.chunks.append(f"theorem {name} : {statement} := {proof}\n")
         self.checks.theorem(name,statement)
         self.names.append(name)
@@ -107,6 +124,8 @@ class Composition:
         index = next(i for i,v in enumerate(chunks) if v.startswith("theorem localCuts "))
         tail = chunks[index+1:]
         del chunks[index:]
+        if self.annotations:
+            construction.attach(self,self.annotations)
         self.contracts()
         cut_modules.capture(self)
         chunks.extend(tail)
@@ -196,8 +215,9 @@ class Composition:
   exact ⟨d,xs,ok,eq,fun y k h => bound y k ((eq y k).mp h)⟩""")
 
 
-def prove(program,task,solves,revision,instance,standard,spec,previous=None,math=None,shared_policy="isolate"):
+def prove(program,task,solves,revision,instance,standard,spec,previous=None,math=None,shared_policy="isolate",annotations=None):
     composition = Composition(program,task,solves,revision,spec,math)
+    composition.annotations = annotations
     trials,records = [],[]
     observation_error = None
     if instance is not None:
@@ -220,7 +240,7 @@ def prove(program,task,solves,revision,instance,standard,spec,previous=None,math
     version = kernel.build(kernel.ROOT)
     kernel.lake(kernel.ROOT,"build","ORProof.FamilyCost","ORProof.StackPaths","ORProof.Expected",
                 "ORProof.Semantics").check_returncode()
-    reuse = cut_modules.incremental(composition,previous,task,code,names,version,shared_policy) if previous else {}
+    reuse = cut_modules.incremental(composition,previous,task,code,names,version,shared_policy) if previous and not annotations else {}
     status,axioms,log = compilation("composition","cold",code,kernel.audited_module,kernel.ROOT,code,names)
     cut_modules.crosscheck(reuse,status,axioms,code)
     accepted = status=="accepted"

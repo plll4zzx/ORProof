@@ -464,5 +464,63 @@
         "34967dd8ffc773efa6055b9cdfdd094c98ed17fc87657c7eefbc5aea61387bbd"
       ]
     }
+  },
+  "revisions": {
+    "before": "c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c",
+    "after": "0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417",
+    "delta": {
+      "AGENTS.md": [
+        "a434d26cedec4e4b47247bcd241740481419c97db899afc26b9d2c9df716d6c9",
+        "fa04e8d0974b0dc6a17cb5f91fbb62f121321fb4a9a49e841c54f8e229bf0c59"
+      ],
+      "archive/registry.json": [
+        "8839379bad0c8e119f9461437d4e2b8a0c8d5c132d57a5196df1461bab9fa4bb",
+        "5c22500f0df3c19e93bdf526607c4fd7a4dd310f636dcc28ad85d54283fb32f6"
+      ],
+      "checks/m416.py": [
+        "e9ad3a8d75d3827d2a77a3917b0971feba05d55cef3285f54a868d858dcc748f",
+        "a455c9736ae5d152e224cb7f06fc72a87d5f9682813a555ee3f2841738b97b49"
+      ],
+      "checks/topics.json": [
+        "51b32cd81f23baa1f36e540512cedf42ec2008bb2b7609d43c446d7af35fe1f5",
+        "3f93a3ff464258b46905cccdfbd6b1edb946f7bc3de022c53aa0d988b0055619"
+      ],
+      "orproof/composition.py": [
+        "b5664aa05759b8f801dc7b7862a24160c66bdec09d1b59a63db4a181f9ef718e",
+        "e0aa1736def3b1b4f94dfbf7b87ec8ebaa34a90ae4d235ba1e9f53aafc4da5e3"
+      ],
+      "orproof/construction.py": [
+        null,
+        "073618a867a8cb718afb62983c0cdf907a6c7259805ff960ea17684d1c1ec3b7"
+      ],
+      "orproof/diagnosis.py": [
+        "21868accb1b21be3e68438881a58d5ada892a7af18c6b998e4e4ed99a4bf776d",
+        "d73ede0933a251ff55b8b50464dd11cfa3ba7c0379f2452dea4518439e79a9f4"
+      ],
+      "orproof/driver.py": [
+        "fe9322438617d19bf5688e5e7fe067742ab2d896b877bd82623dc7f32d210bbc",
+        "327ba0fb6f0b3e215f076de0757d0a0e38742f98793cd78ee26fb9198880cbdb"
+      ],
+      "orproof/family.py": [
+        "dcc9cabed5fb739b05921c0b7b073ba16de959afc840cf12d4bfe8691799db91",
+        "c15c1702f2d3acb431f574d76e6df8e48130af3db0a7e1bd58ad2dcf158f2363"
+      ],
+      "orproof/feedback.py": [
+        "2b8846cc4867ad4e94dd4d5e23855ad202adfa3bd157723dd9f626eb44fb47df",
+        "519ea11796abc6af987734fe4379fc737aae00ccefd2b71b736818f7925f37ae"
+      ],
+      "orproof/language.py": [
+        "2469c927627e938b52adf84d75a4315d2adfff100c2dde5a0f3791980d49a9be",
+        "9a7b968c9ee980375fe46aea1f782a80535ba6d34dc5d43acbe7103181b6ea07"
+      ],
+      "orproof/modules.py": [
+        "e45285d7f64094fc59a67a6ea65d306951969b0f9a13cbd5a399bfed73f5c6b2",
+        "ef1dfa99afeee2bc528f68a2ba3a0a8de1f08c519a7b692a70af87fceecd15cc"
+      ],
+      "orproof/research.py": [
+        "3bc43164c3c461166bd0e70548d6ba1b374ede20f0ccdade927217257129bc15",
+        "8ed4a99b4166f555e8191966f98052b06e707e03ed4ea7b2c5eaa03ef42706a6"
+      ]
+    }
   }
 }

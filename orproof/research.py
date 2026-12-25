@@ -37,8 +37,11 @@ def algorithm(candidate):
     files = {}
     for name,text in bundle(candidate)["files"].items():
         lines = []
+        proof = False
         for line in Profile(text).lines:
-            if line.token in ("lemma","requires","ensures","decreases"):
+            if line.indent==0:
+                proof = line.token in ("theorem","prove")
+            if proof or line.token in ("lemma","requires","ensures","decreases"):
                 continue
             tokens = line.tokens
             if line.token=="while":

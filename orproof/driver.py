@@ -72,7 +72,14 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
         data("target","Task","readTask "+expected.literal(raw.decode("ascii")))
     for i,d in enumerate(profile.declarations):
         args = " ".join(f"(x{j} : Int)" for j in range(len(d["params"])))
-        if d["kind"]=="lemma":
+        if "generated" in d:
+            item = d["generated"]
+            if d["kind"]=="lemma":
+                theorem(f"lemma{i}",item["statement"],item["proof"])
+            else:
+                data(f"term{i}",item["signature"],item["value"])
+                lines[-1] = item.get("structure","")+lines[-1]
+        elif d["kind"]=="lemma":
             statement = ("∀ "+args+", " if args else "")+d["rhs"]
             proof = ["by"]
             if args:
@@ -100,6 +107,8 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
 
     if ir is None:
         check(profile.declarations,"no mathematical declarations")
+        if profile.hints:
+            profile.math_source = ("\n".join(lines[4:])+"\n",names[2:],list(host.body),list(host.goals))
         lines.extend(f"run_cmd ORProof.audit `{n}" for n in names)
         return host.attach("\n".join(lines)+"\n",names)
 
@@ -202,6 +211,8 @@ def revision(spec,profile,spans,task,instance,program,source,model):
                 typed=typed,locations={k:list(v) for k,v in spans.items()})
     if profile.modules:
         entry = next(m for m in profile.modules.values() if "source" not in m)
+        if profile.hints:
+            entry["proofs"] = profile.hints
         entry["uses"] = {k:sorted(profile.uses[line]) for k,(line,_) in spans.items() if line in profile.uses}
         missing = set(profile.uses)-{line for line,_ in spans.values()}
         if missing:
@@ -274,6 +285,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 spec = dict(schema="orproof.math.v1")
             else:
                 spec,spans = measured("compile",profile.compile)
+        if profile.hints:
+            check(standard is not None and not reviewed,"proof annotations require scalar family input")
         if profile.blocks:
             check(raw is not None and depth is None,"integer blocks require direct fixed-task execution")
             check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
@@ -350,6 +363,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 stage = "family"
                 prior = old if shared_policy!="cold" and modules.compatible(old,unit,report.get("declaration_changes")) else None
                 proof = measured("proof",family.prove,program,task,reviewed,prior,spec,
+                                 annotations=profile if profile.hints else None,
                                  shared_policy=shared_policy,math=modules.bindings(unit),
                                  solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
                 if proof["backend"]=="composition":
@@ -419,7 +433,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                     report["math_errors"] = diagnosis.errors(code,log)
                     report["proof_diagnostic"] = log[:2400]
                     report["issue"] = dict(stage=stage,reason=status)
-                    for row in re.findall(r"Replay.lean:(\d+):",log):
+                    report["issue"].update(feedback.failing_math(code,log,profile.declarations))
+                    for row in re.findall(r"Replay.lean:(\d+):\d+: error:",log) if profile.blocks else []:
                         text = code.splitlines()[:int(row)]
                         decl = next((t for t in reversed(text) if t.startswith("theorem ")), "")
                         if profile.blocks and decl:

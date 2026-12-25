@@ -1,0 +1,10 @@
+math v1
+import math Objects
+theorem commute(a:Int,b:Int) = a * b == b * a by
+  have symmetry = exchange(Pair(a,b))
+  exact symmetry
+theorem rotate(a:Int,b:Int,c:Int) = a * b * c == c * (b * a) by
+  have first = commute(a,b)
+  have second = commute(b * a,c)
+  rewrite first
+  exact second

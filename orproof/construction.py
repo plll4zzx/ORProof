@@ -1,0 +1,338 @@
+"""Translate typed declarations and structured proofs. Only generated names reach Lean."""
+from core.math import Diagnostic
+from core.wire import MODULE, limit
+from frontends.program_text import _Parser
+
+FORMS = ("object","def","theorem")
+TYPES = {"Int":0,"Nat":0,"Bool":0,"Prop":0,"List":1,"Option":1,"Prod":2,"Fn":2,"Set":1}
+OPS = {"+":"+","-":"-","*":"*","==":"=","<":"<","<=":"≤","and":"∧","or":"∨","implies":"→"}
+PRIMITIVES = {"length":("List.length",1),"cons":("List.cons",2),"some":("Option.some",1),
+              "not":("Not",1),"succ":("Nat.succ",1)}
+
+
+def call(fn,args):
+    return "("+fn+" "+" ".join(args)+")" if args else fn
+
+
+class Builder:
+    def __init__(self,profile):
+        self.profile = profile
+        self.symbols = {}
+        self.env,self.types,self.deps = {},{},set()
+        self.steps = []
+        for i,row in enumerate(profile.declarations):
+            n = row["name"]
+            if row["kind"]=="object":
+                self.symbols[n] = (n,"object",f"Obj{i}",len(row["types"]))
+                for j,field in enumerate(row["params"]):
+                    self.symbols[field] = (n,"term",f"Obj{i}.f{j}",1)
+                self.symbols[n+"()"] = (n,"term",f"Obj{i}.mk",len(row["params"]))
+            else:
+                kind = "lemma" if row["kind"]=="lemma" else "term"
+                self.symbols[n] = (n,kind,kind+str(i),len(row["params"]))
+
+    def fresh(self,line):
+        name = line.name()
+        if (name in ("foldNat","member","implies","rat","btrue","bfalse")
+                or name in self.symbols or name in self.types or name in self.env
+                or name in TYPES or name in PRIMITIVES):
+            line.fail("unambiguous fresh name")
+        return name
+
+    def lookup(self,name,kind,count):
+        item = self.symbols.get(name)
+        if not item or item[1]!=kind or item[3]!=count:
+            raise Diagnostic("E_NAME",f"/line/{self.line.number}/1",f"{kind} with {count} arguments",name)
+        self.deps.add(item[0])
+        return item[2]
+
+    def type_expr(self):
+        line = self.line
+        name = line.name()
+        args = []
+        if line.accept("["):
+            args.append(self.type_expr())
+            while line.accept(","):
+                args.append(self.type_expr())
+            line.take("]")
+        if name in self.types and not args:
+            return self.types[name]
+        if name=="Fn" and len(args)==2:
+            return f"({args[0]} → {args[1]})"
+        if name=="Set" and len(args)==1:
+            return f"({args[0]} → Prop)"
+        if TYPES.get(name)==len(args):
+            return call(name,args)
+        return call(self.lookup(name,"object",len(args)),args)
+
+    def expr(self,node):
+        if type(node) is int:
+            return "("+str(node)+")"
+        if type(node) is bool:
+            return "True" if node else "False"
+        if node in ("btrue","bfalse"):
+            return node[1:]
+        if isinstance(node,str) and node in self.env:
+            return self.env[node]
+        if not isinstance(node,list):
+            self.line.fail("declared variable or expression")
+        op,*args = node
+        values = [self.expr(a) for a in args]
+        if not isinstance(op,str):
+            self.line.fail("named expression")
+        if op=="member" and len(args)==2:
+            return call(values[1],[values[0]])
+        if op in self.env:
+            return call(self.env[op],values)
+        if op in OPS and len(args)==2:
+            return f"({values[0]} {OPS[op]} {values[1]})"
+        if op in PRIMITIVES and len(args)==PRIMITIVES[op][1]:
+            return call(PRIMITIVES[op][0],values)
+        if op+"()" in self.symbols:
+            op += "()"
+        return call(self.lookup(op,"term",len(args)),values)
+
+    def reference(self,line):
+        name = line.name()
+        if name in self.env and line.token!="(":
+            return self.env[name]
+        args = line.args(line.expr)
+        values = [self.expr(a) for a in args]
+        lemma = self.lookup(name,"lemma",len(args))
+        if line.accept("given"):
+            proof = line.name()
+            if proof not in self.env:
+                line.fail("previous proof")
+            values.append(self.env[proof])
+        return call(lemma,values)
+
+    def block(self,parser,parent,level=0):
+        limit("/proof","depth",MODULE.depth,level)
+        indent = parser.nested(parent)
+        result = []
+        while parser.peek() and parser.peek().indent>=indent:
+            self.line = line = _Parser.read(parser,indent)
+            op = line.take()
+            slot = "h"+str(len(self.steps))
+            if op!="branch":
+                self.steps.append(dict(line=line.number,column=line.indent+1,operation=op))
+            if op=="intro":
+                name = self.fresh(line)
+                self.env[name] = slot
+                step = "intro "+slot
+            elif op in ("omega","rfl","assumption","ac_rfl","decide","simp","constructor"):
+                step = op
+            elif op=="have":
+                name = self.fresh(line)
+                if line.accept(":"):
+                    target = self.expr(line.expr())
+                    line.take("by")
+                    step = f"have {slot} : {target} := by"
+                    line.end()
+                    result.append(step)
+                    result.extend(self.child(parser,line,level))
+                    self.env[name] = slot
+                    continue
+                line.take("=")
+                step = f"have {slot} := "+self.reference(line)
+                self.env[name] = slot
+            elif op in ("exact","apply","rewrite","backward"):
+                ref = self.reference(line)
+                step = (op+" "+ref if op in ("exact","apply") else
+                        "rw ["+("← " if op=="backward" else "")+ref+"]")
+            elif op=="simplify":
+                name = line.name()
+                if name not in self.env:
+                    line.fail("local hypothesis")
+                step = "simp ["+self.env[name]+"]"
+            elif op=="unfold":
+                name = line.name()
+                if name not in self.symbols or self.symbols[name][1]!="term":
+                    line.fail("definition")
+                step = "unfold "+self.lookup(name,"term",self.symbols[name][3])
+            elif op=="cases":
+                step = "by_cases "+slot+" : "+self.expr(line.expr())
+            elif op=="branch":
+                line.end()
+                child = self.child(parser,line,level)
+                result.extend(["· "+child[0].lstrip(),*child[1:]])
+                continue
+            elif op=="induct":
+                name = line.name()
+                if name not in self.env:
+                    line.fail("natural number parameter")
+                line.end()
+                result.append("induction "+self.env[name]+" with")
+                zero = _Parser.read(parser,parser.nested(line))
+                zero.take("zero")
+                zero.end()
+                self.steps.append(dict(line=zero.number,column=zero.indent+1,operation="zero"))
+                result.append("| zero =>")
+                result.extend(self.child(parser,zero,level))
+                succ = _Parser.read(parser,zero.indent)
+                succ.take("succ")
+                n = self.fresh(succ)
+                self.env[n] = slot+"n"
+                ih = self.fresh(succ)
+                self.env[ih] = slot+"ih"
+                succ.end()
+                self.steps.append(dict(line=succ.number,column=succ.indent+1,operation="succ"))
+                result.append(f"| succ {slot}n {slot}ih =>")
+                result.extend(self.child(parser,succ,level))
+                del self.env[n],self.env[ih]
+                continue
+            else:
+                line.fail("structured proof step")
+            line.end()
+            result.append(step)
+        return result
+
+    def child(self,parser,line,level):
+        env = self.env.copy()
+        block = self.block(parser,line,level+1)
+        self.env = env
+        return ["  "+s for s in block]
+
+    def declaration(self,line,parser):
+        self.line = line
+        form = line.take()
+        name = self.fresh(line)
+        if line.accept("["):
+            while True:
+                t = self.fresh(line)
+                self.types[t] = "T"+str(len(self.types))
+                if not line.accept(","):
+                    break
+            line.take("]")
+        def param():
+            key = self.fresh(line)
+            line.take(":")
+            kind = self.type_expr()
+            self.env[key] = "x"+str(len(self.env))
+            return kind
+        kinds = line.args(param)
+        if name in self.env or name in self.types:
+            line.fail("distinct declaration name")
+        params = list(self.env)
+        types = list(self.types.values())
+        idx = len(self.profile.declarations)
+        generic = " ".join("{"+t+" : Type}" for t in types)
+        args = " ".join(f"(x{i} : {k})" for i,k in enumerate(kinds))
+        prefix = " ".join(t for t in (generic,args) if t)
+        quantified = f"∀ {prefix}, " if prefix else ""
+        guard = None
+        start = parser.i
+        if form=="object":
+            if not params:
+                line.fail("nonempty fields")
+            kind = "object"
+            fields = "".join(f"  f{i} : {k}\n" for i,k in enumerate(kinds))
+            header = " ".join("("+t+" : Type)" for t in types)
+            structure = f"structure Obj{idx} {header} where\n"+fields
+            rhs = call(f"Obj{idx}",types)
+            signature = " → ".join(["Type"]*(1+len(types)))
+            value = ("fun "+" ".join(types)+" => " if types else "")+rhs
+            generated = dict(signature=signature,value=value,structure=structure)
+        elif form=="def":
+            kind = "define"
+            line.take(":")
+            out = self.type_expr()
+            line.take("=")
+            if line.accept("foldNat"):
+                line.take("(")
+                count = self.expr(line.expr())
+                line.take(",")
+                base = self.expr(line.expr())
+                line.take(",")
+                i = self.fresh(line)
+                self.env[i] = "idx"
+                line.take(",")
+                acc = self.fresh(line)
+                self.env[acc] = "acc"
+                line.take(",")
+                body = self.expr(line.expr())
+                line.take(")")
+                rhs = f"(Nat.rec (motive := fun _ => {out}) {base} (fun idx acc => {body}) {count})"
+            else:
+                rhs = self.expr(line.expr())
+            value = (f"fun {prefix} => " if prefix else "")+rhs
+            generated = dict(signature=quantified+out,value=value)
+        else:
+            kind = "lemma"
+            if line.accept("when"):
+                guard = self.expr(line.expr())
+            line.take("=")
+            rhs = self.expr(line.expr())
+            intro = types+list(self.env.values())
+            if guard:
+                rhs = guard+" → "+rhs
+                intro.append("premise")
+                if "premise" in self.env:
+                    line.fail("reserved premise")
+                self.env["premise"] = "premise"
+            line.take("by")
+            line.end()
+            steps = (["intro "+" ".join(intro)] if intro else [])+self.block(parser,line)
+            for i,step in enumerate(self.steps):
+                step["offset"] = 1+int(bool(intro))+i
+            generated = dict(statement=quantified+rhs,proof="by\n  "+"\n  ".join(steps))
+        line.end()
+        row = dict(form=form,name=name,params=params,kind=kind,line=line.number,types=list(self.types),
+                   parameter_types=kinds,rhs=rhs,use=None,binders=[],premise=guard,
+                   dependencies=sorted(self.deps),generated=generated,steps=self.steps,
+                   script=[r.tokens for r in parser.lines[start:parser.i]])
+        MODULE.check(row,f"/line/{line.number}")
+        self.profile.declarations.append(row)
+
+
+def annotation(profile,line):
+    line.take("prove")
+    owner = line.name()
+    loop = None
+    if line.accept("loop"):
+        if not line.token.isdecimal() or int(line.token)<1:
+            line.fail("positive loop ordinal")
+        loop = int(line.take())
+    line.take("using")
+    builder = Builder(profile)
+    builder.line = line
+    name = line.name()
+    args = line.args(line.expr)
+    lemma = builder.lookup(name,"lemma",len(args))
+    line.end()
+    profile.hints.append(dict(owner=owner,loop=loop,name=name,lemma=lemma,args=args,line=line.number))
+
+
+def attach(comp,profile):
+    from .diagnosis import bindings
+    layout = bindings(comp)["procedures"]
+    text,names,body,goals = profile.math_source
+    comp.chunks[0] += text
+    comp.names.extend(names)
+    comp.checks.body.extend(body)
+    comp.checks.goals.extend(goals)
+    for i,(hint,line) in enumerate(zip(profile.hints,profile.hint_lines,strict=True)):
+        owner = hint["owner"]
+        candidates = [c for c in comp.sites if
+                      (c.proc.name==owner if owner!="entry" else c.proc is comp.procs[0])
+                      and (c.pc>=0)==bool(hint["loop"])]
+        candidates.sort(key=lambda c:tuple(int(v) for v in comp.path(c).split("/") if v.isdecimal()))
+        index = (hint["loop"] or 1)-1
+        if index>=len(candidates):
+            raise Diagnostic("E_NAME",f'/line/{hint["line"]}/1',"procedure or loop",owner)
+        site = candidates[index]
+        builder = Builder(profile)
+        builder.line = line
+        builder.env = {n:v.text for n,v in comp.gen.inputs.items()}
+        proc = comp.procs.index(site.proc)
+        slots = layout[proc]["slots"]
+        for slot,name in slots.items():
+            if site.pc>=0 or int(slot[1:])<len(site.proc.params):
+                builder.env[name] = "s."+slot
+        args = [builder.expr(a) for a in hint["args"]]
+        decl = next(d for d in profile.declarations if d["name"]==hint["name"])
+        if decl["premise"]:
+            args.append("(by simp only [before] at h; omega)")
+        fact = f'  have fact{i} := '+call(hint["lemma"],args)+"\n"
+        comp.facts.setdefault(site.index,[]).append(fact)
+        comp.proof_refs.setdefault(site.index,set()).update({hint["name"],*builder.deps})

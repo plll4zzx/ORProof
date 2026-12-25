@@ -5,6 +5,7 @@ from core.math import Diagnostic, elaborate, require_kind
 from core.math.terms import OPERATIONS
 from core.wire import MODULE, limit
 from frontends.program_text import _Parser
+from . import construction
 
 INTERVAL = Path(__file__).resolve().parents[1]/"library/p7/Interval.orp"
 
@@ -32,10 +33,11 @@ def render(term,variables):
 
 
 class Profile(_Parser):
-    forms = ("define","predicate","lemma","set","function","relation")
+    forms = ("define","predicate","lemma","set","function","relation")+construction.FORMS
 
     def __init__(self,text):
         self.modules = {}
+        self.hints,self.hint_lines = [],[]
         self.uses = {}
         self.size = len(text.encode("utf8"))
         limit("/source","bytes",MODULE.size,self.size)

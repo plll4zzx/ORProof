@@ -1,0 +1,13 @@
+program v1
+import math Facts
+prove Product using rotate(a,b,c)
+procedure Product(a: Int, b: Int, c: Int) -> Int
+  ensures result == c * (b * a)
+  return a * b * c
+algorithm Pack() implements host
+  solve width = maximize(1, 2, 1)
+  call price = Product(width, 1, 1)
+  state count = 0
+  while count < 7 and 2 * count + price <= capacity invariant price == 2 invariant count <= 7 invariant 2 * count <= capacity decreases 7 - count
+    update count = count + 1
+  return x = count

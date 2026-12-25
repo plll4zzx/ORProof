@@ -133,7 +133,7 @@ def explain(comp,code,log,axioms,accepted):
                  solverOptimal=["localCuts"],executionFamily=["segments","familyBound"])
     rows = {}
     for name in order:
-        if name.startswith("host_") or "host_"+name not in order:
+        if name.startswith(("host_","lemma")) or "host_"+name not in order:
             continue
         item = comp.goals.get(name)
         if item is None:
@@ -149,7 +149,7 @@ def explain(comp,code,log,axioms,accepted):
         if section:
             i = int(section[1])
             item["section"] = i
-            item["math"] = sorted({n for refs in comp.references[i].values() for n in refs})
+            item["math"] = sorted({n for refs in comp.references[i].values() for n in refs}|comp.proof_refs.get(i,set()))
             item["contracts"] = sorted({i}|{j for k,j in comp.gen.edges if k==i})
         if match:
             index = int(match[1])

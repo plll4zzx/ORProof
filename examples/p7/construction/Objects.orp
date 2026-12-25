@@ -1,0 +1,11 @@
+math v1
+object Pair[A,B](left:A, right:B)
+def flip[A,B](p:Pair[A,B]) : Pair[B,A] = Pair(right(p),left(p))
+theorem restore[A,B](p:Pair[A,B]) = flip(flip(p)) == p by
+  rfl
+def area(p:Pair[Int,Int]) : Int = left(p) * right(p)
+theorem exchange(p:Pair[Int,Int]) = area(p) == area(flip(p)) by
+  unfold area
+  unfold flip
+  simp
+  ac_rfl
