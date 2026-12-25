@@ -1,6 +1,5 @@
 """Engineering changes preserve mathematical sources and historical identities."""
 import json
-from pathlib import Path
 import unittest
 
 from checks import freeze, layout, regression, trace
@@ -27,6 +26,11 @@ class Layout(unittest.TestCase):
         scan = layout.audit()
         self.assertEqual(scan["roles"]["orproof/driver.py"], "public")
         self.assertEqual(scan["roles"]["tests/p7/receipts/facility.json"], "archive")
+        self.assertEqual(scan["roles"]["tests/p7/u11.py"], "compatibility")
+        members = set().union(*scan["topics"].values())
+        indexed = {name for name in scan["roles"] if name.startswith(("library/p7/", "examples/p7/"))}
+        self.assertFalse(indexed - members)
+        self.assertTrue(all(scan["topics"].values()))
         self.assertIn("orproof.cost.observe", scan["imports"]["orproof/driver.py"])
         self.assertLessEqual(set(scan["test_consumers"]), {
             "checks/jsp_platform.py", "checks/library_observations.py", "checks/model_observations.py",
@@ -47,3 +51,34 @@ class Layout(unittest.TestCase):
                 self.assertFalse(name.startswith(("orproof/", "core/", "formal/", "frontends/", "library/")))
                 with self.assertRaises(Mismatch):
                     relocation.engineering_inventory({**current["files"], name:"0"*64})
+
+    def test_archive_and_aliases(self):
+        from archive.catalog import verify
+        from importlib import import_module
+        report = verify()
+        self.assertGreaterEqual(report["counts"]["baseline"], 172)
+        for name, module in report["aliases"].items():
+            with self.subTest(name=name):
+                self.assertIs(import_module("tests.p7."+name), import_module(module))
+
+    def test_archive_rejects_changed_evidence(self):
+        from archive.catalog import verify
+        from unittest.mock import patch
+        files, docs = freeze.inventory(ROOT)
+        name = "tests/p7/receipts/m3-replay.json"
+        with patch.object(freeze, "inventory", return_value=(files, docs)):
+            files[name] = "0"*64
+            with self.assertRaisesRegex(ValueError, "changed archived file"):
+                verify()
+            files.pop(name)
+            with self.assertRaisesRegex(ValueError, "membership changed"):
+                verify()
+
+    def test_repository_preflight(self):
+        from checks.__main__ import preflight
+        report = preflight(relocation.CURRENT)
+        self.assertEqual(report["acceptance"], "open")
+        self.assertEqual(report["requirements"], len(trace.IDS))
+        self.assertEqual(report["layers"], 9)
+        with self.assertRaises(ValueError):
+            preflight(relocation.ENGINEERING["u1012"]["before"])

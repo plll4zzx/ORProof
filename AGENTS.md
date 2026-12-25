@@ -22,18 +22,19 @@ ORProof 是面向 Agent、以数学保证驱动的运筹优化研究语言。研
 
 ## 2. 从当前入口开始
 
-按[换机指南](docs/guides/commands.md#11-在新电脑恢复工作区)配置环境。在仓库根目录用 Python 3.11 运行。首次执行看[程序检查与证明](docs/guides/agent.md#1720-统一检查执行和证明)，求解和证明另需对应的 Z3 与 Lean 工具链。
+按[换机指南](docs/guides/commands.md#11-在新电脑恢复工作区)配置环境。在仓库根目录用 Python 3.11 运行。将环境变量 `ORPROOF_BASELINE` 设为[当前基线](docs/legacy/README.md#179-实验迁移与原地归档)的独立记录。首次执行看[程序检查与证明](docs/guides/agent.md#1720-统一检查执行和证明)，求解和证明另需对应的 Z3 与 Lean 工具链。
 
 ```sh
 python -B -m orproof --help
 python -B -m orproof task --help
+python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability
 ```
 
 - 公开命令放在 `orproof/`。通用语义归 `core/`，解析与兼容命令归 `frontends/`，证明后端归 `formal/`，可复用引理和组件归 `library/`。
-- 示例、研究实验、自动测试和历史重放分开维护。按[目录职责](docs/guides/maintenance.md)选择位置。现有旧入口继续用于兼容，新功能按语义命名。
+- 示例归 `examples/`，外部基准归 `benchmarks/`，研究对照归 `experiments/`，自动测试归 `tests/`，历史代码和证据索引归 `archive/`。按[目录职责](docs/guides/maintenance.md)选择位置。现有旧入口继续用于兼容，新功能按语义命名。
 - 验收使用 `checks/`，先按[清单索引](docs/legacy/README.md)核对外部固定的摘要。上述命令只做定向检查，不能代替完整回归、独立验收或安全签收。
 
 ## 3. 交付与重放

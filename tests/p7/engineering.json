@@ -20,5 +20,103 @@
         "7a0e311c0a15e725993d0ee8f19f169c76bcfcd84a265a6f4df08825ec5b2c81"
       ]
     }
+  },
+  "r4": {
+    "before": "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0",
+    "after": "e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816",
+    "delta": {
+      "AGENTS.md": [
+        "837c6effb4271ab1416562857dd027f729add473e9fc879867961dffe812ed93",
+        "075fd0ce753056fb34bca87374c9cb274c605b89b3f09515a7d06fa808aa6ad0"
+      ],
+      "README.md": [
+        "a2e6e441711f35e9ff1e38a04432d890a5d4f6c313f0ec96288464aab241eb45",
+        "d3a68e97317975fff514242a55075baac001dddefc751f8f900455f7153ff2e7"
+      ],
+      "checks/__main__.py": [
+        null,
+        "5ad18118060908fb6444cf3de62c227e07d6948a6549f4c5ae3fd3393bb1d509"
+      ],
+      "checks/layout.py": [
+        "8badaad9847867590df710a315cb04075e1b046670f87a68d8d3ac03724ab6f5",
+        "9fc5d9b7a20c8f0be54421136418d1c6806927001517b02196139ddb8d111804"
+      ],
+      "checks/study.py": [
+        null,
+        "038573b89c2f711c88f6b6a6463ce29780e994594ee123d1a788e12046db5603"
+      ],
+      "checks/topics.json": [
+        null,
+        "51b32cd81f23baa1f36e540512cedf42ec2008bb2b7609d43c446d7af35fe1f5"
+      ],
+      "archive/registry.json": [
+        null,
+        "701c4c250574e0d237b9e16960a765c098ec108632f5cb36894d92b8d2605a15"
+      ],
+      "archive/__init__.py": [
+        null,
+        "596fc909c6676559f4a659ef42458f8aaa204a78a859c357b11f652224fb2a3b"
+      ],
+      "archive/bounded_expansion.py": [
+        null,
+        "deeb19856bde687b0c01881994e706931b06d2df80375387eeb81606c25a30ee"
+      ],
+      "archive/catalog.py": [
+        null,
+        "b254470ccdb6efa3e3d446a433c1a85be1d0adb6fed45238a4a45197b3aa788d"
+      ],
+      "archive/history.py": [
+        null,
+        "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8"
+      ],
+      "archive/relocation.py": [
+        null,
+        "5ac775719eeda0a5cfac6dbd1a5a46319913faee671d324c4232d36b8a0e0ffc"
+      ],
+      "experiments/__init__.py": [
+        null,
+        "3ef862e94b393890c8d926f4a36aa634a750a8271d20cc6bf048ab1e0ab5898c"
+      ],
+      "experiments/comparison_trees.py": [
+        null,
+        "ef874daf07d917caae96e6c199b8547aea39e784f5102375c2536b53a43bbb84"
+      ],
+      "experiments/cross_task.py": [
+        null,
+        "d8bc6d8d58a77735a26fd9656a173c247413be21a7917159dbf08506a14d5e76"
+      ],
+      "experiments/invariant_inference.py": [
+        null,
+        "357af607db6c26a99ad6fe486dbb014f56506d506d1c449b32a70efd88774baa"
+      ],
+      "experiments/reviewed_package.py": [
+        null,
+        "2b1c9e0473ea967cf0dbbcbe82aae8169a00d917239db4b2d72ae783c6869060"
+      ],
+      "benchmarks/__init__.py": [
+        null,
+        "42a00e872b76c653f6ff7a4f6337afc558262564b0ac081e83689ac3a6173101"
+      ],
+      "benchmarks/miplib/__init__.py": [
+        null,
+        "899b843f1a6c78ea84ef4c5a664ae2b75ccb533a845c82a490906d72577adbff"
+      ],
+      "benchmarks/miplib/batch.py": [
+        null,
+        "67d9a4293ede9dc918a70c210640b22719beb46143a3869e9d1361820e4fdf7f"
+      ],
+      "benchmarks/miplib/binary.py": [
+        null,
+        "7c931b3f6d85ee0f3b6a6d3e163884342624b84172e6b634c2e1c2271f8ba4dd"
+      ],
+      "benchmarks/miplib/index.py": [
+        null,
+        "b0bf401fb156bc7bd4b27c9082c015ae086038a7a204e78d19ce8505e3de10c5"
+      ],
+      "benchmarks/miplib/sparse_rows.py": [
+        null,
+        "c91e7f19eab90a443e49d0f7102fc93468b00c4c2b284b084ab90e8f3f18b356"
+      ]
+    }
   }
 }

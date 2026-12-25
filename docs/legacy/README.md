@@ -6,6 +6,8 @@
 
 ## 1. 按阶段查阅
 
+[当前工程基线](#179-实验迁移与原地归档) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
 Table 1-1-1. 按工作包归档的交付材料。现行文档只保留通用规则和常用操作。
@@ -418,4 +420,13 @@ python -B -m unittest tests.test_p7_u1012 tests.test_p7_relocation tests.test_pr
 export ORPROOF_BASELINE=ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability
+```
+
+## 179. 实验迁移与原地归档
+
+[上版清单](../../tests/p7/p7-r4.lock.json)标识为 `ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0`。工程整理 R5 至 R8 将基准、实验与兼容代码移出测试模块，新增[历史文件索引](../../archive/registry.json)和[主题索引](../../checks/topics.json)，统一预检并更新开发入口。受保护清单共 1147 项。历史材料保留原路径，复核时核对全部登记摘要与前版身份。使用[迁移记录](../../tests/p7/engineering.json)复原旧清单。操作见[维护指南](../guides/maintenance.md)。
+
+```sh
+export ORPROOF_BASELINE=e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816
+python -B -m checks --expect "$ORPROOF_BASELINE"
 ```

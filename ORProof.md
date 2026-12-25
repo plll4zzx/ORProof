@@ -1,6 +1,6 @@
 # ORProof · 面向 Agent 的运筹优化研究语言
 
-> 写作日期：2026-12-22
+> 写作日期：2026-12-25
 >
 > 范围：当前能力、首次运行、研究路线与文档入口。
 
@@ -20,6 +20,12 @@ ORProof 让研究者和 Agent 从数学保证出发构造优化算法，在修�
 - [容量选址](docs/legacy/p7-public/facility.md)在 OR-Library 的 `cap41` 上用流证书核对下界。[Lean 实例证明](docs/legacy/p7-public/facility.md#9-怎样在-lean-中证明原整数模型的最优性)核验了首轮的两倍保证和追加实验的最优性。输入翻译仍由 Python 负责。另一次[固定预算对照](docs/legacy/p7-public/facility-selection.md)中，三种策略都未证明最优，组合策略未取得改进。
 
 ## 2. 首次运行
+
+使用 Python 3.11 检查[需求分配程序](examples/p7/audit/dynamic.orp)。将 `check` 换为 `run` 可执行，配置 Lean 后使用 `prove` 核验固定实例。工程检查见[维护入口](docs/guides/maintenance.md)。
+
+```sh
+python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
+```
 
 在仓库根目录执行下列命令。第一条检查一个背包决策，预期可行且价值为 15。第二条检查需求、设计、计划和测试之间的映射。两条命令都不需要运行 Lean。
 

@@ -42,8 +42,8 @@ foreach ($item in $files.entries) {
     if ($LASTEXITCODE) { Write-Warning $item.filename }
 }
 $batch = Join-Path $dir "batch.json"
-python -B -m tests.p7.miplib $dir --p0033 $env:ORPROOF_P0033 --save $batch
-python -B -m tests.p7.miplib $dir --p0033 $env:ORPROOF_P0033 --expect $batch
+python -B -m benchmarks.miplib.batch $dir --p0033 $env:ORPROOF_P0033 --save $batch
+python -B -m benchmarks.miplib.batch $dir --p0033 $env:ORPROOF_P0033 --expect $batch
 python -B -m unittest tests.test_p7_miplib tests.test_mps
 ```
 
@@ -128,7 +128,7 @@ python -B -m unittest tests.test_branch_bound
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0"
+$core = "e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json

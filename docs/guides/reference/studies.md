@@ -259,14 +259,14 @@ set -- --task examples/p7/audit/residual.json \
   --interface library/p7/ResidualGoal.lean \
   --library library/p7/Residual.lean library/p7/ResidualProof.lean library/p7/ResidualLemma.lean \
   --point 3 6 --cost 12
-pin=$(python -B -m tests.p7.m415_package "$@" --output "$work/review")
+pin=$(python -B -m experiments.reviewed_package "$@" --output "$work/review")
 cat "$work/review/scope.json" "$work/review/Replay.lean"
 ```
 
 审阅完毕后，在同一终端执行以下命令。
 
 ```bash
-python -B -m tests.p7.m415_package "$@" --pin "$pin" --output "$work/result"
+python -B -m experiments.reviewed_package "$@" --pin "$pin" --output "$work/result"
 cat "$work/result/report.json"
 ```
 

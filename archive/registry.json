@@ -1,0 +1,1204 @@
+{
+  "aliases": {
+    "m413_infer": "experiments.invariant_inference",
+    "m414_control": "experiments.comparison_trees",
+    "m415_bridge": "archive.bounded_expansion",
+    "m415_package": "experiments.reviewed_package",
+    "miplib": "benchmarks.miplib.batch",
+    "miplib_index": "benchmarks.miplib.index",
+    "relocation": "archive.relocation",
+    "sparse_rows": "benchmarks.miplib.sparse_rows",
+    "u11": "benchmarks.miplib.binary",
+    "u12": "experiments.cross_task"
+  },
+  "artifacts": {
+    "checks/acceptance/evidence/495e294/audit.json": {
+      "digest": "43d0bdb352807f1261d7be3a539c62a92aed1c16e3ff32552b7aae762c66e053",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/combine.json": {
+      "digest": "8dcf6c1959dd2c86ca89b1c102670715bddc05b9555cef62e06f4267f2a25ab0",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/inputs.json": {
+      "digest": "6627e7aa65fde17eb6990fabbf8384eb620da525dc27944e6b875ee0524982e5",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/linux.json": {
+      "digest": "91eac0ba6f3816465700f5d27f2890689285c83e90cd28be2f2b3412b6f99ff9",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/portable.json": {
+      "digest": "0b624f756b5c1d4eba90963d9e6dcf429fd212672d211c9778186c6df9c95188",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/tasks.zip": {
+      "digest": "78554e363577bbd9ca306ed1c047e5eb5972b890087e8e901da5064c9893704a",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/495e294/workspace.json": {
+      "digest": "6d436f0650cdaf2a3152837d6be5ccf4b041233ef4015cc936d97d59b9966faf",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/69fb53a/combine.json": {
+      "digest": "9dec6a70a23d0a746fb9f97e0cf7ae3531f8a7762d644f369ca87cd368ba7f53",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/69fb53a/linux.json": {
+      "digest": "0cfe0b13c61ec8ae3f2ed65d036b70560502ea86ec63309027331a690841b812",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/69fb53a/portable.json": {
+      "digest": "727dd57cd813b4797f81623132352f83f26cbaef221b3479a67b26e7289f1753",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/69fb53a/workspace.json": {
+      "digest": "b85786f498005030214fc828f2cd1cc3ddefea49ecf01882584e64eca758f2a0",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S01.json": {
+      "digest": "98027a9af578ff7d131cafb28a1a08b63b395fdd16017540c2945dc4ae62da9f",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S02.json": {
+      "digest": "4008878ab880ceba815f29c41894d85268cbce10567b10b70390161d47e5f99f",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S04.json": {
+      "digest": "5ea43c7d7d46ba5238caf91ad6448df37a4e78a230a0b05ac7304d257fbf01ee",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S05.json": {
+      "digest": "cde5d2971fdb09c6a1528dc79b5e5ba956d11d715a81c0fcfc5279761fb51557",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S06.json": {
+      "digest": "5ae128a86839bebf4c524a01344b0b1a4f6703e3d5d2e5f6c3a80b02373bbac1",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S07.json": {
+      "digest": "da480b07333e3dae73e7ab766f652ebba2bd7451c403484e145fe610c1e2c987",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S08.json": {
+      "digest": "ec8a0cd4312109f494ac12e213d363551329beac6c1580cc1c883cb2512d1f31",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S12.json": {
+      "digest": "4546034392e2d62234aa10ca35a704284db7caefc18558228bed3782cd85363d",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S18.json": {
+      "digest": "da0728c9d820c430f7aff4ea0fa07372a3d3fa4965df8406e7786ff3fe80a781",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S21.json": {
+      "digest": "4ed62eee08de9da07911b1e51062207656b3474c90787b611b1034e5e4880343",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S24.json": {
+      "digest": "7a6d85a4d11e743fa0d20185f83491c2b8000811c99492f7beddad68a37699b8",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/S34.json": {
+      "digest": "3127043d6cf4022f5e8425395b816a5e1999691ada1b29a2cf96c6f290e8b504",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/algorithms.json": {
+      "digest": "4d288e414e1b40ebdf538551e4a2360f9795c81696ae2fb84f7a19d5e15c0ab8",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/audit.json": {
+      "digest": "58834b8a1fce1aba485a732193a3ccd17b99263ef5348095ba589fbd7bfb900a",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-01/full-events.observations.json": {
+      "digest": "d0206d42201416bddca1663e7a7c4fa6de161e247e8eff474b269df5e9375b72",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-01/full-library.observations.json": {
+      "digest": "876da2d4f67e47f46ea85b75a0d9ae97d194d6e52677f74d818a825b5b271007",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-01/transfer-tests.json": {
+      "digest": "e020b95bb9a77682610e03b9bebe0182a224ce1c634d0f0fb50049ea26b2bf70",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-02/full-business.observations.json": {
+      "digest": "0ec7b42ed8517fc6b07da7cd442baf4809ba19cbf16adae12f8f002caa35d13f",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-02/full-delivery.observations.json": {
+      "digest": "316e712fbfe25c80cbb64f94164fe850879168ad414575129fbc9dd7be005576",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-02/full-scale.observations.json": {
+      "digest": "2cb4765d70afc2977b765c3a5142dd85adcbbbe438b6a3bb03ae6aa843315c72",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-02/intent-tests.json": {
+      "digest": "c95521d0ab9db96215b6c0b07f2c318ba5c895775260ca65370ee667b4654e7b",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-02/trust-tests.json": {
+      "digest": "3fe52b006c240df0a63672dafba82995bc7b454663d100a2a5f4ffe54e6d72ab",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-03/gates.observations.json": {
+      "digest": "7164165ea5e9c516a94d1c95d3322048676ac8ea343bd4a9d395c03656a0751e",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-04/trial-controls.json": {
+      "digest": "07c895f6d086df7847130889897328efc0187793ac445188571889287ecde454",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-05/host-controls.json": {
+      "digest": "d308f65fba90ba57b69b0f124100af8b095e14d53bc88e52ae1228a9b0c96b18",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-06/terms.json": {
+      "digest": "8e40512d4250d83d4e9075d23c92f829ecda66d77a889724e8bf1141f359d70a",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-07/cost-incomplete.json": {
+      "digest": "999656b211fe008addb3fcb0c2134e5ce16c7503079de898871e718d9fffc9eb",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-08/cost.json": {
+      "digest": "efaeba031a51aeb4036eb2e4b601fa36e79d3bfdabf926c52e8156cc6060d7a8",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/close-09/workers.json": {
+      "digest": "24def3424b2c1bd56a965c55bfc06866d99d568a73bce58421764b04bd97dc57",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/combine.json": {
+      "digest": "548741b16cac6ee06e002aa6a65b08b3d5585658d99ad34281eb83ecfa459e05",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/inputs.json": {
+      "digest": "6afd783f53d3381566d9546fc87b88c9230e54dfa5b98ce2ead1549ee86e528a",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/joint.json": {
+      "digest": "71c092d027089ea81e27bf125fe6afbb0b6774cc0ab99f93bec0f0af1944f04d",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/layers.json": {
+      "digest": "91f5a58b07e668630f7438ee2e803611dc32f171051615a2224c6925642c503b",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/lean-replay.json": {
+      "digest": "87fcdfe83ef8872277f9d9465c381bf3204dc2481d5347969e86452138bf17a7",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/linux.json": {
+      "digest": "c728da05f43acbc1ca6c34945a5b3b7b69157bf2e3a1df3bbe7455b234b8f913",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/modeling.json": {
+      "digest": "6149f1d2a564d0ca367e76914646b5e4ae9d2b14038e02b050fb0f23044d44e9",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/portable.json": {
+      "digest": "388b18ba012228cb7f3dd3f99f3cb51ce2ff76346adeb03cb7076944bb30c3d1",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/programs.json": {
+      "digest": "c1593fe25bd705a1c1a5594731e272d08dff37ddfc625bc58ecbfdc17be05476",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/protocol.json": {
+      "digest": "33203f695ee297cb8e3cb62241dd4d647addfe1f86e10c7eb80f7493468d220b",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/review.zip": {
+      "digest": "061fa483c449f1aae0b11295a39f15ffb36bd9459921f39362202997e004c09c",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/synthesis.json": {
+      "digest": "ac9b9a63cf52b105f05a4c5882ee0dbad85218c4794aa2b0a59157344164be68",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/tasks.zip": {
+      "digest": "adf80b726ad06200802f0a41410442286c974fabd8c96ff9cb73e6c244b553f4",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/theorems.json": {
+      "digest": "d4e40bdc6a15036a9f0c1143d608847f09156207e251318576cf5617c96d7acd",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/transfer.json": {
+      "digest": "485d3dcc4011d662d118f0019ad53f615fa7792163d1588c12af2c5188ca3ba4",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/bcee359/workspace.json": {
+      "digest": "01c7bfc166d3a562ba1395c20da7c3f69b8d011b31184fe9a404ca52211b5387",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/backup.json": {
+      "digest": "d9d81d9b66be5a25665dd7f60a9e402f9acc1465ca358a00771a40483c225081",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/controls.json": {
+      "digest": "f66eaa770c780db17491c712448d21c8aa16f2c5888e8cfcdcaf85a0c49d56fb",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/cost.json": {
+      "digest": "53123325f9ffff2a1cf0a344483a0c9fb41284dd9bf660c449c72e5accce49f7",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/interfaces.json": {
+      "digest": "b7a1a95dec39a829c8d832c4edbed759e26b654318bdc9ee91fb35d25919b32f",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/portable.json": {
+      "digest": "c32868130cdd1d20dc266b450624dea9c5721dd74eab63bc0bafba292b60826d",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/regression.json": {
+      "digest": "6f29046f26d111ab84c3adc1fa5c9995da4b3174be257920cab6eec1b1ba3b41",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/retention.json": {
+      "digest": "441df4c5e971234264c80abdb7828c15c460fee5c663dfa958a6824cc3ea810f",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/retry.json": {
+      "digest": "34f44f88978b9131896557c83ba30e9aa140b15d541044fbdcba94c09e52f18b",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/tasks.zip": {
+      "digest": "b7b257cf57eec929d941b06abe0b74eb64e3fdbfe08612c1cd3d064632110baf",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/terms.json": {
+      "digest": "f913c6f5dc879187debf7669efc456888fcc8d77f82e25bbdb6436648e669c8d",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/e66ab50/workers.json": {
+      "digest": "a3bb7cee28daaa6f8d61cca493d726fe449bb76a494911b1a97cf4fb13fa0802",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/linux.json": {
+      "digest": "4915e0c59b9323400206ce77dfecdecf704a8f93301c2d564c1850324c798913",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/merged.json": {
+      "digest": "ec1365e30a2eb049963bda0df3cab4524660d72920554c12322f3074560c9b99",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/portable.json": {
+      "digest": "7d3df49140fc8f9c1e7e80ad9143fe1f6336ea4edb39d612e8eb2209aa34fe55",
+      "kind": "acceptance"
+    },
+    "checks/acceptance/evidence/tasks.zip": {
+      "digest": "456a2fc61cd5f1d8aa50705016c8a53057a61adc64498000cb83b955e1c55404",
+      "kind": "acceptance"
+    },
+    "tests/p7/p7-ablation.lock.json": {
+      "digest": "14a57543701a375076aec7efaa23f9a9b4e4fdd2f61b175f9afea97d1a2fdd89",
+      "kind": "baseline",
+      "pin": "91f5a746014fd27e3288c03c2f942e6762aaa1d642ba2417c961ede12b746115"
+    },
+    "tests/p7/p7-agent-host.lock.json": {
+      "digest": "e2d6f2711cc858f147443fa0ee2939162c17672ffbed0e4f9c8a6fc4968e9f21",
+      "kind": "baseline",
+      "pin": "6a5f367f7a0c0cee5dfd0f59d77ef5a01019c8427077d6b750fcf7be18cf63eb"
+    },
+    "tests/p7/p7-agent-privacy.lock.json": {
+      "digest": "16e75187b1f30ec1ceb66bc4cf770c634f3acba9f497c9b8279f0f1577770ab3",
+      "kind": "baseline",
+      "pin": "53b6e040f7cad9c9ca0a73fad2ba9b8e956f2a708f1e8aa22afb07ba772ae158"
+    },
+    "tests/p7/p7-agent.lock.json": {
+      "digest": "7f8e05af96f5d310628818736380552bf94a20f09eed50ac78ed2e02a408d860",
+      "kind": "baseline",
+      "pin": "d34989aefa74817b4504c03838465e061d748509d5e96a7b4053bd35f6b85cce"
+    },
+    "tests/p7/p7-array-facts.lock.json": {
+      "digest": "faf6ccdebb61dad59026aff29fe83b6906bcecdb45a2736a2f31f55b4b5b2405",
+      "kind": "baseline",
+      "pin": "91f1b1141102cc783668711440bf2b944a4f6cf289b0f9349b4871fdc6ddb46f"
+    },
+    "tests/p7/p7-audit.lock.json": {
+      "digest": "29e092e527f8d5a2efd42145fc80ee510d5a89db13175d4d9a60608922e82445",
+      "kind": "baseline",
+      "pin": "062aeb9a489c45e8c418c29ffa7b83b6fb4429f6d9d200f03a4d3713e3fb1fb0"
+    },
+    "tests/p7/p7-bellman.lock.json": {
+      "digest": "13f71f1547e850b053b0fcfa489c37e1c41aa8b638f9da53a14f9fb3b981090e",
+      "kind": "baseline",
+      "pin": "22f5c67eb0e02245c722218c73e5f6d02d94f6269031a9b466aedf05f8b33f21"
+    },
+    "tests/p7/p7-benders.lock.json": {
+      "digest": "c39ae9db92af891a7a48aabc08ec8d18b49aeb1d2afb7374dcfa6ceead58329a",
+      "kind": "baseline",
+      "pin": "3664281c874dd6fe9a761a893a8c3332b522f578ebc37195e3b0e209f3b749ac"
+    },
+    "tests/p7/p7-box-exchange.lock.json": {
+      "digest": "d67b13f43fb882ea5e4f40fe66395e86ebd059644ffc7dec009bc08c052d6174",
+      "kind": "baseline",
+      "pin": "857e3a8e9143841be51b86cc458da3b844b4e5ccfaf1b2859ef38ebe8ab6cc08"
+    },
+    "tests/p7/p7-branch-client.lock.json": {
+      "digest": "da4d082cfed04375502af478927a10f00fc0adb457fd6fa5e1723452e9705e20",
+      "kind": "baseline",
+      "pin": "c1a0ab9fd9d5844a721aed62f00718f6b0bb05080927c4ed35b9be5d54dd7c7d"
+    },
+    "tests/p7/p7-branch-goals.lock.json": {
+      "digest": "a4214259211bffde80b7061a91204026aa70437cdc3fedd9e8039fad11458de4",
+      "kind": "baseline",
+      "pin": "4320fc9ec390ded4827c42dd6137ce7b2c08b894d85ae1d2a979750ac6521996"
+    },
+    "tests/p7/p7-branch.lock.json": {
+      "digest": "494dbcbee14cf36aa6c04a5d2ebec48172da60d1c345bd835dafdea9941523f3",
+      "kind": "baseline",
+      "pin": "2d102a9249691984e9f24f8e3bde115f866ce0a662e499d210d30d3b1a3fcd50"
+    },
+    "tests/p7/p7-changes.lock.json": {
+      "digest": "8ff0e1dcc36c230b4a789bece2aa3b2bb929cd647dbb40fac7c8253e5f9e1b88",
+      "kind": "baseline",
+      "pin": "13fd764ec6d81761ee98703ccf4a0d4bcf209270b77e78ed468a4c67b54516bd"
+    },
+    "tests/p7/p7-close-eight.lock.json": {
+      "digest": "ab48680f1641dca2ac9b378c3f6a7a2b59da84af253f44e99e4dd83b3f279fbf",
+      "kind": "baseline",
+      "pin": "e5d8424b767047da5434861a8782ea37c2f0fee33ac38e73a49817d99f72dcf4"
+    },
+    "tests/p7/p7-close-five.lock.json": {
+      "digest": "c0f6dd9679c15d7ef8e893684d7a2d1380538e2f7ed9a453421166b94a378fd9",
+      "kind": "baseline",
+      "pin": "8d28ee3a0d0610567941a91f091d9c64b7b0317084948718655bf9f6a07f7a22"
+    },
+    "tests/p7/p7-close-four.lock.json": {
+      "digest": "b5f472e12fa959d1f7f084526254594e4def0ff9a18651169eb79b99e967cdab",
+      "kind": "baseline",
+      "pin": "322ba2bea508226e95828c3433e393a32ede353a8381d71923a23402fba0c0d2"
+    },
+    "tests/p7/p7-close-nine.lock.json": {
+      "digest": "46eb39358252953ee831aaff1e9f1ef4029d3dd0f77816d04106b1fd6af77c0f",
+      "kind": "baseline",
+      "pin": "dd5e5e0bf8fa160267901a059a5208bd1fba0d881ca90370280eda0b3d267286"
+    },
+    "tests/p7/p7-close-one.lock.json": {
+      "digest": "de63f8028e852eda47bc6de7e2189a52f9cf8828a7ce562b9ec86be890e22495",
+      "kind": "baseline",
+      "pin": "9b27b1f3131039b00283a0a9df1ed2385bc0a3fc36042929e6252eae1f3b1d32"
+    },
+    "tests/p7/p7-close-seven.lock.json": {
+      "digest": "87b70c1ac27d20b3c4899b92e5e92847e98985a978351abaff83cda0093d104f",
+      "kind": "baseline",
+      "pin": "c0259fa7dd2a138973cfd71e9b09367f1236cfe27c443338a73a330a979540e4"
+    },
+    "tests/p7/p7-close-six.lock.json": {
+      "digest": "d07809f8f14f8282eeb7e8f296060202440a1ad498bb56d6b85be2c63b5a9328",
+      "kind": "baseline",
+      "pin": "43d5f17cb49682935dccc0d324aa79e0527a5a9bd771a299dac797de870a1650"
+    },
+    "tests/p7/p7-close-three.lock.json": {
+      "digest": "05428779f77b7fdec3fdfaf3df667afa4c38cf12781b296b2fbab5ea785250a5",
+      "kind": "baseline",
+      "pin": "e2b3529d061e1341d7f5dd62414080f909338030239800398d936f86cc841159"
+    },
+    "tests/p7/p7-close-two.lock.json": {
+      "digest": "5a33016fa9a4f3b796ba4e832ea0a26260518fa50d1a9a51178abb5c99c5ff77",
+      "kind": "baseline",
+      "pin": "0b0d688ec285045fdb63d21e7841a1d5ee07c43743e71acfd6d5bfd1fb1e2e64"
+    },
+    "tests/p7/p7-compose.lock.json": {
+      "digest": "62c501d33f1a12e573f96659cca8a09ab94b58bffe6bcd593d0ae81a981af948",
+      "kind": "baseline",
+      "pin": "076b7c3249dcfc477b25c624d087cddce9762ae0952dcf33acc519829ebf3e0e"
+    },
+    "tests/p7/p7-conflict.lock.json": {
+      "digest": "1ded7468ac45b0c094b67b59064ab79f076584471490a1a145c346e4a8a45e21",
+      "kind": "baseline",
+      "pin": "9edd7b511defad9ee59fa6abb517cda1d2c8902eceb3ed6c9448f3b35abf7ff5"
+    },
+    "tests/p7/p7-contacts.lock.json": {
+      "digest": "5774f9e45de9281c0bdc88cd75ff3c30bb0bc5379bcde33d0828ce4e04de7f7c",
+      "kind": "baseline",
+      "pin": "8df6d87bd319ddc0dad781ba8177ddcb7fd04c3a93e61fb61adbbb17245a5514"
+    },
+    "tests/p7/p7-cost-prefix.lock.json": {
+      "digest": "bc53e4a948b4e56d38439b8c77e44034b9300e5066ec94a429a5ad3d5478dc53",
+      "kind": "baseline",
+      "pin": "9b22e3b45c3dd4797272f9ba165f10761da317421fb0781dca8e75ebfff51fd8"
+    },
+    "tests/p7/p7-cost-review.lock.json": {
+      "digest": "99e56ebbb5d673f6b8ca045964ba6f1315609ee1b07eac1ad17f9597d161adcb",
+      "kind": "baseline",
+      "pin": "8fc86f2a80cec292d906c716425b59136573e2cfd4fe4eb2639d8a2acb51c931"
+    },
+    "tests/p7/p7-cost-scans.lock.json": {
+      "digest": "c7a3e43bb4c3754ed10de2091e37c7c3f57c84979b67e84977006afe00186df0",
+      "kind": "baseline",
+      "pin": "49b610c14a365fdeef87f7dd09251d06d643d7e6d2ef146bd108c0c4d021a61b"
+    },
+    "tests/p7/p7-cut.lock.json": {
+      "digest": "afe5fc5e0ad5739f4f2eaea73d9c85b5af8bc12a70d4fc567e4aa0d5282dc60e",
+      "kind": "baseline",
+      "pin": "234daa3bc247adc6866c42dfe6439f26e7002572b730c2dcac99ba31713a48c9"
+    },
+    "tests/p7/p7-delivery-archive.lock.json": {
+      "digest": "d35ae32c65115c60dfffde6df0cb3e47f4c445359af54fd83627fac959f71f39",
+      "kind": "baseline",
+      "pin": "3c0760daf7eda9177b7138d2e86c5d2798dc08ef7603a0e34f94219f578abeb2"
+    },
+    "tests/p7/p7-delivery-json.lock.json": {
+      "digest": "a92c800a239caef505ee812c2158d03a68e146d20fb88b1c92e35a2094847a26",
+      "kind": "baseline",
+      "pin": "afb49cbbb8c41ad9ed1d9675aa9a67a22aa46404d2114d4393f5d634a6119606"
+    },
+    "tests/p7/p7-delivery-link.lock.json": {
+      "digest": "3d77babdc82a66835fc2ee09a90498369c949c41bf7cd81150ca00d8fbf5fcb2",
+      "kind": "baseline",
+      "pin": "730c07502fc27c375ccd3d948094580d5669e37ea1b90c6c6d4a7cc2ccc9a0d0"
+    },
+    "tests/p7/p7-descent.lock.json": {
+      "digest": "129176c928b0efdadebf35ed859e3a6e0378810cb4bc7a6036494ed9e41abf55",
+      "kind": "baseline",
+      "pin": "138049bcfab529813f277e20d228e15527a7554910eb06883f1ae8f02769a167"
+    },
+    "tests/p7/p7-dimensions.lock.json": {
+      "digest": "357a8fbb5880decfdf86f28778cacbbcfdb646d670a1fbe75089e27785d8cf8c",
+      "kind": "baseline",
+      "pin": "4712a857ba6868d18b5114104c9bdd0c8a61c739398c34392a79f0b29ce447c1"
+    },
+    "tests/p7/p7-discovery.lock.json": {
+      "digest": "6b9d36c45ae6d7c4671b4e36e758bfeb9d5b4a45af17892700b67f616e45c476",
+      "kind": "baseline",
+      "pin": "62e35c2a6e7b481720ea65b4c53024f099d32ea6beaed0668a4aca0434d8a36d"
+    },
+    "tests/p7/p7-dispatch.lock.json": {
+      "digest": "c0fbf5f3e9fd54f6f64b45199ab82d4d140d6fd1e4fa699423e1537803e464fb",
+      "kind": "baseline",
+      "pin": "624600662fe8eb57db74188d3212347497a3d56908afc9c3eec8e502c13ac000"
+    },
+    "tests/p7/p7-docs.lock.json": {
+      "digest": "04ffd9206f067751e89de1f913104aa05c0a34b73f1370692fb9b1da9c832a83",
+      "kind": "baseline",
+      "pin": "8637c359ad46743e0a0da7148418774ce7a19bfc457ef2c113abd9b1ff5ea8c3"
+    },
+    "tests/p7/p7-domains.lock.json": {
+      "digest": "86f97e52cfbea4263cb0d216c814adb5c64a575dc99cba5401fca03338829f81",
+      "kind": "baseline",
+      "pin": "33db15754907b576899c6b90c2af99a63846a4cddc3c57673d23cb05bcdd4230"
+    },
+    "tests/p7/p7-dynamic.lock.json": {
+      "digest": "fdfe62a2f96b6196c692bf7b559873d7ad12ad5553731b6c7f8d29f2da43ed27",
+      "kind": "baseline",
+      "pin": "6bcc57605e2a0022c166ce2c82319c9cd8d1697f64fda235ee66a09cda08bb81"
+    },
+    "tests/p7/p7-empty-keys.lock.json": {
+      "digest": "631272710479258eea3c477100163720bef9f32e9e42150a02ad79c061ede556",
+      "kind": "baseline",
+      "pin": "cd28976b13f0920cbfe0331a6a43b2c0d07c6be86c2f943774b0a9c26915035f"
+    },
+    "tests/p7/p7-enclosure.lock.json": {
+      "digest": "c09da0e3d85b4b66c4ab1fe8085c657f979a442d73d669556d746425fa250c6d",
+      "kind": "baseline",
+      "pin": "02f7b60a9bc8583a2201f2fe4f5a847660087f32c6bac8381e911703d3337e54"
+    },
+    "tests/p7/p7-exact-comparison.lock.json": {
+      "digest": "ec95e485c6e789676f1c5263e9fc86d7f0f57c05d552f83c55c9eba8f614f2f7",
+      "kind": "baseline",
+      "pin": "52b6af85c55a106b52a57505f7237c3eab4bf1c11b8dfe813f4a7a42f6d6dad4"
+    },
+    "tests/p7/p7-exchange-limits.lock.json": {
+      "digest": "59a1232809f48b044beb7a02a0b474b5bfd9c36f923a4198aa0691d744d2252a",
+      "kind": "baseline",
+      "pin": "8ac223dd2f19d0c4bec070a9ebf656f8f3b8f54c7cbed0fac930e109834fee4e"
+    },
+    "tests/p7/p7-expected.lock.json": {
+      "digest": "b774015c7ef6517ba670f3e0426221c2349dca96f2cb554525f90062716787fb",
+      "kind": "baseline",
+      "pin": "620bdae8f32248a4d92ce3be1522fc1a2cd083d405507e9e1c9a2de91d4d4d91"
+    },
+    "tests/p7/p7-expiry.lock.json": {
+      "digest": "a9240b5a14bb750da3a7c727a1e8bbf21356ba17688710ee2b4dc51bdedae458",
+      "kind": "baseline",
+      "pin": "5a0fd19bdfd041ec46c5a6e3c8cb00dcd21c8e1efaf0706eb0606ed9de3e6cbd"
+    },
+    "tests/p7/p7-extension.lock.json": {
+      "digest": "380245fa0c8fd12974716a062726dda8a0720fa38b086a44f977f4144f80b8e4",
+      "kind": "baseline",
+      "pin": "2865489e57fa1f699006a712e65ec55f324808d1b28e1151f4d06145990f2460"
+    },
+    "tests/p7/p7-face-link.lock.json": {
+      "digest": "e0150597000156303fa74e0ded407b37bc33ab0f8fe125d6e896e68db11c4a00",
+      "kind": "baseline",
+      "pin": "3a51e75a1a09975a7a4a3d6082e60d0bab26e96470a951b7a244c9cd2d768760"
+    },
+    "tests/p7/p7-face.lock.json": {
+      "digest": "57041ab6ccf1f03a7795d364b270a1f39e58ab267c7a90ae738d701d6764b6af",
+      "kind": "baseline",
+      "pin": "101f1d5cf4d420f69d3a715a9f3990bea7fb9ee0bc69c3f81185c70f32f14a58"
+    },
+    "tests/p7/p7-family-cost.lock.json": {
+      "digest": "3086944f0a909ed1185a7ea2ab304d24c9501b0a4f76fd54f89dce270b14383a",
+      "kind": "baseline",
+      "pin": "6348bced6a302e4851581b92f6470765bc0fd95e3f4f176983905797baeff2cc"
+    },
+    "tests/p7/p7-family-graph.lock.json": {
+      "digest": "a06407a8dbbae8a3f9c7ff0c30460a670c23191e542689e73847daf91d5d272c",
+      "kind": "baseline",
+      "pin": "cbc82ef5545b54b23351557c5059fff2d733b2113c31c0934d369146eebe90d2"
+    },
+    "tests/p7/p7-family-reuse.lock.json": {
+      "digest": "97ada4d79151cc398555aeceba73bd80a35a2b9ec8dfe79c4647dbfcfd79e64a",
+      "kind": "baseline",
+      "pin": "7a35598507dd95a07f6bec2b34ee8f7e0f1866d9af0b17e9795d73e125ec204b"
+    },
+    "tests/p7/p7-family-revisions.lock.json": {
+      "digest": "375beefbca18d87dfa3fb358795847106897a352014d0754ad1f46b5ce645a52",
+      "kind": "baseline",
+      "pin": "6a9c0390d31013e1c588eb294071ae9d3ec9733560c6a7660107d78c3f757eaf"
+    },
+    "tests/p7/p7-finite.lock.json": {
+      "digest": "be0c0cd92aff3c3a83805718738c90ca798f32e8127f5235937d21708539a064",
+      "kind": "baseline",
+      "pin": "845c39431c1f692cc8867adcc2ecc57fc6c3cdbcc45e328299180b88fa1470f2"
+    },
+    "tests/p7/p7-fixed-events.lock.json": {
+      "digest": "fb3f76f02e2afcb9f1b6460d0aec9299539c6d30e4be1672fcf5798d46625453",
+      "kind": "baseline",
+      "pin": "e6b31626396b73c3c79795034386bc17679dea5e3244892a9e712b07e0e8cb95"
+    },
+    "tests/p7/p7-fixed.lock.json": {
+      "digest": "033c10c8a95a820b51fb25ed56a53778e73c8b3b8b07ec0fe6b4aff2cdccc56e",
+      "kind": "baseline",
+      "pin": "357aafea0ef978be1018db90b86544b0c54dbbfd67bda088fa649506e68c77e1"
+    },
+    "tests/p7/p7-frames.lock.json": {
+      "digest": "b99ea6d552c1d8f792aaecd8b8718ddd11e2ecf11902b188748ab621e6b7856c",
+      "kind": "baseline",
+      "pin": "52dbc0001328b2e52a17402877df11883929cb476cb1a287bf2a253b7c82f0f0"
+    },
+    "tests/p7/p7-frontier.lock.json": {
+      "digest": "9b812802b02fb51f858386bb8ea5b9f3f7b85a72ed09a18075917c2ee6e40610",
+      "kind": "baseline",
+      "pin": "cbef878083a084e92a2c2669528d04f0715d7b438c8bcf3661a5f43262ba0162"
+    },
+    "tests/p7/p7-gap.lock.json": {
+      "digest": "835dec0e63c57be6bdacaafcfbe5302f82229b82a93d171cf9ea78030413ee98",
+      "kind": "baseline",
+      "pin": "02e57b071311a116a2ee67d0d73659dcf9d510ec0983ef8664740b0ddfe6ca2c"
+    },
+    "tests/p7/p7-gate-repair.lock.json": {
+      "digest": "5d2c209704e772eb7d68a612ea9f22b46518048dcf16288c0260f9590bf82f1c",
+      "kind": "baseline",
+      "pin": "a6916e11b83127ae8a29cf3687a8cf7b2606f360e2ce733d3f45c3acc077bde7"
+    },
+    "tests/p7/p7-gate.lock.json": {
+      "digest": "67de79b50d0a2951f358016d193204537376019904f6680d3d02b016fffd4a72",
+      "kind": "baseline",
+      "pin": "1cdbe257c4f963e64092e206305ef69d75acc75140375d7ab8ff95d79a4a4114"
+    },
+    "tests/p7/p7-grant-lock.lock.json": {
+      "digest": "df95bdbf98f76bb5bcc0ab4dd9780267976ad465e4e35598b2825c109f6a3790",
+      "kind": "baseline",
+      "pin": "fd7bc84500d6b409f92d372f1fa1d6fd22fd945f411c9a4caceab109cff27437"
+    },
+    "tests/p7/p7-guard.lock.json": {
+      "digest": "73c22b6898c76d2eece9f37c6f977fec4dfe5422d5cfb8fccc2882f191e0b787",
+      "kind": "baseline",
+      "pin": "2e1bc13d05c01805b20adcccaf666e5f1140bee1d4ee1eda85b5afa7b41336ab"
+    },
+    "tests/p7/p7-hamming.lock.json": {
+      "digest": "0153accea3ecf6f1e2f0fdf6d1fe43c7ef754dc94815e241742341747bf3c35f",
+      "kind": "baseline",
+      "pin": "d01eec34cf9b5de9edf63741bd5ff1d6e6ed2e7849dd35d7ee63f39cf94b891a"
+    },
+    "tests/p7/p7-handoff.lock.json": {
+      "digest": "51d65dd2306e52017da0e9ed57645c9df3733cf1bbb2ef40f62625f7bd5e58e1",
+      "kind": "baseline",
+      "pin": "2c51249366e3e6eea20b125715c4a221a8da9b2fbda26459915552b667691d33"
+    },
+    "tests/p7/p7-history-policies.lock.json": {
+      "digest": "8df7e5fc4015e6154415e1d6dd87503d938ab6ec05646d641211ebf15e30c38c",
+      "kind": "baseline",
+      "pin": "564c723e93e7a9ae12f9a375d4a8e910cd3bfbe8c335d5b062328ff95f5de5f3"
+    },
+    "tests/p7/p7-indirect-goals.lock.json": {
+      "digest": "e6f9cc0666f51bc9a40a52f646d49655cbd46b0a025e85129d0e7689b9ecea07",
+      "kind": "baseline",
+      "pin": "6c320d8c67b055c207c17bcb390c1bba862c6e7412fb4806f18e9e461dd700ee"
+    },
+    "tests/p7/p7-information.lock.json": {
+      "digest": "e0968d5a303977cfcff05c77df355b1ed96091b6a5f8dd85591db823f7767fc9",
+      "kind": "baseline",
+      "pin": "30a757d526bc6b6a8d4a863301b1658407b5a11effeedbcca895529babbdd3c5"
+    },
+    "tests/p7/p7-inputs.lock.json": {
+      "digest": "3cdb07a4d3faed5fe5d74120165820c0e20a82c91df7d1c849e3b676d7f2aee7",
+      "kind": "baseline",
+      "pin": "eb05ffd63bf07e9b2ff551999afc0cc6fea098c23a027f5a4eeb65882a5f74a0"
+    },
+    "tests/p7/p7-intent.lock.json": {
+      "digest": "8be1ed18edb0ad25cc8249fd09ec68469f6a2c3bef32878cc1feb78f294a3760",
+      "kind": "baseline",
+      "pin": "536a7e8cb32b11a8c7a52d5d871dea595b710291a3ad80928c89b860a886ecbc"
+    },
+    "tests/p7/p7-jsp-platform.lock.json": {
+      "digest": "55158f0bb9b7bbb0f90d92901ddf2a810ea0a1db1534356a54bb37f8d37418e7",
+      "kind": "baseline",
+      "pin": "5d950d7eae3f8e9c6ef258da022113030189f92e3e07c33c610494b512d86b9a"
+    },
+    "tests/p7/p7-key-visits.lock.json": {
+      "digest": "857e3220f9f6f7670a5157ff2d971016cd51b6b8b14d4ac9fd56b408284da81d",
+      "kind": "baseline",
+      "pin": "88484718ca55527fe72e932994dcb5e0f65c5a5625270cffbd41569ca933934c"
+    },
+    "tests/p7/p7-keyed-domain.lock.json": {
+      "digest": "e2ca561becf24e316f97ea3867b72f05aa68db3126ac22ab1f04f1eb373279e1",
+      "kind": "baseline",
+      "pin": "73f92500651d596492fcf8dfb2035f121916ec4b14292c052bb2275443790b67"
+    },
+    "tests/p7/p7-keyed-optimum.lock.json": {
+      "digest": "dd5da6ff5039570efba27d4504046d1e0ad87bdbbf4f0136935cbda4f2d8a4b3",
+      "kind": "baseline",
+      "pin": "f6f0e9159f9b4279406eea1bc8210b3ad2405bd75d72ce3505aeeb30b1e67d75"
+    },
+    "tests/p7/p7-keyed-rational.lock.json": {
+      "digest": "08adee5783c40807dd1922a41b77f06c6647bef6b0490698268aec0e85c605ce",
+      "kind": "baseline",
+      "pin": "af02b37690aa82ec61e7d6b4655a099047830f282a88fa5764e2e45d6f26cf86"
+    },
+    "tests/p7/p7-keyed-types.lock.json": {
+      "digest": "76f5589040eb081bab3109840e78ed51b1744f1bed80a8b4eb98d573b0ec2ac7",
+      "kind": "baseline",
+      "pin": "1297e46d97c39990010d89fcc65b95e1303c4c82de14f2e2c902629c7a8a4875"
+    },
+    "tests/p7/p7-keyed.lock.json": {
+      "digest": "3c672dce996c5f71e81d6ccc7ed28f22b4cdf7fb4c570454ff52aaf00652c088",
+      "kind": "baseline",
+      "pin": "a9bad3d0d08e3ced6e4954b477cac743c5441f901d2722260b3d33f4ed8593ad"
+    },
+    "tests/p7/p7-launch.lock.json": {
+      "digest": "a9c72209f128548accdb2889b19ccdeaae6ad24b2f04fb26606d7fd2f0b37470",
+      "kind": "baseline",
+      "pin": "0a6c23b9f49596943793930b89907b73d6b7230467fa93ce71bd5e7ec8d5f9f8"
+    },
+    "tests/p7/p7-live-grant.lock.json": {
+      "digest": "f341e25e36eb4b8587436b326c85cc92de67290adaf972e0eb3ba46c72c00ebc",
+      "kind": "baseline",
+      "pin": "4469750f40279d6bccfb300f5430d3c3adc2a713526168ad8fad61feed44faf5"
+    },
+    "tests/p7/p7-local-ranges.lock.json": {
+      "digest": "f9f8a2ed5a5cfafaa06deb317f80c12a26900eb886aa98e142f82b5b8f8faa99",
+      "kind": "baseline",
+      "pin": "30bd2bee274c81aac29da91249a28b7518f6938eca2759e947c31cb324b1128e"
+    },
+    "tests/p7/p7-local.lock.json": {
+      "digest": "968cc5b5220a6e39c268e806f0f4a58630ae579eb86fae4defc127a422c2641c",
+      "kind": "baseline",
+      "pin": "49eacb56e619eae36f3a376382f2b4bdd915ebea7fcc9deef93a3bc48d4d2529"
+    },
+    "tests/p7/p7-m1-review.lock.json": {
+      "digest": "d9a1b2923dcdbb7a50148daef14bbf6b15cfe7074dedc23b8b1f94baa058be91",
+      "kind": "baseline",
+      "pin": "68edbdb99c0d894b464bb0c6b048d8131516e8342e867a810053b44c731da665"
+    },
+    "tests/p7/p7-m2-ledger.lock.json": {
+      "digest": "391824c6e3f1fe1d8ef1b26fdb6023cfb16ad3459bccfe308acd727cd61232b1",
+      "kind": "baseline",
+      "pin": "3577145a964ddbe99d1658bae0aa9bceca997d1af97da10f413956a262a60555"
+    },
+    "tests/p7/p7-m3-cover.lock.json": {
+      "digest": "3b59f87aac2a1cd7b8bd43e00d454457c0ad7a905bfa0d581fe877f91151caf7",
+      "kind": "baseline",
+      "pin": "7ea778b9db7ab37603541e09d5b85a63bc545c76346e4d36ae79ba39491e54d3"
+    },
+    "tests/p7/p7-m3-host.lock.json": {
+      "digest": "5605fb813290c9ccbca8026795f2fb41fbd362c4bd69b335c6498b36a7b2e3e4",
+      "kind": "baseline",
+      "pin": "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
+    },
+    "tests/p7/p7-m3-transfer.lock.json": {
+      "digest": "489bc1ec08259acbaa7a09819bbbf5afffcb2dda6d31abee8d3b606b974bde0f",
+      "kind": "baseline",
+      "pin": "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
+    },
+    "tests/p7/p7-m414.lock.json": {
+      "digest": "76bc5b4174620b5c76f8327b044cd2e914d06a5a86cab9ca89d1a5a686c87dcd",
+      "kind": "baseline",
+      "pin": "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
+    },
+    "tests/p7/p7-m415.lock.json": {
+      "digest": "3e6bc5e0126aa61e892821b340a0aa8611568f3b96a8c30fb8b48077d3750c0b",
+      "kind": "baseline",
+      "pin": "9d86518f01252dbe1bb4b469d32fe0267728a0a0b43fa62e40dd6e2bdb7bf9f7"
+    },
+    "tests/p7/p7-map.lock.json": {
+      "digest": "0bc37bc87b8dd5d1e0fa9e404bc5b97288fa31fb12de33426409f53250adce9c",
+      "kind": "baseline",
+      "pin": "0ec1b908a0a13c5bc0f0075f1c7202091a2ed80d471e054fcde967d649f9ac0d"
+    },
+    "tests/p7/p7-mathlib-test.lock.json": {
+      "digest": "dd012f25ff95f386762f1f6d297ee94fa90c46bc8d5df80ad5b6fb6ca5dc7e39",
+      "kind": "baseline",
+      "pin": "e6b2c54e405d9fe65eb5cb6867915558626745ae3d3b2fe752b43aead9c8e82b"
+    },
+    "tests/p7/p7-measurement-rates.lock.json": {
+      "digest": "835a6c9c7e20110370603cc8eca2849151bff360390dc8fde55e975c3e1e0205",
+      "kind": "baseline",
+      "pin": "3054b39f38ca4735b446344252346e4d05ef6755247719ca6200b9e08417e98b"
+    },
+    "tests/p7/p7-measurements.lock.json": {
+      "digest": "cf2c1ad2b3b1a014adce1821b3e4e7d36324bb8970963f6914e092169c7923af",
+      "kind": "baseline",
+      "pin": "c10b27cebefe6aa43b6119dc647e85d9b17f277333d13c26df3edf41b3dfa242"
+    },
+    "tests/p7/p7-metered.lock.json": {
+      "digest": "d931dbc53927b2b0130f46b0116aea5e51b06a3931d1548b464a8e6bcefd054c",
+      "kind": "baseline",
+      "pin": "b57699c070e5cd420003f587067cfff24211386f7be03b261c401f862628459f"
+    },
+    "tests/p7/p7-methods.lock.json": {
+      "digest": "6c1b92393dabd329c7524d2f2b64673e2cf176f2efc56eef2d944acd67e20a69",
+      "kind": "baseline",
+      "pin": "95010b6355b553d6cf8ad19761958a915277cc3d9128af99bb5e41c89be81f15"
+    },
+    "tests/p7/p7-monitor.lock.json": {
+      "digest": "ff539aa68d23cb644cc9626b00141dba8f69c65b27b31d448cfa5ad2b8bd5179",
+      "kind": "baseline",
+      "pin": "c525afcbd027bdc8383788f15f27a8f71a63e7424a77924f8037bc20b3000c11"
+    },
+    "tests/p7/p7-mps.lock.json": {
+      "digest": "84e6811fb53b1c07cb71435997bd088f4118d16546863a0163735710899e107d",
+      "kind": "baseline",
+      "pin": "688a54337c010a943bbe8e0b008f2d913190fae36e3224c72d12a5d6bb08c71a"
+    },
+    "tests/p7/p7-named.lock.json": {
+      "digest": "cf9eb7f103d6a91eaafcf2059d85ed5be02be6ff1da85fd9c074bbb86f26497e",
+      "kind": "baseline",
+      "pin": "879f9abf8708e1f611d4909ab03f27ba96a87f34d9ff2a4d7d324479045586cb"
+    },
+    "tests/p7/p7-neighborhood-revisions.lock.json": {
+      "digest": "e5152c11e3aa8fe200f54f2d61361a349669268fe977059c7c1d419b78b37e38",
+      "kind": "baseline",
+      "pin": "908c68d3e13563b5a91da9b5cb08a56f91d1f51372ce50966987c44e79e10b49"
+    },
+    "tests/p7/p7-observation-timing.lock.json": {
+      "digest": "fcf96005feb354d434a4de3ad2859919c0bf613b5e267f795ef3250d4c641792",
+      "kind": "baseline",
+      "pin": "6fc995f6b87493a3f657f8714d6b324768f6ff8d929fbce2751ced4ebcdddc08"
+    },
+    "tests/p7/p7-output-claims.lock.json": {
+      "digest": "dd29ef3b618e07b5cda60fabeb74c831f3dbd0d0d10e2ea8c891022889973831",
+      "kind": "baseline",
+      "pin": "5163f2d15f758265d32a43ddf2412b7a159cb6179e43afb240d92702427f7d26"
+    },
+    "tests/p7/p7-paired-time.lock.json": {
+      "digest": "9ce14fbb2de12732573252df9fca2e75210cdd5df17afcd35413be06b584c1fa",
+      "kind": "baseline",
+      "pin": "a4f5156f42a653d2e195eb4945d51c0a7bc46a9dd5153a717294c8631efb1624"
+    },
+    "tests/p7/p7-paired.lock.json": {
+      "digest": "4bcb0db9a41675d997d9d76dd8b8fb8f0bfbdf6f206640c62e1bc88db522a5bb",
+      "kind": "baseline",
+      "pin": "74b32bda1fdec62f900b3a689467e13cef11e0c61d6fd482d3bdb132e16e3a10"
+    },
+    "tests/p7/p7-path-audit.lock.json": {
+      "digest": "19b09fa33df4e299f987b314e8e74e13ed9152483f4753c2454eb239050d70e9",
+      "kind": "baseline",
+      "pin": "918807c2626ed918fa3f73dc925489799f7ee33fe62a15a6150e013b1d0adaa7"
+    },
+    "tests/p7/p7-path-execution.lock.json": {
+      "digest": "13f4e2df552c77568fca13b3eaaec5109447d8c67ecb20d8e68c754ff6f9fcbd",
+      "kind": "baseline",
+      "pin": "f8e3c63b6f479cedcc15426de5994c908353c282109bd4e5980c264f1ba1bf05"
+    },
+    "tests/p7/p7-paths.lock.json": {
+      "digest": "3af7cba7a7adab0c26941ae9709b07a024dd5f02f5f45e6904619aba8c88d953",
+      "kind": "baseline",
+      "pin": "a6d78cd48aff26761df02f914a90cc9a3235c0e696919a2ece6f20d531e6da31"
+    },
+    "tests/p7/p7-platform.lock.json": {
+      "digest": "1c3aad279d3d9a4f32d07979429cbc674c9acc137579c776391d250d0498f4fd",
+      "kind": "baseline",
+      "pin": "8d95a1a8b23ef98b073223604e4b2cbc1c8055724303f392c6cb42cb8a6146a5"
+    },
+    "tests/p7/p7-policy.lock.json": {
+      "digest": "d63e3559540e4b439817a962eaaa639db95c5673a4384dc9fab2eaa278c6fd08",
+      "kind": "baseline",
+      "pin": "a56228b22171d14aa27420d9f6ec1f66bcf8bd31ea268270928e2c53dfdda653"
+    },
+    "tests/p7/p7-prefix-comparison.lock.json": {
+      "digest": "e2037547148531e0161fcbd4cafeca187621467dfbf46ae903cbee9f93802fa9",
+      "kind": "baseline",
+      "pin": "52d9d15057e4ef37932019f6af10fc6ee5ef2859b048d2a6f79068a0fafcdd55"
+    },
+    "tests/p7/p7-preview.lock.json": {
+      "digest": "e7ffa81097ed161c091d892aff54a30ffeb08cb1c1b2af13b7195564d5538a55",
+      "kind": "baseline",
+      "pin": "77fb3aad9832d18622b9f5c8f6f28c96aab60a6403bbc3497777284fe4c7ec56"
+    },
+    "tests/p7/p7-prior-status.lock.json": {
+      "digest": "9feeeedddb561c42d5700c4e920fc2f1a07df830df8a8a262cdd7fbe97b20199",
+      "kind": "baseline",
+      "pin": "69b2c86e9bc65a80a50626055890415c30f9abc5a3ba9a215d54b4a2e97ac9c4"
+    },
+    "tests/p7/p7-queue-exec.lock.json": {
+      "digest": "5c1728d616a8171c7e59349008339c1374cecc774acb05ef2ce31d8f655d0500",
+      "kind": "baseline",
+      "pin": "1628f71f514efed33e3a73ca3b36354806ab1884f5657630fdc67ad5731dd06e"
+    },
+    "tests/p7/p7-queue-source.lock.json": {
+      "digest": "ac703296c184e81c1e01bd08a380fa4795c5d8b3951e504452444cd65ae4055b",
+      "kind": "baseline",
+      "pin": "a40a11c933e61e5e833d62eb558a235e8394d904c366813fa4c5b0639cff1859"
+    },
+    "tests/p7/p7-queue-work.lock.json": {
+      "digest": "6d4f2ebbd20554fa0f8a478207f48df9b97a7c7cc5e753da0a4fd98c8ee95a45",
+      "kind": "baseline",
+      "pin": "b27b70129ed92fe2dfc9cd0ff5f2e76e07d6d745887c510d9d95cd313cd63030"
+    },
+    "tests/p7/p7-queue.lock.json": {
+      "digest": "1230bbfdb4f6062b710610debc1cbd07d61ea9f1013c88ef171b4744307cadb5",
+      "kind": "baseline",
+      "pin": "47fddf2cfcd4a47712ee07ba490b20211b86fc4b14c21552d4425815b448bfa8"
+    },
+    "tests/p7/p7-r4.lock.json": {
+      "digest": "794f4a089b214e0d4deda156fb960742df490b9dc17e8cf3ab650ed7b9b65407",
+      "kind": "baseline",
+      "pin": "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0"
+    },
+    "tests/p7/p7-ratio-goals.lock.json": {
+      "digest": "414aaa183a53e8fcb8acd19e1c84113ec0c5b627885900430b5830aadb704d00",
+      "kind": "baseline",
+      "pin": "2af1bb0659e8d02751a78f7a42952f49dc2e5cadf61efdd44d5846a1d68e554d"
+    },
+    "tests/p7/p7-reachability.lock.json": {
+      "digest": "cfc677460b7cd201214c493bfa55d9a2ff04ea5f3d2270048d738991d96bb1d3",
+      "kind": "baseline",
+      "pin": "ee5efed20b8a891eebb10de04609ce6c6bb57cc41fd66a75ea1273b72fd56dae"
+    },
+    "tests/p7/p7-real-bounds.lock.json": {
+      "digest": "341042a5db79fa19640e9fad0b359018424fc1e4882f6e93e89a40d8769df908",
+      "kind": "baseline",
+      "pin": "6f3e8d4615f3408824098497200aa8733c105240bfe5a2232fe392daede59f26"
+    },
+    "tests/p7/p7-recourse.lock.json": {
+      "digest": "5ec58e0b2f017015e2cde05dcc8ec6d0d10b504626da8b61147d34224dcf0a6b",
+      "kind": "baseline",
+      "pin": "f1044a8c5e57bfc772545694bd982f028aa352090cb79b81a3481a6c545c1ecd"
+    },
+    "tests/p7/p7-reformulation.lock.json": {
+      "digest": "882d89dec66b435e05355a46a897399251a9ff9967e0694a185b676d41369bab",
+      "kind": "baseline",
+      "pin": "cc0cff487461fd408ac9bb5904e13d8fb0e1d9800762582505d30805a1b9d76a"
+    },
+    "tests/p7/p7-reglog.lock.json": {
+      "digest": "13141b54f5b5e3c5605bcfa5f2dec4cb89b3c0b419e2098f624d1c6d82573f99",
+      "kind": "baseline",
+      "pin": "2793edb2c56575bbc0488699726ee8991a43fa4d75b50982f694c871fa1153cb"
+    },
+    "tests/p7/p7-regression.lock.json": {
+      "digest": "41ecc4171e6ea5f42ec862b08691d198b46cef3bdc363ad0a9d0f093bfb367c7",
+      "kind": "baseline",
+      "pin": "32b977ade6074d0f2551be201111d6985d758739099503c03ac2b65971e9d8b6"
+    },
+    "tests/p7/p7-repair.lock.json": {
+      "digest": "edb53a1c289e7e1d8d1229ee9d2a2d32505406643af2a418df6af27774b2f75b",
+      "kind": "baseline",
+      "pin": "26850a34079cdd17194504115e73e49aa70e82a2cc9f33900da102f19735e62e"
+    },
+    "tests/p7/p7-replacement.lock.json": {
+      "digest": "42adf8047c85efbad9ca4ed13f80c0d3370897aaad928003f7d4b826458125c1",
+      "kind": "baseline",
+      "pin": "45eccd0463091672c3e608bbc78de361ea8d25093e232a5f62e233011b26e5d4"
+    },
+    "tests/p7/p7-replay-diff.lock.json": {
+      "digest": "713d8e8aadd2dcc706150a46f3ac2b2a0bfeca39bb0d4181b77175f5c30f3136",
+      "kind": "baseline",
+      "pin": "1afe10d44d66e8943f4a259dc9b42227c16b101fec8b369847c5b5cc52c9fa5e"
+    },
+    "tests/p7/p7-replay-tests.lock.json": {
+      "digest": "e7e5c96d1b9f2b455c1197d802d46137c539031846a689ab84409a6f81e22f99",
+      "kind": "baseline",
+      "pin": "063b8a7d8d1ea9c9d3b76c82a8f27b9ecb79ab5c9f6cca00c05f76f0f1c4b2fe"
+    },
+    "tests/p7/p7-replication.lock.json": {
+      "digest": "00498cfcc69ca5ad98a7fb51da77a15ad8b013dfa3fe85aad0aaff8c745d5af0",
+      "kind": "baseline",
+      "pin": "f0d88b8dc63d0f74e853ed42d5b45e0fc9ad74bf90c3a0807f7a0688156ad0c3"
+    },
+    "tests/p7/p7-retention-backup.lock.json": {
+      "digest": "26d911936cff3055fea228b10b8e4bc7ec4675ba68acd57344b31936dd009a22",
+      "kind": "baseline",
+      "pin": "da9d46685e6729a058a0b07b2bd4b9255441e59df75a58400c8188fce8c7a89e"
+    },
+    "tests/p7/p7-retention-delivery.lock.json": {
+      "digest": "cea09acb8112e4d94230f122832a1e151879051196fd75ffd6e7951a88d58498",
+      "kind": "baseline",
+      "pin": "dff8490f9ac9b7c4eaf68ba11df50405106f1ccf1b4e9695339d403f366f41cb"
+    },
+    "tests/p7/p7-retention-review.lock.json": {
+      "digest": "230fe82ed9ffb6514571318bd026661dccdfbd0f0a38bca4912b40b73ccea2ef",
+      "kind": "baseline",
+      "pin": "9c440e05d215784cd9fb9888443ee2b982bf39b2009a2ab4810cce5cd2838945"
+    },
+    "tests/p7/p7-retention.lock.json": {
+      "digest": "6d7b44e4135c051b9d54e1887412dcf7365da5a00c21c62f7bc6c1082d77dcda",
+      "kind": "baseline",
+      "pin": "e0c021abb22c2892fba2a07ca5f5ca74fa8067e0deda0abeb03a74dd977e845c"
+    },
+    "tests/p7/p7-review.lock.json": {
+      "digest": "5a42cf065494d1ced018f335716db1fd4f079984595b096daafdb174e74b93c3",
+      "kind": "baseline",
+      "pin": "5deca7c9b8b549de0d5c1d98d878320468527ea5ab533b78140be9b40d457eab"
+    },
+    "tests/p7/p7-revision-archive.lock.json": {
+      "digest": "27e4d907a4562e7fe16c5975262c24475f9f0b7c41cb69a455be2a28b2c80e1d",
+      "kind": "baseline",
+      "pin": "09d791c1fd4616d122667919913a3524e61c01ff9d620b8ebb9e17240f270fcb"
+    },
+    "tests/p7/p7-revision-source.lock.json": {
+      "digest": "060a58221a3a456cccecd4515cec30d1577ff9392e1183b99082dc25e696f301",
+      "kind": "baseline",
+      "pin": "4cd628b421fd16448d0c249cb8c530051c67bff9b74383821c75d157bb59f094"
+    },
+    "tests/p7/p7-revocation.lock.json": {
+      "digest": "9791089acb70cb64e47df95bd56c628a5c129fd5a8c8d6a7be8374443642dd86",
+      "kind": "baseline",
+      "pin": "5e51d7831a8a53b9f523576d495eb3f30bd75a937372ff01be155d93c6a227dd"
+    },
+    "tests/p7/p7-scale-registration.lock.json": {
+      "digest": "88bb6216efdd446b1f890ca4d9d0260c85fb9298d8c9ddd1fd9d107675f7d107",
+      "kind": "baseline",
+      "pin": "3754ceb4516d554a956a94e1dbea0a260f810f0c6ff5e49f710f98fd057cd09e"
+    },
+    "tests/p7/p7-scopes.lock.json": {
+      "digest": "6678ac983dd0ed9cc59419facb20d3fac194e5e2c58b86d0350223f8f7625b4b",
+      "kind": "baseline",
+      "pin": "aa7e47b2d8f5192e82cf3a1022c39346408efccf1af72b707fcfb1a0b4c8d201"
+    },
+    "tests/p7/p7-separation.lock.json": {
+      "digest": "cc3fe468543f5335e5e97564ce62bda44053144430d2b6a28649b45a87c316a0",
+      "kind": "baseline",
+      "pin": "c13213786183c93941ae62f2fcfab0069a14505f0d0439f68cc17ada834b08a5"
+    },
+    "tests/p7/p7-series.lock.json": {
+      "digest": "3b5b3fd511229f7438c47a5a6e6c446803edffec4ffa3ef830d92aab03665b78",
+      "kind": "baseline",
+      "pin": "51f0ba93289d7734ecb800b87678e9cc92b3225782ed01fb034bcb2fbda6af04"
+    },
+    "tests/p7/p7-session.lock.json": {
+      "digest": "edd7d5434188d5a4e62a53ff1ac1482706ded21b93a989152473340154f77a51",
+      "kind": "baseline",
+      "pin": "535400a7dc6024f9ad4553dfec3c591d31e1c2f8440bdd48f1c6e6e9b4a35b5c"
+    },
+    "tests/p7/p7-single-open.lock.json": {
+      "digest": "a4a3e56eb66bec004c0b26a725de3970461412f642ba29668743b13a7f4cd044",
+      "kind": "baseline",
+      "pin": "bf8fe22c06f3f8ed097a5148bd8313a9448fe3a8884b9bf1ac194af523300a89"
+    },
+    "tests/p7/p7-sound.lock.json": {
+      "digest": "22b6701caa0c127344fa78363aa0834ab4ee97ac76662a5d2823207b3551863f",
+      "kind": "baseline",
+      "pin": "5907a403af9e029915b922f0895f1698cf83d5d491dbe0480f7c27bb057ccb40"
+    },
+    "tests/p7/p7-source-goals.lock.json": {
+      "digest": "f804a1e69df1c94c9c0462697f24f8b77b559d92a4e69b2264b114a70afa3416",
+      "kind": "baseline",
+      "pin": "b9693713b99886e83cf0a0ec49c2a89f7a359380a9de0be74c115c7f8053441f"
+    },
+    "tests/p7/p7-source-order.lock.json": {
+      "digest": "a034f1eee611f472df6e846d21f63cd14f06c092c7d7216fa42343b5aef7c879",
+      "kind": "baseline",
+      "pin": "08b9cd54edf9795620205a0470d9b89c1526b830902e7059877722b7e7c913ae"
+    },
+    "tests/p7/p7-stack-aggregates.lock.json": {
+      "digest": "fc1ff363bc8ae08e5dfd8596749ee14ed0e92058e14109d3424f5010eba5b758",
+      "kind": "baseline",
+      "pin": "3f6c7f9be7ec20e55cb022eb96a3dc847a70da29d1c1225cdfe8b5601df23071"
+    },
+    "tests/p7/p7-stack-execution.lock.json": {
+      "digest": "15590946a221596bda76562b3421566f8cc9202394c253d732d6f980f0a6e4dd",
+      "kind": "baseline",
+      "pin": "eeba8311d47e9b3f9a8e49bc2efb650d921c4d222524521f2debd6c505962dc2"
+    },
+    "tests/p7/p7-stack-paths.lock.json": {
+      "digest": "33a80c66c2931191ca597ace636c8704c9dd49dd4a4e264cf62453dce38866e7",
+      "kind": "baseline",
+      "pin": "f496441bc5603735c18785602c613d75ed764fb9e8a102bf7d43ca6b348ec57c"
+    },
+    "tests/p7/p7-stack-refinement.lock.json": {
+      "digest": "d06cd2e8534a3459230849ef61bf8e04d8d67e013dffc34b1f1df3cd4c850a1e",
+      "kind": "baseline",
+      "pin": "b3640cb0071a8fc3c16b1dcbe517505dc55a28f78715474e36b760f8b66779f8"
+    },
+    "tests/p7/p7-stop.lock.json": {
+      "digest": "79c055d7cbda1c4a5646d35ff3784cc73625b93625e5ded6423c8d7ed35f2202",
+      "kind": "baseline",
+      "pin": "064716c170e541234854486205f2359146f9355f68db290e6de3635656de39f9"
+    },
+    "tests/p7/p7-strict.lock.json": {
+      "digest": "2aff0c562e2046d732e86154a13ec254affc4f93ff4c7af59c9811ab513d3a14",
+      "kind": "baseline",
+      "pin": "33e575d8f4ae272d63da72946fc21dfea0afc03eee70b020043185443fee24ef"
+    },
+    "tests/p7/p7-structured.lock.json": {
+      "digest": "81295b47b55df3e9fcdbd3ed4da4bc2564c5e94b138536bc35be6b78d4f3d335",
+      "kind": "baseline",
+      "pin": "ac433c040e8d87eac7343933e8340dc43cc1bbd2b83f7aab1dfa4f0c2571fdf3"
+    },
+    "tests/p7/p7-surface.lock.json": {
+      "digest": "833557236a352751de6285c6759c29a16a2811e8d1eccc605799d224260a3df6",
+      "kind": "baseline",
+      "pin": "50e1e557fd847c5a0dd92f007fce8ff52b1070eb38722096e67b1394586ae76a"
+    },
+    "tests/p7/p7-symbolic.lock.json": {
+      "digest": "3592d1f8e995b79ceee56e274f954a0fc95a58cacaef97b1bea6baddb6578c67",
+      "kind": "baseline",
+      "pin": "c4a76a231ffb2791945d3416bb9d9b59b1eebff1b825198a9fc463b34f022fec"
+    },
+    "tests/p7/p7-table-work.lock.json": {
+      "digest": "d05ec97dd0bd1f3848cec8e67d536f7b2c53838245bbf060daa8a22d50ddd8a3",
+      "kind": "baseline",
+      "pin": "743ecc4e20b9c2f191cbb5a33494142940a57ca9b0b9027e9d10c54aa0f05965"
+    },
+    "tests/p7/p7-table.lock.json": {
+      "digest": "83be39f664cc91c0a2a3c91258dcbb13c3a285f57f1f4299f999bbca8f1f833e",
+      "kind": "baseline",
+      "pin": "e30ba51db4b1b2606266608466f7900a4b84f90a3c7e557435a6bf4a7a304241"
+    },
+    "tests/p7/p7-task-cost.lock.json": {
+      "digest": "c216aba3b8a02256e1b046c839995f029eaed0f439d2d0e3f9e1bb26a02e6742",
+      "kind": "baseline",
+      "pin": "995830bf668eb69a93bd08af0b01bd3638fd22f691ecd5e17b90ed91a167f651"
+    },
+    "tests/p7/p7-task-diagnostics.lock.json": {
+      "digest": "2f5eba22196de089eed729cd965a55816283bce8314990d778ebdd87853013d6",
+      "kind": "baseline",
+      "pin": "6976343a8620ec6e3662a6abae5be47e6cc26ab8578e4378cca17a490883aa0a"
+    },
+    "tests/p7/p7-tasks.lock.json": {
+      "digest": "c5e2d60fa687e2aa872f49db12523047a23e50a5346ee2ad8f3c18d5b7f8457e",
+      "kind": "baseline",
+      "pin": "0ac3d621d052eb391fb7476f02612755b5b3d63d70f8253a104959f3f6852403"
+    },
+    "tests/p7/p7-training-contacts.lock.json": {
+      "digest": "d89ca56c0b8da3b7d9b9fbd6a4c6c50de735d03288c170ecaa32284e87f8f32f",
+      "kind": "baseline",
+      "pin": "a0d9d582e2c976b33d66423dbc1cc5f0a917eff106bdaff85e74fbcc57c197c0"
+    },
+    "tests/p7/p7-transition.lock.json": {
+      "digest": "370835909b4d662b2d3a7c61aaf3fbda5410b3b955faf04ff217f8de2bff284c",
+      "kind": "baseline",
+      "pin": "eb7a84bad0aa37b254f25fbf50b117ee9466afebf589a9028a699eda6fc1bf60"
+    },
+    "tests/p7/p7-translation-fields.lock.json": {
+      "digest": "3dbd5f24cfd76501ff76c8dbbabf8dd97948c178167657bda8abf557f7577e93",
+      "kind": "baseline",
+      "pin": "f92c05e2904c26ff2d30f8a772ea394dcbd09f04b35efb0e001c6221cc674e1d"
+    },
+    "tests/p7/p7-trial.lock.json": {
+      "digest": "7df6b4524d06e7f9599f0150698ff7912cf9a2bfbad77e429096a3455987f4c1",
+      "kind": "baseline",
+      "pin": "eaea7079aa5fb7258d9ef5051e07e56eaa79a29d04519c4a3346e6e392d87920"
+    },
+    "tests/p7/p7-u1012.lock.json": {
+      "digest": "8e8f9f96d7296d0181343814a7c056f7aa749dc2b6ca6dcaee9da60397c43599",
+      "kind": "baseline",
+      "pin": "c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757"
+    },
+    "tests/p7/p7-u123.lock.json": {
+      "digest": "b2996ae2ba4d2dee3823839b5098b765a444d9a76defd32c2489ae33c4f3b4b9",
+      "kind": "baseline",
+      "pin": "7942898f09d8ce01c055daad8a43e352d67d7f413b01d310ad8f51848dd46078"
+    },
+    "tests/p7/p7-u456.lock.json": {
+      "digest": "dd5fe15e04745295930418d0056bc1044969f9a5798230cb3bd47d6958ce1ebd",
+      "kind": "baseline",
+      "pin": "dc204ef5f1485eb320ceb57d144bd7438fcb5527767f2ee26d40dc6751283c3a"
+    },
+    "tests/p7/p7-u789.lock.json": {
+      "digest": "3bdbd7a1ed395593fe0e103d6459c4177067090cacd1435fc3953467c381291e",
+      "kind": "baseline",
+      "pin": "284d240d84c4f38bcff044931919cc0f116404111a370b94655fc012e3ec2338"
+    },
+    "tests/p7/p7-unit-order.lock.json": {
+      "digest": "408865f2412ac7a5cb0ef066198beb1e882562d5e26051fb3d5954eef55c9c73",
+      "kind": "baseline",
+      "pin": "11915f74e96cacb00a97a08ee9e8ae6b255a5e67c0d37a020d741af1765993a9"
+    },
+    "tests/p7/p7-vector-claims.lock.json": {
+      "digest": "27600b50de1bba4ecdaa9311ceeef7c3d938e06d945b112f5c7d1bc131edfed4",
+      "kind": "baseline",
+      "pin": "6def1f4448d211093144edb61d1c272505a2f1139c0d663bdd6accfc0ef3d32c"
+    },
+    "tests/p7/p7-vector-domains.lock.json": {
+      "digest": "001661967d64bad9a86c4ed498cdf0532c2d4a7a59632ac09a99ef7599ee989a",
+      "kind": "baseline",
+      "pin": "bae9d0bc4d6a4725da8a1fcfb5ab71ddd4f91719085bdb53c654f5b6d2432669"
+    },
+    "tests/p7/p7-vector-fold.lock.json": {
+      "digest": "9f0c2c0c2ba8dbc07ad58762175d776ad460676cc057ca860ba345238caca61e",
+      "kind": "baseline",
+      "pin": "0d37b744d1ff422d5202e173037d8e88d6f74c39e6ef94618864e64a9a708bb9"
+    },
+    "tests/p7/p7-vector-order.lock.json": {
+      "digest": "bf64fe32e69679d94d7bba786e43b8053793d16954705f4fc273d1a8faddae62",
+      "kind": "baseline",
+      "pin": "a9cfd476d5b4197e3aa3d8c33cafd627d944e3ae7012c976a3e3bba4b31fc756"
+    },
+    "tests/p7/p7-wire.lock.json": {
+      "digest": "e98fdf70c495ddf432561d8f42ad3fd28cbcaa2877de1fb0aa5b485e04c763a2",
+      "kind": "baseline",
+      "pin": "420bad2dca7fa151b57511577cebb644f9fabd97f47ba7214c403af0a186eab5"
+    },
+    "tests/p7/p7-withdrawal.lock.json": {
+      "digest": "9ca3dd9d8c12b43aa6d73525af7acac669383ca613b59896274fd24c72eb373a",
+      "kind": "baseline",
+      "pin": "633607ec966ec7dc74ebc1bfe6fa7954857644c4144687c501201e5a2182eda3"
+    },
+    "tests/p7/receipts/facility-allocation.json": {
+      "digest": "8c26d8ae34cfab406aa0bdf54431772c2b0a00fdbff3e3d42ea28a15d7a64c21",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/facility-evaluation.json": {
+      "digest": "2df7062750d19c193f5ed6d6be3b64f62ef8acdf9e4ec93e43c3f3ca2d296b2d",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/facility.json": {
+      "digest": "54dc5fb17180c39e054471ad77d42dccc92f2723a906dc31879f64fa657f5324",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/forest-choice.json": {
+      "digest": "858b547ec9847f4acb82cb7f1febe742b8b42b4acca06717a9524b52eccafb91",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/jsp-holdout.json": {
+      "digest": "ae166aa8883b3cc1a4d5824d3d4fba48ae805329dc6ed8595b75ff465eae2194",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/jsp-repair.json": {
+      "digest": "e39ad13c77a1a2229b71e489826cda6418e63a0c1e04d94ef27dd7a10e169bb5",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/jsp-report.json": {
+      "digest": "a2b9c1e4110ad362b2fea1af55361211329e557ca2980170ce892aee9a927c50",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/jsp-selection.json": {
+      "digest": "05c98135812b6e019b4f0a2ef054b7774e6c6a83c16e667ab4e2f856099cc229",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/m3-matrix.json": {
+      "digest": "4223d4e2ed0440588d3d987ec76ba50d0f84c4c61279b8fde11e461ca1355805",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/m3-replay.json": {
+      "digest": "5865291a65b9958b0ebb9ef326aab4b4e63570905525c7fcadec009dd6406e36",
+      "kind": "receipt"
+    },
+    "tests/p7/receipts/ship-cap41.json": {
+      "digest": "6d9073d075f55e1a111ed59bb60433875920af82f158a1366fb960753d5f5eab",
+      "kind": "receipt"
+    }
+  }
+}

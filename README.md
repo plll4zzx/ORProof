@@ -6,6 +6,16 @@ ORProof is a research language for people and agents developing optimization alg
 
 **v0.2.0-alpha** · [English walkthrough](docs/guides/quickstart.md) · [中文入门](docs/guides/compose.md) · [Design and status 中文](docs/README.md)
 
+## Check your own program
+
+Use `python -B -m orproof --help` for the public language commands. Try the [allocation program](examples/p7/audit/dynamic.orp) with Python 3.11 from the repository root.
+
+```sh
+python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
+```
+
+This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof, or the [maintenance guide](docs/guides/maintenance.md) for repository checks and replay commands.
+
 ## 1. Find a bug with one command
 
 Download and extract the source or clone the repository. From its root, run this with **Python 3.11**. The experiment uses only the standard library. No solver, Lean installation, or network access is required.

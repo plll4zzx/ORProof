@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0
+base=e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#178-工程审计和文档分卷)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#179-实验迁移与原地归档)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,28 +469,28 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
 work=$(mktemp -d .tools/controls.XXXXXXXX)
-python -B -m tests.p7.u12 --freeze "$work/lock.json"
-python -B -m tests.p7.u12 --freeze "$work/lock.json" --seed 486609777 \
+python -B -m experiments.cross_task --freeze "$work/lock.json"
+python -B -m experiments.cross_task --freeze "$work/lock.json" --seed 486609777 \
   --output "$work/check"
-python -B -m tests.p7.u12 --freeze "$work/lock.json" --seed 486609777 \
+python -B -m experiments.cross_task --freeze "$work/lock.json" --seed 486609777 \
   --output "$work/rebuilt" --replay "$work/check"
 ```
 
-[跨任务脚本](../../tests/p7/u12.py)先运行只有题面与保证的 C 组，再运行去掉引理的 B 组和带参考证明的 A 组。每个目录保存输入、生成程序、会话证据和成本。重放重新构造证明，只比较旧回执，不执行其中的代码。新题没有参考程序和证明，A、B 标记为 `not_supplied`。C 使用固定的联合整数建模脚本，不能据此为 Agent 打分。
+[跨任务脚本](../../experiments/cross_task.py)先运行只有题面与保证的 C 组，再运行去掉引理的 B 组和带参考证明的 A 组。每个目录保存输入、生成程序、会话证据和成本。重放重新构造证明，只比较旧回执，不执行其中的代码。新题没有参考程序和证明，A、B 标记为 `not_supplied`。C 使用固定的联合整数建模脚本，不能据此为 Agent 打分。
 
 **读取成本。** 上节各命令也会生成 `cost.json`。用 `status`、`issue` 和预算筛选同条件记录。每项的 `exclusive_ns` 之和为 `elapsed_ns`。对照根目录的 `costs.json` 已将会话时间拆成各阶段，避免再累加子目录时间。脚本构造时间为 `scripted_research`，缺少 Agent 观测时 `research_ns` 为 `null`。退出前能执行清理代码的中断可留下部分记录，强制终止后缺失的记录保持未知。耗时不参与确定性回执比较。
 
 **原模型重验。** 按[原文登记](commands.md#2501-复核-miplib-2017-开发样本)准备输入，把环境变量 `MPS_DIR` 指向本地样本目录。以下命令只核验 glass-sc 和 cod105，不下载数据。
 
 ```bash
-python -B -m tests.p7.u11 --directory "$MPS_DIR" --output "$work/original"
-python -B -m tests.p7.u11 --directory "$MPS_DIR" --output "$work/again" \
+python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/original"
+python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/again" \
   --replay "$work/original"
 ```
 
-[原模型脚本](../../tests/p7/u11.py)先匹配预登记、压缩包和原文摘要，再生成候选点与计数证书。每题保留 `proposal.json`、`Replay.lean`、`lean.log` 与成本。仅在根目录 `report.json` 对应记录为 `accepted` 时读取上下界。投影界和未通过核验的候选不计入原问题结论。
+[原模型脚本](../../benchmarks/miplib/binary.py)先匹配预登记、压缩包和原文摘要，再生成候选点与计数证书。每题保留 `proposal.json`、`Replay.lean`、`lean.log` 与成本。仅在根目录 `report.json` 对应记录为 `accepted` 时读取上下界。投影界和未通过核验的候选不计入原问题结论。

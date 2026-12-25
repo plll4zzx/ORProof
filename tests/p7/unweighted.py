@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 
 from checks.freeze import verify
+from checks.study import PIN
 from core.analysis import declare_analysis
 from core.contracts import declare_contract
 from core.math import Diagnostic, identity, load
@@ -13,7 +14,6 @@ from formal import kernel, loops, vector
 from frontends.program_text import parse
 from tests.cover_oracle import covers, graphs, matching
 
-PIN = "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0"
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT/"examples/p7/cover"
 LIB = [ROOT/"library"/"p7"/name for name in ("Matching.lean", "Link.lean")]
