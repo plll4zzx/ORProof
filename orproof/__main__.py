@@ -10,11 +10,14 @@ from .driver import ROOT, study
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1]==["sparse"]:
+        from .sparse import main as sparse
+        return sparse(argv[1:])
     if argv[:1]==["task"]:
         from frontends.task import main as task_main
         return task_main(argv[1:])
     p = argparse.ArgumentParser(prog="python -m orproof",description=__doc__,
-        epilog="For import-bound manifests use python -m orproof task --help.")
+        epilog="For sparse LP/IP use python -m orproof sparse --help. For import-bound manifests use python -m orproof task --help.")
     p.add_argument("action",choices=("check","run","prove","lemmas"))
     p.add_argument("--program",type=Path,required=True,help=".orp source or v1 .json")
     p.add_argument("--task",type=Path,help="fixed integer task")

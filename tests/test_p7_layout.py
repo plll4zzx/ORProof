@@ -50,12 +50,13 @@ class Layout(unittest.TestCase):
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
                 "r8": {"__main__", "containers", "cost", "driver", "integer", "transfer"},
+                "g456": {"__main__", "sparse"},
                 "g123": {"__main__", "composition", "driver", "family", "feedback", "language", "modules"},
             }
             self.assertEqual(public, {f"orproof/{n}.py" for n in allowed.get(key,set())})
             proofs = {name for name in row["delta"] if name.startswith("library/")}
             self.assertEqual(proofs, {"library/p7/ScalarSource.lean", "library/p7/ScalarExecution.lean"}
-                             if key=="g123" else set())
+                             if key=="g123" else {"library/p7/SparseDual.lean"} if key=="g456" else set())
             for name in row["delta"]:
                 self.assertFalse(name.startswith(("core/", "formal/", "frontends/")))
                 if name in proofs:
