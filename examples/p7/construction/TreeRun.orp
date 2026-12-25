@@ -1,0 +1,8 @@
+math v1
+import math Traversal
+def sample() : Tree[Int] = node(7,node(3,empty(),node(5,empty(),empty())),node(9,empty(),empty()))
+emit order() : List[Int] = preorder(sample())
+emit count() : Nat = nodes(sample())
+def finalFrame() : Frame[Int] = runSteps(ticks(sample()),Frame(cons(sample(),nil()),nil()))
+emit stackOrderResult() : List[Int] = seen(finalFrame())
+emit remaining() : Nat = length(pending(finalFrame()))

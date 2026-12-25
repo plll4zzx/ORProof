@@ -1274,6 +1274,11 @@
       "digest": "a35c617eb84a96eb8a51499ffd2bba60da4bbbfc9ae5189ee75c21e686d3d479",
       "kind": "baseline",
       "pin": "a3575e204dd2917eb10b0ad74a657db404190e947675b3292eb3b5ae47433ac7"
+    },
+    "tests/p7/p7-recursive.lock.json": {
+      "digest": "5b6c82db9ce452a899d55e56c2826b89f7f8d59c1fc803151a85c8508d519d17",
+      "kind": "baseline",
+      "pin": "462164372ae6215deec30f21490016f22162fbff375cdcfa7a785d1fbb13e807"
     }
   }
 }

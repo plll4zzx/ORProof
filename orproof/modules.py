@@ -127,7 +127,9 @@ def resolve(profile, entry, *, declarations_only=False):
             if symbol in definitions:
                 raise Diagnostic("E_NAME",f"/line/{line.number}/1","unique declaration",
                                  dict(name=symbol,previous=definitions[symbol]))
-            if not typed and any(d["kind"]=="object" and symbol in d["params"] for d in profile.declarations):
+            if not typed and any((d["kind"]=="object" and symbol in d["params"]) or
+                                 any(tag==symbol for tag,_ in d.get("variants",[]))
+                                 for d in profile.declarations):
                 line.fail("name distinct from object fields")
             if typed:
                 construction.Builder(profile).declaration(line,parser)

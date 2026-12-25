@@ -405,7 +405,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         revisions.bind(report,unit)
         partition = None
         if (old and shared_policy!="cold" and profile.modules and profile.declarations
-                and not any(d.get("form")=="machine" for d in profile.declarations)):
+                and not any(d.get("form") in ("machine","inductive") for d in profile.declarations)):
             partition = math_modules.Partition(report["declaration_changes"],shared_policy)
         if receipt:
             stage = "replay"

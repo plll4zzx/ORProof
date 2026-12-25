@@ -1,0 +1,27 @@
+math v1
+import math Traversal
+input capacity() : Nat
+def sample() : Tree[Int] = node(7,node(3,empty(),node(5,empty(),empty())),node(9,empty(),empty()))
+def guarded[T](s:Frame[T],cap:Nat) : Frame[T] = chooseWhen(length(pending(advance(s))) <= cap,advance(s),s)
+def limited[T](n:Nat,s:Frame[T],cap:Nat) : Frame[T] = foldNat(n,s,i,acc,guarded(acc,cap))
+theorem within[T](s:Frame[T],cap:Nat) when length(pending(s)) <= cap = length(pending(guarded(s,cap))) <= cap by
+  unfold guarded
+  split
+  branch
+    assumption
+  branch
+    assumption
+theorem bounded[T](n:Nat,s:Frame[T],cap:Nat) when length(pending(s)) <= cap = length(pending(limited(n,s,cap))) <= cap by
+  induct n
+    zero
+      assumption
+    succ j ih
+      change length(pending(guarded(limited(j,s,cap),cap))) <= cap
+      apply within(limited(j,s,cap),cap)
+      exact ih
+def result() : Frame[Int] = limited(ticks(sample()),Frame(cons(sample(),nil()),nil()),capacity())
+theorem initialFits() = 1 <= capacity() by
+  decide
+theorem stackComplete() = length(pending(result())) == 0 by
+  decide
+emit order() : List[Int] = seen(result())

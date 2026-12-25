@@ -3,11 +3,11 @@ from core.math import Diagnostic
 from core.wire import MODULE, limit
 from frontends.program_text import _Parser
 
-FORMS = ("object","def","theorem","machine","observe","input","emit","solveFold")
+FORMS = ("object","def","theorem","machine","observe","input","emit","solveFold","inductive")
 TYPES = {"Int":0,"Nat":0,"Bool":0,"Prop":0,"List":1,"Option":1,"Prod":2,"Fn":2,"Set":1}
 OPS = {"+":"+","-":"-","*":"*","==":"=","<":"<","<=":"≤","and":"∧","or":"∨","implies":"→"}
 PRIMITIVES = {"length":("List.length",1),"cons":("List.cons",2),"some":("Option.some",1),
-              "not":("Not",1),"succ":("Nat.succ",1)}
+              "not":("Not",1),"succ":("Nat.succ",1),"concatList":("List.append",2)}
 
 
 def call(fn,args):
@@ -22,7 +22,11 @@ class Builder:
         self.steps = []
         for i,row in enumerate(profile.declarations):
             n = row["name"]
-            if row["kind"]=="object":
+            if row.get("form")=="inductive":
+                self.symbols[n] = (n,"object",f"Data{i}",len(row["types"]))
+                for j,(tag,fields) in enumerate(row["variants"]):
+                    self.symbols[tag] = (n,"term",f"Data{i}.alt{j}",len(fields))
+            elif row["kind"]=="object":
                 self.symbols[n] = (n,"object",f"Obj{i}",len(row["types"]))
                 for j,field in enumerate(row["params"]):
                     self.symbols[field] = (n,"term",f"Obj{i}.f{j}",1)
@@ -33,7 +37,8 @@ class Builder:
 
     def fresh(self,line):
         name = line.name()
-        if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse","chooseWhen")
+        if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse","chooseWhen",
+                     "Self","foldData","matchData","matchList")
                 or name in self.symbols or name in self.types or name in self.env
                 or name in TYPES or name in PRIMITIVES):
             line.fail("unambiguous fresh name")
@@ -177,10 +182,13 @@ class Builder:
                 child = self.child(parser,line,level)
                 result.extend(["· "+child[0].lstrip(),*child[1:]])
                 continue
-            elif op in ("induct","inductList"):
+            elif op in ("induct","inductList","inductData"):
                 name = line.name()
                 if name not in self.env:
                     line.fail("induction parameter")
+                variants = None
+                if op=="inductData":
+                    data_index,variants = self.datatype(line)
                 extra = []
                 if line.accept("generalizing"):
                     while True:
@@ -192,10 +200,13 @@ class Builder:
                             break
                 line.end()
                 gen = " generalizing "+" ".join(self.env[v] for v in extra) if extra else ""
-                result.append("induction "+self.env[name]+gen+" with")
+                using = f" using Data{data_index}.rec" if variants else ""
+                result.append("induction "+self.env[name]+using+gen+" with")
                 cases = (("nil",0),("cons",3)) if op=="inductList" else (("zero",0),("succ",2))
+                if variants:
+                    cases = [(tag,len(fields)+fields.count("Self")) for tag,fields in variants]
                 case_indent = parser.nested(line)
-                for tag,count in cases:
+                for index,(tag,count) in enumerate(cases):
                     arm = _Parser.read(parser,case_indent)
                     arm.take(tag)
                     self.steps.append(dict(line=arm.number,column=arm.indent+1,operation=tag))
@@ -206,7 +217,8 @@ class Builder:
                         self.env[binder] = slot+"b"+str(j)
                         bound.append(self.env[binder])
                     arm.end()
-                    result.append("| "+" ".join([tag,*bound])+" =>")
+                    label = f"alt{index}" if variants else tag
+                    result.append("| "+" ".join([label,*bound])+" =>")
                     result.extend(self.child(parser,arm,level))
                     self.env = outer
                 continue
@@ -268,6 +280,90 @@ class Builder:
         return run,dict(signature=quantified+out,value=value,
                         correspondence=quantified+actual+" = "+spec)
 
+    def datatype(self,line):
+        name = line.name()
+        for i,row in enumerate(self.profile.declarations):
+            if row["name"]==name and row.get("form")=="inductive":
+                self.deps.add(name)
+                return i,row["variants"]
+        line.fail("previously declared inductive type")
+
+    def inductive(self,line,parser,name,idx):
+        """Only direct Self positions may recurse. Lean also checks positivity."""
+        line.end()
+        indent = parser.nested(line)
+        variants = []
+        tags = {name}
+        while parser.peek() and parser.peek().indent>=indent:
+            self.line = arm = _Parser.read(parser,indent)
+            tag = self.fresh(arm)
+            if tag in tags:
+                arm.fail("distinct constructor")
+            tags.add(tag)
+            fields = arm.args(lambda: "Self" if arm.accept("Self") else self.type_expr())
+            arm.end()
+            variants.append((tag,fields))
+        if not any("Self" not in fields for _,fields in variants):
+            line.fail("at least one nonrecursive constructor")
+        types = list(self.types.values())
+        owner = f"Data{idx}"
+        data = call(owner,types)
+        header = " ".join(f"({t} : Type)" for t in types)
+        implicit = " ".join(f"{{{t} : Type}}" for t in types)
+        definitions = [f"inductive {owner} {header} where"]
+        handlers,arms = [],[]
+        for j,(_,fields) in enumerate(variants):
+            field_types = [data if t=="Self" else t for t in fields]
+            results = ["R" if t=="Self" else t for t in fields]
+            definitions.append(f"  | alt{j} : "+" → ".join([*field_types,data]))
+            handlers.append(f"(h{j} : "+" → ".join([*results,"R"])+")")
+            args = [f"a{k}" for k in range(len(fields))]
+            values = [f"(visit {arg})" if t=="Self" else arg for t,arg in zip(fields,args)]
+            arms.append(f"  | .alt{j} "+" ".join(args)+" => "+call(f"h{j}",values))
+        definitions.extend([f"def reduce{idx} {implicit} {{R : Type}} "+" ".join(handlers)+
+                            f" (root : {data}) : R :=",
+                            f"  let rec visit (node : {data}) : R := match node with",
+                            *["  "+arm for arm in arms],"  visit root"])
+        value = ("fun "+" ".join(types)+" => " if types else "")+data
+        return variants,data,dict(signature=" → ".join(["Type"]*(len(types)+1)),
+                                  value=value,structure="\n".join(definitions)+"\n")
+
+    def eliminate(self,line,parser,out):
+        form = line.take()
+        if form=="matchList":
+            variants = [("nil",[]),("cons",["item","rest"])]
+        else:
+            idx,variants = self.datatype(line)
+        arg = self.expr(line.expr())
+        line.end()
+        indent = parser.nested(line)
+        handlers = []
+        for j,(tag,fields) in enumerate(variants):
+            self.line = arm = _Parser.read(parser,indent)
+            arm.take(tag)
+            outer = self.env.copy()
+            def bind():
+                key = self.fresh(arm)
+                self.env[key] = "a"+str(len(self.env))
+                return self.env[key]
+            names = arm.args(bind)
+            if len(names)!=len(fields):
+                arm.fail("constructor arity")
+            arm.take("=")
+            body = self.expr(arm.expr())
+            arm.end()
+            self.env = outer
+            if form=="foldData":
+                handlers.append("(fun "+" ".join(names)+" => "+body+")" if names else body)
+            else:
+                label = "List."+tag if form=="matchList" else f"Data{idx}.alt{j}"
+                handlers.append("| "+label+" "+" ".join(names)+" => "+body)
+        if parser.peek() and parser.peek().indent>=indent:
+            parser.peek().fail("one arm per constructor")
+        if form=="foldData":
+            return call(f"reduce{idx} (R := {out})",[*handlers,arg])
+        return "(match "+arg+" with "+" ".join(handlers)+")"
+
     def declaration(self,line,parser):
         self.line = line
         form = line.take()
@@ -285,7 +381,7 @@ class Builder:
             kind = self.type_expr()
             self.env[key] = "x"+str(len(self.env))
             return kind
-        kinds = line.args(param)
+        kinds = [] if form=="inductive" else line.args(param)
         if name in self.env or name in self.types:
             line.fail("distinct declaration name")
         params = list(self.env)
@@ -297,7 +393,10 @@ class Builder:
         quantified = f"∀ {prefix}, " if prefix else ""
         guard = None
         start = parser.i
-        if form=="object":
+        if form=="inductive":
+            kind = "define"
+            variants,rhs,generated = self.inductive(line,parser,name,idx)
+        elif form=="object":
             if not params:
                 line.fail("nonempty fields")
             kind = "object"
@@ -362,7 +461,9 @@ class Builder:
                 if params or types or not hasattr(self.profile,"external"):
                     line.fail("closed output in evaluate")
                 shape(self.profile.declarations,out)
-            if line.token in ("foldList","foldLeft"):
+            if line.token in ("foldData","matchData","matchList"):
+                rhs = self.eliminate(line,parser,out)
+            elif line.token in ("foldList","foldLeft"):
                 left = line.take()=="foldLeft"
                 line.take("(")
                 xs = self.expr(line.expr())
@@ -420,6 +521,8 @@ class Builder:
                    parameter_types=kinds,rhs=rhs,use=None,binders=[],premise=guard,
                    dependencies=sorted(self.deps),generated=generated,steps=self.steps,
                    script=[r.tokens for r in parser.lines[start:parser.i]])
+        if form=="inductive":
+            row["variants"] = variants
         MODULE.check(row,f"/line/{line.number}")
         self.profile.declarations.append(row)
 

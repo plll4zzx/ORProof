@@ -1,0 +1,22 @@
+math v1
+inductive Tree[T]
+  empty()
+  node(T,Self,Self)
+def nodes[T](t:Tree[T]) : Nat = foldData Tree t
+  empty() = 0
+  node(v,l,r) = 1 + l + r
+def preorder[T](t:Tree[T]) : List[T] = foldData Tree t
+  empty() = nil()
+  node(v,l,r) = cons(v,concatList(l,r))
+theorem joined[T](a:List[T], b:List[T]) = length(concatList(a,b)) == length(a) + length(b) by
+  simp
+theorem visited[T](t:Tree[T]) = length(preorder(t)) == nodes(t) by
+  inductData t Tree
+    empty
+      rfl
+    node v l r il ir
+      change length(concatList(preorder(l),preorder(r))) + 1 == 1 + nodes(l) + nodes(r)
+      rewrite joined(preorder(l),preorder(r))
+      rewrite il
+      rewrite ir
+      omega

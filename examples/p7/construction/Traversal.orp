@@ -1,0 +1,36 @@
+math v1
+import math Tree
+object Frame[T](pending:List[Tree[T]], seen:List[T])
+def expand[T](t:Tree[T], rest:List[Tree[T]], acc:List[T]) : Frame[T] = matchData Tree t
+  empty() = Frame(rest,acc)
+  node(v,l,r) = Frame(cons(l,cons(r,rest)),concatList(acc,cons(v,nil())))
+def popNext[T](xs:List[Tree[T]], acc:List[T]) : Frame[T] = matchList xs
+  nil() = Frame(nil(),acc)
+  cons(t,rest) = expand(t,rest,acc)
+def advance[T](s:Frame[T]) : Frame[T] = popNext(pending(s),seen(s))
+def runSteps[T](n:Nat, s:Frame[T]) : Frame[T] = foldNat(n,s,i,acc,advance(acc))
+def ticks[T](t:Tree[T]) : Nat = foldData Tree t
+  empty() = 1
+  node(v,l,r) = 1 + (l + r)
+theorem together[T](a:Nat,b:Nat,s:Frame[T]) = runSteps(a + b,s) == runSteps(b,runSteps(a,s)) by
+  induct b
+    zero
+      rfl
+    succ j ih
+      change advance(runSteps(a + j,s)) == advance(runSteps(j,runSteps(a,s)))
+      rewrite ih
+theorem stackOrder[T](t:Tree[T], rest:List[Tree[T]], acc:List[T]) = runSteps(ticks(t),Frame(cons(t,rest),acc)) == Frame(rest,concatList(acc,preorder(t))) by
+  inductData t Tree generalizing rest,acc
+    empty
+      change Frame(rest,acc) == Frame(rest,concatList(acc,nil()))
+      simp
+    node v l r il ir
+      change runSteps(1 + (ticks(l) + ticks(r)),Frame(cons(node(v,l,r),rest),acc)) == Frame(rest,concatList(acc,cons(v,concatList(preorder(l),preorder(r)))))
+      rewrite together(1,ticks(l) + ticks(r),Frame(cons(node(v,l,r),rest),acc))
+      change runSteps(ticks(l) + ticks(r),Frame(cons(l,cons(r,rest)),concatList(acc,cons(v,nil())))) == Frame(rest,concatList(acc,cons(v,concatList(preorder(l),preorder(r)))))
+      rewrite together(ticks(l),ticks(r),Frame(cons(l,cons(r,rest)),concatList(acc,cons(v,nil()))))
+      specialize il(cons(r,rest),concatList(acc,cons(v,nil())))
+      rewrite il
+      specialize ir(rest,concatList(concatList(acc,cons(v,nil())),preorder(l)))
+      rewrite ir
+      simp
