@@ -1,0 +1,87 @@
+math v1
+import math Rounding
+object Sites(a:Nat,b:Nat,c:Nat)
+def feasible(s:Sites,k:Nat) : Prop = a(s) <= k and b(s) <= k and c(s) <= k and k <= a(s) + b(s) and k <= b(s) + c(s) and k <= c(s) + a(s)
+def original(s:Sites) : Prop = feasible(s,1)
+def half(s:Sites) : Prop = feasible(s,2)
+def count(s:Sites) : Nat = a(s) + b(s) + c(s)
+def cost(s:Sites) : Nat = 2 * count(s)
+def lift(s:Sites) : Sites = Sites(2 * a(s),2 * b(s),2 * c(s))
+def recover(s:Sites) : Sites = Sites(rounded(a(s)),rounded(b(s)),rounded(c(s)))
+theorem double(s:Sites) when original(s) = half(lift(s)) and count(lift(s)) == cost(s) by
+  have rows : a(s) <= 1 and b(s) <= 1 and c(s) <= 1 and 1 <= a(s) + b(s) and 1 <= b(s) + c(s) and 1 <= c(s) + a(s) by
+    exact premise
+  change (2 * a(s) <= 2 and 2 * b(s) <= 2 and 2 * c(s) <= 2 and 2 <= 2 * a(s) + 2 * b(s) and 2 <= 2 * b(s) + 2 * c(s) and 2 <= 2 * c(s) + 2 * a(s)) and 2 * a(s) + 2 * b(s) + 2 * c(s) == 2 * (a(s) + b(s) + c(s))
+  omega
+theorem cover(s:Sites) when half(s) = original(recover(s)) and cost(recover(s)) <= count(s) * 2 by
+  have rows : a(s) <= 2 and b(s) <= 2 and c(s) <= 2 and 2 <= a(s) + b(s) and 2 <= b(s) + c(s) and 2 <= c(s) + a(s) by
+    exact premise
+  have first = tight(a(s))
+  have second = tight(b(s))
+  have last = tight(c(s))
+  change (rounded(a(s)) <= 1 and rounded(b(s)) <= 1 and rounded(c(s)) <= 1 and 1 <= rounded(a(s)) + rounded(b(s)) and 1 <= rounded(b(s)) + rounded(c(s)) and 1 <= rounded(c(s)) + rounded(a(s))) and 2 * (rounded(a(s)) + rounded(b(s)) + rounded(c(s))) <= (a(s) + b(s) + c(s)) * 2
+  omega
+theorem relaxationBound() = lower(half,count,3) by
+  intro s
+  intro legal
+  have rows : a(s) <= 2 and b(s) <= 2 and c(s) <= 2 and 2 <= a(s) + b(s) and 2 <= b(s) + c(s) and 2 <= c(s) + a(s) by
+    exact legal
+  unfold count
+  omega
+theorem originalBound() = lower(original,cost,3) by
+  intro s
+  intro legal
+  have low = relaxationBound()
+  have proof = double(s) given legal
+  separate proof as ok,same
+  specialize low(lift(s),ok)
+  backward same
+  exact low
+def fractional() : Sites = Sites(1,1,1)
+def reduced() : Sites = Sites(0,1,1)
+theorem fractionalBest() = half(fractional()) and forEvery(Sites,s,implies(half(s),count(fractional()) <= count(s))) by
+  have low = relaxationBound()
+  have valid : half(fractional()) by
+    unfold half
+    unfold feasible
+    decide
+  constructor
+  branch
+    exact valid
+  branch
+    apply exactBound(half,count,fractional(),3) given low
+    branch
+      exact valid
+    branch
+      decide
+theorem approximation() = factor(original,cost,recover(fractional()),2) by
+  have low = originalBound()
+  have valid : half(fractional()) by
+    unfold half
+    unfold feasible
+    decide
+  have proof = cover(fractional()) given valid
+  separate proof as ok,ratio
+  apply multiplicative(original,cost,recover(fractional()),3,2) given low
+  branch
+    exact ok
+  branch
+    decide
+  branch
+    exact ratio
+theorem reducedBest() = original(reduced()) and forEvery(Sites,s,implies(original(s),cost(reduced()) <= cost(s))) by
+  constructor
+  branch
+    unfold original
+    unfold feasible
+    decide
+  branch
+    intro s
+    intro legal
+    have low = originalBound()
+    specialize low(s,legal)
+    change 4 <= cost(s)
+    have enough : 3 <= 2 * count(s) by
+      exact low
+    unfold cost
+    omega

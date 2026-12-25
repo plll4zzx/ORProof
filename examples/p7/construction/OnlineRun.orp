@@ -1,0 +1,13 @@
+math v1
+import math Online
+input rewards() : List[Nat]
+input maxReward() : Nat
+theorem rangeOk() = 1 <= maxReward() and violations(rewards(),maxReward()) == 0 by
+  decide
+theorem guarantee() = possible(rewards(),first(rewards())) and offline(rewards()) <= first(rewards()) * maxReward() by
+  have check = rangeOk()
+  separate check as positive,ok
+  have inputOk = valid(rewards(),maxReward()) given ok
+  exact competitive(rewards(),maxReward()) given inputOk
+emit immediate() : Nat = first(rewards())
+emit hindsight() : Nat = offline(rewards())

@@ -1,0 +1,6 @@
+math v1
+import math Facility
+emit halfUnits() : Nat = count(fractional())
+emit roundedSites() : Sites = recover(fractional())
+emit roundedCount() : Nat = count(recover(fractional()))
+emit exactCount() : Nat = count(reduced())

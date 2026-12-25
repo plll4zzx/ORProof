@@ -79,3 +79,39 @@ emit result() : Nat = applyTo(plus(2),3)
                             action="lemmas")
                 self.assertEqual(bad["issue"].get("lemma"),goal,bad.get("issue"))
                 self.assertNotIn("output",bad)
+
+    def test_triangle(self):
+        entry = self.entry.parent/"FacilityRun.orp"
+        good = study(None,entry.read_text(),self.out/"facility",entry=entry,action="evaluate")
+        self.assertEqual(good.get("output"),dict(halfUnits=3,roundedSites=dict(a=1,b=1,c=1),
+                         roundedCount=3,exactCount=2),good.get("issue"))
+        module = entry.parent/"Facility.orp"
+        for key,before,after,goal in [
+                ("insufficient","Sites(0,1,1)","Sites(0,0,1)","reducedBest"),
+                ("tooStrong","lower(half,count,3)","lower(half,count,4)","relaxationBound")]:
+            bad = study(None,module.read_text().replace(before,after),self.out/key,
+                        entry=module,action="lemmas")
+            self.assertEqual(bad["issue"].get("lemma"),goal,bad.get("issue"))
+
+    def test_reward_streams(self):
+        entry = self.entry.parent/"OnlineRun.orp"
+        for i,(xs,first,best) in enumerate([([1,10],1,10),([1,2,9],1,9),([],0,0)]):
+            data = self.out/f"reward{i}.json"
+            data.write_text('{"rewards":'+str(xs)+',"maxReward":10}')
+            r = study(None,entry.read_text(),self.out/f"online{i}",entry=entry,action="evaluate",
+                      data_path=data)
+            self.assertEqual(r.get("output"),dict(immediate=first,hindsight=best),r.get("issue"))
+
+    def test_invalid_rewards(self):
+        entry = self.entry.parent/"OnlineRun.orp"
+        for i,x in enumerate([0,11]):
+            data = self.out/f"invalid{i}.json"
+            data.write_text('{"rewards":['+str(x)+'],"maxReward":10}')
+            bad = study(None,entry.read_text(),self.out/f"reject{i}",entry=entry,action="evaluate",
+                        data_path=data)
+            self.assertEqual(bad["issue"].get("lemma"),"rangeOk",bad.get("issue"))
+            self.assertNotIn("output",bad)
+        module = entry.parent/"Online.orp"
+        altered = module.read_text().replace("cons(v,rest) = v","cons(v,rest) = length(rest)")
+        bad = study(None,altered,self.out/"future",entry=module,action="lemmas")
+        self.assertEqual(bad["issue"].get("lemma"),"future",bad.get("issue"))

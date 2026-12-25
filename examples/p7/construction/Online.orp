@@ -1,0 +1,119 @@
+math v1
+import math Guarantees
+def first(xs:List[Nat]) : Nat = matchList xs
+  nil() = 0
+  cons(v,rest) = v
+def larger(x:Nat,y:Nat) : Nat = chooseWhen(x <= y,y,x)
+def offline(xs:List[Nat]) : Nat = foldList(xs,0,v,acc,larger(v,acc))
+def allowed(xs:List[Nat],m:Nat) : Prop = foldList(xs,true,v,acc,(1 <= v and v <= m) and acc)
+def possible(xs:List[Nat],z:Nat) : Prop = foldList(xs,z == 0,v,acc,z == v or acc)
+theorem future(v:Nat,rest:List[Nat],suffix:List[Nat]) = first(cons(v,concatList(rest,suffix))) == first(cons(v,rest)) by
+  rfl
+theorem attainable(xs:List[Nat]) = possible(xs,offline(xs)) by
+  inductList xs
+    nil
+      change 0 == 0
+      rfl
+    cons v rest ih
+      change larger(v,offline(rest)) == v or possible(rest,larger(v,offline(rest)))
+      unfold larger
+      split
+      branch
+        simplify ih
+      branch
+        simp
+theorem dominates(xs:List[Nat],z:Nat) when possible(xs,z) = z <= offline(xs) by
+  inductList xs
+    nil
+      have zero : z == 0 by
+        exact premise
+      change z <= 0
+      omega
+    cons v rest ih
+      have either : z == v or possible(rest,z) by
+        exact premise
+      change z <= larger(v,offline(rest))
+      unfold larger
+      disjoin either
+        inl equal
+          split
+          branch
+            omega
+          branch
+            omega
+        inr later
+          specialize ih(later)
+          split
+          branch
+            omega
+          branch
+            omega
+theorem bounded(xs:List[Nat],m:Nat) when allowed(xs,m) = offline(xs) <= m by
+  inductList xs
+    nil
+      change 0 <= m
+      omega
+    cons v rest ih
+      have splitValues : (1 <= v and v <= m) and allowed(rest,m) by
+        exact premise
+      separate splitValues as interval,tail
+      specialize ih(tail)
+      change larger(v,offline(rest)) <= m
+      unfold larger
+      split
+      branch
+        omega
+      branch
+        omega
+theorem competitive(xs:List[Nat],m:Nat) when allowed(xs,m) = possible(xs,first(xs)) and offline(xs) <= first(xs) * m by
+  inductList xs
+    nil
+      change 0 == 0 and 0 <= 0 * m
+      simp
+    cons v rest ih
+      have splitValues : (1 <= v and v <= m) and allowed(rest,m) by
+        exact premise
+      separate splitValues as interval,tail
+      separate interval as positive,limit
+      have upper = bounded(cons(v,rest),m) given premise
+      have product = scale(1,v,m) given positive
+      have one : 1 * m == m by
+        simp
+      change (v == v or possible(rest,v)) and offline(cons(v,rest)) <= v * m
+      constructor
+      branch
+        simp
+      branch
+        omega
+def violations(xs:List[Nat],m:Nat) : Nat = foldList(xs,0,v,acc,chooseWhen(1 <= v and v <= m,acc,acc + 1))
+theorem valid(xs:List[Nat],m:Nat) when violations(xs,m) == 0 = allowed(xs,m) by
+  inductList xs
+    nil
+      change true
+      decide
+    cons v rest ih
+      have positive : 1 <= v and v <= m by
+        cases 1 <= v and v <= m
+        branch
+          assumption
+        branch
+          have bad : violations(cons(v,rest),m) == violations(rest,m) + 1 by
+            change chooseWhen(1 <= v and v <= m,violations(rest,m),violations(rest,m) + 1) == violations(rest,m) + 1
+            split
+            branch
+              omega
+            branch
+              rfl
+          omega
+      have ok : violations(rest,m) == 0 by
+        have same : violations(cons(v,rest),m) == violations(rest,m) by
+          change chooseWhen(1 <= v and v <= m,violations(rest,m),violations(rest,m) + 1) == violations(rest,m)
+          simplify positive
+        omega
+      change (1 <= v and v <= m) and allowed(rest,m)
+      constructor
+      branch
+        exact positive
+      branch
+        apply ih
+        exact ok
