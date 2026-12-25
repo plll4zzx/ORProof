@@ -87,6 +87,40 @@ class Cohort(TestCase):
         with self.assertRaisesRegex(ValueError,"wrong case"):
             self.assess(roster,"bad")
 
+    def test_overlap_ignores_instance_and_object_key_order(self):
+        self.ref["data"]["capacity"] = 7
+        self.ref["problem"] = dict(reversed(list(self.ref["problem"].items())))
+        for label in ("screened","unknown"):
+            self.cases[0]["overlap"] = label
+            with self.assertRaisesRegex(ValueError,"public example"):
+                self.register()
+        self.cases[0]["overlap"] = "public"
+        roster = self.register()
+        row = self.assess(roster,"review")["results"][0]
+        self.assertIn("examples/step_capacity.json",row["public_matches"])
+        self.assertEqual(row["independent"],"unverified")
+
+    @patch("orproof.research.inventory",return_value="fixture")
+    def test_final_execution_exception_preserves_replayed_proof(self,_inventory):
+        roster = self.register()
+        folder = self.receipts/"1/A"
+        folder.mkdir(parents=True)
+        packet = load(self.packets/"1/A.json")
+        cohort.research.submit(packet,roster["cases"][0]["packets"]["A"],folder,
+                               candidate=packet["given"])
+        with patch("orproof.cohort.study",side_effect=OSError("execution unavailable")):
+            result = self.assess(roster,"failed-run")
+        row = result["results"][0]
+        self.assertTrue(row["reference_checked"])
+        self.assertEqual(row["groups"]["A"]["execution"],
+                         dict(status="unverified",reason="execution unavailable"))
+        stats = result["summary"]["A"]
+        self.assertEqual(stats["proved_per_registered"],[1,1])
+        self.assertEqual(stats["execution_attempts"],0)
+        self.assertEqual(stats["execution_unverified"],1)
+        self.assertEqual(stats["executed_per_registered"],[0,1])
+        self.assertEqual(stats["independent_replays"],0)
+
     def test_separate_unmeasured_outcomes(self):
         good = dict(attempted=True,proved=True,outcome="family_checked",
                     execution=dict(status="executed",exit="execution_checked"))

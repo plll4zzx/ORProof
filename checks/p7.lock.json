@@ -9,7 +9,7 @@
     "archive/bounded_expansion.py": "deeb19856bde687b0c01881994e706931b06d2df80375387eeb81606c25a30ee",
     "archive/catalog.py": "b254470ccdb6efa3e3d446a433c1a85be1d0adb6fed45238a4a45197b3aa788d",
     "archive/history.py": "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8",
-    "archive/registry.json": "de0910b8a2c855fe35d640229b709c419372118268da7e63705194f5e9ad793b",
+    "archive/registry.json": "315dcced4457d10166ca9f725a1d796be6d8f169490d19df4b8410bde795f37f",
     "archive/relocation.py": "5ac775719eeda0a5cfac6dbd1a5a46319913faee671d324c4232d36b8a0e0ffc",
     "benchmarks/__init__.py": "42a00e872b76c653f6ff7a4f6337afc558262564b0ac081e83689ac3a6173101",
     "benchmarks/miplib/__init__.py": "899b843f1a6c78ea84ef4c5a664ae2b75ccb533a845c82a490906d72577adbff",
@@ -965,7 +965,7 @@
     "orproof/__init__.py": "b85d99729369c89bc4b109f05d1d64b176272e8c777568c8454690830d993161",
     "orproof/__main__.py": "9c00c94d6176e867d4efac9b8229b20cb29dfee56dd57cd9d6d905ae9570bd2a",
     "orproof/binary.py": "63c09c6f088d2ef51b2a37c0ba738a5c026c5e857fbaba80892b1c708e3ee009",
-    "orproof/cohort.py": "4b7901bff311e687dd9bc46616a395e406553f1c2c1a2581b0aa07a504594fcc",
+    "orproof/cohort.py": "6e3b8ba230be947d5183281b7f53907870e0f4fb8369e386bfe9ed57f6bb3c51",
     "orproof/composition.py": "ce1bef21160f051bd92961a7caa8ea90e32e0a0e694de5ce9fbab0df3666bf5b",
     "orproof/construction.py": "a26b6c39f41f26c815ac64dcab11cf517c1b3d25d07fff19dd5a127bfa5327a7",
     "orproof/containers.py": "7f9e8071fa332fec949743edb3f38dbef66a2fc2395ec58da446af4d704ed377",
@@ -1165,6 +1165,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "c77cebc400e15f82aab2f2e83bd44eee2d7f16e93086c68f534dfe2fc3201135",
+  "id": "4e1c56a98ab63134d5b329e294de9a7a9c818b6df71e433f1a02c460b46f3544",
   "schema": "orproof.freeze.v1"
 }

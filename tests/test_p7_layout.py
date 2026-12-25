@@ -57,6 +57,7 @@ class Layout(unittest.TestCase):
                 "conjunction": {"construction"},
                 "abstraction": {"construction"},
                 "cohort": {"__main__","cohort"},
+                "screening": {"cohort"},
                 "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},

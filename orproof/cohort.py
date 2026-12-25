@@ -15,6 +15,8 @@ from . import research
 
 SCHEMA = "orproof.cohort.v1"
 ARMS = "ABC"
+REVIEW_ERRORS = (ValueError,OSError,RuntimeError,TypeError,KeyError,IndexError,OverflowError,
+                 subprocess.SubprocessError)
 
 
 def digest(record):
@@ -73,6 +75,16 @@ def validate(sealed):
     check(snapshot(sealed["version"]["baseline"])==sealed["version"],"candidate mismatch")
 
 
+def public_problems():
+    """Exact decoded problems only. A miss cannot establish novelty."""
+    paths = {}
+    for path in sorted((ROOT/"examples").rglob("*.json")):
+        problem = load(path)
+        if isinstance(problem,dict) and problem.get("schema")=="orproof.problem.v1":
+            paths.setdefault(digest(problem),[]).append(path.relative_to(ROOT).as_posix())
+    return paths
+
+
 def select(sealed,expected,entries,out):
     check(digest(sealed)==expected,"freeze mismatch")
     validate(sealed)
@@ -82,6 +94,7 @@ def select(sealed,expected,entries,out):
     now = datetime.now(timezone.utc)
     seen = set()
     cases = []
+    public = public_problems()
     for index,entry in enumerate(entries):
         fields(entry,"/selection",("source","reviewer","selected_at","overlap","reference"))
         check(labels([entry["source"],entry["reviewer"]]),"source and reviewer required")
@@ -89,6 +102,8 @@ def select(sealed,expected,entries,out):
         check(entry["overlap"] in ("public","screened","unknown"),"overlap review required")
         ref = entry["reference"]
         check(ref["budget"]==config["budget"],"budget changed")
+        matches = public.get(digest(ref["problem"]),[])
+        check(not matches or entry["overlap"]=="public","public example requires public label")
         task = digest({key:ref[key] for key in research.TASK})
         check(task not in seen,"duplicate task")
         seen.add(task)
@@ -98,7 +113,8 @@ def select(sealed,expected,entries,out):
         groups = {arm:load(folder/(arm+".json")) for arm in ARMS}
         check(all(p["common"]["version"]==sealed["version"]["tools"] for p in groups.values()),
               "packet version mismatch")
-        cases.append(dict(slot=index+1,task=task,metadata={k:v for k,v in entry.items() if k!="reference"},
+        cases.append(dict(slot=index+1,task=task,public_matches=matches,
+                          metadata={k:v for k,v in entry.items() if k!="reference"},
                           packets=packets))
     validate(sealed)
     return dict(schema=SCHEMA,freeze=sealed,cases=cases,independent="unverified")
@@ -140,9 +156,13 @@ def observe(folder,packet,expected,out):
         cost = load(out/str(i)/"proof"/"cost.json")
         observations.append(dict(revision=row["revision"],elapsed_ns=cost["elapsed_ns"],calls=cost["calls"],
                                  modules=cost["modules"]["count"]))
+    try:
+        execution = execute_final(packet,out,attempts)
+    except REVIEW_ERRORS as exc:
+        execution = dict(status="unverified",reason=str(exc))
     return dict(outcome=report["status"],attempted=bool(attempts),proved=report["status"]=="family_checked",
                 first_failure=report["first_failure"],replay_cost=observations,
-                execution=execute_final(packet,out,attempts),
+                execution=execution,
                 first_checked=bool(attempts) and attempts[0]["status"]=="family_checked",
                 algorithm_preserved=bool(attempts) and all(r.get("same_algorithm") is True for r in attempts)
                 if packet["arm"]=="B" else None,local_receipt=digest(report))
@@ -158,12 +178,13 @@ def summarize(rows):
         attempted = sum(r["attempted"] is True for r in data)
         proved = sum(r["proved"] for r in data)
         measured = [r["execution"] for r in data if r.get("execution",{}).get("status")
-                    not in (None,"no_candidate","no_instance")]
+                    not in (None,"no_candidate","no_instance","unverified")]
         executed = sum(r["status"]=="executed" and r["exit"]=="execution_checked" for r in measured)
         result[arm] = dict(registered=len(rows),attempted=attempted,unconfirmed=sum(
             r["attempted"] is None for r in data),proved=proved,outcomes=counts,
             proved_per_registered=[proved,len(rows)],proved_per_attempted=[proved,attempted] if attempted else None,
             independent_replays=0,executed=executed,execution_attempts=len(measured),
+            execution_unverified=sum(r.get("execution",{}).get("status")=="unverified" for r in data),
             executed_per_registered=[executed,len(rows)])
     return result
 
@@ -193,9 +214,10 @@ def assess(roster,expected,packets,receipts,out):
             check(identity(research.SCHEMA,packet)==case["packets"][arm],"packet drift")
             try:
                 groups[arm] = observe(receipts/str(i)/arm,packet,case["packets"][arm],dest/arm)
-            except (ValueError,OSError,RuntimeError,TypeError,KeyError,RecursionError,subprocess.SubprocessError) as exc:
+            except REVIEW_ERRORS as exc:
                 groups[arm] = dict(outcome="unverified",reason=str(exc),attempted=None,proved=False)
         rows.append(dict(slot=i,task=case["task"],groups=groups,overlap=case["metadata"]["overlap"],
+                         public_matches=case["public_matches"],
                          reference_checked=bool(groups["A"].get("first_checked")),
                          algorithm_controlled=bool(groups["B"].get("algorithm_preserved")),
                          attribution="undetermined",independent="unverified"))
@@ -234,6 +256,6 @@ def main(argv):
         save(out/(name+".json"),result)
         print(json.dumps(dict(record=name,digest=digest(result),acceptance="open")))
         return 0
-    except (OSError,ValueError,RuntimeError,TypeError,KeyError,RecursionError,subprocess.SubprocessError) as exc:
+    except REVIEW_ERRORS as exc:
         print(json.dumps(dict(status="open",reason=str(exc))))
         return 2
