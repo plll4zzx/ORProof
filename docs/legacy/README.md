@@ -459,3 +459,15 @@ export ORPROOF_BASELINE=8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_g789 tests.test_p7_layout tests.test_p7_relocation
 ```
+
+## 183. 开放研究与同版复核
+
+[前版清单](../../tests/p7/p7-g789.lock.json)标识为 `8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3bb1e7621`。本次新增研究接口和同版复核入口，调整命令分派、无循环程序的后端选择、交接链接和历史登记，共保护 1156 项。[差异表](../../tests/p7/engineering.json)的 `g789` 记录六个路径。Python 数学核验器保持冻结。
+
+```sh
+export ORPROOF_BASELINE=42651ffbbfeebca758df147ebdbd464073953079b4a0c9238ff44f3d7913f190
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_research_api tests.test_p7_layout tests.test_p7_relocation
+```
+
+同版对照还要核对包含扩展的源码清单、运行环境、测试名和预算，见[复核步骤](../guides/agent.md#1728-同版证据汇总)。

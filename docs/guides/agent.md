@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3bb1e7621
+base=42651ffbbfeebca758df147ebdbd464073953079b4a0c9238ff44f3d7913f190
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#183-开放研究与同版复核)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#183-开放研究与同版复核)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#182-稀疏模型与增量重验)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#183-开放研究与同版复核)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#183-开放研究与同版复核)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#183-开放研究与同版复核)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#183-开放研究与同版复核)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#183-开放研究与同版复核)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -571,3 +571,120 @@ done
 ```
 
 成功时 `cold_checked` 为真。`cost.json` 按父版、增量、全量分列，`--budget` 限制每次核验实际提交的 Lean 源码字节。`--timeout` 默认对每个 Z3 查询给出 10000 毫秒。若状态为 `open`，先查 `issue.stage` 和 `issue.reason`，编译失败时再看对应目录中的 `failure.log`。重试使用新目录。
+
+### 17.27 分发研究输入与重验修订
+
+[研究入口](../../orproof/research.py)使用 `orproof.research.v1` 输入包。组织者准备一个 JSON 对象，包含 `problem`、`contract`、`analysis` 三份完整声明、`data` 实例或 `null`、`budget` 和 `candidate`。适用范围沿用 `prove` 的标准问题与程序族证明。`budget` 包含正整数 `attempts`、`fuel`、`limit`。每条修订链最多 32 次提交，`fuel` 和 `limit` 用于已有执行和反例诊断。各组共用上限，编译时间和 Agent 推理成本另计。
+
+候选对象包含入口名 `entry` 和从文件名到 UTF-8 源文的 `files`。提交完整快照，至多 128 个同目录 `.orp` 文件，源码合计不超过 1 MiB。文件名主体使用 ASCII 字母、数字和下划线，不能以数字开头。JSON 请求还受现有报告大小与深度限制。
+
+Table 17-27-1. 组织者与外部进程分别使用的材料
+
+| 操作 | 输入 | 输出和复核点 |
+| --- | --- | --- |
+| `--prepare` | 含完整参考的文件 | 组织者保留计划和三个摘要，单独发放各自的包和摘要 |
+| `--packet` | 本组包和 `--expect` 指定的包摘要 | A 默认提交完整参考。B 只收到算法骨架，需补下降项和契约。C 从题目与保证出发。B、C 未提交时为 `not_submitted` |
+| `--candidate` 和 `--previous` | 新候选和同组父目录 | 每次用新目录。按序读取 `history.json` 和各次的 `proof/feedback.json`，核对 `parent`、`first_failure` 及剩余次数 |
+| `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
+| `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
+
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 183](../legacy/README.md#183-开放研究与同版复核)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+
+```bash
+set -e
+out=$(mktemp -d .tools/research-XXXXXXXX)
+echo "$out"
+python -B - "$out" <<'PY'
+from pathlib import Path
+import json, sys
+from tests.test_p7_research_api import reference, trial
+out = Path(sys.argv[1])
+for name, obj in (("ref",reference()), ("first",trial()), ("next",trial(True))):
+    (out/(name+".json")).write_text(json.dumps(obj))
+PY
+research() { python -B -m orproof research "$@"; }
+research --prepare "$out/ref.json" --output "$out/issued" > "$out/ids.json"
+cat "$out/ids.json"
+python -B - "$out" <<'PY'
+from pathlib import Path
+import json, sys
+from tests.test_p7_research_api import ranks
+out = Path(sys.argv[1])
+b = json.loads((out/"issued/B.json").read_text())
+(out/"ranks.json").write_text(json.dumps(ranks(b["given"])))
+PY
+research_id() {
+    python -B -c 'import json,sys; r=json.load(open(sys.argv[1])); k=sys.argv[2]; print(r["plan"] if k=="plan" else r["packets"][k])' "$out/ids.json" "$1"
+}
+research --packet "$out/issued/A.json" --expect "$(research_id A)" --output "$out/A"
+research --packet "$out/issued/B.json" --expect "$(research_id B)" --candidate "$out/ranks.json" --output "$out/B" || test $? -eq 2
+research --packet "$out/issued/C.json" --expect "$(research_id C)" --candidate "$out/first.json" --output "$out/C0" || test $? -eq 2
+research --packet "$out/issued/C.json" --expect "$(research_id C)" --previous "$out/C0" --candidate "$out/next.json" --output "$out/C"
+research --compare "$out/ref.json" --expect "$(research_id plan)" --receipts "$out/A" "$out/B" "$out/C" --output "$out/comparison"
+```
+
+B 和 C 的首次提交预期退出码为 2。核对 B 的 `E_INVARIANT`、C 的 `Price.orp` 第 3 行以及最后的 `replayed`。打开 `C/1/proof/family.json` 中 `observations` 的 `paths`，容量 5 时应为 `x = 2`。重放已修订的 C 组可执行以下命令。
+
+```bash
+research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$out/C" --output "$out/cold"
+```
+
+修订链预算不防止重新开链。组织者需另行登记首次尝试、外部资源消耗和所有分支。对照结果保留 `attribution=undetermined`，固定输入不能说明 Agent 能否独立发现程序或证明。
+
+### 17.28 同版证据汇总
+
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#112-m416-开放研究与同版复核)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+
+```bash
+python -B -m checks.m416 --plan
+plan=dc5a968842f0f1463cc08d3058f9b953e11acff820c8136c1e9447b785932d85
+audit=$(mktemp -d .tools/m416-XXXXXXXX)
+python -B -m checks.m416 --expect "$plan" --output "$audit/run"
+```
+
+单独保存命令打印的 `digest`。复查本版记录使用下列已登记摘要，换版后单独核对新记录。
+
+```bash
+digest=9ffa0c928a652c42849ea6420895cfcab37423711f82c1154c935e8360ad055e
+python -B -m checks.m416 --expect "$plan" --verify "$audit/run" --digest "$digest"
+```
+
+`--verify` 重建计划、核对测试集合与各组回执并重算汇总。实际重跑使用新路径执行 `--output`。`cost.json` 单列各组耗时，未计入确定性报告摘要。`coverage` 给出组级证据，`pending` 列出缺项。完整回归、九层评分和独立复核仍需分别提供证据。
+
+### 17.29 复核不变式修改
+
+先完成[同题重放](#1727-分发研究输入与重验修订)。保留首次 B 组目录，用两个新目录分别记录诊断分支。以下命令沿用上文的 Bash 函数和 `out`。同一上限下只允许沿一条链继续提交，两个分支均单列为开发实验。
+
+```bash
+python -B - "$out" <<'PY'
+from pathlib import Path
+import json, sys
+out = Path(sys.argv[1])
+for name in ("weak", "strong"):
+    b = json.loads((out/"ranks.json").read_text())
+    source = b["files"]["batches.orp"]
+    contract = '''  requires 0 <= slots and 0 <= room
+  ensures result <= slots
+  ensures 2 * result <= room
+  ensures room < 2 * result + 2 or result == slots
+  decreases slots'''
+    source = source.replace("  decreases slots", contract)
+    outer = "invariant 0 <= count"
+    inner = "invariant 0 <= used"
+    if name == "strong":
+        outer += " invariant count <= 7 invariant used <= capacity invariant used == 2 * count"
+        inner += " invariant used <= target invariant target <= capacity invariant target == 2 * (count + batch)"
+        inner += " invariant 1 <= batch invariant count + batch <= 7"
+    for rank, claims in (("7 - count", outer), ("target - used", inner)):
+        end = " decreases " + rank
+        source = source.replace(end, " " + claims + end)
+    b["files"]["batches.orp"] = source
+    (out/(name+".json")).write_text(json.dumps(b))
+PY
+for name in weak strong; do
+    research --packet "$out/issued/B.json" --expect "$(research_id B)" --previous "$out/B" \
+        --candidate "$out/$name.json" --output "$out/$name" || test "$name" = weak
+done
+```
+
+对照各目录 `report.json` 的 `attempts[1]` 与 `1/proof/feedback.json`。两条链首个错误相同，新提交的 `same_algorithm` 均为真。弱版有开放目标，强版取得 `family_checked`。未发现反例不代表完成全输入证明。
