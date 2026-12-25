@@ -1,0 +1,24 @@
+{
+  "u1012": {
+    "before": "c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757",
+    "after": "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0",
+    "delta": {
+      "AGENTS.md": [
+        "3710aabc1c3affc1bddb7562b9f25de49ccf338c26ca967f6099e2b26bd9bfb1",
+        "837c6effb4271ab1416562857dd027f729add473e9fc879867961dffe812ed93"
+      ],
+      "checks/layout.py": [
+        null,
+        "8badaad9847867590df710a315cb04075e1b046670f87a68d8d3ac03724ab6f5"
+      ],
+      "checks/regression.py": [
+        "ce96287dd65287ca40b7f36129e7e281186d1b56757c57dcfe521df5206432a5",
+        "e62607879ff14d6d53e8b59c2f38e20b9d3c7dff4fd3a5423f2cf501968147bd"
+      ],
+      "checks/trace.py": [
+        "e83a9d448a07ebb263edcdb3a36fede34c0442d6ec107282d4190de4bcc8c8dd",
+        "7a0e311c0a15e725993d0ee8f19f169c76bcfcd84a265a6f4df08825ec5b2c81"
+      ]
+    }
+  }
+}

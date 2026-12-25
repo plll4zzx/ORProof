@@ -89,7 +89,7 @@ def references(root, key, field, category):
                 raise Invalid(f"{key} missing Lean declaration {file} {label}")
             result.append(dict(file=file, declaration=label))
         else:
-            if not file.endswith(".py") or file.split("/")[0] not in ("core", "frontends", "formal", "library", "legacy"):
+            if not file.endswith(".py") or file.split("/")[0] not in ("orproof", "core", "frontends", "formal", "library", "legacy"):
                 raise Invalid(f"{key} expected implementation source {file}")
             result.append(file)
     return result

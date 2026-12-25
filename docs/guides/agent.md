@@ -4,6 +4,8 @@
 >
 > 范围：以 JSON Lines 查询目标、提交修改、重验、恢复中断并比较数学保证。
 
+新程序使用 [orproof 统一命令](agent.md#1720-统一检查执行和证明)。[维护入口](maintenance.md)汇总依赖、版本与验收检查。下方带链接的章节标题通往相应专项命令。
+
 ## 1. 开始一次修订
 
 先读[文档权威性与冲突处理](../README.md#3-文档权威性与冲突处理)，确认原任务和验收基准。宿主固定问题、契约、信息权限、算法类、可编辑节点及可信策略。命令从仓库根目录运行。[协议入口](../../frontends/agent.py)每行接收一条 UTF-8 JSON 请求，返回一条响应。
@@ -247,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757
+base=ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -295,640 +297,69 @@ PY
 
 `busy` 表示宿主正在处理其他请求，`stopped` 表示宿主已停止核验。遇到任一状态均结束本次调用，保留脱敏请求标识。不要循环重试、改变工具链或切换路径。状态查询和[故障复位](commands.md#263-在受限环境中核验实例)由宿主负责，Agent 请求中不能携带状态目录或复位参数。
 
-## 16. 从保证生成加权覆盖路线
+## [16. 从保证生成加权覆盖路线](reference/sessions.md#16-从保证生成加权覆盖路线)
 
-从项目根目录运行。输入为[权重与边](../../examples/research/triangle.json)、[实例保证及编辑权限](../../examples/research/goal.json)和尝试预算。指定 `--goal` 即不读取现成的路线文件。不指定时仍可重放原有的人工对照。首次保存需使用新路径。
+### [16.1 保留预算的自主研究会话](reference/sessions.md#161-保留预算的自主研究会话)
 
-```powershell
-python -B -m frontends.research --problem examples/research/triangle.json --goal examples/research/goal.json --budget 16 --save .tools/cover-goal.json
-python -B -m frontends.research --problem examples/research/triangle.json --goal examples/research/goal.json --budget 16 --replay .tools/cover-goal.json
-python -B -m frontends.research --goal examples/research/goal.json --budget 16 --withdraw round.0.optimal
-python -B -m frontends.research --goal examples/research/goal.json --budget 16 --withdraw-entry coordinate_charge@1
-```
+### [16.2 从未证条件生成引理并迁移程序结构](reference/sessions.md#162-从未证条件生成引理并迁移程序结构)
 
-检查 `discovery.matches` 的代入、缺失前提、阻塞来源及生成结果。第三条命令撤销实例证据，仍可看到受阻的舍入推导。第四条命令撤销目录组件，在生成前排除依赖该组件的路线。实例标识按实际生成顺序编号，换目录后应从报告重新读取。
+### [16.3 以相同预算比较算法与三项消融](reference/sessions.md#163-以相同预算比较算法与三项消融)
 
-`selected` 指最先关闭原目标的证明。`discovery.recommendation` 指通过原保证且费用最低的候选，费用相同时按候选标识排序。两者都不代表已证明全局最优。每次生成和每次证明图检查各计一次尝试，增广次数另记。预算不约束墙钟时间。发现模式只支持原预算冷重放，拒绝用 `--resume` 增加预算。当前仅支持已登记的两类算法和实例级两倍保证。
+### [16.4 在中断后按原授权续跑](reference/sessions.md#164-在中断后按原授权续跑)
 
-### 16.1 保留预算的自主研究会话
-
-在配置好 Lean 的可信工作区按[清单 172](../legacy/README.md#172-研究引理调用审计)设置 `ORPROOF_BASELINE`。以下命令使用 POSIX shell。只传入[问题](../../examples/p7/session/graph.json)、[保证与权限](../../examples/research/goal.json)、总动作预算和冻结版本。每次保存使用新路径。两次读取时分别输入上一步独立保留的标准输出字段 `digest`。
-
-```sh
-mkdir -p .tools
-session_dir=$(mktemp -d .tools/session.XXXXXX)
-run_cover_session() {
-  python -B -m frontends.research_session examples/p7/session/graph.json \
-    --goal examples/research/goal.json --budget 24 --baseline "$ORPROOF_BASELINE" "$@"
-}
-run_cover_session --rounds 1 --save "$session_dir/first.json"
-read -r first
-run_cover_session --resume "$session_dir/first.json" --expect "$first" --save "$session_dir/full.json"
-read -r full
-run_cover_session --replay "$session_dir/full.json" --expect "$full"
-```
-
-第一次试删应被拒绝。续跑保留该记录，生成含恢复操作的程序，重新核验原实例的可行性和二倍保证。查看 `graph` 中的推导与代入、`seed` 中的起始程序和 `attempts` 中的修改、执行与证明。独立运行 `run_cover_session --withdraw round.0.optimal` 撤回舍入前提，或用 `run_cover_session --withdraw-entry tight_endpoints@1` 移除原始对偶路线。改变撤回项后须新开会话。
-
-当前最多修订两轮。预算统计逻辑动作，重放会再次执行，实际耗时和资源另计。用 `python -B -m tests.p7.session_study` 输出三点简单图两组权重的全部结果，每行一个任务。该对照只用于开发，未评估跨问题迁移。
-
-### 16.2 从未证条件生成引理并迁移程序结构
-
-按[清单 172](../legacy/README.md#172-研究引理调用审计)核对可信工作区并设置 `ORPROOF_BASELINE`。使用 Lean 4.19.0，在仓库根目录用 POSIX shell 运行。[请求](../../examples/p7/session/transfer.json)分别给出人员配置和材料切割的模型、实例、最优性契约及分析。两个目标都不指定程序，共用一个候选库。人工提示保存在 `hints`，本例为空。程序和搜索规则由开发者提供。
-
-```sh
-mkdir -p .tools
-work=$(mktemp -d .tools/transfer.XXXXXX)
-run_transfer() {
-  python -B -m frontends.research_transfer examples/p7/session/transfer.json \
-    --baseline "$ORPROOF_BASELINE" "$@"
-}
-run_transfer --save "$work/report.json"
-```
-
-独立保存标准输出中的 `digest` 和 `proofs` 中状态为 `accepted` 的证明标识。依次输入这两个值。第一条命令用相同输入重建整个报告。第二条撤回已证引理，两个目标都应为 `withdrawn`，退出码为 2。
-
-```sh
-read -r digest
-read -r lemma
-run_transfer --replay "$work/report.json" --expect "$digest"
-run_transfer --withdraw "$lemma" --save "$work/withdrawn.json"
-```
-
-查看 `conjectures` 中的原始猜想、Lean 日志与反馈关系。每个任务的 `retrieval` 记录装配结果，`trials` 记录循环位置、变量代入、完整候选程序及执行成本。采纳项的 `evidence.graph.dependencies` 应在 `ORProof.Auto.sourceOptimal` 下列出 `ORProof.Auto.discoveredStep`。只在审计名单中出现不足以证明实际使用。
-
-一次程序装配、一次猜想核验、一次候选试跑或一次程序族核验各计一个逻辑动作。每轮独立运行，重放也会重新消耗资源。当前搜索限于顶层单位递增循环，批量步长搜索 2 至 4。只对样例步数严格减少的候选请求全输入证明。证明保证原问题的最优性，未保证所有输入都加速。
-
-### 16.3 以相同预算比较算法与三项消融
-
-[实验入口](../../tests/p7/research_matrix.py)采用[算法对照](commands.md#246-比较算法和证明成本)的三组程序和[自动重构](commands.md#247-比较自动重构与直接求界)的仿射变换。每题三组程序各跑四种配置。完整组同时允许知识检索、自动重构与跨路线证明复用。其余组各关闭一项。只有结构组允许检索方法库，另外两组的关闭检索对照用于检查无关操作是否改变结果。
-
-在可信的 POSIX 工作区配置 Python 3.11、Lean 4.19.0、Lake 与 `psutil`，确认可采样自己启动的子进程。以下命令先打印计划摘要。独立保留它，核对[输入及实验规则](../../tests/p7/research_matrix.py)后在 `read` 处输入。输出目录须为新路径。
-
-```sh
-mkdir -p .tools
-work=$(mktemp -d .tools/matrix.XXXXXX)
-python -B -m tests.p7.research_matrix
-read -r plan
-python -B -m tests.p7.research_matrix --plan "$plan" --output "$work/first"
-```
-
-独立保存最后一行的 `receipt`，在下面的 `read` 处输入。导出命令只整理结果。重放命令启动新的 36 个进程，重新生成、证明和比较全部证据，保留两轮各自的观测。不同环境生成新的计划，不能直接套用旧回执。
-
-```sh
-read -r receipt
-python -B -m tests.p7.matrix_results "$work/first/report.json" --expect "$receipt" --output "$work/results.csv"
-python -B -m tests.p7.research_matrix --plan "$plan" --replay "$work/first/report.json" --expect "$receipt" --output "$work/second"
-```
-
-**如何读报告。** `plan.json` 保存输入、人工提示、库、预算及版本。编号文件按任务、配置、算法顺序保留各次运行。`report.json` 中的 `evidence.cells` 与 `observations` 按下标对应。查看 `trace.routes` 中用于判定的上下界和点，查看 `trace.graph` 中的候选程序、依赖与失败。`times.curve` 是核验前的可行费用变化，`certified_ns` 为整组证明闭合时刻。生成耗时已含仿射重构，避免重复相加。表中 `supporting_lower` 属于被选路线，`strongest_compared_lower` 可能来自另一条路线。
-
-**预算与退出。** 每次规则上限 64，墙钟上限 120 秒，Lean 线程设置为 1。约每 20 毫秒采样一次工作进程及后代的 RSS 合计，读数超过 4 GiB 时中断。共享页可能重复计数，间隔内的峰值可能遗漏。此项不提供 S17 的硬限制保证。`open` 表示未证成目标，仍计入分母。出现中断、缺少子进程读数或直接求界与重构结论不一致时返回 2。摘要或证据不符时重放失败。
-
-
-**读取本轮存档。** 只整理[首轮回执](../../tests/p7/receipts/m3-matrix.json)时，使用下面的命令。输出须为新文件。重新执行时，只有在本地计划摘要与原登记相同时才能将存档用于严格重放。
-
-```sh
-python -B -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e510d0419d0dba683197b8b530b7985181464898940b034c1795193d2f15547d --output results.csv
-```
-
-### 16.4 在中断后按原授权续跑
-
-按[清单 172](../legacy/README.md#172-研究引理调用审计)设置 `ORPROOF_BASELINE`。使用可信 POSIX 宿主，由宿主管理[授权书](../../examples/p7/session/grant.json)、状态目录和检查点。每个项目下的授权编号只初始化一次。同一授权必须一直使用原目录。不要向候选程序开放宿主命令或文件写权限。
-
-```bash
-mkdir -p .tools
-state=$(mktemp -d .tools/host.XXXXXX)
-research_host() {
-  python -B -m frontends.research_host "$1" "$state" examples/p7/session/grant.json \
-    --baseline "$ORPROOF_BASELINE" "${@:2}"
-}
-research_host init
-```
-
-上段函数使用 Bash。独立保存上一步的 `checkpoint`，在各次 `read` 时输入最新值。若上次运行被中断，先执行 `research_host inspect` 查看仍被扣留的额度和最新检查点。发生 `E_BUSY` 时等正在运行的宿主退出。不得使用旧检查点重试。
-
-```bash
-read -r initial
-research_host advance --expect "$initial" --limit 19
-read -r first
-research_host advance --expect "$first" --limit 24
-research_host inspect
-```
-
-`--limit` 是这次搜索允许到达的累计动作上限，须高于上次正常返回的范围。示例总额为 80，搜索上限为 24。首次预扣 19，执行 18。第二次预扣 43，旧范围复核使用 18，新范围使用 21，结余 23。若首次还发生过一次预扣 18 后的强制中断，结余为 5。日志中的 `charged` 包含复核动作，`result.spent` 仅表示本次新范围执行量。
-
-授权中的 `engine` 也可取 `transfer`，此时 `request` 使用[迁移请求](../../examples/p7/session/transfer.json)的完整对象。宿主可在空闲时使用 `research_host revoke --expect "$latest"` 终止后续授权，变量 `latest` 使用最近的检查点。撤权不会抹除已发生的消耗。
-
-### 16.5 汇总同版 M3 开发证据
-
-先按[第 16.3 节](#163-以相同预算比较算法与三项消融)在当前版本独立运行并重放实验，保留两份不同的观测回执。以下命令沿用该节的 `work` 和首次运行的 `receipt`，依次读取第二份回执和首次汇总的 `digest`。
-
-```bash
-read -r second
-review_m3() {
-  python -B -m tests.p7.m3_review --baseline "$ORPROOF_BASELINE" \
-    --matrix "$work/first/report.json" "$work/second/report.json" \
-    --receipts "$receipt" "$second" "$@"
-}
-review_m3 --output "$work/review.json"
-read -r review_digest
-review_m3 --replay "$work/review.json" --expect "$review_digest" --output "$work/again.json"
-```
-
-入口核对同版 M1、M2 的登记表，再运行九层场景与 M3 首验安全项的相关测试。可附加 `--regression` 与 `--digest` 核对完整回归文件及其独立 SHA-256。带审计日志的回归还须提供 `--journal` 和 `--head`。失败或不完整的回归不能登记为通过。退出码 0 只表示登记场景执行成功，`acceptance` 保持开放。独立评分、前置签收及安全适用性须另外复核。
+### [16.5 汇总同版 M3 开发证据](reference/sessions.md#165-汇总同版-m3-开发证据)
 
 ## 17. 复核 M4 跨领域迁移
 
 **运行范围。** 在可信本地工作区使用 Python 3.11、psutil 7.2.2 和 Lean 4.19.0。用[源码清单 172](../legacy/README.md#172-研究引理调用审计)核对核心。实验按[迁移计划](../implementation-plan.md#17-m4-跨领域迁移分步计划)另行绑定实验程序、方法库、样本和预算。只使用有权处理的非敏感输入。报告会保留原始任务内容和执行轨迹。
 
-### 17.1 冻结后运行公开对照
-
-在仓库根目录用 Bash 执行。首次冻结时由评估者另存计划摘要、版本、输入权限和接触史。复验须与独立保留的摘要比较。环境或受试源码变化时，重新登记候选。以下变量 `work` 在后续命令中沿用。
-
-```bash
-work=$(mktemp -d .tools/m4-review.XXXXXXXX)
-transfer() { python -B -m tests.p7.m4_transfer "$@"; }
-plan=$(transfer)
-printf '%s\n' "$plan" > "$work/plan"
-public=$(transfer --plan "$plan")
-transfer --plan "$plan" --batch "$public" --output "$work/public"
-read -r receipt
-transfer --plan "$plan" --batch "$public" --output "$work/repeated" \
-  --replay "$work/public/report.json" --expect "$receipt"
-```
-
-将首次运行末行的 `receipt` 值交给 `read`。每次都用新目录。[统一入口](../../tests/p7/m4_transfer.py)逐题执行原程序、仅调参和允许结构修改三组。同一个模型使用相同的保证、方法库、可见信息、每组 64 次规则尝试、100000 燃料、120 秒、一个 Lean 线程和 4 GiB 采样阈值。计时范围为子进程生成到核验结束，不含外层收件与去重。采样无法提供内核硬限制。
-
-`intake.json` 保留输入次序及拒绝原因。分组文件记录每次运行，`report.json` 汇总证明与资源观测。每组证明数的分母均为 `tasks`。只有前两组均为 `open` 且结构组为 `proved` 才列入 `structure_only`。三个组都由同一个 Lean 入口核验。重放比较全部确定性证据，独立保留计时和采样。缺失、污染、超时、无法核验或结构组未证时退出码为 2。进程意外终止时只保留已落盘的记录，缺失终报不能通过。
-
-### 17.2 生成内部留出对照
-
-[样本生成器](../../tests/p7/m4_sample.py)在核对计划摘要后抽种子，先保存种子，再生成 3、4、5 个二元变量的环形需求约束。每档一个实例，不按结果筛选。由 `draw.json` 取出种子可在新目录用 `--seed` 重建。
-
-```bash
-python -B -m tests.p7.m4_sample --plan "$plan" --output "$work/draw"
-files=("$work/draw/task3.json" "$work/draw/task4.json" "$work/draw/task5.json")
-batch=$(transfer --plan "$plan" --tasks "${files[@]}")
-transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" --output "$work/sample"
-read -r receipt
-transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" \
-  --output "$work/replay" --replay "$work/sample/report.json" --expect "$receipt"
-```
-
-**复现四组扩样。** 用[迁移台账](../development-status.md#17-m4-跨领域迁移台账)的四个种子按登记顺序重建。以下命令在新的 `work` 目录中执行，沿用上面的函数和计划变量。初次运行末行的回执对应本批次，不能换用三例试跑的摘要。
-
-```bash
-files=()
-for seed in 4063728b4974c3538d5a85965ed5be3a 241cfbaa05fe39cc11dd501a9afac3af \
-            6eda9670b282442cadca2575f83646c8 26f416cbdb4fa1601b8294ec7fd454fb
-do
-  python -B -m tests.p7.m4_sample --plan "$plan" --output "$work/$seed" --seed "$seed"
-  files+=("$work/$seed/task3.json" "$work/$seed/task4.json" "$work/$seed/task5.json")
-done
-batch=$(transfer --plan "$plan" --tasks "${files[@]}")
-transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" --output "$work/series"
-read -r receipt
-transfer --plan "$plan" --batch "$batch" --tasks "${files[@]}" \
-  --replay "$work/series/report.json" --expect "$receipt" --output "$work/series-repeat"
-```
-
-### 17.3 接收外部候选
-
-独立评估者在冻结后选题，记录时间、参与者、全部接触与尝试，独立保留计划、批次摘要和原始字节。将上节的文件数组换为评估者按登记次序提供的路径，省略生成步骤。不要提供答案、算法模板或引理提示。输入仅含 `model` 和 `ratio`，参见[示例](../../examples/p7/m4/B05.json)。当前限固定决策整数最小化，最多六个变量、64 个点、每份文件 64 KiB。其他输入仍登记为未解决。
-
-筛查涵盖五个公开模型、三道 M3 对照题及同批先前输入，忽略名称、行列顺序、费用、比率与约束的等比例改写。可能误拒相同约束的新目标，也无法识别所有等价重构。跨批接触、题目来源、保密边界与选题先后由独立评估者另行核对。外部输入始终标为 `unattested`。批次摘要本身不能证明独立性。
-
-### 17.4 在 Lean 中复核破坏性决策
-
-沿用第 17.1 节在仓库根目录创建的相对路径 `work`。以下命令只从公开文件提取模型，调用已有 Lean 定义。按文件中变量顺序检查漏访、超期、机器冲突、工序逆序、不开设就发货、漏收固定费及共同前缀不一致。集合覆盖另给一个可行费用 4，足以否定费用 10 的两倍保证。
-
-```bash
-proof="$work/Counterexamples.lean"
-python -B - <<'PY' > "$proof"
-from tests.p7.m4_transfer import CASES, PUBLIC, load
-from formal.semantics import _literal
-import json
-print("import ORProof.Gap\nopen ORProof ORProof.Semantics")
-for case in CASES:
-    raw = json.dumps(load(PUBLIC/(case+".json"))["model"])
-    print(f"def {case} : Task := readTask {_literal(raw)}")
-PY
-cat >> "$proof" <<'LEAN'
-theorem rejected :
-    safe B07 [1,0,0,0] = false ∧ safe B07 [0,0,0,1] = false ∧
-    safe B08 [1,0,0,1] = false ∧ safe B08 [0,1,1,0] = false ∧
-    safe B05 [0,0,2] = false ∧ cost B05 [1,0,2] = 7 ∧
-    safe B09 [0,1,1,1] = false := by decide +kernel
-theorem noDouble : ¬ Gap.Ratio B06 [0,0,0,1] 2 1 := by
-  intro ratio
-  have alt : Possible B06 [1,0,1,0] :=
-    witness _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  have bad := (ratio.2.2.2.2 _ alt.2).2
-  exact (by decide +kernel :
-    ¬ (1 : Int) * cost B06 [0,0,0,1] ≤ 2 * cost B06 [1,0,1,0]) bad
-run_cmd ORProof.audit `rejected
-run_cmd ORProof.audit `noDouble
-LEAN
-(cd formal && lake env lean "../$proof")
-```
-
-预期退出码为 0，审计输出含 `rejected` 和 `noDouble`。这些反例针对当前线性模型，模型中的路线列、作业开始时间和情景信息仍需从独立原始输入核对。
-
-### 17.5 把领域决策和回溯结果带回原契约
-
-在仓库根目录使用第 17.1 节的可信环境。新加入的 [Lean 声明](../../library/p7/DomainTransfer.lean)和[实验入口](../../tests/p7/m4_domains.py)改变了实验摘要。保留旧版记录，独立核对本版摘要再运行。命令使用 Bash，输出目录须为新路径。
-
-```bash
-work=$(mktemp -d .tools/m4-domain.XXXXXXXX)
-plan=$(python -B -m tests.p7.m4_transfer)
-printf '%s\n' "$plan"
-python -B -m tests.p7.m4_domains --plan "$plan" --output "$work/first"
-read -r receipt
-python -B -m tests.p7.m4_domains --plan "$plan" --output "$work/replay" \
-  --replay "$work/first/report.json" --expect "$receipt"
-cmp "$work/first/Transfer.lean" "$work/replay/Transfer.lean"
-python -B -m unittest tests.test_p7_m4_domains
-```
+### [17.1 冻结后运行公开对照](reference/transfer.md#171-冻结后运行公开对照)
 
-将第一轮末行的 `receipt` 值交给 `read`。检查 `comparison/report.json` 中每题三个组的输入、生成程序、未证分支与资源观测。再看顶层 `report.json` 的选中点、费用、证明源码摘要及传递公理。重放会重建全部对照和领域定理，计时及采样单独保留。公理检查和声明范围由原 Lean 后端核对。
+### [17.2 生成内部留出对照](reference/transfer.md#172-生成内部留出对照)
 
-**复核顺序。** 先看 `Transfer.roles` 与各题的 `Recovery`，确认变量顺序、单位、双向可行性、费用与恢复点。再看 `Facility.globalCost`、`Routing.noMissedColumn`、`Cover.rounded` 与 `Shop.representations`。最后核对 `DP.knapsack`、`DP.stock`、`DP.continuationOptimal` 和 `DP.realized`，区分最优路径、所有状态的最优续策和每个可行点的回溯。各名称使用 `Transfer` 命名空间。
+### [17.3 接收外部候选](reference/transfer.md#173-接收外部候选)
 
-**拒绝对照。** [破坏性测试](../../tests/test_p7_m4_domains.py)在内存中分别修改原时间窗、返回点、固定费、列池、日历、对偶价格、共同前缀与状态转移。每次都要看到相应声明在 Lean 中失败。将目标改成两倍保证会在装配时拒绝，因为本组只登记比率 1。此处实验仅覆盖表内公开输入，完整任务来源与独立性须按第 17.3 节另验。
+### [17.4 在 Lean 中复核破坏性决策](reference/transfer.md#174-在-lean-中复核破坏性决策)
 
-### 17.6 重放七类符号迁移
+### [17.5 把领域决策和回溯结果带回原契约](reference/transfer.md#175-把领域决策和回溯结果带回原契约)
 
-先按[换机指南](commands.md#11-在新电脑恢复工作区)准备 Python、Lean 和 `formal/bridge` 的 Mathlib 缓存。以下命令在仓库根目录运行。每轮使用新目录，第一次成功后把回执作为第二次的预期值。
+### [17.6 重放七类符号迁移](reference/transfer.md#176-重放七类符号迁移)
 
-```bash
-set -e
-work=$(mktemp -d .tools/m4-extension.XXXXXXXX)
-plan=$(python -B -m tests.p7.m4_extensions)
-printf '%s\n' "$work" "$plan"
-receipt=$(python -B -m tests.p7.m4_extensions --plan "$plan" --output "$work/first")
-printf '%s\n' "$receipt"
-python -B -m tests.p7.m4_extensions --plan "$plan" --output "$work/replay" --expect "$receipt"
-cmp "$work/first/Proof.lean" "$work/replay/Proof.lean"
-cmp "$work/first/report.json" "$work/replay/report.json"
-python -B -m unittest tests.test_p7_m4_extensions
-```
-
-先看 `plan.json` 的源码与目标摘要，再看 `Search.lean` 的备选顺序及 `Search.log` 中的 `PICK`。例如比较 `direct` 与 `revisedLaw`，检查概率改变后的首阶段选择。在 `Proof.lean` 中核对 `choose_dispatch` 的参数，未来目的地只能在选定位置之后出现。核对 `report.json` 中的两份传递公理清单和 [七类记录](../development-status.md#172-m46-七类扩展迁移)。
-
-`resources.json` 分列两轮 Lean 调用耗时、每组建模与定价耗时，单位为纳秒。三种表示均从相同的停靠点序列重新建模。费用相等是实验一致性检查，完整性另查 `pricing`、`originalCost` 与 `splitCost`。编译失败时查看对应的日志，搜索失败只说明当前候选未能证明目标。
+### [17.7 冻结后选题与从头重放](reference/transfer.md#177-冻结后选题与从头重放)
 
-### 17.7 冻结后选题与从头重放
+### [17.8 运行三档规模与消融对照](reference/transfer.md#178-运行三档规模与消融对照)
 
-[挑战入口](../../tests/p7/m4_challenge.py)沿用第 17.3 节的两字段输入。新路径限 64 KiB ASCII JSON、最多六个有界整数变量、完整情景、固定决策、可行性和最小化比率。使用已有 Z3 后端和 Lean 工具链。无需提交 Lean 声明、候选点、算法或答案。取值组合不受第 17.3 节的 64 点限制。
+### [17.9 汇总 M4 同版证据](reference/transfer.md#179-汇总-m4-同版证据)
 
-**内部演练。** 在仓库根目录执行。首次输出与重放输出均使用新目录。若有前次接触史，在 `freeze` 后按批追加 `--prior 路径 回执`，路径指向前次的 `report.json`。内部抽题种子和输入摘要写入 `registered.json`。
+### [17.10 用同一份原契约比较扫描和情景分离](reference/studies.md#1710-用同一份原契约比较扫描和情景分离)
 
-```bash
-root=$(mktemp -d .tools/m4-challenge.XXXXXXXX)
-session="$root/study"
-pin=$(python -B -m tests.p7.m4_challenge "$session" freeze)
-registration=$(python -B -m tests.p7.m4_challenge "$session" rehearse "$pin")
-python -B -m tests.p7.m4_challenge "$session" run "$registration" "$session"/task*.json > "$root/receipt"
-receipt=$(cat "$root/receipt")
-python -B -m tests.p7.m4_challenge "$session" replay "$registration" "$receipt" "$root/replay" "$session"/task*.json
-cmp "$session/first/report.json" "$root/replay/report.json"
-python -B -m unittest tests.test_p7_m4_challenge
-```
+### [17.11 用同一入口运行新的 ORProof 策略](reference/studies.md#1711-用同一入口运行新的-orproof-策略)
 
-**外部挑战。** 使用单独的冻结目录，省略 `rehearse`。由评估者先独立保存 `freeze.json` 及输出摘要，再自行选题。若已接触过任务，应如实记录并按原验收规则计失败。不能用内部重抽代替。简化登记文件仅支持同一评估者在交付前选题和保管，其他参与者、授权及交接过程另存完整记录。
+#### [17.11.1 单项执行](reference/studies.md#17111-单项执行)
 
-1. 评估者在任务交付前提供登记 JSON。`freeze` 填冻结摘要，`actor` 填身份，`selected` 填带时区的 ISO 8601 时间，`draw` 为 `null`，`inputs` 为按登记顺序排列的原始文件 SHA-256 小写十六进制摘要数组。`contacts` 首项包含 `actor`、`at`、`role`，分别等于评估者、选题时间和 `select`。后续保管事件角色为 `custody`。
-2. 执行 `python -B -m tests.p7.m4_challenge "$session" register selection.json`，独立留存 `registered.json` 和输出的登记摘要。之后才能交付原始文件。将上例的 `registration` 设为登记摘要，使用登记顺序的文件路径执行 `run`。保留首次目录，即使执行失败也不覆盖。
-3. 独立环境检出同一源码，核对版本、原始字节、首次报告、回执与接触史。复制冻结和登记文件，在新目录运行 `replay`，不提供首次候选和证明作为搜索输入。核对 `contact.json`、`toolchain.json`、`timings.json` 及逐次证明日志。独立性、未申报接触及跨批历史完整性须另行审查。
+#### [17.11.2 复现候选搜索和三档对照](reference/studies.md#17112-复现候选搜索和三档对照)
 
-**判读。** 每题按端点、全部情景、逐次修订三组运行。每组求解预算 10 秒，每次 Lean 调用上限 120 秒。只有明确的算术未证才触发第二策略。退出码 2 表示有未完成的对照、未解决的任务或未发生必要的修改。仍应重放已生成的报告。无完整回执的中断另行保留。外部记录始终标为 `unattested`，内部记录为 `development`。
+### [17.12 重放 M4.11 的求解请求与反馈](reference/studies.md#1712-重放-m411-的求解请求与反馈)
 
-### 17.8 运行三档规模与消融对照
+#### [17.12.1 生成新分支并重验](reference/studies.md#17121-生成新分支并重验)
 
-从仓库根目录使用安装了 Z3、psutil 和 Lean 的环境。进程采样需要本机普通用户能够读取自己的子进程。预登记和执行时使用同一硬件与解释器，执行前先检查 `plan.json` 的源码清单、预算、种子、行数和顺序。该实验只使用本地合成数据。
+### [17.13 重放 M4.12 的原生执行和整数界](reference/studies.md#1713-重放-m412-的原生执行和整数界)
 
-```bash
-python -B -m unittest tests.test_p7_m4_scale
-work=$(mktemp -d .tools/m4-scale.XXXXXXXX)
-pin=$(python -B -m tests.p7.m4_benchmark "$work/study")
-printf '%s\n' "$work" "$pin"
-python -B -m tests.p7.m4_benchmark "$work/study" --plan "$pin"
-```
+### [17.14 重放 M4.13 的结构搜索和消融实验](reference/studies.md#1714-重放-m413-的结构搜索和消融实验)
 
-每次使用新目录。逐格输出写入 `first`，汇总保存在 `first/report.json`。进程超时、内存采样超限、缺失子进程观测和核验失败保留在分母内，存在未通过格时返回 2。若在汇总前中断，保留原目录并记录缺格。峰值为进程树 RSS 采样和，可能漏掉短峰或重复计算共享页。
+### [17.15 把训练选出的结构迁移到登记的 MPS 对照题](reference/studies.md#1715-把训练选出的结构迁移到登记的-mps-对照题)
 
-复核时从 `cells` 按输入摘要和组名匹配，按 `state.metrics` 的数组顺序读取两版首次可行时间和费用。每格另留候选点、乘子、证明摘要、传递公理和日志。用 `draw(n, seed)` 重建两版模型，调用 `render(models, state["results"])` 可重建声明并交给 `kernel.audited_module`。检查 `paired_delta_ns` 时，正值表示该组比同输入的协同组耗时更久。硬件变化或重测须另存计划与回执。
+### [17.16 复测 M4.14 的适用条件和误选代价](reference/studies.md#1716-复测-m414-的适用条件和误选代价)
 
-### 17.9 汇总 M4 同版证据
+### [17.17 用已知算法和证明检查基础设施](reference/studies.md#1717-用已知算法和证明检查基础设施)
 
-[同版入口](../../tests/p7/m4_review.py)重新读取九层要求、P7 工作包和安全首验表，在相同的冻结清单下运行三档规模、五类公开模型、七类扩展及定向场景。先准备前几节的工具链和进程采样权限。运行期间保持源文件与文档不变，不并行运行其他计时实验。
+### [17.18 复测过程调用和解恢复](reference/studies.md#1718-复测过程调用和解恢复)
 
-```bash
-work=$(mktemp -d .tools/m4-review.XXXXXXXX)
-pin=$(python -B -m tests.p7.m4_review)
-printf '%s\n' "$work" "$pin"
-python -B -m tests.p7.m4_review --plan "$pin" --output "$work/current"
-```
-
-`plan.json` 记录源码、文档、九层主责、全部安全项和各组预登记。依次检查 `scale/first/report.json`、`domains/comparison/report.json`、`domains/report.json`、`extensions/report.json` 以及 `scenarios.json`。顶层 `report.json` 绑定各组回执并列出未解项。定向场景没有覆盖的工作包不能据此判为失败或通过。两个实验采用同一输入时也要分别检查其量词、程序和定理。
-
-如已有同一版本的完整普通回归通过回执，追加 `--regression 文件 --digest 文件的SHA256` 交给原回归检查器。失败、缺失或旧版回执不能签收。退出码 2 表示存在阻断项。独立选题、接触史、跨环境重放、层级评分和安全签收均由独立复核另行提供，入口不自动授予通过。S17 保持暂停。
-
-### 17.10 用同一份原契约比较扫描和情景分离
-
-第 17.9 节的五个公开输入各有一个情景。直接运行分离循环时，首次加入情景即加载全部约束。为了观察多次选择，再将同一模型逐行分组，保持变量、方向、费用和比率不变。只适用于全部情景共用同一决策的合取语义。下列对照不适用于期望目标或观测后可改变的动作。
-
-在仓库根目录运行。每次建立新目录，不需要手写题目专用 Lean。最后一步对原始未拆分模型重新生成并核验命题。即使新分组上的证明通过，也须检查原模型的结果。
-
-```bash
-python -B - <<'PY'
-from pathlib import Path
-from tempfile import mkdtemp
-from formal import kernel
-from tests.p7 import m4_challenge as study, m4_transfer as public
-from tests.p7.m4_symbolic import parse, encode, render
-
-out = Path(mkdtemp(dir=".tools", prefix="public-cross-"))
-print(out, study.build())
-for key in public.CASES:
-    model, ratio = parse((public.PUBLIC / (key+".json")).read_bytes())
-    assert ratio == 1
-    rules = [r for s in model["scenarios"] for r in s["rows"]]
-    split = dict(model, scenarios=[dict(name=f"s{i}", rows=[r]) for i,r in enumerate(rules)])
-    candidate, factor = parse(encode(dict(model=split, ratio=1)))
-    for label, task in (("original", model), ("split", candidate)):
-        result = study.trial(task, factor, "refine", out/f"{key}-{label}")
-        study.save(out/f"{key}-{label}-report.json", result)
-        print(key, label, result["status"], [s.get("cost") for s in result["history"]])
-        if result["status"] != "accepted":
-            continue
-        source, names = render(model, ratio, result["history"][-1:])
-        status, axioms, log = kernel.audited_module(kernel.ROOT, source, names)
-        (out/f"{key}-{label}-host.lean").write_text(source, encoding="utf8")
-        (out/f"{key}-{label}-host.log").write_text(log, encoding="utf8")
-        print(key, label, "host", status)
-PY
-```
-
-核对每次加入的情景和 `cut`、`progress` 声明。中间点的费用可能更低，但若违反尚未加入的约束，就不能作为原问题可行上界。最后重验只覆盖该点与原保证，未证明任意数据转换或整个提议过程的实现对应。
-
-### 17.11 用同一入口运行新的 ORProof 策略
-
-第 17.9 节的独立选题流程保持原状。以下为开发实验，复核源码为 `9465958`。先在仓库根目录激活项目环境，确认 `lean` 和 `lake` 指向 4.19.0。在同一个终端运行下列命令。
-
-#### 17.11.1 单项执行
-
-输入采用[公开模型](../../examples/p7/m4/B05.json)的格式。支持完整覆盖、共同决策、整数线性最小化和不小于 1 的比率。输入上限为 64 KiB、64 变量和 4096 个系数。文中的本地摘要用于复现，正式评估须在接触输入前登记摘要和接触史。
-
-```bash
-work=$(mktemp -d .tools/m4-control.XXXXXXXX)
-task=examples/p7/m4/B05.json
-digest=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$task")
-python -B -m tests.p7.m4_close --output "$work/one" --input "$task" --digest "$digest" --program examples/p7/control/band.orp
-```
-
-输出目录须不存在。用 `--prior 上轮报告文件 上轮打印的摘要` 传入本入口的接触史，可重复指定。若提供历史报告，已接触的结构会被拒绝。六维及以下保持旧键。更高维度先归一化不等式方向和公因子，再按变量边界与系数排序。逐行排序丢失了跨行列对应，可能误拒不同模型。缺省不载入外部历史，单题成功不能认定为未见题。
-
-[控制器](../../tests/p7/m4_control.py)调用现有 `program v1` 编译、执行和重放接口。可编辑[扫描](../../examples/p7/control/scan.orp)、[按违反行数分离](../../examples/p7/control/separate.orp)或[三次扫描选择情景](../../examples/p7/control/band.orp)。输入 `hits` 为违反行数，`gaps` 为违反量绝对值之和，`costs` 为原目标费用。索引从零开始。
-
-- `loaded = 0` 时，每项代表一个情景。返回 0 提交当前点，返回 1 请求加载至多 64 个候选点，返回 `i + 2` 将第 i 个情景加入松弛问题。
-- `loaded = 1` 时，每项代表一个候选点。返回 `i + 2` 提交第 i 个点。大盒会在展开前拒绝扫描。
-- 分离时由宿主按目标方向取初始端点，执行松弛求解并反馈，至多每个情景加入一次。提交后必须在全部原始约束上证明保证。
-
-查看 `run/execution.json` 中的决策、观测和控制流。查看 `run/report.json` 的 `attempts` 和同名 Lean 文件。小模型先用 `omega`，仅在明确的算术未证时切换到 `grind`。高维模型通过原始行的价格组合证明下界，尝试证明比率 1。线性松弛有间隙时可能无法闭合。出口码 2 表示未获证或拒绝输入。
-
-[证明生成器](../../tests/p7/m4_codegen.py)只支持顺序循环、标量局部状态、条件分支、并行赋值、只读向量索引和有限算术运算。Lean 按本次执行的步数上限归约生成的控制流，检查索引域、循环不变量、秩和返回值，并从原模型重算反馈。分离还检查切割和缺失情景数递减。通用控制流义务、宿主求解实现和翻译正确性仍需单独证明。
-
-#### 17.11.2 复现候选搜索和三档对照
-
-```bash
-python -B -m tests.p7.m4_close --output "$work/replay" --seed 373d6de150887f788616cd97e12660bb
-```
-
-省略种子时，入口写完 `plan.json` 后生成新开发样本。用 `inputs.json` 核对输入顺序和摘要。用 `report.json` 查看全部结果和接触记录。生成的程序保存在每个算例的策略目录内。搜索先在 12 道训练题上比较八个程序的修订次数，再对基线、单循环和双循环入选程序分别核验。训练得分不能直接授权返回候选解。
-
-下列补充对照使用一个共享变量和三个需求组。对同一输入分别执行三种策略，比较 `moves`、`cost` 和原问题保证。
-
-```bash
-python -B - "$work" <<'PY'
-from hashlib import sha256
-from pathlib import Path
-import sys
-from tests.p7.m4_close import dense, save, single
-
-out = Path(sys.argv[1])
-model = dense(64)
-model["objective"] = [10] + list(range(1, 64))
-model["scenarios"] = []
-for i, demands in enumerate(((7, 6, 5), (13, 12), (28,))):
-    a = [1] + [int(j % 3 == i) for j in range(63)]
-    rows = [dict(rule=f"d{k}", coefficients=a, sense="ge", rhs=b) for k, b in enumerate(demands)]
-    model["scenarios"].append(dict(name=f"s{i}", rows=rows))
-path = out/"shared.json"
-save(path, dict(model=model, ratio=1))
-digest = sha256(path.read_bytes()).hexdigest()
-programs = [Path("examples/p7/control/separate.orp"), out/"replay/B07/gap/policy.orp",
-            Path("examples/p7/control/band.orp")]
-for i, source in enumerate(programs):
-    single(out/f"shared{i}", path, digest, source)
-PY
-```
-
-### 17.12 重放 M4.11 的求解请求与反馈
-
-使用项目 Python 环境和 Lean 4.19.0。在仓库根目录执行。下列摘要来自公开文件，供开发重放。独立评估需要另行登记实际接触史。
-
-```bash
-work=$(mktemp -d .tools/m411.XXXXXXXX)
-task=examples/p7/m4/B05.json
-digest=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$task")
-python -B -m tests.p7.m411 --input "$task" --digest "$digest" --output "$work/one"
-```
-
-[主程序](../../examples/p7/control/session.orp)与第 17.11 节的单轮策略使用不同的输入约定。程序初次收到空向量，返回 1 请求初始端点。之后每轮增加一个长度为 `loaded` 的反馈块，块内顺序与原情景一致。`n` 为已收到的向量总长，`hits`、`gaps` 和 `costs` 分别保存违反行数、违反量之和和原始费用。返回 `i + 2` 要求把情景 i 加入当前松弛并求解，返回 0 提交当前点。
-
-[请求接口](../../tests/p7/m411.py)每次都用已收到的前缀从头运行程序。该设计允许在冻结运行时上重建状态，代价是重复执行前缀。不能用最后一次的步骤数代表总成本。每个请求均受本轮剩余时间和请求总数限制。初始点与求解目标取决于登记的保证。只求可行时使用常数目标，原始费用仍由原问题计算。比率任务必须重验原保证，求解失败不能自动改用可行性结论。
-
-查看 `binding.json` 和 `report.json` 核对输入、版本、程序和证明尝试。查看 `execution.json` 中每个前缀的请求和反馈。Lean 文件中的 `transition` 核对控制流返回值，`prefixGoal` 从原模型重算反馈和已加入情景的可行性，并比较抽象策略选出的动作。终点的比率或可行性单独核验。
-
-#### 17.12.1 生成新分支并重验
-
-```bash
-python -B -m tests.p7.m411_study --output "$work/study"
-arm="$work/study/new0-candidate"
-python -B -m tests.p7.m411 --input "$task" --digest "$digest" --program "$arm/algorithm.orp" --reference "$arm/report.json" --output "$work/edited"
-```
-
-可通过 `--seed` 重放 `draw.json` 中的种子。要复测登记的真实输入，在研究命令后加上 `--batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"`，分别指向原登记目录和压缩文件。只使用本机已经具备的原始文件。程序按注册清单逐项核对来源，当前入口遇到未覆盖样本时保留报告并返回 2。
-
-[结构搜索](../../tests/p7/m411_search.py)先在训练任务上尝试基本评分，再利用观察到的违反行数和违反量阈值生成嵌套分支。比较条件包括未完成数量、修订次数和树的大小。为检查迁移，另取训练动作与基线不同的最优分支程序。该组未必胜过基线。训练缓存只复用同题同序的松弛提议，测试重新求解。
-
-`--reference` 只读上次回执中的评分树。重验会重新构造和证明引理，未指定时使用最大违反量。选择条件变化可能使原引理或参考动作失效。[程序族证明](../../library/p7/Feedback.lean)要求每个非空可采纳子问题的求解器满足其契约。它证明抽象策略的进度和终止，最优性、实际求解器的全输入正确性、宿主到 Lean 的完整编译对应需要其他证据。
-
-### 17.13 重放 M4.12 的原生执行和整数界
-
-在 POSIX 环境中准备支持溢出检查内建函数的 `/usr/bin/cc`、Lean 和项目 Python 环境。以下命令复用开发种子，每次写入新目录。两个环境变量分别指向已登记的 MIPLIB 2017 目录和 p0033 压缩文件。只运行算法实验时一并去掉两个数据参数。
-
-```sh
-work=$(mktemp -d .tools/m412.XXXXXXXX)
-python -B -m tests.p7.m412 --output "$work/run" \
-  --seed e168c903fde125bb51e03ba424b6426b \
-  --batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"
-```
-
-[实验入口](../../tests/p7/m412.py)先搜索再抽题。省略 `--seed` 会重新抽取开发题。核对 `version.json`、`search.json` 和 `draw.json` 中的冻结清单、候选、训练输入及抽题摘要。新抽题和种子重放都不能补作 M4.7 或 M4.8 的独立验收。
-
-[原生执行器](../../tests/p7/m412_native.py)只处理单循环、标量状态和当前帧读取，使用有符号 64 位算术，反馈宽度为 1 到 64。查看各组的 `algorithm.orp`、`program.c`、`native.json` 与 `replay.json`。在线执行保留程序位置，将求解请求交给宿主。离线解释器从头重放各前缀，随后用 Lean 核验。控制耗时在相同反馈上交替测量七次，解释器包含出口检查。不要将两条路径的耗时差当作端到端加速。
-
-[结构搜索](../../tests/p7/m412_search.py)在最多五个叶子的加乘表达式中按初始反馈去重。训练缓存只用于同题、同活动集和同一请求。优先减少失败、修订和运算次数，再取动作不同于基线的候选。查看 `report.json` 下的 `attempts` 和对应日志，检查失败及重试记录。
-
-[整数界实验](../../tests/p7/m412_bounds.py)在各题目录保存证书和 Lean 审计日志。原模型上下界需除以 `scale`。`incidence_projection_only` 仅适用于投影，`unresolved` 保留排除原因。真实组只要有一题缺原模型证明，命令即返回 2。未提供真实数据的运行不计入该组。
-
-### 17.14 重放 M4.13 的结构搜索和消融实验
-
-沿用 17.13 的工具链和数据路径。在仓库根目录运行以下命令。省略两个数据参数可只跑算法实验，省略种子可重新抽取开发题。保留完整的输出目录，避免不同候选混用回执。
-
-```sh
-work=$(mktemp -d .tools/m413.XXXXXXXX)
-python -B -m tests.p7.m413_study --output "$work/run" \
-  --seed 81c54ac0a0ea4db2bf69d963287f111f \
-  --batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"
-```
-
-1. 在 `search.json` 中查看 [结构搜索](../../tests/p7/m413.py) 的训练结果和选定程序。先比较失败数，再比较求解请求数与累计输入行数之和，最后比较控制步数。该权重是实验选择，无法换算成实际求解时间。初始盒点和停止动作不计为求解请求。重复进入后续子问题的行按实际提交次数累计。
-2. 在 `arms` 下查看 [命题发现](../../tests/p7/m413_infer.py) 的 `rejected` 和 `clauses`。反例为归纳步骤中的状态，可以是不可达状态。只有 Lean 检查过的命题才有证明效力。每个程序的 `foldAction` 将抽象归纳和实例动作联系起来。
-3. 在 `draw.json` 中核对训练设计与各题的摘要。四个 `sample` 题各运行四组。`base` 为原结构，`loop` 改循环及位置编码，`partition` 只重组情景，`joint` 同时应用两项。三道 `wide` 题只运行原结构与联合方案。各组的 `grouped.json` 保留求解任务，`sourceRatio` 回到分组前的任务。
-4. 在 `native.json` 和 `replay.json` 中核对各次请求。原生执行器单独保存各循环的度量。对形如 n 减游标的度量，下一帧到达时先补入新增的宽度，再检验是否严格下降。该实现支持当前帧的标量控制，不能读取任意历史帧。
-5. 对真实组查看 `path.json`、`prices.json` 或 `tree.json` 及对应证书。整数点由[求解端](../../tests/p7/m413_integer.py)提出。对照 `improvedAllowed` 和 `improvedCost` 核对原模型可行性与费用。原模型证据不齐时进程返回 2，具体范围按各题的 `scope` 和 `status` 判断。
-
-运行 `python -B -m unittest tests.test_p7_m413` 可单独复测嵌套循环、跨帧度量、缺失不变量、删行及错误费用。
-
-### 17.15 把训练选出的结构迁移到登记的 MPS 对照题
-
-先按 17.14 运行搜索。从该次 `draw.json` 取得 `design`，按此摘要绑定训练记录。下面命令沿用同一个 `work`。重跑搜索时计时可能变化，不能直接套用另一次搜索的摘要。
-
-```sh
-digest=$(python -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["design"])' "$work/run/draw.json")
-python -B -m tests.p7.m413_mps --design "$work/run/search.json" \
-  --digest "$digest" --pilot "$ORPROOF_P0033" --output "$work/transfer"
-```
-
-[迁移入口](../../tests/p7/m413_mps.py)只读取两组策略参数。新运行重新构造程序、推导不变量、求解并生成 Lean 证据。原始 MPS 可行性及费用由 `RawTask.feasibleCost` 证明。另查 `transferred`，它要求原题与重组模型在所有点的约束判定和费用一致。即使同一决策在新旧模型都可行，改变约束仍可能破坏该证明。开发对照不提供最优性保证，不同运行的中间解和调用次数也可能不同。
-
-### 17.16 复测 M4.14 的适用条件和误选代价
-
-沿用 17.13 的编译环境。主实验使用 12 道历史训练题和 30 道生成题。先保存训练设计，再抽取开发输入并写入全部选择。以下命令使用历史种子复现比较。省略种子会重新抽题，省略两个数据参数可只运行开发题。
-
-```sh
-work=$(mktemp -d .tools/m414.XXXXXXXX)
-python -B -m tests.p7.m414_study --output "$work/run" \
-  --seed 9643e600611a11540c0ee56191cb5430 \
-  --batch "$ORPROOF_MIPLIB_2017" --pilot "$ORPROOF_P0033"
-```
-
-包含真实组时，缺少原模型上下界的题会使命令返回 2。先检查 `report.json` 中的 `comparison.results` 和 `miplib.results`。失败、费用不同或超时的比较不能解释为收益。每次训练重算策略和证据，求解器的中间点、返回状态、运行时间和报告摘要可能变化。
-
-1. 在 `design.json` 中检查 `plans`、训练记录 `records`、条件树 `policy` 和固定策略 `static`。分组后的累计行数加求解请求数是工作量指标。训练时优先减少失败，再最小化该指标，平局时比较控制步数。
-2. 在 `predictions.json` 中检查输入摘要、分支路径和训练支持题数。`abandon` 保留原题分组，`adopt` 采用 M4.13 单行策略，`modify` 开头的策略重新生成分支并调整分组。每题对照去除重复策略。`regret` 表示选中方案比本题已比较方案中的最低工作量多出的数值。
-3. 在各题目录核对 `algorithm.orp` 和 Lean 日志。分段评分方案的 `scoreCeiling`、`absorbing`、`jumpSound`、`skipExactly` 分别检查评分上界、任意后缀保持、触顶跳转和停止阈值的充要条件。
-4. 对混合整数题查看 `witness.json` 中的候选轨迹和终止原因。分子向量用 `den` 还原，原始费用为 `cost / den`。证书报告中的上下界统一除以 `scale`。求解器返回 `cutoff_unknown` 只说明后续改进未决，已获证的区间单独保留。
-
-使用上一步训练记录运行[全候选诊断](../../tests/p7/m414_diagnosis.py)。下列命令从该次预测文件读取设计摘要。单独复核历史设计时，须与台账记录的设计摘要比对。
-
-```sh
-digest=$(python -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["design"])' "$work/run/predictions.json")
-python -B -m tests.p7.m414_diagnosis --design "$work/run/design.json" \
-  --digest "$digest" --output "$work/diagnosis"
-```
-
-诊断任务先固定选择，再执行全部候选。查看 `trials.json` 和报告中的 `failures`、`regrets`、`worst`。只有代价差最大的一对方案在 `chosen` 和 `best` 目录重新求解并交给 Lean。其余观测用于分析决策质量，不能充当数学验收。单独运行 `python -B -m unittest tests.test_p7_m414` 可检查分支、错误命题、变量类型和误选统计。
-
-### 17.17 用已知算法和证明检查基础设施
-
-准备 Lean 和本机 C 编译器。在仓库根目录运行以下命令，每次使用新的输出目录。
-
-```bash
-mkdir -p .tools
-work=$(mktemp -d .tools/m415.XXXXXXXX)
-python -B -m tests.p7.m415_audit --output "$work/full"
-python -B -m unittest tests.test_p7_m415
-```
-
-先读 `report.json`。核对 `inventory`、两份 `controls` 的任务和程序身份、`family` 与 `without_library`。对照 `*-goals.json` 与 `*-proof.json` 区分义务和证明。再看 `census.json` 的 `library_imports`、`paths` 和 `programs`。静态导入路径需要结合调用条件复查。
-
-单独检查反馈程序时，换入自己的两份输入。程序遵循 [compile_policy](../../tests/p7/m4_control.py) 的宿主契约。每帧给出等宽的 hits、gaps 和 costs，moves 从空前缀开始，每增加一帧给出一个预期动作。动作 0 结束会话。
-
-```bash
-python -B -m tests.p7.m415_audit --output "$work/trace" \
-  --source examples/p7/audit/memory.orp --fixture examples/p7/audit/memory.json
-```
-
-若返回 2，先看 `trace.issue` 或未通过的对照。对照 `sites.json` 找出源行和义务，`calls.json` 只含已经与预期相符的前缀。修订后在新目录重跑。只有解释器重放和预期一致后才比较原生路径。Lean 对 `execution.lean` 的结论限于给定前缀的返回值。退出码 0 也保留 `agent=not_run` 和 `acceptance=open`。
-
-### 17.18 复测过程调用和解恢复
-
-先按上一节准备环境。下面的 [ORProof 程序](../../examples/p7/audit/procedure.orp)用带契约的过程返回动作。第 15 行的短路条件使越界读取不可达。把等号改成小于号后，首个非空前缀应在同一行报告 `E_INDEX`。
-
-```bash
-mkdir -p .tools
-work=$(mktemp -d .tools/m415.XXXXXXXX)
-python -B -m tests.p7.m415_audit --output "$work/calls" \
-  --source examples/p7/audit/procedure.orp --fixture examples/p7/audit/memory.json
-python -B -m unittest tests.test_p7_m415 tests.test_p7_m415_package
-```
-
-**提交数学定义和证明。** 使用本机审阅过的 Lean 源码。入口沿用 `formal.vector` 的本地库信任假设。Lean 构建可执行代码，摘要只绑定内容，不提供隔离。不要把未经审阅的外部源码直接交给该入口。
-
-1. 任务方给出 [原题](../../examples/p7/audit/residual.json)和[目标谓词](../../library/p7/ResidualGoal.lean) `requirement : ORProof.Semantics.Task → Prop`。
-2. 提交者按依赖顺序提供[定义及辅助引理](../../library/p7/Residual.lean)和[任务证明](../../library/p7/ResidualLemma.lean)。独立引理的出口为 `theorem extensionProof : requirement target`。入口从原题生成 `target`。
-3. 需要原题最优解时，提供[恢复构造](../../library/p7/ResidualProof.lean) `solution : Solution (normalized target)`，同时指定待核对的原题解和目标值。可省略独立引理及其接口，参见[最大化实例](../../library/p7/ComplementProof.lean)。
-4. 先生成 `scope.json` 和 `Replay.lean`，核对原题、目标、依赖次序、源码及生成的声明，再用同一摘要复核。每次输出到新目录。
-
-```bash
-set -- --task examples/p7/audit/residual.json \
-  --interface library/p7/ResidualGoal.lean \
-  --library library/p7/Residual.lean library/p7/ResidualProof.lean library/p7/ResidualLemma.lean \
-  --point 3 6 --cost 12
-pin=$(python -B -m tests.p7.m415_package "$@" --output "$work/review")
-cat "$work/review/scope.json" "$work/review/Replay.lean"
-```
-
-审阅完毕后，在同一终端执行以下命令。
-
-```bash
-python -B -m tests.p7.m415_package "$@" --pin "$pin" --output "$work/result"
-cat "$work/result/report.json"
-```
-
-只验证引理时，去掉 `ResidualProof.lean`、`--point 3 6` 和 `--cost 12`，重新生成摘要。在报告中核对 `scope.declarations` 和 `axioms`。只有 `extensionProof` 和对应宿主声明时，不产生最优性结论。证明失败时，用 `lean.log` 中的行号查询 `source_lines` 对应的库文件和源行。更改任务、依赖或提交内容后，重新审阅并核验。
-
-### 17.19 核验扩展程序及展开前后的对应关系
-
-在仓库根目录使用已配置的 Python、Lean 和本机 C 编译器。执行[扩展语法](../language/algorithms.md#6-在程序中声明引理求解子问题和恢复原解)的两个实例时，无需为每个实例另写 Lean 文件或 Python 适配器。
-
-```bash
-mkdir -p .tools
-work=$(mktemp -d .tools/m415.XXXXXXXX)
-d=examples/p7/audit
-python -B -m tests.p7.m415_bridge --program "$d/dynamic.orp" --task "$d/residual.json" --output "$work/dynamic"
-python -B -m tests.p7.m415_bridge --program "$d/shift.orp" --task "$d/complement.json" --output "$work/shift"
-python -B -m tests.p7.m415_bridge --program "$d/dynamic.orp" --lemmas-only --output "$work/math"
-python -B -m tests.p7.m415_audit --source "$d/recursive.orp" --fixture "$d/memory.json" --output "$work/feedback"
-python -B -m unittest tests.test_p7_m415_bridge
-```
-
-先看 `report.json`，再查看展开为 v1 的 `program.json`、两份执行记录 `before.json` 和 `after.json`、证明文件 `Replay.lean` 与 `lean.log`。
-
-- `instance_checked` 表示原题与对应义务均通过。使用 `solve` 时另核对 `children`。解释器的有限枚举上限设为 1，若其退出报告为 `unknown`，仍然保留原始记录。原题最优性须由 Lean 的 `original` 闭合。
-- `lemmas_checked` 只说明该文件中声明的引理通过。该模式解析程序，不执行算法或核验原题。
-- `trace_checked` 只覆盖反馈输入的给定前缀。这里的原生会话与上面的栈机证明分别记录。
-
-在第一条核验命令中加上 `--depth 2` 并换用新目录，预期返回 2。查看 `issue.diagnostic` 中的 `E_BUDGET` 及递归调用位置。若出现 `E_RANK`，检查递减量和更新式。若子问题出现 `E_PRE`，先核对区间下界是否大于上界。修订后在新目录重新核验。
+### [17.19 核验扩展程序及展开前后的对应关系](reference/studies.md#1719-核验扩展程序及展开前后的对应关系)
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#177-成本记录与二元原模型证明)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -959,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#177-成本记录与二元原模型证明)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -993,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#177-成本记录与二元原模型证明)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#178-工程审计和文档分卷)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -1038,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#177-成本记录与二元原模型证明)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#178-工程审计和文档分卷)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools

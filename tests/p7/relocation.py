@@ -3,10 +3,12 @@
 Live checks always use the new freeze. Only historical receipt comparison
 uses these pairs. A third revision must never inherit either identity.
 """
-from tests.p7.evidence import compare, require
+from pathlib import Path
+
+from tests.p7.evidence import compare, read_report, require
 
 PREVIOUS = "5646235970dc27bb77f21eccef8b205180aef7436cd5c9059061a76252bb350d"
-CURRENT = "c8f2c441bb97bcf17c91f4952ee6195edcf21b7068f3f04af6aa941b362b6757"
+CURRENT = "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0"
 M414_PIN = "ef6537a6fe886f2592c22508820cedd727eafe579ffb3458da1031fcca55fbee"
 M3_HOST_PIN = "7e01d65256bb7a2ec1c56acdec3ec931a288ac5c44f7f3df8d80ee05cc40bdec"
 M3_TRANSFER_PIN = "b0fec8e39a7537e424b3e98194c54e5fc23c8a88a271e1e036d8345cb4865de9"
@@ -240,7 +242,7 @@ DEVELOPMENT = {
   ],
   "tests/p7/unweighted.py": [
     "21e2fe26955fee47d9a1324561d8c7767e2ddf200393499463d2563f8c1ea95b",
-    "7863d09bdaf61c83de7bb337e5d7689d4ae12e0dbe846338538d28e527796396"
+    "354ccd6eed6f0ede99d69c5a87e9cedccd65275ff9eed1866beec322710b00d5"
   ],
   "tests/test_production.py": [
     "b06b88bce11b76df8af64496f342451de4273a09d2e53d3274573830886da789",
@@ -3353,8 +3355,27 @@ COST_FRONTEND = {
     "orproof/integer.py": "d5b708bfd1b64b2168c4f8502afdcb03b08bd1324ce01a50ba9a4672641c3f5a"
 }
 
-def u789_inventory(files):
+ENGINEERING, _ = read_report(Path(__file__).with_name("engineering.json"))
+
+
+def engineering_inventory(files, target="u1012"):
+    """Reverse reviewed deltas only, including when given the full checkout inventory."""
     previous = dict(files)
+    pin = CURRENT
+    for key, row in reversed(list(ENGINEERING.items())):
+        require(pin == row["after"], "/history/"+key, "incorrect successor")
+        for name, (before, after) in row["delta"].items():
+            require(previous.pop(name, None) == after, "/history/"+name, "changed source")
+            if before is not None:
+                previous[name] = before
+        pin = row["before"]
+        if key == target:
+            return previous
+    raise ValueError("missing historical baseline")
+
+
+def u789_inventory(files):
+    previous = engineering_inventory(files)
     for name,digest in COST_FRONTEND.items():
         require(previous.pop(name,None)==digest,"/cost/"+name,"changed cost frontend")
     for name in ("orproof/driver.py","orproof/family.py"):

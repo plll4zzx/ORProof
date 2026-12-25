@@ -22,8 +22,8 @@ SUITES = (("main", ".", "tests", "test*.py", 370),
 
 
 def sources(root):
-    included = ["ORProof.md", "requirements-backend.txt", ".github/workflows/regression.yml"]
-    for directory in ("core", "checks", "tests", "frontends", "formal", "library", "examples", "legacy", "docs"):
+    included = ["README.md", "AGENTS.md", "ORProof.md", "requirements-backend.txt", ".github/workflows/regression.yml"]
+    for directory in ("orproof", "benchmarks", "experiments", "archive", "core", "checks", "tests", "frontends", "formal", "library", "examples", "legacy", "docs"):
         for p in (root / directory).rglob("*"):
             if {".lake", "__pycache__", ".venv", ".git"}.intersection(p.relative_to(root).parts):
                 continue
@@ -35,10 +35,15 @@ def sources(root):
 
 def check_links(root):
     errors = []
-    for p in [root/"ORProof.md", root/"formal/README.md", *(root/"docs").glob("*.md")]:
-        for link in re.findall(r"\]\(([^)]+)\)", p.read_text(encoding="utf8")):
+    for p in [root/"README.md", root/"AGENTS.md", root/"ORProof.md", root/"formal/README.md",
+              *(root/"docs").rglob("*.md")]:
+        text = p.read_text(encoding="utf8")
+        if p == root/"docs/guides/doc-format.md":
+            # The writing guide illustrates links to hypothetical files.
+            text = re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", "", text, flags=re.M | re.S)
+        for link in re.findall(r"\]\(([^)]+)\)", text):
             if "://" not in link and not (p.parent/link.split("#")[0]).exists():
-                errors.append(f"{p.name}: {link}")
+                errors.append(f"{p.relative_to(root)}: {link}")
     return errors
 
 
