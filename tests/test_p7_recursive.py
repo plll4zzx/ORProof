@@ -11,7 +11,7 @@ class Recursive(TestCase):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for name in ("Tree","TreeRun","Traversal","BudgetTree"):
+        for name in ("Tree","TreeRun","Traversal","BudgetTree","StackBound"):
             p = self.root/(name+".orp")
             p.write_bytes((ROOT/"examples/p7/construction"/p.name).read_bytes())
 
@@ -41,7 +41,7 @@ class Recursive(TestCase):
                 self.assertNotIn("output",r)
                 self.assertEqual(r["issue"].get("lemma"),goal,r["issue"])
             else:
-                self.assertEqual(r.get("output"),dict(order=[7,3,5,9]),r.get("issue"))
+                self.assertEqual(r.get("output"),dict(order=[7,3,5,9],sufficient=3),r.get("issue"))
 
     def test_missing_subtree(self):
         src = (self.root/"Tree.orp").read_text().replace("concatList(l,r)","l")
@@ -58,6 +58,12 @@ class Recursive(TestCase):
             with self.subTest(after=after):
                 r = self.check(str(i),"Tree",src.replace(before,after,1),action="lemmas")
                 self.assertIn("/line/",str(r.get("issue")),r.get("status"))
+
+    def test_missing_reservation(self):
+        src = (self.root/"StackBound.orp").read_text().replace("higher(l + 1,r)","higher(l,r)")
+        r = self.check("short","StackBound",src,action="lemmas")
+        self.assertNotIn("output",r)
+        self.assertEqual(r["issue"].get("lemma"),"enough",r["issue"])
 
     def test_other_type(self):
         src = """math v1

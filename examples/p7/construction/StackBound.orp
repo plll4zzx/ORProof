@@ -1,0 +1,98 @@
+math v1
+import math Traversal
+def guarded[T](s:Frame[T],cap:Nat) : Frame[T] = chooseWhen(length(pending(advance(s))) <= cap,advance(s),s)
+def limited[T](n:Nat,s:Frame[T],cap:Nat) : Frame[T] = foldNat(n,s,i,acc,guarded(acc,cap))
+theorem within[T](s:Frame[T],cap:Nat) when length(pending(s)) <= cap = length(pending(guarded(s,cap))) <= cap by
+  unfold guarded
+  split
+  branch
+    assumption
+  branch
+    assumption
+theorem bounded[T](n:Nat,s:Frame[T],cap:Nat) when length(pending(s)) <= cap = length(pending(limited(n,s,cap))) <= cap by
+  induct n
+    zero
+      assumption
+    succ j ih
+      change length(pending(guarded(limited(j,s,cap),cap))) <= cap
+      apply within(limited(j,s,cap),cap)
+      exact ih
+def higher(a:Nat,b:Nat) : Nat = chooseWhen(a <= b,b,a)
+def slots[T](t:Tree[T]) : Nat = foldData Tree t
+  empty() = 1
+  node(v,l,r) = higher(l + 1,r)
+theorem enough[T](t:Tree[T]) = 1 <= slots(t) by
+  inductData t Tree
+    empty
+      change 1 <= 1
+      decide
+    node v l r il ir
+      change 1 <= higher(slots(l) + 1,slots(r))
+      unfold higher
+      split
+      branch
+        omega
+      branch
+        omega
+theorem roomFor(a:Nat,b:Nat,n:Nat,cap:Nat) when higher(a + 1,b) + n <= cap = a + (n + 1) <= cap and b + n <= cap by
+  have le : a + 1 <= higher(a + 1,b) by
+    unfold higher
+    split
+    branch
+      omega
+    branch
+      omega
+  have ge : b <= higher(a + 1,b) by
+    unfold higher
+    split
+    branch
+      omega
+    branch
+      omega
+  omega
+theorem allowed[T](s:Frame[T],cap:Nat) when length(pending(advance(s))) <= cap = guarded(s,cap) == advance(s) by
+  unfold guarded
+  simplify premise
+theorem combine[T](a:Nat,b:Nat,s:Frame[T],cap:Nat) = limited(a + b,s,cap) == limited(b,limited(a,s,cap),cap) by
+  induct b
+    zero
+      rfl
+    succ j ih
+      change guarded(limited(a + j,s,cap),cap) == guarded(limited(j,limited(a,s,cap),cap),cap)
+      rewrite ih
+theorem complete[T](t:Tree[T],rest:List[Tree[T]],acc:List[T],cap:Nat) when slots(t) + length(rest) <= cap = limited(ticks(t),Frame(cons(t,rest),acc),cap) == Frame(rest,concatList(acc,preorder(t))) by
+  inductData t Tree generalizing rest,acc
+    empty
+      have room : 1 + length(rest) <= cap by
+        exact premise
+      have fits : length(pending(advance(Frame(cons(empty(),rest),acc)))) <= cap by
+        change length(rest) <= cap
+        omega
+      change guarded(Frame(cons(empty(),rest),acc),cap) == Frame(rest,concatList(acc,nil()))
+      rewrite allowed(Frame(cons(empty(),rest),acc),cap) given fits
+      change Frame(rest,acc) == Frame(rest,concatList(acc,nil()))
+      simp
+    node v l r il ir
+      have bound : higher(slots(l) + 1,slots(r)) + length(rest) <= cap by
+        exact premise
+      have both = roomFor(slots(l),slots(r),length(rest),cap) given bound
+      have minimum = enough(l)
+      have fits : length(pending(advance(Frame(cons(node(v,l,r),rest),acc)))) <= cap by
+        change length(rest) + 1 + 1 <= cap
+        omega
+      change limited(1 + (ticks(l) + ticks(r)),Frame(cons(node(v,l,r),rest),acc),cap) == Frame(rest,concatList(acc,cons(v,concatList(preorder(l),preorder(r)))))
+      rewrite combine(1,ticks(l) + ticks(r),Frame(cons(node(v,l,r),rest),acc),cap)
+      change limited(ticks(l) + ticks(r),guarded(Frame(cons(node(v,l,r),rest),acc),cap),cap) == Frame(rest,concatList(acc,cons(v,concatList(preorder(l),preorder(r)))))
+      rewrite allowed(Frame(cons(node(v,l,r),rest),acc),cap) given fits
+      change limited(ticks(l) + ticks(r),Frame(cons(l,cons(r,rest)),concatList(acc,cons(v,nil()))),cap) == Frame(rest,concatList(acc,cons(v,concatList(preorder(l),preorder(r)))))
+      rewrite combine(ticks(l),ticks(r),Frame(cons(l,cons(r,rest)),concatList(acc,cons(v,nil()))),cap)
+      have leftFits : slots(l) + length(cons(r,rest)) <= cap by
+        change slots(l) + (length(rest) + 1) <= cap
+        omega
+      have rightFits : slots(r) + length(rest) <= cap by
+        omega
+      specialize il(cons(r,rest),concatList(acc,cons(v,nil())),leftFits)
+      rewrite il
+      specialize ir(rest,concatList(concatList(acc,cons(v,nil())),preorder(l)),rightFits)
+      rewrite ir
+      simp
