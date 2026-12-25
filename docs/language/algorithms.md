@@ -463,3 +463,11 @@ def preorder[T] (t:Tree[T]) : List[T] = foldData Tree t
 [显式栈](../../examples/p7/construction/Traversal.orp)把左子树放在栈顶，右子树紧随其后。每次取出一个构造子，空树也占一步。`inductData t Tree generalizing rest,acc` 允许处理右子树时换用处理左子树后的累积值。节点分支先绑定三个字段，再按递归字段顺序绑定两个归纳假设。`stackOrder` 证明处理完一棵树后原有栈尾保持不变，访问记录恰好追加这棵树的先序序列。
 
 [限容遍历](../../examples/p7/construction/StackBound.orp)将空树的栈位需求定为 1。若左右子树各需要 $l$ 和 $r$ 个位置，则父节点的充分容量为 $\max(l+1,r)$。先处理左子树时右子树占用一个位置，处理右子树时左子树已出栈。`complete` 把这两个阶段的归纳结论依次用于同一栈尾。`bounded` 则只要求初态满足容量上限，即使遍历未完成也成立。
+
+### 6.20 量词与变换保证
+
+`forEvery(T,y,P)` 对类型 `T` 的每个值检查命题 `P`。定义域可用类型参数、已声明的无参数对象或单参数类型，如 `List[T]`。新变量 `y` 只在命题中有效，不能遮蔽已有名称。证明时用 `intro` 引入任意候选，用 `specialize` 将已有的全称假设用于具体值。
+
+[原模型](../../examples/p7/construction/Tariff.orp)以自然数表示运量、上界和费用。正运量才收启运费。[编码](../../examples/p7/construction/Charge.orp)用自然数 $y$ 表示是否启运，并要求 $y\le 1$ 和 $y\le x\le Uy$。`forward` 和 `forwardValue` 分别证明编码可行和费用相同。`recover` 对任意编码可行解证明原解可行且费用保持。`transfer` 和 `reflect` 分别从编码最优解恢复原最优解、从原最优解构造编码最优解。调用者须另行给出候选可行性。
+
+[通用保证](../../examples/p7/construction/Guarantees.orp)对任意类型的候选、可行谓词和自然数目标成立。给定有效下界 $L$ 和可行候选 $x$，若 $f(x)=L$，则候选最优。若 $f(x)\le L+e$，则相对任意可行解的加性误差不超过 $e$。若整数 $a\ge1$ 且 $f(x)\le La$，则相对任意可行解满足因子 $a$ 的乘性保证。全程无除法。
