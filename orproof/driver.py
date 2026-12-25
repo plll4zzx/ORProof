@@ -17,7 +17,7 @@ from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
 from .cost import measured, observe
-from . import transfer, family, feedback, modules, diagnosis
+from . import transfer, family, feedback, modules, diagnosis, math_modules, cut_modules
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -47,7 +47,7 @@ def literal(data):
     return expected.literal(REPORT.encode(data,"/stack").decode())
 
 
-def obligations(profile, raw, ir, versions, goals=None):
+def obligations(profile, raw, ir, versions, goals=None, partition=None):
     bridge = (ROOT/"library/p7/ExecutionBridge.lean").read_text(encoding="utf8")
     lines = [bridge,"open ORProof ORProof.Semantics ORProof.StackMachine",
              "set_option maxHeartbeats 20000000","set_option maxRecDepth 20000"]
@@ -66,6 +66,8 @@ def obligations(profile, raw, ir, versions, goals=None):
         host.theorem(name,statement)
         names.append(name)
 
+    if partition:
+        partition.begin(lines,names)
     if ir is not None:
         data("target","Task","readTask "+expected.literal(raw.decode("ascii")))
     for i,d in enumerate(profile.declarations):
@@ -93,6 +95,8 @@ def obligations(profile, raw, ir, versions, goals=None):
             signature = "Int → "*len(d["params"])+kind
             value = (f"fun {args} => " if args else "")+d["rhs"]
             data(f"term{i}",signature,value)
+        if partition:
+            partition.mark(d,lines,names,host)
 
     if ir is None:
         check(profile.declarations,"no mathematical declarations")
@@ -166,6 +170,17 @@ def obligations(profile, raw, ir, versions, goals=None):
     return host.attach("\n".join(lines)+"\n",names)
 
 
+def audit_math(partition,report,code,names):
+    if partition is None:
+        return measured("proof",kernel.audited_module,kernel.ROOT,code,names)
+    reuse = measured("proof",partition.audit,code,names,report["revision"])
+    status,axioms,log = measured("cold_proof",kernel.audited_module,kernel.ROOT,code,names)
+    cut_modules.crosscheck(reuse,status,axioms,code)
+    report["math_work"] = dict(reuse["work"],cold_checked=reuse.get("cold_checked",False),
+                               cold_bytes=len(code.encode()))
+    return status,axioms,log
+
+
 def issue_location(path,spans):
     if path.startswith("/line/"):
         parts = path.split("/")
@@ -186,6 +201,11 @@ def revision(spec,profile,spans,task,instance,program,source,model):
                 syntax=spec,declarations=profile.declarations,solves=profile.solves,
                 typed=typed,locations={k:list(v) for k,v in spans.items()})
     if profile.modules:
+        entry = next(m for m in profile.modules.values() if "source" not in m)
+        entry["uses"] = {k:sorted(profile.uses[line]) for k,(line,_) in spans.items() if line in profile.uses}
+        missing = set(profile.uses)-{line for line,_ in spans.values()}
+        if missing:
+            entry["uses"]["*"] = sorted(set.union(*(profile.uses[line] for line in missing)))
         body.update(modules=profile.modules)
     if profile.blocks:
         body.update(integer=profile.blocks,recovery=profile.mapping)
@@ -297,6 +317,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             keys = set(unit)-{"id"}
             report["changed"] = sorted((keys ^ set(old)) | {
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
+        partition = None
+        if old and profile.modules and profile.declarations:
+            partition = math_modules.Partition(report["declaration_changes"])
         if receipt:
             stage = "replay"
             saved = load(receipt/"report.json")
@@ -309,9 +332,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             stage = "family"
             if profile.declarations:
                 stage = "math"
-                code,names = measured("proof",obligations,profile,None,None,{})
+                code,names = measured("proof",obligations,profile,None,None,{},partition=partition)
                 (out/"Math.lean").write_text(code,encoding="utf8")
-                status,axioms,log = measured("proof",kernel.audited_module,kernel.ROOT,code,names)
+                status,axioms,log = audit_math(partition,report,code,names)
                 (out/"math.log").write_text(log,encoding="utf8")
                 report.update(math_audit=status,math_module=kernel.digest(code),math_axioms=axioms)
                 if status!="accepted":
@@ -321,10 +344,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                                            **feedback.failing_math(code,log,profile.declarations))
             if "issue" not in report:
                 stage = "family"
-                # Even expression-preserving edits to a dependency require a cold proof.
-                prior = None if "modules" in report.get("changed",[]) else old
+                prior = old if modules.compatible(old,unit,report.get("declaration_changes")) else None
                 proof = measured("proof",family.prove,program,task,reviewed,prior,spec,
-                                 solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
+                                 math=modules.bindings(unit),solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
                 if proof["backend"]=="composition":
                     (out/"Family.lean").write_text(proof["target_source"],encoding="utf8")
                     report["correspondence"] = proof["boundary"]
@@ -376,10 +398,10 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 stage = "translation"
                 check(all(not r["actions"] for _,r in versions.values()),"expected deterministic completion")
                 report["instance_goals"] = {}
-                code,names = measured("proof",obligations,profile,raw,ir,versions,report["instance_goals"])
+                code,names = measured("proof",obligations,profile,raw,ir,versions,report["instance_goals"],partition)
                 (out/"Replay.lean").write_text(code,encoding="utf8")
                 stage = "lean"
-                status,axioms,log = measured("proof",kernel.audited_module,kernel.ROOT,code,names)
+                status,axioms,log = audit_math(partition,report,code,names)
                 (out/"lean.log").write_text(log,encoding="utf8")
                 report.update(audit=status,axioms=axioms,module=kernel.digest(code))
                 if status=="accepted":

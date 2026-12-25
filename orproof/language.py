@@ -36,6 +36,7 @@ class Profile(_Parser):
 
     def __init__(self,text):
         self.modules = {}
+        self.uses = {}
         self.size = len(text.encode("utf8"))
         limit("/source","bytes",MODULE.size,self.size)
         super().__init__(text)
@@ -63,6 +64,8 @@ class Profile(_Parser):
             self.dependencies.add(op)
             for arg in actual:
                 require_kind(elaborate(arg,self.scope,f"/line/{line.number}"),("Int","Nat"))
+        else:
+            self.uses.setdefault(line.number,set()).add(op)
         value = substitute(body,dict(zip(params,actual)))
         MODULE.check(value,f"/line/{line.number}")
         return value

@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from core.math import Diagnostic
+from core.math import Diagnostic, identity
 from core.wire import MODULE, limit
 
 
@@ -11,6 +11,47 @@ def location(declaration):
     if "file" in declaration:
         source.update(file=declaration["file"],chain=declaration["chain"])
     return source
+
+
+def declaration_keys(rows):
+    result = {}
+    for row in rows:
+        body = {k:v for k,v in row.items() if k!="line"}
+        if row["use"]:
+            use = row["use"]
+            index = use["index"]
+            if type(index)!=int or not 0<=index<len(result):
+                raise ValueError("invalid lemma reference")
+            body["use"] = dict(name=rows[index]["name"],arguments=use["arguments"])
+        deps = [result[k] for k in row["dependencies"]]
+        result[row["name"]] = identity("math.declaration.v2",[body,deps])
+    return result
+
+
+def bindings(unit):
+    """Bind program paths to the transitive identities of unexpanded symbols."""
+    ids = declaration_keys(unit["declarations"])
+    return {path:{n:ids[n] for n in names}
+            for module in unit.get("modules",{}).values()
+            for path,names in module.get("uses",{}).items()}
+
+
+def compatible(old,unit,changes):
+    if not old:
+        return False
+    def scope(ir):
+        return {file:[edge["file"] for edge in data["imports"]]
+                for file,data in ir.get("modules",{}).items()}
+    if scope(old)!=scope(unit):
+        return False
+    # Earlier IRs lack program provenance. Retain the conservative cold path
+    # for file-only revisions without a corresponding declaration delta.
+    if old.get("modules")!=unit.get("modules"):
+        if not any("uses" in m for m in old.get("modules",{}).values()):
+            return False
+        if old["source"]==unit["source"] and all(d["change"]=="unchanged" for d in changes):
+            return False
+    return True
 
 
 def resolve(profile, entry, *, declarations_only=False):
@@ -88,7 +129,7 @@ def resolve(profile, entry, *, declarations_only=False):
             hidden = set(d["dependencies"])-visible
             if hidden:
                 raise Diagnostic("E_IMPORT",f"/line/{line.number}/1","explicit dependency",sorted(hidden))
-            d.update(file=name,chain=chain)
+            d.update(file=name,chain=chain,tokens=list(line.tokens),imports=[e["file"] for e in edges])
             definitions[symbol] = location(d)
             visible.add(symbol)
         exports[name] = visible

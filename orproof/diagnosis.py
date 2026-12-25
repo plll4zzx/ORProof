@@ -149,6 +149,7 @@ def explain(comp,code,log,axioms,accepted):
         if section:
             i = int(section[1])
             item["section"] = i
+            item["math"] = sorted({n for refs in comp.references[i].values() for n in refs})
             item["contracts"] = sorted({i}|{j for k,j in comp.gen.edges if k==i})
         if match:
             index = int(match[1])

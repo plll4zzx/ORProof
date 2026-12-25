@@ -3,7 +3,7 @@ import re
 from core.agent_worker import _case
 from core.math import Diagnostic, identity
 from frontends.program import _location
-from .modules import location
+from .modules import location, declaration_keys
 from . import diagnosis
 
 
@@ -42,14 +42,7 @@ def failing_math(code,log,declarations):
 def declaration_changes(old,new):
     # Ignore line movements. Include the dependency closure, even when two
     # functions happen to expand to the same expression at one call site.
-    def keys(rows):
-        result = {}
-        for row in rows:
-            deps = [result[k] for k in row.get("dependencies",[])]
-            result[row["name"]] = identity("declaration",[
-                {k:v for k,v in row.items() if k!="line"},deps])
-        return result
-    before,after = keys(old),keys(new)
+    before,after = declaration_keys(old),declaration_keys(new)
     return [dict(name=k,before=before.get(k),after=after.get(k),
                  change="added" if k not in before else "removed" if k not in after else
                  "unchanged" if before[k]==after[k] else "changed")
@@ -61,10 +54,12 @@ def collect(report,spans,proof):
     rows = []
     graph = {}
     declarations = report.get("declarations",[])
+    ids = declaration_keys(declarations)
+    math_work = report.get("math_work",{})
     for i,d in enumerate(declarations):
         label = "math."+d["name"]
         deps = ["math."+n for n in d["dependencies"]]
-        key = identity("math.goal",[d,[graph[n]["key"] for n in deps]])
+        key = ids[d["name"]]
         ok = report.get("math_audit")=="accepted" or report.get("audit")=="accepted"
         name = "lemma"+str(i)
         diagnostics = report.get("math_errors",{})
@@ -72,12 +67,12 @@ def collect(report,spans,proof):
                 report.get("math_axioms",report.get("axioms",{})),ok)
         if d["kind"]!="lemma":
             status = "checked_definition" if ok else "definition"
-        graph[label] = dict(key=key,depends=deps,status=status,blocked_by=blocked,source=location(d))
+        graph[label] = dict(key=key,reused=d["name"] in math_work.get("hits",[]),depends=deps,status=status,blocked_by=blocked,source=location(d))
         if d["kind"]=="lemma":
             rows.append(dict(kind="lemma",name=d["name"],goal=d["rhs"],parameters=d["params"],
                              premises=[d["premise"]] if d["premise"] else [],binders=d["binders"],
                              dependencies=d["dependencies"],errors=diagnostics.get(name,[]),
-                             reused=False,**graph[label]))
+                             **graph[label]))
     for name,statement in report.get("instance_goals",{}).items():
         rows.append(dict(kind=name,goal=statement,premises=[],source=_location("",spans),
                          reused=False,status="proved" if report.get("audit")=="accepted" else "open",
@@ -102,10 +97,11 @@ def collect(report,spans,proof):
             for part in g["branches"]:
                 route = [dict(path=k,source=_location(k,spans)) for k in part.get("route",[])]
                 branches.append(dict(part,steps=route,source=_location(part.get("path",g["path"]),spans)))
-            graph[name] = dict(key=g["key"],depends=g["depends"],blocked_by=g["blocked_by"],
+            deps = g["depends"]+["math."+n for n in g.get("math",[])]
+            graph[name] = dict(key=g["key"],depends=deps,blocked_by=g["blocked_by"],
                                section=g.get("section"),contracts=g.get("contracts",[]),
                                status=g["status"],source=row["source"])
-            row.update(depends=g["depends"],blocked_by=g["blocked_by"],branches=branches,
+            row.update(depends=deps,blocked_by=g["blocked_by"],branches=branches,
                        owner=_location(g["owner"],spans),errors=g["errors"],reused=name in work.get("hits",[]),
                        sites=[dict(path=k,source=_location(k,spans)) for k in g["route"]])
     if proof.get("backend")=="paths":
@@ -120,7 +116,7 @@ def collect(report,spans,proof):
                 direct=[k for k,v in graph.items() if v["status"]=="direct_failure"],
                 blocked=[k for k,v in graph.items() if v["status"]=="blocked"],
                 unknown=[k for k,v in graph.items() if v["status"]=="unknown"],
-                bindings=proof.get("bindings"),declaration_changes=report.get("declaration_changes",[]),
+                math_work=math_work,bindings=proof.get("bindings"),declaration_changes=report.get("declaration_changes",[]),
                 rerun=dict(action=report["action"],previous_revision=report.get("revision")),
                 diagnostics=report.get("proof_diagnostic"),revision=report.get("revision"),status=report["status"],
                 stage=issue and issue["stage"],issue=issue,goals=rows,backend=proof.get("backend"),

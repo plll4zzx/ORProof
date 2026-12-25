@@ -50,7 +50,8 @@ class Generator(fc.Generator):
 # Reuse the generator's partition interface. All additional declarations are
 # attached before Expectations seals the complete module and its audit list.
 class Composition:
-    def __init__(self,program,task,solves,revision,spec):
+    def __init__(self,program,task,solves,revision,spec,math=None):
+        self.math = math or {}
         self.spec = spec
         self.gen = Generator(program,task)
         self.gen.edges = {}
@@ -194,8 +195,8 @@ class Composition:
   exact ⟨d,xs,ok,eq,fun y k h => bound y k ((eq y k).mp h)⟩""")
 
 
-def prove(program,task,solves,revision,instance,standard,spec,previous=None):
-    composition = Composition(program,task,solves,revision,spec)
+def prove(program,task,solves,revision,instance,standard,spec,previous=None,math=None):
+    composition = Composition(program,task,solves,revision,spec,math)
     trials,records = [],[]
     observation_error = None
     if instance is not None:

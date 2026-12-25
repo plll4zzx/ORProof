@@ -6,12 +6,31 @@ from core.math import Diagnostic, identity
 from core.program import lower
 from formal import kernel
 from formal.family_parts import Session
+from .modules import bindings
 
 OPTIONS = """open ORProof.FamilyCost ORProof.ScalarExecution
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 16000
 set_option linter.unusedVariables false
 """
+
+
+def math_dependencies(comp,site,reach):
+    """Include the traversed body and the contracts read at its boundaries."""
+    paths = {"*"}
+    stack = [comp.gen.traces[site.index]]
+    while stack:
+        block,children = stack.pop()
+        paths.add(block.path)
+        stack.extend(children)
+    for j in reach:
+        target = comp.sites[j]
+        path = comp.path(target)
+        paths.add(path)
+        if target.pc<0:
+            paths.update(k for k in comp.math if k.startswith(
+                (path+"/requires/",path+"/ensures/",path+"/decreases")))
+    return {k:comp.math[k] for k in sorted(paths & comp.math.keys())}
 
 
 def capture(comp):
@@ -24,7 +43,7 @@ def capture(comp):
     defaults = dict(body="Code.stuck",before="True",after="fun _ => True",budget="0")
     if [v.split()[1] for v in definitions]!=[*defaults,"specification"]:
         raise ValueError("unexpected family definitions")
-    comp.slices,comp.keys = {},{}
+    comp.slices,comp.keys,comp.references = {},{},{}
     for c in comp.sites:
         i = c.index
         reach = {i}|{j for k,j in comp.gen.edges if k==i}
@@ -51,7 +70,8 @@ def capture(comp):
                 pieces.append(chunk)
         pieces.append("end "+ns+"\n")
         text = "".join(pieces)
-        key = identity("cut.section.v1",[kernel.digest(comp.header),text])
+        refs = comp.references[i] = math_dependencies(comp,c,reach)
+        key = identity("cut.section.v2",[kernel.digest(comp.header),text,refs])
         for name in local:
             comp.keys[name] = identity("cut.goal.v1",[key,name])
         comp.slices[i] = (key,ns,text,local)
@@ -79,7 +99,7 @@ def incremental(comp,old,task,code,names,version):
     if program.id!=typed["program"]:
         raise ValueError("previous program mismatch")
     try:
-        parent = type(comp)(program,task,old["solves"],None,old["syntax"])
+        parent = type(comp)(program,task,old["solves"],None,old["syntax"],bindings(old))
         parent.gen.generate(parts=parent)
     except Diagnostic:
         return {}
@@ -91,7 +111,6 @@ def incremental(comp,old,task,code,names,version):
     if not code.startswith(parent.header):
         raise ValueError("incompatible module header")
     root = code[len(parent.header):]
-    parts = Parts()
     seed = parent.header
     declared,hits = [],[]
     for i in common:
@@ -105,12 +124,18 @@ def incremental(comp,old,task,code,names,version):
                 raise ValueError("missing cut declaration")
             root = root.replace(chunk,chunk.split(" := by\n",1)[0]+" := "+qualified+"\n")
     seed += "".join(f"run_cmd ORProof.audit `{n}\n" for n in declared)
+    return compare("composition.v1",task.id,version,code,seed,declared,
+                   OPTIONS+root,names,names,hits,work)
+
+
+def compare(binding,subject,version,code,seed,declared,root,remaining,names,hits,work):
+    parts = Parts()
     key = parts.add("shared",seed,declared)
-    root = "import Part"+key+"\n"+OPTIONS+root
+    root = "import Part"+key+"\n"+root
     with TemporaryDirectory() as directory:
-        session = Session(Path(directory),"composition.v1")
+        session = Session(Path(directory),binding)
         try:
-            session.audit(parts,seed,declared,task.id,version)
+            session.audit(parts,seed,declared,subject,version)
         except Diagnostic as exc:
             # A matching section may itself still contain an open proof.
             # No artifact from a rejected batch is imported.
@@ -118,16 +143,16 @@ def incremental(comp,old,task,code,names,version):
                 raise
             work.update(parent_status=exc.actual,parent_bytes=len(seed.encode()))
             return dict(work=work)
-        parts.add("root",root,names)
+        parts.add("root",root,remaining)
         try:
-            status,combined = session.audit(parts,code,declared+names,task.id,version)
+            status,combined = session.audit(parts,code,declared+remaining,subject,version)
             audit = {n:combined[n] for n in names}
         except Diagnostic as exc:
             if exc.code!="E_PROOF":
                 raise
             status,audit = exc.actual,None
         if session.reused!=[key]:
-            raise ValueError("shared cut module missing")
+            raise ValueError("shared proof module missing")
     work.update(hits=hits,shared=key,root=kernel.digest(root),
                 submitted_bytes=len(root.encode()),parent_bytes=len(seed.encode()))
     return dict(work=work,comparison=(status,audit))
@@ -139,6 +164,6 @@ def crosscheck(reuse,status,axioms,code):
         return
     outcome,audit = compared
     if outcome!=status or (status=="accepted" and axioms!=audit):
-        raise ValueError("incremental and cold composition audits disagree")
+        raise ValueError("incremental and cold proof audits disagree")
     reuse.update(cold_checked=True,cold_work=dict(submitted_bytes=len(code.encode())))
     reuse["work"]["outcome"] = outcome

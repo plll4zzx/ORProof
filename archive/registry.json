@@ -606,6 +606,11 @@
       "kind": "baseline",
       "pin": "5f6d49b8577d222a4249bf66ad7bdf34eee8109c1b2629e9a4a48801fb6b1fa7"
     },
+    "tests/p7/p7-actions.lock.json": {
+      "digest": "51ba47cd35acca196bbb405682bd805bb4b00d972e2be237fc903efd974b1621",
+      "kind": "baseline",
+      "pin": "4375106a5e9215e228730a77f8c35a9a577856e8267049179963a1f96d7c7908"
+    },
     "tests/p7/p7-gap.lock.json": {
       "digest": "835dec0e63c57be6bdacaafcfbe5302f82229b82a93d171cf9ea78030413ee98",
       "kind": "baseline",

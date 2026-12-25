@@ -1,7 +1,7 @@
 """Select existing universal proof backends from the typed program and contract."""
 import re
 from .cost import measured
-from . import composition
+from . import composition, modules
 from core.math import Diagnostic, Vector, identity
 from core.program import lower
 from formal import kernel, loops, vector, vector_fold
@@ -65,7 +65,7 @@ def traversal(program,task):
                 stack_walk="proved" if accepted else "open",quantifier="all_valid_inputs"))
 
 
-def prove(program,task,reviewed,previous,spec,*,solves=None,revision=None,instance=None,standard=None):
+def prove(program,task,reviewed,previous,spec,*,math=None,solves=None,revision=None,instance=None,standard=None):
     vector_output = any(isinstance(d.kind,Vector) for d in task.contract.problem.decisions)
     if solves and (reviewed or vector_output):
         raise ValueError("interval contracts require the scalar composition backend")
@@ -77,11 +77,13 @@ def prove(program,task,reviewed,previous,spec,*,solves=None,revision=None,instan
     if solves or not any(b.op=="while" for b in program.procedures[0].blocks) or any(sum(b.op=="while" for b in proc.blocks)>int(proc.result is None) or
                      any(b.op=="call" and b.args[3] for b in proc.blocks)
                      for proc in program.procedures):
-        return composition.prove(program,task,solves,revision,instance,standard,spec,previous)
+        return composition.prove(program,task,solves,revision,instance,standard,spec,previous,math)
     try:
         Paths(program,task).generate()
     except Diagnostic as exc:
         if exc.code!="E_ENCODING":
             raise
         return dict(loops.verify(program,task),backend="loop")
+    if previous and modules.bindings(previous)!=(math or {}):
+        previous = None
     return dict(path_proof(program,task,previous),bindings=_bindings(program,spec,task))
