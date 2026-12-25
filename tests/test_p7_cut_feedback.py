@@ -110,6 +110,28 @@ lemma other(n) = n < n
         self.assertEqual(f["proof_graph"]["math.separate"]["status"],"locally_audited")
         self.assertEqual(f["proof_graph"]["math.dependent"]["blocked_by"],["math.bad"])
 
+    def test_alternative_return_and_impossible_fallback(self):
+        start = """program v1
+algorithm Thresholds() implements host
+  state extra = 0
+  choose extra in range(2) where true prefer extra
+"""
+        end = "".join(f"  if capacity < {2*i+2}\n    return x = {i}\n" for i in range(7))+"  return x = 7\n"
+        bad,f = self.check(start+"  if extra == 1\n    return x = 0\n"+end,"action")
+        self.assertEqual(bad["issue"]["source"]["line"],6)
+        self.assertEqual(f["classification"],"counterexample")
+        self.assertEqual(f["witnesses"][0]["actions"],[1])
+        self.assertTrue(bad["issue"]["branches"])
+        for branch in bad["issue"]["branches"]:
+            self.assertEqual(branch["actions"],[dict(path="/body/1",arm=1)])
+            self.assertEqual(branch["phase"],"return_postcondition")
+        good,info = self.check(start+end,"both")
+        self.assertEqual(good["status"],"family_checked",good.get("issue"))
+        self.assertEqual(info["pending"],[])
+        self.assertEqual(diagnosis.selection(["right","right"],2,True),2)
+        self.assertIsNone(diagnosis.selection(["left","left","right","right"],2,True))
+        self.assertIsNone(diagnosis.selection(["unexpected"],2,True))
+
     def test_disagreeing_audits(self):
         for verdict,axioms in [("open",{}),("accepted",{"cut0":["propext"]})]:
             with self.assertRaisesRegex(ValueError,"disagree"):

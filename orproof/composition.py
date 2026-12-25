@@ -146,6 +146,7 @@ class Composition:
     | (apply And.intro)
     | (exact True.intro)
     | omega
+    | (simp_all only [not_true_eq_false] <;> done)
     | (apply Int.mul_le_mul_of_nonneg_left <;> omega)
     | (apply Int.mul_le_mul_of_nonpos_left <;> omega)""",
                 self.path(c),[self.gen.pre(c,self.gen.state(c)).text])

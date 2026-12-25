@@ -304,5 +304,23 @@
         "f0bb67917c7ccbafca404a43d23f060db23c5c424bd5bf5ec35b175cf9c1aba2"
       ]
     }
+  },
+  "cuts": {
+    "before": "5f6d49b8577d222a4249bf66ad7bdf34eee8109c1b2629e9a4a48801fb6b1fa7",
+    "after": "4375106a5e9215e228730a77f8c35a9a577856e8267049179963a1f96d7c7908",
+    "delta": {
+      "archive/registry.json": [
+        "747afdbb1aacb7ee77d088c50d356f718b016855735f69a5039380262dc3cc02",
+        "55db34d5efa0338c3325c7f779d886c675200ef8c16180e42cb5e5cd1bb9ed2f"
+      ],
+      "orproof/composition.py": [
+        "c3ec3d5b57425fa236b6aee03a5860d54947f541974c9af1388ba10b814d86bc",
+        "537e0ac055f5fcece9a8be0d97f1a88cb7f13965726cb6c9754db6c7e046da57"
+      ],
+      "orproof/diagnosis.py": [
+        "77137db5ba00dc62a5580cecc65cd1e239cb33b2d554509d6862338fa54f3c69",
+        "770755d615f8b8ff0881aa9581e04e5d970902003c167ca899526c3c6f5ee629"
+      ]
+    }
   }
 }

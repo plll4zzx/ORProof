@@ -37,15 +37,37 @@ def cases(messages):
                            lean_line=error["line"],lean_column=error["column"])
 
 
+def selection(tags,count,fallback):
+    """Decode the nested test/both tree built by formal.family_cost.alternatives."""
+    for i in range(count):
+        if not tags or tags[0] not in ("left","right"):
+            return None
+        if tags.pop(0)=="right":
+            continue
+        if i==count-1:
+            return i
+        # An enabled arm is used alone or paired with the remaining arms.
+        if not tags or tags[0] not in ("left","right"):
+            return None
+        if tags.pop(0)=="right":
+            return i
+        if not tags or tags[0] not in ("left","right"):
+            return None
+        if tags.pop(0)=="left":
+            return i
+        fallback = False
+    return count if fallback else None
+
+
 def locate(gen,index,label):
     """Follow the conjunction tags of FamilyCost.wp. Stop at ambiguous splits."""
     tags = label.split(".")
     site = list(gen.cuts.values())[index]
     if not tags or tags.pop(0)!="right":
         return {}
-    route = []
+    route,actions = [],[]
     def point(block,phase):
-        return dict(path=block.path,phase=phase,route=route.copy())
+        return dict(path=block.path,phase=phase,route=route.copy(),actions=actions.copy())
     if site.pc>=0:
         loop = site.proc.blocks[site.pc]
         route.append(loop.path)
@@ -60,7 +82,13 @@ def locate(gen,index,label):
         if b.op=="return":
             return point(b,"return_postcondition")
         if b.op=="choose":
-            return point(b,"choice")
+            count = b.args[1].value
+            chosen = selection(tags,count,b.args[4])
+            if chosen is None or chosen>=len(children):
+                return point(b,"choice")
+            actions.append(dict(path=b.path,arm=chosen if chosen<count else "fallback"))
+            node = children[chosen]
+            continue
         if b.op in ("if","assert"):
             if not tags or tags[0] not in ("left","right"):
                 return point(b,"branch")
