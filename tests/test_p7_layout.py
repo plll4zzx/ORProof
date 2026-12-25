@@ -51,6 +51,7 @@ class Layout(unittest.TestCase):
             allowed = {
                 "recursive": {"construction","modules","driver"},
                 "fold-agreement": {"construction","feedback","driver"},
+                "portable-execution": {"driver","integer"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},
                 "object-branches": {"construction"},

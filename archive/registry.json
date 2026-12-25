@@ -1284,6 +1284,11 @@
       "digest": "dc5ed04bf49837989930c29cc311ea5184c013fc311134ef4e5a1001c9e3c80e",
       "kind": "baseline",
       "pin": "5da2de6563acea0159dc074ae02b3e252a6418866fc473b7ec130504e46c5666"
+    },
+    "tests/p7/p7-portable-execution.lock.json": {
+      "digest": "ecf28a40fd0b4365d4944551575f54b8150c932cdf42b66b04b31f5bf3418635",
+      "kind": "baseline",
+      "pin": "ab17edc84f8d797ef8241ea69e97398cfa2bd4d73ec1492bd6bdbb1fd3af0e8d"
     }
   }
 }

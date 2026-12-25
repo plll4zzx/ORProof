@@ -490,7 +490,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 check(all(not r["actions"] for _,r in versions.values()),"expected deterministic completion")
                 report["instance_goals"] = {}
                 code,names = measured("proof",obligations,profile,raw,ir,versions,report["instance_goals"],partition)
-                (out/"Replay.lean").write_text(code,encoding="utf8")
+                (out/"Replay.lean").write_bytes(code.encode("utf8"))
                 stage = "lean"
                 status,axioms,log = audit_math(partition,report,code,names)
                 (out/"lean.log").write_text(log,encoding="utf8")

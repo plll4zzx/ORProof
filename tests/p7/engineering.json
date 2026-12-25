@@ -708,5 +708,23 @@
         "383a37b851e2d0212107015147392134845398539de8731c4401a487bf9a7dc1"
       ]
     }
+  },
+  "portable-execution": {
+    "before": "ab17edc84f8d797ef8241ea69e97398cfa2bd4d73ec1492bd6bdbb1fd3af0e8d",
+    "after": "69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2",
+    "delta": {
+      "archive/registry.json": [
+        "736a1cb6a133f48981a1c64a3276e21e91b099de683ac03fb2f591707f771743",
+        "5212355fc95ee7a0111b2960bb3163b68b294aa16bcb330cecc901c365f241c6"
+      ],
+      "orproof/driver.py": [
+        "000d22fc30c58db865ec51f715ff9870b2cc1073c6890ace5549654c24962eef",
+        "ac873f141fafdaca05fe1433f3ea3cb1bc6bf88059050540553eddbb1b9314fe"
+      ],
+      "orproof/integer.py": [
+        "fc5aa0645af88b4b205a4d884a4165d1949f9295770f7870393c8b5d78db21a0",
+        "eab9aff5940d412bb701d13b4e7197e11f6fc7220bb6915163ee720d96d5f96b"
+      ]
+    }
   }
 }

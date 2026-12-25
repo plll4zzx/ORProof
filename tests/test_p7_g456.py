@@ -55,7 +55,7 @@ class Composition(unittest.TestCase):
         self.assertEqual(len(r["declarations"]),3)
         self.assertEqual(r["declarations"][2]["dependencies"],["grows","space"])
         ir = load(self.work/"diamond/ir.json")
-        self.assertEqual(ir["modules"]["Pairs.orp"]["source"],(self.work/"Pairs.orp").read_text())
+        self.assertEqual(ir["modules"]["Pairs.orp"]["source"].encode("utf8"),(self.work/"Pairs.orp").read_bytes())
         self.assertEqual(len(ir["modules"]["batches.orp"]["imports"]),2)
 
     def test_missing_cycle_clash_and_scope(self):

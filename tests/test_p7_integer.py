@@ -104,7 +104,7 @@ class IntegerBlocks(unittest.TestCase):
                     self.assertNotIn("audit",r["children"][0])
 
     def test_external_adapter_and_budget(self):
-        exe = self.out/"adapter"
+        exe = self.out/"adapter.py"
         exe.write_text("""#!/usr/bin/env python3
 import json,sys,time
 req = json.load(sys.stdin)

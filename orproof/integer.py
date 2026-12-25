@@ -223,7 +223,13 @@ def concrete(block,values):
 
 
 def exchange(request,solver):
-    command = [str(solver.resolve())] if solver else [sys.executable,"-B","-m","orproof.solver"]
+    if solver:
+        path = solver.resolve()
+        command = [str(path)]
+        if sys.platform=="win32" and path.suffix.lower()==".py":
+            command = [sys.executable,"-I","-B",str(path)]
+    else:
+        command = [sys.executable,"-B","-m","orproof.solver"]
     p = subprocess.run(command,input=json.dumps(request),text=True,capture_output=True,
                        timeout=request["timeout_ms"]/1000,check=True)
     return loads(p.stdout)
