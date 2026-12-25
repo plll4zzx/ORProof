@@ -1,5 +1,4 @@
 """Compose typed procedure and loop contracts with the existing Lean family semantics."""
-import re
 from types import SimpleNamespace
 from pathlib import Path
 
@@ -9,6 +8,7 @@ from core.math import Diagnostic, identity
 from core.wire import REPORT
 from frontends.family_cost import observe
 from .language import render
+from . import cut_modules, diagnosis
 
 
 class Generator(fc.Generator):
@@ -35,7 +35,16 @@ class Generator(fc.Generator):
             key = (block.args[1],-1) if block.op=="call" else (self.site.proc.name,pc)
             edge = self.site.index,self.cuts[key].index
             self.edges.setdefault(edge,set()).add(block.path)
-        return super().walk(pc,*args,**kwargs)
+        node = (block,[])
+        if self.stack:
+            self.stack[-1][1].append(node)
+        else:
+            self.traces[self.site.index] = node
+        self.stack.append(node)
+        try:
+            return super().walk(pc,*args,**kwargs)
+        finally:
+            self.stack.pop()
 
 
 # Reuse the generator's partition interface. All additional declarations are
@@ -45,6 +54,7 @@ class Composition:
         self.spec = spec
         self.gen = Generator(program,task)
         self.gen.edges = {}
+        self.gen.traces,self.gen.stack = {},[]
         self.sites = list(self.gen.cuts.values())
         self.procs = list(program.procedures)
         self.solves = solves
@@ -96,6 +106,7 @@ class Composition:
         tail = chunks[index+1:]
         del chunks[index:]
         self.contracts()
+        cut_modules.capture(self)
         chunks.extend(tail)
         if self.solves:
             helper = self.gen.cuts[self.procs[-1].name,-1]
@@ -182,17 +193,7 @@ class Composition:
   exact ⟨d,xs,ok,eq,fun y k h => bound y k ((eq y k).mp h)⟩""")
 
 
-def failure(code,log,goals):
-    lines = code.splitlines()
-    for number in re.findall(r"Replay.lean:(\d+):\d+: error:",log):
-        declaration = next((s for s in reversed(lines[:int(number)])
-                            if s.startswith(("theorem ","def "))),"")
-        if declaration and declaration.split()[1] in goals:
-            return goals[declaration.split()[1]]
-    return None
-
-
-def prove(program,task,solves,revision,instance,standard,spec):
+def prove(program,task,solves,revision,instance,standard,spec,previous=None):
     composition = Composition(program,task,solves,revision,spec)
     trials,records = [],[]
     observation_error = None
@@ -213,17 +214,26 @@ def prove(program,task,solves,revision,instance,standard,spec):
             error.sites = [composition.path(c) if c.pc>=0 else composition.path(c)+"/decreases"
                            for c in composition.sites if c.rank is not None]
         raise
-    kernel.build(kernel.ROOT)
+    version = kernel.build(kernel.ROOT)
     kernel.lake(kernel.ROOT,"build","ORProof.FamilyCost","ORProof.StackPaths","ORProof.Expected",
                 "ORProof.Semantics").check_returncode()
+    reuse = cut_modules.incremental(composition,previous,task,code,names,version) if previous else {}
     status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+    cut_modules.crosscheck(reuse,status,axioms,code)
     accepted = status=="accepted"
     if accepted and observation_error:
         raise observation_error
     verdict = "proved" if accepted else "open"
+    composition.statements = {}
+    for chunk in composition.checks.body:
+        if chunk.startswith("theorem host_"):
+            name = chunk.split()[1][5:]
+            composition.statements[name] = chunk.split(" : ",1)[1].split(" := "+name+"\n",1)[0]
+    goals = diagnosis.explain(composition,code,log,axioms,accepted)
+    direct = next((g for g in goals if g["status"]=="direct_failure"),None)
     return dict(backend="composition",status=status,program_theorem=verdict,step_bounds=bounds,
-                target_source=code,goals=list(composition.goals.values()),axioms=axioms,
-                failure=failure(code,log,composition.goals),log="" if accepted else log,
+                bindings=diagnosis.bindings(composition),target_source=code,goals=goals,axioms=axioms,**reuse,
+                failure=direct,log="" if accepted else log,
                 observations=records,boundary=dict(quantifier="all_valid_inputs",
                 source_elaboration="trusted_python",structured_source=verdict,typed_blocks=verdict,segment_translation=verdict,
                 reference_execution=verdict,runtime_refinement="open",

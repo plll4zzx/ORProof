@@ -4,6 +4,7 @@ from core.agent_worker import _case
 from core.math import Diagnostic, identity
 from frontends.program import _location
 from .modules import location
+from . import diagnosis
 
 
 def witnesses(program,task,raw,spans,fuel,limit):
@@ -58,14 +59,25 @@ def declaration_changes(old,new):
 def collect(report,spans,proof):
     issue = report.get("issue")
     rows = []
-    for d in report.get("declarations",[]):
-        if d["kind"]!="lemma":
-            continue
+    graph = {}
+    declarations = report.get("declarations",[])
+    for i,d in enumerate(declarations):
+        label = "math."+d["name"]
+        deps = ["math."+n for n in d["dependencies"]]
+        key = identity("math.goal",[d,[graph[n]["key"] for n in deps]])
         ok = report.get("math_audit")=="accepted" or report.get("audit")=="accepted"
-        rows.append(dict(kind="lemma",name=d["name"],goal=d["rhs"],parameters=d["params"],
-                         premises=[d["premise"]] if d["premise"] else [],binders=d["binders"],
-                         dependencies=d["dependencies"],source=location(d),
-                         status="proved" if ok else "open",reused=False,key=identity("math.goal",d)))
+        name = "lemma"+str(i)
+        diagnostics = report.get("math_errors",{})
+        status,blocked = diagnosis.state(name,deps,graph,diagnostics,
+                report.get("math_axioms",report.get("axioms",{})),ok)
+        if d["kind"]!="lemma":
+            status = "checked_definition" if ok else "definition"
+        graph[label] = dict(key=key,depends=deps,status=status,blocked_by=blocked,source=location(d))
+        if d["kind"]=="lemma":
+            rows.append(dict(kind="lemma",name=d["name"],goal=d["rhs"],parameters=d["params"],
+                             premises=[d["premise"]] if d["premise"] else [],binders=d["binders"],
+                             dependencies=d["dependencies"],errors=diagnostics.get(name,[]),
+                             reused=False,**graph[label]))
     for name,statement in report.get("instance_goals",{}).items():
         rows.append(dict(kind=name,goal=statement,premises=[],source=_location("",spans),
                          reused=False,status="proved" if report.get("audit")=="accepted" else "open",
@@ -77,8 +89,37 @@ def collect(report,spans,proof):
                          path=g["path"],source=_location(g["path"],spans),route=g.get("route",[]),
                          status=g.get("status",proof.get("program_theorem","open")),
                          reused=g.get("label") in work.get("hits",[])))
-    todo = [row["key"] for row in rows if row["status"]!="proved"]
+        if proof.get("backend")=="paths":
+            row = rows[-1]
+            label = g["label"]
+            state = "direct_failure" if g["status"]=="open" else (
+                "missing_input" if g["status"]=="blocked" else g["status"])
+            graph[label] = dict(key=g["key"],depends=[],blocked_by=[],status=state,source=row["source"])
+        if proof.get("backend")=="composition":
+            row = rows[-1]
+            name = g["kind"]
+            branches = []
+            for part in g["branches"]:
+                route = [dict(path=k,source=_location(k,spans)) for k in part.get("route",[])]
+                branches.append(dict(part,steps=route,source=_location(part.get("path",g["path"]),spans)))
+            graph[name] = dict(key=g["key"],depends=g["depends"],blocked_by=g["blocked_by"],
+                               section=g.get("section"),contracts=g.get("contracts",[]),
+                               status=g["status"],source=row["source"])
+            row.update(depends=g["depends"],blocked_by=g["blocked_by"],branches=branches,
+                       owner=_location(g["owner"],spans),errors=g["errors"],reused=name in work.get("hits",[]),
+                       sites=[dict(path=k,source=_location(k,spans)) for k in g["route"]])
+    if proof.get("backend")=="paths":
+        root = proof["all_paths"]
+        deps = root["dependencies"]
+        blocked = [k for k in deps if graph[k]["status"]!="proved"]
+        graph["checkedPaths"] = dict(key=root["key"],depends=deps,blocked_by=blocked,
+                                     status="blocked" if blocked else root["status"],source=_location("",spans))
+    todo = [row["key"] for row in rows if row["status"] not in ("proved","locally_audited")]
     return dict(schema="orproof.feedback.v1",action=report["action"],pending=todo,
+                proof_graph=graph,classification=diagnosis.classify(issue,proof),
+                direct=[k for k,v in graph.items() if v["status"]=="direct_failure"],
+                blocked=[k for k,v in graph.items() if v["status"]=="blocked"],
+                unknown=[k for k,v in graph.items() if v["status"]=="unknown"],
                 bindings=proof.get("bindings"),declaration_changes=report.get("declaration_changes",[]),
                 rerun=dict(action=report["action"],previous_revision=report.get("revision")),
                 diagnostics=report.get("proof_diagnostic"),revision=report.get("revision"),status=report["status"],

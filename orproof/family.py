@@ -77,7 +77,7 @@ def prove(program,task,reviewed,previous,spec,*,solves=None,revision=None,instan
     if solves or not any(b.op=="while" for b in program.procedures[0].blocks) or any(sum(b.op=="while" for b in proc.blocks)>int(proc.result is None) or
                      any(b.op=="call" and b.args[3] for b in proc.blocks)
                      for proc in program.procedures):
-        return composition.prove(program,task,solves,revision,instance,standard,spec)
+        return composition.prove(program,task,solves,revision,instance,standard,spec,previous)
     try:
         Paths(program,task).generate()
     except Diagnostic as exc:

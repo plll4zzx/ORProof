@@ -17,7 +17,7 @@ from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
 from .cost import measured, observe
-from . import transfer, family, feedback, modules
+from . import transfer, family, feedback, modules, diagnosis
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -315,6 +315,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 (out/"math.log").write_text(log,encoding="utf8")
                 report.update(math_audit=status,math_module=kernel.digest(code),math_axioms=axioms)
                 if status!="accepted":
+                    report["math_errors"] = diagnosis.errors(code,log)
                     report["proof_diagnostic"] = log[:2400]
                     report["issue"] = dict(stage=stage,reason=status,
                                            **feedback.failing_math(code,log,profile.declarations))
@@ -341,6 +342,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                         failed = proof["failure"]
                         report["issue"].update(obligation=failed["kind"],source=issue_location(failed["path"],spans),
                                                premises=failed["context"],route=failed["route"])
+                        if failed.get("branches"):
+                            report["issue"]["branches"] = [dict(b,source=issue_location(
+                                b.get("path",failed["path"]),spans)) for b in failed["branches"]]
                     proof["witnesses"] = measured("diagnosis",feedback.witnesses,program,task,load(data[0]) if data else None,
                                                              spans,fuel,limit)
                 save(out/"family.json",proof)
@@ -385,6 +389,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                         report.update(status="instance_checked",point=versions["before"][1]["output"]["point"],
                                       objective=versions["before"][1]["exit"]["objective"])
                 else:
+                    report["math_errors"] = diagnosis.errors(code,log)
                     report["proof_diagnostic"] = log[:2400]
                     report["issue"] = dict(stage=stage,reason=status)
                     for row in re.findall(r"Replay.lean:(\d+):",log):
@@ -437,6 +442,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             category = "solver_or_certificate"
         issue.setdefault("classification",category)
     if "issue" in report:
+        report["issue"]["classification"] = diagnosis.classify(report["issue"],proof or {})
         report.update(status="open",family="open")
         if stage=="replay":
             report.pop("correspondence",None)
