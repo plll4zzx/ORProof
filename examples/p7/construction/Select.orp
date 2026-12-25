@@ -1,0 +1,40 @@
+math v1
+object Pending[T](entries:List[T], room:Nat)
+def eligible[T](xs:List[T], p:Fn[T,Bool]) : List[T] = foldList(xs,nil(),x,acc,chooseWhen(p(x) == btrue,cons(x,acc),acc))
+def firstMatch[T](xs:List[T], p:Fn[T,Bool]) : List[T] = foldList(xs,nil(),x,acc,chooseWhen(p(x) == btrue,cons(x,nil()),acc))
+def front[T](xs:List[T]) : List[T] = foldList(xs,nil(),x,acc,cons(x,nil()))
+theorem firstFiltered[T](xs:List[T], p:Fn[T,Bool]) = front(eligible(xs,p)) == firstMatch(xs,p) by
+  inductList xs
+    nil
+      rfl
+    cons v rest ih
+      change front(chooseWhen(p(v) == btrue,cons(v,eligible(rest,p)),eligible(rest,p))) == chooseWhen(p(v) == btrue,cons(v,nil()),firstMatch(rest,p))
+      split
+      branch
+        rfl
+      branch
+        exact ih
+machine put[T](s:Pending[T], x:T) : Pending[T]
+  state tmp = s
+  update entries = cons(x,entries(tmp))
+  update room = room(tmp) - 1
+def admit[T](s:Pending[T], x:T) : Pending[T] = chooseWhen(0 < room(s),put(s,x),s)
+def space[T](s:Pending[T]) : Nat = length(entries(s)) + room(s)
+theorem preserved[T](s:Pending[T], x:T) = space(admit(s,x)) == space(s) by
+  unfold admit
+  split
+  branch
+    change length(entries(s)) + 1 + (room(s) - 1) == length(entries(s)) + room(s)
+    omega
+  branch
+    rfl
+def enqueueAll[T](xs:List[T], s:Pending[T]) : Pending[T] = foldLeft(xs,s,x,acc,admit(acc,x))
+theorem bounded[T](xs:List[T], s:Pending[T]) = space(enqueueAll(xs,s)) == space(s) by
+  inductList xs generalizing s
+    nil
+      rfl
+    cons v rest ih
+      change space(enqueueAll(rest,admit(s,v))) == space(s)
+      specialize ih(admit(s,v))
+      rewrite ih
+      exact preserved(s,v)

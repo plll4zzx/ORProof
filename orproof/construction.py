@@ -74,6 +74,11 @@ class Builder:
             return node[1:]
         if isinstance(node,str) and node in self.env:
             return self.env[node]
+        if isinstance(node,str) and node in self.symbols:
+            owner,category,symbol,arity = self.symbols[node]
+            if category=="term" and arity>0:
+                self.deps.add(owner)
+                return symbol
         if not isinstance(node,list):
             self.line.fail("declared variable or expression")
         op,*args = node

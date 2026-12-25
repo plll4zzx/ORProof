@@ -1,0 +1,8 @@
+math v1
+import math Select
+input values() : List[Int]
+input capacity() : Nat
+def positive(x:Int) : Bool = chooseWhen(0 < x,btrue,bfalse)
+emit first() : List[Int] = firstMatch(values(),positive)
+emit selected() : List[Int] = eligible(values(),positive)
+emit pending() : Pending[Int] = enqueueAll(eligible(values(),positive),Pending(nil(),capacity()))

@@ -634,5 +634,27 @@
         "8612ef02534298964da109188ed4e6e34f7bafad6e4d741cd70392f325584f07"
       ]
     }
+  },
+  "selection": {
+    "before": "a3575e204dd2917eb10b0ad74a657db404190e947675b3292eb3b5ae47433ac7",
+    "after": "462164372ae6215deec30f21490016f22162fbff375cdcfa7a785d1fbb13e807",
+    "delta": {
+      "AGENTS.md": [
+        "bbf24f980c0a3a3940da71e340b76a22627affab137e8dc4590ccd92246f30cb",
+        "0dc16f0b606f6fd12006ead5e5c9eb1095f7fe7298ae79af346582b8b7f43d18"
+      ],
+      "archive/registry.json": [
+        "e17a7ddff4297f385c4762b2a6c2ce986647ee1612f177db1ca51dcb95c2feca",
+        "c0e6d75932b411644409634b3fe8d939c34ba74ab4c826564c82ce709442f46d"
+      ],
+      "checks/m416.py": [
+        "9ad747319c556bcabd48641e55d05a24e1ce543d5299ab04e4f8aed75c531e07",
+        "c5b1e4cd6802b183dfa69d90e9a810e112b6af5410c98d0b872dd8bf98f68c48"
+      ],
+      "orproof/construction.py": [
+        "65067e6897196d368ab375eb7ba171cf0fcc56d168156474343574c17bf8abc6",
+        "e0f629c7063ddda0d090c40559937a61853d3eb9f016d996edd9071293324e43"
+      ]
+    }
   }
 }
