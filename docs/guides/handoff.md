@@ -6,7 +6,7 @@
 
 ## 1. 接手结论
 
-**本地续接。** 本地清单 201 已增加 A1 至 A3 的对象执行与求解入口，以及 A4 的函数参数、限容选择、递归类型和显式栈证明。A5 已核对结构折叠与 Lean 递归原理的对应。阶段 B 已验证固定费用变换和自然数下界的传递。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `Split.orp`，请使用该版本随附的清单和步骤。
+**本地续接。** 本地清单 202 已增加 A1 至 A3 的对象执行与求解入口，以及 A4 的函数参数、限容选择、递归类型和显式栈证明。A5 已核对结构折叠与 Lean 递归原理的对应。阶段 B 已验证固定费用变换和自然数下界的传递。阶段 C 已有公开流程对照。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `Split.orp`，请使用该版本随附的清单和步骤。
 
 **当前推进 M4.16，正式验收仍开放。** 先让研究者在同一份程序中定义数学对象、构造证明并引用自己的定理。[本轮](../development-status.md#118-m416-对象状态与结构归纳)已让参数化对象承载可执行状态，并用列表结构归纳证明组合结果。成本优化后置。
 
@@ -112,7 +112,7 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#201-匿名函数与析取分类)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#202-评估登记与分组重放)。
 
 ```bash
 git status -sb
@@ -122,7 +122,7 @@ git merge-base --is-ancestor 2167a42a3684b0f8d5e59ee4c3535e0ac9a88598 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=cabd22f316b42a393c942e74d4f4f7285e00005d22de796f84f9190db5bae0e1
+export ORPROOF_BASELINE=c77cebc400e15f82aab2f2e83bd44eee2d7f16e93086c68f534dfe2fc3201135
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -134,7 +134,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **最小验证。** `evaluate` 应返回 `executed`、`execution_checked`、`total = 3` 和 `sum = 21`。对象状态与外部输入测试应有 10 项通过。`--plan` 只计算计划，结果取决于系统和工具版本。不同环境请另记版本与摘要，保留原有记录。
 
-**同版回归的额外依赖。** 跑当前计划的 134 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
+**同版回归的额外依赖。** 跑当前计划的 138 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
 
 ```bash
 (cd formal/bridge && lake exe cache get && lake build Bridge)
@@ -142,7 +142,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **前版交接时复验。** 在与代码提交一致的干净副本中，同版 85 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、执行对应和拒绝路径见[开发状态](../development-status.md#118-m416-对象状态与结构归纳)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1163` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1164` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
@@ -162,7 +162,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 先复验[递归遍历与显式栈](agent.md#1741-递归遍历与显式栈)，再按[三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)推进 A5 的执行对应。[标量与对象对照](agent.md#1743-同一容量问题的两条执行路径)已比较整数决策，[逐条更新](agent.md#1744-定位被覆盖的写入)已覆盖对象状态，跨程序的动作和失败路径仍需核对。保留 A1 至 A3 的旧回执、错误更新、错误条件和证书拒绝对照。
 
-先运行[固定费用变换](agent.md#1745-核对固定费用与下界)，再复验[整数取整和路径证书](agent.md#1746-核对整数取整和路径证书)，再检查[分支定界与动态规划](agent.md#1747-复核剪枝与动态规划)。[设施选址与在线库存](agent.md#1748-设施选址与在线库存)完成首轮公开对照。继续多层恢复与独立评估准备。保持原模型独立，分别检查候选可行性与最优性。
+先运行[固定费用变换](agent.md#1745-核对固定费用与下界)，再复验[整数取整和路径证书](agent.md#1746-核对整数取整和路径证书)，再检查[分支定界与动态规划](agent.md#1747-复核剪枝与动态规划)。[设施选址与在线库存](agent.md#1748-设施选址与在线库存)完成首轮公开对照。继续多层恢复，按[评估登记](agent.md#1749-登记候选与核对分组回执)复验历史回执并准备独立评估。保持原模型独立，分别检查候选可行性与最优性。
 
 按[六项开发顺序](../implementation-plan.md#1131-通用研究能力主线)继续完善通用数学对象和参数化定义、通用证明构造及程序契约中的自定义引理。再推进复杂数据结构与通用归纳、非标准模型和变换保证，最后在未参与开发的新题上进行分层对照。先给出已知算法和完整证明，优先修复无需改变数学命题就能复现的基础设施缺口。逐步撤去证明和算法，单独记录 Agent 研究能力。证据不足时保留未定。
 
@@ -176,6 +176,6 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#130-m416-设施选址与在线库存)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#131-m416-评估登记与分组重放)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。

@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#201-匿名函数与析取分类) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#202-评估登记与分组重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,7 +534,7 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
-本节仅供旧版重放。当前环境请使用[清单 201](#201-匿名函数与析取分类)。
+本节仅供旧版重放。当前环境请使用[清单 202](#202-评估登记与分组重放)。
 
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
@@ -670,4 +670,14 @@ python -B -m unittest tests.test_p7_conjunction tests.test_p7_layout tests.test_
 export ORPROOF_BASELINE=cabd22f316b42a393c942e74d4f4f7285e00005d22de796f84f9190db5bae0e1
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_abstraction tests.test_p7_layout tests.test_p7_relocation
+```
+
+## 202. 评估登记与分组重放
+
+[前版清单](../../tests/p7/p7-cohort.lock.json)标识为 `cabd22f316b42a393c942e74d4f4f7285e00005d22de796f84f9190db5bae0e1`。[差异表](../../tests/p7/engineering.json)的 `cohort` 记录登记工具、命令入口、归档登记和测试计划。新增一个受保护模块，合计 1164 项。参见[分组重放](../guides/agent.md#1749-登记候选与核对分组回执)。
+
+```bash
+export ORPROOF_BASELINE=c77cebc400e15f82aab2f2e83bd44eee2d7f16e93086c68f534dfe2fc3201135
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_cohort tests.test_p7_layout tests.test_p7_relocation
 ```
