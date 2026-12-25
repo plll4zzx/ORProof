@@ -495,3 +495,15 @@ python -B -m unittest tests.test_p7_math_modules tests.test_p7_layout tests.test
 ```
 
 按[跨文件复核步骤](../guides/agent.md#1732-复核跨文件数学依赖)检查声明和程序两层失效。旧版回执仅归原修订。
+
+## 186. 共享批次失败隔离
+
+[前版清单](../../tests/p7/p7-math.lock.json)标识为 `8291f86ff036aad4001d85fe877368b4f774884d38cda4dbba8e47e6e9832fae`。[差异表](../../tests/p7/engineering.json)的 `math` 项登记公开命令、共享证明分组、会话计费、同版测试及交接入口的变化。保护项仍为 1159 项。`core/`、`formal/`、`frontends/` 和 Lean 数学库保持原样。
+
+```sh
+export ORPROOF_BASELINE=f19815e9545c1674bbd98fe68f5d7e8e8c45b52839f2dd1bbaedb1f7faf9e60c
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_isolation tests.test_p7_math_modules tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[成本对照步骤](../guides/agent.md#1733-复核共享批次失败隔离)重建三组输入。前版回执与汇总摘要仅归原候选。
