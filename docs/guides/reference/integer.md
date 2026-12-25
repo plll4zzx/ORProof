@@ -128,7 +128,7 @@ python -B -m unittest tests.test_branch_bound
 
 ```powershell
 $parent = "f70a4e4286fbb17973bce3ca00d41ed07ef150648a5346061909415bb5fbaa40"
-$core = "6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4"
+$core = "35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd6cf05735"
 $folder = Join-Path ".tools" ("rederived-" + [Guid]::NewGuid())
 $inputs = @("--p0033", $env:ORPROOF_P0033, "--proposal", $proposal, "--request", $full)
 $proof = python -B -m checks.branch_platform @inputs --archive $history --expect $parent --baseline $core --create $folder | ConvertFrom-Json

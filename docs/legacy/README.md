@@ -439,3 +439,13 @@ python -B -m checks --expect "$ORPROOF_BASELINE"
 export ORPROOF_BASELINE=6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4
 python -B -m checks --expect "$ORPROOF_BASELINE"
 ```
+
+## 181. 数学模块与组合程序族
+
+[上版清单](../../tests/p7/p7-g123.lock.json)标识为 `6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4`。M4.16 的 G4 至 G6 新增数学模块加载、组合义务生成及两份 Lean 源码。受保护清单共 1152 项。[差异表](../../tests/p7/engineering.json)的 `g123` 项保留前后摘要。按[重放说明](../guides/agent.md#1725-复核数学模块和组合程序族)复核本版。
+
+```sh
+export ORPROOF_BASELINE=35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd6cf05735
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_g456 tests.test_p7_layout tests.test_p7_relocation
+```
