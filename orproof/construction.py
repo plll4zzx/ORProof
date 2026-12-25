@@ -14,6 +14,38 @@ def call(fn,args):
     return "("+fn+" "+" ".join(args)+")" if args else fn
 
 
+def fold_agreement(idx,row):
+    """Compare the executable visitor with Lean's elimination rule for arbitrary handlers."""
+    types = [f"T{i}" for i in range(len(row["types"]))]
+    data = call(f"Data{idx}",types)
+    handlers = [f"h{i}" for i in range(len(row["variants"]))]
+    args = [f"{{{t} : Type}}" for t in [*types,"R"]]
+    cases = []
+    proof = ["by","  intro "+" ".join([*types,"R",*handlers,"root"]),"  induction root with"]
+    for j,(_,fields) in enumerate(row["variants"]):
+        h = handlers[j]
+        signature = ["R" if field=="Self" else field for field in fields]
+        args.append(f"({h} : "+" → ".join([*signature,"R"])+")")
+        names = [f"v{k}" for k in range(len(fields))]
+        children = [k for k,t in enumerate(fields) if t=="Self"]
+        hypotheses = {k:f"ih{k}" for k in children}
+        binders = [*names,*hypotheses.values()]
+        values = [hypotheses.get(k,x) for k,x in enumerate(names)]
+        cases.append("(fun "+" ".join(binders)+" => "+call(h,values)+")" if binders else h)
+        proof.append("  | "+" ".join([f"alt{j}",*binders])+" =>")
+        if children:
+            expanded = [call(f"reduce{idx}",[*handlers,x]) if k in hypotheses else x
+                        for k,x in enumerate(names)]
+            proof.append("    change "+call(h,expanded)+" = _")
+            proof.append("    rw ["+", ".join(hypotheses.values())+"]")
+        else:
+            proof.append("    rfl")
+    args.append(f"(root : {data})")
+    actual = call(f"reduce{idx}",[*handlers,"root"])
+    spec = call(f"Data{idx}.rec (motive := fun _ => R)",[*cases,"root"])
+    return "∀ "+" ".join(args)+", "+actual+" = "+spec,"\n".join(proof)
+
+
 class Builder:
     def __init__(self,profile):
         self.profile = profile

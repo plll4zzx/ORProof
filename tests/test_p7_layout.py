@@ -50,6 +50,7 @@ class Layout(unittest.TestCase):
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
                 "recursive": {"construction","modules","driver"},
+                "fold-agreement": {"construction","feedback","driver"},
                 "selection": {"construction"},
                 "solver-fold": {"construction", "driver", "solve_fold"},
                 "object-branches": {"construction"},

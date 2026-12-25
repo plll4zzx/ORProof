@@ -12,7 +12,7 @@ from core.analysis import declare_analysis
 from core.math import Diagnostic, identity, load
 from core.program import lower, replay, run
 from core.wire import REPORT, MODULE
-from . import objects
+from . import construction, objects
 from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
@@ -80,6 +80,8 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
             else:
                 data(f"term{i}",item["signature"],item["value"])
                 lines[-1] = item.get("structure","")+lines[-1]
+                if d.get("form")=="inductive":
+                    theorem(f"foldEq{i}",*construction.fold_agreement(i,d))
                 if "correspondence" in item:
                     theorem(f"stateEq{i}",item["correspondence"],"by intros; rfl")
         elif d["kind"]=="lemma":
@@ -497,6 +499,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                     states = [d["name"] for d in profile.declarations if d.get("form")=="machine"]
                     if states:
                         report["state_correspondence"] = states
+                    folds = [d["name"] for d in profile.declarations if d.get("form")=="inductive"]
+                    if folds:
+                        report["fold_correspondence"] = folds
                     if action=="evaluate":
                         if hasattr(profile,"fold"):
                             from . import solve_fold
@@ -577,6 +582,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         report.update(status="open",family="open")
         if stage=="replay":
             report.pop("correspondence",None)
+            report.pop("fold_correspondence",None)
             if action=="evaluate":
                 for field in ("state_correspondence","execution_module","evaluation_module","evaluation_axioms","exit_status"):
                     report.pop(field,None)

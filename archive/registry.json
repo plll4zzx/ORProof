@@ -1279,6 +1279,11 @@
       "digest": "5b6c82db9ce452a899d55e56c2826b89f7f8d59c1fc803151a85c8508d519d17",
       "kind": "baseline",
       "pin": "462164372ae6215deec30f21490016f22162fbff375cdcfa7a785d1fbb13e807"
+    },
+    "tests/p7/p7-fold-agreement.lock.json": {
+      "digest": "dc5ed04bf49837989930c29cc311ea5184c013fc311134ef4e5a1001c9e3c80e",
+      "kind": "baseline",
+      "pin": "5da2de6563acea0159dc074ae02b3e252a6418866fc473b7ec130504e46c5666"
     }
   }
 }
