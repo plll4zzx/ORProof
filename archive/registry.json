@@ -1324,6 +1324,11 @@
       "digest": "16deb1ea021ad7a38d13261975b2ccb652d357dd99a5d5b4d453ecc6f8d4392c",
       "kind": "baseline",
       "pin": "c77cebc400e15f82aab2f2e83bd44eee2d7f16e93086c68f534dfe2fc3201135"
+    },
+    "tests/p7/p7-update-sites.lock.json": {
+      "digest": "476a2a1f9d02d43dab6b4d383edd5c8eb4cf48cc7bc890ab1dd69d9d503c2296",
+      "kind": "baseline",
+      "pin": "4e1c56a98ab63134d5b329e294de9a7a9c818b6df71e433f1a02c460b46f3544"
     }
   }
 }

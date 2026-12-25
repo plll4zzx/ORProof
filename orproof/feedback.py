@@ -28,6 +28,18 @@ def witnesses(program,task,raw,spans,fuel,limit):
     return []
 
 
+def update_site(d,j):
+    source = location(d)
+    if j==len(d["steps"]):
+        return dict(step="length",source=source)
+    step = d["steps"][j]
+    source.update(line=step["line"],column=step["column"])
+    site = dict(step=step["operation"],source=source)
+    if "field" in step:
+        site["field"] = step["field"]
+    return site
+
+
 def failing_math(code,log,declarations):
     lines = code.splitlines()
     for row in re.findall(r"Replay.lean:(\d+):\d+: error:",log):
@@ -43,19 +55,18 @@ def failing_math(code,log,declarations):
             result = {"lemma" if d["kind"]=="lemma" else "definition":d["name"],"source":source}
             if line.startswith("theorem stateEq"):
                 result["obligation"] = "stateEq"+match[1]
+                errors = diagnosis.errors(code,log)
+                for j in range(len(d["steps"])+1):
+                    name = f"updateEq{match[1]}_{j}"
+                    if name in errors:
+                        result["first_update"] = dict(obligation=name,**update_site(d,j))
+                        break
             if line.startswith("theorem foldEq"):
                 result["obligation"] = "foldEq"+match[1]
             if line.startswith("theorem updateEq"):
                 j = int(match[2])
                 result["obligation"] = f"updateEq{match[1]}_{j}"
-                if j<len(d["steps"]):
-                    step = d["steps"][j]
-                    source.update(line=step["line"],column=step["column"])
-                    result["step"] = step["operation"]
-                    if "field" in step:
-                        result["field"] = step["field"]
-                else:
-                    result["step"] = "length"
+                result.update(update_site(d,j))
             for step in d.get("steps",[]):
                 if step.get("offset")==int(row)-1-pos:
                     source.update(line=step["line"],column=step["column"])
@@ -101,7 +112,15 @@ def collect(report,spans,proof):
                              dependencies=d["dependencies"],steps=d.get("steps",[]),errors=diagnostics.get(name,[]),
                              **graph[label]))
     for name,statement in report.get("instance_goals",{}).items():
-        rows.append(dict(kind=name,goal=statement,premises=[],source=_location("",spans),
+        site = dict(source=_location("",spans))
+        match = re.fullmatch(r"(updateEq|stateEq|foldEq)(\d+)(?:_(\d+))?",name)
+        if match:
+            d = declarations[int(match[2])]
+            site = dict(source=location(d),definition=d["name"],
+                        errors=report.get("math_errors",{}).get(name,[]))
+            if match[1]=="updateEq":
+                site.update(update_site(d,int(match[3])))
+        rows.append(dict(kind=name,goal=statement,premises=[],**site,
                          reused=False,status="proved" if report.get("audit")=="accepted" else "open",
                          key=identity("instance.goal",[report["revision"],name,statement])))
     work = proof.get("work",{})
