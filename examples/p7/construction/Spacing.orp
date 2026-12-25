@@ -1,0 +1,128 @@
+math v1
+object Plan(gain:Nat,bits:List[Bool])
+object Row(free:Plan,locked:Plan)
+def skip(p:Plan) : Plan = Plan(gain(p),cons(bfalse,bits(p)))
+def take(w:Nat,p:Plan) : Plan = Plan(w + gain(p),cons(btrue,bits(p)))
+def next(w:Nat,r:Row) : Row = Row(chooseWhen(gain(free(r)) <= w + gain(locked(r)),take(w,locked(r)),skip(free(r))),skip(free(r)))
+def table(ws:List[Nat]) : Row = foldList(ws,Row(Plan(0,nil()),Plan(0,nil())),w,r,next(w,r))
+def openGain(ws:List[Nat]) : Nat = gain(free(table(ws)))
+def shutGain(ws:List[Nat]) : Nat = gain(locked(table(ws)))
+def better(a:Nat,b:Nat) : Nat = chooseWhen(a <= b,b,a)
+def exhaustive(ws:List[Nat]) : Fn[Bool,Nat] = foldList(ws,lambdaOf(Bool,b,0),w,r,lambdaOf(Bool,b,chooseWhen(b == btrue,r(bfalse),better(r(bfalse),w + r(btrue)))))
+def eval(f:Fn[Bool,Nat],b:Bool) : Nat = f(b)
+def search(ws:List[Nat],b:Bool) : Nat = eval(exhaustive(ws),b)
+theorem step(w:Nat,ws:List[Nat]) = openGain(cons(w,ws)) == better(openGain(ws),w + shutGain(ws)) by
+  change gain(chooseWhen(openGain(ws) <= w + shutGain(ws),take(w,locked(table(ws))),skip(free(table(ws))))) == better(openGain(ws),w + shutGain(ws))
+  unfold better
+  split
+  branch
+    rfl
+  branch
+    rfl
+theorem agreement(ws:List[Nat]) = search(ws,bfalse) == openGain(ws) and search(ws,btrue) == shutGain(ws) by
+  inductList ws
+    nil
+      constructor
+      branch
+        rfl
+      branch
+        rfl
+    cons w rest ih
+      separate ih as a,b
+      constructor
+      branch
+        change better(search(rest,bfalse),w + search(rest,btrue)) == openGain(cons(w,rest))
+        rewrite a
+        rewrite b
+        rewrite step(w,rest)
+      branch
+        exact a
+def head(xs:List[Bool]) : Bool = matchList xs
+  nil() = bfalse
+  cons(x,rest) = x
+def tail(xs:List[Bool]) : List[Bool] = matchList xs
+  nil() = nil()
+  cons(x,rest) = rest
+def evaluator(ws:List[Nat]) : Fn[List[Bool],Fn[Bool,Nat]] = foldList(ws,lambdaOf(List[Bool],xs,lambdaOf(Bool,b,0)),w,r,lambdaOf(List[Bool],xs,lambdaOf(Bool,b,chooseWhen(b == btrue,r(tail(xs),bfalse),chooseWhen(head(xs) == btrue,w + r(tail(xs),btrue),r(tail(xs),bfalse))))))
+def execute(f:Fn[List[Bool],Fn[Bool,Nat]],xs:List[Bool],b:Bool) : Nat = f(xs,b)
+def value(ws:List[Nat],xs:List[Bool],b:Bool) : Nat = execute(evaluator(ws),xs,b)
+theorem upper(ws:List[Nat],xs:List[Bool]) = value(ws,xs,bfalse) <= openGain(ws) and value(ws,xs,btrue) <= shutGain(ws) by
+  inductList ws generalizing xs
+    nil
+      change 0 <= 0 and 0 <= 0
+      decide
+    cons w rest ih
+      specialize ih(tail(xs))
+      separate ih as a,b
+      constructor
+      branch
+        change chooseWhen(head(xs) == btrue,w + value(rest,tail(xs),btrue),value(rest,tail(xs),bfalse)) <= openGain(cons(w,rest))
+        rewrite step(w,rest)
+        unfold better
+        split
+        branch
+          split
+          branch
+            omega
+          branch
+            omega
+        branch
+          split
+          branch
+            omega
+          branch
+            omega
+      branch
+        exact a
+theorem attainable(ws:List[Nat]) = value(ws,bits(free(table(ws))),bfalse) == openGain(ws) and value(ws,bits(locked(table(ws))),btrue) == shutGain(ws) by
+  inductList ws
+    nil
+      constructor
+      branch
+        rfl
+      branch
+        rfl
+    cons w rest ih
+      separate ih as a,b
+      constructor
+      branch
+        change value(cons(w,rest),bits(chooseWhen(openGain(rest) <= w + shutGain(rest),take(w,locked(table(rest))),skip(free(table(rest))))),bfalse) == openGain(cons(w,rest))
+        rewrite step(w,rest)
+        unfold better
+        split
+        branch
+          change w + value(rest,bits(locked(table(rest))),btrue) == w + shutGain(rest)
+          rewrite b
+        branch
+          exact a
+      branch
+        exact a
+def conflicts(xs:List[Bool]) : Fn[Bool,Nat] = foldList(xs,lambdaOf(Bool,b,0),flag,r,lambdaOf(Bool,b,r(flag) + chooseWhen(flag == btrue,chooseWhen(b == btrue,1,0),0)))
+def fits(ws:List[Nat],p:Plan,b:Bool) : Prop = length(bits(p)) == length(ws) and eval(conflicts(bits(p)),b) == 0
+theorem skipOk(w:Nat,ws:List[Nat],p:Plan,b:Bool) when fits(ws,p,bfalse) = fits(cons(w,ws),skip(p),b) by
+  have pair : length(bits(p)) == length(ws) and eval(conflicts(bits(p)),bfalse) == 0 by
+    exact premise
+  change length(bits(p)) + 1 == length(ws) + 1 and eval(conflicts(bits(p)),bfalse) == 0
+  omega
+theorem takeOk(w:Nat,ws:List[Nat],p:Plan) when fits(ws,p,btrue) = fits(cons(w,ws),take(w,p),bfalse) by
+  have pair : length(bits(p)) == length(ws) and eval(conflicts(bits(p)),btrue) == 0 by
+    exact premise
+  change length(bits(p)) + 1 == length(ws) + 1 and eval(conflicts(bits(p)),btrue) == 0
+  omega
+theorem formed(ws:List[Nat]) = fits(ws,free(table(ws)),bfalse) and fits(ws,locked(table(ws)),btrue) by
+  inductList ws
+    nil
+      change (0 == 0 and 0 == 0) and (0 == 0 and 0 == 0)
+      decide
+    cons w rest ih
+      separate ih as a,b
+      constructor
+      branch
+        change fits(cons(w,rest),chooseWhen(openGain(rest) <= w + shutGain(rest),take(w,locked(table(rest))),skip(free(table(rest)))),bfalse)
+        split
+        branch
+          exact takeOk(w,rest,locked(table(rest))) given b
+        branch
+          exact skipOk(w,rest,free(table(rest)),bfalse) given a
+      branch
+        exact skipOk(w,rest,free(table(rest)),btrue) given a

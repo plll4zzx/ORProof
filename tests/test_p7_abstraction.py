@@ -53,3 +53,29 @@ emit result() : Nat = applyTo(plus(2),3)
         tree = (self.entry.parent/"SearchTree.orp").read_text()
         bad = self.check("leak",tree.replace("inr hit","inr other"),"lemmas")
         self.assertEqual(bad["issue"]["stage"],"parse")
+
+    def test_dynamic_schedule(self):
+        entry = self.entry.parent/"SpacingRun.orp"
+        data = entry.parent/"weights.json"
+        for i,(weights,bits,gain) in enumerate([(None,[True,False,True,False,True],14),
+                                                 ([],[],0),([5,5],[True,False],5)]):
+            if weights is not None:
+                data = self.out/f"input{i}.json"
+                data.write_text('{"weights":'+str(weights)+'}')
+            result = study(None,entry.read_text(),self.out/f"table{i}",entry=entry,action="evaluate",
+                           data_path=data)
+            self.assertEqual(result.get("output"),
+                             dict(schedule=dict(bits=bits,gain=gain),checkedGain=gain,collisions=0),
+                             result.get("issue"))
+
+    def test_broken_recurrence(self):
+        entry = self.entry.parent/"Spacing.orp"
+        src = entry.read_text()
+        for i,(before,after,goal) in enumerate([
+                ("w + gain(p)","w + gain(p) + 1","step"),
+                ("cons(btrue,bits(p))","cons(bfalse,bits(p))","attainable")]):
+            with self.subTest(goal=goal):
+                bad = study(None,src.replace(before,after),self.out/f"mutant{i}",entry=entry,
+                            action="lemmas")
+                self.assertEqual(bad["issue"].get("lemma"),goal,bad.get("issue"))
+                self.assertNotIn("output",bad)

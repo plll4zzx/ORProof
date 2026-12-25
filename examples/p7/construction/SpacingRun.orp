@@ -1,0 +1,6 @@
+math v1
+import math Spacing
+input weights() : List[Nat]
+emit schedule() : Plan = free(table(weights()))
+emit checkedGain() : Nat = value(weights(),bits(free(table(weights()))),bfalse)
+emit collisions() : Nat = eval(conflicts(bits(free(table(weights())))),bfalse)
