@@ -471,3 +471,13 @@ def preorder[T] (t:Tree[T]) : List[T] = foldData Tree t
 [原模型](../../examples/p7/construction/Tariff.orp)以自然数表示运量、上界和费用。正运量才收启运费。[编码](../../examples/p7/construction/Charge.orp)用自然数 $y$ 表示是否启运，并要求 $y\le 1$ 和 $y\le x\le Uy$。`forward` 和 `forwardValue` 分别证明编码可行和费用相同。`recover` 对任意编码可行解证明原解可行且费用保持。`transfer` 和 `reflect` 分别从编码最优解恢复原最优解、从原最优解构造编码最优解。调用者须另行给出候选可行性。
 
 [通用保证](../../examples/p7/construction/Guarantees.orp)对任意类型的候选、可行谓词和自然数目标成立。给定有效下界 $L$ 和可行候选 $x$，若 $f(x)=L$，则候选最优。若 $f(x)\le L+e$，则相对任意可行解的加性误差不超过 $e$。若整数 $a\ge1$ 且 $f(x)\le La$，则相对任意可行解满足因子 $a$ 的乘性保证。全程无除法。
+
+### 6.21 取整与路径比较
+
+[覆盖模型](../../examples/p7/construction/Rounding.orp)最小化自然数件数 $x$，每件覆盖两单位，需求为 $n$。原约束为 $2x\ge n$。松弛允许半件，用整数 $y$ 计半件数。原解映为 $y=2x$。松弛最优解为 $y=n$。恢复算法保证 $n\le 2x\le n+1$。整数性排除了任何更小的可行整数解。当 $n\ge2$ 时还有 $2(2x)\le3n$。需求为 1 时该界不成立。
+
+[分数因子](../../examples/p7/construction/Guarantees.orp)用分子 $a$、分母 $b$ 表示，要求 $a\ge b>0$。若可行解满足 $bf(x)\le aL$ 且 $L$ 是已证下界，则对每个可行解 $z$ 都有 $bf(x)\le af(z)$。
+
+`separate old as headBound,tailBound` 将局部合取证明拆为两个新名称，保留原证明。[候选选择](../../examples/p7/construction/Pick.orp)用该操作从列表归纳假设中提取表尾比较结论。选择器从可行初始解出发，遇到可行且费用不高于当前值的候选时更新。它只比较给定列表。
+
+[路径证书](../../examples/p7/construction/Paths.orp)允许任意顶点类型，费用为自然数。每条合法边的缺失计数为零，路径必须具有零缺失总数。若每条合法边都满足 $d(v)\le d(u)+w(u,v)$，则从 $s$ 到 $t$ 的任何可行路径费用 $c$ 均满足 $d(t)\le d(s)+c$。当候选可行且达到等号时，即使存在未列入候选池的路径，仍能证明全局最短。这里比较的是至少走一条边的路径。

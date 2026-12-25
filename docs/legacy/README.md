@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#199-全称量词与固定费用变换) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#200-合取拆分与路径证书) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,7 +534,7 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
-本节仅供旧版重放。当前环境请使用[清单 199](#199-全称量词与固定费用变换)。
+本节仅供旧版重放。当前环境请使用[清单 200](#200-合取拆分与路径证书)。
 
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
@@ -650,4 +650,14 @@ python -B -m unittest tests.test_p7_update_plan tests.test_p7_object_state
 export ORPROOF_BASELINE=c4b73abf967b655338a90554f7b3a7f560a62718240641a68f0197d3c1468827
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_universal_domain tests.test_p7_layout tests.test_p7_relocation
+```
+
+## 200. 合取拆分与路径证书
+
+[前版清单](../../tests/p7/p7-conjunction.lock.json)标识为 `c4b73abf967b655338a90554f7b3a7f560a62718240641a68f0197d3c1468827`。[差异表](../../tests/p7/engineering.json)的 `conjunction` 记录局部合取拆分、归档登记和测试计划。保护 1163 项。参见[路径比较](../guides/agent.md#1746-核对整数取整和路径证书)。
+
+```bash
+export ORPROOF_BASELINE=ad00e80519718975082678be469928ec42c2cfbeadd4c1e5e72dc93ecafbd6ee
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_conjunction tests.test_p7_layout tests.test_p7_relocation
 ```
