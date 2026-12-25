@@ -2,11 +2,11 @@
 
 > 写作日期：2026-12-25
 >
-> 范围：本地分支 `codex/m416-composition`，代码提交 `640992f96f947f1ca45f85b04d8602f32f8b8e5b`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
+> 范围：本地分支 `codex/m416-composition`，代码提交 `23d551a02ea4d7a14f493a822bf8fd0e74e8fcb5`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
 
 ## 1. 接手结论
 
-**当前推进 M4.16，G1 至 G6 已有定向证据。** [本轮](../development-status.md#110-m416-数学模块与组合程序族)打通跨文件数学声明、组合程序族证明、结构化源码与 Lean 参考执行器的对应。G7 开始核对非分块稀疏高维模型。全输入定理、具体轨迹和原生实现仍要分开判断。
+**当前推进 M4.16，G1 至 G9 已有定向证据。** [本轮](../development-status.md#111-m416-稀疏模型与增量重验)复核非分块稀疏模型、线性与整数证书和同预算增量重验。下一步从 G10 的开放研究接口开始。
 
 本地提交未推送。换机前确认目标仓库包含上述提交。仅从 GitHub 克隆可能缺少本轮代码。
 
@@ -34,9 +34,13 @@ Table 2-1-1. 各阶段已有证据与待办
 
 ### 2.2 本轮交付
 
-[本轮复核](agent.md#1725-复核数学模块和组合程序族)从原问题和两种程序开始。程序共享同目录的数学声明，修改被导入文件会使旧回执失效。
+[稀疏入口](../../orproof/sparse.py)完成 16、128 和 1024 维连通约束的已知证书对照。1024 维局部修改复用 8 个模块，编译 2 个，全量编译 10 个。原模型与投影分别出具[证书](../language/algorithms.md#69-稀疏线性与整数证书)。缓存仅在同次运行中复用，父版从输入重新建立。
 
-Table 2-2-1. G4 至 G6 的复核入口
+### 2.3 前两轮交付
+
+[G4 至 G6 复核](agent.md#1725-复核数学模块和组合程序族)从原问题和两种程序开始。程序共享同目录的数学声明，修改被导入文件会使旧回执失效。
+
+Table 2-3-1. G4 至 G6 的复核入口
 
 | 项目 | 观察结果 | 适用范围 |
 | --- | --- | --- |
@@ -44,9 +48,9 @@ Table 2-2-1. G4 至 G6 的复核入口
 | G5 [组合义务](../../orproof/composition.py) | 两层循环、递归和区间最优化在同一程序中组合。撤去容量保证后第 22 行出现开放目标 | 离线单整数决策、全动作最优性、仿射步数界 |
 | G6 [执行对应](../language/algorithms.md#68-组合程序族与执行对应) | 从结构化源码和定型结构键分别重建程序，Lean 核对全输入的结果和步数关系。容量 5 时实际执行 28 步，返回 2 | 文本解析和类型检查仍需信任，Python 全输入精化待证 |
 
-[上一轮记录](../development-status.md#19-m416-动态求解与多级恢复)的 95 项定向测试只归 G1 至 G3 对应版本。
+[G1 至 G3 记录](../development-status.md#19-m416-动态求解与多级恢复)的 95 项定向测试只归 G1 至 G3 对应版本。
 
-Table 2-2-2. G1 至 G3 的复核入口
+Table 2-3-2. G1 至 G3 的复核入口
 
 | 项目 | 观察结果 | 适用范围 |
 | --- | --- | --- |
@@ -54,34 +58,35 @@ Table 2-2-2. G1 至 G3 的复核入口
 | G2 [通用状态](../../orproof/containers.py) | 集合、映射和栈共用现有向量及断言，越界、缺键、空栈会失败 | 容量在分配时确定，使用整数索引 |
 | G3 [多级恢复](../../orproof/transfer.py) | 三级模型只求解末层，逐层核验提升、反向投影与目标换算 | 连续整数模型链，尚未覆盖任意分解树 |
 
-表 2-2-2 的两个示例都使用开发者给出的算法。通过证明说明这些固定实例可以复核。程序族保证、编译对应和 Agent 自主研究能力各自需要单独证据。
+表 2-3-2 的两个示例都使用开发者给出的算法。通过证明说明这些固定实例可以复核。程序族保证、编译对应和 Agent 自主研究能力各自需要单独证据。
 
 ## 3. 在新会话复现
 
 ### 3.1 核对版本和环境
 
-在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#181-数学模块与组合程序族)。
+在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#182-稀疏模型与增量重验)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor 640992f96f947f1ca45f85b04d8602f32f8b8e5b HEAD
+git merge-base --is-ancestor 23d551a02ea4d7a14f493a822bf8fd0e74e8fcb5 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd6cf05735
+export ORPROOF_BASELINE=8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3bb1e7621
 python -B -m checks --expect "$ORPROOF_BASELINE"
-python -B -m unittest tests.test_p7_g123 tests.test_p7_g456
+python -B -m unittest tests.test_p7_g789 tests.test_p7_unified tests.test_p7_integer tests.test_p7_g123
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight tests.test_backend_gate
 ```
 
-**交接时复验。** 91 项定向测试通过。版本、测试范围和首次失败记录见[开发状态](../development-status.md#110-m416-数学模块与组合程序族)。
+**交接时复验。** 77 项定向测试通过。版本、测试范围和首次失败记录见[开发状态](../development-status.md#111-m416-稀疏模型与增量重验)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1152` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1154` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
-先按[数学模块和组合程序族步骤](agent.md#1725-复核数学模块和组合程序族)重建 G4 至 G6 的回执。核对 `report.json` 中的 `correspondence` 和 `native_refinement`，再按[命令行重放步骤](agent.md#1724-重放动态调用和多级恢复)执行两份程序，每次使用新输出目录。先看 `report.json` 的 `status`，再检查下列文件。
+先按[稀疏重验步骤](agent.md#1726-稀疏模型与增量重验)核对两份最优值、`cold_checked` 和 `cost.json`。再按[数学模块和组合程序族步骤](agent.md#1725-复核数学模块和组合程序族)重建 G4 至 G6 的回执。核对 `report.json` 中的 `correspondence` 和 `native_refinement`，再按[命令行重放步骤](agent.md#1724-重放动态调用和多级恢复)执行两份程序，每次使用新输出目录。先看 `report.json` 的 `status`，再检查下列文件。
 
 1. [动态调度](../../examples/p7/audit/dispatch.orp)的 `visits` 应为 `[0, 0, 1]`。在 `requests.json` 中应看到两个请求，未进入的不可行分支没有请求。将请求上限降为 1，应报告预算耗尽。
 2. [三级分解](../../examples/p7/audit/levels.orp)只有一个请求，包含两个父模型。检查 `Replay.lean` 的 `lift0` 至 `lift2` 和 `project0` 至 `project2`。同时把两个偏移从 36 改成 37，逐层证明应拒绝，即使合成后的偏移不变。
@@ -89,15 +94,14 @@ python -B -m unittest tests.test_p7_g123 tests.test_p7_g456
 
 ## 4. 下一轮从哪里开始
 
-### 4.1 G7 建议的首个任务
+### 4.1 G10 建议的首个任务
 
-先阅读[当前整数入口](../../orproof/integer.py)、[稀疏模型](../../benchmarks/miplib/sparse_rows.py)和[上一轮模型记录](../development-status.md#1717-m415-成本原模型与跨任务对照)。选取跨分块共享约束的小模型，给出已知解和已知界，先在统一入口复核。逐步放大规模，保留时间、内存和覆盖证据。按[归因对照](../detailed-design.md#13-失败归因和对照输入)区分无法表达、缺少证书、工具限制、预算耗尽与研究能力。
+从[数学模块与组合程序族](agent.md#1725-复核数学模块和组合程序族)开始，用外部进程提交一份引用共享引理的新程序。撤去前提，读取开放目标，再修改引理并重验。核对父版、依赖身份和失败反馈能否仅通过公开接口取得，保留旧回执拒绝重放的证据。
 
 ### 4.2 后续顺序
 
 以[G1 至 G12 的退出条件](../implementation-plan.md#113-m416-通用研究基础设施)为准。以下各项仍待完成。
 
-- **G7 至 G9** 验证非分块稀疏高维模型、通用求解证书、增量重验和等预算成本。
 - **G10、G11** 开放外部 Agent 提交和修订接口，按同题对照归因。
 - **G12** 冻结同版代码与预算，汇总五领域、七类扩展、回归和独立评估证据。缺项继续保留待验。
 

@@ -449,3 +449,13 @@ export ORPROOF_BASELINE=35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_g456 tests.test_p7_layout tests.test_p7_relocation
 ```
+
+## 182. 稀疏模型与增量重验
+
+[前版清单](../../tests/p7/p7-g456.lock.json)标识为 `35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd6cf05735`。本版增加稀疏证书入口与 Lean 引理，更新命令路由、交接规则和历史登记，共保护 1154 项。[差异表](../../tests/p7/engineering.json)的 `g456` 记录五个路径的变化。按[复核步骤](../guides/agent.md#1726-稀疏模型与增量重验)重建证据。
+
+```sh
+export ORPROOF_BASELINE=8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3bb1e7621
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_g789 tests.test_p7_layout tests.test_p7_relocation
+```

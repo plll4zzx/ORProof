@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=35aed4984ad730218e524e4c5c1667accd2bf2f1e637937ed764a6dd6cf05735
+base=8799114417cf8d1c36d092967611315d1461f85c4557870bd1a003c3bb1e7621
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#181-数学模块与组合程序族)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#181-数学模块与组合程序族)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#181-数学模块与组合程序族)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#182-稀疏模型与增量重验)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#181-数学模块与组合程序族)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#182-稀疏模型与增量重验)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#181-数学模块与组合程序族)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#181-数学模块与组合程序族)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -538,3 +538,36 @@ python -B -m unittest tests.test_p7_g456
 2. 打开 `batches/Family.lean`，核对各调用的 `requires`、各归纳位置的 `cut`、区间保证 `solverOptimal` 和执行对应 `executionFamily`。只有完成 Lean 审计的程序才能取得 `family_checked`。
 3. 对照 `batches` 和 `trial` 的 `report.json`。前者没有请求轨迹，后者另有具体轨迹核验。`trial/family.json` 中应有决策 `x = 2`。两者的 `native_refinement` 均保持 `open`。后三份旧程序在同一实例上分别有 2、2、3 条合法路径。
 4. 在临时目录复制模块与入口，修改依赖后用 `--previous` 查看变化。使用 `--replay` 指向旧回执应拒绝。[测试](../../tests/test_p7_g456.py)还覆盖缺失依赖、循环、冲突、错误前提与篡改程序或轨迹。
+
+### 17.26 稀疏模型与增量重验
+
+先按[当前基线](../legacy/README.md#182-稀疏模型与增量重验)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+
+```bash
+out=$(mktemp -d)
+ip=examples/p7/miplib/sparse-ip.json
+lp=examples/p7/miplib/sparse-lp.json
+python -B -m orproof sparse --model "$ip" --projection "$lp" --output "$out/pair"
+python -B -m orproof sparse --model "$ip" --projection "$lp" --replay "$out/pair" --output "$out/replay"
+```
+
+检查 `report.json` 中 `original` 与 `projection` 的[证书](../language/algorithms.md#69-稀疏线性与整数证书)，目标分别为 2 和 3/2。`transfer` 保持 `unclaimed`。重放逐项核对输入、回执和生成的证明文件，不比较计时。自动提议若选中不同的等价证书，旧回执也会失配。
+
+用[固定构造](../../tests/test_p7_g789.py)比较同一修订的两种核验方式。中间行系数加倍，对应乘子减半，其他行不变。
+
+```bash
+python -B - "$out" <<'PY'
+import json, sys
+from pathlib import Path
+from tests.test_p7_g789 import chain
+for n in (16, 128, 1024):
+    for name, edit in (("old", False), ("new", True)):
+        (Path(sys.argv[1]) / f"{n}-{name}.json").write_text(json.dumps(chain(n, edit)))
+PY
+for n in 16 128 1024; do
+    python -B -m orproof sparse --previous "$out/$n-old.json" --model "$out/$n-new.json" \
+        --budget 16777216 --output "$out/check-$n"
+done
+```
+
+成功时 `cold_checked` 为真。`cost.json` 按父版、增量、全量分列，`--budget` 限制每次核验实际提交的 Lean 源码字节。`--timeout` 默认对每个 Z3 查询给出 10000 毫秒。若状态为 `open`，先查 `issue.stage` 和 `issue.reason`，编译失败时再看对应目录中的 `failure.log`。重试使用新目录。
