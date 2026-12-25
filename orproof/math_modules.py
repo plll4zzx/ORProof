@@ -5,7 +5,9 @@ from . import cut_modules
 
 class Partition:
     """Move complete generated declarations, never text from a saved IR."""
-    def __init__(self,changes):
+    def __init__(self,changes,policy):
+        self.policy = policy
+        self.candidates = {}
         self.common = {d["name"] for d in changes if d["change"]=="unchanged"}
         self.blocks = []
 
@@ -15,6 +17,9 @@ class Partition:
         self.bridge = names[0]
 
     def mark(self,d,lines,names,host):
+        if d["name"] in self.common:
+            expected = [names[-1],"host_"+names[-1]] if d["kind"]=="lemma" else []
+            self.candidates[d["name"]] = (d["dependencies"],expected)
         self.blocks.append((d["name"],lines[-1]+"\n",host.body[-1],
                             names[-1] if d["kind"]=="lemma" else None))
 
@@ -24,11 +29,17 @@ class Partition:
         work = dict(hits=[],changed=changed)
         if not hits or kernel.transport.get() is not None:
             return dict(work=work)
+        version = kernel.build(kernel.ROOT)
+        return cut_modules.compare("math",revision,version,code,names,work,self.candidates,
+                                   lambda selected:self.project(code,names,selected),self.policy)
+
+    def project(self,code,names,selected):
+        chosen = set(selected)
         seed,root = self.header,code[len(self.header):]
         declared = [self.bridge]
         checks = []
         for name,chunk,check,lemma in self.blocks:
-            if name in self.common:
+            if name in chosen:
                 if root.count(chunk)!=1 or root.count(check)!=1:
                     raise ValueError("missing math declaration")
                 root = root.replace(chunk,"").replace(check,"")
@@ -47,6 +58,4 @@ class Partition:
         remaining = [n for n in names if n not in declared]
         if not code.startswith(self.header) or len(names)!=len(remaining)+len(declared):
             raise ValueError("invalid math partition")
-        version = kernel.build(kernel.ROOT)
-        return cut_modules.compare("math.v1",revision,version,code,seed,declared,
-                                   self.options+root,remaining,names,hits,work)
+        return seed,declared,self.options+root,remaining,selected

@@ -376,5 +376,51 @@
         "e45285d7f64094fc59a67a6ea65d306951969b0f9a13cbd5a399bfed73f5c6b2"
       ]
     }
+  },
+  "math": {
+    "before": "8291f86ff036aad4001d85fe877368b4f774884d38cda4dbba8e47e6e9832fae",
+    "after": "f19815e9545c1674bbd98fe68f5d7e8e8c45b52839f2dd1bbaedb1f7faf9e60c",
+    "delta": {
+      "AGENTS.md": [
+        "8a0bff7e2b01e90e93cfcdfef64967c5809f54366835ce7ab120ad918a3a3207",
+        "3f30911bf93111928d0c600e543883677892aa831d778ed707a18f436f971000"
+      ],
+      "archive/registry.json": [
+        "383e221acc29c5505afd138ffa5b08836c87437c1a223acc0910bc155684bb36",
+        "8d75b0eeea8d78d194c3dfea5fd4509e59979afeac860e2f85cf01def9d7ff62"
+      ],
+      "checks/m416.py": [
+        "8b5cce5e5c9d55eb6c525f2c38804788ba2b44b59f1a02608b9b136851f2e60c",
+        "2c9213af463f54e62c74190c59a7e8e8560978336545caf365bb649fb8b3617c"
+      ],
+      "orproof/__main__.py": [
+        "2086df0556bcb792815c2a1bb6074563f3035cf1354003cecbd914d1bb72dafb",
+        "732081e9ae443b96a8c2ded14c9fb3c1814b9dff1d5675d853253d1562cccebc"
+      ],
+      "orproof/composition.py": [
+        "6ed05f5ae6512d361ea3658716293acf172a4712a9fa073166bd8f76dd29e629",
+        "b5664aa05759b8f801dc7b7862a24160c66bdec09d1b59a63db4a181f9ef718e"
+      ],
+      "orproof/cost.py": [
+        "c658d5ac00673313354246546751325ec4dd9cfbe0e00995926e69f5629b1a18",
+        "c62510a45527cdfd99118cfe6b7f1cec047143816073035c9a8aded5879aeb07"
+      ],
+      "orproof/cut_modules.py": [
+        "653c8ffeec5ed2270acaca123f7bbb936f63353d6924b7fc96a80e2ed727cf82",
+        "8a70706dbc9debfd3a5468bab505732e78007c1551048485a114b0e2a823a619"
+      ],
+      "orproof/driver.py": [
+        "c6b5112c62039a5faa9d07ab7e1259f2183001863243a60773334f27d99c9ac1",
+        "0455cffeef18b1db80fc769f9a9a14e1aa231cdfb77938f3a801a22b99e34832"
+      ],
+      "orproof/family.py": [
+        "9759491cfad33551aa3a1ad681b5631f6cdd621ad96864c44f9ac7beaad02a0d",
+        "dcc9cabed5fb739b05921c0b7b073ba16de959afc840cf12d4bfe8691799db91"
+      ],
+      "orproof/math_modules.py": [
+        "2ac65f614306b2ebcae74fe805a518b93ae928082c13269eca21a5e1f01e035a",
+        "f9e7ca7912058787f7dd73e1fedae1244c01c774bb71a92a6702ffa478c3ed3d"
+      ]
+    }
   }
 }

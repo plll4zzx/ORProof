@@ -7,6 +7,7 @@ from core.program import lower
 from formal import kernel
 from formal.family_parts import Session
 from .modules import bindings
+from .cost import compilation
 
 OPTIONS = """open ORProof.FamilyCost ORProof.ScalarExecution
 set_option maxHeartbeats 20000000
@@ -90,7 +91,7 @@ class Parts:
         yield from self.parts
 
 
-def incremental(comp,old,task,code,names,version):
+def incremental(comp,old,task,code,names,version,policy):
     # Never import prior evidence. Re-lower syntax against today's contract.
     typed = old.get("typed")
     if not typed or typed["task"]!=task.id or kernel.transport.get() is not None:
@@ -105,35 +106,89 @@ def incremental(comp,old,task,code,names,version):
         return {}
     common = [i for i,(key,*_) in comp.slices.items()
               if i in parent.slices and parent.slices[i][0]==key]
-    work = dict(hits=[],sections=common,changed=sorted(set(comp.slices)-set(common)))
+    work = dict(hits=[],sections=[],changed=sorted(set(comp.slices)-set(common)))
     if not common:
         return dict(work=work)
     if not code.startswith(parent.header):
         raise ValueError("incompatible module header")
-    root = code[len(parent.header):]
-    seed = parent.header
-    declared,hits = [],[]
-    for i in common:
-        _,ns,text,local = parent.slices[i]
-        seed += text
-        for name,chunk in local.items():
-            qualified = ns+"."+name
-            hits.append(name)
-            declared.append(qualified)
-            if root.count(chunk)!=1:
-                raise ValueError("missing cut declaration")
-            root = root.replace(chunk,chunk.split(" := by\n",1)[0]+" := "+qualified+"\n")
-    seed += "".join(f"run_cmd ORProof.audit `{n}\n" for n in declared)
-    return compare("composition.v1",task.id,version,code,seed,declared,
-                   OPTIONS+root,names,names,hits,work)
+    candidates = {i:([],[parent.slices[i][1]+"."+n for n in parent.slices[i][3]]) for i in common}
+
+    def project(selected):
+        root = code[len(parent.header):]
+        seed = parent.header
+        declared,hits = [],[]
+        for i in selected:
+            _,ns,text,local = parent.slices[i]
+            seed += text
+            for name,chunk in local.items():
+                qualified = ns+"."+name
+                hits.append(name)
+                declared.append(qualified)
+                if root.count(chunk)!=1:
+                    raise ValueError("missing cut declaration")
+                root = root.replace(chunk,chunk.split(" := by\n",1)[0]+" := "+qualified+"\n")
+        seed += "".join(f"run_cmd ORProof.audit `{n}\n" for n in declared)
+        return seed,declared,OPTIONS+root,names,hits
+
+    result = compare("composition",task.id,version,code,names,work,candidates,project,policy)
+    work["sections"] = [i for i in common if f"cut{i}" in work["hits"]]
+    return result
 
 
-def compare(binding,subject,version,code,seed,declared,root,remaining,names,hits,work):
+class ObservedSession(Session):
+    """Keep rejected audit rows as scheduling hints only. Session owns all seals."""
+    def _compile(self,key,root,source,names):
+        result = compilation(self.domain,self.stage,source,super()._compile,key,root,source,names)
+        self.hints = result[1]
+        return result
+
+
+def independent(candidates,hints):
+    # Declarations are topologically ordered. Each projected cut is self-contained.
+    selected = {}
+    for name,(deps,expected) in candidates.items():
+        if not all(dep in selected for dep in deps):
+            continue
+        if expected and not kernel.valid_audit(expected,{n:hints.get(n) for n in expected}):
+            continue
+        selected[name] = deps
+    # Avoid a retry solely for definitions used only by a rejected branch.
+    dependencies = {d for deps,_ in candidates.values() for d in deps}
+    needed = set()
+    for name in reversed(list(selected)):
+        if candidates[name][1] or name not in dependencies or name in needed:
+            needed.update(selected[name])
+        else:
+            del selected[name]
+    return list(selected)
+
+
+def compare(domain,subject,version,code,names,work,candidates,project,policy):
+    selected = list(candidates)
+    work["attempts"] = []
+    for stage in ("shared","isolated"):
+        seed,declared,root,remaining,hits = project(selected)
+        result,hints = attempt(domain,subject,version,code,seed,declared,root,remaining,
+                               names,hits,work,stage)
+        if hints is None or policy=="batch" or stage=="isolated":
+            return result
+        survivors = independent(candidates,hints)
+        work["excluded"] = [n for n in selected if n not in survivors]
+        if not survivors or survivors==selected:
+            return result
+        selected = survivors
+
+
+def attempt(domain,subject,version,code,seed,declared,root,remaining,names,hits,work,stage):
     parts = Parts()
     key = parts.add("shared",seed,declared)
     root = "import Part"+key+"\n"+root
     with TemporaryDirectory() as directory:
-        session = Session(Path(directory),binding)
+        session = ObservedSession(Path(directory),domain+".v1")
+        session.domain,session.stage,session.hints = domain,stage,{}
+        record = dict(stage=stage,key=key,submitted_bytes=len(seed.encode()),candidates=hits)
+        work["attempts"].append(record)
+        work["parent_bytes"] = work.get("parent_bytes",0)+record["submitted_bytes"]
         try:
             session.audit(parts,seed,declared,subject,version)
         except Diagnostic as exc:
@@ -141,8 +196,11 @@ def compare(binding,subject,version,code,seed,declared,root,remaining,names,hits
             # No artifact from a rejected batch is imported.
             if exc.code!="E_PROOF":
                 raise
-            work.update(parent_status=exc.actual,parent_bytes=len(seed.encode()))
-            return dict(work=work)
+            record["status"] = exc.actual
+            work["parent_status"] = exc.actual
+            return dict(work=work),session.hints if exc.actual=="open" else None
+        record["status"] = "accepted"
+        session.stage = "root"
         parts.add("root",root,remaining)
         try:
             status,combined = session.audit(parts,code,declared+remaining,subject,version)
@@ -154,8 +212,8 @@ def compare(binding,subject,version,code,seed,declared,root,remaining,names,hits
         if session.reused!=[key]:
             raise ValueError("shared proof module missing")
     work.update(hits=hits,shared=key,root=kernel.digest(root),
-                submitted_bytes=len(root.encode()),parent_bytes=len(seed.encode()))
-    return dict(work=work,comparison=(status,audit))
+                submitted_bytes=len(root.encode()))
+    return dict(work=work,comparison=(status,audit)),None
 
 
 def crosscheck(reuse,status,axioms,code):

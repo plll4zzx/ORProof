@@ -15,6 +15,7 @@ class Ledger:
         self.budgets = budgets
         self.elapsed = {}
         self.calls = {}
+        self.compilations = []
 
     def switch(self,name):
         now = perf_counter_ns()
@@ -25,7 +26,9 @@ class Ledger:
 
     def finish(self,status,**metadata):
         self.switch("end")
-        return dict(schema="orproof.cost.observed.v1",status=status,budgets=self.budgets,
+        modules = dict(attempts=self.compilations,count=len(self.compilations),
+                       submitted_bytes=sum(r["submitted_bytes"] for r in self.compilations))
+        return dict(modules=modules,schema="orproof.cost.observed.v1",status=status,budgets=self.budgets,
                     elapsed_ns=self.last-self.start,exclusive_ns=self.elapsed,
                     calls=self.calls,**metadata)
 
@@ -60,6 +63,7 @@ def observe(fn):
         finally:
             _active.reset(token)
             row = ledger.finish(result.get("status","interrupted"),action=a["action"],
+                shared_policy=a["shared_policy"],
                 revision=result.get("revision"),inventory=result.get("inventory"),
                 issue=result.get("issue"),agent=result.get("agent","not_run"),
                 parent=result.get("parent"),research_ns=None,
@@ -68,3 +72,19 @@ def observe(fn):
             with (out/"cost.json").open("x",encoding="utf8") as f:
                 json.dump(row,f,sort_keys=True)
     return session
+
+
+def compilation(domain,stage,source,fn,*args):
+    """Count submitted Lean modules, including rejected attempts and the cold run."""
+    ledger = _active.get()
+    if ledger is None:
+        return fn(*args)
+    row = dict(domain=domain,stage=stage,submitted_bytes=len(source.encode()),status="interrupted")
+    ledger.compilations.append(row)
+    start = perf_counter_ns()
+    try:
+        result = fn(*args)
+        row["status"] = result[0]
+        return result
+    finally:
+        row["elapsed_ns"] = perf_counter_ns()-start

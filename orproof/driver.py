@@ -16,7 +16,7 @@ from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
-from .cost import measured, observe
+from .cost import measured, observe, compilation
 from . import transfer, family, feedback, modules, diagnosis, math_modules, cut_modules
 from checks import freeze
 from frontends.analysis import inputs
@@ -172,9 +172,9 @@ def obligations(profile, raw, ir, versions, goals=None, partition=None):
 
 def audit_math(partition,report,code,names):
     if partition is None:
-        return measured("proof",kernel.audited_module,kernel.ROOT,code,names)
+        return measured("proof",compilation,"math","cold",code,kernel.audited_module,kernel.ROOT,code,names)
     reuse = measured("proof",partition.audit,code,names,report["revision"])
-    status,axioms,log = measured("cold_proof",kernel.audited_module,kernel.ROOT,code,names)
+    status,axioms,log = measured("cold_proof",compilation,"math","cold",code,kernel.audited_module,kernel.ROOT,code,names)
     cut_modules.crosscheck(reuse,status,axioms,code)
     report["math_work"] = dict(reuse["work"],cold_checked=reuse.get("cold_checked",False),
                                cold_bytes=len(code.encode()))
@@ -251,7 +251,7 @@ def compare_receipt(folder,out,report):
 
 @observe
 def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
-          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64,entry=None):
+          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64,entry=None,shared_policy="isolate"):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
     report = dict(inventory=inventory(),source=kernel.digest(source),
                   input=sha256(raw).hexdigest() if raw is not None else None,
@@ -260,6 +260,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
     spans,proof,old = {},{},None
     try:
         stage = "parse"
+        check(shared_policy in ("batch","cold","isolate"),"invalid shared policy")
+        if previous:
+            report["shared_policy"] = shared_policy
         if structured:
             from core.math import loads
             profile = Profile("")
@@ -318,8 +321,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             report["changed"] = sorted((keys ^ set(old)) | {
                 k for k in keys & set(old) if identity(k,unit[k])!=identity(k,old[k])})
         partition = None
-        if old and profile.modules and profile.declarations:
-            partition = math_modules.Partition(report["declaration_changes"])
+        if old and shared_policy!="cold" and profile.modules and profile.declarations:
+            partition = math_modules.Partition(report["declaration_changes"],shared_policy)
         if receipt:
             stage = "replay"
             saved = load(receipt/"report.json")
@@ -344,9 +347,10 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                                            **feedback.failing_math(code,log,profile.declarations))
             if "issue" not in report:
                 stage = "family"
-                prior = old if modules.compatible(old,unit,report.get("declaration_changes")) else None
+                prior = old if shared_policy!="cold" and modules.compatible(old,unit,report.get("declaration_changes")) else None
                 proof = measured("proof",family.prove,program,task,reviewed,prior,spec,
-                                 math=modules.bindings(unit),solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
+                                 shared_policy=shared_policy,math=modules.bindings(unit),
+                                 solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
                 if proof["backend"]=="composition":
                     (out/"Family.lean").write_text(proof["target_source"],encoding="utf8")
                     report["correspondence"] = proof["boundary"]
@@ -475,3 +479,38 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
     save(out/"feedback.json",feedback.collect(report,spans,proof))
     save(out/"report.json",report)
     return report
+
+
+def compare_shared(raw,source,out,depth=None,*,shared_policy="compare",**options):
+    """Run the three policies from one input. Observations never authorize replay."""
+    check(shared_policy=="compare" and options.get("previous") and not options.get("receipt"),
+          "comparison needs a parent and fresh runs")
+    out.mkdir(parents=True)
+    rows = {}
+    control = None
+    for policy in ("cold","batch","isolate"):
+        folder = out/policy
+        report = study(raw,source,folder,depth,shared_policy=policy,**options)
+        cost = load(folder/"cost.json")
+        feedback_row = load(folder/"feedback.json")
+        attempts = cost["modules"]["attempts"]
+        check(attempts and report.get("parent") and report.get("backend") in (None,"composition")
+              and report.get("status") in ("open","lemmas_checked","family_checked","instance_checked")
+              and all(a["status"] in ("accepted","open") for a in attempts)
+              and attempts[-1]["stage"]=="cold"
+              and (report["status"]!="open" or attempts[-1]["status"]=="open"),
+              "expected completed mathematical or composition checks")
+        common = {k:v for k,v in report.items() if k not in ("math_work","shared_policy")}
+        common["budgets"] = cost["budgets"]
+        if report.get("backend")=="composition":
+            common["family_axioms"] = load(folder/"family.json")["axioms"]
+        if control is None:
+            control = common
+        check(common==control,"shared comparison inputs or results disagree")
+        rows[policy] = dict(elapsed_ns=cost["elapsed_ns"],modules=cost["modules"],
+                            math_hits=feedback_row["math_work"].get("hits",[]),
+                            section_hits=feedback_row["work"].get("hits",[]))
+    result = dict(schema="orproof.shared-comparison.v1",policies=rows,budgets=control["budgets"],
+                  **{k:control[k] for k in ("action","inventory","parent","revision","status")})
+    save(out/"comparison.json",result)
+    return result

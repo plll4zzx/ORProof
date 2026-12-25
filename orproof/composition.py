@@ -8,6 +8,7 @@ from core.math import Diagnostic, identity
 from core.wire import REPORT
 from frontends.family_cost import observe
 from .language import render
+from .cost import compilation
 from . import cut_modules, diagnosis
 
 
@@ -195,7 +196,7 @@ class Composition:
   exact ⟨d,xs,ok,eq,fun y k h => bound y k ((eq y k).mp h)⟩""")
 
 
-def prove(program,task,solves,revision,instance,standard,spec,previous=None,math=None):
+def prove(program,task,solves,revision,instance,standard,spec,previous=None,math=None,shared_policy="isolate"):
     composition = Composition(program,task,solves,revision,spec,math)
     trials,records = [],[]
     observation_error = None
@@ -219,8 +220,8 @@ def prove(program,task,solves,revision,instance,standard,spec,previous=None,math
     version = kernel.build(kernel.ROOT)
     kernel.lake(kernel.ROOT,"build","ORProof.FamilyCost","ORProof.StackPaths","ORProof.Expected",
                 "ORProof.Semantics").check_returncode()
-    reuse = cut_modules.incremental(composition,previous,task,code,names,version) if previous else {}
-    status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+    reuse = cut_modules.incremental(composition,previous,task,code,names,version,shared_policy) if previous else {}
+    status,axioms,log = compilation("composition","cold",code,kernel.audited_module,kernel.ROOT,code,names)
     cut_modules.crosscheck(reuse,status,axioms,code)
     accepted = status=="accepted"
     if accepted and observation_error:
