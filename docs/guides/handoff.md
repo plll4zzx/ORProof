@@ -6,7 +6,7 @@
 
 ## 1. 接手结论
 
-**本地续接。** 本地清单 190 已增加 A1。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `ReadStock.orp`，请使用该版本随附的清单和步骤。
+**本地续接。** 本地清单 191 已增加 A1 和 A2 的对象执行入口。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `ReadStock.orp`，请使用该版本随附的清单和步骤。
 
 **当前推进 M4.16，正式验收仍开放。** 先让研究者在同一份程序中定义数学对象、构造证明并引用自己的定理。[本轮](../development-status.md#118-m416-对象状态与结构归纳)已让参数化对象承载可执行状态，并用列表结构归纳证明组合结果。成本优化后置。
 
@@ -112,7 +112,7 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#190-外部对象与结构化输出)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#191-对象条件分支与列表循环)。
 
 ```bash
 git status -sb
@@ -122,7 +122,7 @@ git merge-base --is-ancestor 2167a42a3684b0f8d5e59ee4c3535e0ac9a88598 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=99828853adfdb9551fab61359111b7f4aefcbad6d1ea7c69079f393ed58cd449
+export ORPROOF_BASELINE=61d335e8cb6e5b59b2eeb785929db095cb9136f886030fd06ef53ec77c72341e
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -134,7 +134,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **最小验证。** `evaluate` 应返回 `executed`、`execution_checked`、`total = 3` 和 `sum = 21`。对象状态与外部输入测试应有 10 项通过。`--plan` 只计算计划，结果取决于系统和工具版本。不同环境请另记版本与摘要，保留原有记录。
 
-**同版回归的额外依赖。** 跑当前计划的 88 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
+**同版回归的额外依赖。** 跑当前计划的 92 项前需在 `formal/bridge` 下恢复固定版本的 Mathlib。以下命令在代码根目录执行，首次下载需要联网和额外磁盘空间。若缓存工具在 macOS 上启动失败，参见[缓存说明](commands.md#11-在新电脑恢复工作区)。随后按[同版证据汇总](agent.md#1728-同版证据汇总)在新输出目录运行，保留未通过项。
 
 ```bash
 (cd formal/bridge && lake exe cache get && lake build Bridge)
@@ -160,17 +160,17 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.1 通用研究能力优先
 
-先复验 [A1 外部对象](agent.md#1737-外部对象与结构化输出)，再按 [M4.16 三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)的 A2.1 实现单笔条件分支。按[双仓调拨验收表](../implementation-plan.md#1134-双仓调拨的验收与拒绝路径)逐项核对。表中结果是下一轮预期，已有证据见[对象状态与结构归纳](../development-status.md#118-m416-对象状态与结构归纳)。
+先复验 [A1 外部对象](agent.md#1737-外部对象与结构化输出)，再按 [M4.16 三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)的 A3 接入动态求解。按[双仓调拨验收表](../implementation-plan.md#1134-双仓调拨的验收与拒绝路径)逐项核对。表中结果是下一轮预期，已有证据见[对象状态与结构归纳](../development-status.md#118-m416-对象状态与结构归纳)。
 
 按[六项开发顺序](../implementation-plan.md#1131-通用研究能力主线)继续完善通用数学对象和参数化定义、通用证明构造及程序契约中的自定义引理。再推进复杂数据结构与通用归纳、非标准模型和变换保证，最后在未参与开发的新题上进行分层对照。先给出已知算法和完整证明，优先修复无需改变数学命题就能复现的基础设施缺口。逐步撤去证明和算法，单独记录 Agent 研究能力。证据不足时保留未定。
 
-当前外部实例已能进入数学模块。下一步把对象状态接入带条件分支、循环和求解动作的执行路径。[双仓调拨](../language/algorithms.md#614-任意调拨前缀的库存保证)已用总量前提证明任意前缀后发货仓库存非负。后续可让程序在运行中检查剩余库存、选择是否发货，再扩展到树等自定义递归类型。当前 `machine` 对单个对象做顺序更新，`evaluate` 可借助 `emit` 输出记录和列表。标量栈机仍使用原有存储类型。
+当前外部实例已能进入数学模块。[对象分支与列表循环](agent.md#1738-对象条件分支与列表循环)已能按实时库存决定是否整单发货。下一步在同一状态上接入求解动作。[双仓调拨](../language/algorithms.md#614-任意调拨前缀的库存保证)已用总量前提证明任意前缀后发货仓库存非负。后续用固定拆单契约比较直接计算和动态求解，再扩展到树等自定义递归类型。当前 `machine` 对单个对象做顺序更新，`evaluate` 可借助 `emit` 输出记录和列表。标量栈机仍使用原有存储类型。
 
 [连续修订成本](../development-status.md#116-m416-连续修订会话)的分组粒度和部分失效优化后置。已有全量对照、封存和重放要求继续有效。
 
 **可直接交给下一台电脑的开发指令**
 
-> 先读 `AGENTS.md` 和 `docs/guides/handoff.md`，确认位于 `codex/m416-composition`。按第 3 节完成环境核对，从第 4.1 节继续 M4.16。从 ReadStock.orp 的外部输入继续，验证条件分支、循环和求解动作的执行对应。以双仓调拨为对照，保留错误更新、错误前提和旧回执被拒的测试。坚持冻结 Python 数学核验器，成本优化后置，M5 暂缓，M4.7、M4.8 独立验收待办，S17 不测。更新交接材料，后续开发只做本地提交，除非另有推送授权。
+> 先读 `AGENTS.md` 和 `docs/guides/handoff.md`，确认位于 `codex/m416-composition`。按第 3 节完成环境核对，从第 4.1 节继续 M4.16。从 Orders.orp 继续，保留整单发货规格，另行验证允许拆单的求解动作与执行对应。以双仓调拨为对照，保留错误更新、错误前提和旧回执被拒的测试。坚持冻结 Python 数学核验器，成本优化后置，M5 暂缓，M4.7、M4.8 独立验收待办，S17 不测。更新交接材料，后续开发只做本地提交，除非另有推送授权。
 
 ### 4.2 保留的验收缺口
 

@@ -403,3 +403,17 @@ emit moved() : Stock[Int] = move(initial(),4)
 输入和输出支持 `Int`、`Nat`、`Bool`、列表及由这些类型组成的参数化记录。字段必须完整且唯一，不接受额外字段。布尔值与整数严格区分。负请求在解码时失败，库存字段为整数，库存非负仍需单独的契约。函数、命题和任意用户提供的序列化代码不进入数据接口。
 
 系统按声明生成 Lean 字面量。输出经类型检查后重新构造字面量，Lean 核验它与对应表达式按定义相等。输入原始字节的摘要、解码值、声明与导入共同决定修订身份。仅改变 JSON 空白也会使旧实例回执失效。JSON 解码和表达式翻译仍依赖宿主实现。
+
+### 6.16 条件表达式与整单发货
+
+`chooseWhen(condition, yes, no)` 按可判定命题选择同类型的两个表达式之一。Lean 检查条件和两个分支的类型。`split` 在证明中拆分条件目标，各个 `branch` 分别处理真、假两种情形。以下片段来自[整单发货模块](../../examples/p7/construction/Dispatch.orp)。
+
+```text
+def units(n:Nat) : Int = n
+def dispatch[T] (s:Stock[T], n:Nat) : Stock[T] = chooseWhen(units(n) <= qty(origin(s)),move(s,units(n)),s)
+def process[T] (xs:List[Nat], s:Stock[T]) : Stock[T] = foldLeft(xs,s,x,acc,dispatch(acc,x))
+```
+
+每次折叠消耗一笔请求，拒绝发货也继续处理下一笔。有限列表的结构递归保证终止。`filled` 和 `declined` 约束单笔行为，`labels` 检查标签，`safePrefix` 与 `totalPrefix` 分别证明从非负库存开始的任意前缀仍安全、任意初始库存的总量守恒。无需假定全部需求之和不超过库存。
+
+`specification` 用反向判断与直接构造的完整记录给出独立单步规格。`matches` 通过列表归纳把单步对应推广到整个序列。规格与实现共用 `foldLeft`，尚未独立验证折叠本身的翻译。此处只涉及纯表达式，动态求解动作另行验证。
