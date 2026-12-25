@@ -236,7 +236,7 @@ theorem restore[A,B] (p:Pair[A,B]) = flip(flip(p)) == p by
   rfl
 ```
 
-类型参数由调用实参推断。支持 `Int`、`Nat`、`Bool`、`Prop`、`List[T]`、`Option[T]`、`Prod[A,B]`、`Fn[A,B]` 和 `Set[T]`。集合解释为从元素到命题的谓词，`member(x,s)` 解释为 `s(x)`。`true` 和 `false` 表示命题，`btrue` 和 `bfalse` 表示布尔值。函数参数可直接应用。对象名、字段函数与声明共享可见的数学名称空间。类型不匹配会在 Lean 核验时被拒绝。新类型用于数学声明和证明项，执行程序的存储类型仍由原程序语言限定。
+类型参数由调用实参推断。支持 `Int`、`Nat`、`Bool`、`Prop`、`List[T]`、`Option[T]`、`Prod[A,B]`、`Fn[A,B]` 和 `Set[T]`。集合解释为从元素到命题的谓词，`member(x,s)` 解释为 `s(x)`。`true` 和 `false` 表示命题，`btrue` 和 `bfalse` 表示布尔值。函数参数可直接应用。对象名、字段函数与声明共享可见的数学名称空间。类型不匹配会在 Lean 核验时被拒绝。新类型可用于数学声明、证明项和[对象状态程序](#612-对象状态与执行对应)。原整数栈机的存储类型保持不变。
 
 [自然数递归和归纳](../../examples/p7/construction/Reasoning.orp)使用 `foldNat(n,初值,序号,累积量,更新式)`。在定义返回类型中，从初值出发依次处理 0 至 n−1。下例展开定义，再在后继分支中使用归纳假设。
 
@@ -296,3 +296,92 @@ procedure Product(a: Int, b: Int, c: Int) -> Int
 ```
 
 `prove entry using ...` 指定算法入口。`prove entry loop 1 using ...` 指定主程序中按源码顺序的第一个循环头，也可用过程名代替 `entry`。可以逐行列出多个引用。定理有前提时，Lean 必须先从相应契约上下文推出前提。失败时不得将结论当作假设。数学阶段通过后，组合程序后端在本轮证明中再次生成相关声明和宿主检查。核对 `feedback.json` 中程序分段到 `math.` 节点的边以及全输入证明结果。参见[复核命令](../guides/agent.md#1735-复核自定义定理和程序契约)。
+
+### 6.12 对象状态与执行对应
+
+在 `math v1` 模块中，`machine` 以声明过的对象类型为返回类型。`state` 绑定初始对象，随后每条 `update` 修改一个字段，下一条使用更新后的对象。未更新的字段沿用旧值。最后一个状态就是返回值。可用构造器重建嵌套字段，或将另一个状态程序的结果作为初值。参见[缓冲区定义](../../examples/p7/construction/Buffer.orp)。
+
+```text
+object Buffer[T] (items:List[T], count:Int)
+machine push[T] (x:T, b:Buffer[T]) : Buffer[T]
+  state s = b
+  update items = cons(x,items(s))
+  update count = count(s) + 1
+```
+
+`observe total() : Int = count(sample())` 声明无参数、无类型变量的整数输出。`lemmas` 核验声明，`evaluate` 还会执行所有可见模块中的观测并证明输出等式。参见[复核命令](../guides/agent.md#1736-复核对象状态与执行对应)。`program v1` 可在 `prove ... using` 中使用对象值，示例见 [StatePack.orp](../../examples/p7/construction/StatePack.orp)。对象值只作为该标量程序的证明参数，未增加栈机槽位类型。
+
+### 6.13 列表递归与结构归纳
+
+`nil()` 构造空表，元素类型从上下文推断。`foldList(xs,base,x,acc,step)` 先递归处理尾表，再以尾表结果作为 `acc` 计算 `step`。`foldLeft` 使用相同的参数顺序，按输入顺序更新累积量。两者均写在定义或观测的等号后。空表返回 `base`。
+
+`inductList xs` 包含 `nil` 和 `cons x rest ih` 两个分支。`generalizing s` 使归纳假设对任意初态成立，多个参数用逗号分隔，`induct` 也接受此选项。`specialize ih(move(s,n))` 把归纳假设用于下一状态。`change` 只能换成按定义化简后相同的目标。
+
+下面的程序用嵌套对象表示两个仓位。将代码存为 `Stock.orp` 后运行 `python -B -m orproof evaluate --program Stock.orp`。对任意整数调拨量，单次移动保持总量，归纳证明将结论扩展到任意有限调拨序列。
+
+```text
+math v1
+object Bin[T] (label:T, qty:Int)
+object Stock[T] (origin:Bin[T], target:Bin[T])
+machine move[T] (s:Stock[T], n:Int) : Stock[T]
+  state p = s
+  update origin = Bin(label(origin(p)),qty(origin(p)) - n)
+  update target = Bin(label(target(p)),qty(target(p)) + n)
+def total[T] (s:Stock[T]) : Int = qty(origin(s)) + qty(target(s))
+theorem conserved[T] (s:Stock[T], n:Int) = total(move(s,n)) == total(s) by
+  change (qty(origin(s)) - n) + (qty(target(s)) + n) == qty(origin(s)) + qty(target(s))
+  omega
+def route[T] (xs:List[Int], s:Stock[T]) : Stock[T] = foldLeft(xs,s,x,acc,move(acc,x))
+theorem routeTotal[T] (xs:List[Int], s:Stock[T]) = total(route(xs,s)) == total(s) by
+  inductList xs generalizing s
+    nil
+      rfl
+    cons n rest ih
+      change total(route(rest,move(s,n))) == total(s)
+      specialize ih(move(s,n))
+      rewrite ih
+      exact conserved(s,n)
+def finish() : Stock[Int] = route(cons(4,cons(3,nil())),Stock(Bin(1,10),Bin(2,1)))
+observe remaining() : Int = qty(origin(finish()))
+observe received() : Int = qty(target(finish()))
+```
+
+示例输出为 3 和 8。若仅把收货数量改成 `qty(target(p)) + n + 1`，`conserved` 的 `change` 失败，`routeTotal` 受阻。总量守恒允许负库存。若需要可行性保证，还需表达每步可用库存及相应前提。
+
+### 6.14 任意调拨前缀的库存保证
+
+在上一节的 `Stock.orp` 末尾追加下列代码。把计划拆成已执行的 `xs` 和待执行的 `ys`，调拨量用自然数表示。如果两段合计不超过初始库存，则执行任意前缀后发货仓库存非负。`amount` 显式指定折叠元素为自然数、转入库存计算时为整数。
+
+```text
+def amount(n:Nat) : Int = n
+def shipped(xs:List[Nat]) : Int = foldList(xs,0,x,acc,amount(x) + acc)
+def ship[T] (xs:List[Nat], s:Stock[T]) : Stock[T] = foldLeft(xs,s,x,acc,move(acc,amount(x)))
+def join(xs:List[Nat], ys:List[Nat]) : List[Nat] = foldList(xs,ys,x,acc,cons(x,acc))
+theorem nonneg(xs:List[Nat]) = 0 <= shipped(xs) by
+  inductList xs
+    nil
+      decide
+    cons n rest ih
+      change 0 <= amount(n) + shipped(rest)
+      unfold amount
+      omega
+theorem available[T] (xs:List[Nat], ys:List[Nat], s:Stock[T]) when shipped(join(xs,ys)) <= qty(origin(s)) = 0 <= qty(origin(ship(xs,s))) by
+  inductList xs generalizing s
+    nil
+      change 0 <= qty(origin(s))
+      have bound : shipped(ys) <= qty(origin(s)) by
+        exact premise
+      have tail = nonneg(ys)
+      omega
+    cons n rest ih
+      change 0 <= qty(origin(ship(rest,move(s,amount(n)))))
+      specialize ih(move(s,amount(n)))
+      apply ih
+      change shipped(join(rest,ys)) <= qty(origin(s)) - amount(n)
+      have bound : amount(n) + shipped(join(rest,ys)) <= qty(origin(s)) by
+        exact premise
+      omega
+observe afterFirst() : Int = qty(origin(ship(cons(4,nil()),Stock(Bin(1,10),Bin(2,1)))))
+```
+
+`available` 对任意初态成立。空前缀分支用剩余调拨量非负推出初始库存非负。非空分支先移动第一笔，再把归纳假设用于新库存，剩余计划的前提由原计划总量约束推出。样例第一笔后库存为 6。若把前提放宽到允许多发 1 个单位，初始库存 0、首笔 1 且无后续调拨时结论为假。

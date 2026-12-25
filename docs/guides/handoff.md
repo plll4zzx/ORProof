@@ -2,11 +2,11 @@
 
 > 写作日期：2026-12-25
 >
-> 范围：本地分支 `codex/m416-composition`，代码提交 `7c29ad39b47ed109173759219fe8ae746d6a75f0`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
+> 范围：本地分支 `codex/m416-composition`，代码提交 `2167a42a3684b0f8d5e59ee4c3535e0ac9a88598`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
 
 ## 1. 接手结论
 
-**当前推进 M4.16，正式验收仍开放。** 先让研究者在同一份程序中定义数学对象、构造证明并引用自己的定理。[本轮](../development-status.md#117-m416-参数化对象与证明构造)已用跨文件对象和标量过程做通一条路径。成本优化后置。
+**当前推进 M4.16，正式验收仍开放。** 先让研究者在同一份程序中定义数学对象、构造证明并引用自己的定理。[本轮](../development-status.md#118-m416-对象状态与结构归纳)已让参数化对象承载可执行状态，并用列表结构归纳证明组合结果。成本优化后置。
 
 本地提交未推送。换机前确认目标仓库包含上述提交。仅从 GitHub 克隆可能缺少本轮代码。
 
@@ -34,9 +34,13 @@ Table 2-1-1. 各阶段已有证据与待办
 
 ### 2.2 本轮交付
 
-从 [Objects.orp](../../examples/p7/construction/Objects.orp) 的参数化二元组开始，在 [Facts.orp](../../examples/p7/construction/Facts.orp) 中两次实例化交换引理并改写，最后在 [Pack.orp](../../examples/p7/construction/Pack.orp) 中将重排定理用于过程契约。仅撤去引用时，程序保持相同，`cut2` 未闭合。若破坏对象引理，首个失败移到 `math.exchange`，依赖它的证明受阻。另见[自然数归纳与函数参数](../../examples/p7/construction/Reasoning.orp)。
+[缓冲区](../../examples/p7/construction/Buffer.orp)同时保存元素列表和计数。[组合程序](../../examples/p7/construction/Batches.orp)用同一个对象进行状态更新、左右折叠和结构归纳。Lean 核对更新顺序及未改字段，证明分批处理与一次处理的完整状态相等。对样例执行并重放，两次都得到计数 3、总和 21。
+
+[程序契约](../../examples/p7/construction/StatePack.orp)把状态程序返回的缓冲区作为引理参数，用于整数过程的返回证明。只把保存值从 `c` 改为 `c + 1` 时，原程序不变，`cut2` 未证。另见[双仓调拨](../language/algorithms.md#613-列表递归与结构归纳)的嵌套对象与守恒证明。
 
 ### 2.3 此前交付
+
+从 [Objects.orp](../../examples/p7/construction/Objects.orp) 的参数化二元组开始，在 [Facts.orp](../../examples/p7/construction/Facts.orp) 中两次实例化交换引理并改写，最后在 [Pack.orp](../../examples/p7/construction/Pack.orp) 中将重排定理用于过程契约。仅撤去引用时，程序保持相同，`cut2` 未闭合。若破坏对象引理，首个失败移到 `math.exchange`，依赖它的证明受阻。另见[自然数归纳与函数参数](../../examples/p7/construction/Reasoning.orp)。
 
 [弱不变式案例](agent.md#1730-定位开放目标并重验)中，先检查第 23 行返回处的两个未闭合分支，再沿路径查看第 16 行循环。`proof_graph` 给出 1 个直接失败和 4 个受阻节点。另有 18 项只取得局部审计记录。修订后 3 个未变的局部证明被复用，独立全量重验一致。回退到弱版时同一组失败重新出现。
 
@@ -74,29 +78,29 @@ Table 2-4-2. G1 至 G3 的复核入口
 
 ### 3.1 核对版本和环境
 
-在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#188-参数化对象与证明构造)。
+在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#189-对象状态与结构归纳)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor 7c29ad39b47ed109173759219fe8ae746d6a75f0 HEAD
+git merge-base --is-ancestor 2167a42a3684b0f8d5e59ee4c3535e0ac9a88598 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417
+export ORPROOF_BASELINE=22631794b136693eaaf4df8e566bf8e46669d8126d03ec9a4055c787d7355931
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.m416 --plan
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight tests.test_backend_gate tests.test_p7_quantified
 ```
 
-**交接时复验。** 在代码提交的干净导出副本中，同版 78 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、首次运行缺失的桥接依赖和重验结果见[开发状态](../development-status.md#117-m416-参数化对象与证明构造)。
+**交接时复验。** 在与代码提交一致的干净副本中，同版 85 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、执行对应和拒绝路径见[开发状态](../development-status.md#118-m416-对象状态与结构归纳)。
 
 祖先检查应返回 0。预检应显示 `status=checked`、`protected=1161` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
-先按[自定义定理与程序契约](agent.md#1735-复核自定义定理和程序契约)核对程序执行、全输入证明和撤去引用后的开放目标。
+先按[对象状态与执行对应](agent.md#1736-复核对象状态与执行对应)核对执行结果、对应定理和程序族证明。再按[自定义定理与程序契约](agent.md#1735-复核自定义定理和程序契约)核对程序执行、全输入证明和撤去引用后的开放目标。
 
 复核旧证据时，按[连续修订会话](agent.md#1734-复核连续修订会话)复现连续四版的命中与失效。再按[失败隔离与成本对照](agent.md#1733-复核共享批次失败隔离)核查三组回执、失败分支与提交字节。再按[跨文件复核](agent.md#1732-复核跨文件数学依赖)核对声明和程序的命中范围，再按[开放目标复核](agent.md#1730-定位开放目标并重验)重建弱版、强版和反向修订，核对 `direct`、`blocked`、`branches`、`work.hits` 和 `cold_checked`。再按[研究输入分发](agent.md#1727-分发研究输入与重验修订)核对 `first_failure`、`algorithm_controlled` 和 C 组的两次修订，再按[同版汇总](agent.md#1728-同版证据汇总)核对计划摘要、各组结果和 `pending`。只有 `--output` 会实际运行清单内的测试。
 
@@ -112,12 +116,12 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 按[六项开发顺序](../implementation-plan.md#1131-通用研究能力主线)继续完善通用数学对象和参数化定义、通用证明构造及程序契约中的自定义引理。再推进复杂数据结构与通用归纳、非标准模型和变换保证，最后在未参与开发的新题上进行分层对照。先给出已知算法和完整证明，优先修复无需改变数学命题就能复现的基础设施缺口。逐步撤去证明和算法，单独记录 Agent 研究能力。证据不足时保留未定。
 
-下一步用同一个参数化对象承载程序状态和契约。先验证构造、字段读取和更新的执行对应，再让自定义引理直接处理对象值，并检查撤去关键改写后的失败位置。现有程序只传递整数，归纳只覆盖自然数。
+下一步让对象程序接收外部实例，并把对象状态接入带条件分支、循环和求解动作的执行路径。[双仓调拨](../language/algorithms.md#614-任意调拨前缀的库存保证)已用总量前提证明任意前缀后发货仓库存非负。后续可让程序在运行中检查剩余库存、选择是否发货，再扩展到树等自定义递归类型。当前 `machine` 对单个对象做顺序更新，`evaluate` 只输出闭合整数表达式。标量栈机仍使用原有存储类型。
 
 [连续修订成本](../development-status.md#116-m416-连续修订会话)的分组粒度和部分失效优化后置。已有全量对照、封存和重放要求继续有效。
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#117-m416-参数化对象与证明构造)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#118-m416-对象状态与结构归纳)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。

@@ -531,3 +531,15 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 ```
 
 按[程序契约复核](../guides/agent.md#1735-复核自定义定理和程序契约)生成新证据。改变导入定理后不得沿用旧版回执。
+
+## 189. 对象状态与结构归纳
+
+[前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
+
+```sh
+export ORPROOF_BASELINE=22631794b136693eaaf4df8e566bf8e46669d8126d03ec9a4055c787d7355931
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_object_state tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[对象状态复核](../guides/agent.md#1736-复核对象状态与执行对应)重建执行与证明模块。前版回执只用于前版。
