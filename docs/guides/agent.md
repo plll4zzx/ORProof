@@ -637,7 +637,7 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ```bash
 python -B -m checks.m416 --plan
-plan=db9681d1cca741aca42b97c930c5a7330e5475d8f61525625d6937a4e50e08de
+plan=eb0cf1203af5692b29f0a0fa057984c21ead77bb532a98eeb20e84a58d921acc
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -1083,3 +1083,18 @@ python -B -m unittest tests.test_p7_abstraction
 [搜索例](../../examples/p7/construction/SearchRun.orp)选中 2。完整枚举有四个叶子，搜索只比较两个。将右子树下界改为零并同步更新下界证明中的常量后，搜索比较四个叶子，结果不变。扩大可行域而保持树不变时，检查 `exhaustive`。
 
 [排程例](../../examples/p7/construction/SpacingRun.orp)对[收益列表](../../examples/p7/construction/weights.json)返回第 1、3、5 项，收益和回放值均为 14，冲突数为零。[变体测试](../../tests/test_p7_abstraction.py)覆盖错误界、非法初始解、漏解、回报错误和动作标记错误。
+
+### 17.48 设施选址与在线库存
+
+在仓库根目录执行。先按[清单 201](../legacy/README.md#201-匿名函数与析取分类)固定受保护源码。
+
+```bash
+src=examples/p7/construction
+python -B -m orproof evaluate --program "$src/FacilityRun.orp"
+python -B -m orproof evaluate --program "$src/OnlineRun.orp" --data "$src/rewards.json"
+python -B -m unittest tests.test_p7_abstraction
+```
+
+[设施例](../../examples/p7/construction/FacilityRun.orp)的松弛值以半个站点计量，`halfUnits` 为 3。逐项取整开三个站点，`exactCount` 为 2。检查 `approximation` 和 `reducedBest` 两个不同目标。
+
+[在线例](../../examples/p7/construction/OnlineRun.orp)对[收益序列](../../examples/p7/construction/rewards.json)返回立即接受首单的收益 1 和离线收益 10。未见后续需求时，首单决策只依赖首项。把收益改为 0 或超过公布的上限，检查 `rangeOk` 失败且未输出收益。
