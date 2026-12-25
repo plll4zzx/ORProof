@@ -1,0 +1,7 @@
+math v1
+import math Dispatch
+input initial() : Stock[Int]
+input demand() : Nat
+theorem valid() = 0 <= qty(origin(initial())) and 0 <= qty(target(initial())) by
+  decide
+emit result() : Stock[Int] = dispatch(initial(),demand())

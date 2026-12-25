@@ -1,0 +1,92 @@
+math v1
+import math Stock
+def units(n:Nat) : Int = n
+def dispatch[T](s:Stock[T], n:Nat) : Stock[T] = chooseWhen(units(n) <= qty(origin(s)),move(s,units(n)),s)
+theorem filled[T](s:Stock[T], n:Nat) when units(n) <= qty(origin(s)) = dispatch(s,n) == move(s,units(n)) by
+  unfold dispatch
+  simplify premise
+theorem declined[T](s:Stock[T], n:Nat) when qty(origin(s)) < units(n) = dispatch(s,n) == s by
+  unfold dispatch
+  split
+  branch
+    omega
+  branch
+    rfl
+theorem balanced[T](s:Stock[T], n:Nat) = total(dispatch(s,n)) == total(s) by
+  unfold dispatch
+  split
+  branch
+    exact conserved(s,units(n))
+  branch
+    rfl
+def safe[T](s:Stock[T]) : Prop = 0 <= qty(origin(s)) and 0 <= qty(target(s))
+theorem retained[T](s:Stock[T], n:Nat) when safe(s) = safe(dispatch(s,n)) by
+  unfold dispatch
+  split
+  branch
+    have bounds : 0 <= qty(origin(s)) and 0 <= qty(target(s)) by
+      exact premise
+    have positive : 0 <= units(n) by
+      unfold units
+      omega
+    change 0 <= qty(origin(s)) - units(n) and 0 <= qty(target(s)) + units(n)
+    omega
+  branch
+    exact premise
+theorem labels[T](s:Stock[T], n:Nat) = label(origin(dispatch(s,n))) == label(origin(s)) and label(target(dispatch(s,n))) == label(target(s)) by
+  unfold dispatch
+  split
+  branch
+    constructor
+    rfl
+    rfl
+  branch
+    constructor
+    rfl
+    rfl
+def process[T](xs:List[Nat], s:Stock[T]) : Stock[T] = foldLeft(xs,s,x,acc,dispatch(acc,x))
+theorem safePrefix[T](xs:List[Nat], s:Stock[T]) when safe(s) = safe(process(xs,s)) by
+  inductList xs generalizing s
+    nil
+      exact premise
+    cons n rest ih
+      change safe(process(rest,dispatch(s,n)))
+      specialize ih(dispatch(s,n))
+      apply ih
+      exact retained(s,n) given premise
+theorem totalPrefix[T](xs:List[Nat], s:Stock[T]) = total(process(xs,s)) == total(s) by
+  inductList xs generalizing s
+    nil
+      rfl
+    cons n rest ih
+      change total(process(rest,dispatch(s,n))) == total(s)
+      specialize ih(dispatch(s,n))
+      rewrite ih
+      exact balanced(s,n)
+def specification[T](s:Stock[T], n:Nat) : Stock[T] = chooseWhen(qty(origin(s)) < units(n),s,Stock(Bin(label(origin(s)),qty(origin(s)) - units(n)),Bin(label(target(s)),qty(target(s)) + units(n))))
+theorem policy[T](s:Stock[T], n:Nat) = dispatch(s,n) == specification(s,n) by
+  unfold dispatch
+  unfold specification
+  split
+  branch
+    split
+    branch
+      omega
+    branch
+      rfl
+  branch
+    split
+    branch
+      rfl
+    branch
+      omega
+def reference[T](xs:List[Nat], s:Stock[T]) : Stock[T] = foldLeft(xs,s,x,acc,specification(acc,x))
+theorem matches[T](xs:List[Nat], s:Stock[T]) = process(xs,s) == reference(xs,s) by
+  inductList xs generalizing s
+    nil
+      rfl
+    cons n rest ih
+      change process(rest,dispatch(s,n)) == reference(rest,specification(s,n))
+      rewrite policy(s,n)
+      specialize ih(specification(s,n))
+      exact ih

@@ -1259,6 +1259,11 @@
       "digest": "80ab42791e408905c8907e86216de8706633a7ecec895f0f5470f4615d3c6a40",
       "kind": "baseline",
       "pin": "22631794b136693eaaf4df8e566bf8e46669d8126d03ec9a4055c787d7355931"
+    },
+    "tests/p7/p7-object-branches.lock.json": {
+      "digest": "872d8ca89ee6c54379e2f4f91d227a450c9ae77ae27639b6ec4f8144bfd78e5d",
+      "kind": "baseline",
+      "pin": "99828853adfdb9551fab61359111b7f4aefcbad6d1ea7c69079f393ed58cd449"
     }
   }
 }

@@ -590,5 +590,23 @@
         "e4570526c99cd76bc6acc5d504c6bde57b605c03295a03e0d27492d140bbe9b8"
       ]
     }
+  },
+  "object-branches": {
+    "before": "99828853adfdb9551fab61359111b7f4aefcbad6d1ea7c69079f393ed58cd449",
+    "after": "61d335e8cb6e5b59b2eeb785929db095cb9136f886030fd06ef53ec77c72341e",
+    "delta": {
+      "archive/registry.json": [
+        "5570895cd42a165e268c3051ad7a51329f8c8a5caf570ae6d52365ff2ba0b714",
+        "75cdc69d353df7ca976deef166a750846b7fce32178e99dca20aa5a04b692f3f"
+      ],
+      "checks/m416.py": [
+        "aedaad5131afd473aaf4c1a97d938b4003d198ff9cdb068387c164b399a0059e",
+        "2e9c20a2d3c83e006ae738aab02d72b9949bb90884a7fbbb651803245c47a5d4"
+      ],
+      "orproof/construction.py": [
+        "572c0014972d2a23c43c3183d08a429e46b5b20db9849f034d44937b1c068114",
+        "050ace660176977e852cd7007e2ffe346e0f4b11e5c01fd2f700bdd35638df44"
+      ]
+    }
   }
 }

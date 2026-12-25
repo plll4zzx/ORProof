@@ -33,7 +33,7 @@ class Builder:
 
     def fresh(self,line):
         name = line.name()
-        if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse")
+        if (name in ("foldNat","foldList","foldLeft","nil","member","implies","rat","btrue","bfalse","chooseWhen")
                 or name in self.symbols or name in self.types or name in self.env
                 or name in TYPES or name in PRIMITIVES):
             line.fail("unambiguous fresh name")
@@ -80,6 +80,9 @@ class Builder:
         values = [self.expr(a) for a in args]
         if not isinstance(op,str):
             self.line.fail("named expression")
+        if op=="chooseWhen" and len(args)==3:
+            condition,yes,no = values
+            return f"(if {condition} then {yes} else {no})"
         if op=="nil" and not args:
             return "List.nil"
         if op=="member" and len(args)==2:
@@ -122,7 +125,7 @@ class Builder:
                 name = self.fresh(line)
                 self.env[name] = slot
                 step = "intro "+slot
-            elif op in ("omega","rfl","assumption","ac_rfl","decide","simp","constructor"):
+            elif op in ("omega","rfl","assumption","ac_rfl","decide","simp","constructor","split"):
                 step = op
             elif op=="have":
                 name = self.fresh(line)
