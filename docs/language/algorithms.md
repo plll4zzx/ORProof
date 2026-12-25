@@ -385,3 +385,21 @@ observe afterFirst() : Int = qty(origin(ship(cons(4,nil()),Stock(Bin(1,10),Bin(2
 ```
 
 `available` 对任意初态成立。空前缀分支用剩余调拨量非负推出初始库存非负。非空分支先移动第一笔，再把归纳假设用于新库存，剩余计划的前提由原计划总量约束推出。样例第一笔后库存为 6。若把前提放宽到允许多发 1 个单位，初始库存 0、首笔 1 且无后续调拨时结论为假。
+
+### 6.15 外部对象与结构化输出
+
+在 `math v1` 的 [evaluate 入口](../guides/agent.md#1737-外部对象与结构化输出)中，`input` 按声明名从一个 JSON 对象取值。`emit` 求出指定类型的值并核验整个值的等式。两者都使用空参数表，必须给出具体类型。原有 `observe` 仍只接收闭合整数表达式。
+
+```text
+math v1
+import math Stock
+input initial() : Stock[Int]
+input requests() : List[Nat]
+emit before() : Stock[Int] = initial()
+emit orders() : List[Nat] = requests()
+emit moved() : Stock[Int] = move(initial(),4)
+```
+
+输入和输出支持 `Int`、`Nat`、`Bool`、列表及由这些类型组成的参数化记录。字段必须完整且唯一，不接受额外字段。布尔值与整数严格区分。负请求在解码时失败，库存字段为整数，库存非负仍需单独的契约。函数、命题和任意用户提供的序列化代码不进入数据接口。
+
+系统按声明生成 Lean 字面量。输出经类型检查后重新构造字面量，Lean 核验它与对应表达式按定义相等。输入原始字节的摘要、解码值、声明与导入共同决定修订身份。仅改变 JSON 空白也会使旧实例回执失效。JSON 解码和表达式翻译仍依赖宿主实现。

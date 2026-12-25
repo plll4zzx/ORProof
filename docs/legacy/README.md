@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#180-动态求解与多级恢复) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#190-外部对象与结构化输出) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,6 +534,8 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
+本节仅供旧版重放。当前环境请使用[清单 190](#190-外部对象与结构化输出)。
+
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
 ```sh
@@ -543,3 +545,15 @@ python -B -m unittest tests.test_p7_object_state tests.test_p7_layout tests.test
 ```
 
 按[对象状态复核](../guides/agent.md#1736-复核对象状态与执行对应)重建执行与证明模块。前版回执只用于前版。
+
+## 190. 外部对象与结构化输出
+
+[前版清单](../../tests/p7/p7-objects.lock.json)标识为 `22631794b136693eaaf4df8e566bf8e46669d8126d03ec9a4055c787d7355931`。[迁移差异](../../tests/p7/engineering.json)的 `objects` 项覆盖外部对象编解码、声明、命令、执行核验、档案登记和测试计划。保护项共 1162 项。数学核验器未改动。
+
+```bash
+export ORPROOF_BASELINE=99828853adfdb9551fab61359111b7f4aefcbad6d1ea7c69079f393ed58cd449
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_external_objects tests.test_p7_object_state tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[外部对象复核](../guides/agent.md#1737-外部对象与结构化输出)核验正例、旧回执与伪造结果。
