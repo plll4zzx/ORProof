@@ -1,6 +1,6 @@
 # ORProof 文档总览
 
-> 写作日期：2026-12-25
+> 写作日期：2026-12-26
 >
 > 范围：现行设计、语言规范、使用方法、历史证据，以及研究者和 Agent 的维护规则。
 
@@ -9,6 +9,8 @@
 [English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)
 
 继续开发请读 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。从双仓调拨的外部输入和分支证明开始，再核对模型变换与独立未见题的评价方法。
+
+研究定位见[自主研究的成功判据](requirements.md#18-agent-自主研究的成功判据)。外部对照见[LLM4MIP 八题](implementation-plan.md#1139-八个公开实例的分组复核)和[实验 E1 至 E8](implementation-plan.md#11310-实验顺序与结论边界)。
 
 要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
 
