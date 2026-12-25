@@ -1,0 +1,59 @@
+math v1
+import math Dispatch
+def smaller(a:Int, b:Int) : Int = chooseWhen(a <= b,a,b)
+theorem minimum(a:Int, b:Int) = smaller(a,b) <= a and smaller(a,b) <= b and (smaller(a,b) == a or smaller(a,b) == b) by
+  unfold smaller
+  split
+  branch
+    omega
+  branch
+    omega
+def amount(q:Int, n:Nat, c:Nat) : Int = smaller(q,smaller(units(n),units(c)))
+theorem admissible(q:Int, n:Nat, c:Nat) when 0 <= q = 0 <= amount(q,n,c) and amount(q,n,c) <= q and amount(q,n,c) <= units(n) and amount(q,n,c) <= units(c) by
+  have first = minimum(units(n),units(c))
+  have second = minimum(q,smaller(units(n),units(c)))
+  have demand : 0 <= units(n) by
+    unfold units
+    omega
+  have cap : 0 <= units(c) by
+    unfold units
+    omega
+  unfold amount
+  omega
+theorem greatest(q:Int, n:Nat, c:Nat, x:Int) when x <= q and x <= units(n) and x <= units(c) = x <= amount(q,n,c) by
+  have first = minimum(units(n),units(c))
+  have second = minimum(q,smaller(units(n),units(c)))
+  unfold amount
+  omega
+def partialMove[T](s:Stock[T], n:Nat, c:Nat) : Stock[T] = move(s,amount(qty(origin(s)),n,c))
+theorem partialSafe[T](s:Stock[T], n:Nat, c:Nat) when safe(s) = safe(partialMove(s,n,c)) by
+  have before : 0 <= qty(origin(s)) and 0 <= qty(target(s)) by
+    exact premise
+  have supply : 0 <= qty(origin(s)) by
+    omega
+  have bounds = admissible(qty(origin(s)),n,c) given supply
+  change 0 <= qty(origin(s)) - amount(qty(origin(s)),n,c) and 0 <= qty(target(s)) + amount(qty(origin(s)),n,c)
+  omega
+theorem partialLabels[T](s:Stock[T], n:Nat, c:Nat) = label(origin(partialMove(s,n,c))) == label(origin(s)) and label(target(partialMove(s,n,c))) == label(target(s)) by
+  constructor
+  rfl
+  rfl
+def deliver[T](xs:List[Nat], s:Stock[T], c:Nat) : Stock[T] = foldLeft(xs,s,x,acc,partialMove(acc,x,c))
+theorem deliverSafe[T](xs:List[Nat], s:Stock[T], c:Nat) when safe(s) = safe(deliver(xs,s,c)) by
+  inductList xs generalizing s
+    nil
+      exact premise
+    cons n rest ih
+      change safe(deliver(rest,partialMove(s,n,c),c))
+      specialize ih(partialMove(s,n,c))
+      apply ih
+      exact partialSafe(s,n,c) given premise
+theorem deliverTotal[T](xs:List[Nat], s:Stock[T], c:Nat) = total(deliver(xs,s,c)) == total(s) by
+  inductList xs generalizing s
+    nil
+      rfl
+    cons n rest ih
+      change total(deliver(rest,partialMove(s,n,c),c)) == total(s)
+      specialize ih(partialMove(s,n,c))
+      rewrite ih
+      exact conserved(s,amount(qty(origin(s)),n,c))

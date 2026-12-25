@@ -608,5 +608,31 @@
         "050ace660176977e852cd7007e2ffe346e0f4b11e5c01fd2f700bdd35638df44"
       ]
     }
+  },
+  "solver-fold": {
+    "before": "61d335e8cb6e5b59b2eeb785929db095cb9136f886030fd06ef53ec77c72341e",
+    "after": "a3575e204dd2917eb10b0ad74a657db404190e947675b3292eb3b5ae47433ac7",
+    "delta": {
+      "archive/registry.json": [
+        "75cdc69d353df7ca976deef166a750846b7fce32178e99dca20aa5a04b692f3f",
+        "e17a7ddff4297f385c4762b2a6c2ce986647ee1612f177db1ca51dcb95c2feca"
+      ],
+      "checks/m416.py": [
+        "2e9c20a2d3c83e006ae738aab02d72b9949bb90884a7fbbb651803245c47a5d4",
+        "9ad747319c556bcabd48641e55d05a24e1ce543d5299ab04e4f8aed75c531e07"
+      ],
+      "orproof/construction.py": [
+        "050ace660176977e852cd7007e2ffe346e0f4b11e5c01fd2f700bdd35638df44",
+        "65067e6897196d368ab375eb7ba171cf0fcc56d168156474343574c17bf8abc6"
+      ],
+      "orproof/driver.py": [
+        "ed677aa60ab6b824277e2d7eaf8863b6ecb422d527b4ed07479301b2072d4932",
+        "ea1d62929eeb82df23dc96c7f0b8da306f7149ad33959c321c7e6716f54d0957"
+      ],
+      "orproof/solve_fold.py": [
+        null,
+        "8612ef02534298964da109188ed4e6e34f7bafad6e4d741cd70392f325584f07"
+      ]
+    }
   }
 }

@@ -49,6 +49,7 @@ class Layout(unittest.TestCase):
                 freeze.verify(expect=old["id"])
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
+                "solver-fold": {"construction", "driver", "solve_fold"},
                 "object-branches": {"construction"},
                 "objects": {"__main__", "construction", "driver", "objects"},
                 "r8": {"__main__", "containers", "cost", "driver", "integer", "transfer"},

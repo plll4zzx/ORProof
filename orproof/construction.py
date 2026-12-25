@@ -3,7 +3,7 @@ from core.math import Diagnostic
 from core.wire import MODULE, limit
 from frontends.program_text import _Parser
 
-FORMS = ("object","def","theorem","machine","observe","input","emit")
+FORMS = ("object","def","theorem","machine","observe","input","emit","solveFold")
 TYPES = {"Int":0,"Nat":0,"Bool":0,"Prop":0,"List":1,"Option":1,"Prod":2,"Fn":2,"Set":1}
 OPS = {"+":"+","-":"-","*":"*","==":"=","<":"<","<=":"≤","and":"∧","or":"∨","implies":"→"}
 PRIMITIVES = {"length":("List.length",1),"cons":("List.cons",2),"some":("Option.some",1),
@@ -309,6 +309,31 @@ class Builder:
             owner = line.token
             out = self.type_expr()
             rhs,generated = self.machine(parser,line,out,owner,prefix,idx,quantified)
+        elif form=="solveFold":
+            from .objects import shape
+            if params or types or not hasattr(self.profile,"external") or hasattr(self.profile,"fold"):
+                line.fail("one closed solver fold in evaluate")
+            kind = "define"
+            line.take(":")
+            out = self.type_expr()
+            shape(self.profile.declarations,out)
+            line.take("=")
+            line.take("maximizeBelow")
+            keys = line.args(line.name)
+            if len(keys)!=5:
+                line.fail("items, initial, upper bounds, transition, reference")
+            xs,initial,bounds,step,ref = [self.lookup(k,"term",a)
+                                         for k,a in zip(keys,(0,0,2,3,2))]
+            source = self.profile.declarations[int(xs[4:])]
+            seq = source["generated"]["signature"]
+            if source["form"]!="input" or not seq.startswith("(List "):
+                line.fail("input list")
+            item = seq[6:-1]
+            rhs = (f"(List.foldl (fun (s : {out}) (x : {item}) => {ref} s x) "
+                   f"({initial} : {out}) {xs})")
+            generated = dict(signature=out,value=rhs)
+            self.profile.fold = dict(index=idx,items=keys[0],sequence=xs,item=item,initial=initial,
+                                     bounds=bounds,step=step,ref=ref,state=out)
         elif form=="input":
             from .objects import literal, shape
             kind = "define"

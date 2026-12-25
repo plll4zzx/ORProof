@@ -1264,6 +1264,11 @@
       "digest": "872d8ca89ee6c54379e2f4f91d227a450c9ae77ae27639b6ec4f8144bfd78e5d",
       "kind": "baseline",
       "pin": "99828853adfdb9551fab61359111b7f4aefcbad6d1ea7c69079f393ed58cd449"
+    },
+    "tests/p7/p7-solver-fold.lock.json": {
+      "digest": "6212f0ad8a4299d67ce190185fef437d4e4b3b13546cb485c574f985d6464aef",
+      "kind": "baseline",
+      "pin": "61d335e8cb6e5b59b2eeb785929db095cb9136f886030fd06ef53ec77c72341e"
     }
   }
 }

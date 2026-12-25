@@ -198,7 +198,7 @@ def evaluate(profile,code,names,out,report):
     observations = []
     commands = ""
     for i,d in enumerate(profile.declarations):
-        if d.get("form") not in ("observe","emit"):
+        if d.get("form") not in ("observe","emit","solveFold"):
             continue
         signature = d["generated"]["signature"]
         schema = objects.shape(profile.declarations,signature)
@@ -293,6 +293,8 @@ def compare_receipt(folder,out,report):
     """Compare independently rebuilt artifacts. Never run a module from the prior directory."""
     saved = load(folder/"report.json")
     check(identity(SCHEMA,saved)==identity(SCHEMA,report),"report mismatch")
+    for name in report.get("fold_modules",{}):
+        check((folder/name).read_bytes()==(out/name).read_bytes(),name+" mismatch")
     if report.get("children"):
         for i in range(len(report["children"])):
             name = f"Child{i}.lean"
@@ -343,7 +345,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             keys = [d["name"] for d in profile.declarations if d.get("form")=="input"]
             fields(profile.external,"/data",keys)
             check(keys or data_path is None,"unexpected data file")
-            check(any(d.get("form") in ("observe","emit") for d in profile.declarations),"missing observation")
+            check(any(d.get("form") in ("observe","emit","solveFold") for d in profile.declarations),"missing observation")
+            if hasattr(profile,"fold"):
+                check(type(fuel) is int and fuel>0,"invalid fold budget")
+                check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
+                check(type(request_limit) is int and request_limit>=0,"invalid request limit")
+                spec["fold"] = profile.fold
+                report.update(children=[],visits=[],timeout_ms=timeout_ms,request_limit=request_limit)
         if profile.hints:
             check(standard is not None and not reviewed,"proof annotations require scalar family input")
         if profile.blocks:
@@ -490,6 +498,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                     if states:
                         report["state_correspondence"] = states
                     if action=="evaluate":
+                        if hasattr(profile,"fold"):
+                            from . import solve_fold
+                            stage = "solver"
+                            try:
+                                solve_fold.execute(profile,code,names,out,report,solver)
+                            finally:
+                                save(out/"requests.json",report["children"])
                         stage = "evaluation"
                         evaluate(profile,code,names,out,report)
                     elif ir is None:
@@ -539,6 +554,12 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         report["issue"] = dict(stage=stage,reason=str(e),source=issue_location(e.path,spans))
     except (ValueError,KeyError) as e:
         report["issue"] = dict(stage=stage,reason=str(e))
+    if "issue" in report and stage=="solver" and "fold_modules" in report:
+        issue = report["issue"]
+        issue["source"] = modules.location(profile.declarations[profile.fold["index"]])
+        issue["prefix_length"] = len(report["prefixes"])
+        if issue.get("reason","").startswith(("Probe","Prefix")):
+            issue.setdefault("classification","execution")
     if "issue" in report and stage=="solver" and report.get("children"):
         child = report["children"][-1]
         issue = report["issue"]
