@@ -1,0 +1,33 @@
+math v1
+object Route[T](origin:T,total:Nat,missing:Nat)
+def measure[T](via:List[T],target:T,w:Fn[T,Fn[T,Nat]],gap:Fn[T,Fn[T,Nat]]) : Route[T] = foldList(via,Route(target,0,0),v,rest,Route(v,w(v,origin(rest)) + total(rest),gap(v,origin(rest)) + missing(rest)))
+def potential[T](w:Fn[T,Fn[T,Nat]],gap:Fn[T,Fn[T,Nat]],d:Fn[T,Nat]) : Prop = forEvery(T,u,forEvery(T,v,implies(gap(u,v) == 0,d(v) <= d(u) + w(u,v))))
+theorem telescoping[T](via:List[T],target:T,w:Fn[T,Fn[T,Nat]],gap:Fn[T,Fn[T,Nat]],d:Fn[T,Nat]) when potential(w,gap,d) = implies(missing(measure(via,target,w,gap)) == 0,d(target) <= d(origin(measure(via,target,w,gap))) + total(measure(via,target,w,gap))) by
+  inductList via
+    nil
+      intro clean
+      change d(target) <= d(target) + 0
+      omega
+    cons x xs ih
+      intro clean
+      have none : gap(x,origin(measure(xs,target,w,gap))) + missing(measure(xs,target,w,gap)) == 0 by
+        exact clean
+      have first : gap(x,origin(measure(xs,target,w,gap))) == 0 by
+        omega
+      have suffix : missing(measure(xs,target,w,gap)) == 0 by
+        omega
+      specialize premise(x,origin(measure(xs,target,w,gap)),first)
+      specialize ih(suffix)
+      change d(target) <= d(x) + (w(x,origin(measure(xs,target,w,gap))) + total(measure(xs,target,w,gap)))
+      omega
+def route[T](s:T,t:T,xs:List[T],w:Fn[T,Fn[T,Nat]],gap:Fn[T,Fn[T,Nat]]) : Route[T] = measure(cons(s,xs),t,w,gap)
+theorem shortest[T](s:T,t:T,xs:List[T],w:Fn[T,Fn[T,Nat]],gap:Fn[T,Fn[T,Nat]],d:Fn[T,Nat]) when potential(w,gap,d) = implies(missing(route(s,t,xs,w,gap)) == 0,implies(d(s) + total(route(s,t,xs,w,gap)) == d(t),forEvery(List[T],ys,implies(missing(route(s,t,ys,w,gap)) == 0,total(route(s,t,xs,w,gap)) <= total(route(s,t,ys,w,gap)))))) by
+  intro valid
+  intro tight
+  intro other
+  intro feasible
+  have bound = telescoping(cons(s,other),t,w,gap,d) given premise
+  specialize bound(feasible)
+  have lower : d(t) <= d(s) + total(route(s,t,other,w,gap)) by
+    exact bound
+  omega

@@ -215,6 +215,18 @@ class Builder:
                         "rw ["+("← " if op=="backward" else "")+ref+"]")
             elif op=="change":
                 step = "change "+self.expr(line.expr())
+            elif op=="separate":
+                name = line.name()
+                if name not in self.env:
+                    line.fail("local conjunction")
+                line.take("as")
+                left = self.fresh(line)
+                self.env[left] = slot+"a"
+                line.take(",")
+                right = self.fresh(line)
+                self.env[right] = slot+"b"
+                step = (f"have {slot}a := And.left {self.env[name]}; "
+                        f"have {slot}b := And.right {self.env[name]}")
             elif op=="specialize":
                 name = line.name()
                 if name not in self.env:

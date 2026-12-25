@@ -1,0 +1,62 @@
+math v1
+def prefer[T](item:T,best:T,score:Fn[T,Nat],violations:Fn[T,Nat]) : T = chooseWhen(violations(item) == 0 and score(item) <= score(best),item,best)
+def pick[T](pool:List[T],seed:T,score:Fn[T,Nat],violations:Fn[T,Nat]) : T = foldList(pool,seed,item,best,prefer(item,best,score,violations))
+theorem retained[T](pool:List[T],seed:T,score:Fn[T,Nat],violations:Fn[T,Nat]) when violations(seed) == 0 = violations(pick(pool,seed,score,violations)) == 0 and score(pick(pool,seed,score,violations)) <= score(seed) by
+  inductList pool
+    nil
+      change violations(seed) == 0 and score(seed) <= score(seed)
+      omega
+    cons v rest ih
+      change violations(prefer(v,pick(rest,seed,score,violations),score,violations)) == 0 and score(prefer(v,pick(rest,seed,score,violations),score,violations)) <= score(seed)
+      unfold prefer
+      split
+      branch
+        omega
+      branch
+        exact ih
+def bestAgainst[T](pool:List[T],x:T,score:Fn[T,Nat],violations:Fn[T,Nat]) : Prop = foldList(pool,true,v,acc,implies(violations(v) == 0,score(x) <= score(v)) and acc)
+theorem smaller[T](pool:List[T],x:T,y:T,score:Fn[T,Nat],violations:Fn[T,Nat]) when score(x) <= score(y) = implies(bestAgainst(pool,y,score,violations),bestAgainst(pool,x,score,violations)) by
+  inductList pool
+    nil
+      intro ok
+      exact ok
+    cons v rest ih
+      intro known
+      have old : implies(violations(v) == 0,score(y) <= score(v)) and bestAgainst(rest,y,score,violations) by
+        exact known
+      separate old as headBound,tailBound
+      change implies(violations(v) == 0,score(x) <= score(v)) and bestAgainst(rest,x,score,violations)
+      constructor
+      branch
+        intro legal
+        omega
+      branch
+        apply ih
+        exact tailBound
+theorem cheapest[T](pool:List[T],seed:T,score:Fn[T,Nat],violations:Fn[T,Nat]) = bestAgainst(pool,pick(pool,seed,score,violations),score,violations) by
+  inductList pool
+    nil
+      change true
+      decide
+    cons v rest ih
+      change implies(violations(v) == 0,score(prefer(v,pick(rest,seed,score,violations),score,violations)) <= score(v)) and bestAgainst(rest,prefer(v,pick(rest,seed,score,violations),score,violations),score,violations)
+      unfold prefer
+      split
+      branch
+        constructor
+        branch
+          intro ok
+          omega
+        branch
+          apply smaller(rest,v,pick(rest,seed,score,violations),score,violations)
+          branch
+            omega
+          branch
+            exact ih
+      branch
+        constructor
+        branch
+          intro ok
+          omega
+        branch
+          exact ih

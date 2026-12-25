@@ -1,0 +1,66 @@
+math v1
+import math Paths
+import math Pick
+def gap(u:Nat,v:Nat) : Nat = chooseWhen(u < v and v <= 2,0,1)
+def weight(u:Nat,v:Nat) : Nat = chooseWhen(u == 0 and v == 2,9,chooseWhen(u == 0,2,3))
+def label(u:Nat) : Nat = chooseWhen(u == 0,0,chooseWhen(u == 1,2,5))
+theorem dual() = potential(weight,gap,label) by
+  intro u
+  intro v
+  intro legal
+  cases u < v and v <= 2
+  branch
+    cases u == 0
+    branch
+      have start : u == 0 by
+        assumption
+      rewrite start
+      cases v == 1
+      branch
+        have mid : v == 1 by
+          assumption
+        rewrite mid
+        decide
+      branch
+        have last : v == 2 by
+          omega
+        rewrite last
+        decide
+    branch
+      have mid : u == 1 by
+        omega
+      have last : v == 2 by
+        omega
+      rewrite mid
+      rewrite last
+      decide
+  branch
+    have blocked : gap(u,v) == 1 by
+      unfold gap
+      split
+      branch
+        omega
+      branch
+        rfl
+    omega
+def cost(xs:List[Nat]) : Nat = total(route(0,2,xs,weight,gap))
+def absent(xs:List[Nat]) : Nat = missing(route(0,2,xs,weight,gap))
+def options() : List[List[Nat]] = cons(cons(1,nil()),cons(cons(3,nil()),nil()))
+def via() : List[Nat] = pick(options(),nil(),cost,absent)
+def chosen() : Route[Nat] = route(0,2,via(),weight,gap)
+theorem amongOptions() = bestAgainst(options(),via(),cost,absent) by
+  exact cheapest(options(),nil(),cost,absent)
+theorem valid() = missing(chosen()) == 0 by
+  decide
+theorem equal() = label(0) + total(chosen()) == label(2) by
+  decide
+theorem certified() = forEvery(List[Nat],xs,implies(missing(route(0,2,xs,weight,gap)) == 0,total(chosen()) <= total(route(0,2,xs,weight,gap)))) by
+  have feasible = valid()
+  have tight = equal()
+  have bound = dual()
+  have best = shortest(0,2,via(),weight,gap,label) given bound
+  specialize best(feasible,tight)
+  exact best
+emit through() : List[Nat] = via()
+emit pathCost() : Nat = total(chosen())
+emit directCost() : Nat = total(route(0,2,nil(),weight,gap))
