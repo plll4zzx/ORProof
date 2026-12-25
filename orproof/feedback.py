@@ -3,6 +3,7 @@ import re
 from core.agent_worker import _case
 from core.math import Diagnostic, identity
 from frontends.program import _location
+from .modules import location
 
 
 def witnesses(program,task,raw,spans,fuel,limit):
@@ -33,7 +34,7 @@ def failing_math(code,log,declarations):
         match = re.match(r"theorem lemma(\d+) ",header)
         if match:
             d = declarations[int(match[1])]
-            return dict(lemma=d["name"],source=dict(line=d["line"],column=1))
+            return dict(lemma=d["name"],source=location(d))
     return {}
 
 
@@ -63,7 +64,7 @@ def collect(report,spans,proof):
         ok = report.get("math_audit")=="accepted" or report.get("audit")=="accepted"
         rows.append(dict(kind="lemma",name=d["name"],goal=d["rhs"],parameters=d["params"],
                          premises=[d["premise"]] if d["premise"] else [],binders=d["binders"],
-                         dependencies=d["dependencies"],source=dict(line=d["line"],column=1),
+                         dependencies=d["dependencies"],source=location(d),
                          status="proved" if ok else "open",reused=False,key=identity("math.goal",d)))
     for name,statement in report.get("instance_goals",{}).items():
         rows.append(dict(kind=name,goal=statement,premises=[],source=_location("",spans),

@@ -1,0 +1,3 @@
+math v1
+function space(n) = 2 * n
+lemma grows(n) when 0 <= n = n <= space[n]

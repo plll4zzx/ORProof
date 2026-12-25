@@ -32,8 +32,12 @@ def render(term,variables):
 
 
 class Profile(_Parser):
+    forms = ("define","predicate","lemma","set","function","relation")
+
     def __init__(self,text):
-        limit("/source","bytes",MODULE.size,len(text.encode("utf8")))
+        self.modules = {}
+        self.size = len(text.encode("utf8"))
+        limit("/source","bytes",MODULE.size,self.size)
         super().__init__(text)
         self.symbols = {}
         self.declarations = []
@@ -175,7 +179,7 @@ class Profile(_Parser):
 
     def compile(self):
         # Remove only declarations following the mandatory version header.
-        while len(self.lines)>1 and self.lines[1].token in ("define","predicate","lemma","set","function","relation"):
+        while len(self.lines)>1 and self.lines[1].token in self.forms:
             line = self.lines.pop(1)
             if line.indent:
                 line.fail("top-level declaration")

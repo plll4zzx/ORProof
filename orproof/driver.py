@@ -17,7 +17,7 @@ from frontends.program import _location
 from .inline import Unsupported, flatten
 from .integer import Profile, specialize
 from .cost import measured, observe
-from . import transfer, family, feedback
+from . import transfer, family, feedback, modules
 from checks import freeze
 from frontends.analysis import inputs
 from frontends.program import inspect
@@ -90,10 +90,12 @@ def obligations(profile, raw, ir, versions, goals=None):
             theorem(f"lemma{i}",statement,"\n".join(proof))
         else:
             kind = "Int" if d["kind"]=="define" else "Prop"
-            lines.append(f'def term{i} {args} : {kind} := {d["rhs"]}')
+            signature = "Int → "*len(d["params"])+kind
+            value = (f"fun {args} => " if args else "")+d["rhs"]
+            data(f"term{i}",signature,value)
 
     if ir is None:
-        check(host.goals,"no lemma declarations")
+        check(profile.declarations,"no mathematical declarations")
         lines.extend(f"run_cmd ORProof.audit `{n}" for n in names)
         return host.attach("\n".join(lines)+"\n",names)
 
@@ -167,7 +169,7 @@ def obligations(profile, raw, ir, versions, goals=None):
 def issue_location(path,spans):
     if path.startswith("/line/"):
         parts = path.split("/")
-        return dict(line=int(parts[2]),column=1)
+        return dict(line=int(parts[2]),column=int(parts[3]) if len(parts)>3 and parts[3].isdigit() else 1)
     return _location(path,spans)
 
 
@@ -183,6 +185,8 @@ def revision(spec,profile,spans,task,instance,program,source,model):
     body = dict(schema="orproof.ir.v1",source=kernel.digest(source),model=model,
                 syntax=spec,declarations=profile.declarations,solves=profile.solves,
                 typed=typed,locations={k:list(v) for k,v in spans.items()})
+    if profile.modules:
+        body.update(modules=profile.modules)
     if profile.blocks:
         body.update(integer=profile.blocks,recovery=profile.mapping)
     return dict(body,id=identity("orproof.ir.v1",body))
@@ -219,7 +223,7 @@ def compare_receipt(folder,out,report):
         for i in range(len(report["children"])):
             name = f"Child{i}.lean"
             check((folder/name).read_bytes()==(out/name).read_bytes(),name+" mismatch")
-    for name in ("Math.lean","requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
+    for name in ("Family.lean","Math.lean","requests.json","specialized.json","ir.json","program.json","before.json","after.json","Replay.lean","family.json"):
         path = out/name
         if path.exists():
             check((folder/name).read_bytes()==path.read_bytes(),name+" mismatch")
@@ -227,7 +231,7 @@ def compare_receipt(folder,out,report):
 
 @observe
 def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
-          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64):
+          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64,entry=None):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
     report = dict(inventory=inventory(),source=kernel.digest(source),
                   input=sha256(raw).hexdigest() if raw is not None else None,
@@ -242,7 +246,11 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             spec = loads(source)
         else:
             profile = Profile(source)
-            spec,spans = measured("compile",profile.compile)
+            standalone = measured("compile",modules.resolve,profile,entry,declarations_only=action=="lemmas")
+            if standalone:
+                spec = dict(schema="orproof.math.v1")
+            else:
+                spec,spans = measured("compile",profile.compile)
         if profile.blocks:
             check(raw is not None and depth is None,"integer blocks require direct fixed-task execution")
             check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
@@ -278,8 +286,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if previous:
             stage = "revision"
             old = measured("revision",load,previous/"ir.json")
-            base = set(unit)-{"integer","recovery"}
-            check(type(old) is dict and set(old) in (base,base|{"integer","recovery"})
+            base = set(unit)-{"integer","recovery","modules"}
+            check(type(old) is dict and set(old)-{"modules"} in (base,base|{"integer","recovery"})
                   and old.get("schema")==unit["schema"],
                   "expected previous ORProof IR")
             prior = old.pop("id")
@@ -299,8 +307,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             report["status"] = "lowered"
         elif action=="prove" and standard is not None:
             stage = "family"
-            check(not profile.solves,"family proof with interval calls unsupported")
-            if any(d["kind"]=="lemma" for d in profile.declarations):
+            if profile.declarations:
                 stage = "math"
                 code,names = measured("proof",obligations,profile,None,None,{})
                 (out/"Math.lean").write_text(code,encoding="utf8")
@@ -313,7 +320,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                                            **feedback.failing_math(code,log,profile.declarations))
             if "issue" not in report:
                 stage = "family"
-                proof = measured("proof",family.prove,program,task,reviewed,old,spec)
+                # Even expression-preserving edits to a dependency require a cold proof.
+                prior = None if "modules" in report.get("changed",[]) else old
+                proof = measured("proof",family.prove,program,task,reviewed,prior,spec,
+                                 solves=profile.solves,revision=unit["id"],instance=instance,standard=standard)
+                if proof["backend"]=="composition":
+                    (out/"Family.lean").write_text(proof["target_source"],encoding="utf8")
+                    report["correspondence"] = proof["boundary"]
                 report.update(family=proof["program_theorem"],backend=proof["backend"])
                 if "target_source" in proof:
                     report["module"] = kernel.digest(proof["target_source"])
@@ -324,6 +337,10 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                 else:
                     report["proof_diagnostic"] = proof.get("log","")[:2400]
                     report["issue"] = dict(stage=stage,reason=proof["status"])
+                    if proof.get("failure"):
+                        failed = proof["failure"]
+                        report["issue"].update(obligation=failed["kind"],source=issue_location(failed["path"],spans),
+                                               premises=failed["context"],route=failed["route"])
                     proof["witnesses"] = measured("diagnosis",feedback.witnesses,program,task,load(data[0]) if data else None,
                                                              spans,fuel,limit)
                 save(out/"family.json",proof)
@@ -382,7 +399,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                         match = re.match(r"theorem lemma(\d+) ",decl)
                         if match:
                             d = profile.declarations[int(match[1])]
-                            report["issue"].update(lemma=d["name"],source=dict(line=d["line"],column=1))
+                            report["issue"].update(lemma=d["name"],source=modules.location(d))
                             break
         if receipt and report["status"]!="open":
             stage = "replay"
@@ -396,7 +413,12 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         report["issue"] = dict(stage=stage,reason=str(error),classification=kind)
     except Diagnostic as e:
         report["issue"] = dict(stage=stage,diagnostic=e.record(),source=issue_location(e.path,spans))
-        if e.code=="E_FUEL":
+        if hasattr(e,"sites"):
+            report["issue"]["sites"] = [dict(path=k,source=issue_location(k,spans)) for k in e.sites]
+        if hasattr(e,"chain"):
+            source_location = report["issue"]["source"] or dict(line=1,column=1)
+            report["issue"]["source"] = dict(source_location,file=e.chain[-1],chain=e.chain)
+        if e.code in ("E_FUEL","E_BUDGET"):
             report["issue"]["classification"] = "budget"
     except Unsupported as e:
         report["issue"] = dict(stage=stage,reason=str(e),source=issue_location(e.path,spans))
@@ -417,6 +439,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
     if "issue" in report:
         report.update(status="open",family="open")
         if stage=="replay":
+            report.pop("correspondence",None)
             report.pop("output",None)
             report.pop("point",None)
             report.pop("objective",None)

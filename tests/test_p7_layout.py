@@ -48,10 +48,18 @@ class Layout(unittest.TestCase):
             with self.assertRaises(ValueError):
                 freeze.verify(expect=old["id"])
             public = {name for name in row["delta"] if name.startswith("orproof/")}
-            allowed = {"__main__", "containers", "cost", "driver", "integer", "transfer"}
-            self.assertEqual(public, {f"orproof/{n}.py" for n in allowed} if key=="r8" else set())
+            allowed = {
+                "r8": {"__main__", "containers", "cost", "driver", "integer", "transfer"},
+                "g123": {"__main__", "composition", "driver", "family", "feedback", "language", "modules"},
+            }
+            self.assertEqual(public, {f"orproof/{n}.py" for n in allowed.get(key,set())})
+            proofs = {name for name in row["delta"] if name.startswith("library/")}
+            self.assertEqual(proofs, {"library/p7/ScalarSource.lean", "library/p7/ScalarExecution.lean"}
+                             if key=="g123" else set())
             for name in row["delta"]:
-                self.assertFalse(name.startswith(("core/", "formal/", "frontends/", "library/")))
+                self.assertFalse(name.startswith(("core/", "formal/", "frontends/")))
+                if name in proofs:
+                    self.assertIsNone(row["delta"][name][0])
                 with self.assertRaises(Mismatch):
                     relocation.engineering_inventory({**current["files"], name:"0"*64})
 

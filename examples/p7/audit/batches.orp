@@ -1,0 +1,25 @@
+program v1
+import math Batch
+
+procedure Spare(room: Int, slots: Int) -> Nat
+  requires 0 <= room and 0 <= slots
+  ensures result <= slots
+  ensures space[result] <= room
+  ensures result == slots or room < space[result + 1]
+  decreases slots
+  if slots == 0 or room < 2
+    return 0
+  call rest = Spare(room - 2, slots - 1)
+  return 1 + rest
+
+algorithm Pack() implements host
+  state count = 0
+  state used = 0
+  while count < 7 and used + 2 <= capacity invariant count <= 7 invariant used == space[count] invariant used <= capacity decreases 7 - count
+    solve chosen = maximize(1, 7 - count, 1)
+    call batch = Spare(capacity - used, chosen)
+    let target = used + space[batch]
+    while used < target invariant used <= target invariant target == space[count + batch] invariant target <= capacity invariant 1 <= batch invariant count + batch <= 7 decreases target - used
+      update used = used + 1
+    update count = count + batch
+  return x = count

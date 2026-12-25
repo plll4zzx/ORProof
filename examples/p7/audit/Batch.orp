@@ -1,0 +1,3 @@
+math v1
+import math Pairs
+lemma extra(n) when 0 <= n = n + 2 <= space[n + 1] using grows(n)

@@ -65,7 +65,7 @@ def main(argv=None):
         report = study(a.task.read_bytes() if a.task else None,a.program.read_bytes().decode("utf8"),
                        out,a.compare_depth,action=a.action,standard=standard,fuel=a.fuel,limit=a.limit,
                        previous=a.previous,receipt=a.replay,reviewed=a.reviewed_lemma,
-                       structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms,request_limit=a.request_limit)
+                       entry=a.program,structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms,request_limit=a.request_limit)
     except (OSError,ValueError,UnicodeError) as exc:
         print(json.dumps(dict(status="open",reason=str(exc))))
         return 2
