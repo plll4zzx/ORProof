@@ -78,3 +78,27 @@ python -B -m unittest tests.test_m1 tests.test_m2_ledger tests.test_p7_m3_review
 ```
 
 若运行时与历史候选不同，严格重放仍应拒绝。另走[跨环境调度对照](reference/research.md#235-公开作业车间基准与跨问题方法迁移)时保留原失败和运行时差异。
+
+### 3.1 重跑整理阶段的定向回归
+
+需要本地 [MIPLIB 2017 登记样本](reference/integer.md#2501-复核-miplib-2017-开发样本)和 [p0033](reference/integer.md#250-核对有界整数-mps-输入)。在 Bash 中将 `ORPROOF_MIPLIB_2017` 和 `ORPROOF_P0033` 设为对应目录和文件。先核对当前清单。下列各组分别运行并记录，缺少输入造成的跳过不计通过。
+
+```bash
+python -B -m unittest tests.test_m1 tests.test_m2_ledger tests.test_p7_layout \
+  tests.test_p7_relocation tests.test_traceability tests.test_preflight \
+  tests.test_p7_jsp_archive tests.test_p7_jobs tests.test_p7_facility_pair \
+  tests.test_p7_m3_review tests.test_p7_m4_review tests.test_backend_gate
+python -B -m unittest tests.test_p7_miplib tests.test_p7_implied_box \
+  tests.test_p7_sparse_fixed tests.test_p7_sparse_input tests.test_p7_u1012 \
+  tests.test_p7_m415_package tests.test_p7_m415_bridge tests.test_p7_m415 \
+  tests.test_p7_m414 tests.test_p7_m413_transfer tests.test_p7_m413 \
+  tests.test_p7_m412 tests.test_p7_m411 tests.test_p7_m4_control
+python -B -m unittest tests.test_p7_unified tests.test_p7_integer \
+  tests.test_p7_quantified tests.test_program tests.test_vector_loop tests.test_p7_experiment
+python -B -m unittest tests.test_run_correspondence
+python -B -m unittest tests.test_p7_public_holdout tests.test_p7_facility_holdout \
+  tests.test_p7_unweighted.Unweighted.test_score_edit_keeps_preservation_but_invalidates_saved_scope \
+  tests.test_p7_unweighted.Unweighted.test_symbolic_edges_and_invalid_inputs
+```
+
+严格重放单独运行 `python -B -m unittest tests.test_p7_jsp_replay`。若出现运行时身份不符，保留错误并与整理前版本核对。跨平台对照只比较观测，不能补发原平台回执。

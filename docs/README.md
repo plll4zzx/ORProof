@@ -10,7 +10,7 @@
 
 要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
 
-**当前主线是工程整理 R1 至 R8。** [目录职责](guides/maintenance.md)说明新实现、研究实验、测试和旧版复核的位置。程序从[统一入口](guides/agent.md#1720-统一检查执行和证明)开始。先看[最新状态](development-status.md#11-里程碑进度)，再看[验收条件](implementation-plan.md#11-怎样阅读计划)。M4.16、M5 暂缓，M4.7 和 M4.8 的独立验收仍待办。
+**[工程整理 R1 至 R8](development-status.md#18-工程整理与兼容性复核)已有定向验收记录。** [目录职责](guides/maintenance.md)说明新实现、研究实验、测试和旧版复核的位置。程序从[统一入口](guides/agent.md#1720-统一检查执行和证明)开始。先看[最新状态](development-status.md#11-里程碑进度)，再看[验收条件](implementation-plan.md#11-怎样阅读计划)。M4.16、M5 暂缓，M4.7 和 M4.8 的独立验收仍待办。
 
 [研究与基础设施分工](architecture.md#15-研究决策和基础设施的边界)与[失败归因](detailed-design.md#13-失败归因和对照输入)适用于全部实验。历史版命令及结果按[阶段档案](legacy/README.md)复核。
 
