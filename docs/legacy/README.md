@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#194-递归类型与显式栈) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#196-跨平台执行与原始字节) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,7 +534,7 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
-本节仅供旧版重放。当前环境请使用[清单 194](#194-递归类型与显式栈)。
+本节仅供旧版重放。当前环境请使用[清单 196](#196-跨平台执行与原始字节)。
 
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
@@ -600,4 +600,24 @@ python -B -m unittest tests.test_p7_selection tests.test_p7_layout tests.test_p7
 export ORPROOF_BASELINE=5da2de6563acea0159dc074ae02b3e252a6418866fc473b7ec130504e46c5666
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_recursive tests.test_p7_layout tests.test_p7_relocation
+```
+
+## 195. 结构折叠对应
+
+[前版清单](../../tests/p7/p7-fold-agreement.lock.json)标识为 `5da2de6563acea0159dc074ae02b3e252a6418866fc473b7ec130504e46c5666`。[差异表](../../tests/p7/engineering.json)的 `fold-agreement` 记录折叠定理生成、核验、失败位置、归档登记和测试计划。保护 1163 项。
+
+```bash
+export ORPROOF_BASELINE=ab17edc84f8d797ef8241ea69e97398cfa2bd4d73ec1492bd6bdbb1fd3af0e8d
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_fold_agreement tests.test_p7_recursive
+```
+
+## 196. 跨平台执行与原始字节
+
+[前版清单](../../tests/p7/p7-portable-execution.lock.json)标识为 `ab17edc84f8d797ef8241ea69e97398cfa2bd4d73ec1492bd6bdbb1fd3af0e8d`。[差异表](../../tests/p7/engineering.json)的 `portable-execution` 记录证明文件写入、Windows 脚本启动和归档登记。保护 1163 项。测试分别检查导入文件字节、求解预算、证书重放和证明提交字节。
+
+```bash
+export ORPROOF_BASELINE=69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_g456.Composition.test_diamond_and_standalone tests.test_p7_integer.IntegerBlocks.test_external_adapter_and_budget tests.test_p7_isolation.Isolation.test_same_revision_cost_and_branch
 ```

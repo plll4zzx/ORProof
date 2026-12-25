@@ -32,7 +32,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 5da2de6563acea0159dc074ae02b3e252a6418866fc473b7ec130504e46c5666
+python -B -m checks.freeze --expect 69e561bb5bd67f7e7e8e653a85c955227babf13bf1778399a71bbf0dc90f4eb2
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -73,6 +73,17 @@ lake build Bridge
 ```
 
 ## 2. 当前开发入口
+
+在新副本第一次执行 [M4.16 对象程序](agent.md#1741-递归遍历与显式栈)之前，在仓库根目录用 PowerShell 构建所需的 Lean 模块。默认构建可能缺少 `ORProof.Expected`，此时检查 `lean.log` 的首条模块导入错误。
+
+```powershell
+Push-Location formal
+try {
+    lake build ORProof ORProof.Expected ORProof.StackDecode ORProof.Semantics ORProof.FamilyCost ORProof.StackPaths
+} finally {
+    Pop-Location
+}
+```
 
 在项目根目录运行以下命令可重建证明目标，并检查程序、契约和证明变更后的诊断。工具链、重放报告与信任边界见 [F0 指南](../../formal/README.md)。
 
