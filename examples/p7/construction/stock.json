@@ -1,0 +1,7 @@
+{
+  "initial": {
+    "origin": {"label": 1, "qty": 10},
+    "target": {"label": 2, "qty": 1}
+  },
+  "requests": [4, 3, 5]
+}

@@ -3,7 +3,7 @@ from core.math import Diagnostic
 from core.wire import MODULE, limit
 from frontends.program_text import _Parser
 
-FORMS = ("object","def","theorem","machine","observe")
+FORMS = ("object","def","theorem","machine","observe","input","emit")
 TYPES = {"Int":0,"Nat":0,"Bool":0,"Prop":0,"List":1,"Option":1,"Prod":2,"Fn":2,"Set":1}
 OPS = {"+":"+","-":"-","*":"*","==":"=","<":"<","<=":"≤","and":"∧","or":"∨","implies":"→"}
 PRIMITIVES = {"length":("List.length",1),"cons":("List.cons",2),"some":("Option.some",1),
@@ -306,13 +306,29 @@ class Builder:
             owner = line.token
             out = self.type_expr()
             rhs,generated = self.machine(parser,line,out,owner,prefix,idx,quantified)
-        elif form in ("def","observe"):
+        elif form=="input":
+            from .objects import literal, shape
+            kind = "define"
+            if params or types or not hasattr(self.profile,"external"):
+                line.fail("closed input in evaluate")
+            line.take(":")
+            out = self.type_expr()
+            if name not in self.profile.external:
+                raise Diagnostic("E_MISSING","/data/"+name,out,"missing")
+            rhs = literal(shape(self.profile.declarations,out),self.profile.external[name],"/data/"+name)
+            generated = dict(signature=out,value=rhs)
+        elif form in ("def","observe","emit"):
             kind = "define"
             line.take(":")
             out = self.type_expr()
             line.take("=")
             if form=="observe" and (params or types or out!="Int"):
                 line.fail("closed Int observation")
+            if form=="emit":
+                from .objects import shape
+                if params or types or not hasattr(self.profile,"external"):
+                    line.fail("closed output in evaluate")
+                shape(self.profile.declarations,out)
             if line.token in ("foldList","foldLeft"):
                 left = line.take()=="foldLeft"
                 line.take("(")

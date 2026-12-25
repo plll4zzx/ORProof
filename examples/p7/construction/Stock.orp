@@ -1,0 +1,11 @@
+math v1
+object Bin[T](label:T, qty:Int)
+object Stock[T](origin:Bin[T], target:Bin[T])
+machine move[T](s:Stock[T], n:Int) : Stock[T]
+  state p = s
+  update origin = Bin(label(origin(p)),qty(origin(p)) - n)
+  update target = Bin(label(target(p)),qty(target(p)) + n)
+def total[T](s:Stock[T]) : Int = qty(origin(s)) + qty(target(s))
+theorem conserved[T](s:Stock[T], n:Int) = total(move(s,n)) == total(s) by
+  change (qty(origin(s)) - n) + (qty(target(s)) + n) == qty(origin(s)) + qty(target(s))
+  omega

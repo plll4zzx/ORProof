@@ -1,4 +1,4 @@
-"""Check, run or prove a program. Use evaluate for closed Int observations in math v1. Use a fresh evidence directory for each revision."""
+"""Check, run or prove a program. Use evaluate with optional --data for math v1. Use a fresh evidence directory for each revision."""
 import argparse
 import json
 import sys
@@ -49,7 +49,7 @@ def main(argv=None):
     parts = (a.problem,a.contract,a.analysis)
     standard = None
     if a.action in ("lemmas","evaluate"):
-        if a.task or any(parts) or a.data:
+        if a.task or any(parts) or (a.data and a.action!="evaluate"):
             p.error(a.action+" checks the declarations in --program alone")
     elif a.task:
         if any(parts) or a.data:
@@ -87,7 +87,8 @@ def main(argv=None):
                        out,a.compare_depth,action=a.action,standard=standard,fuel=a.fuel,limit=a.limit,
                        previous=a.previous,shared_policy=a.shared_policy,receipt=a.replay,reviewed=a.reviewed_lemma,
                        entry=a.program,structured=a.program.suffix==".json",solver=a.solver,timeout_ms=a.timeout_ms,request_limit=a.request_limit,
-                       **(dict(revisions=a.revision) if a.revision else {}))
+                       **(dict(revisions=a.revision) if a.revision else
+                          dict(data_path=a.data) if a.action=="evaluate" else {}))
     except (OSError,ValueError,UnicodeError) as exc:
         print(json.dumps(dict(status="open",reason=str(exc))))
         return 2

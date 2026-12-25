@@ -1,0 +1,7 @@
+math v1
+import math Stock
+input initial() : Stock[Int]
+input requests() : List[Nat]
+emit before() : Stock[Int] = initial()
+emit orders() : List[Nat] = requests()
+emit moved() : Stock[Int] = move(initial(),4)

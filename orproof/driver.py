@@ -11,7 +11,8 @@ from core import semantics
 from core.analysis import declare_analysis
 from core.math import Diagnostic, identity, load
 from core.program import lower, replay, run
-from core.wire import REPORT, INTEGER_DIGITS
+from core.wire import REPORT, MODULE
+from . import objects
 from formal import expected, kernel, stack_machine
 from frontends.program import _location
 from .inline import Unsupported, flatten
@@ -193,9 +194,17 @@ def audit_math(partition,report,code,names):
 
 
 def evaluate(profile,code,names,out,report):
-    """Execute closed observations, then ask Lean to prove each returned integer."""
-    observations = [(i,d["name"]) for i,d in enumerate(profile.declarations) if d.get("form")=="observe"]
-    commands = "".join(f'#eval IO.println ("ORP{i}=" ++ toString term{i})\n' for i,_ in observations)
+    """Reconstruct typed literals from the trace and prove every output equality."""
+    observations = []
+    commands = ""
+    for i,d in enumerate(profile.declarations):
+        if d.get("form") not in ("observe","emit"):
+            continue
+        signature = d["generated"]["signature"]
+        schema = objects.shape(profile.declarations,signature)
+        observations.append((i,d["name"],signature,schema))
+        rendered = objects.render(schema,f"term{i}")
+        commands += f'#eval IO.println ("ORP{i}=" ++ {rendered})\n'
     execution = code+commands
     (out/"Execution.lean").write_text(execution,encoding="utf8")
     status,_,log = measured("execution",kernel.audited_module,kernel.ROOT,execution,names)
@@ -204,12 +213,14 @@ def evaluate(profile,code,names,out,report):
     output = {}
     host = expected.Expectations()
     claims = []
-    for i,key in observations:
-        values = re.findall(rf"^ORP{i}=(-?[0-9]+)$",log,re.M)
-        check(len(values)==1 and len(values[0].lstrip("-"))<=INTEGER_DIGITS,"missing or oversized observation")
-        output[key] = int(values[0])
+    for i,key,signature,schema in observations:
+        values = re.findall(rf"^ORP{i}=([^\r\n]+)",log,re.M)
+        check(len(values)==1,"missing or duplicated observation")
+        path = "/output/"+key
+        output[key] = MODULE.parse(MODULE.text(values[0].encode(),path),path)
+        literal_value = objects.literal(schema,output[key],path)
         name = f"observed{i}"
-        statement = f"term{i} = ({output[key]} : Int)"
+        statement = f"term{i} = ({literal_value} : {signature})"
         claims.append(f"theorem {name} : {statement} := by rfl\nrun_cmd ORProof.audit `{name}\n")
         host.theorem(name,statement)
     module = code+"".join(claims+host.body)
@@ -293,7 +304,7 @@ def compare_receipt(folder,out,report):
 
 
 @observe
-def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
+def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,data_path=None,
           previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64,entry=None,shared_policy="isolate"):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
     report = dict(inventory=inventory(),source=kernel.digest(source),
@@ -303,6 +314,7 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
     spans,proof,old = {},{},None
     try:
         stage = "parse"
+        check(data_path is None or action=="evaluate","external objects require evaluate")
         check(shared_policy in ("batch","cold","isolate"),"invalid shared policy")
         if previous:
             report["shared_policy"] = shared_policy
@@ -312,6 +324,13 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             spec = loads(source)
         else:
             profile = Profile(source)
+            if action=="evaluate":
+                profile.external = {}
+                if data_path is not None:
+                    text = MODULE.read(data_path,"/data")
+                    report["input"] = kernel.digest(text)
+                    profile.external = MODULE.parse(text,"/data")
+                    check(type(profile.external) is dict,"expected data object")
             standalone = measured("compile",modules.resolve,profile,entry,declarations_only=action in ("lemmas","evaluate"))
             if standalone:
                 spec = dict(schema="orproof.math.v1")
@@ -320,7 +339,11 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if action=="evaluate":
             check(not structured and standalone and raw is None and standard is None,
                   "evaluate requires a standalone math module")
-            check(any(d.get("form")=="observe" for d in profile.declarations),"missing observation")
+            from core.math.data import fields
+            keys = [d["name"] for d in profile.declarations if d.get("form")=="input"]
+            fields(profile.external,"/data",keys)
+            check(keys or data_path is None,"unexpected data file")
+            check(any(d.get("form") in ("observe","emit") for d in profile.declarations),"missing observation")
         if profile.hints:
             check(standard is not None and not reviewed,"proof annotations require scalar family input")
         if profile.blocks:
@@ -345,6 +368,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
             model = [sha256(Path(f).read_bytes()).hexdigest() for f in (problem,contract,analysis,*data)]
         else:
             check(action in ("lemmas","evaluate"),"expected fixed task or problem, contract and analysis")
+            if data_path is not None:
+                model = dict(raw=report["input"],decoded=profile.external)
         if task is not None:
             report.update(task=task.id,instance=instance.id if instance else None)
             stage = "lower"
