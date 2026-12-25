@@ -519,3 +519,15 @@ python -B -m unittest tests.test_p7_revisions tests.test_p7_isolation tests.test
 ```
 
 按[连续修订复核](../guides/agent.md#1734-复核连续修订会话)重建证据。旧版回执不为新候选授权。进程间仅重放输入和比对回执，不传递编译缓存。
+
+## 188. 参数化对象与证明构造
+
+[前版清单](../../tests/p7/p7-revisions.lock.json)标识为 `c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c`。[差异表](../../tests/p7/engineering.json)的 `revisions` 项记录[证明构造翻译](../../orproof/construction.py)、数学模块、契约引用、研究输入及清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 保持原样。
+
+```sh
+export ORPROOF_BASELINE=0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[程序契约复核](../guides/agent.md#1735-复核自定义定理和程序契约)生成新证据。改变导入定理后不得沿用旧版回执。

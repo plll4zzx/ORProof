@@ -223,3 +223,76 @@ Table 6-9-1. 证书字段与 Lean 结论
 记约束行向量为 Aᵢ，目标为 c。`weights` 逐行给出非负整数 wᵢ。[通用引理](../../library/p7/SparseDual.lean)核对 k c + Σ wᵢ Aᵢ = b e₀，其中 k 为正数 `factor`，b 为 `bound`，e₀ 为常数列单位向量。于是目标至少为 b/k。整数模型可用满足 k(z − 1) < b 的整数 z 作为 `lower`。不可行证明去掉目标项并要求 b 为正。整数不可行若必须分支才能证明，当前线性组合可能无法给出证书。
 
 [复核示例](../guides/agent.md#1726-稀疏模型与增量重验)分别保存原模型和投影。两者之间的映射、整数解恢复及原生求解器行为都需要另证。
+
+### 6.10 参数化对象与结构化证明
+
+[对象示例](../../examples/p7/construction/Objects.orp)用两个类型参数声明一对值。`Pair(a,b)` 构造对象，`left(p)` 和 `right(p)` 读取字段。`flip` 可以改变两个字段的类型顺序。下例无需假定元素是整数。
+
+```text
+math v1
+object Pair[A,B] (left:A, right:B)
+def flip[A,B] (p:Pair[A,B]) : Pair[B,A] = Pair(right(p),left(p))
+theorem restore[A,B] (p:Pair[A,B]) = flip(flip(p)) == p by
+  rfl
+```
+
+类型参数由调用实参推断。支持 `Int`、`Nat`、`Bool`、`Prop`、`List[T]`、`Option[T]`、`Prod[A,B]`、`Fn[A,B]` 和 `Set[T]`。集合解释为从元素到命题的谓词，`member(x,s)` 解释为 `s(x)`。`true` 和 `false` 表示命题，`btrue` 和 `bfalse` 表示布尔值。函数参数可直接应用。对象名、字段函数与声明共享可见的数学名称空间。类型不匹配会在 Lean 核验时被拒绝。新类型用于数学声明和证明项，执行程序的存储类型仍由原程序语言限定。
+
+[自然数递归和归纳](../../examples/p7/construction/Reasoning.orp)使用 `foldNat(n,初值,序号,累积量,更新式)`。在定义返回类型中，从初值出发依次处理 0 至 n−1。下例展开定义，再在后继分支中使用归纳假设。
+
+```text
+def repeat(n:Nat) : Nat = foldNat(n,0,i,acc,succ(acc))
+theorem same(n:Nat) = repeat(n) == n by
+  unfold repeat
+  induct n
+    zero
+      rfl
+    succ k ih
+      simplify ih
+```
+
+Table 6-10-1. 证明步骤与义务。
+
+| 写法 | 用途 |
+| --- | --- |
+| `when P` | 写在定理参数之后，证明中使用 `premise` 表示前提 |
+| `have h = law(x)` | 实例化先前定理，有前提时可追加 `given premise` 或已证名称 |
+| `have h : P by` | 缩进书写中间结论的证明，结束后才可使用 `h` |
+| `rewrite h`、`backward h` | 用等式正向、反向改写目标 |
+| `intro h`、`apply law(x)`、`exact h` | 引入假设、应用定理、交付证明 |
+| `cases P`、`constructor` | 按命题分情况或拆分构造目标，使用同级 `branch` 及其缩进步骤 |
+| `unfold f`、`simp`、`simplify h` | 展开定义、化简或带局部假设化简 |
+| `rfl`、`assumption`、`omega`、`ac_rfl`、`decide` | 使用定义相等、已有假设、整数算术、结合交换律或可判定计算 |
+
+[翻译器](../../orproof/construction.py)只接受上述受限结构，使用生成的标识符，不能嵌入任意 Lean 命令。`theorem` 要显式给出证明，原有 `lemma` 沿用原自动算术入口。引理必须先声明，跨文件可见性遵循第 6.7 节。研究者决定使用哪些引理、如何分解目标及怎样做归纳。
+
+以下示例可存为与 `Objects.orp` 同目录的 `Maps.orp`，再用 `python -B -m orproof lemmas --program Maps.orp` 核验。两个函数分别变换左右字段，输入和输出类型都可不同。第一个分支应用本文件的定理，第二个分支复用导入的 `restore`。
+
+```text
+math v1
+import math Objects
+def transform[A,B,C,D] (p:Pair[A,B],f:Fn[A,C],g:Fn[B,D]) : Pair[C,D] = Pair(f(left(p)),g(right(p)))
+theorem commuteMap[A,B,C,D] (p:Pair[A,B],f:Fn[A,C],g:Fn[B,D]) = flip(transform(p,f,g)) == transform(flip(p),g,f) by
+  rfl
+theorem both[A,B,C,D] (p:Pair[A,B],f:Fn[A,C],g:Fn[B,D]) = flip(transform(p,f,g)) == transform(flip(p),g,f) and flip(flip(p)) == p by
+  constructor
+  branch
+    apply commuteMap(p,f,g)
+  branch
+    exact restore(p)
+```
+
+### 6.11 程序契约引用定理
+
+在数学声明之后、程序过程之前添加证明注释。`prove Product using rotate(a,b,c)` 将[重排定理](../../examples/p7/construction/Facts.orp)实例化到 [Product 过程](../../examples/p7/construction/Pack.orp)的三个入口参数。它返回 `a * b * c`，契约要求 `c * (b * a)`。该定理的证明两次实例化 `commute`，而 `commute` 依赖对象上的面积等式。程序用这个过程计算价格，再按容量选取件数。
+
+```text
+program v1
+import math Facts
+prove Product using rotate(a,b,c)
+procedure Product(a: Int, b: Int, c: Int) -> Int
+  ensures result == c * (b * a)
+  return a * b * c
+```
+
+`prove entry using ...` 指定算法入口。`prove entry loop 1 using ...` 指定主程序中按源码顺序的第一个循环头，也可用过程名代替 `entry`。可以逐行列出多个引用。定理有前提时，Lean 必须先从相应契约上下文推出前提。失败时不得将结论当作假设。数学阶段通过后，组合程序后端在本轮证明中再次生成相关声明和宿主检查。核对 `feedback.json` 中程序分段到 `math.` 节点的边以及全输入证明结果。参见[复核命令](../guides/agent.md#1735-复核自定义定理和程序契约)。
