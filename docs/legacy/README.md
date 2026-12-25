@@ -483,3 +483,15 @@ python -B -m unittest tests.test_p7_cut_feedback tests.test_p7_layout tests.test
 ```
 
 按[诊断与修订步骤](../guides/agent.md#1730-定位开放目标并重验)重放。本版扩展了反馈内容与同版测试清单，旧反馈及旧计划的通过记录仅归原候选。
+
+## 185. 跨文件数学依赖重验
+
+[前版清单](../../tests/p7/p7-actions.lock.json)标识为 `4375106a5e9215e228730a77f8c35a9a577856e8267049179963a1f96d7c7908`。[差异表](../../tests/p7/engineering.json)的 `actions` 项保留声明来源、程序引用、证明分组、反馈、同版测试及历史登记的变化。新增[数学分组](../../orproof/math_modules.py)，共保护 1159 项。`core/`、`formal/`、`frontends/` 和 Lean 数学库保持原样。
+
+```sh
+export ORPROOF_BASELINE=8291f86ff036aad4001d85fe877368b4f774884d38cda4dbba8e47e6e9832fae
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_math_modules tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[跨文件复核步骤](../guides/agent.md#1732-复核跨文件数学依赖)检查声明和程序两层失效。旧版回执仅归原修订。

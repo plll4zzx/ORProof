@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=4375106a5e9215e228730a77f8c35a9a577856e8267049179963a1f96d7c7908
+base=8291f86ff036aad4001d85fe877368b4f774884d38cda4dbba8e47e6e9832fae
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#184-证明依赖与开放目标)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#185-跨文件数学依赖重验)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#184-证明依赖与开放目标)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#185-跨文件数学依赖重验)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#184-证明依赖与开放目标)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#185-跨文件数学依赖重验)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -441,7 +441,7 @@ python -B -m orproof prove "${scalar[@]}" --program "$src" --previous "$work/bad
 python -B -m orproof prove "${scalar[@]}" --program "$src" --previous "$work/bad" --replay "$work/good" --output "$work/replay"
 ```
 
-修订文件把下限改回 1，并用索引函数表达资源消耗。查看 `$work/good/feedback.json`。两个数学引理和十条程序目标均通过。对同任务且能生成路径目标的旧程序，入口用旧中间表示重新定型和核验，只在本次进程内复用已接受的证明。随后另建冷启动证明器，比较去除工作记录后的结果。更换任务、修改导入模块或超出路径后端范围时不报告这种复用。
+修订文件把下限改回 1，并用索引函数表达资源消耗。查看 `$work/good/feedback.json`。两个数学引理和十条程序目标均通过。对同任务且能生成路径目标的旧程序，入口用旧中间表示重新定型和核验，只在本次进程内复用已接受的证明。随后另建冷启动证明器，比较去除工作记录后的结果。更换任务、改变导入关系或改变程序所用声明的绑定时，路径后端全量核验。跨文件修改见[依赖复核](#1732-复核跨文件数学依赖)。
 
 Table 17-22-1. 反馈字段与修订方法
 
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#184-证明依赖与开放目标)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#185-跨文件数学依赖重验)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#184-证明依赖与开放目标)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#185-跨文件数学依赖重验)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#184-证明依赖与开放目标)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#185-跨文件数学依赖重验)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#184-证明依赖与开放目标)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#185-跨文件数学依赖重验)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -588,7 +588,7 @@ Table 17-27-1. 组织者与外部进程分别使用的材料
 | `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
 | `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
 
-以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 184](../legacy/README.md#184-证明依赖与开放目标)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 185](../legacy/README.md#185-跨文件数学依赖重验)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
 
 ```bash
 set -e
@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#113-m416-证明依赖与开放目标)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#114-m416-跨文件数学依赖重验)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=6498f536ce3bee17fe2be83a2f04b23fa09bb733a0ad71a1dfb30ddaed5904c3
+plan=f55d09a04d1f5b72d78bd767aab627f6ecd665588ab0a525005928c9164abcb9
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -645,7 +645,7 @@ python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 单独保存命令打印的 `digest`。复查本版记录使用下列已登记摘要，换版后单独核对新记录。
 
 ```bash
-digest=7fd477702648742367f268e1b7e06bca12707141dfed6ef13e470c154664fa7e
+digest=4e4e2c9a24ecb051369bdd310b413049bab414d3a378e86c59223dcc61f6779d
 python -B -m checks.m416 --expect "$plan" --verify "$audit/run" --digest "$digest"
 ```
 
@@ -691,7 +691,7 @@ done
 
 ### 17.30 定位开放目标并重验
 
-先按[清单 184](../legacy/README.md#184-证明依赖与开放目标)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
+先按[清单 185](../legacy/README.md#185-跨文件数学依赖重验)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
 
 ```bash
 set -e
@@ -765,3 +765,30 @@ python -B -m unittest -v tests.test_p7_cut_feedback.Feedback.test_alternative_re
 ```
 
 在错误候选的 `report.json` 中查看 `issue.branches`。`actions` 逐项给出选择指令的定型路径与动作编号，`path` 和 `source` 给出失败发生位置。`feedback.json` 的 `witnesses` 来自另外的实例执行。分支中的动作记录只说明当前待证条件沿哪条路径展开。判断路径是否在具体输入上可达，要再看实例证据。不能因求解某个允许动作失败而改用只证明默认动作的契约。
+
+### 17.32 复核跨文件数学依赖
+
+先按[清单 185](../legacy/README.md#185-跨文件数学依赖重验)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
+
+```bash
+out=$(mktemp -d .tools/math-change-XXXXXXXX)
+echo "$out"
+cp examples/p7/audit/{Batch,Pairs,batches}.orp "$out/"
+args=(--program "$out/batches.orp" --problem examples/step_capacity.json --contract examples/contracts/family_optimal.json --analysis examples/analysis/increments.json)
+python -B -m orproof check "${args[@]}" --output "$out/base"
+sed 's/2 \* n/n + n/' examples/p7/audit/Pairs.orp > "$out/Pairs.orp"
+python -B -m orproof prove "${args[@]}" --previous "$out/base" --output "$out/new"
+python -B - "$out/new/feedback.json" <<'PY'
+import json, sys
+f = json.load(open(sys.argv[1]))
+print(f["status"],f["math_work"],f["work"]["hits"],f["cold_checked"])
+PY
+```
+
+预期 `family_checked`。`math_work.changed` 列出 `space`、`grows`、`extra`。数学层没有共同声明，只做全量核验，`math_work.cold_checked` 为假。程序层只命中 `cut4`，与独立全量核验一致，顶层 `cold_checked` 为真。对照 `ir.json` 的 `modules`、入口的 `uses` 和 `feedback.json` 的 `proof_graph` 可以从一处程序引用追到定义。
+
+```bash
+python -B -m unittest -v tests.test_p7_math_modules
+```
+
+[四组对照](../../tests/test_p7_math_modules.py)还覆盖插入声明后的编号变化、前提修改、无关引理、展开不变的函数改写和失败传播。`math_work.hits` 来自本轮临时模块的实际导入。`parent_bytes` 统计共享部分，`submitted_bytes` 统计根模块，`cold_bytes` 统计另行全量核验的输入。观察总成本时还要计入共享部分编译和工具启动。复查旧修订时保持 `--previous` 与原调用一致，`--replay` 仍要求完整修订身份匹配。
