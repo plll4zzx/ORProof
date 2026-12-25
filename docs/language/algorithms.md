@@ -431,3 +431,16 @@ solveFold result() : Stock[Int] = maximizeBelow(requests,initial,limits,applyAmo
 对每个元素，执行器先核对当前位置、已处理前缀、当前状态和全部上界。设上界为 $b_1,\ldots,b_k$，目标是最大化满足 $0\le x\le b_j$ 对所有 $j$ 成立的整数 $x$。任一上界为零时直接取零，仍执行并核验用户的更新函数。其他情形按当前状态构造请求，只有最优证书通过 Lean 核验后才计算下一状态。每一步都要与参考函数和参考前缀的完整状态按定义相等。最后将实际状态与完整参考折叠核对。
 
 量词范围分开记录。[数学模块](../../examples/p7/construction/Partial.orp)用任意库存、需求和运力证明最小值决策可行且支配所有可行发货量，并由结构归纳得到任意前缀的安全和总量守恒。求解轨迹只证明本次输入与直接实现对应。运行时、JSON 解码和源码翻译仍有信任假设。当前仅支持单个有界整数，未处理一般多变量模型或跨期收益最优性。
+
+### 6.18 将函数作为参数传递
+
+在数学表达式中，已声明且有参数的函数可以直接按名称传递。写 `positive` 传递函数，写 `positive(x)` 对元素求值。Lean 检查参数类型。依赖记录包含函数的定义，重验时可识别传入函数的变化。
+
+```text
+def positive(x:Int) : Bool = chooseWhen(0 < x,btrue,bfalse)
+emit first() : List[Int] = firstMatch(values(),positive)
+emit selected() : List[Int] = eligible(values(),positive)
+emit pending() : Pending[Int] = enqueueAll(eligible(values(),positive),Pending(nil(),capacity()))
+```
+
+[选择模块](../../examples/p7/construction/Select.orp)使用布尔函数筛选列表。`firstMatch` 用空列表或单元素列表表示查找结果。`firstFiltered` 对任意列表和布尔函数证明先过滤后取首项与直接查找相等。`admit` 在仍有空位时将元素压到表头，满时保留原状态。`bounded` 证明已存元素数与剩余容量之和不变。此策略允许满时跳过元素，后续需要完整遍历的搜索栈必须单独处理容量不足。

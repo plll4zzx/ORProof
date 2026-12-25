@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#192-对象状态与动态求解) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#193-函数参数与限容选择) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,7 +534,7 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
-本节仅供旧版重放。当前环境请使用[清单 192](#192-对象状态与动态求解)。
+本节仅供旧版重放。当前环境请使用[清单 193](#193-函数参数与限容选择)。
 
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
@@ -581,3 +581,13 @@ python -B -m unittest tests.test_p7_solve_fold tests.test_p7_layout tests.test_p
 ```
 
 按[动态拆单](../guides/agent.md#1739-核对动态拆单与状态更新)分别核对请求、证书和每一步状态。
+
+## 193. 函数参数与限容选择
+
+[前版清单](../../tests/p7/p7-selection.lock.json)标识为 `a3575e204dd2917eb10b0ad74a657db404190e947675b3292eb3b5ae47433ac7`。本版保护 1163 项。[差异表](../../tests/p7/engineering.json)的 `selection` 记录函数名引用、交接索引、归档登记和测试计划。新增[限容选择](../guides/agent.md#1740-查找与限容入栈)只用已有对象和列表构造。
+
+```bash
+export ORPROOF_BASELINE=462164372ae6215deec30f21490016f22162fbff375cdcfa7a785d1fbb13e807
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_selection tests.test_p7_layout tests.test_p7_relocation
+```
