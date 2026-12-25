@@ -37,10 +37,12 @@ python -B -m checks.freeze --expect 22631794b136693eaaf4df8e566bf8e46669d8126d03
 
 ### 1.1 在新电脑恢复工作区
 
+继续 M4.16 时先看[换机交接](handoff.md#1-接手结论)，确认分支、论文目录和[首次构建](handoff.md#31-核对版本和环境)。默认分支不包含本轮工作。
+
 在 Windows x64 上安装 Git、Conda 和 64 位 Python 3.9 或更高版本，推荐 Python 3.11。使用有仓库读取权限的账号完整克隆。保留 Git 历史，复核工具会从历史提交重建候选。以下命令在能找到 `conda.exe` 的 PowerShell 中执行，从准备存放仓库的父目录开始。
 
 ```powershell
-git clone https://github.com/plll4zzx/ORProof.git
+git clone --branch codex/m416-composition https://github.com/plll4zzx/ORProof.git
 Set-Location ORProof
 .\scripts\setup.ps1
 .\scripts\doctor.ps1
