@@ -1,0 +1,32 @@
+program v1
+procedure Increase(k: Int) -> Int
+  requires 0 <= k
+  decreases k
+  if k == 0
+    return 6
+  call prior = Increase(k - 1)
+  solve integer(next)
+    maximize(1)
+    le(1, prior + 1)
+  return next
+
+algorithm Dispatch() implements host
+  stack pending(2, 0)
+  map cache(3, -1)
+  set seen(3)
+  push pending = 2
+  push pending = 1
+  while 0 < size(pending) invariant 0 <= size(pending) decreases size(pending)
+    pop key = pending
+    if key == 0
+      solve integer(impossible)
+        minimize(1)
+        eq(0, 1)
+    else
+      call value = Increase(key)
+      put cache[key] = value
+      insert seen[key]
+  assert has(seen, 2)
+  erase cache[1]
+  fetch best = cache[2]
+  recover quantity = best

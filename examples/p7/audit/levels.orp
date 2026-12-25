@@ -1,0 +1,25 @@
+program v1
+algorithm Levels() implements host
+  let cap = 8
+  model integer(a)
+    maximize(3)
+    ge(1, 0)
+    le(1, cap)
+    offset(-4)
+  model integer(b, c)
+    minimize(3, 3)
+    ge(1, 0, 0)
+    ge(0, 1, 0)
+    ge(1, 1, 4)
+    le(1, 1, 12)
+    lift(12 - b - c)
+    project(12 - a, 0)
+    offset(36)
+  solve integer(d)
+    maximize(3)
+    ge(1, 0)
+    le(1, 8)
+    lift(12 - d, 0)
+    project(12 - b - c)
+    offset(36)
+  recover quantity = a

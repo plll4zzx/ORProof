@@ -8,7 +8,8 @@ from core.math import Diagnostic, elaborate, identity, loads, require_kind
 from core.program import lower, run
 from core.wire import MODULE
 from .cost import measured
-from .language import Profile as Base, render
+from .language import render, substitute
+from .containers import Collections as Base
 
 CAPTURE = "ORProofCapture"
 
@@ -18,13 +19,16 @@ class Profile(Base):
         super().__init__(text)
         self.blocks = []
         self.transcript = []
+        self.visits = []
+        self.levels = []
+        self.mapping = {}
+        self.has_integer = False
 
     def stmt(self,line,path,main):
-        if line.tokens[:3]!=["solve","integer","("]:
+        if line.token not in ("solve","model") or line.tokens[1:3]!=["integer","("]:
             return super().stmt(line,path,main)
-        if not main or path.count("/")!=2:
-            line.fail("integer block in the main sequence")
-        line.take("solve")
+        self.has_integer = True
+        symbolic = line.take()=="model"
         line.take("integer")
         names = line.args(line.name)
         if not names or len(names)!=len(set(names)):
@@ -37,7 +41,7 @@ class Profile(Base):
         if direction not in ("minimize","maximize") or len(objective)!=len(names):
             goal.fail("one objective coefficient per variable")
         goal.end()
-        rows,offset,project = [],None,None
+        rows,offset,project,lift = [],None,None,None
         while self.peek() and self.peek().indent>=indent:
             row = self.read(indent)
             op = row.take()
@@ -45,83 +49,158 @@ class Profile(Base):
             row.end()
             if op=="offset" and len(args)==1 and offset is None:
                 offset = args[0]
+            elif op=="lift" and args and lift is None:
+                lift = args
             elif op=="project" and len(args)==len(names) and project is None:
                 project = args
             elif op in ("ge","le","eq") and len(args)==len(names)+1:
                 rows.append([op,*args])
             else:
-                row.fail("ge/le/eq(coefficients..., rhs) or offset(value) or project(expressions...)")
-        return ["integer",dict(variables=names,direction=direction,objective=objective,
-                               rows=rows,project=project,offset=0 if offset is None else offset,line=line.number)]
+                row.fail("ge/le/eq(coefficients..., rhs) or offset(value) or project/lift(expressions...)")
+        return ["integer",dict(symbolic=symbolic,variables=names,direction=direction,objective=objective,
+                               rows=rows,lift=lift,project=project,offset=0 if offset is None else offset,line=line.number)]
 
     def compile(self):
         spec,spans = super().compile()
-        if not any(s[0]=="integer" for s in spec["body"]):
+        if not self.collections and not self.has_integer:
             return spec,spans
-        tokens = {token for line in self.lines for token in line.tokens}
-        if CAPTURE in tokens:
-            raise ValueError("reserved integer capture name")
-        # Keep an unsolved template non-executable. Each guard is released only
-        # after the corresponding request has a checked witness.
-        body = []
-        mapped = {}
-        changes = {}
-        for i,stmt in enumerate(spec["body"]):
-            old = f"/body/{i}"
-            changes[old] = f"/body/{len(body)}"
-            if stmt[0]!="integer":
-                body.append(stmt)
-                continue
-            block = stmt[1]
-            arity = 0
-            for expr in expressions(block):
-                if type(expr) is not int:
-                    name = f"ORProofArg{len(body)}"
-                    if name in tokens:
-                        raise ValueError("reserved integer argument name")
-                    arity += 1
-                    body.append(["call",name,CAPTURE,[expr]])
-            block.update(guard=len(body),arity=arity)
-            self.blocks.append(block)
-            body.append(["assert",False])
-            for name in block["variables"]:
-                body.append(["call",name,CAPTURE,[0]])
-            for j in range(block["guard"]-arity,len(body)):
-                mapped[f"/body/{j}"] = spans[old]
-        def remap(k):
-            head,sep,tail = k[6:].partition("/")
-            return changes["/body/"+head]+sep+tail if k.startswith("/body/") else k
-        mapped.update({remap(k):v for k,v in spans.items()})
-        self.solves = {remap(k):v for k,v in self.solves.items()}
-        spec["body"] = body
-        spec["procedures"].insert(len(spec["procedures"])-int(bool(self.solves)),
-            dict(name=CAPTURE,params=[["v","Int"]],result="Int",requires=[],ensures=[],
-                 decreases=None,body=[["return","v"]]))
-        if body[-1][0]!="return":
+        if any(t.startswith(("ORProofData","ORProofMeta","ORProofArg","ORProofPick",CAPTURE))
+               for line in self.lines for t in line.tokens):
+            raise ValueError("reserved lowering name")
+        mapped = {k:v for k,v in spans.items() if "/body/" not in k}
+        solves = {}
+        helpers = []
+        terminal = [s[1] for s in spec["body"] if s[0]=="integer"]
+        if terminal:
+            self.prepare_recovery(terminal,spec["body"][-1])
+            if len(self.levels)>1:
+                tail = spec["body"][-len(self.levels)-1:-1]
+                if any(stmt[0]!="integer" for stmt in tail):
+                    raise ValueError("linked models must be consecutive before recovery")
+                self.levels[-1]["parents"] = self.levels[:-1]
+
+        def rewrite(seq,base,target):
+            result = []
+            for i,stmt in enumerate(seq):
+                old,new = f"{base}/{i}",f"{target}/{len(result)}"
+                if old in self.solves:
+                    solves[new] = self.solves[old]
+                for j in {"while":(4,),"if":(2,3),"choose":(5,)}.get(stmt[0],()):
+                    if stmt[j]:
+                        stmt[j] = rewrite(stmt[j],old+f"/{j}",new+f"/{j}")
+                start = len(result)
+                if stmt[0]=="group":
+                    result.extend(stmt[1])
+                elif stmt[0]=="integer":
+                    block = stmt[1]
+                    if block["symbolic"]:
+                        if not any(block is t for t in self.levels[:-1]):
+                            raise ValueError("model requires a linked leaf solve")
+                        continue
+                    if not any(block is t for t in terminal) and has_mapping(block):
+                        raise ValueError("recovery links require main sequence")
+                    site = len(self.blocks)
+                    self.blocks.append(block)
+                    emit_site(result,helpers,block,site)
+                else:
+                    result.append(stmt)
+                for j in range(start,len(result)):
+                    mapped[f"{target}/{j}"] = spans[old]
+            return result
+
+        spec["body"] = rewrite(spec["body"],"/body","/body")
+        for i,proc in enumerate(spec["procedures"]):
+            if self.solves and i==len(spec["procedures"])-1:
+                break
+            path = f"/procedures/{i}/body"
+            proc["body"] = rewrite(proc["body"],path,path)
+        self.solves = solves
+        if self.blocks:
+            helpers.append(helper(CAPTURE,["v"],[["return","v"]]))
+            index = len(spec["procedures"])-int(bool(solves))
+            spec["procedures"][index:index] = helpers
+            if self.levels:
+                self.leaf = next(i for i,b in enumerate(self.blocks) if b is self.levels[-1])
+        MODULE.check(spec,"/source")
+        return spec,mapped
+
+    def prepare_recovery(self,terminal,last):
+        if last[0]!="return":
             raise ValueError("integer blocks require final recovery")
-        self.mapping = body[-1][1]
-        names = self.blocks[-1]["variables"]
-        self.recovery = {}
-        for key,expr in self.mapping.items():
-            term = elaborate(expr,dict.fromkeys(names,"Int"),"/recover/"+key)
-            require_kind(term,("Nat","Int"))
-            self.recovery[key] = render(term,{n:f"z{i}" for i,n in enumerate(names)})
-        if any(b["project"] is not None or b["offset"]!=0 for b in self.blocks[:-1]):
-            raise ValueError("project and offset belong to the final integer block")
-        project = self.blocks[-1]["project"]
+        start = len(terminal)-1
+        while start>=0 and terminal[start]["lift"] is not None:
+            start -= 1
+        if start<0 or any(has_mapping(b) for b in terminal[:start]):
+            raise ValueError("project and offset belong to the final linked integer blocks")
+        self.levels = terminal[start:]
+        if self.levels[-1]["symbolic"] or any(not b["symbolic"] for b in self.levels[:-1]):
+            raise ValueError("linked models require model declarations followed by one solve")
+        self.mapping = dict(last[1])
+        names = self.levels[0]["variables"]
+        project = self.levels[0]["project"]
         if project is None:
             inverse = {v:k for k,v in self.mapping.items() if type(v) is str}
             if not all(n in inverse for n in names):
                 raise ValueError("supply project(...) for nontrivial recovery")
             project = [inverse[n] for n in names]
-        self.project = []
-        for expr in project:
-            term = elaborate(expr,dict.fromkeys(self.mapping,"Int"),"/project")
-            require_kind(term,("Nat","Int"))
-            render(term,dict.fromkeys(self.mapping,"x"))
-            self.project.append(term)
-        MODULE.check(spec,"/source")
-        return spec,mapped
+        self.project = checked_terms(project,self.mapping)
+        self.recovery = dict(zip(self.mapping,typed(self.mapping.values(),names)))
+        for block in self.levels[1:]:
+            if len(block["lift"])!=len(names) or block["project"] is None:
+                raise ValueError("lift to every parent variable and project back")
+            block["up"] = typed(block["lift"],block["variables"])
+            block["down"] = typed(block["project"],names)
+            projection = dict(zip(names,project,strict=True))
+            project = [substitute(e,projection) for e in block["project"]]
+            MODULE.check(project,"/project")
+            names = block["variables"]
+        self.leaf_project = checked_terms(project,self.mapping)
+        # Compose from the leaf. Never evaluate a lift in the parent's scope.
+        values = dict(zip(names,names))
+        for parent,child in reversed(list(zip(self.levels,self.levels[1:]))):
+            values = {n:substitute(e,values) for n,e in zip(parent["variables"],child["lift"])}
+            MODULE.check(values,"/lift")
+        last[1] = {k:substitute(e,values) for k,e in self.mapping.items()}
+        MODULE.check(last[1],"/recovery")
+        self.leaf_recovery = dict(zip(last[1],typed(last[1].values(),names),strict=True))
+
+
+def checked_terms(exprs,names):
+    result = []
+    for expr in exprs:
+        term = elaborate(expr,dict.fromkeys(names,"Int"),"/recovery")
+        require_kind(term,("Nat","Int"))
+        result.append(term)
+    return result
+
+
+def typed(exprs,names):
+    variables = {n:f"z{i}" for i,n in enumerate(names)}
+    return [render(term,variables) for term in checked_terms(exprs,names)]
+
+
+def has_mapping(b):
+    return b["project"] is not None or b["lift"] is not None or b["offset"]!=0
+
+
+def helper(name,params,body):
+    return dict(name=name,params=[[p,"Int"] for p in params],result="Int",
+                requires=[],ensures=[],decreases=None,body=body)
+
+
+def emit_site(body,helpers,block,site):
+    args = []
+    for j,expr in enumerate([site]+[x for x in expressions(block) if type(x) is not int]):
+        name = f"ORProofArg{site}v{j}"
+        body.append(["call",name,CAPTURE,[expr]])
+        args.append(name)
+    block.update(arity=len(args)-1,helpers=[])
+    for j,dest in enumerate(block["variables"]):
+        name = f"ORProofPick{site}v{j}"
+        slot = name+"Result"
+        block["helpers"].append(name)
+        helpers.append(helper(name,args,[["assert",False],["return",0]]))
+        body.extend([["call",slot,name,args],["call",dest,CAPTURE,[slot]]])
 
 
 def expressions(m):
@@ -129,6 +208,8 @@ def expressions(m):
     for _,*xs in m["rows"]:
         yield from xs
     yield m["offset"]
+    for parent in m.get("parents",[]):
+        yield from expressions(parent)
 
 
 def concrete(block,values):
@@ -176,25 +257,51 @@ def decode(request,reply):
 
 def specialize(profile,spec,task,instance,report,out,solver,timeout_ms,audit):
     filled = deepcopy(spec)
+    procedures = {p["name"]:p for p in filled["procedures"]}
+    guards = {b["helpers"][0]:i for i,b in enumerate(profile.blocks)}
+    cache = {}
     history = []
-    for i,block in enumerate(profile.blocks):
+    while True:
         program = measured("compile",lower,task.contract.problem,filled)
         result = measured("execution",run,program,task,instance,fuel=report["fuel"],limit=report["limit"])
         err = result.get("diagnostic",{})
         trace = result["trace"]
         last = trace[-1] if trace else {}
-        if (err.get("code")!="E_ASSERT" or last.get("procedure")!=spec["name"] or
-                program.procedures[0].blocks[last["block"]].path!=f'/body/{block["guard"]}'):
-            if err:
-                raise Diagnostic(err["code"],err["path"],err["expected"],err["actual"])
-            raise ValueError("integer block not reached")
         seen = [e["value"] for e in trace if e["procedure"]==CAPTURE and "value" in e]
-        params = seen[len(history):]
-        if seen[:len(history)]!=history or len(params)!=block["arity"]:
+        if err and (err.get("code")!="E_ASSERT" or last.get("procedure") not in guards):
+            raise Diagnostic(err["code"],err["path"],err["expected"],err["actual"])
+        if seen[:len(history)]!=history:
             raise ValueError("inconsistent integer call prefix")
-        req = dict(schema="orproof.integer.v1",revision=report["revision"],site=i,
-                   prefix=identity("integer.prefix",history),timeout_ms=timeout_ms,
-                   model=concrete(block,params))
+        # Decode complete calls (including cache hits) before the first unknown key.
+        cursor = 0
+        profile.visits.clear()
+        while cursor<len(seen):
+            site = seen[cursor]
+            block = profile.blocks[site]
+            end = cursor+1+block["arity"]
+            params = seen[cursor+1:end]
+            key = (site,tuple(params))
+            if key not in cache:
+                break
+            index,point = cache[key]
+            cursor = end+len(point)
+            if seen[end:cursor]!=point:
+                raise ValueError("inconsistent integer witness")
+            profile.visits.append(index)
+        if not err and cursor==len(seen):
+            return filled
+        if (not err or cursor==len(seen) or end!=len(seen)
+                or site!=guards[last["procedure"]] or len(params)!=block["arity"]):
+            raise ValueError("incomplete integer call")
+        i = len(profile.transcript)
+        if i>=report["request_limit"]:
+            raise TimeoutError("integer request budget exhausted")
+        values = iter(params)
+        req = dict(schema="orproof.integer.v1",revision=report["revision"],site=site,
+                   prefix=identity("integer.prefix",seen[:cursor]),timeout_ms=timeout_ms,
+                   model=concrete(block,values))
+        if "parents" in block:
+            req["parents"] = [concrete(parent,values) for parent in block["parents"]]
         req["id"] = identity("orproof.request.v1",req)
         entry = dict(request=req,parameters=params,line=block["line"],prefix_steps=len(trace))
         profile.transcript.append(entry)
@@ -205,9 +312,13 @@ def specialize(profile,spec,task,instance,report,out,solver,timeout_ms,audit):
         if reply["status"]!="optimal":
             raise ValueError("checked child "+reply["status"]+"; no parent solution")
         point = reply["certificate"]["point"]
-        history.extend(params+point)
-        guard = block["guard"]
-        filled["body"][guard] = ["assert",True]
-        for j,value in enumerate(point):
-            filled["body"][guard+1+j][3] = [value]
-    return filled
+        cache[key] = i,point
+        history = seen+point
+        for name,value in zip(block["helpers"],point,strict=True):
+            proc = procedures[name]
+            # Balance the guard so many coefficients do not consume linear AST depth.
+            tests = [["==",arg,val] for (arg,_),val in zip(proc["params"],[site]+params,strict=True)]
+            while len(tests)>1:
+                tests = [["and",a,b] for a,b in zip(tests[::2],tests[1::2])] + (tests[-1:] if len(tests)%2 else [])
+            test = tests[0]
+            proc["body"].insert(-2,["if",test,[["return",value]],[]])

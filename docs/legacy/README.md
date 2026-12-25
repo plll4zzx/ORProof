@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#179-实验迁移与原地归档) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#180-动态求解与多级恢复) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -428,5 +428,14 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ```sh
 export ORPROOF_BASELINE=e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816
+python -B -m checks --expect "$ORPROOF_BASELINE"
+```
+
+## 180. 动态求解与多级恢复
+
+[上版清单](../../tests/p7/p7-r8.lock.json)标识为 `e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816`。M4.16 的 G1 至 G3 调整公开语言前端、动态请求调度、预算记录和证明义务生成。受保护清单共 1148 项。沿用原数学核验器和程序语义。按[差异表](../../tests/p7/engineering.json)的 `r8` 项逆向恢复上一版。复现实例见[动态调用与多级恢复](../guides/agent.md#1724-重放动态调用和多级恢复)。
+
+```sh
+export ORPROOF_BASELINE=6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4
 python -B -m checks --expect "$ORPROOF_BASELINE"
 ```

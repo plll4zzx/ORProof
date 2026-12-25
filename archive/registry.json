@@ -866,6 +866,11 @@
       "kind": "baseline",
       "pin": "ef8778e9e3503782f55a5bd28572cd9a93ad806db4d4c8f0b706c313a0d995e0"
     },
+    "tests/p7/p7-r8.lock.json": {
+      "digest": "a8de7dba48ed49d65414f1fc323141e55a1ad03cab556967a8d144de14e8b2bc",
+      "kind": "baseline",
+      "pin": "e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816"
+    },
     "tests/p7/p7-ratio-goals.lock.json": {
       "digest": "414aaa183a53e8fcb8acd19e1c84113ec0c5b627885900430b5830aadb704d00",
       "kind": "baseline",

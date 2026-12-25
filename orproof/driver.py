@@ -148,7 +148,9 @@ def obligations(profile, raw, ir, versions, goals=None):
 {indent}    simp [target, inside, safe, accepts, dot, cost, better, recovered] at h ⊢
 {indent}    <;> omega"""
     if profile.blocks:
-        child,args = transfer.obligations(profile,versions["before"][0],ir,semantics.read(raw),theorem,cases,indent)
+        transfer.bindings(profile,versions["before"][0],theorem)
+    if profile.levels:
+        child,args = transfer.obligations(profile,ir,semantics.read(raw),theorem,cases,indent)
         direct = f"""by
   refine ⟨show valid target = true by decide +kernel, by decide +kernel, ?_, ?_⟩
   · rw [← recoveryPoint]
@@ -225,7 +227,7 @@ def compare_receipt(folder,out,report):
 
 @observe
 def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,limit=1,
-          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000):
+          previous=None,receipt=None,reviewed=(),structured=False,solver=None,timeout_ms=10000,request_limit=64):
     """Use one typed program. Bounded inlining is a separately requested experiment."""
     report = dict(inventory=inventory(),source=kernel.digest(source),
                   input=sha256(raw).hexdigest() if raw is not None else None,
@@ -244,7 +246,8 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         if profile.blocks:
             check(raw is not None and depth is None,"integer blocks require direct fixed-task execution")
             check(type(timeout_ms) is int and 0<timeout_ms<=3600000,"invalid solver budget")
-            report.update(children=profile.transcript,timeout_ms=timeout_ms)
+            check(type(request_limit) is int and request_limit>=0,"invalid request limit")
+            report.update(children=profile.transcript,visits=profile.visits,timeout_ms=timeout_ms,request_limit=request_limit)
         save(out/"program.json",spec)
         report.update(declarations=profile.declarations,solves=profile.solves,lowered=identity(SCHEMA,spec))
         versions,ir,task,instance,program,model = {},None,None,None,None,None
@@ -371,8 +374,11 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
                         text = code.splitlines()[:int(row)]
                         decl = next((t for t in reversed(text) if t.startswith("theorem ")), "")
                         if profile.blocks and decl:
-                            report["issue"].update(obligation=decl.split()[1],
-                                                   source=dict(line=profile.blocks[-1]["line"],column=1))
+                            name = decl.split()[1]
+                            link = re.fullmatch(r"(?:lift|project)([0-9]+)",name)
+                            block = (profile.levels[int(link[1])] if link else
+                                     (profile.levels or profile.blocks)[-1])
+                            report["issue"].update(obligation=name,source=dict(line=block["line"],column=1))
                         match = re.match(r"theorem lemma(\d+) ",decl)
                         if match:
                             d = profile.declarations[int(match[1])]
@@ -401,7 +407,9 @@ def study(raw,source,out,depth=None,*,action="prove",standard=None,fuel=100000,l
         issue = report["issue"]
         if "diagnostic" not in issue:
             issue.setdefault("source",dict(line=child["line"],column=1))
-        if "audit" in child:
+        if "diagnostic" in issue:
+            category = "execution"
+        elif "audit" in child:
             category = "child_status" if child["audit"]=="accepted" else "child_proof"
         else:
             category = "solver_or_certificate"

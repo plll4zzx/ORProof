@@ -118,5 +118,43 @@
         "c91e7f19eab90a443e49d0f7102fc93468b00c4c2b284b084ab90e8f3f18b356"
       ]
     }
+  },
+  "r8": {
+    "before": "e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816",
+    "after": "6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4",
+    "delta": {
+      "AGENTS.md": [
+        "075fd0ce753056fb34bca87374c9cb274c605b89b3f09515a7d06fa808aa6ad0",
+        "554a8a693d7ae0aff9b27eed8b4d3cd5f398852f386e191125aaf89cc71c53d9"
+      ],
+      "archive/registry.json": [
+        "701c4c250574e0d237b9e16960a765c098ec108632f5cb36894d92b8d2605a15",
+        "2a86202a11d96b6ef09736f60b681b74baaa79ff5be67f7e3e4cf4e6ce38ec53"
+      ],
+      "orproof/integer.py": [
+        "d5b708bfd1b64b2168c4f8502afdcb03b08bd1324ce01a50ba9a4672641c3f5a",
+        "fc5aa0645af88b4b205a4d884a4165d1949f9295770f7870393c8b5d78db21a0"
+      ],
+      "orproof/containers.py": [
+        null,
+        "7f9e8071fa332fec949743edb3f38dbef66a2fc2395ec58da446af4d704ed377"
+      ],
+      "orproof/cost.py": [
+        "5f5190068157bcee909d51d4698aa4da4cb433c68314b9d3f53bd3ea518e7bbd",
+        "c658d5ac00673313354246546751325ec4dd9cfbe0e00995926e69f5629b1a18"
+      ],
+      "orproof/__main__.py": [
+        "7f5887d4aa1cc364f909af6722e8e32e17393fd07e8f9ce1049a510125f57812",
+        "b79417848ac39f8090e79b8b9ab7d8ad23761b507ff20d26500781cbdf28e48e"
+      ],
+      "orproof/driver.py": [
+        "089ee5dd46352c459580a2f03690ea3b0e59997e27ea7e775507f27ae3fbb9e4",
+        "dc660f500984dce0ceaa6410984ab3eacb580f9b1c4ee59f5b137ae4b7ecd487"
+      ],
+      "orproof/transfer.py": [
+        "eae21b587b4f7ba7bfaa72af997c5d56b8f23ca93422158964965a32dd3ee4b6",
+        "785582b622ccce85b9f6f5f54258bea13e823f7d7e080a199e654ffa154fb4be"
+      ]
+    }
   }
 }

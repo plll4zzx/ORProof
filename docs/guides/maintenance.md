@@ -31,7 +31,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 3. R3 保留六份核心文档。状态台账保留需求、安全表及当前结论。[旧版记录](../legacy/milestones/early.md)与[专项命令](commands.md)按阶段或功能分卷，旧标题保留导航。
 4. R4 以[开发交接](../../AGENTS.md)和[程序入口](agent.md#1720-统一检查执行和证明)为起点。M1 的换机记录只用于对应候选。
 
-用[当前清单](../legacy/README.md#179-实验迁移与原地归档)核对版本。回归时记录报告中的源码摘要，文档另记。离线重放、授权环境、完整回归与独立选题分别签收。
+用[当前清单](../legacy/README.md#180-动态求解与多级恢复)核对版本。回归时记录报告中的源码摘要，文档另记。离线重放、授权环境、完整回归与独立选题分别签收。
 
 ## 3. R5 至 R8 的迁移范围
 

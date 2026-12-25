@@ -51,7 +51,7 @@ def observe(fn):
         a = bound.arguments
         out = a["out"]
         out.mkdir(parents=True)
-        ledger = Ledger({k:a[k] for k in ("fuel","limit","timeout_ms","depth")})
+        ledger = Ledger({k:a[k] for k in ("fuel","limit","timeout_ms","depth","request_limit")})
         token = _active.set(ledger)
         result = {}
         try:

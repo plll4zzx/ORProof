@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=e59a8fc2ebcdf70982412402a90a26f6eb468dab2602a614309b35b09c33a816
+base=6f8e9351616850895bf22597a44493d5c4cdc881327c076b600774040fb4dfb4
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#180-动态求解与多级恢复)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#180-动态求解与多级恢复)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -409,7 +409,7 @@ python -B -m orproof prove --program "$d/offset.orp" --task "$d/complement.json"
 - `Child0.lean` 核验第一个请求。后续调用按序编号。`specialized.json` 是填好解的程序。最后的 `Replay.lean` 证明栈机实际记录了相同的动态参数和返回值，并核验各子问题、投影、恢复和原题。重放会重新求解并比较记录，多个等价最优解也可能导致回执不一致。
 - 外部程序用 `--solver /absolute/path/to/adapter` 指定。只执行自己信任的本地程序。每次调用从标准输入读一个 JSON 请求，向标准输出写一个 JSON 回复。默认 `--timeout-ms 10000` 按单次求解进程计时，包含启动，不含 Lean 证明。超时归为 `budget`，工具启动或进程异常归为 `tool_or_environment`。
 
-[请求生成](../../orproof/integer.py)使用 `orproof.integer.v1`。请求包含 `id`、程序修订、调用序号、前缀摘要、时间预算和模型。`model.variables` 给出整数列顺序，`objective` 给出系数，`rows` 每行先给关系，再给系数和右端。`offset` 用于原题费用折算，不计入子目标。回复使用 `orproof.reply.v1`，包括与请求标识相等的 `request`、后端名称 `backend`、状态 `status` 和证据对象 `certificate`。
+[请求生成](../../orproof/integer.py)使用 `orproof.integer.v1`。请求包含 `id`、程序修订、静态调用位置、前缀摘要、时间预算和模型。`model.variables` 给出整数列顺序，`objective` 给出系数，`rows` 每行先给关系，再给系数和右端。`offset` 用于原题费用折算，不计入子目标。回复使用 `orproof.reply.v1`，包括与请求标识相等的 `request`、后端名称 `backend`、状态 `status` 和证据对象 `certificate`。
 
 Table 17-21-1. 求解器返回状态
 
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#179-实验迁移与原地归档)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#180-动态求解与多级恢复)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#179-实验迁移与原地归档)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#180-动态求解与多级恢复)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -494,3 +494,19 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 ```
 
 [原模型脚本](../../benchmarks/miplib/binary.py)先匹配预登记、压缩包和原文摘要，再生成候选点与计数证书。每题保留 `proposal.json`、`Replay.lean`、`lean.log` 与成本。仅在根目录 `report.json` 对应记录为 `accepted` 时读取上下界。投影界和未通过核验的候选不计入原问题结论。
+
+### 17.24 重放动态调用和多级恢复
+
+按[当前基线](../legacy/README.md#180-动态求解与多级恢复)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+
+```sh
+base=examples/p7/audit
+out=$(mktemp -d .tools/g123-XXXXXXXX)
+python -B -m orproof prove --task "$base/complement.json" --program "$base/dispatch.orp" --request-limit 2 --output "$out/first"
+python -B -m orproof prove --task "$base/complement.json" --program "$base/dispatch.orp" --request-limit 2 --replay "$out/first" --output "$out/replay"
+python -B -m orproof prove --task "$base/complement.json" --program "$base/levels.orp" --output "$out/levels"
+python -B -m unittest tests.test_p7_g123
+```
+
+1. 检查 `first/report.json` 的 `visits`。序列 [0, 0, 1] 表示三次访问、两次独立请求。每个编号指向 `children` 的一条记录。默认 `--request-limit` 为 64，调为 1 会在第二个不同请求前停止。每次求解仍受 `--timeout-ms` 约束，每次执行受 `--fuel` 约束。
+2. 检查 `levels/requests.json`。唯一请求的 `parents` 按从外到内的顺序记录两层父模型，`model` 是待解的末层。查看 `levels/Replay.lean` 的逐层提升、投影、合成目标和原题结论。必须用 `prove` 才能核验[多级恢复](../language/algorithms.md#642-多级分解)。
