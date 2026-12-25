@@ -471,3 +471,15 @@ python -B -m unittest tests.test_p7_research_api tests.test_p7_layout tests.test
 ```
 
 同版对照还要核对包含扩展的源码清单、运行环境、测试名和预算，见[复核步骤](../guides/agent.md#1728-同版证据汇总)。
+
+## 184. 证明依赖与开放目标
+
+[前版清单](../../tests/p7/p7-g1012.lock.json)标识为 `42651ffbbfeebca758df147ebdbd464073953079b4a0c9238ff44f3d7913f190`。[差异表](../../tests/p7/engineering.json)的 `g1012` 项记录程序入口中的来源追踪、证明分组、反馈和路由调整，以及同版测试清单、交接链接与历史登记。首次修订的[清单](../../tests/p7/p7-cuts.lock.json)标识为 `5f6d49b8577d222a4249bf66ad7bdf34eee8109c1b2629e9a4a48801fb6b1fa7`。追加多动作分支定位与 Lean 证明生成修复后，差异表的 `cuts` 项保留两份源文件及历史登记的变化。最终共保护 1158 项。`core/`、`formal/`、`frontends/` 及 Lean 数学库未修改。
+
+```sh
+export ORPROOF_BASELINE=4375106a5e9215e228730a77f8c35a9a577856e8267049179963a1f96d7c7908
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_cut_feedback tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[诊断与修订步骤](../guides/agent.md#1730-定位开放目标并重验)重放。本版扩展了反馈内容与同版测试清单，旧反馈及旧计划的通过记录仅归原候选。
