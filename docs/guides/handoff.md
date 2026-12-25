@@ -2,11 +2,11 @@
 
 > 写作日期：2026-12-25
 >
-> 范围：本地分支 `codex/m416-composition`，代码提交 `8c337f80c2d38cdea34c57507bd2b49873171c3a`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
+> 范围：本地分支 `codex/m416-composition`，代码提交 `61edee83af6bd0375fc91f3543d1ed51548f3749`。后续变化以[开发状态](../development-status.md)和[开发计划](../implementation-plan.md)为准。
 
 ## 1. 接手结论
 
-**当前推进 M4.16，G1 至 G12 已有定向证据，正式验收仍开放。** [本轮](../development-status.md#115-m416-共享批次失败隔离)完成共享批次的局部失败隔离和三种策略的成本对照。独立分支可以复用，两个样例的总耗时都上升。
+**当前推进 M4.16，G1 至 G12 已有定向证据，正式验收仍开放。** [本轮](../development-status.md#116-m416-连续修订会话)完成连续修订中独立分支的会话内复用。四版数学对照中，累计提交次数从逐版隔离的 13 次降到 9 次，仍高于仅全量核验。
 
 本地提交未推送。换机前确认目标仓库包含上述提交。仅从 GitHub 克隆可能缺少本轮代码。
 
@@ -73,29 +73,29 @@ Table 2-4-2. G1 至 G3 的复核入口
 
 ### 3.1 核对版本和环境
 
-在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#186-共享批次失败隔离)。
+在仓库根目录执行。换机时先按[环境指南](commands.md#11-在新电脑恢复工作区)安装依赖。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#187-连续修订会话)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor 8c337f80c2d38cdea34c57507bd2b49873171c3a HEAD
+git merge-base --is-ancestor 61edee83af6bd0375fc91f3543d1ed51548f3749 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=f19815e9545c1674bbd98fe68f5d7e8e8c45b52839f2dd1bbaedb1f7faf9e60c
+export ORPROOF_BASELINE=c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.m416 --plan
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight tests.test_backend_gate tests.test_p7_quantified
 ```
 
-**交接时复验。** 同版 67 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、测试范围和成本对照见[开发状态](../development-status.md#115-m416-共享批次失败隔离)。
+**交接时复验。** 同版 72 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、测试范围和成本对照见[开发状态](../development-status.md#116-m416-连续修订会话)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1159` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1160` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
-先按[失败隔离与成本对照](agent.md#1733-复核共享批次失败隔离)核查三组回执、失败分支与提交字节。再按[跨文件复核](agent.md#1732-复核跨文件数学依赖)核对声明和程序的命中范围，再按[开放目标复核](agent.md#1730-定位开放目标并重验)重建弱版、强版和反向修订，核对 `direct`、`blocked`、`branches`、`work.hits` 和 `cold_checked`。再按[研究输入分发](agent.md#1727-分发研究输入与重验修订)核对 `first_failure`、`algorithm_controlled` 和 C 组的两次修订，再按[同版汇总](agent.md#1728-同版证据汇总)核对计划摘要、各组结果和 `pending`。只有 `--output` 会实际运行清单内的测试。
+先按[连续修订会话](agent.md#1734-复核连续修订会话)复现连续四版的命中与失效。再按[失败隔离与成本对照](agent.md#1733-复核共享批次失败隔离)核查三组回执、失败分支与提交字节。再按[跨文件复核](agent.md#1732-复核跨文件数学依赖)核对声明和程序的命中范围，再按[开放目标复核](agent.md#1730-定位开放目标并重验)重建弱版、强版和反向修订，核对 `direct`、`blocked`、`branches`、`work.hits` 和 `cold_checked`。再按[研究输入分发](agent.md#1727-分发研究输入与重验修订)核对 `first_failure`、`algorithm_controlled` 和 C 组的两次修订，再按[同版汇总](agent.md#1728-同版证据汇总)核对计划摘要、各组结果和 `pending`。只有 `--output` 会实际运行清单内的测试。
 
 复核此前功能时，先按[稀疏重验步骤](agent.md#1726-稀疏模型与增量重验)核对两份最优值、`cold_checked` 和 `cost.json`。再按[数学模块和组合程序族步骤](agent.md#1725-复核数学模块和组合程序族)重建 G4 至 G6 的回执。核对 `report.json` 中的 `correspondence` 和 `native_refinement`，再按[命令行重放步骤](agent.md#1724-重放动态调用和多级恢复)执行两份程序，每次使用新输出目录。先看 `report.json` 的 `status`，再检查下列文件。
 
@@ -105,12 +105,12 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ## 4. 下一轮从哪里开始
 
-### 4.1 降低独立分支重验成本
+### 4.1 缩小部分依赖失效时的重建范围
 
-从[三组成本观测](../development-status.md#115-m416-共享批次失败隔离)开始。当前每个新会话都要重建共享模块。发生局部失败时，隔离策略可能要提交四次。下一步对照连续多次修订，检查同一受信会话内能否安全保留独立分支，减少重复构建。严格核对任务、版本、依赖和编译产物封存信息。计入首次编译、失败重试及独立全量核验，保留跨进程回执失效检查。
+从[连续修订对照](../development-status.md#116-m416-连续修订会话)中的组合程序开始。当前数学和程序各保留一个共享模块。修改外层契约时，同模块内其他独立分段也会重新构建。下一步分别改变互不依赖的过程、引理和循环契约，比较分组粒度、额外编译次数与累计耗时。保留独立全量对照、跨进程重放和产物封存检查。
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#115-m416-共享批次失败隔离)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#116-m416-连续修订会话)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。

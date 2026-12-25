@@ -507,3 +507,15 @@ python -B -m unittest tests.test_p7_isolation tests.test_p7_math_modules tests.t
 ```
 
 按[成本对照步骤](../guides/agent.md#1733-复核共享批次失败隔离)重建三组输入。前版回执与汇总摘要仅归原候选。
+
+## 187. 连续修订会话
+
+[前版清单](../../tests/p7/p7-isolation.lock.json)标识为 `f19815e9545c1674bbd98fe68f5d7e8e8c45b52839f2dd1bbaedb1f7faf9e60c`。[差异表](../../tests/p7/engineering.json)的 `isolation` 项记录[连续修订会话](../../orproof/revisions.py)、公开命令、历史重建、共享模块核验调度及清单变化。保护项共 1160 项。`core/`、`formal/`、`frontends/` 和 Lean 数学库保持原样。
+
+```sh
+export ORPROOF_BASELINE=c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_revisions tests.test_p7_isolation tests.test_p7_layout tests.test_p7_relocation
+```
+
+按[连续修订复核](../guides/agent.md#1734-复核连续修订会话)重建证据。旧版回执不为新候选授权。进程间仅重放输入和比对回执，不传递编译缓存。

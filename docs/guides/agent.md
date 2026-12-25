@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=f19815e9545c1674bbd98fe68f5d7e8e8c45b52839f2dd1bbaedb1f7faf9e60c
+base=c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#186-共享批次失败隔离)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#187-连续修订会话)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#186-共享批次失败隔离)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#187-连续修订会话)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#186-共享批次失败隔离)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#187-连续修订会话)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#186-共享批次失败隔离)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#187-连续修订会话)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#186-共享批次失败隔离)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#187-连续修订会话)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#186-共享批次失败隔离)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#187-连续修订会话)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#186-共享批次失败隔离)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#187-连续修订会话)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -588,7 +588,7 @@ Table 17-27-1. 组织者与外部进程分别使用的材料
 | `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
 | `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
 
-以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 186](../legacy/README.md#186-共享批次失败隔离)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 187](../legacy/README.md#187-连续修订会话)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
 
 ```bash
 set -e
@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#115-m416-共享批次失败隔离)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#116-m416-连续修订会话)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=d17b937d5389b922cc9afba082e4a7d3aba5d8b595c9d26e03b37d634d110025
+plan=f96df3ab85f182d086a76a2211148197dafe681a97d6a8143af5bc026bd62691
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -645,7 +645,7 @@ python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 单独保存命令打印的 `digest`。复查本版记录使用下列已登记摘要，换版后单独核对新记录。
 
 ```bash
-digest=ce260af849a451d5139da917b45d083e88b0f5da561d8101665cfd11f46b588e
+digest=8412ffc314151a57eb8ab81cdaac09c87f3dafd016bb8643c3b5aceb151df9d3
 python -B -m checks.m416 --expect "$plan" --verify "$audit/run" --digest "$digest"
 ```
 
@@ -691,7 +691,7 @@ done
 
 ### 17.30 定位开放目标并重验
 
-先按[清单 186](../legacy/README.md#186-共享批次失败隔离)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
+先按[清单 187](../legacy/README.md#187-连续修订会话)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
 
 ```bash
 set -e
@@ -768,7 +768,7 @@ python -B -m unittest -v tests.test_p7_cut_feedback.Feedback.test_alternative_re
 
 ### 17.32 复核跨文件数学依赖
 
-先按[清单 186](../legacy/README.md#186-共享批次失败隔离)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
+先按[清单 187](../legacy/README.md#187-连续修订会话)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
 
 ```bash
 out=$(mktemp -d .tools/math-change-XXXXXXXX)
@@ -795,7 +795,7 @@ python -B -m unittest -v tests.test_p7_math_modules
 
 ### 17.33 复核共享批次失败隔离
 
-先按[清单 186](../legacy/README.md#186-共享批次失败隔离)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
+先按[清单 187](../legacy/README.md#187-连续修订会话)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
 
 ```bash
 out=$(mktemp -d .tools/isolate-XXXXXXXX)
@@ -832,3 +832,61 @@ python -B -m unittest -v tests.test_p7_isolation
 ```
 
 核对组合程序的 `cut0` 仍失败、无关分段命中、汇总结论仍受阻。故意将失败引理送入重试时，第二次审计仍应拒绝，最终命中为空。
+
+### 17.34 复核连续修订会话
+
+按[清单 187](../legacy/README.md#187-连续修订会话)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
+
+```bash
+out=$(mktemp -d .tools/chain-XXXXXXXX)
+echo "$out"
+python -B - "$out" <<'PY'
+from pathlib import Path
+import sys
+from tests.test_p7_isolation import BASE, ENTRY
+for i,claim in enumerate(["n == n","n <= n","n <= n + 1","n <= n + 2"]):
+    p = Path(sys.argv[1])/str(i)
+    p.mkdir()
+    (p/"Shared.orp").write_text(BASE)
+    (p/"Trial.orp").write_text(ENTRY.replace("n == n",claim))
+PY
+args=(lemmas --program "$out/0/Trial.orp" --revision "$out/1/Trial.orp" --revision "$out/2/Trial.orp" --revision "$out/3/Trial.orp")
+python -B -m orproof "${args[@]}" --shared-policy compare --output "$out/runs" || test "$?" = 2
+cat "$out/runs/cost.json"
+```
+
+默认执行 `session`。加 `--shared-policy compare` 时，依次比较逐版全量 `cold`、逐版重新隔离 `isolate` 和同进程连续复用 `session`。本入口适用于数学核验和组合程序证明。省略 `--revision` 时仍按[单次对照](#1733-复核共享批次失败隔离)运行。
+
+打开 `runs/series.json`，核对每版的 `parent`、`revision`、`status`、`control` 和 `retained`。三组同一位置的 `control` 必须一致。第 3、4 版的 `retained.math` 应包含 `twice`、`good` 和 `separate`。打开 `runs/session/2/feedback.json`，`math_work.attempts` 应显示 `retained` 且提交字节为零。该版 `cost.json` 仍有根模块和全量核验两次提交。顶层 `cost.json` 汇总各步耗时、提交数和字节，包含首版与重试，不含外层文件读取与汇总写入。
+
+用新进程重新执行整条历史并比对证据。确保重放路径中生成了 `series.json`，不要仅凭退出码判断。
+
+```bash
+python -B -m orproof "${args[@]}" --shared-policy compare --replay "$out/runs" --output "$out/replay" || test "$?" = 2
+cmp "$out/runs/series.json" "$out/replay/series.json"
+python -B -m unittest -v tests.test_p7_revisions
+```
+
+[组合程序对照](../../tests/test_p7_revisions.py)先改初始化语句，再改外层循环契约。前者允许独立分段复用，后者需要重新分组。封存字节被修改时，预期在导入前拒绝。
+
+**三版组合程序。** 以下 Bash 命令连续修改入口初始化，保留同一组较弱的循环不变式。使用新目录，末版预期仍然开放。
+
+```bash
+out=$(mktemp -d .tools/sections-XXXXXXXX)
+echo "$out"
+python -B - "$out" <<'PY'
+from pathlib import Path
+import sys
+from tests.test_p7_cut_feedback import annotated
+for i in range(3):
+    p = Path(sys.argv[1])/str(i)
+    p.mkdir()
+    for name,text in annotated(False).items():
+        (p/name).write_text(text.replace("state count = 0","state count = 0"+" + 0"*i))
+PY
+args=(--problem examples/step_capacity.json --contract examples/contracts/family_optimal.json --analysis examples/analysis/increments.json --program "$out/0/batches.orp")
+python -B -m orproof prove "${args[@]}" --revision "$out/1/batches.orp" --revision "$out/2/batches.orp" --shared-policy compare --output "$out/runs" || test "$?" = 2
+cat "$out/runs/cost.json"
+```
+
+`runs/session/2/feedback.json` 应保留 `cut0` 的直接失败及 `familyBound` 的阻塞。检查 `runs/series.json` 末版的 `retained`，数学部分保留 `space`，程序部分保留第 1 至 4 段的 10 条局部定理。
