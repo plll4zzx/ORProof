@@ -1,0 +1,254 @@
+
+\section{From program steps to optimization guarantees}\label{sec:proofs}
+
+\subsection{Knapsack with in-place writes and explicit recovery}
+\begin{result}[Rolling knapsack]\label{res:knapsack}
+Fix the decoded descending procedure list. For every \(n,W\in\Nat\),
+natural weights and integer profits, there exists a unique accepted
+execution report. Its answer has length \(n\), is binary and feasible,
+and attains at least the profit of every feasible binary vector. Its
+number \(T\) of instruction events satisfies
+\begin{equation}\label{eq:cost}
+ n(5(W+1)+8)+10\ \le T\ \le n(8(W+1)+9)+10.
+\end{equation}
+\end{result}
+
+\noindent\claim{Lean evidence.}
+\code{ORProof.RollingStep.contract} in \src{library/p7/RollingBind.lean}
+states the contract using the decoded procedures. The companion declaration
+\code{verified} proves existence, optimality, and uniqueness for the bound
+program. The uniqueness assertion concerns a checked report for this
+deterministic machine. Equal-profit feasible vectors can coexist.
+
+\paragraph{Why the traversal direction matters.}
+At the start of item \(i\), the working row equals \(D_i\).
+Just before column \(c\) in descending order, columns greater than \(c\)
+contain \(D_{i+1}\), while columns at most \(c\) still contain \(D_i\).
+Whenever the item fits, \(c-w_i\le c\). Thus both operands of the maximum
+come from the old row, including when \(w_i=0\). Simultaneous evaluation
+ensures that a zero-weight item contributes at most once in the update.
+Strict improvement records a take bit. Ties leave that item's initially
+zero bit unchanged.
+
+\paragraph{Why the returned vector matters.}
+Write \(b_{i,c}\) for the take bit. The implication
+\(b_{i,c}=1\Rightarrow w_i\le c\) justifies the subtraction performed in
+the recovery loop. It says nothing about optimal profit by itself. For that
+conclusion we additionally use the equality between \(D_{i+1}(c)\) and
+the branch value recorded by the bit. During recovery the sum of the
+already chosen profits and the optimal remaining prefix value equals
+\(D_n(W)\). Induction down to the empty prefix yields optimality of the
+recovered vector. Ascending traversal can preserve the bit implication
+while destroying the branch equality.
+
+\paragraph{Cost interpretation.}
+A column costs five to eight instruction events. Each item accounts for
+four additional events in the outer loop and four to five in recovery.
+Initialization, exit, and return contribute ten events. This yields
+\eqref{eq:cost}, with equality at both ends for the empty input.
+The count is pseudo-polynomial in the numerical capacity. The working row
+has \(W+1\) cells, and the decision marks occupy another \(n(W+1)\)
+cells. Treating vector initialization as a machine event does not imply
+constant physical time for allocating a vector.
+
+\paragraph{Which other orders are safe?}
+The descending proof suggests a more precise question for an algorithm
+designer. Must the program visit \emph{all} columns in descending order?
+A row update has fewer dependencies than a total order imposes.
+
+\begin{proposition}[A criterion for reordering one row]\label{prop:order}
+Fix \(W\) and a positive weight \(w\). Visit each column \(0,\ldots,W\)
+exactly once, skipping the update for \(c<w\). For a permutation of these
+visits fixed independently of profits and row values, the in-place update
+computes the two-row recurrence at every column for every initial row
+and profit if and only if
+\[
+  c\text{ precedes }c-w \quad\text{whenever}\quad 2w\le c\le W.
+\]
+\end{proposition}
+\begin{proof}
+At the visit to \(c\ge w\), its own entry still has the initial value.
+If \(c-w<w\), the other entry never changes. Otherwise the order condition
+places its update later. In both cases the maximum uses the two correct
+operands. Conversely, suppose that \(c-w\) is visited before \(c\) for
+some \(c\ge2w\). Start with a zero row and choose profit one. The earlier
+visit writes at least one, so the later visit writes at least two. The
+two-row recurrence gives exactly one at \(c\).
+\end{proof}
+
+For example, with \(w=2\) and \(W=5\) the only constraints are that
+4 precedes 2 and 5 precedes 3. The order \(0,1,4,2,5,3\) is valid.
+With \(w=0\) each column reads its own old value and the order is
+irrelevant. This criterion is a mathematical statement about one row.
+A proof of a new program would also need to connect its iteration logic,
+marks, and recovery to the recurrence. A failed row identity need not be
+visible at the final capacity on a particular input.
+
+\subsection{Two machines and all legal ties}\label{sec:schedule}
+
+Let \(p_0,\ldots,p_{n-1}\) be nonnegative integer processing times on
+two identical machines. A binary assignment \(m\) has makespan \(C(p,m)\),
+the larger of its two loads. Define
+\[
+ B(p)=\max\left\{\max_i p_i,\left\lceil\tfrac12\sum_i p_i\right\rceil\right\},
+\]
+with empty maximum zero. Every assignment has makespan at least \(B\).
+An ordinary least-load rule in input order can fail \(3C\le4B\) on
+\((1,1,2)\). The first two jobs separate and the last job makes one load
+3, while \(B=2\).
+
+The offline program \code{MoveFirst} scans for the first job with
+\(3p_i>2B\). When one exists, it moves that job to the front, preserving
+the order of the others. It then assigns each job to a least-loaded
+machine. Computing \(B\) and moving a job both require access to the input
+before assignment.
+
+\begin{result}[Two-machine scheduling]\label{res:schedule}
+For arbitrary length and nonnegative integer processing times, the bound
+program admits a complete execution, all legal branches terminate, and
+each returned assignment \(m\) is binary and satisfies
+\[
+ 3C(p,m)\le4B(p),\qquad
+ 0\le B(p)\le C(p,y)\quad\text{for every binary assignment }y.
+\]
+\end{result}
+
+\noindent\claim{Lean evidence.}
+\code{ORProof.ScheduleStack.sourceRatio} in
+\src{library/p7/ScheduleRatio.lean} relates the bound program to the
+generated objective. Its proof uses the binary constraint to relate
+natural subtraction to integer subtraction in the expression \(1-m_i\).
+
+\paragraph{Deriving the threshold.}
+Suppose a job of size \(q\) is about to be placed. If \(q\le t B\),
+the smaller load is at most half the work already placed, which is at
+most \((2B-q)/2\). The new load is at most \((1+t/2)B\).
+For a job larger than \(tB\), either it was placed first and fits within
+\(B\), or the first job was itself larger than \(tB\). In the latter
+case the larger pre-placement load is at least \(tB\). Removing it
+from the total budget \(2B\) leaves at most \((2-t)B\) for the smaller
+load and the new job together. Hence it suffices to require
+\[
+ 1+t/2\le 4/3,\qquad 2-t\le4/3.
+\]
+Their intersection is the singleton \(t=2/3\). The reasoning works for
+either machine at a tie. If \(B=0\), every processing time is zero and
+the inequality holds directly.
+
+The comparison is tight against \(B\). For \((2,2,2)\), every schedule
+has makespan at least 4 and \(B=3\). The optimum is also 4, so this
+input does not establish tightness against \(\OPT\). Naming the comparator
+prevents this change of claim.
+
+\subsection{When fewer choices preserve a bound}\label{sec:restriction}
+\begin{proposition}[Restriction of legal actions]\label{prop:restrict}
+Consider two machines with the same initial states, terminal observations,
+and postcondition on paths. Assume the original machine satisfies
+\eqref{eq:total}. At every state reachable by the revision, suppose the
+new successor set is a subset of the old one, every originally nonterminal
+state still has a successor, and terminal states agree. Then the revision
+also satisfies \eqref{eq:total}.
+\end{proposition}
+\begin{proof}
+Induction on the length of a revised finite prefix shows that it is an
+original prefix. An infinite revised execution would be an infinite
+original execution. A finite maximal revised execution must end at an
+original terminal state by progress and terminal agreement. Every revised
+maximal path therefore inherits normal return and the postcondition.
+Starting at an initial state, progress and the absence of infinite paths
+give at least one complete execution.
+\end{proof}
+
+For the scheduling edit in Section~\ref{sec:examples}, the smaller machine
+index is always available when loads tie. This supplies the key progress
+argument at the abstract level. Applying Proposition~\ref{prop:restrict}
+to machine code still requires a relation identifying the states, step
+observations, and costs of the two encodings. In particular, a change to
+the guard can introduce extra expression evaluations. The proposition
+cannot transfer a fine-grained cost bound through unaccounted steps.
+
+\subsection{Vertex cover with interchangeable preferences}
+For a finite simple undirected graph \(G=(V,E)\), initialize \(S\) to the
+empty set. At each iteration choose an edge with neither endpoint in \(S\)
+and add both endpoints. The implementation tests for an uncovered edge,
+scores legal edges, and updates both vertices simultaneously.
+
+\begin{result}[Unweighted vertex cover]\label{res:cover}
+For the four checked scoring variants, every legal execution returns a
+cover \(S\) with \(|S|\le2|Y|\) for every vertex cover \(Y\).
+\end{result}
+
+\noindent\claim{Lean evidence.}
+The declaration \src{ORProof.CoverStack.sourceRatio}
+appears in \src{library/p7/CoverRatio.lean}. The package that binds it to
+the submitted program is \src{library/p7/CoverFamily.json}.
+The matching argument and the instruction correspondence have distinct
+roles. The former only needs an uncovered edge. The latter checks that
+the program tests, chooses, and writes as required.
+
+Indeed, each new edge is disjoint from all earlier chosen edges. If there
+are \(t\) iterations, the chosen edges form a matching of size \(t\).
+Every cover must meet all \(t\) edges with distinct vertices, so
+\(|Y|\ge t\). Each iteration adds exactly two vertices, hence
+\(|S|=2t\). The measure \(|V|-|S|\) decreases strictly. At exit no edge
+has both endpoints outside \(S\). This proof explains why changing an
+edge score can preserve the guarantee. Removing an eligible edge without
+changing the loop guard can leave the program with no action. For
+example, the revision in \src{examples/p7/cover/remove.json} excludes
+edge 1. On the graph with ordered edges \((0,1),(2,3)\), selecting edge 0
+leaves an uncovered edge and an empty legal menu. The regression test
+constructs a Lean proof that no finite depth closes this execution tree.
+
+\subsection{Transferring a result to the original problem}\label{sec:transfer}
+An algorithm may run on a model whose variables differ from the original
+decisions. The directions of the maps matter. The following sufficient
+condition is useful even when the transformed problem admits points with
+no exact original interpretation.
+
+\begin{proposition}[Comparison through a lifted competitor]\label{prop:map}
+Fix a minimization instance with feasible set \(F\) and cost \(f\).
+Let \(F'\) and \(g\) denote a transformed feasible set and cost. Suppose
+each \(y\in F\) has a lift \(L(y)\in F'\) with \(g(L(y))\le f(y)\).
+For a particular output \(z\in F'\), suppose
+\(g(z)\le\alpha g(u)\) for every \(u\in F'\), and recovery gives
+\(R(z)\in F\) with \(f(R(z))\le\beta g(z)+\delta\).
+For \(\alpha,\beta\ge0\), one has
+\[
+ \forall y\in F,\qquad f(R(z))\le\alpha\beta f(y)+\delta.
+\]
+\end{proposition}
+\begin{proof}
+For each original competitor \(y\), apply the transformed bound to
+\(L(y)\). Multiplication by \(\beta\) preserves the inequality. Applying
+the recovery and lift bounds gives
+\(f(R(z))\le\beta g(z)+\delta\le\beta\alpha g(L(y))+\delta
+\le\beta\alpha f(y)+\delta\).
+\end{proof}
+
+A lower bound on \(g\) can travel through the lift alone. A feasible
+original decision needs a recovery argument. For instance, a fractional
+vertex cover with coordinates \(z_v\) satisfies \(z_u+z_v\ge1\) on every
+edge. Selecting vertices with \(z_v\ge1/2\) covers every edge and costs
+at most twice the fractional value for nonnegative weights. To compare
+with \emph{every} integral cover through this argument, the fractional
+point still needs a suitable upper comparison with the integral competitors.
+Feasibility alone does not give that comparison.
+
+\pending{T1}{General verification-condition soundness.}{Specify a closed
+fragment of typed syntax, its progress and failure semantics, and the actual
+generator \(\VC\). Prove that discharging all generated obligations implies
+\eqref{eq:total} for every program in that fragment. Include calls, early
+returns, and empty menus, or state their exclusion explicitly. The three
+program results establish individual cases.}
+
+\pending{T2}{Composition of implemented model transformations.}{Connect
+Proposition~\ref{prop:map} to the actual representation of a chain of
+models. Mechanize the composition of lifts, output-specific recoveries,
+objective units, and accumulated additive errors. Demonstrate a chain
+whose intermediate mistake would cancel in the final objective.}
+
+\pending{T3}{Source and host correspondence.}{Define observable behavior
+for the source fragment and establish a simulation through lowering and
+host execution. Cover legal alternatives, errors, and the selected cost
+model. State the trusted decoding steps that remain. A successful trace
+replay covers only the supplied run.}

@@ -1,0 +1,59 @@
+\clearpage
+\section{Research status and open work}\label{app:agenda}
+\noindent\claim{T4.} Theorem~\ref{thm:t4} proves conditional reconstruction
+in a Lean model. Section~\ref{sec:t4model} identifies the interface assumptions
+and the independent full-check guarantee.
+
+\noindent\claim{E2.} Section~\ref{sec:e2} reports all 20 program mutations
+and four additional controls. Appendix~\ref{app:edits} gives labeling
+arguments, witnesses, and reproduction commands.
+
+The remaining amber notes link to their respective studies and assumptions. Results in the main text
+stand on their stated domains even while these broader questions remain open.
+
+\subsection{Proof obligations}
+\begin{table}[ht]
+\caption{Theorem targets and the evidence required to close them.}
+\small
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+ID & Target & Evidence to add\\
+\midrule
+\itemref{T1} & Generator soundness & A machine-checked implication
+from the actual generated obligations to total correctness on a named
+fragment.\\
+\itemref{T2} & Transformations & A compositional proof over concrete
+model maps, with feasibility, objective direction, scale, and recovery.\\
+\itemref{T3} & Implementation correspondence & A simulation linking
+source, typed program, and host observations with explicit exclusions.\\
+T4 follow-up & Host refinement & Relate the concrete extractor,
+module loader, and gate to the hypotheses of Theorem~\ref{thm:t4}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evaluation}
+\begin{table}[ht]
+\caption{Planned studies and their main outcomes.}
+\small
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+ID & Study & Primary evidence\\
+\midrule
+\itemref{E1} & Unseen tasks & Independently selected tasks, authorized
+changes, and strongest verified scope per task.\\
+\itemref{E3} & Revision costs & Repeated, order-controlled measurements
+and agreement with full checking.\\
+\itemref{E4} & Agent feedback & Matched final verification rates, costs,
+and failure stages under isolated information conditions.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Publication record}
+Before public release, supply the author list, affiliations, contact
+information, and a stable artifact location. Archive the exact input
+manifest, commands, generated evidence, and environment for each reported
+run. Separate measurements reproduced by an independent party from
+developer measurements. Revise any claim whose scope changes during that
+process.

@@ -1,0 +1,114 @@
+\clearpage
+\section{Artifact map and reproduction}\label{app:reproduce}
+\subsection{Reference checkout}
+We exported commit \code{24a2767} using the full identifier below.
+The local replay used Python 3.11.18, Lean 4.19.0 and its matching Lake
+on macOS arm64. The code inventory is pinned separately from the paper.
+Export the identified commit into a fresh directory. The freeze check
+includes untracked files outside the documentation policy, so placing
+a paper or a generated log in the code snapshot can change its status.
+Keep the manuscript and experiment logs outside this export.
+
+With \code{python}, \code{lake}, and \code{lean} on the path, run the
+following from the repository root. The shell variable \code{paper}
+retains the location of this manuscript for Appendix~\ref{app:sweep}.
+\begin{lstlisting}[language=bash]
+paper="$PWD/paper"
+snapshot=$(mktemp -d)
+git archive 24a2767d3f3829147b032f88f46453711c685031 |
+  tar -x -C "$snapshot"
+cd "$snapshot"
+export ORPROOF_BASELINE=\
+c314abae6c6fff95d21205ef6e646f8bc46e6dc1821fb3053739bdc34cd15b0c
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_rolling_program \
+  tests.test_p7_schedule_placement tests.test_p7_cover_stack \
+  tests.test_p7_revisions
+\end{lstlisting}
+
+The preflight reported 1,160 protected items. All 20 targeted tests
+passed in the clean export (six knapsack, five scheduling, four cover,
+five revision tests). The first attempt in the editable workspace gave
+a setup error and five revision errors when the inventory changed.
+That attempt is excluded from the clean-checkout result. A preflight
+and these focused tests leave full regression and independent acceptance
+open.
+
+\subsection{Tracing a claim to its source}
+\begin{table}[ht]
+\caption{Representative files relative to the reference checkout. The
+listed Lean fragments are assembled by their proof packages or tests.}
+\label{tab:files}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Claim or control & Files and location\\
+\midrule
+Traversal example & \src{examples/p7/rolling/rolling.orp},
+\src{examples/p7/rolling/pair-forward.json} and
+\src{examples/p7/rolling/five-forward.json}\\
+Knapsack theorem & \src{library/p7/RollingStep.lean},
+\src{library/p7/RollingRecover.lean} and \src{library/p7/RollingBind.lean}\\
+Scheduling & \src{examples/program/move_first.orp},
+\src{library/p7/SchedulePlacement.lean} and \src{library/p7/ScheduleRatio.lean}\\
+Cover & \src{examples/p7/cover/reprice.json},
+\src{library/p7/CoverPricing.lean} and \src{library/p7/CoverRatio.lean}\\
+Dependency tests & \src{tests/test_p7_isolation.py},
+\src{tests/test_p7_revisions.py} and \src{orproof/revisions.py}\\
+Local implications & \src{docs/examples/knapsack.md}, Section 14.3\\
+Earlier measurements & \src{docs/development-status.md}, Sections 1.12 and 1.16\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The four-variant cover test checks both the generated family proofs and
+the scoring costs. Its small-graph oracle enumerates vertex subsets and
+matching choices independently. The scheduling suite includes mutations
+to the job order, procedure return, tie guard, and write indices.
+The knapsack suite checks the original program against brute force
+and separately changes traversal, fit, ties, addresses, rank, and
+recovery. These tests were designed around known failure modes.
+
+\subsection{Rebuilding a revision history}
+The measurements in Table~\ref{tab:cost} come from commit
+\code{61edee8}. The subsequent reference
+commit updates documentation. The following commands reproduce the
+mathematics inputs and compare policies. They are intended for the same
+clean export. This is a deliberately open proof. A nonzero exit by
+itself cannot establish that the expected diagnostic occurred.
+
+\begin{lstlisting}[language=bash]
+out=$(mktemp -d)
+python -B - "$out" <<'PY'
+from pathlib import Path
+import sys
+from tests.test_p7_isolation import BASE, ENTRY
+claims = ["n == n", "n <= n", "n <= n + 1", "n <= n + 2"]
+for i, claim in enumerate(claims):
+    folder = Path(sys.argv[1]) / str(i)
+    folder.mkdir()
+    (folder / "Shared.orp").write_text(BASE)
+    source = ENTRY.replace("n == n", claim)
+    (folder / "Trial.orp").write_text(source)
+PY
+set -- lemmas --program "$out/0/Trial.orp" \
+  --revision "$out/1/Trial.orp" --revision "$out/2/Trial.orp" \
+  --revision "$out/3/Trial.orp" --shared-policy compare
+python -B -m orproof "$@" --output "$out/runs" || test "$?" = 2
+python -B -m orproof "$@" --replay "$out/runs" \
+  --output "$out/replay" || test "$?" = 2
+cmp "$out/runs/series.json" "$out/replay/series.json"
+cat "$out/runs/cost.json"
+\end{lstlisting}
+Compare the parent, revision, status, control, and retained declarations
+at each position. The third and fourth session steps retain the independent
+branch. Each still checks the root and submits the full comparison.
+In our fresh run the three policies made 4, 13, and 9 submissions with
+the byte totals of Table~\ref{tab:cost}. The separate replay produced
+a byte-identical \code{series.json}. In policy order, the study calls took
+5.706, 12.728, and 9.370 seconds on the fresh run and 5.432, 12.872, and
+9.994 seconds on replay. These are verification checks under uncontrolled
+load, separate from the historical measurements. The targeted program test
+likewise checks an initialization edit and a stronger outer invariant.
+Its edit sequence is a functional control, not a new timing sample for
+the historical program row.

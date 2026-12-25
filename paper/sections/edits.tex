@@ -1,0 +1,110 @@
+\clearpage
+\section{E2 labels and supplementary checks}\label{app:edits}
+
+\subsection{Witnesses for the harmful edits}
+The following witnesses can be checked directly against the original
+contracts. They do not depend on interpreting a compiler error. Indices
+start at zero. The exact source replacements are in \code{EDITS} in
+\src{supplement/e2.py}.
+
+\begin{table}[ht]
+\caption{Harmful edits. Each row supplies a concrete violation of the
+decision or progress requirement. Parenthesized item pairs give weight
+and profit.}\label{tab:witness}
+\small
+\begin{tabularx}{\linewidth}{@{}lp{3.7cm}Y@{}}
+\toprule
+ID & Edit & Witness and independent comparison\\
+\midrule
+K1 & Visit columns in ascending order. &
+Two copies of \((1,2)\), \(W=2\). A single recovered item earns 2.
+Both fit and earn 4.\\
+K2 & Require strict fit. &
+One \((0,1)\), \(W=0\). The rejected item fits exactly and earns 1.\\
+K3 & Write the mark at column \(c\) without the row offset. &
+Items \((0,-2),(0,1)\), \(W=0\). The second mark selects the first item
+instead. The profits are \(-2\) and 1.\\
+K4 & Subtract zero on recovery. &
+Items \((1,2),(2,3)\), \(W=2\). Recovery selects both, with total
+weight 3.\\
+K5 & Write zero for a chosen item. &
+One \((0,1)\), \(W=0\). The returned zero vector loses one unit of profit.\\
+K9 & Clear the mark on improvement. &
+The same singleton has a profitable table entry but an empty recovery.\\
+S1 & Replace the scan test by \(2B<2p_k\). &
+For \((1,1,2)\) the scan never moves a job. Actions \((0,1,0)\)
+give \(C=3\), \(B=2\).\\
+S2 & Store by processing position. &
+For \((0,1,1)\), actions \((0,1,1)\) write assignment \((0,1,1)\)
+in original order. Both unit jobs share a machine, so \(C=2>B=1\)
+and \(3C>4B\).\\
+S3 & Charge \(p_i\) instead of \(p_j\). &
+For \((0,1,1)\), actions \((0,1,0)\) put both unit jobs on machine
+zero. See Section~\ref{sec:e2}.\\
+V1 & Exclude edge 1. &
+With ordered edges \((0,3),(1,2)\), selecting edge 0 leaves the second
+edge uncovered and no legal action.\\
+V2 & Require \(m>1\) to select an edge. &
+A graph with a single edge enters the loop with an empty menu.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Preservation arguments}
+We classify modifications relative to the decision and progress properties.
+The arguments here concern algorithm semantics. They are independent of
+the outcome of replaying the original proof package.
+
+\begin{description}[leftmargin=1.5em]
+\item[K6.] Record an item on equality as well as improvement.
+Both branch values on a tie equal the optimum of the current prefix.
+The fit check still holds. Taking the item reduces the prefix length by
+one during recovery even when its weight is zero. The recovery invariant
+of Section~\ref{sec:proofs} therefore still holds.
+\item[K7.] Add one to the inner-loop rank. Its domain remains nonnegative
+and its strict decrease is unchanged. The guard and the updates are identical.
+\item[K8 and S6.] Rename the entry procedure. Neither entry calls itself,
+and the statements and returned vectors are unchanged.
+\item[S4.] Break a least-load tie only toward machine zero. If loads
+differ, the unique minimum remains eligible. If equal, zero remains
+eligible. The jobs and load updates are unchanged. Apply
+Proposition~\ref{prop:restrict} to the abstract scheduling actions.
+\item[S5.] Select the first job satisfying \(3p_i\ge2B\).
+Any job of size at most \(2B/3\) is covered by the small-job inequality.
+If a larger job is placed later, the first job had size \emph{at least}
+\(2B/3\). The remaining budget is therefore at most \(4B/3\). This
+non-strict bound suffices, even though the original scan lemma requires
+strict inequality. The zero-work case is immediate.
+\item[V3, V4, and V5.] Use the negative index, squared distance
+\((2e+1-m)^2\) from the middle, or constant zero as the edge score.
+These total integer expressions leave the menu unchanged. Every iteration
+still selects an uncovered edge, so the matching proof applies.
+\end{description}
+
+\subsection{Reproduction and evidence files}
+Use the clean export and environment in Appendix~\ref{app:reproduce}.
+The commands below keep generated files outside the protected tree.
+The supplement ships with the paper and is separate from the code
+snapshot. The standalone T4 file uses Lean 4.19.0 and no project imports.
+
+\begin{lstlisting}[language=bash]
+supp="$paper/supplement"
+out=$(mktemp -d)
+lean "$supp/T4.lean" > "$out/T4.txt"
+for phase in finite prefix lean controls; do
+  python -B - "$phase" < "$supp/e2.py" > "$out/$phase.jsonl"
+done
+python -B "$supp/tabulate.py" "$out" > "$out/e2rows.tex"
+cmp "$paper/sections/e2rows.tex" "$out/e2rows.tex"
+\end{lstlisting}
+
+The saved \src{supplement/results/finite.jsonl} records preferred and
+all-path counts, panel results, and first witnesses. The files
+\code{prefix.jsonl} and \code{lean.jsonl} contain the three original
+controls plus 20 edits each, including generated-source digests, audit
+counts, and initial diagnostics. The controls file contains M0--M2,
+P0--P2, and the 18 comparison probes. The table renderer reads these
+measurements without supplying mathematical evidence. The first
+diagnostic and the raw verdict are both needed to interpret resource
+failures. A different toolchain can change which obligations reach
+that limit.

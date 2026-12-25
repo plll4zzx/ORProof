@@ -1,0 +1,177 @@
+
+\section{Introduction}\label{sec:intro}
+
+A researcher changes the traversal order of a dynamic program. On a
+five-item knapsack instance, the revised program returns exactly the same
+optimal decision vector as its predecessor. Its execution also shrinks
+from 420 to 409 instruction events. Should a research agent keep the edit?
+
+The answer depends on which result the agent was asked to deliver. If the
+task was to solve this one instance, the vector and an independent upper
+bound suffice. If it was to design an exact algorithm, a second instance
+with just two items refutes the edit. If the task included a cost bound,
+an improvement on one trace says little about the requested bound. All
+three questions concern the same program. They require different evidence.
+
+Optimization research routinely crosses these boundaries. A relaxation
+may offer a useful lower bound while producing a point outside the original
+feasible set. A solver may find a better incumbent without closing the gap.
+A proof of an abstract recurrence may say nothing about how a program
+overwrites an array. During a sequence of edits, a researcher also has to
+determine which old conclusions refer to the current algorithm.
+
+ORProof treats the problem and its mathematical guarantee as the stable
+objects in this process. A candidate specifies how to obtain a decision and
+why that decision meets the guarantee. A researcher can replace a program,
+revise an invariant, or change a preference among legal choices. Each change
+raises a concrete question about the relationship between a claim and the
+objects it mentions. This motivates our research question.
+
+\begin{quote}
+\emph{What information must a research language preserve across algorithm
+revisions so that a reader can tell which optimization guarantees have
+been proved, which have been refuted, and which remain open?}
+\end{quote}
+
+Three lines of work inform our approach. Algebraic modeling languages
+such as JuMP express optimization models in a host language~\cite{jump}.
+Verified reductions relate the solutions of distinct formulations in
+Lean~\cite{reductions}. Incremental program verifiers use dependency
+information to focus verification after edits~\cite{boogie}. We bring
+these concerns together around the recurring decision of whether the available evidence justifies carrying a guarantee
+forward to a new candidate.
+
+\paragraph{Contributions.}
+First, we give a task and candidate model that makes the comparator,
+the allowed actions, and the quantifiers of an optimization claim explicit.
+Second, we describe how to connect execution and proof on three discrete
+optimization programs. These examples exhibit different obligations for
+memory reuse, nondeterminism, and decision costs. Third, we give a necessary and
+sufficient condition for unrestricted use of imported facts and mechanize
+a history invariant for a model of module retention. Fourth, we measure
+the effect of 20 source mutations, report the costs of two revision histories, and specify a
+protocol for isolating the effects of agent feedback.
+
+\paragraph{Scope.}
+Our evidence concerns particular formalized programs, validation paths,
+and finite experiments. The work does not establish a verified compiler
+for the full source language or a general method for discovering new
+algorithms. A human or an agent supplies the research idea. ORProof
+records the obligations that arise from that idea and the evidence
+available to discharge them.
+
+\section{Motivating examples}\label{sec:examples}
+\subsection{A cheaper execution with a worse answer}\label{sec:opening}
+
+Let \(n\) items have natural weights \(w_i\), integer profits \(v_i\), and
+capacity \(W\in\Nat\). A valid decision \(x\in\{0,1\}^n\) satisfies
+\(\sum_i w_i x_i\le W\). We seek a feasible vector maximizing
+\(\sum_i v_i x_i\). With zero-based item indices, let \(D_i(c)\) denote the
+optimum using the first \(i\) items with capacity \(c\). For \(w_i\le c\),
+\[
+ D_{i+1}(c)=\max\{D_i(c),D_i(c-w_i)+v_i\}.
+\]
+Otherwise the value stays \(D_i(c)\). The empty choice gives \(D_0(c)=0\).
+The row index on the second term is essential. The implementation keeps one
+row of values and a separate table of take decisions for recovery.
+
+The following two fragments come from \src{examples/p7/rolling/rolling.orp}.
+The procedure determines which column the inner loop visits. The second
+fragment is the body that reads and writes the working row.
+\begin{samepage}
+\begin{lstlisting}
+procedure Column(j: Nat) -> Int
+  requires j <= capacity
+  ensures 0 <= result and result <= capacity
+  decreases 0
+  return capacity - j
+\end{lstlisting}
+\end{samepage}
+\begin{lstlisting}
+call c = Column(j)
+if w[i] <= c
+  let offer = best[c - w[i]] + v[i]
+  if best[c] < offer
+    update best[c] = offer, take[i * stride + c] = 1
+\end{lstlisting}
+Here \code{stride} is \(W+1\). Replacing the return expression by
+\code{j - 0} satisfies the written range contract whenever the original
+precondition holds. It changes which row a subsequent read observes.
+
+\begin{table}[ht]
+\caption{Paired runs with fixed input and objective. Each cell reports the
+value of the recovered vector and the number of instruction events.}
+\label{tab:opening}
+\centering
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Input & Descending & Ascending & Ascending exit check\\
+\midrule
+Five items, \(W=10\) & \(15 / 420\) & \(15 / 409\) & Optimal\\
+Two items, \(W=2\) & \(3 / 66\) & \(2 / 65\) & Better vector found\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the five items, \(w=(2,3,4,5,9)\) and \(v=(3,4,5,8,10)\).
+Both runs return \((1,1,0,1,0)\). For the pair, \(w=(1,2)\) and
+\(v=(2,3)\). The ascending loop writes 2 at capacity 1, reads it again
+while processing the same item, and writes 4 at capacity 2. The second
+item offers only 3. During recovery the Boolean mark for the first item
+can select it only once. The returned profit is therefore 2, while
+\((0,1)\) yields 3. The spurious table value of 4 is neither the returned
+value nor a feasible profit.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \dx/\titletext in {0/Descending,7.2/Ascending}{
+  \node[anchor=west,font=\bfseries\small,text=ink] at (\dx,0.35) {\titletext};
+  \foreach \x in {0,1,2}{
+    \node[text=ink] at (\dx+2.6+1.15*\x,-0.25) {\(c=\x\)};
+    \node[fill=soft,minimum width=10mm,minimum height=6mm] at (\dx+2.6+1.15*\x,-0.88) {0};
+  }
+  \node[anchor=west] at (\dx,-0.88) {Start};
+  \node[anchor=west] at (\dx,-1.65) {Item 1};
+  \node[anchor=west] at (\dx,-2.42) {Item 2};
+}
+\foreach \x/\a/\b/\c/\d in {0/0/0/0/0,1/2/2/2/2,2/2/3/4/4}{
+  \foreach \y/\val in {1.65/\a,2.42/\b}{
+   \node[fill=tealblue!12,minimum width=10mm,minimum height=6mm] at (2.6+1.15*\x,-\y) {\val};}
+  \foreach \y/\val in {1.65/\c,2.42/\d}{
+   \node[fill=soft,minimum width=10mm,minimum height=6mm] at (9.8+1.15*\x,-\y) {\val};}
+}
+\foreach \y in {1.65,2.42}{
+\node[text=amber,fill=amber!12,minimum width=10mm,minimum height=6mm] at (12.1,-\y) {\textbf{4}};}
+\draw[->,thick,tealblue] (3.98,-1.05) -- (4.64,-1.48);
+\draw[->,thick,amber] (11.12,-1.55) to[bend left=35] (11.92,-1.55);
+\end{tikzpicture}
+\caption{Working row after each item. Arrows show where the first item
+reads the value for capacity 1 when it updates capacity 2. The ascending
+run reads a value that already includes the item.}\label{fig:row}
+\end{figure}
+
+\subsection{A proof can fail without a counterexample}
+The scheduling program assigns a job to a least-loaded machine.
+If both machines have equal load, either is legal. The interpreter prefers
+the smaller index. A revision removes the other option at such ties.
+The observed trace can remain identical, yet the original proof identifies
+a different set of allowed actions. The step relating the implementation
+to that set must be revisited.
+
+Mathematically, restricting choices can preserve a universal safety property
+if every new execution was already possible and the restriction introduces
+no deadlock. Those conditions require evidence. A failed equality check on
+the old action set supplies neither an execution violating the bound nor a
+proof of the new program. The implementation reports the old proof as open.
+Section~\ref{sec:restriction} gives a sufficient condition for a new proof.
+
+\subsection{A preference can change cost without changing the guarantee}
+In unweighted vertex cover, choose an uncovered edge and take both endpoints
+until no uncovered edges remain. An edge preference determines which legal
+edge a default execution chooses first. On a path of four vertices, taking
+the middle edge first selects two vertices. Taking an end edge first selects
+four. Both outcomes satisfy the same factor-two contract. Even two scores
+that pick the same middle edge can have very different evaluation costs.
+This example requires separate descriptions of the legal menu, the ranking
+rule, and the resources charged for evaluating it.

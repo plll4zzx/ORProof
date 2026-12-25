@@ -1,0 +1,107 @@
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Modeling and verified transformations.}
+JuMP provides algebraic modeling in Julia across several classes of
+optimization problems~\cite{jump}. Its modeling interface motivates a
+distinction between what a model declares and how a solution is computed.
+Bentkamp, Fern\'andez Mir, and Avigad develop a Lean framework for
+verified optimization reductions~\cite{reductions}. Such reductions address
+a central obligation in Section~\ref{sec:transfer}. Our question extends to
+what happens after a researcher changes the executable algorithm on one
+side of a reduction. A proof about the two formulations may survive that
+change even if the algorithm's guarantee has to be reestablished.
+
+\paragraph{Certificates and verified algorithms.}
+Cheung, Gleixner, and Steffy study independently checkable certificates
+for mixed-integer linear programming results~\cite{vipr}. An instance
+certificate can close a task or supply a lemma about a solver call.
+Quantifying over all future inputs requires more. E{\ss}mann et al.\
+formalize approximation algorithms including vertex cover and load
+balancing in Isabelle~\cite{afp}. Their work provides a close precedent
+for the mathematical content of our examples. We use familiar guarantees
+to examine how a proof attaches to a particular procedure, which choice
+edits preserve its premises, and how failed bindings are reported.
+
+\paragraph{Mechanized proof and incremental verification.}
+Lean 4 supplies an extensible theorem prover and programming
+language~\cite{lean}. ORProof relies on Lean for mathematical checking
+and adds task-specific assembly, diagnostics, and replay. Leino and
+W\"ustholz use call and control-flow information for fine-grained caching
+in Boogie, with an application to Dafny~\cite{boogie}. Our experiments
+emphasize a different unit of reuse, a checked module that can remain
+useful even when another component of the candidate is open. They
+explicitly include an independent full comparison. We have no matched
+performance comparison with Boogie or Dafny.
+
+\paragraph{Worst-case analysis and automated research.}
+PEPit formulates performance estimation for first-order methods as
+semidefinite optimization~\cite{pepit}. AutoOPT combines numerical
+algorithm design, symbolic discovery, Lean verification, and human
+interpretation for first-order optimization~\cite{autoopt}. Algorithmist
+studies agent-driven algorithm synthesis and review, including how proofs
+relate to implementations~\cite{algorithmist}. These systems motivate
+the practical question of what to tell a researcher when a candidate
+fails. Our examples focus on discrete programs whose loop structure,
+allowed actions, or recovery code can change. The experiments here do
+not compare the discovery quality of different agents.
+
+\section{Limitations and future work}\label{sec:limits}
+
+\paragraph{Generality and proof engineering.}
+The examples were selected by developers who knew the infrastructure.
+Program-specific proof libraries contain substantive mathematics, and a
+change to a procedure can require a new correspondence argument. Counting
+successful variants without counting the original library effort would
+overstate automation. An independent evaluation should distinguish
+reused lemmas, new domain mathematics, changes to the language, and
+changes to the trusted code.
+
+\paragraph{Intent, translation, and execution.}
+A formal theorem can accurately establish a statement with the wrong
+objective, units, or information assumptions. The scheduler is offline.
+Transferring its guarantee to an online setting would require a new
+algorithm or proof. More generally, the binding from source intent to
+machine semantics needs its own audit and, where feasible, a mechanized
+correspondence proof. Checking a host trace on a finite grid gives
+useful evidence about this boundary but leaves the universal statement
+open.
+
+\paragraph{Costs and independence.}
+An event count omits bit complexity, physical allocation, and many
+implementation effects. The two recorded revision histories are short.
+Their wall times confound module construction, retries, full comparison,
+and ambient load. The paired knapsack experiment shares its interpreter
+and instance checker across variants. The independent enumeration in the
+original-program test reduces one source of correlated error, but does
+not independently validate every edited trace.
+
+\paragraph{Reuse and selection bias.}
+The T4 model assumes that equal bindings determine equal interpreted
+exports and environments. A missing dependency can violate that premise.
+The separate full check is therefore material to the current assurance
+argument. E2 uses familiar edits and existing proof packages. Its local
+prefixes differ in strength, sampled panels overlap, and the grid includes
+known witnesses. The results compare observations on these programs.
+They cannot rank verification methods across languages or task populations.
+
+\paragraph{Research autonomy.}
+Our experiments support a mechanism for presenting feedback to an agent.
+They cannot determine whether a model will choose useful proof strategies
+or discover competitive new algorithms. A credible test requires unseen
+tasks and separate control over what a researcher can read, change, and
+submit. Access to the reference library can leak a solution even when
+the reference program is hidden.
+
+\section{Conclusion}
+A change of traversal order, a restriction of a choice menu, and a new
+edge preference raise three different questions. The first can destroy
+optimality. The second can invalidate a proof while leaving a route to
+a new one. The third can preserve an approximation factor and still
+change both solution quality and work. ORProof makes these distinctions
+visible by tying claims to an original task, an identified program, and
+a scope of evidence. For the 20 edits studied here, five harmful edits pass
+a local proof and four safe edits lack a completed family proof. The
+reconstruction theorem isolates what must be true of an imported module
+to support further research. Showing that the host implements all its
+assumptions and evaluating the feedback on unseen tasks remain open.

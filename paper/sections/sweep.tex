@@ -1,0 +1,53 @@
+\clearpage
+\section{Reproducing the paired traversal study}\label{app:sweep}
+This listing invokes the existing task loader, revision interface, and
+instance checker. The two programs are rebound to each grid input. The
+programs share the analysis for each pair. Only an explicitly reported
+better solution enters the inferior-answer column. A missing count is
+zero. Run the listing from the clean export in Appendix~\ref{app:reproduce}
+with the manuscript directory still in \code{paper}.
+\begin{lstlisting}[language=bash]
+sed -n '/^from collections import Counter$/,/^    print(n, sorted/p' \
+  "$paper/sections/sweep.tex" | python -B -
+\end{lstlisting}
+\begin{lstlisting}[language=Python,basicstyle=\footnotesize\ttfamily]
+from collections import Counter
+from itertools import product
+from core.analysis import declare_analysis
+from core.contracts import declare_contract
+from core.math import load
+from core.program import run
+from tests.test_p7_rolling_program import ROOT, TASK, task
+
+base, _ = task("five")
+edit = base.revise(load(TASK / "five-forward.json")[0])
+imports = load(TASK / "five-task.json")["imports"]
+contract, analysis = [load(ROOT / imports[k]["path"])
+                      for k in ("contract", "analysis")]
+alphabet = [(0, -2), (0, 1), (1, 0), (1, 2), (2, 3)]
+for n in range(5):
+    counts = Counter()
+    for items in product(alphabet, repeat=n):
+        for capacity in range(5):
+            data = dict(n=n, capacity=capacity,
+                        w=[i[0] for i in items],
+                        v=[i[1] for i in items])
+            case = base.instance.problem.bind(data)
+            spec = declare_contract(case.problem, contract, [case])
+            claim = declare_analysis(spec, analysis)
+            a, b = [run(c.revision.program, claim, case)
+                    for c in (base, edit)]
+            assert a["status"] == "execution_checked"
+            assert b["status"] in ("execution_checked", "counterexample")
+            if b["status"] == "counterexample":
+                assert b["exit"]["goals"][0]["reason"] == "better_solution"
+                key = "worse"
+            elif a["output"] == b["output"]:
+                key = "same"
+            else:
+                key = "tie"
+            counts[key] += 1
+            if b["counts"]["steps"] < a["counts"]["steps"]:
+                counts["shorter_" + key] += 1
+    print(n, sorted(counts.items()))
+\end{lstlisting}

@@ -1,0 +1,138 @@
+\subsection{E2. Paired mutations across three programs}\label{sec:e2}
+
+Table~\ref{tab:e2} compares 20 single source edits on three existing algorithms. Eleven
+edits violate the original decision or termination requirement (H).
+Nine preserve it (P), although the returned vector, allowed choices, or
+costs may change. We recorded these hypotheses in the driver before the paired sweep. Appendix~\ref{app:edits} gives hand-checkable witnesses
+for H and mathematical arguments for P. The classification is independent
+of whether the old Lean package accepts the edit. The edits are purposive,
+drawn in part from known regression cases. They provide no estimate of
+the prevalence of such mistakes in other programs.
+
+\paragraph{Protocol.}
+Each edit starts from the original source and receives a new program
+manifest. This permits changing instructions outside the ordinary
+candidate interface without giving a running agent permission to edit
+a frozen task. We keep the original problem, contract, and analysis.
+The comparison concerns return quality, feasibility, and progress on all
+legal choices. A particular tie rule and an identical execution cost are
+not required.
+
+We use the knapsack alphabet of Table~\ref{tab:sweep} through length
+three, with capacities zero through four, giving 780 ordered inputs.
+The scheduling and graph sets are exactly those of Table~\ref{tab:cases}.
+The three unmodified controls pass the finite checks. Each edited program
+is measured on the following axes.
+\begin{enumerate}
+\item \textbf{Example.} Compare the preferred return vector with the
+original on the five-item task, the job sequence \((1,1,2)\), or the
+four-vertex path. A missing return also counts as a difference.
+\item \textbf{Sampled inputs.} Draw ten panels of ten distinct inputs
+per task, using Python 3.11's \code{Random(20261225+i).sample} for
+\(i=0,\ldots,9\). Panels can overlap. Reuse the same panels for every
+edit of that task. Count a panel once if any preferred output differs,
+and separately if any input has an all-path contract violation or
+execution error. Sampling is performed on stored exhaustive results.
+\item \textbf{Finite instance checks.} Run the preferred path and explore
+every legal path for every grid input. Use the existing contract checker.
+An input contributes to the counterexample column if any path has a
+counterexample, otherwise to the error column if a path fails to execute
+normally. Cases with incomplete exploration would remain unresolved.
+\item \textbf{Local proof.} Compile an independent prefix of the generated
+Lean source through \code{dispatch} for knapsack, \code{selectionFromStart}
+for scheduling, or \code{layout} for cover. These prefixes check different
+properties, respectively the update block, initial scan, and loop layout.
+We close the namespace and request the relevant audit where needed.
+Each prefix must pass its own audit. A row from an unsuccessful full
+module cannot serve as a local proof.
+\item \textbf{Family proof.} Submit the complete existing Lean package
+without repairing it. Use the same empty instance for the prefix and
+family builds of each task to keep the observed trace small and valid.
+The family proposition independently quantifies over all admitted inputs.
+The three original programs pass both proof stages.
+\end{enumerate}
+
+\input{sections/e2rows}
+\begin{table}[ht]
+\caption{E2 results by edit. Ex records a changed example output.
+Diff and Fail count panels out of ten with a changed output and with a
+failed all-path check, respectively. CE and Err count grid inputs with
+a contract counterexample and an execution error. Extra counts failures
+missed on the preferred path and is a subset of CE plus Err.}
+\label{tab:e2}
+\centering\small
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Sampled} & \multicolumn{3}{c}{Full grid}
+ & \multicolumn{2}{c}{Lean}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
+Edit & Class & Ex & Diff & Fail & CE & Err & Extra & Local & Family\\
+\midrule
+\mutationrows
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.94\linewidth}\footnotesize
+H denotes a harmful edit and P a guarantee-preserving edit.
+A means the audit accepted the requested module, O means the proof
+remained open, and U means a Lean resource limit prevented a conclusive
+comparison. All twenty program edits are retained.
+\end{minipage}
+\end{table}
+
+\paragraph{A different output is an unreliable signal.}
+The original examples distinguish eight of eleven harmful edits and
+one of nine preserving edits. Across the sampled panels, the respective
+counts are 99 of 110 and 37 of 90. Checking the contract on all paths
+in the very same panels finds failures in 90 of 110 harmful edit--panel
+pairs and zero of 90 preserving pairs. For example, K6 can choose a
+different equal-profit item. All ten panels detect a vector difference
+and none supplies a worse decision. Conversely, every panel for S1
+contains some changed output, yet all miss the five failing grid inputs.
+The original scheduling example happens to be one of those five.
+
+\paragraph{What the path quantifier adds.}
+Across \(9\cdot780+6\cdot341+5\cdot76=9{,}446\) edited input pairs,
+the checker records 2,205 counterexamples, 81 execution errors, and
+7,160 successful instance checks. The errors comprise 48 invariant
+failures for K3 and 33 empty-menu failures for V1 and V2.
+Every H edit has a failing grid input. Every P edit passes this finite
+check. These counts weight the tasks by grid size and number of edits.
+Several edits share witnesses.
+
+The preferred run misses 68 of the 2,286 failing pairs, including 52
+scheduling counterexamples and 16 blocked cover runs. Consider S3 with
+jobs \((0,1,1)\). The program moves the first unit job to the front and
+updates the load using the processing position instead of the job index.
+Preferred actions \((0,0,1)\) give a makespan of one. Actions
+\((0,1,0)\) are also legal under the faulty load accounting. They yield
+assignment \((1,0,0)\) in original order and makespan two, violating
+\(3C\le4B\) with \(B=1\). Both outcomes concern the same input and
+the same edited code.
+
+\paragraph{What the proof stages establish.}
+Five harmful edits pass the local module, including all three harmful
+changes K1, K4, and K5 outside the checked knapsack block. No harmful
+edit obtains a family proof. Ten remain open and one is resource-limited.
+Of the nine preserving edits, five obtain a family proof, three remain
+open, and one is resource-limited. K6, K7, and S4 illustrate the price of
+binding a proof tightly to specific instructions. The existing proof
+cannot simply be carried over to the revised implementation.
+
+For S1 and S5, Lean first reports a deterministic timeout at 200,000
+heartbeats in the scan proof. Subsequent missing declarations and audit
+errors yield the raw status \code{forbidden_axiom}. Both stages are
+classified U from the first diagnostic, and the raw statuses remain in
+the data. One edit is harmful and one is preserving. The budget event
+itself gives no evidence about which is which.
+
+\paragraph{Changes to the task and to proof premises.}
+We also ran four separate controls outside the 20 program edits.
+Removing the original cover constraints (M1) or changing the divisor in
+the scheduling lower bound from two to three (M2) produced
+\code{E_SCOPE} when matching the original proof profile. These are
+different tasks. For the integer lemma \(n\le 2n\), the original
+premise \(0\le n\) passes. Removing it (P1) leaves the proof open and
+\(n=-1\) independently refutes the statement. Strengthening it to
+\(1\le n\) (P2) passes, with a narrower domain. Counting these four
+controls as algorithm failures would mix two distinct research questions.
