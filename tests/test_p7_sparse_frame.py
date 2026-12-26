@@ -93,6 +93,29 @@ class Frame(TestCase):
                 else:
                     self.assertIn("error: tactic 'decide'",log)
 
+    def test_stream_each_record(self):
+        # A single-record window forces an active column to survive a split,
+        # then rolls it into the closed tail. RHS values cross windows too.
+        chunks = blocks.records(MODEL,1)
+        lib = frame.packed.LIB
+        code = frame.packed.sparse_bytes.library()
+        for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
+            code += (lib/(name+".lean")).read_text(encoding="utf8")
+        code += blocks.OPTIONS+"\n".join(blocks.byte_chunk(i,v) for i,v in enumerate(chunks))+"\n"
+        code += "\n".join(body for _,_,body in frame.stream_mapping(chunks,["a","b","c"],window=1,width=2))
+        code += "\nrun_cmd ORProof.audit `mapping\n"
+        status,_,log = kernel.audited_module(kernel.ROOT,code,["mapping"])
+        self.assertEqual(status,"accepted",log[-1000:])
+        before,sep,proposal = code.partition(":= streamProposal ")
+        self.assertTrue(sep)
+        for old,new in [("a AC 1","a AC 2"),("rhs AC 1","rhs AC 2")]:
+            with self.subTest(change=old):
+                self.assertEqual(proposal.count(old),1)
+                status,_,log = kernel.audited_module(kernel.ROOT,before+sep+proposal.replace(old,new),["mapping"])
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("error: application type mismatch\n  one rfl",log)
+                self.assertIn("ORPROOF_FORBIDDEN sorryAx",log)
+
     def test_column_windows(self):
         # The missing price at index 2 is zero. Index 3 has a negative price.
         lib = frame.packed.LIB

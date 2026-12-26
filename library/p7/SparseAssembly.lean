@@ -148,29 +148,48 @@ private def checkpointExpr {α : Type} [ToExpr α] (a : α) : MetaM Expr := do
   let name ← mkFreshUserName `mpsCheckpoint
   Meta.mkAuxDefinition name (toTypeExpr α) (ShareCommon.shareCommon (toExpr a)) (compile := false)
 
--- The parser prepends declarations. Quote only the new cons cells, with
--- a reference to the previous tail, even when the full list is very deep.
-private def withRules (q : Cursor) (xs : List (String × String)) : Cursor :=
-  {q with rules := {q.rules with rules := xs}}
+-- The parser prepends declarations and RHS entries. Only the active
+-- column may still grow. Keep the closed suffix of the matrix shared.
+private def restoreFields (q : Cursor) (names : RawMps.Index Bool)
+    (rs : List (String × String)) (matrix : List ColEntry)
+    (rhsValues : List (String × Int)) : Cursor :=
+  { q with
+    rules := {q.rules with names := names, rules := rs}
+    cols := {q.cols with matrix := matrix}
+    vals := {q.vals with values := rhsValues} }
+
+open Lean in
+private def extendList {α : Type} [ToExpr α] (prefixRows : List α) (suffix : Expr) :
+    MetaM Expr := do
+  if prefixRows.isEmpty then return suffix
+  let mut result := suffix
+  for item in prefixRows.reverse do
+    result := mkApp3 (mkConst ``List.cons [.zero]) (toTypeExpr α) (toExpr item) result
+  Meta.mkAuxDefinition (← mkFreshUserName `mpsCons)
+    (toTypeExpr (List α)) (ShareCommon.shareCommon result) (compile := false)
 
 open Lean in
 def stateTerms (chunks : Array String) : MetaM (Cursor × Expr) := do
   let mut q := initial
   let mut states := []
-  let mut tailExpr := toExpr ([] : List (String × String))
+  let mut rs := toExpr ([] : List (String × String))
+  let mut names := toExpr q.rules.names
+  let mut closed := toExpr ([] : List ColEntry)
+  let mut vals := toExpr ([] : List (String × Int))
   for chunk in chunks do
     match feed q (tokenize chunk) with
     | .error msg => throwError "stream checkpoint: {msg}"
     | .ok state =>
       let count := state.rules.rules.length - q.rules.rules.length
-      if count > 0 then
-        for pair in (state.rules.rules.take count).reverse do
-          tailExpr := mkApp3 (mkConst ``List.cons [.zero]) (toTypeExpr (String × String))
-            (toExpr pair) tailExpr
-        tailExpr ← Meta.mkAuxDefinition (← mkFreshUserName `mpsRows)
-          (toTypeExpr (List (String × String))) (ShareCommon.shareCommon tailExpr) (compile := false)
-      let fields ← checkpointExpr (withRules state [])
-      let cursor := mkApp2 (mkConst ``withRules) fields tailExpr
+      rs ← extendList (state.rules.rules.take count) rs
+      if count > 0 || state.rules.obj != q.rules.obj then
+        names ← checkpointExpr state.rules.names
+      let tail := state.cols.matrix.drop 1
+      closed ← extendList (tail.take (tail.length - (q.cols.matrix.length - 1))) closed
+      let matrix ← extendList (state.cols.matrix.take 1) closed
+      vals ← extendList (state.vals.values.take (state.vals.values.length - q.vals.values.length)) vals
+      let fields ← checkpointExpr (restoreFields state .empty [] [] [])
+      let cursor := mkApp5 (mkConst ``restoreFields) fields names rs matrix vals
       states := cursor :: states
       q := state
   return (q,← Meta.mkListLit (mkConst ``Cursor) states.reverse)

@@ -1,5 +1,6 @@
 """Propose one complementary integer split. Only packed_split can certify it."""
 import argparse
+from collections import Counter
 import json
 from math import floor
 from pathlib import Path
@@ -23,18 +24,34 @@ def close_dependencies(doc, base):
         doc[name]["weights"] = [[remap.get(i,i),v] for i,v in doc[name]["weights"]]
 
 
-def propose(raw, warm, out, seed=17, seconds=240, *, point=None, linkage=None, jobs=1):
+def estimate(rows, bounds, cost, offset, j, at, sign, side):
+    """Rank LP proposals by exact residuals before spending a kernel replay."""
+    k,w = side["scale"],side["multiplier"]
+    if w < 0:
+        raise ValueError("negative split multiplier")
+    residual = Counter({i:k*a for i,a in cost.items()})
+    residual[j] += sign*w
+    numerator = k*offset-w*(at if sign==1 else -at-1)
+    for i,v in side["weights"]:
+        coeff,b = rows[i]
+        numerator -= v*b
+        for col,a in coeff.items():
+            residual[col] += v*a
+    return numerator+sum(min(a*bounds[i][0],a*bounds[i][1]) for i,a in residual.items())
+
+
+def propose(raw, warm, out, seed=17, seconds=240, *, point=None, linkage=None, jobs=1, candidates=1):
     import highspy
     if (point is None) != (linkage is None) or linkage not in (None,"runtime","stream"):
         raise ValueError("provide both point and linkage for kernel replay")
-    if not 1 <= jobs <= 4 or seconds < 1:
+    if not 1 <= jobs <= 4 or seconds < 1 or candidates < 1:
         raise ValueError("invalid split budget")
     start = perf_counter()
     out.mkdir(parents=True,exist_ok=False)
     model = packing.digest(raw)
     inputs = encoded(dict(model=model,seed=seed,seconds=seconds,threads=1,
           warm=packing.digest(warm) if warm else None,program=packing.digest(Path(__file__).read_bytes()),
-          highs=highspy.Highs().version(),linkage=linkage,jobs=jobs,
+          highs=highspy.Highs().version(),linkage=linkage,jobs=jobs,candidates=candidates,
           point=None if point is None else packing.digest(point)))
     write(out/"input.json",inputs)
     cuts = []
@@ -42,7 +59,7 @@ def propose(raw, warm, out, seed=17, seconds=240, *, point=None, linkage=None, j
         rounding.encode(warm,raw)
         cuts = json.loads(warm)["cuts"]
     data = packing_proposal.parse(raw)
-    kinds,terms,_,_ = data
+    kinds,terms,rhs,bounds = data
     h,names,obj = build(data,seed,False)
     base = len(names)
     signs = [-1 if kinds[name]=="G" else 1 for name in names]
@@ -73,24 +90,42 @@ def propose(raw, warm, out, seed=17, seconds=240, *, point=None, linkage=None, j
     eligible = [i for i,v in enumerate(x) if abs(v-round(v)) > 1e-6]
     if not eligible:
         raise ValueError("no fractional integer column")
-    j = min(eligible,key=lambda i:(abs(x[i]%1-0.5),-abs(terms[obj].get(i,0)),i))
-    at = floor(x[j])
-    record(column=j,at=at,value=x[j],fractional=len(eligible))
-    doc = dict(model=model,cuts=cuts,column=j,at=at)
+    order = sorted(eligible,key=lambda i:(abs(x[i]%1-0.5),-abs(terms[obj].get(i,0)),i))
     index = h.getNumRow()
-    add_rows(h,[({j:1},-inf,at)])
     k = 10**9
-    for side,sign in (("left",1),("right",-1)):
-        if sign < 0:
-            require(h.changeRowBounds(index,at+1,inf))
-        sol = solve(side)
-        weights = [[i,round(-k*v*(signs[i] if i<base else 1))]
-                   for i,v in enumerate(sol.row_dual[:-1]) if round(k*v)]
-        doc[side] = dict(scale=k,weights=weights,multiplier=round(-k*sign*sol.row_dual[index]))
-    close_dependencies(doc,base)
+    basis = h.getBasis()
+    best = None
+    for trial,j in enumerate(order[:candidates]):
+        if trial:
+            require(h.deleteRows(1,[index]))
+            require(h.setBasis(basis))
+        if h.getNumRow()!=index:
+            raise ValueError("residual local row")
+        at = floor(x[j])
+        record(trial=trial,column=j,at=at,value=x[j],fractional=len(eligible))
+        candidate = dict(model=model,cuts=cuts,column=j,at=at)
+        add_rows(h,[({j:1},-inf,at)])
+        numerators = []
+        for side,sign in (("left",1),("right",-1)):
+            if sign < 0:
+                require(h.changeRowBounds(index,at+1,inf))
+            sol = solve(side)
+            dual = sol.row_dual
+            weights = [[i,round(-k*v*(signs[i] if i<base else 1))]
+                       for i,v in enumerate(dual[:-1]) if round(k*v)]
+            candidate[side] = dict(scale=k,weights=weights,multiplier=round(-k*sign*dual[index]))
+            numerators.append(estimate(rows,bounds,terms[obj],-rhs.get(obj,0),j,at,sign,candidate[side]))
+        close_dependencies(candidate,base)
+        proposal = encoded(candidate)
+        write(out/f"candidate{trial}.json",proposal)
+        score = min(numerators)
+        record(trial=trial,numerators=numerators,scale=k,proposed_lower=-(-score//k),
+               certificate=packing.digest(proposal))
+        if best is None or score > best:
+            best,doc,selected = score,candidate,trial
     cert = encoded(doc)
     write(out/"split.json",cert)
-    record(certificate=packing.digest(cert),cuts=len(doc["cuts"]),status="proposal")
+    record(certificate=packing.digest(cert),cuts=len(doc["cuts"]),selected=selected,status="proposal")
     if point is not None:
         from tests.p7 import packed_split
         trace = (out/"trace.jsonl").read_bytes()
@@ -101,7 +136,7 @@ def propose(raw, warm, out, seed=17, seconds=240, *, point=None, linkage=None, j
         proof = (out/"proof/report.json").read_bytes()
         if (json.loads(proof,object_pairs_hook=packing.unique) != report or
                 report["model"] != model or report["point"] != packing.digest(point) or
-                report["certificate"] != packing.digest(cert)):
+                report["certificate"] != packing.digest(cert) or report["lower"] != -(-best//k)):
             raise ValueError("mismatched split proof")
         joint = encoded(dict(input=packing.digest(inputs),trace=packing.digest(trace),
                         proof=packing.digest(proof),certificate=packing.digest(cert),
@@ -121,9 +156,11 @@ if __name__ == "__main__":
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--seconds",type=int,default=240)
     p.add_argument("--seed",type=int,default=17)
+    p.add_argument("--candidates",type=int,default=1)
     p.add_argument("--point",type=Path)
     p.add_argument("--kernel",choices=("runtime","stream"))
     p.add_argument("--jobs",type=int,choices=range(1,5),default=1)
     a = p.parse_args()
     propose(packing.read(a.model),a.warm.read_bytes() if a.warm else None,a.out,a.seed,a.seconds,
-            point=packing.read(a.point) if a.point else None,linkage=a.kernel,jobs=a.jobs)
+            point=packing.read(a.point) if a.point else None,linkage=a.kernel,jobs=a.jobs,
+            candidates=a.candidates)

@@ -11,6 +11,27 @@ from orproof import blocks, frame, packed, packing
 from tests.p7 import stream_prefix
 
 
+def cursor_probe(raw, columns):
+    """Measure checkpoint generation alone, without a byte or parser proof."""
+    obs = stream_prefix.columns_before_change(raw,columns)
+    pieces = raw.split(b"\n",obs["lines"])
+    if len(pieces) <= obs["lines"]:
+        raise ValueError("expected a proper prefix")
+    prefix = b"\n".join(pieces[:-1])
+    lib = next(packed.modules([],{},1))[2]
+    for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
+        lib += (packed.LIB/(name+".lean")).read_text(encoding="utf8")
+    lib += stream_prefix.PROPOSE
+    chunks = blocks.records(prefix,32)
+    groups = [chunks[i:i+frame.WINDOW] for i in range(0,len(chunks),frame.WINDOW)]
+    literals = ",".join(json.dumps(b"\n".join(group).decode("ascii")) for group in groups)
+    body = blocks.OPTIONS+f"""noncomputable def checkpoints := prefixStates {literals}
+theorem cursorSize : (stateAt checkpoints {len(groups)-1}).cols.matrix.length = {columns+1} := by decide +kernel
+"""
+    return prefix, [[("library",["ORProof.SparseStream.advance"],lib,[])],
+                    [("diagnostic",["cursorSize"],body,["ORProof.SparseStream.advance"])]]
+
+
 def split_controls(waves, end):
     """Three siblings import exactly the same predecessors as the combined check."""
     for i, wave in enumerate(waves):
@@ -83,12 +104,16 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--point", type=Path)
     p.add_argument("--certificate", type=Path)
-    p.add_argument("--lines", type=int)
-    p.add_argument("--joint", type=int)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--lines", type=int)
+    mode.add_argument("--joint", type=int)
+    mode.add_argument("--cursor-columns",type=int)
     p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args()
     raw = packing.read(args.model)
-    if args.lines is not None:
+    if args.cursor_columns is not None:
+        raw, waves = cursor_probe(raw,args.cursor_columns)
+    elif args.lines is not None:
         pieces = raw.split(b"\n", args.lines)
         if args.lines <= 0 or len(pieces) <= args.lines or not pieces[-1]:
             p.error("expected a proper prefix")

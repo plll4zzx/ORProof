@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from formal import kernel
-from orproof import packed, packing
+from orproof import packed, packing, rounding
 from tests.p7 import packed_split, split_proposal
 
 
@@ -62,10 +62,28 @@ def encode(doc):
 
 
 class Complement(TestCase):
+    def test_leaf_ranking_uses_the_weaker_bound(self):
+        rows = [({0:1,1:1},1),({1:1,2:1},1),({0:1,2:1},1),
+                ({3:1,4:1},1),({4:1,5:1},1),({3:1,5:1},1)]
+        def estimate(sign,side):
+            return split_proposal.estimate(rows,[(0,1)]*6,dict.fromkeys(range(6),-1),0,0,0,sign,side)
+        doc = split()
+        self.assertEqual(estimate(1,doc["left"]),-5)
+        self.assertEqual(estimate(-1,doc["right"]),-5)
+        doc["right"]["multiplier"] = 0
+        self.assertEqual(estimate(-1,doc["right"]),-7)
+        bad = dict(doc["left"],multiplier=-1)
+        with self.assertRaisesRegex(ValueError,"negative split"):
+            estimate(1,bad)
+
     def test_two_triangles(self):
         edges = [(0,1),(1,2),(0,2),(3,4),(4,5),(3,5)]
         # x_i = 1/2 meets all six inequalities and their sum proves cost >= -3.
-        self.assertEqual(sum(0.5 for _ in edges),3)
+        twice_x = [1]*6
+        self.assertTrue(all(twice_x[i]+twice_x[j]==2 for i,j in edges))
+        root = dict(model=packing.digest(MODEL),cuts=[],scale=2,weights=[[i,1] for i in range(6)])
+        initial = rounding.check(MODEL,POINT,encode(root))
+        self.assertEqual((initial["numerator"],initial["scale"],initial["lower"]),(-sum(twice_x),2,-3))
         best = min(-sum(x) for x in product((0,1),repeat=6)
                    if all(x[i]+x[j]<=1 for i,j in edges))
         self.assertEqual(best,-2)

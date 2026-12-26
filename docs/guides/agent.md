@@ -1674,6 +1674,8 @@ python -B -m orproof.rounding_search "$m" "$x" --replay .tools/half-search \
 python -B -m tests.p7.stream_prefix "$m" --first-column --split 14072 --jobs 2 --out .tools/column-split
 python -B -m tests.p7.stream_prefix "$m" --first-column --jobs 2 --out .tools/column-default
 python -B -m tests.p7.stream_prefix "$m" --columns 128 --width 16 --jobs 2 --out .tools/columns-128
+python -B -m tests.p7.frame_profile "$m" --cursor-columns 512 --out .tools/cursor-512
+python -B -m tests.p7.stream_prefix "$m" --columns 512 --width 16 --jobs 2 --out .tools/columns-512
 python -B -m tests.p7.sparse_scale 512 --cycle --out .tools/profile-model
 d=.tools/profile-model
 python -B -m tests.p7.frame_profile "$d/model.mps" --point "$d/point.sol" --certificate "$d/dual.json" --joint 1024 --out .tools/profile-ring
@@ -1682,7 +1684,7 @@ python -B -m tests.p7.frame_profile "$m" --lines 2048 --out .tools/profile-prefi
 
 `--columns` 指定从文件头开始要核验的完整整数列数，`--width` 指定一批核对多少列。工具读到下一列的第一条记录为止。Lean 检查列数与换列位置，逐批核对原始顺序、列名、整数标记和系数。最终的 `columnsFromBytes` 同时引用连续字节解析和每批结论。`kernel_columns` 只证明此前缀，不能推出全模型可行或最优。
 
-[分测工具](../../tests/p7/frame_profile.py)另需 `psutil`。三个单项模块只导入原检查的前置模块，保留原组合检查及最终定理。每半秒按模块摘要匹配 Lean 子进程，Windows 报告观测到的进程峰值工作集，缺样记为空。性能记录不用于签发数学回执。
+[分测工具](../../tests/p7/frame_profile.py)另需 `psutil`。`--cursor-columns` 仅生成解析状态并检查矩阵长度，省略了字节和转移证明，详见[诊断对照](../development-status.md#157-m417-多列证明与解析状态复用)。使用 `--joint` 时三个单项模块只导入原检查的前置模块，保留原组合检查及最终定理。每半秒按模块摘要匹配 Lean 子进程，Windows 报告观测到的进程峰值工作集，缺样记为空。性能记录不用于签发数学回执。
 
 ### 17.69 复核互补整数分支
 
@@ -1699,3 +1701,5 @@ python -B -m tests.p7.split_proposal "$m" --warm "$c" --point "$x" --kernel runt
 ```
 
 第一条排班命令无需安装 HiGHS。另一条重新搜索并调用同一[证明生成器](../../tests/p7/packed_split.py)。不提供 `--point` 和 `--kernel` 时只保存提议。使用 `stream` 时还需从原始字节核验模型对应。两种模式都不把求解器的数值状态当作定理。`leaf_estimates` 用于解释选界依据，内核核验的是每个叶子对最终共同下界的证明。
+
+可在搜索命令后加 `--candidates 16` 比较多个候选变量。每次换列前删除上一条局部约束并恢复根松弛的基。两支共用同一尺度，按原行、全局割、分支乘子及变量界余项重算整数分子。选择两支中较小分子最大的候选，同分保留先出现的候选。保留各次的 `candidate*.json` 与轨迹。只对选中的证书签发联合回执。搜索用时上限由所有候选共享，证明用时另计。
