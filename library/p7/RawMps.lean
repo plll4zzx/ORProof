@@ -65,50 +65,80 @@ structure Layout where
 def tokenize (raw : String) : List (List String) :=
   ((fields '\n' [] raw.toList).filter (fun s => s.toList.head? != some '*')).map tokens
 
-/- The key includes a leading sentinel. In the ASCII profile each character
-   contributes exactly seven bits. Store the full name to check lookups too. -/
+/- A four-way search tree. The key selects a path only. Comparisons use
+   the complete name, including in subtrees where keys collide. -/
 private inductive Index (α : Type) where
   | empty
-  | node (value : Option (String × α)) (even odd : Index α)
+  | node (name : String) (value : α) (a b c d : Index α)
+  deriving Lean.ToExpr, DecidableEq
 
-private def indexKey (s : String) := s.toList.foldl (fun a c => 128*a+c.toNat) 1
+private def indexKey (s : String) := s.toList.foldl (fun a c => 131*a+c.toNat) 1
 
 private def search {α : Type} (name : String) (key : Nat) : Index α → Option α
   | .empty => none
-  | .node v l r =>
-    if key == 1 then
-      match v with
-      | some (n,a) => if n == name then some a else none
-      | none => none
-    else if key%2 == 0 then search name (key/2) l else search name (key/2) r
+  | .node n v a b c d =>
+    if n == name then some v
+    else match key % 4 with
+      | 0 => search name (key/4) a
+      | 1 => search name (key/4) b
+      | 2 => search name (key/4) c
+      | _ => search name (key/4) d
 
 private def Index.get? {α : Type} (t : Index α) (s : String) :=
   search s (indexKey s) t
 
-private def put {α : Type} (name : String) (value : α) :
-    Nat → Nat → Index α → Index α
-  | 0,_,t => match t with
-    | .empty => .node (some (name,value)) .empty .empty
-    | .node _ l r => .node (some (name,value)) l r
-  | n+1,k,t =>
-    let v := match t with | .empty => none | .node v _ _ => v
-    let l := match t with | .empty => Index.empty | .node _ l _ => l
-    let r := match t with | .empty => Index.empty | .node _ _ r => r
-    if k%2 == 0 then .node v (put name value n (k/2) l) r
-    else .node v l (put name value n (k/2) r)
+private def put {α : Type} (name : String) (value : α) (key : Nat) : Index α → Index α
+  | .empty => .node name value .empty .empty .empty .empty
+  | .node n v a b c d =>
+    if n == name then .node n value a b c d
+    else match key % 4 with
+      | 0 => .node n v (put name value (key/4) a) b c d
+      | 1 => .node n v a (put name value (key/4) b) c d
+      | 2 => .node n v a b (put name value (key/4) c) d
+      | _ => .node n v a b c (put name value (key/4) d)
 
 private def Index.add {α : Type} (t : Index α) (s : String) (v : α) :=
-  put s v (7*s.toList.length) (indexKey s) t
+  put s v (indexKey s) t
 
 private def Index.has {α : Type} (t : Index α) (s : String) := (t.get? s).isSome
 
-def assemble (lines : List (List String)) : Except String Layout := do
+structure Sections where
+  direction : String
+  rows : List Tokens
+  cols : List Tokens
+  rhs : List Tokens
+  bounds : List Tokens
+  deriving Lean.ToExpr, DecidableEq
+
+structure Rules where
+  names : Index Bool
+  obj : String
+  rules : List (String × String)
+  deriving Lean.ToExpr, DecidableEq
+
+structure Cols where
+  matrix : List (String × Entries)
+  integers : Index Bool
+  columns : Index Bool
+  marked : Bool
+  deriving Lean.ToExpr, DecidableEq
+
+structure Limits where
+  lower : Index Int
+  upper : Index Int
+  integers : Index Bool
+  deriving Lean.ToExpr, DecidableEq
+
+def sections (lines : List Tokens) : Except String Sections := do
   let (direction, body) ← header (lines.filter (!·.isEmpty))
   let (rows, body) ← takeSection body "COLUMNS"
   let (cols, body) ← takeSection body "RHS"
   let (rhs, body) ← takeSection body "BOUNDS"
   let (bounds, tail) ← takeSection body "ENDATA"
   unless tail.isEmpty do throw "extra records"
+  return ⟨direction, rows, cols, rhs, bounds⟩
+
+def readRules (rows : List Tokens) : Except String Rules := do
   let mut names : Index Bool := .empty
   let mut obj := ""
   let mut rules : List (String × String) := []
@@ -121,11 +151,13 @@ def assemble (lines : List (List String)) : Except String Layout := do
     | "L" | "G" | "E" => rules := (n,k) :: rules
     | _ => throw "unsupported row type"
   if obj == "" then throw "missing objective"
-  let mut matrix : List (String × Entries) := []
-  let mut integers : Index Bool := .empty
-  let mut columns : Index Bool := .empty
-  let mut marked := false
-  for col in cols do
+  return ⟨names,obj,rules.reverse⟩
+
+def addColumn (names : Index Bool) (st : Cols) (col : Tokens) : Except String Cols := do
+    let mut matrix := st.matrix
+    let mut integers := st.integers
+    let mut columns := st.columns
+    let mut marked := st.marked
     match col with
     | [_, "'MARKER'", "'INTORG'"] =>
       if marked then throw "nested marker"
@@ -146,7 +178,13 @@ def assemble (lines : List (List String)) : Except String Layout := do
         es := (r,a) :: es
       matrix := (x, es) :: matrix.drop 1
     | _ => throw "empty column"
-  if marked then throw "missing end marker"
+    return ⟨matrix,integers,columns,marked⟩
+
+def readCols (r : Rules) (cols : List Tokens) : Except String Cols :=
+  cols.foldlM (addColumn r.names) ⟨[],.empty,.empty,false⟩
+
+def readValues (r : Rules) (rhs : List Tokens) : Except String Entries := do
+  let names := r.names
   let mut values : Entries := []
   let mut stored : Index Bool := .empty
   let mut vec := ""
@@ -158,6 +196,11 @@ def assemble (lines : List (List String)) : Except String Layout := do
       unless names.has r && !(stored.has r) do throw "invalid RHS"
       stored := stored.add r true
       values := (r,a) :: values
+  return values
+
+def readLimits (c : Cols) (bounds : List Tokens) : Except String Limits := do
+  let columns := c.columns
+  let mut integers := c.integers
   let mut lower : Index Int := .empty
   let mut upper : Index Int := .empty
   let mut group := ""
@@ -177,7 +220,12 @@ def assemble (lines : List (List String)) : Except String Layout := do
     if kind != "LO" then
       if (upper.get? x).isSome then throw "repeated upper bound"
       upper := upper.add x v
-  let ordered := matrix.reverse
+  return ⟨lower,upper,integers⟩
+
+def makeLayout (s : Sections) (r : Rules) (c : Cols) (values : Entries) (b : Limits) :
+    Except String Layout := do
+  let ⟨lower,upper,integers⟩ := b
+  let ordered := c.matrix.reverse
   let mut variables := []
   for (x, _) in ordered do
     unless integers.has x do throw "continuous column"
@@ -185,7 +233,16 @@ def assemble (lines : List (List String)) : Except String Layout := do
     let lo := (lower.get? x).getD 0
     if hi < lo then throw "inconsistent bounds"
     variables := (⟨x, lo, hi⟩ : Variable) :: variables
-  return ⟨direction, variables.reverse, ordered, rules.reverse, values, obj⟩
+  return ⟨s.direction, variables.reverse, ordered, r.rules, values, r.obj⟩
+
+def assemble (lines : List (List String)) : Except String Layout := do
+  let s ← sections lines
+  let r ← readRules s.rows
+  let c ← readCols r s.cols
+  if c.marked then throw "missing end marker"
+  let v ← readValues r s.rhs
+  let b ← readLimits c s.bounds
+  makeLayout s r c v b
 
 def layout (raw : String) : Except String Layout :=
   assemble (tokenize raw)

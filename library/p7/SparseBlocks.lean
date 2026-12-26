@@ -105,4 +105,42 @@ theorem original {x : Point} {k : Int} {rs : Rows} {c : Row} {b u : Int}
   rw [← price]
   exact bound y ((semantic m rs rows y).mpr h)
 
+
+-- A cut is available only after proving it from the original row space.
+def bare (rs : Rows) : Model := ⟨[],rs.map Prod.snd,[]⟩
+def Derived (base extra : Rows) : Prop :=
+  ∀ y, valid true base y → holds y extra = true
+
+theorem single (rs : Rows) (ids : List (Nat × Nat)) (c : Row) (w : Nat)
+    (ok : cert (pick (bare rs) ids) c 2 (-3) = true) :
+    Derived rs [(w,(0,-1)::scale (-1) c)] := by
+  intro y h
+  have f := (semantic (bare rs) rs rfl y).mp h
+  have v := derive (bare rs) ids c 2 (-3) (-1) ok (by decide) (by decide) y f
+  simpa [holds] using v
+
+theorem union {base a b : Rows} (p : Derived base a) (q : Derived base b) :
+    Derived base (a ++ b) := fun y h => join (p y h) (q y h)
+
+theorem discharge {x : Point} {k : Int} {rs es : Rows} {c : Row} {b u : Int}
+    (p : Piece x k (rs ++ es) c [] [] b u)
+    (h : Derived rs es) (one : x 0 = 1) (z : Int)
+    (pos : 0 < k) (cut : k*(z-1) < b) :
+    valid true rs x ∧ dot x c = u ∧ ∀ y, valid true rs y → z ≤ dot y c := by
+  obtain ⟨⟨xp,xi,both⟩,cost,bound⟩ := finish p one z pos cut
+  have ok : holds x rs = true ∧ holds x es = true := by simpa [holds] using both
+  exact ⟨⟨xp,xi,ok.1⟩,cost,fun y hy => bound y ⟨hy.1,hy.2.1,join hy.2.2 (h y hy)⟩⟩
+
+theorem recover {x : Point} {rs : Rows} {c : Row} {z u : Int}
+    (interval : valid true rs x ∧ dot x c = u ∧ ∀ y, valid true rs y → z ≤ dot y c)
+    (bs : List Nat) (m : Model) (src : decode bs = .ok m)
+    (rows : rs.map Prod.snd = m.rows) (price : ∀ y, dot y c = dot y m.objective) :
+    ∃ t, decode bs = .ok t ∧ Feasible t x ∧ dot x t.objective = u ∧
+      ∀ y, Feasible t y → z ≤ dot y t.objective := by
+  obtain ⟨ok,cost,bound⟩ := interval
+  refine ⟨m,src,(semantic m rs rows x).mp ok,(price x).symm.trans cost,?_⟩
+  intro y h
+  rw [← price]
+  exact bound y ((semantic m rs rows y).mpr h)
+
 end ORProof.SparseBlocks

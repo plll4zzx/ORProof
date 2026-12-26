@@ -12,18 +12,29 @@ structure Model where
 
 def negate (r : Row) : Row := r.map fun (i,a) => (i,-a)
 
-def compile (m : RawMps.Layout) : Except String Model := do
-  if m.direction != "minimize" then throw "expected minimization"
-  let mut byName : RawMps.Index Row := .empty
-  let mut bounds := []
-  let mut index := 1
-  for (col,v) in m.columns.zip m.variables do
+structure Coefficients where
+  byName : RawMps.Index Row
+  bounds : List Row
+  index : Nat
+  deriving Lean.ToExpr, DecidableEq
+
+def insertColumn (st : Coefficients)
+    (entry : (String × List (String × Int)) × ORProof.Semantics.Variable) : Coefficients := Id.run do
+    let (col,v) := entry
+    let ⟨start,bounds,index⟩ := st
+    let mut byName := start
     for (r,a) in col.2 do
       byName := byName.add r ((index,a) :: (byName.get? r).getD [])
     let lo : Row := [(0,v.lo),(index,-1)]
     let hi : Row := [(0,-v.hi),(index,1)]
-    bounds := hi :: lo :: bounds
-    index := index+1
+    return ⟨byName,hi :: lo :: bounds,index+1⟩
+
+def entries (m : RawMps.Layout) := m.columns.zip m.variables
+def coefficients (m : RawMps.Layout) : Coefficients :=
+  (entries m).foldl insertColumn ⟨.empty,[],1⟩
+
+def makeModel (m : RawMps.Layout) (st : Coefficients) : Model := Id.run do
+  let ⟨byName,bounds,_⟩ := st
   let mut rhs : RawMps.Index Int := .empty
   for (r,v) in m.values do rhs := rhs.add r v
   let row := fun n => (0,-((rhs.get? n).getD 0)) :: (byName.get? n).getD []
@@ -31,6 +42,10 @@ def compile (m : RawMps.Layout) : Except String Model := do
     let r := row n
     if k == "E" then [r,negate r] else if k == "G" then [negate r] else [r]
   return ⟨m.variables.map (·.name), rows ++ bounds.reverse, row m.objective⟩
+
+def compile (m : RawMps.Layout) : Except String Model := do
+  if m.direction != "minimize" then throw "expected minimization"
+  return makeModel m (coefficients m)
 
 def lex (bytes : List Nat) : Except String (List (List String)) := do
   unless bytes.all (fun n => n == 10 || n == 13 || (32 ≤ n && n ≤ 126)) do

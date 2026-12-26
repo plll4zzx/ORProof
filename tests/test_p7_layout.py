@@ -49,6 +49,7 @@ class Layout(unittest.TestCase):
                 freeze.verify(expect=old["id"])
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
+                "sparse-stages": {"blocks"},
                 "block-proof": {"blocks","branch_bytes","branch_search"},
                 "sparse-bytes": {"mps_optimal","packing","packing_proposal","sparse_bytes"},
                 "recursive": {"construction","modules","driver"},

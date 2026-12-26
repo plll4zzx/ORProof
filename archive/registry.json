@@ -1409,6 +1409,11 @@
       "digest": "8fc405fd525f9495e1b6e274482d127b7d6ace2f0202b65d7085b43d98d93cb5",
       "kind": "baseline",
       "pin": "8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67"
+    },
+    "tests/p7/p7-sparse-stages.lock.json": {
+      "digest": "5eca3e46f596ec8285fe22738ae82c3230ff622456b3764c9ffe30712056aaa9",
+      "kind": "baseline",
+      "pin": "141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9"
     }
   }
 }
