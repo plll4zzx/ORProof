@@ -49,3 +49,26 @@ elab "spanRefl" : tactic => do
   replaceMainGoal []
 
 end ORProof.SparseSpan
+
+namespace ORProof.SparseSpan
+open ORProof.SparseRecords
+
+-- A proposal only. Each use still proves byte equality and the lexical premise.
+private def suggest (s : String) : Record := Id.run do
+  let mut gap := 0
+  let mut parts : Record := []
+  for w in (s.splitOn " ").drop 1 do
+    if w == "" then
+      gap := gap+1
+    else
+      parts := (gap,w) :: parts
+      gap := 0
+  if gap > 0 then
+    parts := (gap-1,"") :: parts
+  return parts.reverse
+
+open Lean in
+elab "recordTerms " s:str : term => do
+  return toExpr ((s.getString.splitOn "\n").map suggest)
+
+end ORProof.SparseSpan

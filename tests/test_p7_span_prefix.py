@@ -49,7 +49,8 @@ class SpanPrefix(TestCase):
 
     def test_kernel_column_replay(self):
         with TemporaryDirectory() as tmp:
-            doc = span_prefix.replay(MODEL,Path(tmp)/"proof",columns=2,split=9,width=1)
+            doc = span_prefix.replay(MODEL,Path(tmp)/"proof",columns=2,split=9,width=1,fuse=True)
+        self.assertTrue(doc["fused"])
         self.assertEqual(doc["status"],"kernel_columns")
         self.assertEqual(doc["original_model_kernel_proof"],"open")
         self.assertEqual(doc["source"],packing.digest(MODEL))
@@ -64,6 +65,30 @@ class SpanPrefix(TestCase):
         self.assertEqual(doc["modules"][-1]["declarations"],
                          ["covered","exactSize","prefixFromBytes","columnsFromBytes"])
 
+    def test_same_obligations_after_fusion(self):
+        raw = b"NAME p\nROWS\n N cost\n"+b"".join(
+            f" L r{i}\n".encode() for i in range(540))
+        a,ix = span_prefix.plan(raw,split=259)
+        b,iy = span_prefix.plan(raw,split=259,fuse=True)
+        self.assertEqual(ix,iy)
+        def declarations(waves):
+            return sorted(n for wave in waves for _,ns,_,_ in wave for n in ns)
+        self.assertEqual(declarations(a),declarations(b))
+        self.assertEqual(a[-1],b[-1])
+        self.assertEqual([len(w) for w in b],[1,1,len(iy),1])
+        self.assertTrue(all(stage=="window" and deps==["openEnd"]
+                            for stage,_,_,deps in b[2]))
+
+    def test_window_probe_has_no_global_conclusion(self):
+        prefix,waves,index = span_prefix.window_probe(MODEL,2,[1],split=9)
+        self.assertEqual(prefix,MODEL[:138])
+        self.assertEqual([i["state"] for i in index],[1])
+        self.assertEqual([node[0] for wave in waves for node in wave],["library","states","window"])
+        self.assertEqual(waves[-1][0][1][-1],"boundary1")
+        for selected in ([],[-1],[0,0],[1,0],[2]):
+            with self.assertRaises(ValueError):
+                span_prefix.window_probe(MODEL,2,selected,split=9)
+
     def test_kernel_rejects_bad_joins(self):
         kernel.build(kernel.ROOT)
         built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
@@ -71,6 +96,9 @@ class SpanPrefix(TestCase):
         obs = stream_prefix.columns_before_change(MODEL,2)
         waves,_ = span_prefix.plan(MODEL[:138],obs,9,1)
         src = "\n".join(t for wave in waves for _,_,t,_ in wave)
+        # A blank line, padding, quotes, a backslash and an indented star.
+        sample = b'\n  \n *  x"  \\    \n'
+        src += "\n"+span_prefix.piece(99,sample,10,10+len(sample))
         src += "\nrun_cmd ORProof.audit `columnsFromBytes\n"
         # Each bad proposal must produce its own error after the positive audit.
         head = "example : Run 0 138 rawInput recordsIn initial (stateAt states 1) := "
