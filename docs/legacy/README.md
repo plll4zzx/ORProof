@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#225-流式解析与分块核验) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#226-分批核验稀疏矩阵与列) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -938,6 +938,19 @@ python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.t
 
 ```bash
 export ORPROOF_BASELINE=6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 226. 分批核验稀疏矩阵与列
+
+[前版清单](../../tests/p7/p7-stream-windows.lock.json)保留清单 225，摘要为 `6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca`。[差异表](../../tests/p7/engineering.json)的 `stream-windows` 更新联合入口和归档表。受保护文件共 1215 项。保留每个字节片段的独立核验，减少跨批次保留的解析状态。稀疏矩阵、变量域和目标系数按列核对。按[复验步骤](../guides/agent.md#1766-分批核对矩阵与目标系数)和[本轮记录](../development-status.md#152-m417-分批核验稀疏矩阵与列)核对证据。
+
+```bash
+export ORPROOF_BASELINE=49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
 python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks

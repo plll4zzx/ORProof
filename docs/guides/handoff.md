@@ -2,13 +2,13 @@
 
 > 写作日期：2026-12-26
 >
-> 范围：本地研究分支 `research/nurse-bound`，流式解析与分块核验提交 `696c86b`。交付状态见[开发状态](../development-status.md#151-m417-流式解析与分块核验)。
+> 范围：本地研究分支 `research/nurse-bound`，矩阵分块证明提交 `0f7e620` 和前缀工具提交 `ebb8978`。交付状态见[开发状态](../development-status.md#152-m417-分批核验稀疏矩阵与列)。
 
 ## 1. 接手结论
 
 **当前为 M4.17 分块证明研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。[分段证明](agent.md#1762-核对原文检查点与派生割)已从千列环模型的原始字节证到最优值 500。[排班题联合证明](agent.md#1764-在同一模型上核对候选与下界)在完整标准化模型上核验 115 分候选、全部 516 条割与下界 60。[流式解析](agent.md#1765-核对流式解析)已在环覆盖上获得原文字节证明。排班题的原始文件对应仍依赖运行时。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
 
-**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#225-流式解析与分块核验)。复核历史版本时使用独立目录和该版本的清单。
+**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#226-分批核验稀疏矩阵与列)。复核历史版本时使用独立目录和该版本的清单。
 
 ```sh
 git fetch origin --tags
@@ -23,7 +23,7 @@ git clone --local --branch research/nurse-bound . ../ORProof-kernel
 cd ../ORProof-kernel
 git status -sb
 git log -1 --oneline
-git merge-base --is-ancestor 696c86b HEAD
+git merge-base --is-ancestor ebb8978 HEAD
 ```
 
 按[第 3.1 节](#31-核对版本和环境)安装环境。使用干净检出，避免本地阅读器在根目录生成额外文件。保留原始清单，漂移时先检查差异。
@@ -113,17 +113,17 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#225-流式解析与分块核验)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#226-分批核验稀疏矩阵与列)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor 696c86b HEAD
+git merge-base --is-ancestor ebb8978 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca
+export ORPROOF_BASELINE=49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -161,7 +161,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.1 通用研究能力优先
 
-按[流式重放](agent.md#1765-核对流式解析)先复验 102 列环覆盖的原文字节证明，再核对排班题的完整标准化模型。下一步要减少内核模式保存的完整状态副本，分批核验矩阵转换、变量界和目标系数，再逐级扩大原始字节证明规模。保留 `aligned` 的双向对应要求。复验[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)，保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
+按[流式重放](agent.md#1765-核对流式解析)先复验 102 列环覆盖的原文字节证明，再核对排班题的完整标准化模型。再按[矩阵与列核对](agent.md#1766-分批核对矩阵与目标系数)复验 256 列环覆盖及排班文件的前 512 行。下一步要分批完成布局收尾、行构造和列名对应，减少一次生成全部检查点的开销。保留 `aligned` 的双向对应要求。复验[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)，保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
 
 先复验[递归遍历与显式栈](agent.md#1741-递归遍历与显式栈)，再按[三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)推进 A5 的执行对应。[标量与对象对照](agent.md#1743-同一容量问题的两条执行路径)已比较整数决策，[逐条更新](agent.md#1744-定位被覆盖的写入)已覆盖对象状态，跨程序的动作和失败路径仍需核对。保留 A1 至 A3 的旧回执、错误更新、错误条件和证书拒绝对照。
 
@@ -181,6 +181,6 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#151-m417-流式解析与分块核验)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#152-m417-分批核验稀疏矩阵与列)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。
