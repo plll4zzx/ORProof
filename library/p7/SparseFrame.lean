@@ -39,6 +39,11 @@ def span? : Tree → Option Nat
   | .box _ c _ => some (2*c)
   | .fork k a b => if span? a == some k then (span? b).map (k+·) else none
 
+theorem spanJoin {a b : Tree} {i j : Nat}
+    (l : span? a = some i) (r : span? b = some j) :
+    span? (.fork i a b) = some (i+j) := by
+  simp [span?,l,r]
+
 def Indexed (t : Tree) (w : Nat) :=
   (contents t).length = w ∧ ∀ i, pickLine t i = (contents t)[i]?
 

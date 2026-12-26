@@ -83,22 +83,26 @@ def plan(model,batch,size,raw=None):
     lib += (packed.LIB/"SparseFrame.lean").read_text(encoding="utf8")+OPEN
     lib += f"def chosen : Nat := {bits(s)}\n"
     base = ["ORProof.Packed.finish","ORProof.Frame.restore","ORProof.Frame.combine"]
-    shards,atoms = [],[]
+    shards,atoms,spans = [],[],[]
     for i,(t,proof,width) in enumerate(pieces(rows,d,s,size)):
         if t.startswith("(Tree.box"):
             atoms.append((t,proof,width))
+            spans.append(f"(show span? {t} = some {width} from rfl)")
             continue
         name = f"fits{i}"
         code = OPEN+f"""def fragment{i} : Tree := {t}
+theorem extent{i} : span? fragment{i} = some {width} := by decide +kernel
 theorem {name} : Meets (binary chosen {n}) {n} fragment{i} := {proof}
 """
-        shards.append(("primal",[name],code,[base[-1]]))
+        spans.append(f"extent{i}")
+        shards.append(("primal",[f"extent{i}",name],code,[base[-1]]))
         atoms.append((f"fragment{i}",name,width))
     tree,proof,width = join(atoms)
     if width!=len(rows):
         raise ValueError("incomplete row coverage")
     index = OPEN+f"""def fullTree : Tree := {tree}
-theorem fullIndex : Indexed fullTree {width} := indexed _ _ (by decide +kernel)\ntheorem fullPoint : Meets (binary chosen {n}) {n} fullTree := {proof}
+theorem fullIndex : Indexed fullTree {width} := indexed _ _ {blocks.tree(spans,"spanJoin")}
+theorem fullPoint : Meets (binary chosen {n}) {n} fullTree := {proof}
 """
     fit = ("body",["fullIndex","fullPoint"],index,[base[-1]]+[ns[-1] for _,ns,_,_ in shards])
     sums = []

@@ -1424,6 +1424,11 @@
       "digest": "63ac6c4b79e9de6bd43454c8a7245d0cb4f32456b46ebc29e23fabc19b633bc7",
       "kind": "baseline",
       "pin": "f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492"
+    },
+    "tests/p7/p7-frame-spans.lock.json": {
+      "digest": "93344401c1b335585d012f03a89a01fb09ab52b01d6f59ec59bd0e3ef2291d3a",
+      "kind": "baseline",
+      "pin": "e575fc9a5857be56dab0d1d855ae20b9a80c851d2940f26db35134bfa6292722"
     }
   }
 }

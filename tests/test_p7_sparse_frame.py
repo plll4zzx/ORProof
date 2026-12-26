@@ -30,7 +30,7 @@ class Frame(TestCase):
                              Path(t)/"good",batch=2,size=2,jobs=2,mode="staged")
         self.assertEqual((r["status"],r["lower"],r["upper"]),("kernel_optimal",3,3))
         decls = [n for m in r["modules"] for n in m["declarations"]]
-        self.assertTrue({"scan0","valuesStep2","mapping","lines9","completeLink","frameFromBytes"}<=set(decls))
+        self.assertTrue({"scan0","valuesStep2","extent0","extent1","fullIndex","mapping","lines9","completeLink","frameFromBytes"}<=set(decls))
 
     def test_normalized_and_runtime(self):
         raw,point,c = fixture(5,True)
