@@ -1,0 +1,95 @@
+"""Byte-range composition, active-column cuts and kernel rejection paths."""
+import json
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from formal import kernel
+from orproof import packing
+from tests.p7 import span_prefix, stream_prefix
+from tests.test_p7_packing import MODEL
+
+
+class SpanPrefix(TestCase):
+    def test_ranges(self):
+        raw = (b"\n L a\r\n*comment\n"*31)+b" "
+        for split in (None,1,31,32,33,79):
+            chunks,offsets,windows = span_prefix.ranges(raw,split)
+            self.assertEqual([raw[a:b] for a,b in offsets],chunks)
+            self.assertEqual([j for w in windows for j in w],list(range(len(chunks))))
+            self.assertEqual(b"\n".join(raw[offsets[w[0]][0]:offsets[w[-1]][1]]
+                                       for w in windows),raw)
+            for (_,end),(start,_) in zip(offsets,offsets[1:]):
+                self.assertEqual(raw[end:start],b"\n")
+        for bad in (0,95):
+            with self.assertRaises(ValueError):
+                span_prefix.ranges(raw,bad)
+
+    def test_prefix_scope(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"proof"
+            for opts in ({},{"columns":2,"lines":4},{"lines":0},{"lines":999},
+                         {"lines":3,"width":0},{"lines":4,"split":4}):
+                with self.assertRaises(ValueError):
+                    span_prefix.replay(MODEL,out,**opts)
+                self.assertFalse(out.exists())
+
+    def test_column_cuts(self):
+        # Before COLUMNS, inside a column, and just after a change of name.
+        obs = stream_prefix.columns_before_change(MODEL,2)
+        prefix = b"\n".join(MODEL.split(b"\n")[:obs["lines"]])
+        for split,expected in [(6,(0,None)),(8,(0,None)),(9,(0,"a")),(11,(1,"b"))]:
+            waves,index = span_prefix.plan(prefix,obs,split,1)
+            self.assertEqual([(i["closed"],i["active"]) for i in index],[expected,(2,"c")])
+            self.assertEqual(waves[-1][0][1][-1],"columnsFromBytes")
+            self.assertEqual(waves[2][0][3],["openEnd","span0"])
+            self.assertEqual(waves[2][1][3],["openEnd","span1"])
+            self.assertEqual(waves[-1][0][3][:2],["boundary0","boundary1"])
+
+    def test_kernel_column_replay(self):
+        with TemporaryDirectory() as tmp:
+            doc = span_prefix.replay(MODEL,Path(tmp)/"proof",columns=2,split=9,width=1)
+        self.assertEqual(doc["status"],"kernel_columns")
+        self.assertEqual(doc["original_model_kernel_proof"],"open")
+        self.assertEqual(doc["source"],packing.digest(MODEL))
+        self.assertEqual(doc["prefix"],packing.digest(MODEL[:138]))
+        self.assertEqual(doc["observation"],stream_prefix.columns_before_change(MODEL,2))
+        self.assertEqual([(x["start"],x["stop"]) for x in doc["ranges"]],[(0,90),(91,138)])
+        for x in doc["ranges"]:
+            self.assertEqual(x["sha256"],packing.digest(MODEL[x["start"]:x["stop"]]))
+        for m in doc["modules"]:
+            for ax in m["axioms"].values():
+                self.assertLessEqual(set(ax),{"Quot.sound","propext"})
+        self.assertEqual(doc["modules"][-1]["declarations"],
+                         ["covered","exactSize","prefixFromBytes","columnsFromBytes"])
+
+    def test_kernel_rejects_bad_joins(self):
+        kernel.build(kernel.ROOT)
+        built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
+        self.assertEqual(built.returncode,0,built.stdout[-1000:])
+        obs = stream_prefix.columns_before_change(MODEL,2)
+        waves,_ = span_prefix.plan(MODEL[:138],obs,9,1)
+        src = "\n".join(t for wave in waves for _,_,t,_ in wave)
+        src += "\nrun_cmd ORProof.audit `columnsFromBytes\n"
+        # Each bad proposal must produce its own error after the positive audit.
+        head = "example : Run 0 138 rawInput recordsIn initial (stateAt states 1) := "
+        bad = [head+"step0",
+               head+"(ORProof.SparseSpan.merge step0 step0)",
+               head+"(ORProof.SparseSpan.merge step1 step0)",
+               "example : Span 91 137 input1 token1 := leaf (by spanRefl) boundBytes1 scan1",
+               "example : feed (stateAt states 0) token1 = .ok (stateAt states 0) := by spanRefl",
+               'example : columnBoundary (stateAt states 0) "cost" "b" 0 = true := by spanRefl',
+               'example : columnBoundary (stateAt states 1) "cost" "c" 1 = true := by spanRefl']
+        for before,after in [(" a AC 1","  a AC 1"),(" a AC 1"," a BC 1"),(" a AC 1"," a AC 2")]:
+            altered = MODEL[91:138].replace(before.encode(),after.encode())
+            self.assertNotEqual(altered,MODEL[91:138])
+            bad.append(f'example : input1 = ({json.dumps(altered.decode())} : String).toList.map Char.toNat := by spanRefl')
+        start = src.count("\n")+1
+        status,_,log = kernel.audited_module(kernel.ROOT,src+"\n".join(bad)+"\n",["columnsFromBytes"])
+        self.assertNotEqual(status,"accepted")
+        self.assertIn("ORPROOF_AXIOMS columnsFromBytes",log)
+        errors = re.findall(r"Replay\.lean:(\d+):\d+: error: ([^\n]*)",log)
+        self.assertEqual([int(n) for n,_ in errors],list(range(start,start+len(bad))),log[-1500:])
+        for _,message in errors:
+            self.assertIn("type mismatch",message)
