@@ -36,7 +36,11 @@ def unit(row):
 
 
 def project(raw,point,cert):
-    _,rows,cost,k,b,z,_,columns,cuts = blocks.normalize(raw,point,cert)
+    return projection(blocks.normalize(raw,point,cert))
+
+
+def projection(model):
+    _,rows,cost,k,b,z,_,columns,cuts = model
     n = len(columns)
     start = len(rows)-2*n
     if any(rows[start+2*i][1][0][1]<0 for i in range(n)):
@@ -202,7 +206,7 @@ theorem packedFromBytes :
 """
 
 
-def runtime(d):
+def parser():
     return """open ORProof.RawMps ORProof.SparseBytes
 
 -- Execute the same predicates on large files without claiming kernel reduction.
@@ -212,7 +216,11 @@ def parseFile (raw : String) : Except String Model := do
   let lines := (raw.splitOn "\\n").flatMap tokenize
   ORProof.SparseBytes.compile (← assemble lines)
 
-def main (args : List String) : IO Unit := do
+"""
+
+
+def runtime(d):
+    return parser()+"""def main (args : List String) : IO Unit := do
   let [path] := args | throw (IO.userError "expected one MPS")
   let m ← IO.ofExcept (parseFile (← IO.FS.readFile path))
 """ + f"""  unless linked m {d['n']} {d['base']} selected references ({d['offset']}) do
@@ -237,7 +245,8 @@ def modules(terms,d,batch,raw=None):
     yield "root",["projectedLower",*names],root(sums,d)+link
 
 
-def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
+def audit(raw,out,jobs,waves,link):
+    """Compile cold. Each wave may import only declared, audited predecessors."""
     from concurrent.futures import ThreadPoolExecutor
     from functools import partial
     from tempfile import TemporaryDirectory
@@ -247,9 +256,9 @@ def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
         raise ValueError("use one to four concurrent compilers")
     if kernel.transport.get() is not None:
         raise RuntimeError("local Lean session required")
-    start = perf_counter()
-    terms,d = project(raw,point,cert)
-    parts = list(modules(terms,d,batch,raw if from_bytes else None))
+    names = [n for wave in waves for (_,ns,_,_) in wave for n in ns]
+    if not kernel.valid_declarations(names) or not waves[-1] or len(waves[-1])!=1:
+        raise ValueError("invalid module plan")
     out.mkdir(parents=True,exist_ok=False)
     version = kernel.build(kernel.ROOT)
     build = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
@@ -259,8 +268,10 @@ def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
     driver = None
     with TemporaryDirectory() as work:
         session = Session(Path(work),{})
-        def check(item,parents):
-            stage,decls,body = item
+        checked = {}
+        def check(item):
+            stage,decls,body,deps = item
+            parents = [checked[name] for name in deps]
             header = "".join(f"import Part{p['key']}\n" for p in parents)
             code = header+(OPTIONS if parents else "")+body+"\n"
             code += "".join(f"run_cmd ORProof.audit `{n}\n" for n in decls)
@@ -274,13 +285,13 @@ def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
                 raise ValueError(f"proof failed at {label}: {status}")
             return dict(stage=stage,key=key,declarations=decls,axioms=axioms,
                         seconds=perf_counter()-t,seal=session._seal(key,axioms))
-        base = check(parts[0],[])
-        graph.append(base)
         with ThreadPoolExecutor(jobs) as pool:
-            graph.extend(pool.map(partial(check,parents=[base]),parts[1:-1]))
-        graph.append(check(parts[-1],graph))
-        if not from_bytes:
-            source = "import Part"+graph[-1]["key"]+"\n"+OPTIONS+runtime(d)
+            for wave in waves:
+                nodes = list(pool.map(check,wave))
+                graph.extend(nodes)
+                checked.update((m["declarations"][-1],m) for m in nodes)
+        if link is not None:
+            source = "import Part"+graph[-1]["key"]+"\n"+OPTIONS+link
             path = Path(work)/"Link.lean"
             path.write_bytes(source.encode())
             (out/path.name).write_bytes(source.encode())
@@ -305,8 +316,19 @@ def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
         for node in graph:
             if session._seal(node["key"],node["axioms"])!=node["seal"]:
                 raise ValueError("compiled module changed")
-    if [n for node in graph for n in node["declarations"]]!=[n for _,ns,_ in parts for n in ns]:
+    if [n for node in graph for n in node["declarations"]]!=names:
         raise ValueError("incomplete audit")
+    return graph,version,driver
+
+
+def replay(raw,point,cert,out,batch=96,jobs=1,*,from_bytes=False):
+    from time import perf_counter
+    start = perf_counter()
+    terms,d = project(raw,point,cert)
+    parts = list(modules(terms,d,batch,raw if from_bytes else None))
+    deps = [ns[-1] for _,ns,_ in parts[:-1]]
+    waves = [[(*parts[0],[])],[(*item,deps[:1]) for item in parts[1:-1]],[(*parts[-1],deps)]]
+    graph,version,driver = audit(raw,out,jobs,waves,None if from_bytes else runtime(d))
     doc = dict(status="kernel_lower" if from_bytes else "projected_lower",
                original_model_kernel_proof="lower_only" if from_bytes else "open",
                linkage="kernel" if from_bytes else "runtime",driver=driver,

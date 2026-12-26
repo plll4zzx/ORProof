@@ -1419,6 +1419,11 @@
       "digest": "c1d1d96d27154c7e16f3430ca3103e421269179aefb721b7f93f0822adf76621",
       "kind": "baseline",
       "pin": "32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce"
+    },
+    "tests/p7/p7-signed-frame.lock.json": {
+      "digest": "63ac6c4b79e9de6bd43454c8a7245d0cb4f32456b46ebc29e23fabc19b633bc7",
+      "kind": "baseline",
+      "pin": "f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492"
     }
   }
 }

@@ -85,6 +85,15 @@ INLINE_BYTES = 128 * 1024
 RECORD_BATCH = 400
 
 
+def byte_chunk(i,chunk):
+    text = json.dumps(chunk.decode("ascii"))
+    return f"""def chunk{i} : List Nat := {list(chunk)}
+noncomputable def input{i} := byteTermOf {text}
+noncomputable def token{i} := readTokens {text}
+theorem boundBytes{i} : input{i} = chunk{i} := by decide +kernel
+theorem scan{i} : lex chunk{i} = .ok token{i} := checkedEq _ _ (by decide +kernel)"""
+
+
 def mapping(raw,columns,size):
     """Yield ordered checkpoint modules and their complete audit declarations."""
     text = json.dumps(raw.decode("ascii"))
@@ -334,12 +343,7 @@ theorem checked{index} : Piece candidate {k} r{index} p{index} {prior} {after} (
   {finish} (by decide +kernel) ({z}) (by decide +kernel) (by decide +kernel)""")
     if not normalized:
         for i,chunk in enumerate(records(raw,size)):
-            text = json.dumps(chunk.decode("ascii"))
-            source.append(f"""def chunk{i} : List Nat := {list(chunk)}
-noncomputable def input{i} := byteTermOf {text}
-noncomputable def token{i} := readTokens {text}
-theorem boundBytes{i} : input{i} = chunk{i} := by decide +kernel
-theorem scan{i} : lex chunk{i} = .ok token{i} := checkedEq _ _ (by decide +kernel)""")
+            source.append(byte_chunk(i,chunk))
         for item in mapping(raw,columns,size):
             stage(*item)
         stage("root",["fromBytes"],f"""theorem fromBytes : ∃ t, decode rawInput = .ok t ∧ Feasible t candidate ∧

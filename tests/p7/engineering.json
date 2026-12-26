@@ -1442,5 +1442,27 @@
         "e0afa61eeb1e73ac3073b795b8864ba1fc7fc5816ed68da6786ced162d44fb5f"
       ]
     }
+  },
+  "signed-frame": {
+    "before": "f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492",
+    "after": "e575fc9a5857be56dab0d1d855ae20b9a80c851d2940f26db35134bfa6292722",
+    "delta": {
+      "archive/registry.json": [
+        "de9555926a6e670b95f3512b333fcbf2a0ce6fdc0e51e5099ede03893a1257ac",
+        "ffb081afa03aaf824fe171ad876aad886bbd445a6177ebf50c0ce8b7cbc6c0c6"
+      ],
+      "orproof/blocks.py": [
+        "54c383324569408ef5a55fcbea56d258bbd97a984e081197c70af14dd8549d7a",
+        "b9c53464996e24b91aa7f7fbe0404b4454bbe9584b8275b862170eb5369e4a92"
+      ],
+      "orproof/frame.py": [
+        null,
+        "0a89431266c6dcf40ba490cea5051b5681a413ca69c5deda63ea2f17af91cba6"
+      ],
+      "orproof/packed.py": [
+        "e0afa61eeb1e73ac3073b795b8864ba1fc7fc5816ed68da6786ced162d44fb5f",
+        "d2ebe784ea5059c7748f6ac180597c224a8491542c9edeaba63c6e2ac38bdc6d"
+      ]
+    }
   }
 }
