@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597
+base=63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#206-测试数据库连接释放)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#207-公开材料与连续下界)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#206-测试数据库连接释放)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#207-公开材料与连续下界)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#206-测试数据库连接释放)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#207-公开材料与连续下界)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#206-测试数据库连接释放)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#207-公开材料与连续下界)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#206-测试数据库连接释放)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#207-公开材料与连续下界)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#206-测试数据库连接释放)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#207-公开材料与连续下界)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#206-测试数据库连接释放)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#207-公开材料与连续下界)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -588,7 +588,7 @@ Table 17-27-1. 组织者与外部进程分别使用的材料
 | `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
 | `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
 
-以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 206](../legacy/README.md#206-测试数据库连接释放)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 207](../legacy/README.md#207-公开材料与连续下界)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
 
 ```bash
 set -e
@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#135-m416-测试数据库连接释放)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#136-m416-同答案错误推导与公开材料)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=ded00306fb1ed886207280cc5f8414b589935d794e8c7fabdf8880d334d425b1
+plan=639350f536a63734b120838d9f585cc4335f20e4256c1488b9590c7e6ef67504
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -691,7 +691,7 @@ done
 
 ### 17.30 定位开放目标并重验
 
-先按[清单 206](../legacy/README.md#206-测试数据库连接释放)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
+先按[清单 207](../legacy/README.md#207-公开材料与连续下界)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
 
 ```bash
 set -e
@@ -768,7 +768,7 @@ python -B -m unittest -v tests.test_p7_cut_feedback.Feedback.test_alternative_re
 
 ### 17.32 复核跨文件数学依赖
 
-先按[清单 206](../legacy/README.md#206-测试数据库连接释放)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
+先按[清单 207](../legacy/README.md#207-公开材料与连续下界)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
 
 ```bash
 out=$(mktemp -d .tools/math-change-XXXXXXXX)
@@ -795,7 +795,7 @@ python -B -m unittest -v tests.test_p7_math_modules
 
 ### 17.33 复核共享批次失败隔离
 
-先按[清单 206](../legacy/README.md#206-测试数据库连接释放)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
+先按[清单 207](../legacy/README.md#207-公开材料与连续下界)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
 
 ```bash
 out=$(mktemp -d .tools/isolate-XXXXXXXX)
@@ -835,7 +835,7 @@ python -B -m unittest -v tests.test_p7_isolation
 
 ### 17.34 复核连续修订会话
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
 
 ```bash
 out=$(mktemp -d .tools/chain-XXXXXXXX)
@@ -893,7 +893,7 @@ cat "$out/runs/cost.json"
 
 ### 17.35 复核自定义定理和程序契约
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
 
 ```bash
 mkdir -p .tools
@@ -915,7 +915,7 @@ python -B -m orproof prove "${args[@]}" --previous "$out/full" --output "$out/re
 
 ### 17.36 复核对象状态与执行对应
 
-先按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
+先按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
 
 ```bash
 mkdir -p .tools
@@ -937,7 +937,7 @@ python -B -m orproof run "${args[@]}" --output "$out/instance"
 
 ### 17.37 外部对象与结构化输出
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
 
 ```bash
 mkdir -p .tools
@@ -952,7 +952,7 @@ python -B -m unittest tests.test_p7_external_objects
 
 ### 17.38 对象条件分支与列表循环
 
-使用[清单 206](../legacy/README.md#206-测试数据库连接释放)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
+使用[清单 207](../legacy/README.md#207-公开材料与连续下界)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
 
 ```bash
 src=examples/p7/construction
@@ -965,7 +965,7 @@ python -B -m unittest tests.test_p7_dispatch
 
 ### 17.39 核对动态拆单与状态更新
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
 
 ```bash
 mkdir -p .tools
@@ -995,7 +995,7 @@ python -B -m unittest tests.test_p7_selection
 
 ### 17.41 递归遍历与显式栈
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备环境。在仓库根目录执行以下命令。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备环境。在仓库根目录执行以下命令。
 
 ```bash
 src=examples/p7/construction
@@ -1040,7 +1040,7 @@ python -B -m unittest tests.test_p7_update_plan
 
 ### 17.45 核对固定费用与下界
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
 
 ```bash
 src=examples/p7/construction
@@ -1056,7 +1056,7 @@ python -B -m unittest tests.test_p7_universal_domain
 
 ### 17.46 核对整数取整和路径证书
 
-使用[清单 206](../legacy/README.md#206-测试数据库连接释放)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
+使用[清单 207](../legacy/README.md#207-公开材料与连续下界)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
 
 ```bash
 src=examples/p7/construction
@@ -1071,7 +1071,7 @@ python -B -m unittest tests.test_p7_universal_domain tests.test_p7_conjunction
 
 ### 17.47 复核剪枝与动态规划
 
-按[清单 206](../legacy/README.md#206-测试数据库连接释放)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
+按[清单 207](../legacy/README.md#207-公开材料与连续下界)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
 
 ```bash
 src=examples/p7/construction
@@ -1086,7 +1086,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.48 设施选址与在线库存
 
-在仓库根目录执行。先按[清单 206](../legacy/README.md#206-测试数据库连接释放)固定受保护源码。
+在仓库根目录执行。先按[清单 207](../legacy/README.md#207-公开材料与连续下界)固定受保护源码。
 
 ```bash
 src=examples/p7/construction
@@ -1101,7 +1101,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.49 登记候选与核对分组回执
 
-[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 206](../legacy/README.md#206-测试数据库连接释放)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
+[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 207](../legacy/README.md#207-公开材料与连续下界)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
 
 ```json
 {
@@ -1146,3 +1146,31 @@ python -B -m orproof cohort --assess "$work/issued/roster.json" --expect "$roste
 沿用第 17.43 节的标量程序和容量数据。将对象入口换成 [PackSteps.orp](../../examples/p7/construction/PackSteps.orp)，核对 `changes` 与标量 `before.json` 中每次辅助过程返回值、每次 `update` 的赋值。容量为 4 时依次写入 1、2，容量为 0 时序列为空。
 
 [测试](../../tests/test_p7_scalar_call.py)还把记录值改成更新前的数量，核对 `orderStep` 失败。输入容量为负数时，两边均报告 `input`、`E_RANGE` 和 `/data/capacity`。标量燃料为 5 时在首次写入前耗尽，对象执行没有相同的燃料计数规则。不可把这组结果扩大到所有错误和原生执行器。
+
+### 17.53 同答案反例与八题材料登记
+
+[固定费用例](../../examples/p7/construction/SameAnswer.orp)令零运输在两种编码下都取得最小值。零运输仍启运的候选在放宽模型中可行，费用为 5，恢复后费用为 0。将 `allValues` 的前提从 `encoded` 改为 `weakened`，检查同一最优值下的错误推导、错误回执和修复。参见[修订测试](../../tests/test_p7_universal_domain.py)。
+
+[八题登记表](../../examples/p7/miplib/llm4mip.json)按[公开研究计划](../implementation-plan.md#1139-八个公开实例的分组复核)固定表 4 的八个结果包及首批两份模型。按发布方的使用条件在本地准备文件，禁止将模型或解随项目发布。下列 Bash 命令只下载材料并列出归档内容，不解包或运行外部脚本。使用独立的新目录。
+
+```bash
+export ORPROOF_LLM4MIP=$(mktemp -d)
+python -B - <<'PY'
+import os, subprocess
+from pathlib import Path
+from benchmarks.miplib.llm4mip import registered
+root = Path(os.environ["ORPROOF_LLM4MIP"])
+for case in registered():
+    urls = [case["archive"]["url"]]
+    if "local_model" in case:
+        urls.append(case["model_url"])
+    for url in urls:
+        subprocess.run(["curl", "--fail", "--location", "--max-filesize", "5000000",
+                        "--output", root/url.split("/")[-1], url], check=True)
+PY
+python -B -m benchmarks.miplib.llm4mip "$ORPROOF_LLM4MIP" --save "$ORPROOF_LLM4MIP/report.json"
+python -B -m benchmarks.miplib.llm4mip "$ORPROOF_LLM4MIP" --expect "$ORPROOF_LLM4MIP/report.json"
+python -B -m unittest tests.test_p7_public_materials tests.test_p7_universal_domain
+```
+
+`matched` 核对压缩包摘要与文件数，`profiled` 核对模型摘要、名称、维数、变量类型和显式连续下界。未登记的六份模型单列。对照[读取器](../../benchmarks/miplib/sparse_rows.py)只在显式开启时接受连续列的单个 `LO`，保留原始十进制文本。摘要不符、缺失或结构检查失败时，保存全部八项状态并返回非零。数学翻译与独立认证均须另验。
