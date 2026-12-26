@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#221-稀疏解析与派生割) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#222-位掩码下界与原行对应) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -892,4 +892,16 @@ python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_stages
 python -B -m unittest -v tests.test_p7_blocks tests.test_p7_sparse_bytes
 python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 222. 位掩码下界与原行对应
+
+[前版清单](../../tests/p7/p7-packed-projection.lock.json)保存清单 221，摘要为 `32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce`。[差异表](../../tests/p7/engineering.json)的 `packed-projection` 记录了新增下界入口、分块入口和归档表。受保护文件共 1214 项。扩展区的解析器、位运算和原行对应定理须另按提交号、生成模块的摘要和[重放流程](../guides/agent.md#1763-核对位掩码下界与原行对应)核对。
+
+```bash
+export ORPROOF_BASELINE=f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_packed
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_bytes tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
 ```

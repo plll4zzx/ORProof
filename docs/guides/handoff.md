@@ -2,13 +2,13 @@
 
 > 写作日期：2026-12-26
 >
-> 范围：本地研究分支 `research/nurse-bound`，稀疏解析候选版 `2bb4377`。交付状态见[开发状态](../development-status.md#148-m417-千列原模型与派生割)。
+> 范围：本地研究分支 `research/nurse-bound`，位掩码下界实现 `188095e`，组合测试 `9e582ce`。交付状态见[开发状态](../development-status.md#149-m417-位掩码下界与原行对应)。
 
 ## 1. 接手结论
 
-**当前为 M4.17 分块证明研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。[分段证明](agent.md#1762-核对原文检查点与派生割)已从千列环模型的原始字节证到最优值 500。排班题 60 至 115 为运行时区间。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
+**当前为 M4.17 分块证明研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。[分段证明](agent.md#1762-核对原文检查点与派生割)已从千列环模型的原始字节证到最优值 500。[排班题下界](agent.md#1763-核对位掩码下界与原行对应)已覆盖全部 516 条割。给定所选行的整数下界 60 已过内核检查，原始文件对应与 115 分候选可行性仍依赖运行时。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
 
-**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#221-稀疏解析与派生割)。复核历史版本时使用独立目录和该版本的清单。
+**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#222-位掩码下界与原行对应)。复核历史版本时使用独立目录和该版本的清单。
 
 ```sh
 git fetch origin --tags
@@ -23,7 +23,7 @@ git clone --local --branch research/nurse-bound . ../ORProof-kernel
 cd ../ORProof-kernel
 git status -sb
 git log -1 --oneline
-git merge-base --is-ancestor 2bb4377 HEAD
+git merge-base --is-ancestor 9e582ce HEAD
 ```
 
 按[第 3.1 节](#31-核对版本和环境)安装环境。使用干净检出，避免本地阅读器在根目录生成额外文件。保留原始清单，漂移时先检查差异。
@@ -113,17 +113,17 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#221-稀疏解析与派生割)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#222-位掩码下界与原行对应)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor 2bb4377 HEAD
+git merge-base --is-ancestor 9e582ce HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce
+export ORPROOF_BASELINE=f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -143,7 +143,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **前版交接时复验。** 在与代码提交一致的干净副本中，同版 85 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、执行对应和拒绝路径见[开发状态](../development-status.md#118-m416-对象状态与结构归纳)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1213` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1214` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
@@ -161,7 +161,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.1 通用研究能力优先
 
-先按[分段重放](agent.md#1762-核对原文检查点与派生割)复验千列环模型。下一步按峰值余项和非零项数拆分大节点，分段核对大文件的分节、右端项与变量界。保留真实排班题的单割局部证明与完整模型证明的区别。复验[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)，保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
+先按[位掩码重放](agent.md#1763-核对位掩码下界与原行对应)分别复验原文字节证明与运行时核对。小型仓储模型已验证分段解析与 `linked` 使用同一个模型。下一步在大文件上分批证明来源行、变量界与目标系数的对应，再对同一个模型核验候选。当前检查点仍会重复构造完整前缀，应优先验证大文件上的内存和耗时。复验[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)，保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
 
 先复验[递归遍历与显式栈](agent.md#1741-递归遍历与显式栈)，再按[三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)推进 A5 的执行对应。[标量与对象对照](agent.md#1743-同一容量问题的两条执行路径)已比较整数决策，[逐条更新](agent.md#1744-定位被覆盖的写入)已覆盖对象状态，跨程序的动作和失败路径仍需核对。保留 A1 至 A3 的旧回执、错误更新、错误条件和证书拒绝对照。
 
@@ -181,6 +181,6 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#148-m417-千列原模型与派生割)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#149-m417-位掩码下界与原行对应)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。
