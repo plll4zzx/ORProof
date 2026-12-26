@@ -1329,6 +1329,11 @@
       "digest": "476a2a1f9d02d43dab6b4d383edd5c8eb4cf48cc7bc890ab1dd69d9d503c2296",
       "kind": "baseline",
       "pin": "4e1c56a98ab63134d5b329e294de9a7a9c818b6df71e433f1a02c460b46f3544"
+    },
+    "tests/p7/p7-action-trace.lock.json": {
+      "digest": "62152c95adf394446f0d35dc888f111c1c7cbb8041083a84df36a40ce4c7c847",
+      "kind": "baseline",
+      "pin": "0adc0d31195b4b4a5e62af4133f1f73fabe22657bd0a92457234467a98e42084"
     }
   }
 }

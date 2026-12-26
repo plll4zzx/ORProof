@@ -44,7 +44,9 @@ def literal(schema, value, path):
     name, children = schema
     if name == "Bool" and type(value) is bool:
         return "true" if value else "false"
-    if name in ("Int","Nat") and type(value) is int and (name=="Int" or value>=0):
+    if name in ("Int","Nat") and type(value) is int:
+        if name=="Nat" and value<0:
+            raise Diagnostic("E_RANGE",path,name,value)
         return f"({value})"
     if name == "List" and type(value) is list:
         return "["+", ".join(literal(children[0],x,f"{path}/{i}") for i,x in enumerate(value))+"]"

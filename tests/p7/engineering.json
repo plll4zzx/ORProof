@@ -874,5 +874,23 @@
         "0f600d706194d6ce1839d57dc5ed4c7796eac01a0858afa5f90058646d0f26ab"
       ]
     }
+  },
+  "action-trace": {
+    "before": "0adc0d31195b4b4a5e62af4133f1f73fabe22657bd0a92457234467a98e42084",
+    "after": "202b3db0c22338a26e955a371c00c8684b5f8151b9df12e5d8c7bca483d0d6b6",
+    "delta": {
+      "archive/registry.json": [
+        "0f13693be302965db034e5083f9b62a4dbe67de723de401b161c39a61377ac67",
+        "89816ba86ff7960f2e333234504c0d366b9d0df3a077c29c53a15e21e7a319ce"
+      ],
+      "orproof/diagnosis.py": [
+        "d73ede0933a251ff55b8b50464dd11cfa3ba7c0379f2452dea4518439e79a9f4",
+        "28a85bcd58c71ae5ae53f78b18b97f21886d10dde05a79d605531ca6e0c9b201"
+      ],
+      "orproof/objects.py": [
+        "e4570526c99cd76bc6acc5d504c6bde57b605c03295a03e0d27492d140bbe9b8",
+        "4a0c4dcf7addece4f76a29cd0f99453811b506d43e80be433cebc351a8658ee8"
+      ]
+    }
   }
 }

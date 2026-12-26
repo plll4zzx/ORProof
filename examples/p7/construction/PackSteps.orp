@@ -1,0 +1,44 @@
+math v1
+import math ObjectPack
+object Log(current:Load, writes:List[Nat])
+def recordStep(s:Log,c:Nat) : Log = Log(admit(current(s),c),chooseWhen(2 * (quantity(current(s)) + 1) <= c,concatList(writes(s),cons(quantity(increase(current(s))),nil())),writes(s)))
+def walk(n:Nat,c:Nat) : Log = foldNat(n,Log(Load(0),nil()),i,acc,recordStep(acc,c))
+theorem projection(n:Nat,c:Nat) = current(walk(n,c)) == fill(n,c) by
+  induct n
+    zero
+      rfl
+    succ j ih
+      change admit(current(walk(j,c)),c) == admit(fill(j,c),c)
+      rewrite ih
+def sequence(n:Nat) : List[Nat] = foldNat(n,nil(),i,acc,concatList(acc,cons(i + 1,nil())))
+theorem orderStep(s:Log,c:Nat) when writes(s) == sequence(quantity(current(s))) = writes(recordStep(s,c)) == sequence(quantity(current(recordStep(s,c)))) by
+  unfold recordStep
+  unfold admit
+  split
+  branch
+    change concatList(writes(s),cons(quantity(current(s)) + 1,nil())) == concatList(sequence(quantity(current(s))),cons(quantity(current(s)) + 1,nil()))
+    rewrite premise
+  branch
+    exact premise
+theorem order(n:Nat,c:Nat) = writes(walk(n,c)) == sequence(quantity(current(walk(n,c)))) by
+  induct n
+    zero
+      rfl
+    succ j ih
+      change writes(recordStep(walk(j,c),c)) == sequence(quantity(current(recordStep(walk(j,c),c))))
+      exact orderStep(walk(j,c),c) given ih
+theorem actions(n:Nat,c:Nat) = writes(walk(n,c)) == sequence(amount(n,c)) by
+  rewrite order(n,c)
+  rewrite projection(n,c)
+  rfl
+theorem sequenceSize(n:Nat) = length(sequence(n)) == n by
+  induct n
+    zero
+      rfl
+    succ j ih
+      change length(concatList(sequence(j),cons(j + 1,nil()))) == j + 1
+      simplify ih
+theorem complete(n:Nat,c:Nat) = length(writes(walk(n,c))) == amount(n,c) by
+  rewrite actions(n,c)
+  exact sequenceSize(amount(n,c))
+emit changes() : List[Nat] = writes(walk(7,capacity()))

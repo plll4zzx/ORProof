@@ -204,6 +204,8 @@ def classify(issue,proof):
         return "tool_or_environment"
     if stage in ("replay","revision"):
         return "evidence"
+    if stage=="parse" and issue.get("diagnostic",{}).get("path","").startswith("/data/"):
+        return "input"
     if code=="E_INVARIANT":
         return "missing_annotation"
     if any(w.get("status")=="counterexample" for w in proof.get("witnesses",[])):

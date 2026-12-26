@@ -52,6 +52,7 @@ class ExternalObjects(TestCase):
             with self.subTest(path=path):
                 r = self.evaluate(str(i),self.text.replace(old,new))
                 self.assertEqual(r["issue"]["diagnostic"]["path"],"/data/"+path)
+                self.assertEqual(r["issue"]["classification"],"input")
                 self.assertFalse((self.root/str(i)/"Replay.lean").exists())
 
     def test_forged_nested_result(self):
