@@ -37,7 +37,7 @@ python -B -m frontends.demo --json
 ```sh
 lean --version
 lake --version
-python -B -m frontends.demo --prove 63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a
+python -B -m frontends.demo --prove 182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d75b0144ef
 ```
 
 每个程序分别调用同一个[证明入口](../../library/p7/ScalarWhile.lean)，比较共享模块与独立进程从头核验的报告。首次运行包含构建耗时。计算过程中终端依次显示正在核验的程序名。附加 `--json` 可查看任务身份、报告摘要、失败声明与核验状态。

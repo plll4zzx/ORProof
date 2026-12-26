@@ -731,3 +731,13 @@ export ORPROOF_BASELINE=63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a091
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_public_materials tests.test_p7_universal_domain tests.test_p7_layout tests.test_p7_relocation
 ```
+
+## 208. 公开研究候选版
+
+保留[前版清单](../../tests/p7/p7-release-alpha.lock.json) `63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a`。[差异表](../../tests/p7/engineering.json)的 `release-alpha` 登记双语入口、贡献与安全说明、许可、引用、版本说明、论文目录、交接规则、工作流及归档登记。保护范围为 1197 项。按[主线交接](../guides/handoff.md)准备环境，在干净副本重验。
+
+```bash
+export ORPROOF_BASELINE=182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d75b0144ef
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_p7_experiment
+```
