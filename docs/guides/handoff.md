@@ -6,7 +6,7 @@
 
 ## 1. 接手结论
 
-**本地续接。** 本地清单 205 已增加 A1 至 A3 的对象执行与求解入口，以及 A4 的函数参数、限容选择、递归类型和显式栈证明。A5 已核对结构折叠与 Lean 递归原理的对应。阶段 B 已验证固定费用变换和自然数下界的传递。阶段 C 已有公开流程对照。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `Split.orp`，请使用该版本随附的清单和步骤。
+**本地续接。** 本地清单 206 已增加 A1 至 A3 的对象执行与求解入口，以及 A4 的函数参数、限容选择、递归类型和显式栈证明。A5 已核对结构折叠与 Lean 递归原理的对应。阶段 B 已验证固定费用变换和自然数下界的传递。阶段 C 已有公开流程对照。下列 GitHub 提交和 85 项结果属于清单 189。如检出版本缺少 `Split.orp`，请使用该版本随附的清单和步骤。
 
 **当前推进 M4.16，正式验收仍开放。** 先让研究者在同一份程序中定义数学对象、构造证明并引用自己的定理。[本轮](../development-status.md#118-m416-对象状态与结构归纳)已让参数化对象承载可执行状态，并用列表结构归纳证明组合结果。成本优化后置。
 
@@ -114,7 +114,7 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#205-写入序列与输入越界)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#206-测试数据库连接释放)。
 
 ```bash
 git status -sb
@@ -124,7 +124,7 @@ git merge-base --is-ancestor 2167a42a3684b0f8d5e59ee4c3535e0ac9a88598 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=202b3db0c22338a26e955a371c00c8684b5f8151b9df12e5d8c7bca483d0d6b6
+export ORPROOF_BASELINE=8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -180,6 +180,6 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#134-m416-写入序列与输入越界)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#135-m416-测试数据库连接释放)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。
