@@ -1404,6 +1404,11 @@
       "digest": "46fa24a171d7db939324f22335922a52e0034a49e6cf802f360af411778913b2",
       "kind": "baseline",
       "pin": "777310f4368b15014e196a825c595a25c5b52852f8efeea65c78368fd34a1fc7"
+    },
+    "tests/p7/p7-block-proof.lock.json": {
+      "digest": "8fc405fd525f9495e1b6e274482d127b7d6ace2f0202b65d7085b43d98d93cb5",
+      "kind": "baseline",
+      "pin": "8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67"
     }
   }
 }

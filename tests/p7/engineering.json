@@ -1388,5 +1388,27 @@
         "fd46e0d2de61802c758522fe9a6978bc56fae4b817acc3c2ca67c8f9eab3994b"
       ]
     }
+  },
+  "block-proof": {
+    "before": "8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67",
+    "after": "141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9",
+    "delta": {
+      "archive/registry.json": [
+        "5275227b512b7a14e86955878364861ba6956a46e3cf7185d7416c6b88653dcc",
+        "94742f93d4a6cf4086b39d993ca26dc4972dfb57d1f5ba355837c72360122794"
+      ],
+      "orproof/blocks.py": [
+        null,
+        "a6adf5d2be12a03021d011916480513f0497efa5282067f2692be2eecf8fcb56"
+      ],
+      "orproof/branch_bytes.py": [
+        null,
+        "6447d3eccf4357037bc71201d69096ee24b9e32bc951033cf28ac095ff054de3"
+      ],
+      "orproof/branch_search.py": [
+        null,
+        "64468fa4b895c8565574eedd1256fc9b8d045e0f34e383d2c9dbff1d3602a1b7"
+      ]
+    }
   }
 }
