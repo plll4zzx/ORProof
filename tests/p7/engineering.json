@@ -938,5 +938,23 @@
         "663511820002913e34f6ea1dcc689713226dd8099f57a1aa262dacd9736d5e24"
       ]
     }
+  },
+  "public-materials": {
+    "before": "8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597",
+    "after": "63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a",
+    "delta": {
+      "archive/registry.json": [
+        "535ff3dde37b1698352f5e06f978a9ed0f237cdfc4c714ea1aad606a8b9f159c",
+        "911e6588f1b00ed1924afb880e6e3d64c61be5e2fcd4744fe1e81f974eb5f109"
+      ],
+      "benchmarks/miplib/llm4mip.py": [
+        null,
+        "834993eb4627162c5d6c47515137ef26e9ef8c74b86cdce80604b847cc274ae6"
+      ],
+      "benchmarks/miplib/sparse_rows.py": [
+        "c91e7f19eab90a443e49d0f7102fc93468b00c4c2b284b084ab90e8f3f18b356",
+        "f5bcff00dc31fefc66c7724477fc26ea9fec768e360b6cdce268338a752952a9"
+      ]
+    }
   }
 }

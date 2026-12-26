@@ -9,14 +9,15 @@
     "archive/bounded_expansion.py": "deeb19856bde687b0c01881994e706931b06d2df80375387eeb81606c25a30ee",
     "archive/catalog.py": "b254470ccdb6efa3e3d446a433c1a85be1d0adb6fed45238a4a45197b3aa788d",
     "archive/history.py": "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8",
-    "archive/registry.json": "535ff3dde37b1698352f5e06f978a9ed0f237cdfc4c714ea1aad606a8b9f159c",
+    "archive/registry.json": "911e6588f1b00ed1924afb880e6e3d64c61be5e2fcd4744fe1e81f974eb5f109",
     "archive/relocation.py": "5ac775719eeda0a5cfac6dbd1a5a46319913faee671d324c4232d36b8a0e0ffc",
     "benchmarks/__init__.py": "42a00e872b76c653f6ff7a4f6337afc558262564b0ac081e83689ac3a6173101",
     "benchmarks/miplib/__init__.py": "899b843f1a6c78ea84ef4c5a664ae2b75ccb533a845c82a490906d72577adbff",
     "benchmarks/miplib/batch.py": "67d9a4293ede9dc918a70c210640b22719beb46143a3869e9d1361820e4fdf7f",
     "benchmarks/miplib/binary.py": "7c931b3f6d85ee0f3b6a6d3e163884342624b84172e6b634c2e1c2271f8ba4dd",
     "benchmarks/miplib/index.py": "b0bf401fb156bc7bd4b27c9082c015ae086038a7a204e78d19ce8505e3de10c5",
-    "benchmarks/miplib/sparse_rows.py": "c91e7f19eab90a443e49d0f7102fc93468b00c4c2b284b084ab90e8f3f18b356",
+    "benchmarks/miplib/llm4mip.py": "834993eb4627162c5d6c47515137ef26e9ef8c74b86cdce80604b847cc274ae6",
+    "benchmarks/miplib/sparse_rows.py": "f5bcff00dc31fefc66c7724477fc26ea9fec768e360b6cdce268338a752952a9",
     "checks/Nonattainment.lean": "e8ddb48770f1cfe2b444b569c37d4dd633e91bb3a1465a08ed2e6f98573a0c33",
     "checks/__init__.py": "68ef60c3302987f969e0cac17945b3b027f15a7c3eb582d38bbe8f4257fadf74",
     "checks/__main__.py": "5ad18118060908fb6444cf3de62c227e07d6948a6549f4c5ae3fd3393bb1d509",
@@ -1165,6 +1166,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597",
+  "id": "63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a",
   "schema": "orproof.freeze.v1"
 }

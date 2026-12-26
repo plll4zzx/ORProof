@@ -1,0 +1,172 @@
+{
+  "schema": "orproof.public.llm4mip.v1",
+  "scope": "public_development_only",
+  "report": "https://llm4mip.github.io/technical-report.pdf?v=95ad3cb1",
+  "table": 4,
+  "catalogue": "https://llm4mip.github.io/instances/instances.json",
+  "catalogue_sha256": "d87a38f45ee459aea6e4e84092686c458382ac20cbfa894faa26e61507cf31f4",
+  "cases": [
+    {
+      "name": "dfn-bwin-DBE",
+      "dimensions": {
+        "rows": 235,
+        "columns": 3285,
+        "nonzeros": 9855,
+        "binary": 2475,
+        "integer": 0,
+        "continuous": 810,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/dfn-bwin-DBE/dfn-bwin-DBE-findings.tar.gz",
+        "sha256": "042f2baf651db065652b231595b99f619bbd6608fec94cc2b925698e4b526be9",
+        "bytes": 16947,
+        "files": 8
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/dfn-bwin-DBE.mps.gz",
+      "local_model": {
+        "gzip_sha256": "df12d48c2244ecc743d1086f24e653fb11343cd2e253b05cbaf55d257d4af859",
+        "mps_sha256": "81bc8810e18a65f79e61fc4536bd7200344fa1b851ba3ffa28c46fe5f0ec219f",
+        "bytes": 1986534
+      }
+    },
+    {
+      "name": "neos-2629914-sudost",
+      "dimensions": {
+        "rows": 51872,
+        "columns": 496,
+        "nonzeros": 209792,
+        "binary": 256,
+        "integer": 0,
+        "continuous": 240,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/neos-2629914-sudost/neos-2629914-sudost-findings.tar.gz",
+        "sha256": "3a7b771669857e371a98a6fb88d605e28a87283a4f9f108338b08462c494c73b",
+        "bytes": 11065,
+        "files": 7
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/neos-2629914-sudost.mps.gz",
+      "local_model": {
+        "gzip_sha256": "dfa15dbd35e3a85363d02a7a6eed031360faf1a2ff92957927b29adc9c7e47af",
+        "mps_sha256": "9ecc76582a0fd3e28bd5c0064ec91edc9daa00ae13b3a92130cfeaa1575cf8d9",
+        "bytes": 7698525
+      }
+    },
+    {
+      "name": "neos-3009394-lami",
+      "dimensions": {
+        "rows": 2028,
+        "columns": 2757,
+        "nonzeros": 6760,
+        "binary": 2704,
+        "integer": 52,
+        "continuous": 1,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/neos-3009394-lami/neos-3009394-lami-findings.tar.gz",
+        "sha256": "bbf68f3fe561e1c839662bbc7c7bc9de496e0d40708f262ec84c581e3ba7e0a2",
+        "bytes": 11788,
+        "files": 8
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/neos-3009394-lami.mps.gz"
+    },
+    {
+      "name": "neos-4355351-swalm",
+      "dimensions": {
+        "rows": 21609,
+        "columns": 21065,
+        "nonzeros": 371467,
+        "binary": 10530,
+        "integer": 0,
+        "continuous": 10535,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/neos-4355351-swalm/neos-4355351-swalm-findings.tar.gz",
+        "sha256": "75312a0a5129fde025d560fa3c04d96ce87063ea8c8114678876a72d9230c173",
+        "bytes": 13874,
+        "files": 9
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/neos-4355351-swalm.mps.gz"
+    },
+    {
+      "name": "neos-4647032-veleka",
+      "dimensions": {
+        "rows": 8382,
+        "columns": 18200,
+        "nonzeros": 3970190,
+        "binary": 12600,
+        "integer": 0,
+        "continuous": 5600,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/neos-4647032-veleka/neos-4647032-veleka-findings.tar.gz",
+        "sha256": "04966622dc136fc6469ee67f56660c8da20cf02523f10d0bed2c5c6bcf2f4450",
+        "bytes": 1966,
+        "files": 5
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/neos-4647032-veleka.mps.gz"
+    },
+    {
+      "name": "cvrpp-n16k8vrpi",
+      "dimensions": {
+        "rows": 31615,
+        "columns": 18294,
+        "nonzeros": 60544,
+        "binary": 2832,
+        "integer": 531,
+        "continuous": 14931,
+        "indicators": 13322
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/cvrpp-n16k8vrpi/cvrpp-n16k8vrpi-findings.tar.gz",
+        "sha256": "b0a380792bf10f5fb9b884a6be139171fc5f2d2c0a4eeaf21f78ebb9b0237fc2",
+        "bytes": 5191,
+        "files": 6
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/cvrpp-n16k8vrpi.mps.gz"
+    },
+    {
+      "name": "pizza27i",
+      "dimensions": {
+        "rows": 359835,
+        "columns": 311316,
+        "nonzeros": 642512,
+        "binary": 115831,
+        "integer": 195485,
+        "continuous": 0,
+        "indicators": 97742
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/pizza27i/pizza27i-findings.tar.gz",
+        "sha256": "894cd61652bd15e5f34075c6954232d2f450b0dd793c9fd08304ea2b4ed5e038",
+        "bytes": 11804,
+        "files": 7
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/pizza27i.mps.gz"
+    },
+    {
+      "name": "neos-3208254-reiu",
+      "dimensions": {
+        "rows": 9464908,
+        "columns": 3154336,
+        "nonzeros": 25080200,
+        "binary": 3743,
+        "integer": 0,
+        "continuous": 3150593,
+        "indicators": 0
+      },
+      "archive": {
+        "url": "https://llm4mip.github.io/instances/details/neos-3208254-reiu/neos-3208254-reiu-findings.tar.gz",
+        "sha256": "90c484efa0a1bfebd4c8b8bed5b6efcc9e415eb5dc7d7ebdc6cd6a45f8ded316",
+        "bytes": 5550,
+        "files": 6
+      },
+      "model_url": "https://miplib.zib.de/WebData/instances/neos-3208254-reiu.mps.gz"
+    }
+  ]
+}

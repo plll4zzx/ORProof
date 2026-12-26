@@ -1,0 +1,35 @@
+math v1
+import math WeakCharge
+def idle() : Shipment = lift(0)
+theorem originalMinimum(t:Tariff) = feasible(t,0) and optimalOriginal(t,0) by
+  constructor
+  branch
+    change 0 <= upper(t)
+    omega
+  branch
+    intro x
+    intro legal
+    change price(t) * 0 + chooseWhen(0 < 0,fee(t),0) <= cost(t,x)
+    simp
+theorem sharedMinimum(t:Tariff) = encoded(t,idle()) and (weakened(t,idle()) and forEvery(Shipment,s,charge(t,idle()) <= charge(t,s))) by
+  constructor
+  branch
+    change 0 <= 1 and 0 <= 0 and 0 <= upper(t) * 0
+    simp
+  branch
+    constructor
+    branch
+      change 0 <= 1 and 0 <= upper(t) * 0
+      simp
+    branch
+      intro s
+      change price(t) * 0 + fee(t) * 0 <= charge(t,s)
+      simp
+theorem sameOptimum(t:Tariff) = charge(t,idle()) == cost(t,0) by
+  exact forwardValue(t,0)
+theorem allValues(t:Tariff,s:Shipment) when encoded(t,s) = charge(t,s) == cost(t,project(s)) by
+  have pair = recover(t,s) given premise
+  separate pair as legal,equalValue
+  exact equalValue
+emit originalBest() : Nat = cost(example(),0)
+emit encodedBest() : Nat = charge(example(),idle())

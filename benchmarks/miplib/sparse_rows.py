@@ -18,7 +18,7 @@ def number(text):
     return Fraction(text)
 
 
-def read(raw):
+def read(raw, *, continuous_lower=False):
     """Small whitespace MPS profile for statistics and arithmetic cross-checks."""
     lines = raw.decode("ascii").splitlines()
     demand(not any(re.match(r"^\* *(OBJ)?SENSE\b", s, re.I) for s in lines), "objective sense")
@@ -69,7 +69,10 @@ def read(raw):
     for kind, key, name, val in until("ENDATA"):
         demand(group in (None, key) and name in columns and name not in bounds, "bound entry")
         group = key
-        demand((kind, val) in (("UP", "1"), ("LI", "0")), "unsupported bound")
+        if continuous_lower and kind=="LO" and not columns[name][1]:
+            number(val)  # Preserve the exact spelling in the profile, never shift an RHS.
+        else:
+            demand((kind, val) in (("UP", "1"), ("LI", "0")), "unsupported bound")
         bounds[name] = (kind, val)
     demand(next(records, None) is None, "after ENDATA")
     demand(all(name in bounds for name, (_, integral) in columns.items() if integral),

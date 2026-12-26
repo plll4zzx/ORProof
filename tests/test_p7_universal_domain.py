@@ -36,6 +36,27 @@ class UniversalDomain(TestCase):
         self.assertEqual(lost["issue"].get("lemma"),"recover",lost["issue"])
         self.assertEqual(lost["issue"]["step"],"omega")
 
+    def test_same_optimum_does_not_certify_all_values(self):
+        entry = self.src/"SameAnswer.orp"
+        src = entry.read_text()
+        good = self.check("strict","SameAnswer",src,"evaluate")
+        self.assertEqual(good.get("output"),dict(transformed=5,recovered=0,originalBest=0,encodedBest=0),
+                         good.get("issue"))
+        wrong = src.replace("when encoded(t,s)", "when weakened(t,s)")
+        bad = study(None,wrong,self.out/"invalid",entry=entry,action="evaluate",previous=self.out/"strict")
+        self.assertEqual(bad["status"],"open")
+        self.assertEqual(bad["issue"].get("lemma"),"allValues",bad["issue"])
+        self.assertNotIn("output",bad)
+        self.assertNotEqual(bad["revision"],good["revision"])
+        replay = study(None,wrong,self.out/"stale",entry=entry,action="evaluate",receipt=self.out/"strict")
+        self.assertEqual(replay["issue"]["stage"],"replay")
+        self.assertNotIn("output",replay)
+        fixed = study(None,src,self.out/"fixed",entry=entry,action="evaluate",previous=self.out/"invalid")
+        self.assertEqual(fixed["revision"],good["revision"])
+        self.assertEqual(fixed.get("output"),good["output"],fixed.get("issue"))
+        self.assertEqual(fixed["parent"],bad["revision"])
+        self.assertEqual(fixed["family"],"open")
+
     def test_zero_lower_bound(self):
         report = self.check("base","BoundRun")
         self.assertEqual(report["status"],"lemmas_checked",report.get("issue"))
