@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#204-更新目标的源码定位) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#205-写入序列与输入越界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -534,7 +534,7 @@ python -B -m unittest tests.test_p7_construction tests.test_p7_layout tests.test
 
 ## 189. 对象状态与结构归纳
 
-本节仅供旧版重放。当前环境请使用[清单 204](#204-更新目标的源码定位)。
+本节仅供旧版重放。当前环境请使用[清单 205](#205-写入序列与输入越界)。
 
 [前版清单](../../tests/p7/p7-construction.lock.json)标识为 `0cf74a973a59c8dd4d9d40546c71ed4685468b1670a90aa26f6cf96a2b62a417`。[差异表](../../tests/p7/engineering.json)的 `construction` 项记录对象状态翻译、证明步骤、执行命令、组合契约、反馈和回归清单变化。保护项共 1161 项。`core/`、`formal/`、`frontends/` 和 `library/` 未改动。
 
@@ -700,4 +700,14 @@ python -B -m unittest tests.test_p7_cohort tests.test_p7_layout tests.test_p7_re
 export ORPROOF_BASELINE=0adc0d31195b4b4a5e62af4133f1f73fabe22657bd0a92457234467a98e42084
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_object_state tests.test_p7_update_plan tests.test_p7_layout tests.test_p7_relocation
+```
+
+## 205. 写入序列与输入越界
+
+[前版清单](../../tests/p7/p7-action-trace.lock.json)标识为 `0adc0d31195b4b4a5e62af4133f1f73fabe22657bd0a92457234467a98e42084`。[差异表](../../tests/p7/engineering.json)的 `action-trace` 变更[分类](../../orproof/diagnosis.py)、[对象解码](../../orproof/objects.py)和归档登记。保护范围仍为 1164 项。参见[复核说明](../guides/agent.md#1752-核对每次写入和输入域)。
+
+```bash
+export ORPROOF_BASELINE=202b3db0c22338a26e955a371c00c8684b5f8151b9df12e5d8c7bca483d0d6b6
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_external_objects tests.test_p7_scalar_call tests.test_p7_layout tests.test_p7_relocation
 ```
