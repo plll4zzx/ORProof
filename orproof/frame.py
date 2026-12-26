@@ -157,11 +157,23 @@ def stream_library(waves):
     waves[0][0] = stage,extra+names,body,deps
 
 
-def stream_mapping(chunks):
-    """Each kernel transition consumes exactly the tokens of its byte fragment."""
-    literals = ",".join(json.dumps(c.decode("ascii")) for c in chunks)
+WINDOW = 8  # 32 physical lines per independently audited byte fragment
+COLUMN_BATCH = 128
+
+
+def stream_mapping(chunks,count,*,window=WINDOW,width=COLUMN_BATCH):
+    """Use the same binary grouping for raw bytes, tokens and parser segments."""
+    if min(len(chunks),count,window,width)<1:
+        raise ValueError("positive stream dimensions required")
+    groups = [range(i,min(i+window,len(chunks))) for i in range(0,len(chunks),window)]
+    literals = ",".join(json.dumps(b"\n".join(chunks[i] for i in g).decode("ascii"))
+                        for g in groups)
+
+    def group(g,prefix,op):
+        return blocks.tree([f"{prefix}{i}" for i in g],op)
+
     def joined(prefix,op):
-        return blocks.tree([f"{prefix}{i}" for i in range(len(chunks))],op)
+        return blocks.tree([group(g,prefix,op) for g in groups],op)
 
     yield "input",["byteEq","scan"],f"""open ORProof.SparseStream
 noncomputable def rawInput : List Nat := {joined('input','link')}
@@ -170,18 +182,51 @@ theorem byteEq : rawInput = {joined('chunk','link')} := {joined('boundBytes','li
 theorem scan : lex rawInput = .ok expected := by
   rw [byteEq]
   exact {joined('scan','tokenJoin _ _ _ _')}
-noncomputable def proposal := streamProposal {literals}
+noncomputable def proposal := streamProposal {width} {literals}
 noncomputable def decodedModel := proposal.model"""
     previous = "ORProof.SparseStream.initial"
-    for i in range(len(chunks)):
+    edges = []
+    for i,g in enumerate(groups):
         current = f"(proposal.atStep {i})"
-        yield "stream",[f"edge{i}"],f"""theorem edge{i} :
-    ORProof.SparseStream.Segment token{i} {previous} {current} :=
+        edges.append(f"edge{i}")
+        yield "stream",[edges[-1]],f"""theorem edge{i} :
+    ORProof.SparseStream.Segment {group(g,'token','List.append')} {previous} {current} :=
   ORProof.SparseStream.one (checkedEq _ _ (by decide +kernel))"""
         previous = current
-    yield "model",["mapping"],f"""theorem mapping : decode rawInput = .ok decodedModel :=
-  ORProof.SparseStream.decodeStream scan {joined('edge','ORProof.SparseStream.join')}
-    (checkedEq _ _ (by decide +kernel))"""
+    yield "layout",["layoutOK"],f"""theorem layoutOK :
+    ORProof.SparseStream.finish {previous} = .ok proposal.layout :=
+  checkedEq _ _ (by decide +kernel)"""
+    previous = "ORProof.SparseStream.emptyMatrix"
+    parts = []
+    for i,start in enumerate(range(0,count,width)):
+        current = f"(proposal.matrix {i})"
+        length = min(width,count-start)
+        parts.append(f"matrix{i}")
+        yield "matrix",[parts[-1]],f"""theorem matrix{i} :
+    ORProof.SparseStream.Columns proposal.layout {start} {length} {previous} {current} := by
+  unfold ORProof.SparseStream.Columns
+  decide +kernel"""
+        previous = current
+    yield "model",["mapping"],f"""theorem mapping : decode rawInput = .ok decodedModel := by
+  have built := {blocks.tree(parts,'ORProof.SparseStream.appendColumns')}
+  exact ORProof.SparseStream.decodeStream scan {blocks.tree(edges,'ORProof.SparseStream.join')}
+    (ORProof.SparseStream.closeColumns layoutOK built
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))"""
+
+
+def column_checks(i,n,base):
+    """Columns advance alongside the row cover, ending at exactly n."""
+    end = min(i+COLUMN_BATCH,n)
+    prev = f"domain{i}" if i else "rfl"
+    prices = f"prices{i}" if i else "rfl"
+    before = f"(pricesThrough decodedModel {i})" if i else "[]"
+    after = f"(pricesThrough decodedModel {end})" if end<n else "decodedModel.objective.tail"
+    return [f"domain{end}",f"prices{end}"],f"""theorem domain{end} :
+    domainPrefix decodedModel {base} {n} {end} :=
+  moreDomain _ _ _ {i} {end-i} {prev} (by decide +kernel)
+theorem prices{end} : ORProof.Packed.priceMatch chargesList {end} {after} :=
+  morePrices _ {i} {end-i} {after} {before} {prices} (by decide +kernel)
+"""
 
 
 def staged(waves,raw,d,columns,total,z,u,*,stream=False):
@@ -189,6 +234,10 @@ def staged(waves,raw,d,columns,total,z,u,*,stream=False):
     lib,ns,body,deps = waves[0][0]
     for filename in ("SparseBlocks.lean","SparseStages.lean","SparseFrameStages.lean"):
         body += "\n"+(packed.LIB/filename).read_text(encoding="utf8")
+    if stream:
+        body += (packed.LIB/"SparseWindows.lean").read_text(encoding="utf8")
+        ns = ["ORProof.SparseStream.appendColumns","ORProof.SparseStream.closeColumns",
+              "ORProof.Frame.moreDomain","ORProof.Frame.morePrices"]+ns
     waves[0][0] = lib,ns,body,deps
     inputs = []
     chunks = blocks.records(raw,32)
@@ -203,7 +252,7 @@ def staged(waves,raw,d,columns,total,z,u,*,stream=False):
         byte_deps.append(names[-1])
     predecessor = byte_deps
     steps = []
-    mapping = stream_mapping(chunks) if stream else blocks.mapping(raw,columns,32)
+    mapping = stream_mapping(chunks,len(columns)) if stream else blocks.mapping(raw,columns,32)
     for stage,names,src in mapping:
         steps.append((stage,names,src))
         if stage=="model":
@@ -213,7 +262,7 @@ def staged(waves,raw,d,columns,total,z,u,*,stream=False):
                   "\n".join(src for _,_,src in steps))]
     edges = []
     for stage,names,src in steps:
-        if stage=="stream":
+        if stage in ("stream","layout","matrix") and stream:
             edges.append((stage,names,blocks.OPTIONS+src,predecessor))
             continue
         if edges:
@@ -225,18 +274,24 @@ def staged(waves,raw,d,columns,total,z,u,*,stream=False):
     n,off = d["n"],d["offset"]
     predecessor.append("originalInterval")
     prev = "rfl"
-    for i in range(0,total,256):
-        end = min(i+256,total)
+    for i in range(0,total,COLUMN_BATCH*2):
+        end = min(i+COLUMN_BATCH*2,total)
         name = f"lines{end}"
         src = OPEN+f"""theorem {name} : prefixOK {n} fullTree decodedModel {end} :=
   moreLines _ _ _ {i} {end-i} {prev} (by decide +kernel)
 """
-        waves.append([("alignment",[name],src,predecessor)])
+        names = []
+        if stream and i//2<n:
+            names,proof = column_checks(i//2,n,d["base"])
+            src += proof
+        waves.append([("alignment",names+[name],src,predecessor)])
         prev,predecessor = name,[name]
+    domain = f"(closeDomain domain{n})" if stream else "(by decide +kernel)"
+    prices = f"prices{n}" if stream else "(by decide +kernel)"
     final = OPEN+f"""open ORProof.SparseBytes
 theorem completeLink : aligned decodedModel fullTree {n} {d['base']} chargesList ({off}) :=
   finishLink (closeLines {prev} (by decide +kernel) (by decide +kernel))
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) {domain} (by decide +kernel) {prices}
 theorem frameFromBytes : ∃ m, decode rawInput = .ok m ∧ m.names = {json.dumps(columns)} ∧
     Result m (answer chosen {n}) ({z}) ({u}) :=
   ⟨decodedModel,mapping,by decide +kernel,originalInterval _ completeLink⟩

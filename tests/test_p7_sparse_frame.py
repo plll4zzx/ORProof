@@ -34,14 +34,14 @@ class Frame(TestCase):
 
     def test_stream(self):
         # Split an active integer column across fragments, keep CRLF, omit final LF.
-        raw = (b"* comment\n"*23+MODEL.rstrip()).replace(b"\n",b"\r\n")
+        raw = (b"* comment\n"*247+MODEL.rstrip()).replace(b"\n",b"\r\n")
         with TemporaryDirectory() as t:
             doc = frame.replay(raw,POINT,cert(raw),Path(t)/"checked",mode="stream",jobs=2)
         self.assertEqual((doc["status"],doc["original_model_kernel_proof"],doc["driver"]),
                          ("kernel_optimal","optimal",None))
         self.assertEqual(doc["lower"],-1)
         decls = [n for m in doc["modules"] for n in m["declarations"]]
-        self.assertTrue({"scan1","edge0","edge1","mapping","frameFromBytes"}<=set(decls))
+        self.assertTrue({"scan8","edge0","edge1","matrix0","domain3","prices3","mapping","frameFromBytes"}<=set(decls))
 
     def test_stream_rejects_substitution(self):
         raw = b"* comment\n"*23+MODEL.rstrip()
@@ -53,7 +53,7 @@ class Frame(TestCase):
             src += (lib/(name+".lean")).read_text(encoding="utf8")
         src += blocks.OPTIONS
         src += "\n".join(blocks.byte_chunk(i,c) for i,c in enumerate(chunks))+"\n"
-        src += "\n".join(code for _,_,code in frame.stream_mapping(chunks))+"\n"
+        src += "\n".join(code for _,_,code in frame.stream_mapping(chunks,3,window=1,width=2))+"\n"
         src += "run_cmd ORProof.audit `mapping\n"
         names = ["mapping"]
         status,_,log = kernel.audited_module(kernel.ROOT,src,names)
@@ -66,11 +66,45 @@ class Frame(TestCase):
             ("UP u c 1","UP u c 2"),
             ("Segment token1 (proposal.atStep 0)","Segment token1 ORProof.SparseStream.initial"),
             ("Segment token1","Segment token0"),
+            ("Columns proposal.layout 2 1","Columns proposal.layout 1 1"),
+            ("(proposal.matrix 0) (proposal.matrix 1)","(proposal.matrix 0) (proposal.matrix 0)"),
         ]:
             with self.subTest(change=old):
                 self.assertEqual(proposal.count(old),1)
                 bad = before+sep+proposal.replace(old,new)
                 status,_,log = kernel.audited_module(kernel.ROOT,bad,names)
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("error: tactic 'decide'",log)
+
+    def test_column_windows(self):
+        # The missing price at index 2 is zero. Index 3 has a negative price.
+        lib = frame.packed.LIB
+        src = next(frame.packed.modules([],{},1))[2]
+        for name in ("SparseFrame","SparseWindows"):
+            src += (lib/(name+".lean")).read_text(encoding="utf8")
+        src += """
+open ORProof.Frame ORProof.Packed ORProof.SparseBytes
+def chargesList : List Term := [.fee 2 1 4]
+def decodedModel : Model := ⟨["a","b","c"],
+  [[(0,0),(1,-1)],[],[(0,0),(2,-1)],[],[(0,0),(3,-1)],[]],
+  [(0,0),(3,-2),(1,2)]⟩
+"""
+        with patch.object(frame,"COLUMN_BATCH",2):
+            for i in (0,2):
+                src += frame.column_checks(i,3,0)[1]
+        names = ["prices3","domain3"]
+        src += "".join(f"run_cmd ORProof.audit `{n}\n" for n in names)
+        status,_,log = kernel.audited_module(kernel.ROOT,src,names)
+        self.assertEqual(status,"accepted",log[-1000:])
+        for old,new in [
+            ("(3,-2),(1,2)","(3,-2),(2,1),(1,2)"),
+            ("(3,-2),(1,2)","(1,2)"),
+            ("(1,2)]","(1,2),(1,2)]"),
+            ("(0,0),(3,-1)","(0,-1),(3,-1)"),
+        ]:
+            with self.subTest(change=new):
+                self.assertEqual(src.count(old),1)
+                status,_,log = kernel.audited_module(kernel.ROOT,src.replace(old,new),names)
                 self.assertNotEqual(status,"accepted")
                 self.assertIn("error: tactic 'decide'",log)
 

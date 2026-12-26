@@ -1492,5 +1492,19 @@
         "e47882ef79e337f6fb34e2bf237f293f3bb69be2cb674d44f11e306358f1ea4d"
       ]
     }
+  },
+  "stream-windows": {
+    "before": "6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca",
+    "after": "49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792",
+    "delta": {
+      "archive/registry.json": [
+        "b0bbde5e5d75d7de4e8e5bb744449ea4d95a70a9b71002652f535a91a87bf158",
+        "e06f707b4021383bfc2395c969ac089a4e068d2224d2f84d5bdb312fd6dd3c4d"
+      ],
+      "orproof/frame.py": [
+        "e47882ef79e337f6fb34e2bf237f293f3bb69be2cb674d44f11e306358f1ea4d",
+        "1e54e182c951824e6d0bef0ca984fbf6e87d74f17629f757712fa88f05907206"
+      ]
+    }
   }
 }

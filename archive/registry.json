@@ -1434,6 +1434,11 @@
       "digest": "964e5b5aabf6967e97e116978b4391cc4f83a2994a9707b0d9de5f60e955812d",
       "kind": "baseline",
       "pin": "3939d263af5fb6ea1b9a39a9b321d7843e394535ca499fb102bd45ad7cef4299"
+    },
+    "tests/p7/p7-stream-windows.lock.json": {
+      "digest": "ec5a8ab694241cca1653b94947587513ef1d23c28ed931c9fba01f30e2c5ff1e",
+      "kind": "baseline",
+      "pin": "6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca"
     }
   }
 }

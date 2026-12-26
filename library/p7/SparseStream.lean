@@ -239,17 +239,53 @@ theorem decodeStream {bs : List Nat} {ts : List (List String)} {q : Cursor}
   rw [close (xs := ts) (steps [] start)]
   exact endState
 
-/- This proposal is untrusted. Each transition and the final compilation
-   must reduce against the byte-bound tokens before decodeStream applies. -/
+open ORProof.SparseBytes
+
+def emptyMatrix : Coefficients := ⟨.empty,[],1⟩
+
+/- Disjoint slices can be checked independently. The shared endpoint and
+   the starting index are part of the type of the composition theorem. -/
+def Columns (l : Layout) (i k : Nat) (a b : Coefficients) : Prop :=
+  (((entries l).drop i).take k).foldl insertColumn a = b
+
+theorem appendColumns {l : Layout} {i j k : Nat} {a b c : Coefficients}
+    (left : Columns l i j a b) (right : Columns l (i+j) k b c) :
+    Columns l i (j+k) a c := by
+  unfold Columns at *
+  rw [List.take_add,List.foldl_append,List.drop_drop,left,right]
+
+theorem closeColumns {q : Cursor} {l : Layout} {n : Nat} {c : Coefficients} {m : Model}
+    (layoutOK : finish q = .ok l) (built : Columns l 0 n emptyMatrix c)
+    (extent : l.columns.length = n ∧ l.variables.length = n)
+    (direction : l.direction = "minimize") (final : makeModel l c = m) :
+    (finish q >>= SparseBytes.compile) = .ok m := by
+  have len : (entries l).length = n := by simp [entries,extent.1,extent.2]
+  unfold Columns at built
+  rw [List.drop_zero, List.take_of_length_le (Nat.le_of_eq len)] at built
+  have h : coefficients l = c := built
+  rw [layoutOK]
+  change SparseBytes.compile l = .ok m
+  simp [SparseBytes.compile,direction,h,final]
+  rfl
+
+/- The elaborator proposes one state per window, independent of the
+   smaller byte fragments. The kernel checks every edge and both lengths. -/
 structure Proposal where
   states : List Cursor
-  model : SparseBytes.Model
+  layout : Layout
+  matrices : List Coefficients
+  model : Model
   deriving Lean.ToExpr
 
 def Proposal.atStep (p : Proposal) (i : Nat) : Cursor := p.states[i]?.getD initial
 
+def Proposal.matrix (p : Proposal) (i : Nat) : Coefficients :=
+  p.matrices[i]?.getD emptyMatrix
+
 open Lean in
-elab "streamProposal " chunks:str,+ : term => do
+elab "streamProposal " width:num chunks:str,+ : term => do
+  let size := width.getNat
+  if size == 0 then throwError "empty matrix window"
   let mut q := initial
   let mut states := []
   for chunk in chunks.getElems do
@@ -258,8 +294,15 @@ elab "streamProposal " chunks:str,+ : term => do
     | .ok state =>
       q := state
       states := state :: states
-  match finish q >>= SparseBytes.compile with
-  | .error msg => throwError "stream close: {msg}"
-  | .ok m => return toExpr (Proposal.mk states.reverse m)
+  let .ok l := finish q | throwError "invalid final cursor"
+  let mut c := emptyMatrix
+  let mut matrices := []
+  let mut rest := entries l
+  while !rest.isEmpty do
+    c := (rest.take size).foldl insertColumn c
+    matrices := c :: matrices
+    rest := rest.drop size
+  let p := Proposal.mk states.reverse l matrices.reverse (makeModel l c)
+  return Lean.ShareCommon.shareCommon (toExpr p)
 
 end ORProof.SparseStream
