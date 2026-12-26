@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#212-浅蓝渐变与文字对比度) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#214-浅色首页与流程动画) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -802,4 +802,28 @@ python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p
 export ORPROOF_BASELINE=e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight
+```
+
+## 213. 订单分配流程演示
+
+[前版清单](../../tests/p7/p7-order-animation.lock.json)为 `e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9`。[差异表](../../tests/p7/engineering.json)的 `order-animation` 登记双语首页、两份 GIF 和归档记录。保护范围为 1205 项。按[首次运行指南](../guides/quickstart.md)准备环境，在干净副本核验。
+
+```bash
+export ORPROOF_BASELINE=76e0fd8193ca43c2d304b1eb2bebbcb59ce90bad00579003f76652871123d743
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m frontends.experiment --case 13 5
+python -B -m frontends.experiment --case 1 1
+python -B -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/match.orp --prove "$ORPROOF_BASELINE"
+```
+
+## 214. 浅色首页与流程动画
+
+[前版清单](../../tests/p7/p7-workflow-light.lock.json)为 `76e0fd8193ca43c2d304b1eb2bebbcb59ce90bad00579003f76652871123d743`。[差异表](../../tests/p7/engineering.json)的 `workflow-light` 登记双语首页、四份 SVG、两份 GIF 和归档记录。保护范围为 1205 项。流程演示以相同程序开始，先运行样例，再加入核验、反馈与修订。
+
+```bash
+export ORPROOF_BASELINE=c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m frontends.experiment --case 13 5
+python -B -m frontends.experiment --case 1 1
+python -B -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/match.orp --prove "$ORPROOF_BASELINE"
 ```

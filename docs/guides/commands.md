@@ -32,7 +32,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9
+python -B -m checks.freeze --expect c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd
 ```
 
 ### 1.1 在新电脑恢复工作区
