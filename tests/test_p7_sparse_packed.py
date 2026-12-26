@@ -62,6 +62,30 @@ class Packed(TestCase):
                 self.assertNotEqual(status,"accepted")
                 self.assertIn("error:",log)
 
+    def test_shared_decoded_model(self):
+        # The staged certificate alone gives [-3, -1]. Use its primal side,
+        # then close the gap with the packed triangle on that same decoder.
+        from orproof import blocks, sparse_bytes
+        weak = json.loads(cert())
+        weak["triangles"] = []
+        with patch.object(blocks,"RECORD_BATCH",1):
+            staged,names,info = blocks.generate(MODEL,POINT,json.dumps(weak).encode(),4)
+        self.assertEqual((info["lower"],info["upper"]),(-3,-1))
+        parts = list(packed.modules(*packed.project(MODEL,POINT,cert()),1))
+        code = parts[0][2]+"\nsection\n"+packed.OPTIONS+"".join(s for _,_,s in parts[1:])+"\nend\n"
+        code += staged.removeprefix(sparse_bytes.library())
+        code += """
+theorem jointOptimum :
+    ∃ m, decode rawInput = .ok m ∧ Feasible m candidate ∧ dot candidate m.objective = -1 ∧
+      ∀ y, Feasible m y → -1 ≤ dot y m.objective :=
+  ⟨decodedModel,mapping,(semantic _ _ completeRows _).mp interval.1,
+   (pricesChecked candidate).symm.trans interval.2.1,modelLower _ (by decide +kernel)⟩
+"""
+        extra = [n for _,ns,_ in parts for n in ns]+["jointOptimum"]
+        code += "".join(f"run_cmd ORProof.audit `{n}\n" for n in extra)
+        status,_,log = kernel.audited_module(kernel.ROOT,code,names+extra)
+        self.assertEqual(status,"accepted",log[-1600:])
+
     def test_arithmetic(self):
         for j in (0,64,34247):
             mask = 1<<j
