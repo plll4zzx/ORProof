@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="464" viewBox="0 0 1100 464" role="img" aria-labelledby="title">
+<title id="title">Five programs tested on 324 inputs each</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".55"><stop stop-color="#09192F"/><stop offset="1" stop-color="#103650"/></linearGradient>
+<linearGradient id="mint" x2="1" y2="1"><stop stop-color="#82FDE2"/><stop offset="1" stop-color="#23C4CB"/></linearGradient>
+<linearGradient id="body" x2="1" y2=".4"><stop stop-color="#E9F6F7"/><stop offset="1" stop-color="#F4F7FC"/></linearGradient>
+<pattern id="stripes" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#F9CA75"/><rect width="2" height="9" fill="#EFB65C"/></pattern>
+</defs>
+<rect x="0" y="0" width="1100" height="464" rx="22" fill="#F3F7FA"/>
+<text x="38" y="51" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="31" font-weight="700" text-anchor="start" letter-spacing="0">Five algorithms, one contract</text>
+<text x="1062" y="50" fill="#08756F" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="17" font-weight="700" text-anchor="end" letter-spacing="1">324 INPUTS EACH</text>
+<rect x="40" y="88" width="23" height="19" rx="4" fill="#08756F"/>
+<text x="74" y="105" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="500" text-anchor="start" letter-spacing="0">Optimal</text>
+<rect x="272" y="88" width="23" height="19" rx="4" fill="url(#stripes)"/>
+<text x="306" y="105" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="500" text-anchor="start" letter-spacing="0">Meets contract, suboptimal</text>
+<rect x="664" y="88" width="23" height="19" rx="4" fill="#C84F4D"/>
+<text x="698" y="105" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="500" text-anchor="start" letter-spacing="0">Contract violation</text>
+<text x="39" y="168" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" text-anchor="start" letter-spacing="0">match</text>
+<clipPath id="bar0"><rect x="192" y="143" width="810" height="36" rx="7"/></clipPath><g clip-path="url(#bar0)">
+<rect x="192" y="143" width="810.0" height="36" rx="0" fill="#08756F"/>
+<text x="597.0" y="168" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">324</text>
+</g>
+<text x="39" y="222" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" text-anchor="start" letter-spacing="0">doubling</text>
+<clipPath id="bar1"><rect x="192" y="197" width="810" height="36" rx="7"/></clipPath><g clip-path="url(#bar1)">
+<rect x="192" y="197" width="810.0" height="36" rx="0" fill="#08756F"/>
+<text x="597.0" y="222" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">324</text>
+</g>
+<text x="39" y="276" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" text-anchor="start" letter-spacing="0">direct</text>
+<clipPath id="bar2"><rect x="192" y="251" width="810" height="36" rx="7"/></clipPath><g clip-path="url(#bar2)">
+<rect x="192" y="251" width="810.0" height="36" rx="0" fill="#08756F"/>
+<text x="597.0" y="276" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">324</text>
+</g>
+<text x="39" y="330" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" text-anchor="start" letter-spacing="0">limited</text>
+<clipPath id="bar3"><rect x="192" y="305" width="810" height="36" rx="7"/></clipPath><g clip-path="url(#bar3)">
+<rect x="192" y="305" width="495.0" height="36" rx="0" fill="#08756F"/>
+<text x="439.5" y="330" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">198</text>
+<rect x="687.0" y="305" width="315.0" height="36" rx="0" fill="url(#stripes)"/>
+<text x="844.5" y="330" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">126</text>
+</g>
+<text x="39" y="384" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" text-anchor="start" letter-spacing="0">serial</text>
+<clipPath id="bar4"><rect x="192" y="359" width="810" height="36" rx="7"/></clipPath><g clip-path="url(#bar4)">
+<rect x="192" y="359" width="357.5" height="36" rx="0" fill="#08756F"/>
+<text x="370.75" y="384" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">143</text>
+<rect x="549.5" y="359" width="452.5" height="36" rx="0" fill="#C84F4D"/>
+<text x="775.75" y="384" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="20" font-weight="700" text-anchor="middle" letter-spacing="0">181</text>
+</g>
+<path d="M192.0 408v7" fill="none" stroke="#638395" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="192.0" y="441" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="middle" letter-spacing="0">0</text>
+<path d="M394.5 408v7" fill="none" stroke="#638395" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="394.5" y="441" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="middle" letter-spacing="0">81</text>
+<path d="M597.0 408v7" fill="none" stroke="#638395" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="597.0" y="441" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="middle" letter-spacing="0">162</text>
+<path d="M799.5 408v7" fill="none" stroke="#638395" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="799.5" y="441" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="middle" letter-spacing="0">243</text>
+<path d="M1002.0 408v7" fill="none" stroke="#638395" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="1002.0" y="441" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="middle" letter-spacing="0">324</text>
+<text x="38" y="440" fill="#425D73" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="start" letter-spacing="0">Inputs</text>
+</svg>

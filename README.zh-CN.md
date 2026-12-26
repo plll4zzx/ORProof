@@ -1,10 +1,14 @@
-# ORProof
+# ![ORProof](docs/guides/images/orproof.svg)
 
 **面向人与 Agent 的运筹优化研究语言，用机器可核验的证明说明算法提供什么保证。**
 
 [English](README.md) · [中文入门](docs/guides/compose.md) · [技术报告](paper/README.md) · [开发计划](docs/implementation-plan.md) · [版本说明](RELEASE.md)
 
 **v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
+
+![从原问题、Agent 设计算法、ORProof 生成证明义务，到 Lean 核验和修订](docs/guides/images/proof-flow-zh.svg)
+
+Fig. 1-1-1. 保持模型和目标保证不变，在未闭合的证明义务处修订算法或证明。
 
 ## 1. 用一个订单发现错误
 
@@ -22,6 +26,10 @@ python -m frontends.experiment --case 1 1
 
 ## 2. 比较五种算法
 
+![五种算法的最优、满足契约但未达最优、违反契约的输入计数](docs/guides/images/algorithm-results-zh.svg)
+
+Fig. 2-1-1. 限售算法有 126 次满足契约但未达最优。顺序更新有 181 次违反契约。
+
 Table 2-1-1. 同一契约下的 324 个输入与独立的 Lean 证明结果。
 
 | 程序 | 改动 | 满足契约 | 达到最优 | 程序族结论 |
@@ -34,7 +42,7 @@ Table 2-1-1. 同一契约下的 324 个输入与独立的 Lean 证明结果。
 
 ![顺序更新的 181 个失败输入和限售算法的 126 个非最优输入](docs/guides/images/assembly-grid.svg)
 
-Fig. 2-1-1. 两种改写在相同输入网格上的结果。
+Fig. 2-1-2. 两种改写在相同输入网格上的结果。
 
 每个输入枚举 81 个候选决策。有限枚举说明这些输入的结果，程序族结论另见 [Lean 重放步骤](docs/guides/quickstart.md#3-run-lean)。
 
@@ -73,6 +81,6 @@ Agent 提出模型、算法和证明。ORProof 保存输入与修订、执行算
 
 接下来重点验证模型变换、程序实现对应和未见问题上的自主研究能力。详见[开发状态](docs/development-status.md)、[Agent 接入规划](docs/guides/agent-integration-plan.md)和[项目交接](docs/guides/handoff.md)。
 
-从 `main` 新建短期分支，参阅[贡献指南](CONTRIBUTING.md)与[安全说明](SECURITY.md)。引用实验结果时请使用[引用信息](CITATION.cff)并写明提交与实验编号。
+[下载独立 Logo](docs/guides/images/orproof-mark.svg)。从 `main` 新建短期分支，参阅[贡献指南](CONTRIBUTING.md)与[安全说明](SECURITY.md)。引用实验结果时请使用[引用信息](CITATION.cff)并写明提交与实验编号。
 
 ORProof 自有软件采用 [MIT 许可证](LICENSE)。论文及第三方材料的范围见[版本说明](RELEASE.md#3-license-and-external-material)。

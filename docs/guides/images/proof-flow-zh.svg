@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="368" viewBox="0 0 1100 368" role="img" aria-labelledby="title">
+<title id="title">从优化算法到可重放的证明</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".55"><stop stop-color="#09192F"/><stop offset="1" stop-color="#103650"/></linearGradient>
+<linearGradient id="mint" x2="1" y2="1"><stop stop-color="#82FDE2"/><stop offset="1" stop-color="#23C4CB"/></linearGradient>
+<linearGradient id="body" x2="1" y2=".4"><stop stop-color="#E9F6F7"/><stop offset="1" stop-color="#F4F7FC"/></linearGradient>
+<pattern id="stripes" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#F9CA75"/><rect width="2" height="9" fill="#EFB65C"/></pattern>
+</defs>
+<rect x="0" y="0" width="1100" height="368" rx="22" fill="url(#body)"/>
+<text x="38" y="48" fill="#112C46" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" text-anchor="start" letter-spacing="0">从原始模型到核验证据</text>
+<text x="1062" y="46" fill="#146965" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" text-anchor="end" letter-spacing="2">研究流程</text>
+<rect x="38" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
+<text x="58" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">原问题</text>
+<g transform="translate(212 95)">
+<path d="M2 32V2M2 32H35M8 25L15 13L29 6M9 6L28 28" fill="none" stroke="#08756F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="18" cy="12" r="4" fill="#08756F"/>
+</g>
+<path d="M58 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="58" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">模型与约束</text>
+<text x="58" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">目标保证</text>
+<path d="M276 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="302" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
+<text x="322" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">Agent</text>
+<g transform="translate(476 95)">
+<path d="M4 18L17 5L33 16L22 31Z M17 5L22 31" fill="none" stroke="#08756F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="4" cy="18" r="4" fill="#08756F"/>
+<circle cx="17" cy="5" r="4" fill="#08756F"/>
+<circle cx="33" cy="16" r="4" fill="#08756F"/>
+<circle cx="22" cy="31" r="4" fill="#08756F"/>
+</g>
+<path d="M322 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="322" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">设计算法</text>
+<text x="322" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">构造候选证明</text>
+<path d="M540 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="566" y="79" width="232" height="175" rx="15" fill="#103754"/>
+<text x="586" y="121" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">ORProof</text>
+<g transform="translate(740 95)">
+<path d="M11 6L1 17L11 28M25 6L35 17L25 28M21 3L15 31" fill="none" stroke="#80F3E2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M586 148h192" fill="none" stroke="#44627D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="586" y="187" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">执行程序</text>
+<text x="586" y="221" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">生成证明义务</text>
+<path d="M804 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="830" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
+<text x="850" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">Lean</text>
+<g transform="translate(1004 95)">
+<path d="M18 1L32 7V16Q31 27 18 34Q5 27 4 16V7Z M11 16L16 21L25 11" fill="none" stroke="#08756F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M850 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="850" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">核验数学命题</text>
+<text x="850" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">报告未闭合目标</text>
+<path d="M946 255V310H418V264M411 272L418 264L425 272" fill="none" stroke="#08756F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="492" y="287" width="380" height="45" rx="22" fill="#CCECE8"/>
+<text x="682" y="317" fill="#08756F" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="600" text-anchor="middle" letter-spacing="0">存在未闭合目标时，修订并重验</text>
+<text x="39" y="317" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="600" text-anchor="start" letter-spacing="0">固定原模型和目标保证</text>
+</svg>

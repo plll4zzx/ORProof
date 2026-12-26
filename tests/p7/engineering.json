@@ -1106,5 +1106,47 @@
         "cfdef9d6f6c321141f8905c1699e4ebc359c038202b27c3f4f207d4c229fb15d"
       ]
     }
+  },
+  "readme-visuals": {
+    "before": "182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d75b0144ef",
+    "after": "900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721ee9774ad",
+    "delta": {
+      "README.md": [
+        "268eb22a094e6ef8057ebd627ecaf9f1ea5eb52e2305fa72d64af3ee60306cb3",
+        "3b51a506934a2096e3cfa5ae4eeed35b2f2525d40d34c2b2f277f85f8273d00e"
+      ],
+      "README.zh-CN.md": [
+        "4aa8f99b6d625e4fb4b5511db865fc3516c8f3f7f8f2b9c226c27ef79be3aeb7",
+        "f733bd45316b8b38d954eff8613fd4eab529cc561c67efdd6dc62f0148797b52"
+      ],
+      "archive/registry.json": [
+        "2398d5c19dfc23c84c3bc13e64bb7e6357a346aeecb5c211a4ed6f921b4036aa",
+        "b83e34cb98bb7e2c501f4b856a56d0103627e242f7c6508824155a48cd62a9c7"
+      ],
+      "docs/guides/images/algorithm-results-zh.svg": [
+        null,
+        "81522bb6c5289f7a9510805be6c55411a7759c195d1b8b88c67ad53d284d59a3"
+      ],
+      "docs/guides/images/algorithm-results.svg": [
+        null,
+        "210c1b21f0b42a5acbfeeb05eb9bc5418028aaabfe7bfabd015bf3d49f047264"
+      ],
+      "docs/guides/images/orproof-mark.svg": [
+        null,
+        "28dabf305856adb4aedfe3f2e637fc78c974883a3f33f7deb9f669f7576e2a39"
+      ],
+      "docs/guides/images/orproof.svg": [
+        null,
+        "73f74a187ed7b2f1b14bbaf436daa05ced3dac6c3e0a1f071d0b4e0d000c41ad"
+      ],
+      "docs/guides/images/proof-flow-zh.svg": [
+        null,
+        "5e5cd99b8ffae06e88cc3f99f6ffec11784741a8cbc6f10dd8a537fc4ab7d9d1"
+      ],
+      "docs/guides/images/proof-flow.svg": [
+        null,
+        "dae0bc680261cbaacfc711dcd2c5df6f6aa77949b3fd23df42682d104ae27117"
+      ]
+    }
   }
 }

@@ -1,4 +1,4 @@
-# ORProof
+# ![ORProof](docs/guides/images/orproof.svg)
 
 **A research language for optimization algorithms with machine-checkable guarantees**
 
@@ -9,6 +9,10 @@
 An algorithm can return the optimal answer on a benchmark and still lose inventory on a smaller order. ORProof lets people and agents keep the original model and its guarantee fixed, change the algorithm, and inspect which proof obligation breaks.
 
 The agent proposes a model, algorithm and proof. ORProof tracks inputs and revisions, executes the program and generates obligations. A solver can supply a candidate. Lean checks the mathematical claims for supported fragments. A successful run on one input and a theorem about every legal input have different evidence requirements.
+
+![Model, agent design, ORProof obligations and Lean verification with a revision loop](docs/guides/images/proof-flow.svg)
+
+Fig. 1-1-1. When proof obligations remain open, revise the algorithm or proof while keeping the model and guarantee fixed.
 
 ## 1. Find a bug with one command
 
@@ -31,6 +35,10 @@ The second command reports `E_INVARIANT` for [serial](examples/p7/assembly/seria
 
 ## 2. Compare five programs
 
+![Optimal, suboptimal within the contract, and contract violations for all five algorithms](docs/guides/images/algorithm-results.svg)
+
+Fig. 2-1-1. The capped algorithm met the contract but missed the optimum on 126 inputs. The split update violated the contract on 181.
+
 Table 2-1-1. Each program ran on the same 324 inputs. Lean results come from a separate [proof run](docs/guides/quickstart.md#3-run-lean).
 
 | Program | Change | Contract met | Optimal score | Lean result for all legal inputs |
@@ -43,9 +51,7 @@ Table 2-1-1. Each program ran on the same 324 inputs. Lean results come from a s
 
 ![Two input grids. The split update fails on 181 inputs. The capped program misses the optimum on 126 inputs.](docs/guides/images/assembly-grid.svg)
 
-Fig. 2-1-1. Contract violations and lost optimality on the same input grid.
-
-Fig. 2-1. Each square represents one input. The outlined sample hides the update bug. On the right, every orange square still satisfies the weaker contract, which requires at least half the optimal score.
+Fig. 2-1-2. Each square represents one input. The outlined sample hides the update bug. On the right, every orange square still satisfies the weaker contract, which requires at least half the optimal score.
 
 The experiment enumerates all 81 candidate decisions per input. It compares solution quality and detects broken invariants. It does not measure solver speed. [Inspect the method and export every row](docs/guides/quickstart.md#2-reproduce-the-comparison).
 
@@ -93,6 +99,6 @@ The automatic proof path targets deterministic integer programs with straight-li
 
 The next milestones are verified model transformations, program correspondence and independent trials on unseen problems. See the [development ledger](docs/development-status.md), [agent integration proposal](docs/guides/agent-integration-plan.md) and [handoff](docs/guides/handoff.md).
 
-Start from `main`. Read [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). To cite a result, use [CITATION.cff](CITATION.cff) and include the exact commit and experiment identifier.
+[Download the standalone logo](docs/guides/images/orproof-mark.svg). Start from `main`. Read [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). To cite a result, use [CITATION.cff](CITATION.cff) and include the exact commit and experiment identifier.
 
 Original ORProof software is available under [MIT](LICENSE). See [scope and exclusions](RELEASE.md#3-license-and-external-material).
