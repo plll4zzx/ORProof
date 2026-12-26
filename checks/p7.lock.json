@@ -15,7 +15,7 @@
     "archive/bounded_expansion.py": "deeb19856bde687b0c01881994e706931b06d2df80375387eeb81606c25a30ee",
     "archive/catalog.py": "b254470ccdb6efa3e3d446a433c1a85be1d0adb6fed45238a4a45197b3aa788d",
     "archive/history.py": "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8",
-    "archive/registry.json": "27a32af6f6678d80fbc63688694697af82b3112c7836ebc0fe8e58c453bfa344",
+    "archive/registry.json": "ef4684d3ae29b5ecfe2b005d5afb4d110d45008aedfa6e7395a9e9bd34323c17",
     "archive/relocation.py": "5ac775719eeda0a5cfac6dbd1a5a46319913faee671d324c4232d36b8a0e0ffc",
     "benchmarks/__init__.py": "42a00e872b76c653f6ff7a4f6337afc558262564b0ac081e83689ac3a6173101",
     "benchmarks/miplib/__init__.py": "899b843f1a6c78ea84ef4c5a664ae2b75ccb533a845c82a490906d72577adbff",
@@ -339,8 +339,8 @@
     "core/transition.py": "61deeb1cebd66f0f9a9a2bbfcfeae6103177c2e66ca218840d767ac5d64f1893",
     "core/verified_journal.py": "a721fffbc933039785353f94531ddc6cf4df4f8527dcf297235b043b4cfe7d78",
     "core/wire.py": "68fae3bf00bbed6a3acdc1dcdaa6e2e8c2ce34513f1a551f174a4c0d0e83ae67",
-    "docs/guides/images/agent-comparison-zh.gif": "59d6da5e7eb6222eb38af34974d47e1f5800fcdb1b70fbaf9fe0d158a211a8be",
-    "docs/guides/images/agent-comparison.gif": "6dccb22923e6a0c06a065191231f4811a7e1d1db61b50e8de7e16bda3c2c72a9",
+    "docs/guides/images/agent-comparison-zh.gif": "462250f763a50404cff8db0cb8bbd571bcfb4cc63ad355fa9f3d36a6b6628da3",
+    "docs/guides/images/agent-comparison.gif": "ebf84514d09c19bd62c897b823b5985b729834c53b207924c5e2c1057b5a35c9",
     "docs/guides/images/algorithm-results-zh.svg": "81522bb6c5289f7a9510805be6c55411a7759c195d1b8b88c67ad53d284d59a3",
     "docs/guides/images/algorithm-results.svg": "210c1b21f0b42a5acbfeeb05eb9bc5418028aaabfe7bfabd015bf3d49f047264",
     "docs/guides/images/assembly-grid.svg": "aedaa914fbd7f9f9bd241f69b6bd941bb0f853e1d4d2a7ef972a3067fe75a314",
@@ -1207,6 +1207,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920",
+  "id": "59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5",
   "schema": "orproof.freeze.v1"
 }

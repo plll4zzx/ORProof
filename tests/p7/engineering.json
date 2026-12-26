@@ -1304,5 +1304,23 @@
         "08e074a413928a64f164507b02e497ae8247859ba9233e131e3dcbc557a8aec8"
       ]
     }
+  },
+  "smooth-flow": {
+    "before": "69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920",
+    "after": "59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5",
+    "delta": {
+      "archive/registry.json": [
+        "27a32af6f6678d80fbc63688694697af82b3112c7836ebc0fe8e58c453bfa344",
+        "ef4684d3ae29b5ecfe2b005d5afb4d110d45008aedfa6e7395a9e9bd34323c17"
+      ],
+      "docs/guides/images/agent-comparison-zh.gif": [
+        "59d6da5e7eb6222eb38af34974d47e1f5800fcdb1b70fbaf9fe0d158a211a8be",
+        "462250f763a50404cff8db0cb8bbd571bcfb4cc63ad355fa9f3d36a6b6628da3"
+      ],
+      "docs/guides/images/agent-comparison.gif": [
+        "6dccb22923e6a0c06a065191231f4811a7e1d1db61b50e8de7e16bda3c2c72a9",
+        "ebf84514d09c19bd62c897b823b5985b729834c53b207924c5e2c1057b5a35c9"
+      ]
+    }
   }
 }

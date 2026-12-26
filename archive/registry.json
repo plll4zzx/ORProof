@@ -1384,6 +1384,11 @@
       "digest": "ac1049151349ef650e878d9fdbd0805a1e554a56d323bf4556c83a22a18ad52f",
       "kind": "baseline",
       "pin": "c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd"
+    },
+    "tests/p7/p7-smooth-flow.lock.json": {
+      "digest": "42336ee41d1ba8d4d9813bd58d90996c59b1faa69ea300396d01fa56cbe68792",
+      "kind": "baseline",
+      "pin": "69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920"
     }
   }
 }
