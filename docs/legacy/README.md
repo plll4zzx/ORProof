@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#207-公开材料与连续下界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#210-分支归档与历史重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -751,3 +751,35 @@ export ORPROOF_BASELINE=900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p7_relocation
 ```
+
+## 210. 分支归档与历史重放
+
+[前版清单](../../tests/p7/p7-branch-archive.lock.json)为 `900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721ee9774ad`。[差异表](../../tests/p7/engineering.json)的 `branch-archive` 只更新交接规则与归档登记，保护范围仍为 1203 项。
+
+```bash
+export ORPROOF_BASELINE=65f3d45c01d996d49b6414557c7fc58e9d67631901e8594a51c6a41b6579a3c1
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight
+```
+
+### 210.1 历史定位
+
+Table 210-1-1. 归档前的远端分支、提交与保留标签。
+
+| 历史分支 | 提交 | 标签 |
+| --- | --- | --- |
+| `codex/alpha-first-run` | `567f4eb` | `v0.2.0-alpha` |
+| `codex/m2-symbolic-folds` | `43be1c1` | `archive/m2-symbolic-folds` |
+| `codex/m4-transfer` | `b836cad` | `archive/m4-transfer` |
+| `codex/m416-composition` | `021f6ed` | `archive/m416-composition` |
+| `codex/m416-paper` | `970aa73` | `archive/m416-paper` |
+| `codex/portable-handoff` | `c142bb1` | `handoff/windows-c142bb1` |
+| `fix/m1-agent-privacy` | `69fb53a` | `m1/agent-69fb53a` |
+| `fix/m1-branch-client` | `bcee359` | `m1/candidate-bcee359` |
+| `fix/m1-task-diagnostics` | `495e294` | `m1/task-495e294` |
+| `review/m1-495e294` | `8b0c53f` | `m1/review-8b0c53f` |
+| `review/m1-69fb53a` | `7248b0f` | `m1/review-7248b0f` |
+| `review/m1-9ab37ba` | `32f5dc2` | `m1/review-32f5dc2` |
+| `review/m1-bcee359` | `b143f19` | `m1/review-b143f19` |
+
+论文分支拥有独立历史。主线保留相同的论文目录和研究材料。M4.16 开发分支的远端标签指向交接时的远端提交，后续本地提交至 `ab91fe4` 均在主线历史内。若需重建某条分支，按[交接步骤](../guides/handoff.md#1-接手结论)取回标签，在新分支中从对应标签开始。
