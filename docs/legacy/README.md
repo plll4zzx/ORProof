@@ -1,12 +1,12 @@
 # ORProof 阶段档案
 
-> 写作日期：2026-12-25
+> 写作日期：2026-12-26
 >
 > 范围：历史判断、原始实施顺序与旧冻结命令。
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#219-稀疏证明登记) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#220-分块证明) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -870,4 +870,14 @@ python -B -m unittest -v tests.test_p7_assignment_demo
 export ORPROOF_BASELINE=8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_sparse_bytes tests.test_p7_packing
+```
+
+## 220. 分块证明
+
+[前版清单](../../tests/p7/p7-block-proof.lock.json)保留清单 219，摘要为 `8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67`。[差异表](../../tests/p7/engineering.json)的 `block-proof` 登记分块、分支和搜索三个 Python 模块与归档登记表。保护范围为 1213 项。[重放方法](../guides/agent.md#1760-重放分块证明与整数分支)列出扩展区的证明源码和试验。复核扩展时还需核对 Git 版本和生成的 Lean 程序。
+
+```bash
+export ORPROOF_BASELINE=141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_blocks tests.test_p7_branch_bytes tests.test_p7_path_family tests.test_p7_branch_search tests.test_p7_sparse_bytes
 ```
