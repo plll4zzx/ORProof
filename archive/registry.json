@@ -1374,6 +1374,11 @@
       "digest": "753e9ccf4d35274dc10142a4d8a5c32602e9c919b5fae73cbd3dd923d69299ea",
       "kind": "baseline",
       "pin": "e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9"
+    },
+    "tests/p7/p7-workflow-light.lock.json": {
+      "digest": "9df1fa9d51a749ff83f2fff9f1e1d6a649281e06522076916f23702b67240bc5",
+      "kind": "baseline",
+      "pin": "76e0fd8193ca43c2d304b1eb2bebbcb59ce90bad00579003f76652871123d743"
     }
   }
 }

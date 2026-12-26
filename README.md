@@ -10,11 +10,13 @@ An algorithm can return the optimal answer on a benchmark and still lose invento
 
 The agent proposes a model, algorithm and proof. ORProof tracks inputs and revisions, executes the program and generates obligations. A solver can supply a candidate. Lean checks the mathematical claims for supported fragments. A successful run on one input and a theorem about every legal input have different evidence requirements.
 
-![Two workflows for the same order, from a passing sample to a counterexample, repair and proof](docs/guides/images/agent-comparison.gif)
+![An agent returns a sample answer, adds ORProof, revises the algorithm after a counterexample and delivers a checked proof](docs/guides/images/agent-comparison.gif)
 
-Fig. 1-1-1. Both runs score 23 on the sample. With one stock unit and one part, continuing without the invariant check would score just 1. ORProof flags the lost stock. The agent combines the updates and earns the optimal 3 points.
+Fig. 1-1-1. Both workflows score 23 on the sample. What does ORProof add?
 
-This walkthrough uses the [original](examples/p7/assembly/serial.orp) and [revised](examples/p7/assembly/match.orp) programs. The left side assumes a sample-only workflow. The right adds a boundary test and a Lean proof. The unchecked score is a prediction from the code. [Replay the example](#1-find-a-bug-with-one-command) or [inspect the measurements](#2-compare-five-programs). Agent success rates were not measured.
+The agent first runs the [original algorithm](examples/p7/assembly/serial.orp) on one order. With ORProof in the loop, a test with one stock unit and one part catches lost inventory. The agent combines the updates. The [revised program](examples/p7/assembly/match.orp) scores 3 on the small order. Lean separately verifies optimality for all legal inputs of the typed program.
+
+This walkthrough assumes a sample-only first run. It does not measure agent success rates. [Replay the example](#1-find-a-bug-with-one-command) · [Measurements](#2-compare-five-programs) · [Static workflow](#4-research-scope)
 
 ## 1. Find a bug with one command
 

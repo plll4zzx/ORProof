@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
 <title id="title">ORProof</title>
 <defs>
-<linearGradient id="night" x2="1" y2=".6"><stop stop-color="#152E50"/><stop offset=".57" stop-color="#1C3F68"/><stop offset="1" stop-color="#145470"/></linearGradient>
-<linearGradient id="ice" x2=".3" y2="1"><stop stop-color="#A9FFF6"/><stop offset=".55" stop-color="#30F5E3"/><stop offset="1" stop-color="#00AFFF"/></linearGradient>
-<linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3AE5FF"/><stop offset=".6" stop-color="#3479FF"/><stop offset="1" stop-color="#7553FF"/></linearGradient>
-<linearGradient id="iris" x2=".1" y2="1"><stop stop-color="#B2BBFF"/><stop offset="1" stop-color="#6565FF"/></linearGradient>
-<radialGradient id="glow"><stop stop-color="#0AF7FE" stop-opacity=".6"/><stop offset="1" stop-color="#0089FF" stop-opacity="0"/></radialGradient>
-<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#5695DA" stroke-opacity=".21"/></pattern>
+<linearGradient id="night" x2="1" y2=".6"><stop stop-color="#F3F7FA"/><stop offset=".57" stop-color="#F3F7FA"/><stop offset="1" stop-color="#F3F7FA"/></linearGradient>
+<linearGradient id="ice" x2=".3" y2="1"><stop stop-color="#50E4D0"/><stop offset=".55" stop-color="#10C7BE"/><stop offset="1" stop-color="#0099A3"/></linearGradient>
+<linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17CECC"/><stop offset=".6" stop-color="#207DCF"/><stop offset="1" stop-color="#3A57AC"/></linearGradient>
+<linearGradient id="iris" x2=".1" y2="1"><stop stop-color="#91A6FF"/><stop offset="1" stop-color="#495CC3"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#27CDC5" stop-opacity=".6"/><stop offset="1" stop-color="#78CDE4" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ACC3D0" stroke-opacity=".21"/></pattern>
 </defs>
 <clipPath id="frame"><rect width="160" height="160" rx="35"/></clipPath>
 <g clip-path="url(#frame)"><rect width="160" height="160" fill="url(#night)"/>
@@ -14,7 +14,7 @@
 <path d="M18 44 40 57V103L80 126 80 152 18 116Z" fill="url(#ocean)" stroke="none" stroke-width="1" opacity="1" />
 <path d="M80 152V126L120 103V57L142 44V116Z" fill="url(#iris)" stroke="none" stroke-width="1" opacity="1" />
 <path d="M53 65 80 49 107 65 80 81Z" fill="url(#ice)" stroke="none" stroke-width="1" opacity="1" />
-<path d="M53 65 80 81V116L53 100Z" fill="#40BAFF" stroke="none" stroke-width="1" opacity="1" />
-<path d="M80 81 107 65V90L80 106Z" fill="#176FFC" stroke="none" stroke-width="1" opacity="1" />
+<path d="M53 65 80 81V116L53 100Z" fill="#16ABB4" stroke="none" stroke-width="1" opacity="1" />
+<path d="M80 81 107 65V90L80 106Z" fill="#0C699C" stroke="none" stroke-width="1" opacity="1" />
 
 </g></svg>

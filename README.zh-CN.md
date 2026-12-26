@@ -6,11 +6,13 @@
 
 **v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
 
-![同一订单算法从样例通过到发现反例、修订和核验的双轨演示](docs/guides/images/agent-comparison-zh.gif)
+![Agent 先交付样例答案，接入 ORProof 后根据反例修订算法，再交付答案和证明](docs/guides/images/agent-comparison-zh.gif)
 
-Fig. 1-1-1. 同一程序在大订单上得到 23 分。换成一份库存和一个配件，若跳过守恒检查继续计算，只能得到 1 分。ORProof 在扣减库存时发现错误，Agent 将三项更新合并后得到最优的 3 分。
+Fig. 1-1-1. 样例同样得到 23 分，接入 ORProof 后多验证了什么？
 
-这是基于[原程序](examples/p7/assembly/serial.orp)与[修订程序](examples/p7/assembly/match.orp)的流程演示。左侧假设 Agent 只检查给定样例，右侧增加边界测试和 Lean 证明。1 分是对未检查代码的推演。下方提供[复现命令](#1-用一个订单发现错误)和[实测对照](#2-比较五种算法)。未测量两组 Agent 的成功率。
+本例先让 Agent 用[初始算法](examples/p7/assembly/serial.orp)求解一笔订单。加入 ORProof 后，再用只有一份库存和一个配件的订单检查算法。程序扣了库存，却没有记下套件。Agent 把三项更新合并，[修订程序](examples/p7/assembly/match.orp)在小订单上得到 3 分。Lean 另行核验了类型化程序对所有合法输入的最优性。
+
+这是流程演示。原流程只检查一笔样例是演示设定，未测量两组 Agent 的成功率。[复现步骤](#1-用一个订单发现错误) · [实测结果](#2-比较五种算法) · [静态流程图](#4-研究边界)
 
 ## 1. 用一个订单发现错误
 
