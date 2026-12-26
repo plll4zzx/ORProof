@@ -56,7 +56,186 @@ theorem rowsReflect (xs : List (String × String)) (lhs rhs : Map Rat) :
     ∀ p ∈ xs, relation p.2 (lhs.getD p.1 0) (rhs.getD p.1 0) := by
   simp [checkRows, List.all_eq_true, reflects]
 
-def replay (model sol : String) (opening : Option (Nat × Nat)) : Check String := do
+/- Undirected capacitated design with one source and positive demand at
+   every other vertex per commodity. Recover identities from column incidence,
+   without trusting city names or variable order. -/
+abbrev Incidence := Map (List (String × Rat))
+abbrev Arc := String × String × String
+abbrev Design := String × String × String × Nat × Nat
+
+structure Network where
+  n : Nat
+  demand : Array Nat
+  offers : Array (List (Nat × Nat))
+  deriving Inhabited
+
+def decodeNetwork (rows : Map String) (rhs : Map Rat) (columns : Map Bool)
+    (upper : Map Rat) (terms : Incidence) (prices : Map Rat) (scale : Nat) : Check Network := do
+  let mut arcs : Array Arc := #[]
+  let mut designs : Array Design := #[]
+  let mut tails : Map (List String) := {}
+  let mut neighbours : Map (List String) := {}
+  for (c,integer) in columns do
+    let mut eqs : List (String × Rat) := []
+    let mut caps : List (String × Rat) := []
+    let mut groups : List (String × Rat) := []
+    for entry in terms.getD c [] do
+      match rows[entry.1]? with
+      | some "E" => eqs := entry :: eqs
+      | some "L" => caps := entry :: caps
+      | some "G" => groups := entry :: groups
+      | _ => throw "unrecognized row"
+    if integer then
+      let [(g,h)] := groups | throw "one design group required"
+      let [(a,p),(b,q)] := caps | throw "two capacity rows required"
+      if !eqs.isEmpty || h != -1 || p != q || !(p < 0) || !p.isInt then
+        throw "invalid design column"
+      let price := prices.getD c 0 * mkRat (Int.ofNat scale) 1
+      designs := designs.push (g,a,b,p.num.natAbs,price.num.toNat)
+    else
+      if !groups.isEmpty || upper.contains c then throw "unsupported flow domain"
+      let [(a,w)] := caps | throw "one flow capacity required"
+      let [(u,p),(v,q)] := eqs | throw "flow endpoints"
+      if w != 1 || p != -q || (p != 1 && q != 1) then throw "flow incidence"
+      let (i,j) := if p == 1 then (u,v) else (v,u)
+      arcs := arcs.push (a,i,j)
+      tails := tails.insert i (a :: tails.getD i [])
+      neighbours := neighbours.insert i (j :: neighbours.getD i [])
+  let mut reverse : Map String := {}
+  for (_,a,b,_,_) in designs do
+    if reverse.getD a b != b || reverse.getD b a != a then throw "inconsistent reverse arcs"
+    reverse := (reverse.insert a b).insert b a
+  -- A commodity can omit arcs returning to its own source. Use the opposite
+  -- capacity row of each incoming flow to complete that vertex signature.
+  for (a,_,v) in arcs do
+    let some b := reverse[a]? | throw "missing reverse arc"
+    tails := tails.insert v (b :: tails.getD v [])
+  let mut vertices : Std.HashMap (List String) Nat := {}
+  let mut vertex : Map Nat := {}
+  let mut sources : List String := []
+  let mut capCount := 0
+  let mut groupCount := 0
+  -- A vertex has the same set of outgoing capacity rows for every commodity.
+  for (r,k) in rows.toList.mergeSort (fun a b => a.1 <= b.1) do
+    let v := rhs.getD r 0
+    match k with
+    | "E" =>
+      if !v.isInt || v == 0 then throw "nonzero integer demand required"
+      if 0 < v then sources := r :: sources
+      let sig := (tails.getD r []).eraseDups.mergeSort
+      if sig.isEmpty then throw "missing outgoing arc"
+      let i := vertices.getD sig vertices.size
+      vertices := vertices.insert sig i
+      vertex := vertex.insert r i
+    | "L" =>
+      if v != 0 then throw "capacity RHS"
+      capCount := capCount + 1
+    | "G" =>
+      if v != -1 then throw "design RHS"
+      groupCount := groupCount + 1
+    | _ => pure ()
+  let n := vertices.size
+  if n < 2 || n > 12 || sources.length != n || vertex.size != n*n then
+    throw "expected a bounded all-pairs network"
+  let mut commodity : Map Nat := {}
+  let mut demand := Array.replicate (n*n) 0
+  let mut origins : Std.HashSet Nat := {}
+  for seed in sources do
+    let i := vertex.getD seed n
+    if origins.contains i then throw "duplicate source"
+    origins := origins.insert i
+    let mut todo := [seed]
+    let mut reached : Std.HashSet Nat := {}
+    let mut balance : Int := 0
+    for _ in [:arcs.size+1] do
+      let u::rest := todo | break
+      todo := rest
+      if commodity.contains u then continue
+      let j := vertex.getD u n
+      if j == n || reached.contains j then throw "inconsistent commodity"
+      reached := reached.insert j
+      commodity := commodity.insert u i
+      let amount := (rhs.getD u 0).num
+      if j != i then
+        if amount >= 0 then throw "expected negative sink balance"
+        demand := demand.set! (i*n+j) amount.natAbs
+      balance := balance + amount
+      todo := neighbours.getD u [] ++ todo
+    if reached.size != n || balance != 0 then throw "commodity balance"
+  let mut endpoints : Map (Nat × Nat) := {}
+  let mut seen : Std.HashSet (Nat × String) := {}
+  for (a,u,v) in arcs do
+    let i := commodity.getD u n
+    let edge := (vertex.getD u n,vertex.getD v n)
+    if i == n || commodity[v]? != some i || edge.1 == edge.2 ||
+       endpoints.getD a edge != edge || seen.contains (i,a) then throw "directed arc mismatch"
+    endpoints := endpoints.insert a edge
+    seen := seen.insert (i,a)
+  if endpoints.size != capCount then throw "arc coverage"
+  for (a,(_,v)) in endpoints do
+    for i in [:n] do
+      if i != v && !seen.contains (i,a) then throw "missing commodity arc"
+  let mut offers := Array.replicate (n*n) ([] : List (Nat × Nat))
+  let mut owner : Map String := {}
+  let mut links : Map (Nat × Nat) := {}
+  for (g,a,b,capacity,price) in designs do
+    let some (i,j) := endpoints[a]? | throw "unknown arc"
+    if endpoints[b]? != some (j,i) then throw "capacity pair"
+    let edge := (min i j,max i j)
+    if owner.getD a g != g || owner.getD b g != g || links.getD g edge != edge then
+      throw "inconsistent physical edge"
+    owner := (owner.insert a g).insert b g
+    links := links.insert g edge
+    for idx in [i*n+j,j*n+i] do
+      offers := offers.set! idx ((capacity,price) :: offers[idx]!)
+  if owner.size != capCount || links.size != groupCount || 2*groupCount != capCount ||
+     (links.toList.map Prod.snd).eraseDups.length != groupCount then throw "physical edge coverage"
+  return ⟨n,demand,offers⟩
+
+-- T(S,r) prices a tree on S rooted at r. A(C,r) includes its bridge to r.
+-- Infinity exceeds the cost of every possible tree.
+def priceTrees (net : Network) : Check (Array Nat) := do
+  let n := net.n
+  let size := 1 <<< n
+  let inf := 1 + net.offers.foldl (fun s opts => opts.foldl (fun t a => t+a.2) s) 0
+  let mut tree := Array.replicate (size*n) inf
+  let mut attach := Array.replicate (size*n) inf
+  for mask in [1:size] do
+    let mut fwd := 0
+    let mut rev := 0
+    for i in [:n] do
+      if mask.testBit i then
+        for j in [:n] do
+          if !mask.testBit j then
+            fwd := fwd + net.demand[i*n+j]!
+            rev := rev + net.demand[j*n+i]!
+    let required := max fwd rev
+    for r in [:n] do
+      if !mask.testBit r then continue
+      let children := mask - (1 <<< r)
+      let mut best := if children == 0 then 0 else inf
+      let mut c := children
+      for _ in [:children] do
+        if c == 0 then break
+        best := min best (tree[(mask-c)*n+r]! + attach[c*n+r]!)
+        c := (c-1) &&& children
+      tree := tree.set! (mask*n+r) best
+    for r in [:n] do
+      if mask.testBit r then continue
+      let mut best := inf
+      for v in [:n] do
+        if !mask.testBit v then continue
+        let rest := tree[mask*n+v]!
+        if rest >= best then continue
+        for (capacity,price) in net.offers[r*n+v]! do
+          if required <= capacity then best := min best (rest+price)
+      attach := attach.set! (mask*n+r) best
+  let result := tree.extract ((size-1)*n) (size*n)
+  if result.contains inf then throw "no feasible spanning tree"
+  if !result.all (· == result[0]!) then throw "inconsistent root costs"
+  return result
+
+def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) : Check String := do
   let (claimed,x) ← solution sol
   let mut stage := "start"
   let mut rows : Map String := {}
@@ -71,6 +250,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) : Check String :
   let mut obj := ""
   let mut group := ""
   let mut nnz := 0
+  let mut incidence : Incidence := {}
   let mut prices : Map Rat := {}
   for line in model.splitOn "\n" do
     if line.trim.isEmpty then continue
@@ -114,6 +294,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) : Check String :
       if marked && !value.isInt then throw s!"nonintegral {name} = {value}"
       for (r,a) in ← pairs entries do
         if !rows.contains r || seen.contains r then throw "unknown or duplicate coefficient"
+        if network && r != obj then incidence := incidence.insert name ((r,a) :: incidence.getD name [])
         seen := seen.insert r
         lhs := lhs.insert r (lhs.getD r 0 + a * value)
         if r == obj then prices := prices.insert name a
@@ -167,6 +348,11 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) : Check String :
         slack := slack + (k - price.num.toNat)
       else if price != 0 then throw s!"nonzero continuous cost {c}"
     extra := s!" binary={count} opened={opened} scale={scale} threshold={k} deficit={slack}"
+    if network then
+      if lower.toList.any (fun p => p.2 != 0) then throw "nonzero network lower bound"
+      let net ← decodeNetwork rows rhs columns upper incidence prices scale
+      let costs ← priceTrees net
+      extra := extra ++ s!" nodes={net.n} treeCosts={costs}"
   return s!"point_checked rows={rows.size-1} columns={columns.size} nonzeros={nnz} objective={cost} optimality=open{extra}"
 
 end ORProof.SparsePoint
@@ -175,11 +361,12 @@ def main (args : List String) : IO UInt32 := do
   let model::sol::options := args | throw (IO.userError "expected MPS and SOL paths")
   let opening ← match options with
     | [] => pure none
-    | ["opening",s,k] => do
+    | [op,s,k] => do
+      if op != "opening" && op != "network" then throw (IO.userError "expected opening or network")
       let some scale := s.toNat? | throw (IO.userError "invalid scale")
       let some threshold := k.toNat? | throw (IO.userError "invalid threshold")
       pure (some (scale,threshold))
-    | _ => throw (IO.userError "expected opening scale threshold")
-  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening with
+    | _ => throw (IO.userError "expected (opening|network) scale threshold")
+  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") with
   | .ok result => IO.println result; return 0
   | .error msg => IO.eprintln msg; return 1

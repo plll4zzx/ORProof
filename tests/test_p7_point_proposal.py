@@ -66,7 +66,7 @@ class Proposal(TestCase):
             (p/"candidate.sol").write_bytes(candidate)
             data = load(ROOT/"examples/p7/construction/opening.json")
             result = subprocess.run(["lean","--run",str(ROOT/"library/p7/SparsePoint.lean"),
-                                     "model.mps","candidate.sol","opening",str(100),str(data["threshold"])],cwd=p,capture_output=True,
+                                     "model.mps","candidate.sol","network",str(100),str(data["threshold"])],cwd=p,capture_output=True,
                                     encoding="utf8",timeout=180)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn(f"binary=2475 opened=9 scale=100 threshold={data['threshold']} "
@@ -74,3 +74,4 @@ class Proposal(TestCase):
             self.assertIn(f"objective={data['budget']}/100",result.stdout)
             self.assertIn("point_checked rows=235 columns=3285 nonzeros=9855 "
                           "objective=7362379/100 optimality=open",result.stdout)
+            self.assertIn("nodes=10 treeCosts=#["+", ".join(["7362379"]*10)+"]",result.stdout)
