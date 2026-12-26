@@ -1712,3 +1712,39 @@ python -B -S -m orproof.split_search "$m" --warm "$c" --point "$x" --replay .too
 ```
 
 复核时仅读取保存的数据，使用本地版本的程序和 Lean 重新构造证明。即使选中的答案相同，落选提议、顺序、乘子、版本或证明依赖变化也会导致拒绝。成功后查看 `replay.json`。其中 `search_decisions` 仅说明能从给定观测重建决策，`program_correspondence` 仍为 `open`。模式由原回执决定，`runtime` 仍依赖原文对应检查。旧版轨迹缺少松弛观测，不能用于本项验收。
+
+### 17.6.10 核对整组变量交换
+
+[实验入口](../../tests/p7/block_neighborhood.py)尝试移去一组列集合互不相交、系数一致的等式，再按其余约束计算变量连通分量。要求每条连接等式恰好从同一批分量中各取一列。无关联的分量沿用原解。按当前代价和各组承担任务的差异排列组合。每轮只放开所选的组，将其余列代入约束和目标常数，并要求整数费用至少降低 1。未发现这种结构时拒绝本策略。
+
+**先重放指派对照。** 下列 Bash 命令将[测试数据](../../tests/test_p7_block_neighborhood.py)写入新目录，复核初始费用为 2 的解，搜索后保存回执摘要。在同一台机器演示时直接使用刚保存的摘要。独立复核时由评估者在收取材料前单独保管摘要。成功后 `kernel_exchanges` 应为 1，最优值应为 0。
+
+```bash
+python -B - <<'PY'
+from pathlib import Path
+from orproof.packing import digest
+from orproof.packing_search import encoded
+from tests.test_p7_block_neighborhood import MODEL, POINT
+
+out = Path(".tools/assignment-exchange")
+out.mkdir(parents=True, exist_ok=False)
+(out / "model.mps").write_bytes(MODEL)
+(out / "point.sol").write_bytes(POINT)
+cert = dict(model=digest(MODEL), scale=1, weights=[], cuts=[])
+(out / "lower.json").write_bytes(encoded(cert))
+PY
+p=.tools/assignment-exchange
+python -B -m tests.p7.block_neighborhood "$p/model.mps" "$p/point.sol" "$p/lower.json" --width 2 --rounds 3 --seconds 60 --out "$p/search"
+pin=$(python -B -c 'from pathlib import Path; from orproof.packing import digest; print(digest(Path(".tools/assignment-exchange/search/runtime.json").read_bytes()))')
+python -B -S -m tests.p7.block_replay "$p/model.mps" "$p/point.sol" "$p/lower.json" "$p/search" --expect "$pin" --out "$p/proof" --linkage stream --jobs 2
+```
+
+**再核对排班模型。** 沿用[排班输入](#1768-核对半整数割和首次换列)中的 `m`、`x` 和 `c`。前两条命令分别验证小模型与搜索真实模型。最后一条从独立保管的 `runtime.json` 摘要恢复搜索过程，重新生成候选和完整标准化模型的证明，输出到新目录。
+
+```bash
+python -B -S -m unittest -v tests.test_p7_block_neighborhood
+python -B -m tests.p7.block_neighborhood "$m" "$x" "$c" --width 2 --rounds 40 --seed 17 --seconds 240 --out .tools/exchange
+python -B -S -m tests.p7.block_replay "$m" "$x" "$c" .tools/exchange --expect "${EXCHANGE_PIN:?}" --out .tools/exchange-proof --linkage runtime --jobs 2
+```
+
+[重放器](../../tests/p7/block_replay.py)逐步核对分解、原列序、固定集合、目标常数及费用变化。局部无解和超时仅作观测。选择 `--linkage stream` 后，还须核验原文字节。若有改进，另为每次交换生成[代入与恢复定理](../../library/p7/SparseNeighborhood.lean)，核验局部点、全局点和归还原列序后的每一项。查看 `replay.json` 的 `kernel_exchanges`。该值为零时不能声称已证明某次交换。局部求解器的运行过程及 Python 程序对应仍待证明。
