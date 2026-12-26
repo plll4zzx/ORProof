@@ -43,6 +43,37 @@ class Frame(TestCase):
         decls = [n for m in doc["modules"] for n in m["declarations"]]
         self.assertTrue({"scan1","edge0","edge1","mapping","frameFromBytes"}<=set(decls))
 
+    def test_stream_rejects_substitution(self):
+        raw = b"* comment\n"*23+MODEL.rstrip()
+        chunks = blocks.records(raw,32)
+        self.assertEqual(len(chunks),2)
+        lib = frame.packed.LIB
+        src = frame.packed.sparse_bytes.library()
+        for name in ("SparseStream","SparseBlocks","SparseStages"):
+            src += (lib/(name+".lean")).read_text(encoding="utf8")
+        src += blocks.OPTIONS
+        src += "\n".join(blocks.byte_chunk(i,c) for i,c in enumerate(chunks))+"\n"
+        src += "\n".join(code for _,_,code in frame.stream_mapping(chunks))+"\n"
+        src += "run_cmd ORProof.audit `mapping\n"
+        names = ["mapping"]
+        status,_,log = kernel.audited_module(kernel.ROOT,src,names)
+        self.assertEqual(status,"accepted",log[-1000:])
+        # Keep the byte declarations and token proofs intact in every mutation.
+        before,sep,proposal = src.partition(":= streamProposal ")
+        self.assertTrue(sep)
+        for old,new in [
+            ("a cost -1 AB 1","a cost -2 AB 1"),
+            ("UP u c 1","UP u c 2"),
+            ("Segment token1 (proposal.atStep 0)","Segment token1 ORProof.SparseStream.initial"),
+            ("Segment token1","Segment token0"),
+        ]:
+            with self.subTest(change=old):
+                self.assertEqual(proposal.count(old),1)
+                bad = before+sep+proposal.replace(old,new)
+                status,_,log = kernel.audited_module(kernel.ROOT,bad,names)
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("error: tactic 'decide'",log)
+
     def test_stream_boundaries(self):
         # Exercise the binary driver without Python normalization screening its input.
         raw = MODEL.rstrip()
