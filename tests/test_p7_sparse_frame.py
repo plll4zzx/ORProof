@@ -108,6 +108,23 @@ def decodedModel : Model := ⟨["a","b","c"],
                 self.assertNotEqual(status,"accepted")
                 self.assertIn("error: tactic 'decide'",log)
 
+    def test_prefix_scope(self):
+        from tests.p7 import stream_prefix
+        raw = MODEL+b"EXTRA\n"
+        with TemporaryDirectory() as t:
+            out = Path(t)
+            doc = stream_prefix.replay(raw,10,out/"partial")
+            self.assertEqual((doc["status"],doc["scope"],doc["original_model_kernel_proof"]),
+                             ("kernel_prefix","mps_byte_prefix","open"))
+            self.assertEqual(doc["prefix"],frame.packing.digest(b"\n".join(raw.split(b"\n")[:10])))
+            self.assertEqual(doc["source"],frame.packing.digest(raw))
+            self.assertNotIn("lower",doc)
+            with self.assertRaisesRegex(ValueError,"proper prefix"):
+                stream_prefix.replay(MODEL,MODEL.count(b"\n"),out/"whole")
+            with self.assertRaisesRegex(ValueError,"proof failed at prefixFromBytes"):
+                stream_prefix.replay(raw,MODEL.count(b"\n"),out/"closed")
+            self.assertFalse((out/"closed/report.json").exists())
+
     def test_stream_boundaries(self):
         # Exercise the binary driver without Python normalization screening its input.
         raw = MODEL.rstrip()
