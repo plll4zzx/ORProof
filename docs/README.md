@@ -8,7 +8,7 @@
 
 [English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)
 
-继续开发请读 [M4.17 原文证明与求解联合计划](implementation-plan.md#114-m417-原文证明与求解联合计划)。先核对真实模型的首列、上下界搜索和新证书重放。通用程序、模型变换与独立未见题的评价方法见 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。
+继续开发请读[稀疏证明、算法研究与执行核验升级方案](implementation-plan.md#115-稀疏证明算法研究与执行核验升级方案)。先用真实模型的 512 列前缀复核成本和证据，再按顺序扩展证明义务与分解方法。既有基线见 [M4.17 原文证明与求解联合计划](implementation-plan.md#114-m417-原文证明与求解联合计划)。通用程序、模型变换与独立未见题的评价方法见 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。
 
 研究定位见[自主研究的成功判据](requirements.md#18-agent-自主研究的成功判据)。外部对照见[LLM4MIP 八题](implementation-plan.md#1139-八个公开实例的分组复核)和[实验 E1 至 E8](implementation-plan.md#11310-实验顺序与结论边界)。
 
