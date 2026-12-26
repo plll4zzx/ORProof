@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#229-半整数割与变量域核验) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#230-联合证据重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -990,4 +990,15 @@ export ORPROOF_BASELINE=0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_half_integral tests.test_p7_packing
 python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_column_windows tests.test_p7_sparse_frame.Frame.test_stream tests.test_p7_sparse_frame.Frame.test_prefix_scope
+```
+
+## 230. 联合证据重放
+
+[前版清单](../../tests/p7/p7-half-search.lock.json)保留清单 229，标识为 `0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9`。[差异表](../../tests/p7/engineering.json)的 `half-search` 将搜索、证明和联合证据重放纳入正式入口。流式证明使用内核定义相等性检查游标转移。中英文首页和归档索引同步更新，共 1219 项受保护文件。历史实验命令转到新入口，原版回执仍按原版本复核。见[联合重放步骤](../guides/agent.md#1768-核对半整数割和首次换列)。
+
+```bash
+export ORPROOF_BASELINE=28832d2f455308a2539e86d8f2cd8de8ccd58947455e0b76e04a5051354e7d10
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_half_replay tests.test_p7_half_integral
+python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_stream tests.test_p7_sparse_frame.Frame.test_stream_rejects_substitution
 ```

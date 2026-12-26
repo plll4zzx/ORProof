@@ -111,7 +111,9 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-On the Hard instance `nursesched-medium-hint03`, the [runtime replay](docs/guides/agent.md#1759-用稀疏证书复核整数界) raises the baseline lower bound from 34 to 60 using 516 cuts, giving **60 ≤ optimum ≤ 115**. The full instance has no kernel proof yet. The gap remains open. For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
+On the Hard instance `nursesched-medium-hint03`, the Lean kernel verified **62 ≤ optimum ≤ 115** on the full normalized model. The [new certificate](examples/p7/miplib/rounding.json) uses 579 cuts, including cuts derived from earlier cuts. It raises the [previous lower bound](docs/guides/agent.md#1759-用稀疏证书复核整数界) from 60 to 62. [Replay the proof](docs/guides/agent.md#1768-核对半整数割和首次换列) without a solver. The link to the original MPS still relies on a runtime check, and the 53-point gap remains open.
+
+For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
 
 ## 5. Reproduce the research
 

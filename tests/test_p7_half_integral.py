@@ -7,7 +7,8 @@ from unittest import TestCase
 
 from formal import kernel
 from orproof import packed, packing, rounding
-from tests.p7 import frame_profile, half_frame, packing_search, rounding_search, stream_prefix
+from orproof import half_frame, packing_search, rounding_search
+from tests.p7 import frame_profile, stream_prefix
 from tests.test_p7_packing import MODEL, POINT
 
 
@@ -102,6 +103,37 @@ class Rounding(TestCase):
             with self.assertRaisesRegex(ValueError, "proof failed at firstColumnFromBytes"):
                 packed.audit(raw,out,1,waves,None)
             self.assertIn("error: tactic 'decide'", (out/"firstColumnFromBytes.log").read_text(encoding="utf8"))
+
+    def test_column_batches(self):
+        observation = stream_prefix.columns_before_change(MODEL, 2)
+        self.assertEqual((observation["next"], observation["lines"]), ("c",13))
+        self.assertEqual(observation["columns"][1], ("b",[("cost",-1),("BC",1),("AB",1)]))
+        prefix = b"\n".join(MODEL.split(b"\n")[:observation["lines"]])
+        waves = stream_prefix.plan(prefix,observation,9,width=1)
+        self.assertEqual([item[1] for item in waves[-2] if item[0]=="columns"],
+                         [["observed0"],["observed1"],["observed2"]])
+        code = "\n".join(body for wave in waves for _,_,body,_ in wave)
+        code += "\nrun_cmd ORProof.audit `columnsFromBytes\n"
+        kernel.build(kernel.ROOT)
+        def audit(text):
+            return kernel.audited_module(kernel.ROOT,text,["columnsFromBytes"])
+        status,_,log = audit(code)
+        self.assertEqual(status,"accepted",log[-1000:])
+        # Keep bytes, parser edges, and the first column intact.
+        before,sep,last = code.partition("theorem observed2")
+        self.assertTrue(sep)
+        batch,root,rest = last.partition("theorem prefixFromBytes")
+        self.assertTrue(root)
+        for old,new in [('("BC",(1))','("BC",(2))'), ('("b",','("a",'),
+                        ('("AB",(1))','("BC",(1))'), (' 1 "c" [',' 0 "c" [')]:
+            with self.subTest(change=old):
+                self.assertEqual(batch.count(old),1)
+                status,_,log = audit(before+sep+batch.replace(old,new)+root+rest)
+                self.assertNotEqual(status,"accepted")
+                self.assertIn("error: tactic 'decide'",log)
+        for n in [0,3]:
+            with self.assertRaises(ValueError):
+                stream_prefix.columns_before_change(MODEL,n)
 
     def test_kernel_rejects_altered_provenance(self):
         cert = proof([TRIANGLE, [[3,3], []]], [[4,1]])

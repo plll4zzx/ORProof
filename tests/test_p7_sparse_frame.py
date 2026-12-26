@@ -80,7 +80,18 @@ class Frame(TestCase):
                 bad = before+sep+proposal.replace(old,new)
                 status,_,log = kernel.audited_module(kernel.ROOT,bad,names)
                 self.assertNotEqual(status,"accepted")
-                self.assertIn("error: tactic 'decide'",log)
+                edges = {
+                    "a cost -1 AB 1": "initial token0 = Except.ok (proposal.atStep 0)",
+                    "UP u c 1": "(proposal.atStep 0) token1 = Except.ok (proposal.atStep 1)",
+                    "Segment token1 (proposal.atStep 0)": "initial token1 = Except.ok (proposal.atStep 1)",
+                    "Segment token1": "(proposal.atStep 0) token0 = Except.ok (proposal.atStep 1)",
+                }
+                if old in edges:
+                    self.assertIn("error: application type mismatch\n  one rfl",log)
+                    self.assertIn("feed "+edges[old],log)
+                    self.assertIn("ORPROOF_FORBIDDEN sorryAx",log)
+                else:
+                    self.assertIn("error: tactic 'decide'",log)
 
     def test_column_windows(self):
         # The missing price at index 2 is zero. Index 3 has a negative price.

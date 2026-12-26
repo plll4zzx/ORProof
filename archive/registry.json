@@ -1454,6 +1454,11 @@
       "digest": "d90754d98a22ca43394617f424ed092237d2780009d72213dfc57e65d33256b6",
       "kind": "baseline",
       "pin": "ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10"
+    },
+    "tests/p7/p7-half-search.lock.json": {
+      "digest": "ed9a6f31b3fb179dc7acf61141bfb02f452e614f209956cecf43846f81e58a53",
+      "kind": "baseline",
+      "pin": "0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9"
     }
   }
 }

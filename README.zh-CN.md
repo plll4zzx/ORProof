@@ -93,7 +93,9 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-在 Hard 实例 `nursesched-medium-hint03` 上，[运行时复核](docs/guides/agent.md#1759-用稀疏证书复核整数界)通过 516 条割把下界从 34 提高到 60，得到 **60 ≤ 最优值 ≤ 115**。完整排班题尚无内核证明。`markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
+在 Hard 实例 `nursesched-medium-hint03` 的完整标准化模型上，Lean 内核已核验 **62 ≤ 最优值 ≤ 115**。[新证书](examples/p7/miplib/rounding.json)使用 579 条割，其中部分由先前的割推导，将[原下界](docs/guides/agent.md#1759-用稀疏证书复核整数界)从 60 提高到 62。[重放证明](docs/guides/agent.md#1768-核对半整数割和首次换列)无需启动求解器。原始 MPS 与标准化模型的对应仍依赖运行时检查，上下界还差 53。
+
+`markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
 
 ## 5. 复现实验
 

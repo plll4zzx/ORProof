@@ -215,7 +215,7 @@ noncomputable def decodedModel := assembleModel streamLayout {matrix} columnOrde
         edges.append(f"edge{i}")
         yield "stream",[edges[-1]],f"""theorem edge{i} :
     ORProof.SparseStream.Segment {group(g,'token','List.append')} {previous} {current} :=
-  ORProof.SparseStream.one (checkedEq _ _ (by decide +kernel))"""
+  ORProof.SparseStream.one rfl"""
         previous = current
     previous = "ORProof.SparseStream.emptyMatrix"
     parts,variables,rows = [],[],[]

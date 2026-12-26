@@ -49,6 +49,7 @@ class Layout(unittest.TestCase):
                 freeze.verify(expect=old["id"])
             public = {name for name in row["delta"] if name.startswith("orproof/")}
             allowed = {
+                "half-search": {"half_frame", "packing_search", "rounding_search", "frame"},
                 "rounding": {"rounding"},
                 "binary-bounds": {"packing_proposal"},
                 "stream-assembly": {"frame"},

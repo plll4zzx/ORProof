@@ -29,11 +29,28 @@ def firstColumn (q : Cursor) (obj first nextName : String)
 """
 
 
-def first_column(raw):
-    """Propose only the first complete integer column. Lean checks the entire prefix."""
-    stage = obj = first = None
-    entries = []
-    for i, line in enumerate(raw.split(b"\n"), 1):
+OBSERVE_BATCH = """
+def columnBoundary (q : Cursor) (obj nextName : String) (count : Nat) : Bool :=
+  q.phase == Phase.cols && q.rules.obj == obj && obj != "" &&
+  q.cols.matrix.length == count + 1 && q.cols.matrix.head?.map Prod.fst == some nextName
+
+def columnBatch (q : Cursor) (start : Nat) (nextName : String)
+    (xs : List (String × List (String × Int))) : Bool :=
+  let found := (q.cols.matrix.reverse.drop start).take xs.length
+  found.map (fun p => (p.1, p.2.reverse)) == xs &&
+    xs.all (fun p => !p.2.isEmpty && p.1 != nextName && q.cols.integers.has p.1 &&
+      p.2.all (fun t => q.rules.names.has t.1))
+"""
+
+
+def columns_before_change(raw, count):
+    """Propose complete columns up to, but excluding, the next active column."""
+    from io import BytesIO
+    if type(count) is not int or count < 1:
+        raise ValueError("positive column count required")
+    stage = obj = None
+    columns = []
+    for i, line in enumerate(BytesIO(raw), 1):
         if not line.strip() or line.startswith(b"*"):
             continue
         parts = line.decode("ascii").split()
@@ -43,19 +60,54 @@ def first_column(raw):
             obj = parts[1]
         elif stage == "COLUMNS" and parts[1] != "'MARKER'":
             name, *fields = parts
-            if first is None:
-                first = name
-            if name != first:
-                if not obj or not entries:
-                    raise ValueError("missing first column or objective")
-                return dict(lines=i, objective=obj, first=first, next=name, entries=entries)
+            if not columns or name != columns[-1][0]:
+                if len(columns) == count:
+                    if not obj:
+                        raise ValueError("missing objective")
+                    return dict(lines=i, objective=obj, next=name, columns=columns)
+                columns.append((name, []))
             if len(fields) not in (2, 4):
                 raise ValueError("expected one or two coefficients")
-            entries.extend((r, int(v)) for r, v in zip(fields[::2], fields[1::2]))
+            columns[-1][1].extend((r, int(v)) for r, v in zip(fields[::2], fields[1::2]))
     raise ValueError("no change of column")
 
 
-def plan(prefix, observation=None, split=None):
+def first_column(raw):
+    result = columns_before_change(raw, 1)
+    (first, entries), = result.pop("columns")
+    return dict(**result, first=first, entries=entries)
+
+
+def batch_claims(observation, previous, width):
+    columns = observation["columns"]
+    obj = json.dumps(observation["objective"])
+    following = json.dumps(observation["next"])
+    claims = [f"columnBoundary q {obj} {following} {len(columns)} = true"]
+    for start in range(0, len(columns), width):
+        values = []
+        for name, entries in columns[start:start+width]:
+            terms = ",".join(f"({json.dumps(r)},({v}))" for r,v in entries)
+            values.append(f"({json.dumps(name)},[{terms}])")
+        claims.append(f"columnBatch q {start} {following} [{','.join(values)}] = true")
+    helpers = []
+    for i, claim in enumerate(claims):
+        name = f"observed{i}"
+        body = blocks.OPTIONS+"open ORProof.SparseStream\n"
+        body += f"theorem {name} : {claim.replace(' q ', ' '+previous+' ')} := by decide +kernel"
+        helpers.append(("columns",[name],body,["scan"]))
+    result = " ∧\n    ".join(claims)
+    names = [item[1][0] for item in helpers]
+    proof = f"""
+theorem columnsFromBytes : ∃ ts q, lex rawInput = .ok ts ∧ Prefix ts q ∧
+    {result} :=
+  ⟨recordsIn,{previous},prefixFromBytes.1,prefixFromBytes.2.1,{','.join(names)}⟩"""
+    return helpers, proof
+
+
+def plan(prefix, observation=None, split=None, width=16):
+    if width < 1:
+        raise ValueError("positive column batch size required")
+    many = observation is not None and "columns" in observation
     if split is None:
         chunks = blocks.records(prefix,32)
     else:
@@ -67,7 +119,7 @@ def plan(prefix, observation=None, split=None):
     for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
         body += (packed.LIB/(name+".lean")).read_text(encoding="utf8")
     lib = ("library",["ORProof.SparseStream.advance","ORProof.SparseStream.join"],
-           body+PROPOSE+(OBSERVE if observation else ""),[])
+           body+PROPOSE+(OBSERVE_BATCH if many else OBSERVE if observation else ""),[])
     leaves = []
     for i in range(0,len(chunks),4):
         group = range(i,min(i+4,len(chunks)))
@@ -112,7 +164,13 @@ theorem prefixFromBytes : lex rawInput = .ok recordsIn ∧ Prefix recordsIn {pre
     {previous}.phase ≠ ORProof.RawMps.Phase.done :=
   ⟨scan,({blocks.tree(deps,'ORProof.SparseStream.join')}) [] start,by decide +kernel⟩"""
     names = ["prefixFromBytes"]
-    if observation:
+    if many:
+        helpers, proof = batch_claims(observation, previous, width)
+        edges.extend(helpers)
+        deps.extend(item[1][-1] for item in helpers)
+        finish += proof
+        names.append("columnsFromBytes")
+    elif observation:
         args = " ".join(json.dumps(observation[key]) for key in ("objective","first","next"))
         terms = ",".join(f"({json.dumps(r)},({v}))" for r,v in observation["entries"])
         finish += f"""
@@ -124,9 +182,13 @@ theorem firstColumnFromBytes : ∃ ts q, lex rawInput = .ok ts ∧ Prefix ts q �
     return [[lib],leaves,[scan],edges,[root]]
 
 
-def replay(raw,lines,out,jobs=1,*,column=False,split=None):
+def replay(raw,lines,out,jobs=1,*,column=False,split=None,columns=None,width=16):
     start = perf_counter()
+    if column and columns is not None:
+        raise ValueError("choose one column observation")
     observation = first_column(raw) if column else None
+    if columns is not None:
+        observation = columns_before_change(raw, columns)
     if observation:
         lines = observation["lines"]
     if lines is None or lines<1:
@@ -138,12 +200,15 @@ def replay(raw,lines,out,jobs=1,*,column=False,split=None):
             raise ValueError("expected a proper prefix")
     # Stop before the LF separating this prefix from the next record.
     prefix = raw[:end]
-    waves = plan(prefix,observation,split)
+    waves = plan(prefix,observation,split,width)
     graph,version,_ = packed.audit(prefix,out,jobs,waves,None)
     result = dict(status="kernel_prefix",scope="mps_byte_prefix",original_model_kernel_proof="open",
                   source=packing.digest(raw),prefix=packing.digest(prefix),bytes=end,lines=lines,
-                  windows=len(waves[-2]),modules=graph,toolchain=version,seconds=perf_counter()-start)
-    if observation:
+                  windows=sum(item[0]=="stream" for item in waves[-2]),
+                  modules=graph,toolchain=version,seconds=perf_counter()-start)
+    if columns is not None:
+        result.update(status="kernel_columns",observation=observation,width=width,columns=columns)
+    elif observation:
         result.update(status="kernel_first_column",observation=observation)
     if split is not None:
         result["split_after_line"] = split
@@ -157,9 +222,12 @@ if __name__=="__main__":
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--lines",type=int)
     mode.add_argument("--first-column",action="store_true")
+    mode.add_argument("--columns",type=int)
+    p.add_argument("--width",type=int,default=16)
     p.add_argument("--split",type=int)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--jobs",type=int,default=1)
     a = p.parse_args()
-    doc = replay(packing.read(a.model),a.lines,a.out,a.jobs,column=a.first_column,split=a.split)
+    doc = replay(packing.read(a.model),a.lines,a.out,a.jobs,column=a.first_column,split=a.split,
+                 columns=a.columns,width=a.width)
     print(json.dumps({k:v for k,v in doc.items() if k!="modules"}))
