@@ -1,0 +1,121 @@
+% ORProof technical report. Compile this file from paper/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=27mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tabularx,enumitem}
+\usepackage{graphicx,xcolor,tikz,fancyhdr,caption,listings}
+\usepackage{microtype}
+\usepackage[unicode,colorlinks=true,linkcolor=tealblue,citecolor=tealblue,urlcolor=tealblue]{hyperref}
+\definecolor{tealblue}{HTML}{00635F}
+\definecolor{ink}{HTML}{182F45}
+\definecolor{soft}{HTML}{EFF5F6}
+\definecolor{amber}{HTML}{944400}
+\hypersetup{pdftitle={ORProof: A Language for Guarantee-Driven Operations Research},
+  pdfsubject={Research draft on discrete optimization and program verification}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}\textbf{ORProof}\quad Technical report}
+\fancyhead[R]{\small\sffamily\color{tealblue}Research draft}
+\fancyfoot[L]{\small\sffamily\color{ink}25 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.5em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.1em}
+\setcounter{tocdepth}{1}
+\counterwithin{table}{subsection}
+\counterwithin{figure}{subsection}
+\renewcommand{\thetable}{\thesection-\arabic{subsection}-\arabic{table}}
+\renewcommand{\thefigure}{\thesection-\arabic{subsection}-\arabic{figure}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,figurename=Fig.}
+\captionsetup[table]{position=top}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\src}[1]{\nolinkurl{#1}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\Runs}{\operatorname{Runs}}
+\newcommand{\VC}{\operatorname{VC}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\Task}{\mathcal{T}}
+\newcommand{\Dom}{\mathcal{D}}
+\newcommand{\Cand}{\mathcal{C}}
+\newcommand{\claim}[1]{\textsf{\textbf{\color{tealblue}#1}}}
+\newcommand{\pending}[3]{\par\medskip\noindent
+  \begin{minipage}{\linewidth}
+  \color{amber}\hrule height .6pt\smallskip
+  \phantomsection\label{todo:#1}\small\sffamily\textbf{#1\quad #2}\quad
+  \color{ink}#3\par\smallskip\color{amber}\hrule height .25pt
+  \end{minipage}\par\medskip}
+\newcommand{\itemref}[1]{\hyperref[todo:#1]{\textsf{#1}}}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{result}[proposition]{Program result}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,backgroundcolor=\color{soft},
+  frame=single,framerule=0pt,framesep=5pt,xleftmargin=5pt,xrightmargin=5pt,
+  keywordstyle=\color{tealblue}\bfseries,commentstyle=\color{ink}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\sffamily\small\color{tealblue}\textbf{TECHNICAL REPORT}\hfill
+RESEARCH DRAFT\quad / \quad 25 DECEMBER 2026}
+\par\smallskip\hrule
+\vspace{1.5cm}
+{\raggedright\color{ink}\fontsize{21.5}{26}\selectfont\bfseries
+ORProof: A Language for\\
+Guarantee-Driven Operations Research\par}
+\medskip
+\noindent{\sffamily\small Author names and affiliations pending}
+\vspace{1cm}
+\begin{abstract}
+An edit to an optimization algorithm can preserve its answer on a test case
+and reduce its instruction count while invalidating its guarantee on other
+inputs. Conversely, an edit can invalidate a proof even when the guarantee
+survives. We present ORProof, a research language and verification
+infrastructure for studying such edits in discrete optimization. A task fixes
+the problem, input domain, and guarantee. Researchers and agents revise
+programs and supporting mathematics. The system connects typed programs to
+execution reports, proof obligations, and Lean proofs, with separate judgments
+for individual instances and program families.
+
+We study a rolling-array knapsack algorithm, two-machine scheduling with
+nondeterministic ties, and vertex cover with replaceable edge preferences.
+Across a finite grid of 3,905 knapsack inputs, reversing one loop yields
+799 suboptimal answers. On 677 of those inputs the incorrect program
+executes fewer instructions. In a second study of 20 edits, examining
+all legal choices exposes 68 failing input--edit pairs that the preferred
+execution misses. The original family proofs transfer to five of nine
+guarantee-preserving edits and none of eleven harmful edits. We prove
+in Lean a reconstruction theorem for a model of proof reuse, conditional
+on sound individual checks and faithful module identities. We examine
+two short revision histories. Retaining checked modules reduces submissions
+relative to repeated isolation, but full checking alone takes less time in
+both recorded runs. We identify the assumptions connecting these results to
+source programs and propose controlled experiments to separate the capabilities
+of the infrastructure from those of a research agent.
+\end{abstract}
+\medskip
+\noindent\small\textbf{Keywords}\quad discrete optimization, program verification,
+algorithm design, proof reuse, Lean~4\normalsize
+\par\bigskip
+\noindent{\small\color{ink}\textbf{Reading this draft.}
+Program results name existing Lean declarations. Propositions have mathematical
+proofs in the text. Amber notes identify unfinished theorems (T) and experiments
+(E). Appendix~\ref{app:agenda} indexes them. The study is limited to the
+artifacts identified in Appendix~\ref{app:reproduce}.}
+\newpage
+\tableofcontents
+\input{sections/introduction}
+\input{sections/semantics}
+\input{sections/proofs}
+\input{sections/revisions}
+\input{sections/evaluation}
+\input{sections/discussion}
+\input{sections/references}
+\appendix
+\input{sections/artifacts}
+\input{sections/sweep}
+\input{sections/edits}
+\input{sections/agenda}
+\end{document}

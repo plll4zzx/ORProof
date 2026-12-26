@@ -1344,6 +1344,11 @@
       "digest": "07345e4140dfc11bb390e91944f5c261ce30de8311cca624ad93b9a9c2e4620a",
       "kind": "baseline",
       "pin": "8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597"
+    },
+    "tests/p7/p7-release-alpha.lock.json": {
+      "digest": "6ec3971722516c304e6f674e0a734db3efc031929c7905f5ac3d223799c3f5d1",
+      "kind": "baseline",
+      "pin": "63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a"
     }
   }
 }

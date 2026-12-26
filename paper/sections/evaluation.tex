@@ -1,0 +1,230 @@
+
+\section{Experimental evaluation}\label{sec:eval}
+The evaluation asks how far the existing artifacts support four claims.
+We distinguish a paired sweep and a mutation study run for this report, targeted regression
+checks, and previously recorded measurements. The numbers below do not
+come from one benchmark suite with a common sampling distribution.
+Appendix~\ref{app:reproduce} identifies the versions and procedures.
+
+\subsection{RQ1. What can be checked across problem families?}
+The three program results cover arbitrary input lengths within their
+respective domains. Each also has a finite execution check that exercises
+the host implementation. These checks use different reference procedures.
+\begin{table}[ht]
+\caption{Finite checks paired with family proofs. The final column gives
+the size of each input set before counting program variants or paths.}
+\label{tab:cases}
+\small
+\begin{tabularx}{\linewidth}{@{}lYYr@{}}
+\toprule
+Problem & Inputs & Execution reference & Inputs counted\\
+\midrule
+Knapsack & Up to four items and capacity at most four &
+Enumerate feasible binary vectors with a fixed tie rule & 3,905\\
+Scheduling & Up to four jobs, each in \(\{0,1,2,3\}\) &
+Filter all assignments by prefix loads & 341\\
+Vertex cover & All labeled simple graphs on zero to four vertices &
+Enumerate matchings and vertex subsets & 76\\
+\bottomrule
+\end{tabularx}
+\end{table}
+For knapsack, among maximizers the reference minimizes the reversed
+decision vector lexicographically. This implements the tie rule of
+skipping the later item. It compares the returned vector as well as the
+trace length and event bounds. For scheduling the reference reconstructs
+the processing order and checks the least-load rule at every prefix.
+Counting ordered processing-time vectors yields
+\(\sum_{n=0}^4 4^n=341\). Comparing multisets of actions, assignments,
+and costs preserves distinct executions. For cover the number of graphs
+is \(\sum_{n=0}^4 2^{\binom n2}=76\). Each graph is exercised with four
+scoring variants. No frequency across these enumerations estimates a
+probability on operational workloads.
+
+\paragraph{Preference and cost.}
+Table~\ref{tab:cover} gives a more detailed view of the four-vertex path
+with edges \((0,1),(1,2),(2,3)\) in that order. The minimum cover size
+is two. The cost counters describe the interpreter's work model.
+\begin{table}[ht]
+\caption{Default paths under four preferences. The all-actions guarantee
+is unchanged. Edges are numbered from zero.}\label{tab:cover}
+\centering\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Preference & Edges & Vertices & Events & Reads & Writes & Comparisons\\
+\midrule
+Low index & 0, 2 & 4 & 10 & 127 & 11 & 20\\
+High index & 2, 0 & 4 & 10 & 127 & 11 & 20\\
+Central index & 1 & 2 & 7 & 87 & 8 & 13\\
+Adjacency & 1 & 2 & 7 & 330 & 8 & 94\\
+\bottomrule
+\end{tabular}
+\end{table}
+The last two rows make the same decision. For \(m\) edges, the
+adjacency expression charges \(1+28m\) reads per legal candidate and
+the central-index score charges four. With three eligible edges, the
+extra reads are \(3(1+28\cdot3-4)=243\). A cost contract expressed
+only in instruction events would miss that difference.
+
+\paragraph{Other scopes.}
+Two additional examples illustrate why the claims in
+Table~\ref{tab:scope} should be explicit. The five-city reversal search
+in \src{docs/examples/local-search.md} finds tours of costs 34 and 35
+from two starts. Both pass the neighborhood test. The better tour
+refutes global optimality of the other. In the recorded capacitated
+facility example, the initial search reports a lower bound of
+\(1{,}035{,}302.45\) and feasible cost \(1{,}040{,}444.375\).
+An extended run closes that gap on the generated integer instance.
+The additional budget belongs to a separate run. These historical
+illustrations are outside the three family results and were not rerun
+for this report.
+
+\pending{E1}{Independent transfer study.}{Freeze the language, proof
+backend, and shared library before an independent evaluator chooses
+unseen tasks. For each task record new definitions, program size, proof
+effort, extensions to trusted code, and the strongest checked conclusion.
+Report unsupported constructs and failed submissions alongside successes.}
+
+\subsection{RQ2. How often does a traversal error escape a finite test?}
+We ran the original and ascending programs on the same finite knapsack
+grid. Inputs are ordered sequences of length \(n\in\{0,\ldots,4\}\)
+over the weight-profit alphabet
+\[
+ \{(0,-2),(0,1),(1,0),(1,2),(2,3)\},
+ \qquad W\in\{0,1,2,3,4\}.
+\]
+This grid includes zero weights, negative profits, and ties. It was
+inherited from the original program's regression test. The five-item
+opening example is outside it. The standard instance exit checker
+examines each decision. We count an inferior answer only when the
+checker reports a feasible competitor with strictly higher profit.
+The script in Appendix~\ref{app:sweep} also distinguishes a different
+optimal vector from an identical output.
+
+\begin{table}[ht]
+\caption{Effect of ascending traversal on the entire finite grid.
+The final column counts inferior answers with fewer instruction events
+than the corresponding descending run.}\label{tab:sweep}
+\centering\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Items & Inputs & Same output & Different optimum & Inferior & Inferior and shorter\\
+\midrule
+0 & 5 & 5 & 0 & 0 & 0\\
+1 & 25 & 25 & 0 & 0 & 0\\
+2 & 125 & 117 & 0 & 8 & 7\\
+3 & 625 & 534 & 0 & 91 & 78\\
+4 & 3,125 & 2,425 & 0 & 700 & 592\\
+\midrule
+Total & 3,905 & 3,106 & 0 & 799 & 677\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The revised program returns exactly the original vector on
+\(3{,}106/3{,}905\) inputs. In \(677/799\) cases with a worse answer,
+the changed program also executes fewer events. This establishes a
+specific failure mode for selection by event count. The aggregate is
+dominated by four-item inputs, which account for 3,125 of 3,905 cases.
+No confidence interval is needed for counts on this exhaustively
+enumerated grid. A different input distribution can give a different
+fraction of observable errors.
+
+\paragraph{What failed in the proof?}
+The unchanged write block and the trace of the edited five-item program
+can still be checked. The existing binding for its column procedure fails.
+In a separate annotated variant, the repository records 27 local
+implications, of which 26 are reused and one is rechecked after the
+change of direction. Both versions satisfy the local implications.
+The conjunction of these particular local facts is insufficient to
+derive the global recurrence. This is consistent with the counterexample
+and with the absence of a general generator theorem.
+
+\input{sections/e2}
+
+\subsection{RQ3. What does proof reuse save?}\label{sec:performance}
+We report two previously recorded histories from the same implementation
+revision. The mathematics history contains four versions of
+the isolated declaration in Figure~\ref{fig:deps}. The program
+history has three versions of an initialization in a composite program
+whose entry proof remains open. The controls compare three policies.
+\begin{description}[leftmargin=1.2em,style=nextline]
+\item[Full.] Submit the complete check at each revision.
+\item[Isolation.] Rebuild candidate shared modules at each revision,
+retry independent parts after a failed batch, and retain the full check.
+\item[Session.] Permit an eligible module from the preceding revision
+to be imported. Check the new root and retain the full comparison.
+\end{description}
+
+\begin{table}[ht]
+\caption{Recorded cumulative cost by history and policy. Bytes refer
+to generated Lean source sent for checking. Times are single local
+observations, including the first version and retries.}\label{tab:cost}
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+History & Policy & Calls by version & Calls & Bytes & Seconds\\
+\midrule
+Mathematics & Full & 1, 1, 1, 1 & 4 & 20,476 & 5.463\\
+ & Isolation & 1, 4, 4, 4 & 13 & 50,772 & 12.834\\
+ & Session & 1, 4, 2, 2 & 9 & 32,872 & 8.917\\
+\midrule
+Program & Full & 2, 2, 2 & 6 & 192,597 & 21.716\\
+ & Isolation & 2, 6, 6 & 14 & 341,057 & 38.051\\
+ & Session & 2, 6, 4 & 12 & 307,759 & 33.791\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The session avoids four submissions relative to isolation on the
+mathematics history and two on the program history. On the former, the
+third and fourth versions retain \code{twice}, \code{good}, and
+\code{separate}. The failed and blocked declarations persist. On the
+latter, the final version retains ten local results across four independent
+segments. The entry segment still fails. A change to an outer invariant
+can instead force a rebuild of several segments that depend on it.
+
+Full checking alone has the lowest recorded elapsed time on both
+histories. The additional policies perform work to recover independent
+declarations and then compare against the full check. Each policy was
+run once in a fixed order. The reported times include builds and
+the individual study calls, exclude outer input and summary handling,
+and may reflect concurrent activity. In particular, the program history
+overlapped other tests. A ratio of these timings is not an estimate of
+expected speedup.
+
+\paragraph{Rejection tests.}
+A modified sealed artifact triggers a diagnostic before submission of the
+root. A nonadjacent parent discards reuse. Changing a dependency changes
+which declarations are eligible, while changing a tool version or task
+changes the binding key. These are targeted checks on distinct failure
+modes. They cannot establish completeness of dependency extraction.
+
+\pending{E3}{Repeated cost and agreement measurements.}{Vary history
+length, dependency fan-out, proof size, and the fraction of affected
+declarations. Randomize policy order within paired histories, separate
+cold and warm process costs, and preserve all failed checks. Report
+paired time differences, uncertainty across runs, bytes, peak memory,
+and every disagreement with the full control.}
+
+\subsection{RQ4. Does structured feedback improve agent research?}
+The existing developer exercise does not answer this question. A useful
+experiment crosses the supplied material in Table~\ref{tab:abc} with the
+feedback visible after each submission. A researcher receives either
+execution results alone, instance checks, local obligations, or the full
+history of obligations and revisions. In every arm the evaluator applies
+the same final checker to the candidate and the original task.
+
+The primary outcome is the proportion of assigned tasks for which the
+final submission obtains the required guarantee within budget. Secondary
+outcomes include time to the first checked candidate, number of revisions,
+token and solver costs, recurrence of the same failure, and remaining
+open obligations. A task with no checked candidate contributes a failure
+to the primary outcome and a censored observation to time-to-success
+analysis. Missing telemetry must be reported separately.
+
+\pending{E4}{Prospective agent comparison.}{Predeclare the task pool,
+model version, tool access, information barriers, paired seeds, budgets,
+and stopping rule. Run independent sessions without access to reference
+solutions in levels B and C. Compare feedback conditions within each
+level. Publish anonymized interactions, adjudication rules, and the full
+accounting of incomplete runs.}

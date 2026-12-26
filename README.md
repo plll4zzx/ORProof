@@ -1,20 +1,14 @@
 # ORProof
 
-**Does your optimization algorithm still meet its guarantee after a rewrite?**
+**A research language for optimization algorithms with machine-checkable guarantees**
 
-ORProof is a research language for people and agents developing optimization algorithms. Keep the model and its mathematical contract fixed, swap the algorithm, and check the result. For supported programs, Lean can also prove the guarantee for every legal input.
+[中文](README.zh-CN.md) · [Quick start](docs/guides/quickstart.md) · [Technical report](paper/README.md) · [Research plan](docs/implementation-plan.md) · [Release notes](RELEASE.md)
 
-**v0.2.0-alpha** · [English walkthrough](docs/guides/quickstart.md) · [中文入门](docs/guides/compose.md) · [Design and status 中文](docs/README.md)
+**v0.3.0-alpha candidate** · Research preview · Independent evaluation pending
 
-## Check your own program
+An algorithm can return the optimal answer on a benchmark and still lose inventory on a smaller order. ORProof lets people and agents keep the original model and its guarantee fixed, change the algorithm, and inspect which proof obligation breaks.
 
-Use `python -B -m orproof --help` for the public language commands. Try the [allocation program](examples/p7/audit/dynamic.orp) with Python 3.11 from the repository root.
-
-```sh
-python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
-```
-
-This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof, or the [maintenance guide](docs/guides/maintenance.md) for repository checks and replay commands.
+The agent proposes a model, algorithm and proof. ORProof tracks inputs and revisions, executes the program and generates obligations. A solver can supply a candidate. Lean checks the mathematical claims for supported fragments. A successful run on one input and a theorem about every legal input have different evidence requirements.
 
 ## 1. Find a bug with one command
 
@@ -37,7 +31,7 @@ The second command reports `E_INVARIANT` for [serial](examples/p7/assembly/seria
 
 ## 2. Compare five programs
 
-Table 2-1. Each program ran on the same 324 inputs. Lean results come from a separate [proof run](docs/guides/quickstart.md#3-run-lean).
+Table 2-1-1. Each program ran on the same 324 inputs. Lean results come from a separate [proof run](docs/guides/quickstart.md#3-run-lean).
 
 | Program | Change | Contract met | Optimal score | Lean result for all legal inputs |
 | --- | --- | ---: | ---: | --- |
@@ -48,6 +42,8 @@ Table 2-1. Each program ran on the same 324 inputs. Lean results come from a sep
 | [serial](examples/p7/assembly/serial.orp) | Split one update | 143 | 143 | Unproved |
 
 ![Two input grids. The split update fails on 181 inputs. The capped program misses the optimum on 126 inputs.](docs/guides/images/assembly-grid.svg)
+
+Fig. 2-1-1. Contract violations and lost optimality on the same input grid.
 
 Fig. 2-1. Each square represents one input. The outlined sample hides the update bug. On the right, every orange square still satisfies the weaker contract, which requires at least half the optimal score.
 
@@ -70,6 +66,14 @@ python -m frontends.compose examples/p7/assembly/match-task.json --program examp
 
 Look for `"x": 5` and `"y": 8`. The command selects a proof strategy from the program structure and contract. `Lean family not_run` means you checked the sample only. [Run Lean, edit the algorithm, and replay a proof](docs/guides/quickstart.md#3-run-lean) without adding a Python checker for the new algorithm.
 
+Use `python -B -m orproof --help` for the public language commands. Try the [allocation program](examples/p7/audit/dynamic.orp) with Python 3.11 from the repository root.
+
+```sh
+python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
+```
+
+This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof, or the [maintenance guide](docs/guides/maintenance.md) for repository checks and replay commands.
+
 ## 4. Research scope
 
 The automatic proof path targets deterministic integer programs with straight-line code or consecutive top-level scalar loops, including conditional branches inside loops. Authors supply loop invariants and a decreasing measure. Lean checks the typed stack program. Parsing, elaboration and the correspondence with the Python interpreter still have trust assumptions. This research preview is unsuitable for production decisions.
@@ -77,3 +81,18 @@ The automatic proof path targets deterministic integer programs with straight-li
 - [Another experiment](docs/guides/preview.md) compares three ways to use spare capacity. Run `python -m frontends.demo` for the English output.
 - [Project overview](ORProof.md), [agent guide](docs/guides/agent.md) and [development ledger](docs/development-status.md) are in Chinese. M1 and M2 remain open.
 - [Historical Windows setup](docs/guides/commands.md#11-在新电脑恢复工作区) and [handoff notes](AGENTS.md) cover the original acceptance environment.
+
+## 5. Reproduce the research
+
+- [Technical report and measurements](paper/README.md) include a standalone Lean proof, mutation experiments and failure records. Use the historical snapshot specified there for replication.
+- [Public comparisons](docs/implementation-plan.md#1139-八个公开实例的分组复核) cover eight LLM4MIP instances. The [experiment plan](docs/implementation-plan.md) also describes comparisons with OptinAGI. Public examples stay separate from unseen evaluations.
+- For `dfn-bwin-DBE`, an exact feasibility check on a reconstructed point returned 73,623.79. A tree calculation gave the same value. The [conditional theorem](library/p7/TreeCover.lean) still needs a verified connection to the MPS input and computed table. Instance optimality remains open.
+- [Replay instructions](docs/guides/agent.md) cover model digests, optional data and rejection cases. Obtain benchmark data separately. Record the commit, toolchain, input digest and verification scope with each result.
+
+## 6. Work with the project
+
+The next milestones are verified model transformations, program correspondence and independent trials on unseen problems. See the [development ledger](docs/development-status.md), [agent integration proposal](docs/guides/agent-integration-plan.md) and [handoff](docs/guides/handoff.md).
+
+Start from `main`. Read [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). To cite a result, use [CITATION.cff](CITATION.cff) and include the exact commit and experiment identifier.
+
+Original ORProof software is available under [MIT](LICENSE). See [scope and exclusions](RELEASE.md#3-license-and-external-material).

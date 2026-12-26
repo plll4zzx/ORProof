@@ -1,0 +1,253 @@
+
+\section{The research model}\label{sec:model}
+
+\subsection{What stays fixed}
+
+A problem description \(\mathcal P\) assigns each admissible input \(I\) a
+decision space \(X_I\), a feasible set \(F_I\subseteq X_I\), an objective
+\(f_I\), and a direction of optimization. We use finite decisions and
+exact arithmetic in the examples. A family may have arbitrarily many
+inputs, even when each \(F_I\) is finite.
+
+\begin{definition}[Task and candidate]
+A task is a triple \(\Task=(\mathcal P,\Dom,G)\). The domain \(\Dom\)
+specifies input assumptions and \(G\) specifies the required behavior,
+including any comparator, path quantifier, and termination requirement.
+A candidate \(\Cand=(M,A,\pi)\) consists of a formulation \(M\) with its
+relation to \(\mathcal P\), a program \(A\), and supporting declarations and
+proofs \(\pi\), which may be incomplete. Direct solutions use the identity
+formulation.
+\end{definition}
+
+These tuples describe the mathematical roles of the artifacts. A concrete
+task manifest can also name an input, program, analysis, and library by path
+and digest. Two programs for the same mathematical objective can therefore
+have different manifest identities. Comparing them requires stating which
+mathematical fields stayed fixed. A replacement of the input domain or
+benchmark defines a new comparison, even when the printed algorithm is
+unchanged.
+
+For an exact minimization task, write \(x\) for a recovered decision.
+A particularly useful way of specifying the postcondition is
+\begin{equation}\label{eq:exact}
+  x\in F_I\quad\land\quad
+  \forall y\in F_I,\quad f_I(x)\le f_I(y).
+\end{equation}
+The formula does not require access to an optimal-value oracle. The
+competitor \(y\) can be symbolic. Reversing the inequality gives the
+maximization case. For a nonnegative minimization objective, replacing
+the right side by \(\alpha f_I(y)\) for \(\alpha\ge1\) specifies an
+approximation. Stating a ratio as an inequality avoids division by zero.
+For signed costs the user must justify the comparison, for example by
+choosing an additive bound instead.
+
+\subsection{Which executions count?}
+
+Let \(\Runs(A,I)\) contain the maximal legal executions of the formal
+program, including an infinite path or a stuck path if either exists.
+Let \(\operatorname{Ret}(\rho,x)\) assert that path \(\rho\) terminates
+normally with recovered decision \(x\). For a total contract with
+postcondition \(Q_I\), the intended all-path interpretation is
+\begin{equation}\label{eq:total}
+\begin{split}
+\forall I\in\Dom,\quad &\Runs(A,I)\ne\varnothing\quad\land\\
+ &\forall \rho\in\Runs(A,I),\quad
+ \exists x,\ \operatorname{Ret}(\rho,x)\land Q_I(x,\rho).
+\end{split}
+\end{equation}
+A bound on the length of \(\rho\) can be included in \(Q_I\).
+Nonemptiness and normal return prevent vacuous success when the choice
+menu is empty. The examples use a deterministic checked-report semantics
+or a finite tree with progress and return properties. Equation~\eqref{eq:total}
+is a common specification for explaining these cases. A theorem relating
+every backend to this interpretation is outside the current results.
+
+A contract may instead permit early stopping with a certified interval.
+For maximization, a feasible incumbent of value \(L\) and a complete
+cover of all remaining alternatives by regions with upper bounds \(U_j\)
+justify
+\[
+ L\le\OPT(I)\le \max(\{L\}\cup\{U_j:j\in J\}).
+\]
+The coverage assumption includes every alternative that could improve the
+incumbent. An unexplored region with no bound prevents this conclusion.
+A budget that ends proof search also has a different meaning from a
+program instruction authorizing a partial result.
+
+\subsection{What an item of evidence says}
+
+We use a judgment \(E\vdash_{S,H}\phi\) to mean that evidence \(E\)
+has been checked for proposition \(\phi\), at scope \(S\), under assumptions
+and checking policy \(H\). For instance, \(S\) may identify a particular
+input, the entire admitted family, or the relationship between two program
+representations. This notation summarizes several interfaces. It is not
+a new proof calculus implemented by the host.
+
+\begin{table}[ht]
+\caption{Questions that require distinct evidence about a single program.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Scope & Question & Representative evidence\\
+\midrule
+Point & Is the decision feasible? & Check every original constraint.\\
+Instance & Is there a better feasible decision? & A competitor or an upper
+bound matching a maximization incumbent.\\
+Trace & Did this machine produce this answer? & Checked steps, branch
+choices, return vector, and event count.\\
+Family & Does every admitted run meet the contract? & A quantified
+theorem tied to the procedure list.\\
+Correspondence & Does a different implementation realize this machine? &
+A simulation covering the relevant inputs, actions, and observations.\\
+Experiment & How much did checking cost? & A timed run under a specified
+policy and toolchain.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For an identified proposition, \emph{proved} means that its required
+evidence has been checked. \emph{Refuted} requires a checked contradiction
+or witness to the negation. \emph{Open} covers insufficient evidence.
+This three-way distinction describes mathematical status. Operational
+reports retain finer causes such as a malformed input, exhausted budget,
+blocked dependency, or tool failure. A corrupted receipt disqualifies
+the receipt. It says nothing on its own about the truth of \(\phi\).
+
+\section{Language and execution semantics}\label{sec:language}
+
+\subsection{From declarations to claims}
+
+The implementation separates mathematical declarations, task assembly,
+and executable control flow. A typical task imports an original problem,
+instance, contract, analysis, program, and proof library. The front end
+checks their references and creates a typed representation. An interpreter
+executes that representation. Proof backends construct a target and
+supporting modules from the program and task. Figure~\ref{fig:design} shows
+where the two paths meet. A library may provide substantial human-written
+mathematics specific to a program family.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small},
+ box/.style={text width=3.55cm,align=center,minimum height=1.08cm,
+ draw=ink!40,rounded corners=2pt,fill=soft},
+ edge/.style={->,thick,draw=ink!75}]
+\node[box] (t) at (0,0) {Original problem\\domain and contract};
+\node[box] (a) at (5,0) {Candidate program\\and mathematics};
+\node[box,fill=ink,text=white] (i) at (2.5,-1.85) {Typed program\\and bound task};
+\node[box] (run) at (0,-3.8) {Execution\\decisions and traces};
+\node[box] (proof) at (5,-3.8) {Proof obligations\\and Lean checks};
+\node[box,fill=tealblue,text=white] (res) at (2.5,-5.7) {Scoped claims and\\remaining goals};
+\draw[edge] (t) -- (i);
+\draw[edge] (a) -- (i);
+\draw[edge] (i) -- (run);
+\draw[edge] (i) -- (proof);
+\draw[edge] (run) -- (res);
+\draw[edge] (proof) -- (res);
+\draw[->,thick,tealblue] (res.east) -- (8,-5.7) -- (8,0) -- (a.east);
+\node[rotate=90,text=tealblue] at (8.35,-2.9) {Researcher revises candidate};
+\end{tikzpicture}
+\caption{A revision changes the candidate. The original task supplies the
+comparison for each new result. The arrows describe data flow and make no
+claim of compiler correctness.}\label{fig:design}
+\end{figure}
+
+For example, the instance contract used in the knapsack sweep contains
+the following fields. Its explicit instance scope matters when interpreting
+a successful exit check.
+\begin{lstlisting}
+{
+  "schema": "orproof.contract.v1",
+  "scope": "instance", "actions": "all",
+  "stop": "decision", "steps": null,
+  "guarantees": [{"kind": "optimal"}]
+}
+\end{lstlisting}
+A separate family target quantifies over input lengths, weights, profits,
+and capacities using the submitted procedure list. This distinction lets
+the same candidate participate in fast testing and in a more expensive
+mathematical analysis without promoting one kind of evidence into another.
+
+\subsection{State, simultaneous updates, and choice}
+For exposition, write \(\sigma\) for a state including the program
+counter, local values, vector cells, and call stack, and
+\([\![e]\!]_\sigma\) for the value of a defined expression.
+For distinct valid locations \(\ell_i\), a simultaneous update evaluates
+the right-hand sides in the old state according to
+\[
+ \sigma'=\sigma[\ell_i\mapsto[\![e_i]\!]_\sigma]_{i=1}^k.
+\]
+The expression and address checks are part of the obligations at the
+update. In the scheduler, storing an assignment and adding a job's
+processing time must refer to the same job index before the loop counter
+is advanced.
+
+For a finite action domain \(D(\sigma)\) and guard \(g\), define the menu
+\(L(\sigma)=\{a\in D(\sigma):g(\sigma,a)\}\).
+A preference orders eligible actions for ordinary execution. In an
+all-actions analysis, every member of \(L(\sigma)\) matters. In particular,
+checking the cheapest action is insufficient to establish a universal claim.
+If the menu is empty, the proof needs a defined fallback or an argument
+that the state cannot arise. Here is the assignment in the scheduler,
+with line wrapping for presentation.
+\begin{lstlisting}
+call best = Least(load[0], load[1])
+choose machine in range(2)
+  where load[machine] == best prefer machine
+update plan[j] = machine,
+       load[machine] = load[machine] + p[j], i = i + 1
+\end{lstlisting}
+
+The procedure \code{Least} ensures that its result is no larger than either
+argument and equals one of them. The equality clause supplies a witness
+to menu nonemptiness. Keeping only the two inequalities would allow a
+result strictly below both loads in a modular proof. Even a correct
+implementation can require a stronger interface to establish progress.
+
+\subsection{Reasoning about loops and calls}
+Let \(J\) be an invariant at a loop head, \(b\) its guard, and
+\(d\) a natural-valued rank. Let \(R(\sigma,\sigma')\) summarize one
+completed body execution back to the head. For a loop with a single
+normal exit and no early returns, a sufficient collection of conditions
+is
+\begin{align*}
+ P(\sigma)&\Rightarrow J(\sigma),\\
+ J(\sigma)\land b(\sigma)&\Rightarrow
+    \text{every body execution returns to the head in finite time},\\
+ J(\sigma)\land b(\sigma)\land R(\sigma,\sigma')&\Rightarrow
+    J(\sigma')\land d(\sigma')<d(\sigma),\\
+ J(\sigma)\land\neg b(\sigma)&\Rightarrow Q(\sigma).
+\end{align*}
+Here \(P\) is the entry condition and \(Q\) the desired exit condition.
+We assume expressions are defined and each reachable guarded state has a
+successor. These facts and the rank condition rule out both blocking and
+infinite descent. Nested loops require a body argument that establishes
+the inner exit before the outer rank is compared. Calls need preconditions,
+a relationship between the return value and caller state, and a termination
+argument if recursion is possible. Early returns have their own exit goals.
+
+A local proof can be useful even when it establishes little about quality.
+For example, a bound on an index establishes memory safety. A fact relating
+the contents of a table to the optimum over a prefix of the items carries
+the optimization argument. Both can involve the same array and loop.
+
+\subsection{The checking boundary}
+On the stack-machine paths studied here, the host emits typed program data
+and observations. Lean decoders read the supplied data. Certain proof
+packages compare the decoded program with a separate encoding and build
+the target from original contract fields. The kernel checks the resulting
+terms. The audit records expected declaration names and their axiom
+dependencies. The host policy in \src{formal/kernel.py} permits
+\code{propext}, \code{Quot.sound}, and \code{Classical.choice}. An
+unfinished proof cannot obtain acceptance by relying on \code{sorryAx}.
+
+The formal interpretation of the decoded data, the task author's intended
+specification, and the Python implementation are different objects.
+Auditing declarations alone cannot establish that a parser preserved the
+intended objective. Likewise, Lean can check a trace without proving that
+every execution of the host interpreter follows the same semantics. The
+trust assumptions include the toolchain, host assembly and identity checks,
+and any translation step for which no correspondence proof is available.
+A solver response is a candidate until the relevant proof or certificate
+has been checked.

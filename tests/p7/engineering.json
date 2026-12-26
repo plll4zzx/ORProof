@@ -956,5 +956,155 @@
         "f5bcff00dc31fefc66c7724477fc26ea9fec768e360b6cdce268338a752952a9"
       ]
     }
+  },
+  "release-alpha": {
+    "before": "63fe3036a52b6ab6a9d2c54361840d54cbbbd0c58e7c198cc1c2a09142b7304a",
+    "after": "182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d75b0144ef",
+    "delta": {
+      ".github/workflows/regression.yml": [
+        "0769a29861217391129c55217a13920212c93c330fc70680e8342965f4720e5f",
+        "0221b09fc8dfb688e9ce8f182a7caa81f79e8506e4aedfaee45a202d45035b1e"
+      ],
+      "AGENTS.md": [
+        "0dc16f0b606f6fd12006ead5e5c9eb1095f7fe7298ae79af346582b8b7f43d18",
+        "c143344e5ab7b4e79fb19e888e2f7b4fe3d1468934a748c1aa2d143cd193dcb2"
+      ],
+      "CITATION.cff": [
+        null,
+        "2943fa3a5098391b7403c47cccf6ac4c21f6da90a7008c0832377d86046bf6b5"
+      ],
+      "CONTRIBUTING.md": [
+        null,
+        "82ecc069b680a1c9b58d314a9d2532c7aaf04b397afa023735e673150699acdf"
+      ],
+      "LICENSE": [
+        null,
+        "9f6c2a6245e79fe95d7fa190916b9a5a638f23a8a3119ff5a3930084b26506f0"
+      ],
+      "README.md": [
+        "d3a68e97317975fff514242a55075baac001dddefc751f8f900455f7153ff2e7",
+        "268eb22a094e6ef8057ebd627ecaf9f1ea5eb52e2305fa72d64af3ee60306cb3"
+      ],
+      "README.zh-CN.md": [
+        null,
+        "4aa8f99b6d625e4fb4b5511db865fc3516c8f3f7f8f2b9c226c27ef79be3aeb7"
+      ],
+      "RELEASE.md": [
+        null,
+        "f334946a17e3b8befadfb62b0e0746b796f141cc092e13493ecb8b81614432e0"
+      ],
+      "SECURITY.md": [
+        null,
+        "b1c89eac0161cad0e478823265370bc3549c1118c7b1c298f8fd1964ab60dd21"
+      ],
+      "archive/registry.json": [
+        "911e6588f1b00ed1924afb880e6e3d64c61be5e2fcd4744fe1e81f974eb5f109",
+        "2398d5c19dfc23c84c3bc13e64bb7e6357a346aeecb5c211a4ed6f921b4036aa"
+      ],
+      "paper/.gitignore": [
+        null,
+        "b9c7b684d3791dc5227f8b313773d975a5c26f544e6259d1bef65abbc7ac5fe9"
+      ],
+      "paper/README.md": [
+        null,
+        "3241490aee28294bced43ab97d3586041bb46376b4306d4223b83d80fea8fb7a"
+      ],
+      "paper/main.pdf": [
+        null,
+        "295d984085ac63126cf01f62f5cca071710d6ec805926a0cf6858ddb272766ca"
+      ],
+      "paper/main.tex": [
+        null,
+        "1f2905089a3bfe3763bb4c648e0a3d22cf1a7076fbd5a62b0e207b8e9ea403e4"
+      ],
+      "paper/sections/agenda.tex": [
+        null,
+        "39955d46b32b74ba7fb44bfb0eaddd6aea4578dbfb1064abb26dfa8c291c843d"
+      ],
+      "paper/sections/artifacts.tex": [
+        null,
+        "8bdd1bad170812d441a47bd1c92a0d45aa0ba016136001063e136c6ba4a40d64"
+      ],
+      "paper/sections/discussion.tex": [
+        null,
+        "d1d70c3052bbe603aff8a7a0766ff8c937356f30e7b3a974470eb2ad317be550"
+      ],
+      "paper/sections/e2.tex": [
+        null,
+        "11ca2cab6ad47de12a13e1bc35274b1684644c2c1c5081ab944f178e17fdf5b3"
+      ],
+      "paper/sections/e2rows.tex": [
+        null,
+        "f75c2ae2db70e5ebcb8fd202ac38f7d87eb7bfec22c98daf127aca7278b373c8"
+      ],
+      "paper/sections/edits.tex": [
+        null,
+        "4a5b4231aa64da72a68137d033e10308e890aaf9ef625a4bff46ae8688cbc7a7"
+      ],
+      "paper/sections/evaluation.tex": [
+        null,
+        "02de5ce456990da27300b811ff33f82f51a5d5903379c55aa8892a41ef5e20b7"
+      ],
+      "paper/sections/introduction.tex": [
+        null,
+        "1840aa2587eefff8ee3b9935f6975664a5d30085fb51b2405fa30fcd59de87a3"
+      ],
+      "paper/sections/proofs.tex": [
+        null,
+        "526b5906998b6d9873949e60f46906a79acdb43568f046e915b7b6871cee371f"
+      ],
+      "paper/sections/references.tex": [
+        null,
+        "91107e5943b7eb1efa3b3b77542191cf53a3cadc1bb82352cf668d1854868b47"
+      ],
+      "paper/sections/revisions.tex": [
+        null,
+        "1117702ef0bdf8065163722e08d09404c544ebe621e3a77596a431bc5fe5da9a"
+      ],
+      "paper/sections/semantics.tex": [
+        null,
+        "793a3ac0938ef07c67c1215e2b215080107cd595375f54270f1b57e27da534b4"
+      ],
+      "paper/sections/sweep.tex": [
+        null,
+        "4230d820f6428028d17906926248d8325472a02336f21f487957891656c6469a"
+      ],
+      "paper/sections/t4.tex": [
+        null,
+        "975606dce0ec2be31230f986631321c48b34b04eb94fbb8401be130a5b73cdd0"
+      ],
+      "paper/supplement/T4.lean": [
+        null,
+        "3b41bd4e65140a2cedf883d216151a71675742bb2b0700abd95ae9fa4b57ee09"
+      ],
+      "paper/supplement/e2.py": [
+        null,
+        "84a08d622b3cec1d57f1cd171be827823463de916703ebd2dc2e1c1065453f9f"
+      ],
+      "paper/supplement/results/T4.txt": [
+        null,
+        "14d4028a71ec0b05b92530fb31903777a8fb9e788b1b33d80c5b1361ee551dc9"
+      ],
+      "paper/supplement/results/controls.jsonl": [
+        null,
+        "ab8dc99542284c8b85d3034257ae3f8359f3eae880bc400c710cf9ef7539c7da"
+      ],
+      "paper/supplement/results/finite.jsonl": [
+        null,
+        "5da2644e0251bdcbe99018881605034734759b71aadcc9fa4d2357ec06c82ecb"
+      ],
+      "paper/supplement/results/lean.jsonl": [
+        null,
+        "0504fd7644650064476407f8e8086b5542d3175c3ff2f2dfb8d53eaa5e413ab8"
+      ],
+      "paper/supplement/results/prefix.jsonl": [
+        null,
+        "d4e99d3e8c668d58b7c65b0de584b530ebbe22d74bc9e0d9d55d688de0c82417"
+      ],
+      "paper/supplement/tabulate.py": [
+        null,
+        "cfdef9d6f6c321141f8905c1699e4ebc359c038202b27c3f4f207d4c229fb15d"
+      ]
+    }
   }
 }

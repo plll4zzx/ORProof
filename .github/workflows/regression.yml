@@ -12,9 +12,25 @@ permissions:
   contents: read
 
 jobs:
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Check examples and paper table
+        run: |
+          python -B -m frontends.experiment --case 1 1
+          python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
+          python -B -m unittest tests.test_p7_experiment
+          python -B paper/supplement/tabulate.py | cmp - paper/sections/e2rows.tex
   replay:
     runs-on: windows-2022
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -44,6 +60,44 @@ jobs:
             throw 'MIPLIB archive digest mismatch'
           }
           "ORPROOF_P0033=$instance" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build the pinned Lean targets
+        shell: pwsh
+        run: |
+          Set-Location formal
+          lake build ORProof ORProof.Expected ORProof.StackDecode ORProof.Semantics ORProof.FamilyCost ORProof.StackPaths
+          if ($LASTEXITCODE) { throw "ORProof build failed" }
+          Set-Location bridge
+          lake exe cache get
+          if ($LASTEXITCODE) { throw "Mathlib cache failed" }
+          lake build Bridge Mathlib.Analysis.SpecificLimits.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Data.Finset.Card Mathlib.Algebra.BigOperators.Group.Finset.Basic
+          if ($LASTEXITCODE) { throw "Bridge build failed" }
+      - name: Fetch registered public inputs outside the checkout
+        shell: pwsh
+        run: |
+          $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'public-inputs')
+          function Get-StudyInput($url, $name, $digest) {
+            if ($url -notmatch '^https://(miplib\.zib\.de|llm4mip\.github\.io)/' -or $name -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]+$') { throw "Unexpected input" }
+            $file = Join-Path $dir $name
+            curl.exe --fail --location --proto '=https' --max-filesize 5000000 --output $file $url
+            if ($LASTEXITCODE) { throw "Download failed for $name" }
+            if ($digest -and (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $digest) { throw "Digest mismatch for $name" }
+          }
+          $selection = Get-Content examples/p7/miplib/selection.json -Raw | ConvertFrom-Json
+          Get-StudyInput $selection.listing 'benchmark-v2.test' $selection.listing_sha256
+          Get-StudyInput $selection.metadata 'tag.html' $null
+          foreach ($item in (Get-Content examples/p7/miplib/inputs.json -Raw | ConvertFrom-Json).entries) {
+            Get-StudyInput $item.url $item.filename $item.gzip_sha256
+          }
+          foreach ($item in (Get-Content examples/p7/miplib/llm4mip.json -Raw | ConvertFrom-Json).cases) {
+            Get-StudyInput $item.archive.url ($item.archive.url.Split('/')[-1]) $item.archive.sha256
+            if ($item.local_model) { Get-StudyInput $item.model_url ($item.name + '.mps.gz') $item.local_model.gzip_sha256 }
+          }
+          $base = 'https://miplib.zib.de/downloads/solutions'
+          Get-StudyInput "$base/dfn-bwin-DBE/3/dfn-bwin-DBE.sol.gz" 'dfn-bwin-DBE.sol.gz' 'eb1fa0b999eb9be56e7ba4e3862a8198120736dbfa2623ff886e6a5442425685'
+          Get-StudyInput "$base/neos-2629914-sudost/2/neos-2629914-sudost.sol.gz" 'neos-2629914-sudost.sol.gz' '9c4989afb77e41b61cb49c04915c7c7a59bdf8e9cfd184ba0353a0a687f00089'
+          foreach ($key in 'ORPROOF_MIPLIB_2017','ORPROOF_LLM4MIP','ORPROOF_LLM4MIP_POINTS') {
+            "$key=$($dir.FullName)" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          }
       - name: Replay suites and compare archived reports
         shell: pwsh
         env:

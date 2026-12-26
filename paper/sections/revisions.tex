@@ -1,0 +1,183 @@
+
+\section{Algorithm revision and proof reuse}\label{sec:revisions}
+
+\subsection{From a source edit to an affected claim}
+Suppose a declaration \(v\) refers to declarations in \(\operatorname{dep}(v)\).
+Draw an edge \(u\to v\) when \(u\) is such a prerequisite. We work with
+a finite acyclic graph of proof units after any mutually dependent block
+has been grouped. Edges run from a fact to its consumers. An edit can
+change a statement, its proof, an imported definition, or a binding between
+a program and a theorem. These changes have different mathematical effects,
+but all warrant checking identity before reuse.
+
+Let \(D\) contain the changed or newly introduced units and all consumers
+of deleted dependencies. A conservative candidate set for rechecking is
+\[
+  D^+=D\ \cup\ \{v:\text{there is a directed path from some }u\in D
+                    \text{ to }v\}.
+\]
+For an edit to the graph itself, use the union of old and new edges when
+computing reachability, then intersect with the new vertex set. This rule
+is meaningful only relative to the dependency information supplied. A missed
+edge can invalidate an entire reuse argument. An extra edge merely costs
+additional work.
+
+The implementation uses several granularities. A declaration in a
+mathematics module can have a transitive dependency identity. A program
+segment can refer to selected declarations. A compiled module retained
+across revisions may contain several declarations that cannot be separated.
+These distinctions explain why identical mathematical expressions need
+not lead to the same reuse decision. For example, editing \code{2 * n} to
+\code{(2 * n)} can invalidate a recorded identity even if both expressions
+denote the same function.
+
+\subsection{An open proof with reusable parts}
+Consider the following mathematics file and its client. The integer
+argument of \code{bad} has no sign restriction.
+\begin{lstlisting}
+math v1
+function twice(n) = 2 * n
+lemma bad(n) = n <= twice[n]
+lemma good(n) when 0 <= n = n <= twice[n]
+\end{lstlisting}
+\begin{lstlisting}
+math v1
+import math Shared
+lemma dependent(n) = n <= twice[n] using bad(n)
+lemma separate(n) when 0 <= n = n <= twice[n] using good(n)
+lemma edit(n) = n == n
+\end{lstlisting}
+The input \(n=-1\) refutes the mathematical statement of \code{bad}.
+The tool records a direct proof failure there and a dependency failure
+at \code{dependent}. These diagnostics alone do not constitute a checked
+counterexample. The inequality in \code{good} follows by adding \(n\)
+to \(0\le n\). The branch ending in \code{separate} is independent of
+the failure.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ d/.style={draw=tealblue,fill=tealblue!6,minimum width=2.6cm,
+ minimum height=.72cm,rounded corners=2pt,font=\small\ttfamily},
+ f/.style={d,draw=amber,fill=amber!6},
+ e/.style={->,draw=ink,thick}]
+\node[d] (t) at (0,0) {twice};
+\node[f] (b) at (4,0.75) {bad};
+\node[d] (g) at (4,-0.75) {good};
+\node[f,dashed] (a) at (8,0.75) {dependent};
+\node[d] (s) at (8,-0.75) {separate};
+\node[d,draw=ink,fill=soft] (u) at (0,-1.65) {edit};
+\draw[e] (t)--(b);
+\draw[e] (t)--(g);
+\draw[e] (b)--(a);
+\draw[e] (g)--(s);
+\node[anchor=west,text=amber,font=\footnotesize] at (9.55,.75) {Blocked};
+\node[anchor=west,text=tealblue,font=\footnotesize] at (9.55,-.75) {Independent};
+\end{tikzpicture}
+\caption{Selected dependency edges in a revision history. Direct uses of
+\texttt{twice} in the two rightmost statements are omitted for clarity.
+Only the disconnected declaration \texttt{edit} changes between versions.}
+\label{fig:deps}
+\end{figure}
+
+A failed submission containing all declarations cannot authorize importing
+the successful-looking portion of that submission. In the isolation policy
+the system makes a separate attempt with independent declarations. Only
+a successful check of that batch makes it eligible for import. In the
+next revision, \code{edit} changes again. Rebuilding the failed branch
+can be necessary even though none of the edits repairs it.
+
+\subsection{Adjacent revisions and evidence identity}
+The continuous session in \src{orproof/revisions.py} retains at most one
+compiled module per proof domain. State is local to one process and one
+linear sequence. A completed revision may lend a checked module to its
+immediate successor. A different parent discards the previous selection.
+Closing the history clears it. A new process rebuilds from sources.
+
+The scope includes the inventory, action, task, model, imports, sharing
+policy, and depth. The module binding also includes the proof domain,
+version, approved axioms, selected key, declarations, and dependencies.
+The retained artifact is copied as bytes and its seal is checked before
+import. A leftover generated file in a directory cannot grant permission
+to reuse it. These checks assume trustworthy local execution and integrity
+of the checker, its inputs, and the process maintaining the session.
+
+For the comparisons below, the system checks the root with the retained
+module when eligible and also runs a full check. It compares control
+records including inputs, budgets, and results at the corresponding
+revision. Timing and the detailed work plan are excluded from this
+comparison. The extra full check is important for interpreting cost.
+A disagreement prevents treating the two runs as interchangeable.
+
+\input{sections/t4}
+
+\section{Agent-assisted research}\label{sec:agent}
+
+\subsection{Deciding what to revise}
+The external researcher chooses a formulation, proposes an algorithm, and
+supplies mathematical statements. The research interface accepts a snapshot
+of related files, records its parent, and returns execution results and
+proof diagnostics. A revision can change the candidate without access to
+the operation that defines success. For a reproducible experiment, the
+organizer must enforce this separation outside the candidate process.
+
+Suppose the task is
+\[
+   \max x\quad\text{subject to}\quad x\in\{0,\ldots,7\},\quad 2x\le h,
+   \qquad h\in\Nat .
+\]
+For a loop that tracks completed pieces and used capacity, the assertions
+\(\code{count}\ge0\) and \(\code{used}\ge0\) are too weak to conclude
+\(2\code{count}\le h\). The state \((\code{count},\code{used},h)=(3,0,5)\)
+satisfies both inequalities but violates the postcondition. This is a
+countermodel to the proposed implication. Its reachability is unknown.
+A useful next step is to strengthen the invariant with
+\(\code{used}=2\code{count}\) and \(\code{used}\le h\).
+Maximality requires further information about the exit guard and the
+upper bound of seven.
+
+Contrast this situation with an executed return of three pieces at
+capacity five. Such a trace, if checked against the task, would establish
+an actual infeasible output. The first diagnosis points toward the proof,
+the second toward the program. An agent that treats both as the same error
+can waste its budget rewriting a correct algorithm.
+
+\subsection{Separating the work of the agent and the infrastructure}
+We propose three levels of supplied information. Every level retains the
+same problem, guarantee, evaluation policy, and resource accounting.
+\begin{table}[ht]
+\caption{Inputs for a controlled study. Each level removes information
+from the preceding level.}
+\label{tab:abc}\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Level & Additional material & Question addressed\\
+\midrule
+A & Reference program, mappings, proof, and required dependencies &
+Can the infrastructure express and replay the reference?\\
+B & Algorithm skeleton with the proof material withheld &
+Can the researcher supply sufficient invariants and proofs?\\
+C & No candidate or candidate-specific proof &
+Can the researcher construct an algorithm and establish the guarantee?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A failed reference run warrants checking task alignment, front-end support,
+encoding, proof dependencies, tool availability, and budget. A failure to
+find an algorithm in C leaves all these explanations in play unless they
+have been controlled. Even when A succeeds, a different candidate in C can
+use an unsupported construct. Recording the first reproducible failure
+supports finer attribution than a single pass rate.
+
+\paragraph{A developer exercise.}
+An earlier controlled input exercise on the capacity task allowed two
+submissions per level. Under A the reference passed family checking and
+returned 2 at \(h=5\) in 28 events. Under B a missing invariant prevented
+completion of the typed program. Under C a supplied revision changed a
+function, lemma, and program together. It passed the family check and
+returned 2 in four events. These observations come from the developer
+record at \code{91bfdf7}, Section 1.12 of the development history. The
+exercise demonstrates that the protocol can record distinct failure stages.
+The candidates were prepared by developers, so comparing the three outcomes
+does not estimate autonomous research ability.

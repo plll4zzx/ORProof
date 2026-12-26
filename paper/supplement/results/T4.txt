@@ -1,0 +1,12 @@
+'T4.discharge' does not depend on any axioms
+'T4.all_roots_iff' does not depend on any axioms
+'T4.stale_import' does not depend on any axioms
+'T4.agreement' does not depend on any axioms
+'T4.fresh_root' does not depend on any axioms
+'T4.invariant' does not depend on any axioms
+'T4.reconstruction' does not depend on any axioms
+'T4.guarded' does not depend on any axioms
+'T4.cold_backstop' does not depend on any axioms
+'T4.reject_changed_artifact' does not depend on any axioms
+'T4.reject_changed_dependency' does not depend on any axioms
+'T4.open_never_accepts' does not depend on any axioms

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software and include the exact commit and experiment identifier."
+title: "ORProof: A Research Language for Optimization Algorithms with Machine-Checkable Guarantees"
+type: software
+authors:
+  - name: "ORProof contributors"
+repository-code: "https://github.com/plll4zzx/ORProof"
+license: MIT

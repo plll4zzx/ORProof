@@ -1,0 +1,24 @@
+{"digest": "0c6f180a08cc6d8e56b5355038284e0d747a40f991030ba288f1c0a218f5b610", "role": "problem", "status": "matched", "tag": "M0"}
+{"digest": "0588f872b92ffb471dd2e8407ee21177a2cc83132cad9f815aabfcd91755e44e", "role": "problem", "status": "E_SCOPE", "tag": "M1"}
+{"digest": "bf377623e3e3322934324e4766e581e2bef2b75637aa8247121a9a4fac1b3804", "role": "contract", "status": "E_SCOPE", "tag": "M2"}
+{"revision": "76df2ee6cc61849bf8c4dddb68b037a6af2794973bbb3a19117447d8fbd78810", "source": "math v1\nfunction twice(n) = 2 * n\nlemma good(n) when 0 <= n = n <= twice[n]\n", "status": "lemmas_checked", "tag": "P0"}
+{"revision": "0c3b6c5b64cbca3c43fa585596da5b09aeba6885a1def6d7ba70f41cff305f2e", "source": "math v1\nfunction twice(n) = 2 * n\nlemma good(n) = n <= twice[n]\n", "status": "open", "tag": "P1"}
+{"revision": "430d6e07f2c7d09dad9b5ee7f5e1cb36f0724dcb793809ea8c506224565c77bb", "source": "math v1\nfunction twice(n) = 2 * n\nlemma good(n) when 1 <= n = n <= twice[n]\n", "status": "lemmas_checked", "tag": "P2"}
+{"cold": "accepted", "equal": true, "inc": "accepted", "status": "agree", "tag": "guard"}
+{"cold": "accepted", "equal": false, "inc": "accepted", "status": "reject", "tag": "guard"}
+{"cold": "open", "equal": true, "inc": "accepted", "status": "reject", "tag": "guard"}
+{"cold": "open", "equal": false, "inc": "accepted", "status": "reject", "tag": "guard"}
+{"cold": "lean_error", "equal": true, "inc": "accepted", "status": "reject", "tag": "guard"}
+{"cold": "lean_error", "equal": false, "inc": "accepted", "status": "reject", "tag": "guard"}
+{"cold": "accepted", "equal": true, "inc": "open", "status": "reject", "tag": "guard"}
+{"cold": "accepted", "equal": false, "inc": "open", "status": "reject", "tag": "guard"}
+{"cold": "open", "equal": true, "inc": "open", "status": "agree", "tag": "guard"}
+{"cold": "open", "equal": false, "inc": "open", "status": "agree", "tag": "guard"}
+{"cold": "lean_error", "equal": true, "inc": "open", "status": "reject", "tag": "guard"}
+{"cold": "lean_error", "equal": false, "inc": "open", "status": "reject", "tag": "guard"}
+{"cold": "accepted", "equal": true, "inc": "lean_error", "status": "reject", "tag": "guard"}
+{"cold": "accepted", "equal": false, "inc": "lean_error", "status": "reject", "tag": "guard"}
+{"cold": "open", "equal": true, "inc": "lean_error", "status": "reject", "tag": "guard"}
+{"cold": "open", "equal": false, "inc": "lean_error", "status": "reject", "tag": "guard"}
+{"cold": "lean_error", "equal": true, "inc": "lean_error", "status": "agree", "tag": "guard"}
+{"cold": "lean_error", "equal": false, "inc": "lean_error", "status": "agree", "tag": "guard"}

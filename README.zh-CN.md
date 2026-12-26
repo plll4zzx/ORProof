@@ -1,0 +1,78 @@
+# ORProof
+
+**面向人与 Agent 的运筹优化研究语言，用机器可核验的证明说明算法提供什么保证。**
+
+[English](README.md) · [中文入门](docs/guides/compose.md) · [技术报告](paper/README.md) · [开发计划](docs/implementation-plan.md) · [版本说明](RELEASE.md)
+
+**v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
+
+## 1. 用一个订单发现错误
+
+在仓库根目录用 Python 3.11 执行以下命令。这个实验只使用标准库。
+
+```sh
+python -m frontends.experiment
+python -m frontends.experiment --case 13 5
+python -m frontends.experiment --case 1 1
+```
+
+每套套件需要一份库存和一个配件，收益 3 分。单件只消耗一份库存，收益 1 分。两类最多各卖八份。库存 13、配件 5 时，有缺陷的程序也能拿到最优的 23 分。
+
+库存和配件各一份时，[顺序更新](examples/p7/assembly/serial.orp)先扣库存，再读更新后的库存计算套件数，结果用掉了库存却没有记下套件。程序报告 `E_INVARIANT`。[同步更新](examples/p7/assembly/match.orp)在扣减前读取两个数量，得到 3 分。
+
+## 2. 比较五种算法
+
+Table 2-1-1. 同一契约下的 324 个输入与独立的 Lean 证明结果。
+
+| 程序 | 改动 | 满足契约 | 达到最优 | 程序族结论 |
+| --- | --- | ---: | ---: | --- |
+| [match](examples/p7/assembly/match.orp) | 固定批量 | 324 | 324 | 最优 |
+| [doubling](examples/p7/assembly/doubling.orp) | 批量翻倍 | 324 | 324 | 最优 |
+| [direct](examples/p7/assembly/direct.orp) | 闭式计算 | 324 | 324 | 最优 |
+| [limited](examples/p7/assembly/limited.orp) | 单件限售四份 | 324 | 198 | 二倍界 |
+| [serial](examples/p7/assembly/serial.orp) | 拆分更新 | 143 | 143 | 未证 |
+
+![顺序更新的 181 个失败输入和限售算法的 126 个非最优输入](docs/guides/images/assembly-grid.svg)
+
+Fig. 2-1-1. 两种改写在相同输入网格上的结果。
+
+每个输入枚举 81 个候选决策。有限枚举说明这些输入的结果，程序族结论另见 [Lean 重放步骤](docs/guides/quickstart.md#3-run-lean)。
+
+## 3. 替换算法
+
+[闭式算法](examples/p7/assembly/direct.orp)先组套件，再把剩余库存用于单件。
+
+```text
+program v1
+
+algorithm DirectAllocation() implements host
+  return x = min(8, min(a, b)), y = min(8, a - min(8, min(a, b)))
+```
+
+```sh
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp
+python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
+```
+
+第一条命令的样例结果应为 5 套、8 件。`Lean family not_run` 表示本次未运行族证明。第二条命令检查另一份程序与指定任务的对应。完整核验请使用干净检出并按[环境指南](docs/guides/handoff.md)安装工具链。
+
+## 4. 研究边界
+
+Agent 提出模型、算法和证明。ORProof 保存输入与修订、执行算法并生成证明义务。求解器可以提供候选，Lean 核验受支持片段中的数学命题。
+
+自动证明路径支持部分确定性整数程序，包括直线代码和连续的顶层标量循环。作者给出循环不变量和递减量。解析、翻译以及与实际解释器的对应仍有信任假设。当前版本不适合生产决策。
+
+## 5. 复现实验
+
+- [技术报告](paper/README.md)包含 Lean 证明、变异实验、原始结果与失败记录。复现实验使用报告指定的历史快照。
+- [公开对照](docs/implementation-plan.md#1139-八个公开实例的分组复核)登记 LLM4MIP 八题，另有 OptinAGI 对照计划。公开样例不计入独立未见题。
+- `dfn-bwin-DBE` 重建候选经精确可行性检查得到 73,623.79。树形动态规划得到相同费用。[条件下界定理](library/p7/TreeCover.lean)仍需与原始模型和递推表绑定，完整最优性证明待完成。
+- 按 [Agent 指南](docs/guides/agent.md)另行取得公开数据，记录提交、工具链、输入摘要和结论范围。
+
+## 6. 参与项目
+
+接下来重点验证模型变换、程序实现对应和未见问题上的自主研究能力。详见[开发状态](docs/development-status.md)、[Agent 接入规划](docs/guides/agent-integration-plan.md)和[项目交接](docs/guides/handoff.md)。
+
+从 `main` 新建短期分支，参阅[贡献指南](CONTRIBUTING.md)与[安全说明](SECURITY.md)。引用实验结果时请使用[引用信息](CITATION.cff)并写明提交与实验编号。
+
+ORProof 自有软件采用 [MIT 许可证](LICENSE)。论文及第三方材料的范围见[版本说明](RELEASE.md#3-license-and-external-material)。
