@@ -1,5 +1,5 @@
 """Keep failed comparisons in the denominator and reconstruct all attempts from pinned programs."""
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from io import StringIO
 from itertools import product
 import json
@@ -69,7 +69,7 @@ class ComparisonTests(TestCase):
         self.assertEqual((other["total"], other["checked"], other["paired"], other["unpaired"]), (4, 4, 3, 1))
         self.assertEqual(result["rows"][0]["greedy"]["paths"], 4)
         self.assertEqual(session.replay(expected=pin)["evaluation"], result)
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             db.execute("DELETE FROM paired_attempts WHERE slot=0")
         for method in (session.audit, session.replay):
             with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
@@ -114,7 +114,7 @@ class ComparisonTests(TestCase):
         session, pin = self.assign()
         result = session.evaluate(lambda: DATA, expected=pin)["evaluation"]
         result["summary"]["greedy"]["total"] -= 1
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             db.execute("UPDATE rounds SET outcome=?", (json.dumps(result),))
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
             session.replay(expected=pin)

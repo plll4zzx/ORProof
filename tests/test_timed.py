@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json
+from contextlib import closing
 import sqlite3
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -99,7 +100,7 @@ class Deadlines(TestCase):
         cell = report["rows"][0]["greedy"]
         self.assertGreater(cell["work"]["spent"],1)
         cell["work"]["checkpoints_ns"][0] = 1000000
-        with sqlite3.connect(s.file) as db:
+        with closing(sqlite3.connect(s.file)) as db, db:
             db.execute("UPDATE rounds SET outcome=?",(json.dumps(report),))
             db.execute("UPDATE paired_attempts SET digest=? WHERE slot=0",(identity(paired.RESULT,cell),))
         with self.assertRaisesRegex(Diagnostic,"E_EVIDENCE"):

@@ -1,6 +1,7 @@
 """A frozen host has exactly one opportunity to read the separately held inputs."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from tempfile import TemporaryDirectory
 from threading import Barrier
@@ -59,7 +60,7 @@ class SingleOpen(TestCase):
             self.new().replay(expected=self.pin)
 
     def test_audit_rejects_inconsistent_state(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("UPDATE rounds SET stage='closed'")
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
             self.new().audit(expected=self.pin)

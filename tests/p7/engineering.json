@@ -892,5 +892,51 @@
         "4a0c4dcf7addece4f76a29cd0f99453811b506d43e80be433cebc351a8658ee8"
       ]
     }
+  },
+  "sqlite-close": {
+    "before": "202b3db0c22338a26e955a371c00c8684b5f8151b9df12e5d8c7bca483d0d6b6",
+    "after": "8e0da968a3f078019493bffba3afed57a8dd806ba12c995e8150f4c3df481597",
+    "delta": {
+      "archive/registry.json": [
+        "89816ba86ff7960f2e333234504c0d366b9d0df3a077c29c53a15e21e7a319ce",
+        "535ff3dde37b1698352f5e06f978a9ed0f237cdfc4c714ea1aad606a8b9f159c"
+      ],
+      "tests/test_branch_agent.py": [
+        "515627c85421e88940314c20ec93a947da472e0845cfa3a64638f1a89a3b4b1f",
+        "635f94ea8d308b3dfba91d9ca55bcbd6439c4ca3ec1b8a445f0b109bc8c1c705"
+      ],
+      "tests/test_contacts.py": [
+        "5d88e9ec66d6f935f1bf07157aae1b0dd803dd9237dade1f94ea5e35e78eaf4f",
+        "042d82cda9da24c5653252e95ba777a1ee2fd6be1c96bf8bb773b98633221ddb"
+      ],
+      "tests/test_fixed_events.py": [
+        "e535d4fa09ec5c49ed94c1eca6f77d8b9e322feaa3ad81597ec39c04881d7591",
+        "d6dc8e1abfee25c9145c8b4b018cb9f3174e32436c02fd8bef8f443f0b5b8237"
+      ],
+      "tests/test_gap_session.py": [
+        "89d2c01c895060c56ba2a3896d9eaa7b5ee773aaa6ea55eebc4c12d5a837dc29",
+        "3a33129199b4cf6d6b571ee08cd4c8200708cb70ee11cd6d893df1c604097575"
+      ],
+      "tests/test_metered.py": [
+        "2a980e597feb853a19eb9bbe46f4d684bd7ea1450de683aef97434c6938dcaf5",
+        "08d3719f04586cbe720deccc7e7f8c6895cdabbf27956b4676fee9b20f198412"
+      ],
+      "tests/test_paired.py": [
+        "d949172814bd9843650d9bf2ce71b3ca38cefbd2681825462804a89e598d079e",
+        "8c7931c30b9a5e5db7da6446abd51786b330a47ce8ac6050d3f6852380533ba3"
+      ],
+      "tests/test_selection.py": [
+        "d8bdff954c7e875ad55b60da62d07bbc053709b2cc09b5f33e621ddfb0a10fb3",
+        "bc59c3ec1ea7c4d56f0f59584a02f0c8b1b7670eeb3e6dad3d6543880ef87c61"
+      ],
+      "tests/test_single_open.py": [
+        "db3b46047b562cfb8f84012df458a121584be1f96ffafb8435648f96ae9919e0",
+        "dede98fd274792b2ba5429586daaa025a16ebf2f88b0a112ab6820a61aa3916d"
+      ],
+      "tests/test_timed.py": [
+        "8a089335a383702936ef2e20ccee91d99c1ca269cb98c67bb7a90991e145035b",
+        "663511820002913e34f6ea1dcc689713226dd8099f57a1aa262dacd9736d5e24"
+      ]
+    }
   }
 }

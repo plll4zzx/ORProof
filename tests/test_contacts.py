@@ -1,6 +1,6 @@
 """The exposure chain covers assigned inputs even after a failed or interrupted evaluation."""
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -76,7 +76,7 @@ class Exposure(TestCase):
         with patch("core.synthesis.contacts.MAX_SAMPLES", 2):
             with self.assertRaisesRegex(Diagnostic, "E_BUDGET"):
                 session(self.file, "two", DATA[2:3], first["history"]).start()
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             self.assertEqual(db.execute("SELECT name FROM rounds").fetchall(), [("one",)])
 
     def test_training_permutations_block_first_and_future_panels(self):
@@ -88,7 +88,7 @@ class Exposure(TestCase):
         first = session(self.file, "one", DATA[1:2], **params).start()
         with self.assertRaisesRegex(Diagnostic, "/history"):
             session(self.file, "two", [other], first["history"]).start()
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             self.assertEqual(db.execute("SELECT seq,name FROM exposures").fetchall(), [(1,"one")])
             saved = json.loads(db.execute("SELECT decision FROM rounds").fetchone()[0])
             self.assertEqual(saved["plan"]["training"], contacts([raw]))
@@ -192,7 +192,7 @@ class Exposure(TestCase):
             initial.replay(expected=first["pin"])
         now = session(self.file, "one", DATA[:1], head=second["history"])
         self.assertEqual(now.replay(expected=first["pin"])["evaluation"], result["evaluation"])
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             db.execute("DELETE FROM exposures WHERE name='two'")
             db.execute("DELETE FROM rounds WHERE name='two'")
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
@@ -210,7 +210,7 @@ class Exposure(TestCase):
         first = next(x for x in results if x)
         i = results.index(first)
         now = session(self.file, str(i), DATA[i:i+1], head=first["history"])
-        with sqlite3.connect(self.file) as db:
+        with closing(sqlite3.connect(self.file)) as db, db:
             db.execute("UPDATE exposures SET head=?", (GENESIS,))
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
             now.evaluate(lambda: self.fail("opened"), expected=first["pin"])

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -86,7 +87,7 @@ class EventProtocol(TestCase):
             end = run(RAW, stream(rows), state=db, expected=saved)
             with self.assertRaisesRegex(Diagnostic, "E_STALE"):
                 run(RAW, stream(rows), state=db, expected=saved)
-            with sqlite3.connect(db) as conn:
+            with closing(sqlite3.connect(db)) as conn, conn:
                 conn.execute("UPDATE events SET result='{}' WHERE seq=1")
             with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
                 run(RAW, stream(rows), state=db, expected=end["checkpoint"])
@@ -101,7 +102,7 @@ class EventProtocol(TestCase):
             with patch("frontends.fixed_events.certify", new=rejected):
                 with self.assertRaisesRegex(Diagnostic, "E_KERNEL"):
                     run(RAW, stream(events()), state=db)
-            with sqlite3.connect(db) as conn:
+            with closing(sqlite3.connect(db)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM events").fetchone(), (0,))
             with patch("frontends.fixed_events.certify", new=self.fake):
                 self.assertEqual(run(RAW, stream(events()), state=db, stop=1)["consumed"], 1)

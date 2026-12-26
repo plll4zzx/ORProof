@@ -1,6 +1,7 @@
 """Exercise the ratio protocol through real Lean, journal restarts and hostile edits."""
 from copy import deepcopy
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -192,7 +193,7 @@ class RatioSession(TestCase):
                 w = GapWorkspace(CAP,state=path)
                 row = submit(w,send(w,"inspect"),Study(CAP).actions())
                 self.assertEqual(row["status"],"ok")
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute(sql)
                 db.close()
                 with self.assertRaises(Diagnostic):

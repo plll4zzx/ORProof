@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -103,7 +104,7 @@ class CallBudget(TestCase):
         row = result["rows"][0]["greedy"]
         row["work"]["spent"] -= 1
         row["work"]["unused"] += 1
-        with sqlite3.connect(session.file) as db:
+        with closing(sqlite3.connect(session.file)) as db, db:
             db.execute("UPDATE rounds SET outcome=?", (json.dumps(result),))
             db.execute("UPDATE paired_attempts SET digest=? WHERE slot=0", (identity(paired.RESULT,row),))
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):

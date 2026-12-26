@@ -4,6 +4,7 @@ from dataclasses import replace
 from fractions import Fraction
 import json
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 import subprocess
 import sys
@@ -208,7 +209,7 @@ class Selection(TestCase):
                 frozen.pop("id")
                 frozen["id"] = identity(frozen["schema"], frozen)
                 result["freeze"] = frozen["id"]
-            with sqlite3.connect(self.db) as db:
+            with closing(sqlite3.connect(self.db)) as db, db:
                 db.execute("UPDATE rounds SET decision=?, outcome=?", (json.dumps(frozen), json.dumps(result)))
             db.close()
             with self.subTest(field=field), self.assertRaises(Diagnostic):

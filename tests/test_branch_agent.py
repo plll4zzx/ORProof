@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -164,7 +165,7 @@ class Protocol(TestCase):
             retry = send(restored, "apply", undo, patch=action)
             self.assertEqual(retry["result"]["diagnostic"]["path"], "/splits")
             self.assertEqual(retry["checkpoint"], undo["checkpoint"])
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE events SET result='{}' WHERE seq=2")
         with self.assertRaisesRegex(Diagnostic, "E_EVIDENCE"):
             self.host(spec)
