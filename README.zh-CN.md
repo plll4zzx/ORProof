@@ -78,6 +78,23 @@ Agent 提出模型、算法和证明。ORProof 保存输入与修订、执行算
 
 自动证明路径支持部分确定性整数程序，包括直线代码和连续的顶层标量循环。作者给出循环不变量和递减量。解析、翻译以及与实际解释器的对应仍有信任假设。当前版本不适合生产决策。
 
+### 4.1 找到了四色解，为什么三色不行？
+
+MIPLIB 的两个边着色模型分别有 36,864 和 73,728 个二元变量。我们从中选出相同的 12 条边，核对原矩阵中的 21 对冲突。只要这 12 条边无法用三色着色，整张图就至少需要四种颜色。
+
+![三色方案在顶点 0 冲突，给边 0–7 换上第四种颜色后冲突消失](docs/guides/images/obstruction.svg)
+
+Fig. 4-1-2. 左图是漏掉一对冲突时可行的反例。右图只展示局部修复。完整模型的四色上界来自逐行复核的 MIPLIB 公开解。
+
+[同一份证明](examples/p7/miplib/FourResources.orp)在 Lean 中排除了所有三色分配。矩阵到定理前提的转换由程序在运行时核对，尚未在 Lean 内核中证明。按[复现指南](docs/guides/agent.md#1756-从四色解到下界证明)准备环境后，第一条命令离线检查证明和反例，第二条下载并核对一个完整模型。
+
+```bash
+python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
+python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
+```
+
+另两个 Hard 实例 `markshare2` 和 `nursesched-medium-hint03` 仅复核了目标值为 1 和 115 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
+
 ## 5. 复现实验
 
 - [技术报告](paper/README.md)包含 Lean 证明、变异实验、原始结果与失败记录。复现实验使用报告指定的历史快照。

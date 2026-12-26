@@ -1,0 +1,585 @@
+math v1
+object Four(a:Nat,b:Nat,c:Nat,d:Nat)
+def total(p:Four) : Nat = a(p) + b(p) + c(p) + d(p)
+def single(x:Four,p:Four) : Prop = total(x) == 1 and a(x) <= a(p) and b(x) <= b(p) and c(x) <= c(p) and d(x) <= d(p)
+def apart(x:Four,y:Four,p:Four) : Prop = a(x) + a(y) <= a(p) and b(x) + b(y) <= b(p) and c(x) + c(y) <= c(p) and d(x) + d(y) <= d(p)
+def position(x:Four,p:Four) : Nat = chooseWhen(0 < a(x),0,chooseWhen(0 < b(x),a(p),chooseWhen(0 < c(x),a(p) + b(p),a(p) + b(p) + c(p))))
+def binary(p:Four) : Prop = a(p) <= 1 and b(p) <= 1 and c(p) <= 1 and d(p) <= 1
+theorem bounded(x:Four,p:Four) when single(x,p) = position(x,p) < total(p) by
+  have row : a(x) + b(x) + c(x) + d(x) == 1 and a(x) <= a(p) and b(x) <= b(p) and c(x) <= c(p) and d(x) <= d(p) by
+    exact premise
+  unfold position
+  unfold total
+  split
+  branch
+    omega
+  branch
+    split
+    branch
+      omega
+    branch
+      split
+      branch
+        omega
+      branch
+        omega
+theorem distinct(x:Four,y:Four,p:Four) when binary(p) and single(x,p) and single(y,p) and apart(x,y,p) = not(position(x,p) == position(y,p)) by
+  have rows : (a(p) <= 1 and b(p) <= 1 and c(p) <= 1 and d(p) <= 1) and (a(x) + b(x) + c(x) + d(x) == 1 and a(x) <= a(p) and b(x) <= b(p) and c(x) <= c(p) and d(x) <= d(p)) and (a(y) + b(y) + c(y) + d(y) == 1 and a(y) <= a(p) and b(y) <= b(p) and c(y) <= c(p) and d(y) <= d(p)) and (a(x) + a(y) <= a(p) and b(x) + b(y) <= b(p) and c(x) + c(y) <= c(p) and d(x) + d(y) <= d(p)) by
+    exact premise
+  unfold position
+  split
+  branch
+    split
+    branch
+      omega
+    branch
+      split
+      branch
+        omega
+      branch
+        split
+        branch
+          omega
+        branch
+          omega
+  branch
+    split
+    branch
+      split
+      branch
+        omega
+      branch
+        split
+        branch
+          omega
+        branch
+          split
+          branch
+            omega
+          branch
+            omega
+    branch
+      split
+      branch
+        split
+        branch
+          omega
+        branch
+          split
+          branch
+            omega
+          branch
+            split
+            branch
+              omega
+            branch
+              omega
+      branch
+        split
+        branch
+          omega
+        branch
+          split
+          branch
+            omega
+          branch
+            split
+            branch
+              omega
+            branch
+              omega
+theorem coreBound(k:Nat,e0:Nat,e1:Nat,e2:Nat,e3:Nat,e4:Nat,e5:Nat,e6:Nat,e7:Nat,e8:Nat,e9:Nat,e10:Nat,e11:Nat) when (((((e0 < k and e1 < k) and (e2 < k and e3 < k)) and ((e4 < k and e5 < k) and (e6 < k and e7 < k))) and (((e8 < k and e9 < k) and (e10 < k and e11 < k)) and ((not(e0 == e1) and not(e2 == e3)) and (not(e0 == e4) and not(e2 == e4))))) and ((((not(e2 == e5) and not(e4 == e5)) and (not(e0 == e6) and not(e4 == e6))) and ((not(e1 == e7) and not(e3 == e7)) and (not(e1 == e8) and not(e5 == e8)))) and (((not(e7 == e8) and not(e5 == e9)) and (not(e8 == e9) and not(e6 == e10))) and ((not(e9 == e10) and not(e3 == e11)) and (not(e6 == e11) and (not(e7 == e11) and not(e10 == e11))))))) = 4 <= k by
+  omega
+theorem projected(p:Four,e0:Four,e1:Four,e2:Four,e3:Four,e4:Four,e5:Four,e6:Four,e7:Four,e8:Four,e9:Four,e10:Four,e11:Four) when binary(p) and (single(e0,p) and (single(e1,p) and (single(e2,p) and (single(e3,p) and (single(e4,p) and (single(e5,p) and (single(e6,p) and (single(e7,p) and (single(e8,p) and (single(e9,p) and (single(e10,p) and (single(e11,p) and (apart(e0,e1,p) and (apart(e2,e3,p) and (apart(e0,e4,p) and (apart(e2,e4,p) and (apart(e2,e5,p) and (apart(e4,e5,p) and (apart(e0,e6,p) and (apart(e4,e6,p) and (apart(e1,e7,p) and (apart(e3,e7,p) and (apart(e1,e8,p) and (apart(e5,e8,p) and (apart(e7,e8,p) and (apart(e5,e9,p) and (apart(e8,e9,p) and (apart(e6,e10,p) and (apart(e9,e10,p) and (apart(e3,e11,p) and (apart(e6,e11,p) and (apart(e7,e11,p) and (apart(e10,e11,p)))))))))))))))))))))))))))))))))) = 4 <= total(p) by
+  separate premise as bits,rest1
+  separate rest1 as se0,rest2
+  separate rest2 as se1,rest3
+  separate rest3 as se2,rest4
+  separate rest4 as se3,rest5
+  separate rest5 as se4,rest6
+  separate rest6 as se5,rest7
+  separate rest7 as se6,rest8
+  separate rest8 as se7,rest9
+  separate rest9 as se8,rest10
+  separate rest10 as se9,rest11
+  separate rest11 as se10,rest12
+  separate rest12 as se11,rest13
+  separate rest13 as pair0,rest14
+  separate rest14 as pair1,rest15
+  separate rest15 as pair2,rest16
+  separate rest16 as pair3,rest17
+  separate rest17 as pair4,rest18
+  separate rest18 as pair5,rest19
+  separate rest19 as pair6,rest20
+  separate rest20 as pair7,rest21
+  separate rest21 as pair8,rest22
+  separate rest22 as pair9,rest23
+  separate rest23 as pair10,rest24
+  separate rest24 as pair11,rest25
+  separate rest25 as pair12,rest26
+  separate rest26 as pair13,rest27
+  separate rest27 as pair14,rest28
+  separate rest28 as pair15,rest29
+  separate rest29 as pair16,rest30
+  separate rest30 as pair17,rest31
+  separate rest31 as pair18,rest32
+  separate rest32 as pair19,pair20
+  have bound0 = bounded(e0,p) given se0
+  have bound1 = bounded(e1,p) given se1
+  have bound2 = bounded(e2,p) given se2
+  have bound3 = bounded(e3,p) given se3
+  have bound4 = bounded(e4,p) given se4
+  have bound5 = bounded(e5,p) given se5
+  have bound6 = bounded(e6,p) given se6
+  have bound7 = bounded(e7,p) given se7
+  have bound8 = bounded(e8,p) given se8
+  have bound9 = bounded(e9,p) given se9
+  have bound10 = bounded(e10,p) given se10
+  have bound11 = bounded(e11,p) given se11
+  have diff0 : not(position(e0,p) == position(e1,p)) by
+    apply distinct(e0,e1,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se0
+      branch
+        exact se1
+    branch
+      exact pair0
+  have diff1 : not(position(e2,p) == position(e3,p)) by
+    apply distinct(e2,e3,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se2
+      branch
+        exact se3
+    branch
+      exact pair1
+  have diff2 : not(position(e0,p) == position(e4,p)) by
+    apply distinct(e0,e4,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se0
+      branch
+        exact se4
+    branch
+      exact pair2
+  have diff3 : not(position(e2,p) == position(e4,p)) by
+    apply distinct(e2,e4,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se2
+      branch
+        exact se4
+    branch
+      exact pair3
+  have diff4 : not(position(e2,p) == position(e5,p)) by
+    apply distinct(e2,e5,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se2
+      branch
+        exact se5
+    branch
+      exact pair4
+  have diff5 : not(position(e4,p) == position(e5,p)) by
+    apply distinct(e4,e5,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se4
+      branch
+        exact se5
+    branch
+      exact pair5
+  have diff6 : not(position(e0,p) == position(e6,p)) by
+    apply distinct(e0,e6,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se0
+      branch
+        exact se6
+    branch
+      exact pair6
+  have diff7 : not(position(e4,p) == position(e6,p)) by
+    apply distinct(e4,e6,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se4
+      branch
+        exact se6
+    branch
+      exact pair7
+  have diff8 : not(position(e1,p) == position(e7,p)) by
+    apply distinct(e1,e7,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se1
+      branch
+        exact se7
+    branch
+      exact pair8
+  have diff9 : not(position(e3,p) == position(e7,p)) by
+    apply distinct(e3,e7,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se3
+      branch
+        exact se7
+    branch
+      exact pair9
+  have diff10 : not(position(e1,p) == position(e8,p)) by
+    apply distinct(e1,e8,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se1
+      branch
+        exact se8
+    branch
+      exact pair10
+  have diff11 : not(position(e5,p) == position(e8,p)) by
+    apply distinct(e5,e8,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se5
+      branch
+        exact se8
+    branch
+      exact pair11
+  have diff12 : not(position(e7,p) == position(e8,p)) by
+    apply distinct(e7,e8,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se7
+      branch
+        exact se8
+    branch
+      exact pair12
+  have diff13 : not(position(e5,p) == position(e9,p)) by
+    apply distinct(e5,e9,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se5
+      branch
+        exact se9
+    branch
+      exact pair13
+  have diff14 : not(position(e8,p) == position(e9,p)) by
+    apply distinct(e8,e9,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se8
+      branch
+        exact se9
+    branch
+      exact pair14
+  have diff15 : not(position(e6,p) == position(e10,p)) by
+    apply distinct(e6,e10,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se6
+      branch
+        exact se10
+    branch
+      exact pair15
+  have diff16 : not(position(e9,p) == position(e10,p)) by
+    apply distinct(e9,e10,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se9
+      branch
+        exact se10
+    branch
+      exact pair16
+  have diff17 : not(position(e3,p) == position(e11,p)) by
+    apply distinct(e3,e11,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se3
+      branch
+        exact se11
+    branch
+      exact pair17
+  have diff18 : not(position(e6,p) == position(e11,p)) by
+    apply distinct(e6,e11,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se6
+      branch
+        exact se11
+    branch
+      exact pair18
+  have diff19 : not(position(e7,p) == position(e11,p)) by
+    apply distinct(e7,e11,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se7
+      branch
+        exact se11
+    branch
+      exact pair19
+  have diff20 : not(position(e10,p) == position(e11,p)) by
+    apply distinct(e10,e11,p)
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          exact bits
+        branch
+          exact se10
+      branch
+        exact se11
+    branch
+      exact pair20
+  apply coreBound(total(p),position(e0,p),position(e1,p),position(e2,p),position(e3,p),position(e4,p),position(e5,p),position(e6,p),position(e7,p),position(e8,p),position(e9,p),position(e10,p),position(e11,p))
+  constructor
+  branch
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact bound0
+          branch
+            exact bound1
+        branch
+          constructor
+          branch
+            exact bound2
+          branch
+            exact bound3
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact bound4
+          branch
+            exact bound5
+        branch
+          constructor
+          branch
+            exact bound6
+          branch
+            exact bound7
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact bound8
+          branch
+            exact bound9
+        branch
+          constructor
+          branch
+            exact bound10
+          branch
+            exact bound11
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact diff0
+          branch
+            exact diff1
+        branch
+          constructor
+          branch
+            exact diff2
+          branch
+            exact diff3
+  branch
+    constructor
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact diff4
+          branch
+            exact diff5
+        branch
+          constructor
+          branch
+            exact diff6
+          branch
+            exact diff7
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact diff8
+          branch
+            exact diff9
+        branch
+          constructor
+          branch
+            exact diff10
+          branch
+            exact diff11
+    branch
+      constructor
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact diff12
+          branch
+            exact diff13
+        branch
+          constructor
+          branch
+            exact diff14
+          branch
+            exact diff15
+      branch
+        constructor
+        branch
+          constructor
+          branch
+            exact diff16
+          branch
+            exact diff17
+        branch
+          constructor
+          branch
+            exact diff18
+          branch
+            constructor
+            branch
+              exact diff19
+            branch
+              exact diff20
+theorem missingConflict() = (((((0 < 3 and 0 < 3) and (0 < 3 and 1 < 3)) and ((1 < 3 and 2 < 3) and (2 < 3 and 2 < 3))) and (((1 < 3 and 0 < 3) and (1 < 3 and 0 < 3)) and ((0 == 0 and not(0 == 1)) and (not(0 == 1) and not(0 == 1))))) and ((((not(0 == 2) and not(1 == 2)) and (not(0 == 2) and not(1 == 2))) and ((not(0 == 2) and not(1 == 2)) and (not(0 == 1) and not(2 == 1)))) and (((not(2 == 1) and not(2 == 0)) and (not(1 == 0) and not(2 == 1))) and ((not(0 == 1) and not(1 == 0)) and (not(2 == 0) and (not(2 == 0) and not(1 == 0))))))) by
+  decide

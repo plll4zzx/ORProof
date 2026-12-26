@@ -22,7 +22,7 @@ def number (s : String) : Check Rat := do
 def words (s : String) := (s.trim.splitOn " ").filter (!·.isEmpty)
 
 def solution (text : String) : Check (Rat × Map Rat) := do
-  let first :: rest := text.splitOn "\n" | throw "empty solution"
+  let first :: rest := text.trim.splitOn "\n" | throw "empty solution"
   let ["=obj=", raw] := words first | throw "missing objective"
   let mut point : Map Rat := {}
   for line in rest do
@@ -235,7 +235,65 @@ def priceTrees (net : Network) : Check (Array Nat) := do
   if !result.all (· == result[0]!) then throw "inconsistent root costs"
   return result
 
-def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) : Check String := do
+/- Project a binary MPS onto an explicitly selected four-resource assignment
+   problem. The witness supplies column names only. The rows, objective and
+   pairwise conflicts are recovered from coefficients, never from names.
+   This is a runtime translation check, outside the Lean theorem. -/
+def projectFour (witness : String) (rows : Map String) (rhs prices : Map Rat)
+    (byRow : Incidence) : Check String := do
+  let header :: body := ((witness.splitOn "\n").filter (!·.trim.isEmpty)).map words
+    | throw "missing resources"
+  let groups := body.toArray
+  if header.length != 4 || groups.isEmpty || groups.size > 64 ||
+      groups.any (·.length != 4) then throw "expected four columns per group"
+  let names := header ++ body.flatten
+  if names.eraseDups.length != names.length then throw "overlapping columns"
+  if prices.size != 4 || !header.all (fun x => prices[x]? == some 1) then
+    throw "objective mismatch"
+  let mut owners : Map (Nat × Nat) := {}
+  for i in [:groups.size] do
+    for j in [:4] do
+      owners := owners.insert groups[i]![j]! (i,j)
+  let mut assigned : Std.HashSet Nat := {}
+  let mut enabled : Std.HashSet (Nat × Nat) := {}
+  let mut pairs : Std.HashSet (Nat × Nat × Nat) := {}
+  for (r,terms) in byRow do
+    let bound := rhs.getD r 0
+    if rows[r]? == some "E" && bound == 1 && terms.length == 4 &&
+        terms.all (fun t => t.2 == 1) then
+      if let some (i,_) := owners[terms.head!.1]? then
+        if terms.all (fun t => groups[i]!.contains t.1) then
+          assigned := assigned.insert i
+    if rows[r]? != some "L" || bound != 0 then continue
+    let [(resource,a)] := terms.filter (fun t => t.2 < 0) | continue
+    if a != -1 || !header.contains resource then continue
+    -- Dropping other nonnegative terms weakens this row. A second negative
+    -- coefficient would invalidate both the single and pair implications.
+    let mut use : List Nat := []
+    let j := header.idxOf resource
+    for (x,b) in terms do
+      if b != 1 then continue
+      if let some (i,k) := owners[x]? then
+        if k != j then continue
+        enabled := enabled.insert (i,j)
+        for h in use do
+          pairs := pairs.insert (min i h,max i h,j)
+        use := i :: use
+  if assigned.size != groups.size then throw "missing exact assignment"
+  if enabled.size != 4*groups.size then throw "missing activation link"
+  let mut args := "p:Four"
+  let mut conditions := ["binary(p)"]
+  for i in [:groups.size] do
+    args := args ++ s!",e{i}:Four"
+    conditions := s!"single(e{i},p)" :: conditions
+  for i in [:groups.size] do
+    for h in [:i] do
+      if [0,1,2,3].all (fun j => pairs.contains (h,i,j)) then
+        conditions := s!"apart(e{h},e{i},p)" :: conditions
+  let premise := conditions.tail.foldl (fun acc t => t ++ " and (" ++ acc ++ ")") conditions.head!
+  return s!"theorem projected({args}) when {premise} = 4 <= total(p) by"
+
+def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) (projection : Option String := none) : Check String := do
   let (claimed,x) ← solution sol
   let mut stage := "start"
   let mut rows : Map String := {}
@@ -253,7 +311,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
   let mut incidence : Incidence := {}
   let mut prices : Map Rat := {}
   for line in model.splitOn "\n" do
-    if line.trim.isEmpty then continue
+    if line.trim.isEmpty || line.startsWith "*" then continue
     if line.contains '\t' then throw "expected space-separated MPS"
     let tokens := words line
     if !line.startsWith " " then
@@ -295,6 +353,8 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       for (r,a) in ← pairs entries do
         if !rows.contains r || seen.contains r then throw "unknown or duplicate coefficient"
         if network && r != obj then incidence := incidence.insert name ((r,a) :: incidence.getD name [])
+        if projection.isSome && r != obj then
+          incidence := incidence.insert r ((name,a) :: incidence.getD r [])
         seen := seen.insert r
         lhs := lhs.insert r (lhs.getD r 0 + a * value)
         if r == obj then prices := prices.insert name a
@@ -314,6 +374,9 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       let val ← number v
       if kind == "UP" && !upper.contains c then upper := upper.insert c val
       else if kind == "LO" && !lower.contains c then lower := lower.insert c val
+      else if kind == "FX" && !lower.contains c && !upper.contains c then
+        lower := lower.insert c val
+        upper := upper.insert c val
       else throw "unsupported or duplicate bound"
     | _ => throw "record outside section"
   if stage != "end" || obj == "" || columns.isEmpty then throw "incomplete MPS"
@@ -353,13 +416,23 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       let net ← decodeNetwork rows rhs columns upper incidence prices scale
       let costs ← priceTrees net
       extra := extra ++ s!" nodes={net.n} treeCosts={costs}"
+  if let some witness := projection then
+    if network || opening.isSome then throw "incompatible modes"
+    for (key,isInt) in columns do
+      if !isInt || lower.getD key 0 != 0 || upper[key]? != some 1 then throw "expected binary MPS"
+    let statement ← projectFour witness rows rhs prices incidence
+    extra := "\n" ++ statement
   return s!"point_checked rows={rows.size-1} columns={columns.size} nonzeros={nnz} objective={cost} optimality=open{extra}"
 
 end ORProof.SparsePoint
 
 def main (args : List String) : IO UInt32 := do
   let model::sol::options := args | throw (IO.userError "expected MPS and SOL paths")
+  let projection ← match options with
+    | ["four",file] => some <$> IO.FS.readFile file
+    | _ => pure none
   let opening ← match options with
+    | ["four",_] => pure none
     | [] => pure none
     | [op,s,k] => do
       if op != "opening" && op != "network" then throw (IO.userError "expected opening or network")
@@ -367,6 +440,6 @@ def main (args : List String) : IO UInt32 := do
       let some threshold := k.toNat? | throw (IO.userError "invalid threshold")
       pure (some (scale,threshold))
     | _ => throw (IO.userError "expected (opening|network) scale threshold")
-  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") with
+  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") projection with
   | .ok result => IO.println result; return 0
   | .error msg => IO.eprintln msg; return 1

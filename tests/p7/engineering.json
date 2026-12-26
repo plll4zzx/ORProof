@@ -1282,5 +1282,27 @@
         "838ad5be1a4869f75413a2675d17887a71a4d65c2d8fdebfbb72a7fc386150d5"
       ]
     }
+  },
+  "assignment-evidence": {
+    "before": "c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd",
+    "after": "69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920",
+    "delta": {
+      "README.md": [
+        "9aee25b9acc6c892ca339c1985fca2a80ed79209aed0d39fe0eca97bb0e77a82",
+        "30c46c17cd48dbab5e7793e7636f1e948b2bb8c265f7cfd6fe483a26f42b092e"
+      ],
+      "README.zh-CN.md": [
+        "ce0a0f3ac41f5d0903e9f4af213011cda767e6c54a32dd3b4c53247a1f9aa792",
+        "04f8225334117c166b36d20e032138238c1d9c4e12664cac33245455d9ce2625"
+      ],
+      "archive/registry.json": [
+        "c08613128623de5b4445cfd20b78386b3c490c9f6fe4887f75306da327c6e21d",
+        "27a32af6f6678d80fbc63688694697af82b3112c7836ebc0fe8e58c453bfa344"
+      ],
+      "docs/guides/images/obstruction.svg": [
+        null,
+        "08e074a413928a64f164507b02e497ae8247859ba9233e131e3dcbc557a8aec8"
+      ]
+    }
   }
 }

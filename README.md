@@ -96,6 +96,23 @@ The automatic proof path targets deterministic integer programs with straight-li
 - [Project overview](ORProof.md), [agent guide](docs/guides/agent.md) and [development ledger](docs/development-status.md) are in Chinese. M1 and M2 remain open.
 - [Historical Windows setup](docs/guides/commands.md#11-在新电脑恢复工作区) and [handoff notes](AGENTS.md) cover the original acceptance environment.
 
+### 4.1 Four colors work. Why can’t three?
+
+Two MIPLIB edge-coloring models have 36,864 and 73,728 binary variables. We select the same 12 edges in both and check 21 pairs of conflicting edges against each matrix. If these 12 edges need four colors, so does the whole graph.
+
+![Three colors clash at vertex 0. Recoloring edge 0–7 with a fourth color resolves the clash.](docs/guides/images/obstruction.svg)
+
+Fig. 4-1-2. The left assignment works if one conflict is omitted. The right shows a local repair. The upper bound for each full model comes from checking its public MIPLIB solution row by row.
+
+[One Lean-checked proof](examples/p7/miplib/FourResources.orp) rules out **every** three-color assignment under those premises. The matrix-to-theorem translation is checked at runtime and remains outside the kernel proof. After [setup](docs/guides/agent.md#1756-从四色解到下界证明), run the proof and counterexample offline, then download and check one full model.
+
+```bash
+python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
+python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
+```
+
+For two Hard instances, `markshare2` and `nursesched-medium-hint03`, the demo only checks feasible points with values 1 and 115. These public examples do not establish that other agents cannot solve or prove them.
+
 ## 5. Reproduce the research
 
 - [Technical report and measurements](paper/README.md) include a standalone Lean proof, mutation experiments and failure records. Use the historical snapshot specified there for replication.

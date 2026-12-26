@@ -1,0 +1,110 @@
+{
+  "schema": "orproof.public.assignment.v1",
+  "program_sha256": "b77df515c6f87c8322ec8caf379abc591bf7dc389b436a2cbac91c8afc701d31",
+  "edges": [
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      9,
+      11
+    ]
+  ],
+  "three_colors_without_first_conflict": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    0,
+    1,
+    0
+  ],
+  "cases": {
+    "chromaticindex512-7": {
+      "mps": [
+        "ef62a086214adc75ff06aa0e9640798756232fba3db909155a84b44db5be2940",
+        "5c6d68975ec7e9b6f60251db9cc0dba9683127e0547c3ef8d7b0fda71f9befc9"
+      ],
+      "sol": [
+        "1da821f298dc2407792b663a5740839bd4765dde5d38d251b11c5a615c0a2000",
+        "38d3f6e62f7f8507b67635cd9935348ed0f13060b9ccf2ae93494e2569018654"
+      ]
+    },
+    "chromaticindex1024-7": {
+      "mps": [
+        "e498fed6ac5ebd172e98982a63c962e992d2a29647a7e7798d1fe28b9abd11d3",
+        "3b04b99feaf91be62e99c49b1b677dbf3587d7e4f564b2a87cbe912681bdb190"
+      ],
+      "sol": [
+        "b5ffa0e8ba95de93e1ae1c2733fa77612c3985675aa98062ece322e0228c52ff",
+        "4bf2c7247dde7ff1e323e0cf29ba3760f5dd98955df05f4e48b882b22abf4486"
+      ]
+    },
+    "markshare2": {
+      "mps": [
+        "8b1ea0bee5d89f3247cfbf6fd5fbd1234ea48e1d7081a8b7fbd827602b4b8914",
+        "35013a309b073f42e163e01a485909055b52a5d816fdd18345576473f8ed1458"
+      ],
+      "sol": [
+        "652d7e084010bf6f1680b8c25f43f598afa98cd5c47d84f9a3399216bf247557",
+        "dbf8bf6d58d1ad731ceeef14169deaeaf20e975f4933151d64ac097aec7274a6"
+      ]
+    },
+    "nursesched-medium-hint03": {
+      "mps": [
+        "af57b8bcf52c99fa1ac7503d200e9647084478d2c2293b0cd95bdf3317c498ce",
+        "a04867f5d1cb274d811990761c6e74986beaa58c157e32657d80660a831d3a3d"
+      ],
+      "sol": [
+        "6a7643e0d20976b9161027e61ba54da706b4feb96560e5449b6e109968cc6798",
+        "a32f779431a8406eadf34036d690d85d44d0f6c58f63412241d8aef64e4d8d53"
+      ]
+    }
+  }
+}
