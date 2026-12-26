@@ -5,6 +5,7 @@ from pathlib import Path
 from time import perf_counter
 
 from orproof import blocks, frame, packed, packing
+from tests.p7 import record_bytes
 
 
 PROPOSE = """
@@ -104,27 +105,41 @@ theorem columnsFromBytes : ∃ ts q, lex rawInput = .ok ts ∧ Prefix ts q ∧
     return helpers, proof
 
 
-def plan(prefix, observation=None, split=None, width=16):
+def partition(prefix, split):
+    if split is None:
+        return blocks.records(prefix,32)
+    lines = prefix.split(b"\n")
+    if not 0 < split < len(lines):
+        raise ValueError("split outside prefix")
+    return blocks.records(b"\n".join(lines[:split]),32)+blocks.records(b"\n".join(lines[split:]),32)
+
+
+def plan(prefix, observation=None, split=None, width=16, *, records=False):
     if width < 1:
         raise ValueError("positive column batch size required")
     many = observation is not None and "columns" in observation
-    if split is None:
-        chunks = blocks.records(prefix,32)
-    else:
-        lines = prefix.split(b"\n")
-        if not 0 < split < len(lines):
-            raise ValueError("split outside prefix")
-        chunks = blocks.records(b"\n".join(lines[:split]),32)+blocks.records(b"\n".join(lines[split:]),32)
+    chunks = partition(prefix, split)
     body = next(packed.modules([],{},1))[2]
     for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
         body += (packed.LIB/(name+".lean")).read_text(encoding="utf8")
-    lib = ("library",["ORProof.SparseStream.advance","ORProof.SparseStream.join"],
+    names = ["ORProof.SparseStream.advance","ORProof.SparseStream.join"]
+    if records:
+        body += (packed.LIB/"SparseRecords.lean").read_text(encoding="utf8")
+        names[:0] = ["ORProof.SparseRecords.line","ORProof.SparseRecords.scan"]
+    lib = ("library",names,
            body+PROPOSE+(OBSERVE_BATCH if many else OBSERVE if observation else ""),[])
     leaves = []
     for i in range(0,len(chunks),4):
         group = range(i,min(i+4,len(chunks)))
-        text = "\n".join(blocks.byte_chunk(j,chunks[j]) for j in group)
-        leaves.append(("bytes",[f"scan{j}" for j in group],blocks.OPTIONS+text,[lib[1][-1]]))
+        parts, decls = [], []
+        for j in group:
+            if records and record_bytes.eligible(chunks[j]):
+                parts.append(record_bytes.declaration(j,chunks[j]))
+                decls.append(f"boundBytes{j}")
+            else:
+                parts.append(blocks.byte_chunk(j,chunks[j]))
+            decls.append(f"scan{j}")
+        leaves.append(("bytes",decls,blocks.OPTIONS+"\n".join(parts),[lib[1][-1]]))
 
     breaks = [0, len(chunks)]
     if split is not None:
@@ -182,7 +197,7 @@ theorem firstColumnFromBytes : ∃ ts q, lex rawInput = .ok ts ∧ Prefix ts q �
     return [[lib],leaves,[scan],edges,[root]]
 
 
-def replay(raw,lines,out,jobs=1,*,column=False,split=None,columns=None,width=16):
+def replay(raw,lines,out,jobs=1,*,column=False,split=None,columns=None,width=16,records=False):
     start = perf_counter()
     if column and columns is not None:
         raise ValueError("choose one column observation")
@@ -200,12 +215,17 @@ def replay(raw,lines,out,jobs=1,*,column=False,split=None,columns=None,width=16)
             raise ValueError("expected a proper prefix")
     # Stop before the LF separating this prefix from the next record.
     prefix = raw[:end]
-    waves = plan(prefix,observation,split,width)
+    waves = plan(prefix,observation,split,width,records=records)
     graph,version,_ = packed.audit(prefix,out,jobs,waves,None)
     result = dict(status="kernel_prefix",scope="mps_byte_prefix",original_model_kernel_proof="open",
                   source=packing.digest(raw),prefix=packing.digest(prefix),bytes=end,lines=lines,
                   windows=sum(item[0]=="stream" for item in waves[-2]),
                   modules=graph,toolchain=version,seconds=perf_counter()-start)
+    if records:
+        chunks = partition(prefix, split)
+        fallback = [i for i,c in enumerate(chunks) if not record_bytes.eligible(c)]
+        result["record_encoding"] = dict(encoded=len(chunks)-len(fallback),fallback_indices=fallback,
+                                         max_bytes=record_bytes.MAX_BYTES)
     if columns is not None:
         result.update(status="kernel_columns",observation=observation,width=width,columns=columns)
     elif observation:
@@ -225,9 +245,10 @@ if __name__=="__main__":
     mode.add_argument("--columns",type=int)
     p.add_argument("--width",type=int,default=16)
     p.add_argument("--split",type=int)
+    p.add_argument("--records",action="store_true",help="prove indented ASCII records via field lengths")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--jobs",type=int,default=1)
     a = p.parse_args()
     doc = replay(packing.read(a.model),a.lines,a.out,a.jobs,column=a.first_column,split=a.split,
-                 columns=a.columns,width=a.width)
+                 columns=a.columns,width=a.width,records=a.records)
     print(json.dumps({k:v for k,v in doc.items() if k!="modules"}))

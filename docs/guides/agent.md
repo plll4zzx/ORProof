@@ -1686,6 +1686,18 @@ python -B -m tests.p7.frame_profile "$m" --lines 2048 --out .tools/profile-prefi
 
 [分测工具](../../tests/p7/frame_profile.py)另需 `psutil`。`--cursor-columns` 仅生成解析状态并检查矩阵长度，省略了字节和转移证明，详见[诊断对照](../development-status.md#157-m417-多列证明与解析状态复用)。使用 `--joint` 时三个单项模块只导入原检查的前置模块，保留原组合检查及最终定理。每半秒按模块摘要匹配 Lean 子进程，Windows 报告观测到的进程峰值工作集，缺样记为空。性能记录不用于签发数学回执。
 
+**记录编码对照。** [通用记录定理](../../library/p7/SparseRecords.lean)把缩进、字段、尾随空格还原为字节，并证明按字段取词与原分词器一致。以下命令从同一份解压文件取样。起始行从 1 计数，输出目录须为新路径。
+
+```bash
+python -B -m tests.p7.frame_profile "$m" --record-samples 129 15361 --out .tools/record-comparison
+python -B -m tests.p7.stream_prefix "$m" --records --lines 256 --jobs 2 --out .tools/record-prefix
+python -B -m tests.p7.stream_prefix "$m" --records --columns 512 --width 16 --jobs 2 --out .tools/record-columns
+```
+
+第一条命令对每个起点取 128 行，交替采用原方法在先和新方法在先的顺序。两种方法串行编译，各检查四块的字节等式和分词定理。检查 `profile.json` 的 `record_samples`、`modules` 和 `observed_bytes`。两组样本必须全部适用新编码，缺行或混入标题时拒绝比较。性能样本没有证明完整解析。
+
+后两条命令从文件头连续核验。`--records` 仅用于每块不超过 4096 字节、各行为空或以空格起始的可打印 ASCII 块。含标题、行首注释或回车的块在生成前选用原检查器。查看 `report.json` 中 `record_encoding.encoded` 和从 0 计数的 `fallback_indices`。内核拒绝后不重试。核对前缀摘要、列边界、系数和公理依赖，比较两种方法时保持输入、切分、并发和缓存条件一致。结果范围见[记录编码试验](../development-status.md#161-m417-稀疏记录编码对照)。
+
 ### 17.69 复核互补整数分支
 
 [分支提议器](../../orproof/split_search.py)从松弛解中选择接近半整数的分量 $x_j$，令 $t=\lfloor x_j\rfloor$。分别在 $x_j\le t$ 和 $x_j\ge t+1$ 下求解。两侧可以使用不同乘子和尺度，共享的割只能来自原约束、全局变量界及先前的全局割。没有两份可核验证书时，入口不能签发新的全局界。
