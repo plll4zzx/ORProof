@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#210-分支归档与历史重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#212-浅蓝渐变与文字对比度) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -783,3 +783,23 @@ Table 210-1-1. 归档前的远端分支、提交与保留标签。
 | `review/m1-bcee359` | `b143f19` | `m1/review-b143f19` |
 
 论文分支拥有独立历史。主线保留相同的论文目录和研究材料。M4.16 开发分支的远端标签指向交接时的远端提交，后续本地提交至 `ab91fe4` 均在主线历史内。若需重建某条分支，按[交接步骤](../guides/handoff.md#1-接手结论)取回标签，在新分支中从对应标签开始。
+
+## 211. 首页标志与研究流程图
+
+[前版清单](../../tests/p7/p7-brand.lock.json)为 `65f3d45c01d996d49b6414557c7fc58e9d67631901e8594a51c6a41b6579a3c1`。[差异表](../../tests/p7/engineering.json)的 `brand` 登记独立标志、横幅、两种语言的流程图和归档记录。保护范围仍为 1203 项。实验数据与数学核验规则不变。
+
+```bash
+export ORPROOF_BASELINE=9066d8a70dbf311630262042f7660ed9c96a3da463a66cf5072e6a33de81e193
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight
+```
+
+## 212. 浅蓝渐变与文字对比度
+
+[前版清单](../../tests/p7/p7-brand-light.lock.json)为 `9066d8a70dbf311630262042f7660ed9c96a3da463a66cf5072e6a33de81e193`。[差异表](../../tests/p7/engineering.json)的 `brand-light` 更新四份 SVG 的背景、文字颜色及归档登记。保护范围仍为 1203 项。
+
+```bash
+export ORPROOF_BASELINE=e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight
+```
