@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#226-分批核验稀疏矩阵与列) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#228-二元变量界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -956,4 +956,27 @@ python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.tes
 python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
 python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
 python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 227. 分批构造变量与约束行
+
+[前版清单](../../tests/p7/p7-stream-assembly.lock.json)保留清单 226，摘要为 `49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792`。[差异表](../../tests/p7/engineering.json)的 `stream-assembly` 更新联合入口和归档表。受保护文件共 1215 项。[组装定理](../../library/p7/SparseAssembly.lean)核对变量、列名与展开后的约束行，保留原始解码器的定义。按[复验步骤](../guides/agent.md#1767-核对变量布局与约束行)和[本轮记录](../development-status.md#153-m417-分批构造变量与约束行)核对证据。
+
+```bash
+export ORPROOF_BASELINE=21b7b7f11e82347f5a113bbe3905aed4891e368e10decbde32818bc8b2605a19
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 228. 二元变量界
+
+[前版清单](../../tests/p7/p7-binary-bounds.lock.json)保留清单 227，摘要为 `21b7b7f11e82347f5a113bbe3905aed4891e368e10decbde32818bc8b2605a19`。[差异表](../../tests/p7/engineering.json)的 `binary-bounds` 更新 Python 候选生成器和归档表，受保护文件共 1215 项。允许三字段 `BV` 声明，拒绝额外数值、重复或冲突的上下界。未变更 Lean 解码器和证明规则。按[复验步骤](../guides/agent.md#1767-核对变量布局与约束行)和[本轮记录](../development-status.md#153-m417-分批构造变量与约束行)核对两次提交各自的验证范围。
+
+```bash
+export ORPROOF_BASELINE=ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_packing tests.test_p7_sparse_frame.Frame.test_binary_bounds_and_mixed_rows
 ```
