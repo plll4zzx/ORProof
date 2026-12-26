@@ -8,13 +8,13 @@
 
 [English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)
 
-继续开发请读 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。从双仓调拨的外部输入和分支证明开始，再核对模型变换与独立未见题的评价方法。
+继续开发请读 [M4.17 原文证明与求解联合计划](implementation-plan.md#114-m417-原文证明与求解联合计划)。先核对真实模型的首列、上下界搜索和新证书重放。通用程序、模型变换与独立未见题的评价方法见 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。
 
 研究定位见[自主研究的成功判据](requirements.md#18-agent-自主研究的成功判据)。外部对照见[LLM4MIP 八题](implementation-plan.md#1139-八个公开实例的分组复核)和[实验 E1 至 E8](implementation-plan.md#11310-实验顺序与结论边界)。
 
 要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
 
-**[工程整理 R1 至 R8](development-status.md#18-工程整理与兼容性复核)已有定向验收记录。** [目录职责](guides/maintenance.md)说明新实现、研究实验、测试和旧版复核的位置。程序从[统一入口](guides/agent.md#1720-统一检查执行和证明)开始。先看[最新状态](development-status.md#11-里程碑进度)，再看[验收条件](implementation-plan.md#11-怎样阅读计划)。当前推进 [M4.16](implementation-plan.md#113-m416-通用研究基础设施)，M5 暂缓，M4.7 和 M4.8 的独立验收仍待办。
+**[工程整理 R1 至 R8](development-status.md#18-工程整理与兼容性复核)已有定向验收记录。** [目录职责](guides/maintenance.md)说明新实现、研究实验、测试和旧版复核的位置。程序从[统一入口](guides/agent.md#1720-统一检查执行和证明)开始。先看[最新状态](development-status.md#11-里程碑进度)，再看[验收条件](implementation-plan.md#11-怎样阅读计划)。M5 暂缓，M4.7 和 M4.8 的独立验收仍待办。
 
 [研究与基础设施分工](architecture.md#15-研究决策和基础设施的边界)与[失败归因](detailed-design.md#13-失败归因和对照输入)适用于全部实验。历史版命令及结果按[阶段档案](legacy/README.md)复核。
 

@@ -388,8 +388,102 @@ def dualBound (k offset : Rat) (weights sums : Map Rat) (rows : Map String)
   let z := -((-b.num) / k.num)
   return s!" scale={k} weighted={weights.size} bound={b} integer_lower={z}"
 
+/- Sparse integer rows in declaration order. A G row is negated, E can be
+   used with either sign in the final dual. Each derived row is an L row. -/
+private structure IntRow where
+  terms : List (String × Int)
+  rhs : Int
+  equality : Bool
+
+private def exactInt (v : Rat) : Check Int := do
+  if !v.isInt then throw "integer coefficients and bounds required"
+  return v.num
+
+private def indexOfToken (s : String) : Check Nat :=
+  match s.toNat? with
+  | some i => .ok i
+  | none => .error "expected nonnegative index"
+
+private def takeRow (base : Array String) (derived : Array IntRow)
+    (rows : Map String) (rhs : Map Rat) (incidence : Incidence) (i : Nat) : Check IntRow := do
+  if let some r := base[i]? then
+    let some kind := rows[r]? | throw "missing base row"
+    let sign : Int := if kind == "G" then -1 else 1
+    let mut terms := []
+    for (j,a) in incidence.getD r [] do
+      terms := (j,sign * (← exactInt a)) :: terms
+    return ⟨terms,sign * (← exactInt (rhs.getD r 0)),kind == "E"⟩
+  let some row := derived[i-base.size]? | throw "forward or unknown cut reference"
+  return row
+
+private def halfRow (sources : List IntRow) (up : Std.HashSet String)
+    (lower upper : Map Rat) : Check IntRow := do
+  let mut total : Map Int := {}
+  let mut b := 0
+  for row in sources do
+    b := b + row.rhs
+    for (j,a) in row.terms do total := total.insert j (total.getD j 0 + a)
+  let mut used := 0
+  let mut terms := []
+  for (j,a) in total do
+    let mut v := a
+    if a % 2 != 0 then
+      if up.contains j then
+        let some hi := upper[j]? | throw "missing upper adjustment"
+        v := v + 1
+        b := b + (← exactInt hi)
+        used := used + 1
+      else
+        v := v - 1
+        b := b - (← exactInt (lower.getD j 0))
+    if v != 0 then terms := (j,v/2) :: terms
+  if used != up.size then throw "unused upper adjustment"
+  return ⟨terms,b/2,false⟩
+
+private def roundingBound (file : String) (base cols : Array String) (rows : Map String)
+    (rhs prices lower upper : Map Rat) (columns : Map Bool) (incidence : Incidence) :
+    Check String := do
+  let header :: lines := file.trim.splitOn "\n" | throw "missing scale"
+  let some k := header.toInt? | throw "invalid scale"
+  if k ≤ 0 then throw "positive scale required"
+  let mut derived := #[]
+  let mut weights : Std.HashSet Nat := {}
+  let mut price : Map Int := {}
+  let mut b : Int := 0
+  for line in lines do
+    match words line with
+    | "cut" :: size :: ids =>
+      if !weights.isEmpty then throw "late cut"
+      let n ← indexOfToken size
+      if n == 0 || n > ids.length then throw "invalid source count"
+      let mut sources := []
+      for token in ids.take n do
+        sources := (← takeRow base derived rows rhs incidence (← indexOfToken token)) :: sources
+      let mut up : Std.HashSet String := {}
+      for token in ids.drop n do
+        let some name := cols[← indexOfToken token]? | throw "invalid upper index"
+        if up.contains name then throw "duplicate upper adjustment"
+        up := up.insert name
+      derived := derived.push (← halfRow sources up lower upper)
+    | ["weight",key,value] =>
+      let i ← indexOfToken key
+      let some w := value.toInt? | throw "invalid weight"
+      let row ← takeRow base derived rows rhs incidence i
+      if weights.contains i || w == 0 || (w < 0 && !row.equality) then throw "invalid row multiplier"
+      weights := weights.insert i
+      b := b - w * row.rhs
+      for (j,a) in row.terms do price := price.insert j (price.getD j 0 + w*a)
+    | _ => throw "invalid rounding proof"
+  for (j,integer) in columns do
+    if !integer then throw "noninteger column"
+    let a := k * (← exactInt (prices.getD j 0)) + price.getD j 0
+    let some u := upper[j]? | throw "missing upper bound"
+    let v ← exactInt (if a < 0 then u else lower.getD j 0)
+    b := b + a*v
+  return s!" scale={k} weighted={weights.size} bound={b} integer_lower={-((-b)/k)} cuts={derived.size}"
+
 def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) (projection : Option String := none)
-    (dual : Option String := none) : Check String := do
+    (dual : Option String := none) (rounding : Option String := none) : Check String := do
   let (claimed,x) ← solution sol
   let (factor,weights,cuts) ← match dual with
     | none => pure (0, ({} : Map Rat), #[])
@@ -413,6 +507,8 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
   let mut nnz := 0
   let mut incidence : Incidence := {}
   let mut prices : Map Rat := {}
+  let mut base := #[]
+  let mut cols := #[]
   for line in model.splitOn "\n" do
     if line.trim.isEmpty || line.startsWith "*" then continue
     if line.contains '\t' then throw "expected space-separated MPS"
@@ -439,6 +535,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
         if obj != "" then throw "multiple objectives"
         obj := r
       rows := rows.insert r k
+      if rounding.isSome && k != "N" then base := base.push r
     | "cols" =>
       let name :: entries := tokens | throw "column"
       if let ["'MARKER'",tag] := entries then
@@ -449,6 +546,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       if name != previous then
         if columns.contains name then throw "noncontiguous column"
         columns := columns.insert name marked
+        if rounding.isSome then cols := cols.push name
         previous := name
         seen := {}
       let value := x.getD name 0
@@ -461,7 +559,7 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
             sources := sources.insert r (name :: js)
           if let some w := weights[r]? then sums := sums.insert name (sums.getD name 0 + w*a)
         if network && r != obj then incidence := incidence.insert name ((r,a) :: incidence.getD name [])
-        if projection.isSome && r != obj then
+        if (projection.isSome || rounding.isSome) && r != obj then
           incidence := incidence.insert r ((name,a) :: incidence.getD r [])
         seen := seen.insert r
         lhs := lhs.insert r (lhs.getD r 0 + a * value)
@@ -535,6 +633,9 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
     let (combined,offset) ← applyTriangles cuts rows rhs lower sources sums
     extra ← dualBound factor offset weights combined rows rhs prices lower upper columns
     if !cuts.isEmpty then extra := extra ++ s!" triangles={cuts.size}"
+  if let some file := rounding then
+    if projection.isSome || network || opening.isSome || dual.isSome then throw "incompatible modes"
+    extra ← roundingBound file base cols rows rhs prices lower upper columns incidence
   return s!"point_checked rows={rows.size-1} columns={columns.size} nonzeros={nnz} objective={cost} optimality=open{extra}"
 
 end ORProof.SparsePoint
@@ -547,7 +648,11 @@ def main (args : List String) : IO UInt32 := do
   let dual ← match options with
     | ["dual",file] => some <$> IO.FS.readFile file
     | _ => pure none
+  let rounding ← match options with
+    | ["rounding",file] => some <$> IO.FS.readFile file
+    | _ => pure none
   let opening ← match options with
+    | ["rounding",_] => pure none
     | ["dual",_] => pure none
     | ["four",_] => pure none
     | [] => pure none
@@ -557,6 +662,6 @@ def main (args : List String) : IO UInt32 := do
       let some threshold := k.toNat? | throw (IO.userError "invalid threshold")
       pure (some (scale,threshold))
     | _ => throw (IO.userError "expected (opening|network) scale threshold")
-  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") projection dual with
+  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") projection dual rounding with
   | .ok result => IO.println result; return 0
   | .error msg => IO.eprintln msg; return 1

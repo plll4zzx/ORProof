@@ -1,0 +1,107 @@
+"""Cold Lean measurements. Keep the original combined module in the proof."""
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+from threading import Event, Thread
+from time import perf_counter
+
+from orproof import blocks, frame, packed, packing
+from tests.p7 import stream_prefix
+
+
+def split_controls(waves, end):
+    """Three siblings import exactly the same predecessors as the combined check."""
+    for i, wave in enumerate(waves):
+        if len(wave) != 1 or wave[0][1][-1] != f"lines{end}":
+            continue
+        _, names, body, deps = wave[0]
+        parts = body.split("theorem ")
+        if len(parts) != 4 or len(names) != 3:
+            raise ValueError("expected a joint row/domain/price module")
+        controls = []
+        for declaration in parts[1:]:
+            name = declaration.split()[0]
+            if name not in names:
+                raise ValueError("unexpected declaration")
+            probe = "probe" + name
+            code = parts[0] + "theorem " + probe + declaration[len(name):]
+            controls.append(("probe", [probe], code, list(deps)))
+        return waves[:i] + [[c] for c in controls] + waves[i:]
+    raise ValueError("joint module not found")
+
+
+def sample(stop, log, interval):
+    import psutil
+    parent = psutil.Process()
+    with log.open("x", encoding="utf8") as stream:
+        while not stop.wait(interval):
+            for child in parent.children(recursive=True):
+                try:
+                    if child.name().lower() not in ("lean", "lean.exe"):
+                        continue
+                    match = re.search(r"Part([0-9a-f]{64})\.lean", " ".join(child.cmdline()))
+                    if match:
+                        info = child.memory_info()
+                        print(json.dumps([match[1], child.pid, perf_counter(), info.rss,
+                                          getattr(info, "peak_wset", None)]), file=stream, flush=True)
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    continue
+
+
+def profile(raw, waves, out, jobs=1):
+    import psutil
+    out.mkdir(parents=True, exist_ok=False)
+    stop = Event()
+    log = out/"samples.jsonl"
+    thread = Thread(target=sample, args=(stop, log, 0.5))
+    thread.start()
+    start = perf_counter()
+    try:
+        graph, version, _ = packed.audit(raw, out/"audit", jobs, waves, None)
+    finally:
+        stop.set()
+        thread.join()
+    rows = defaultdict(list)
+    for line in log.read_text().splitlines():
+        key, pid, when, rss, peak = json.loads(line)
+        rows[key].append(peak if peak is not None else rss)
+    for node in graph:
+        values = rows[node["key"]]
+        node.update(samples=len(values), observed_bytes=max(values, default=None))
+    doc = dict(scope="profile_only", model=packing.digest(raw), jobs=jobs,
+               metric="peak_wset" if psutil.WINDOWS else "sampled_rss",
+               seconds=perf_counter()-start, version=version, modules=graph)
+    (out/"profile.json").write_text(json.dumps(doc, indent=2), encoding="utf8")
+    return doc
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("model", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--point", type=Path)
+    p.add_argument("--certificate", type=Path)
+    p.add_argument("--lines", type=int)
+    p.add_argument("--joint", type=int)
+    p.add_argument("--jobs", type=int, default=1)
+    args = p.parse_args()
+    raw = packing.read(args.model)
+    if args.lines is not None:
+        pieces = raw.split(b"\n", args.lines)
+        if args.lines <= 0 or len(pieces) <= args.lines or not pieces[-1]:
+            p.error("expected a proper prefix")
+        raw = b"\n".join(pieces[:-1])
+        waves = stream_prefix.plan(raw)
+    else:
+        if not args.point or not args.certificate or not args.joint:
+            p.error("provide point, certificate and joint module end")
+        m = blocks.normalize(raw, packing.read(args.point), args.certificate.read_bytes())
+        waves, d = frame.plan(m, 96, 384)
+        frame.stream_library(waves)
+        frame.staged(waves, raw, d, m[7], len(m[1]), m[5], m[6], stream=True)
+        waves = split_controls(waves, args.joint)
+    result = profile(raw, waves, args.out, args.jobs)
+    for node in result["modules"]:
+        print(node["declarations"][-1], node["seconds"], node["observed_bytes"])

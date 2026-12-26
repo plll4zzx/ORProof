@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#228-二元变量界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#229-半整数割与变量域核验) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -979,4 +979,15 @@ python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.t
 export ORPROOF_BASELINE=ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_packing tests.test_p7_sparse_frame.Frame.test_binary_bounds_and_mixed_rows
+```
+
+## 229. 半整数割与变量域核验
+
+[前版清单](../../tests/p7/p7-rounding.lock.json)保留清单 228，标识为 `ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10`。[差异表](../../tests/p7/engineering.json)的 `rounding` 新增半整数割重放入口并更新归档索引，共 1216 项受保护文件。Lean 扩展、实验工具和测试另按实际版本复核。见[半整数割重放](../guides/agent.md#1768-核对半整数割和首次换列)。
+
+```bash
+export ORPROOF_BASELINE=0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_half_integral tests.test_p7_packing
+python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_column_windows tests.test_p7_sparse_frame.Frame.test_stream tests.test_p7_sparse_frame.Frame.test_prefix_scope
 ```

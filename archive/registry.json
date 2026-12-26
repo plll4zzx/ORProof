@@ -1449,6 +1449,11 @@
       "digest": "46904fcab6da0da66973fd2f428d8b30089088ab367ea0b041be328500c5d778",
       "kind": "baseline",
       "pin": "21b7b7f11e82347f5a113bbe3905aed4891e368e10decbde32818bc8b2605a19"
+    },
+    "tests/p7/p7-rounding.lock.json": {
+      "digest": "d90754d98a22ca43394617f424ed092237d2780009d72213dfc57e65d33256b6",
+      "kind": "baseline",
+      "pin": "ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10"
     }
   }
 }

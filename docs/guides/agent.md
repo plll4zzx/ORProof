@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10
+base=0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#228-二元变量界)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#229-半整数割与变量域核验)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#228-二元变量界)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#229-半整数割与变量域核验)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#228-二元变量界)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#229-半整数割与变量域核验)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#228-二元变量界)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#229-半整数割与变量域核验)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#228-二元变量界)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#229-半整数割与变量域核验)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#228-二元变量界)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#229-半整数割与变量域核验)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#228-二元变量界)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#229-半整数割与变量域核验)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -1620,3 +1620,54 @@ python -B -m tests.p7.stream_prefix "$m" --lines 2048 --jobs 2 --out .tools/sche
 要复核反例，运行 `python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_stream_rejects_substitution`。该测试混合等式与两种方向的不等式。保留输入字节和分词证明后，交换列名、漏掉等式的一侧或重复上一批行均应被拒绝。
 
 **二元变量界。** 从清单 228 开始，前端接受三字段声明 `BV b a`，其中 `b` 是界集合名称，`a` 是变量名。它同时规定整数性和 0 至 1 的取值范围。重复写入任意一侧的界都会被拒绝。用 `python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_binary_bounds_and_mixed_rows` 复核纯变量界模型、混合约束和非法界。
+
+### 17.68 核对半整数割和首次换列
+
+**重放给定证书。** 使用[排班基线](#1757-复核排班题的整数下界)的原文件和整数候选。先执行[清单 229](../legacy/README.md#229-半整数割与变量域核验)的预检。重放需要 Python 和 Lean，无需求解器。
+
+```bash
+m=.tools/public-assignment/nursesched-medium-hint03.mps.gz
+x=.tools/nurse-bound/nursesched-medium-hint03.candidate.sol
+c=examples/p7/miplib/rounding.json
+python -B -m orproof.rounding "$m" "$x" "$c" --save .tools/half-replay.json
+```
+
+[新证书](../../examples/p7/miplib/rounding.json)中 `model` 绑定解压后的字节，`scale` 是正整数。行号和列号从零开始。原行按声明顺序跳过目标行，列按首次出现排序。`G` 行取反，`E` 行生成割时使用原方向。每条 `cuts` 记录给出来源行号和选用上界的列号。生成一条新行后才可引用它。`weights` 给出行号和非零整数乘子，只有原等式允许负乘子。
+
+将来源相加得 $a^T x\le b$。每个奇系数都加一条相应的变量界。对选用上界的列加 $x_j\le u_j$，其余加 $-x_j\le -l_j$。令调整后的系数和右端为 $a'$ 与 $b'$。所有系数均为偶数，整数解满足 $(a'/2)^T x\le\lfloor b'/2\rfloor$。这一步也适用于负右端。最后按剩余目标系数的符号选用变量界，合并后除以尺度并向上取整。
+
+[Lean 运行时](../../library/p7/SparsePoint.lean)重读原文并检查候选、推导次序、调整和乘子，拒绝混合连续变量、缺失整数上界、非零目标右端和不支持的记录。该入口沿用 `UP`、`LO`、`FX` 与整数标记的最小化子集。回执中的 `original_model_kernel_proof` 仍为 `open`。当前运行时界和原有标准化模型的内核结论分列。
+
+**核验数学推导。** [证明生成器](../../tests/p7/half_frame.py)将原模型中的有符号单位系数行和整数界交给已有分块证明，按依赖顺序为嵌套割生成[取整证明](../../library/p7/SparseHalf.lean)。每个非零下界调整和每个上界调整都须引用实际约束。零下界可以通过变量非负性补足。用位平面表示取整后大于 1 的系数。核验器检查来源行、系数余量、取整方向、最终价格和候选。早期 `triangles` 格式仍使用第 17.64 节入口。
+
+```bash
+python -B -m tests.p7.half_frame "$m" "$x" "$c" --jobs 3 --out .tools/half-model
+python -B -m unittest -v tests.test_p7_half_integral
+```
+
+默认 `runtime` 将内核定理绑定到标准化模型，原文件与模型的双向对应由运行时复核。`--linkage stream` 额外要求内核从字节证明解码对应。先用测试中的奇环核对两种行列顺序。生成一份证明计划、通过一个取整引理或完成部分模块都不能代替最终回执。
+
+**重新搜索。** 在另一个目录使用 [HiGHS 提议器](../../tests/p7/rounding_search.py)，本次用 `highspy` 1.16.1。它对紧约束中的非边界变量做模二消元，寻找相加后可以取整的行组。每步保存完整的父行依赖，最后用同一入口重算选中证书。搜索超时或求解器的局部最优不能提高全局下界。
+
+```bash
+python -B -m tests.p7.rounding_search "$m" "$x" --seed 17 --rounds 5 --seconds 240 --kernel runtime --jobs 3 --out .tools/half-search
+for strategy in rows static adaptive direct neighborhood
+do
+  python -B -m tests.p7.packing_search "$m" "$x" examples/p7/miplib/packing.json --strategy "$strategy" --out ".tools/compare-$strategy"
+done
+```
+
+搜索计时与重放计时分开。`--kernel runtime` 自动生成标准化模型证明，`--kernel stream` 还要从字节证明模型对应。省略该选项只做精确运行时重放。核验成功后 `joint.json` 绑定输入、搜索轨迹、运行时回执和证明回执的摘要。模型、点、证书或区间不一致时不生成联合回执。该记录不证明程序与算法逐步对应。
+
+**原文与开销。** [前缀工具](../../tests/p7/stream_prefix.py)的 `--first-column` 从文件头找到首次换列，要求首列由整数标记覆盖。Lean 证明分词、解析状态、目标行名、首列名、全部系数及下一个列名。用 `--split` 可强制在指定行后改变字节块和解析批次。首列测试只覆盖一个前缀，Python 负责截取。以下是开发目标命令，已完成的规模查[开发记录](../development-status.md#154-m417-半整数割与变量域核验)。
+
+```bash
+python -B -m tests.p7.stream_prefix "$m" --first-column --split 14072 --jobs 2 --out .tools/column-split
+python -B -m tests.p7.stream_prefix "$m" --first-column --jobs 2 --out .tools/column-default
+python -B -m tests.p7.sparse_scale 512 --cycle --out .tools/profile-model
+d=.tools/profile-model
+python -B -m tests.p7.frame_profile "$d/model.mps" --point "$d/point.sol" --certificate "$d/dual.json" --joint 1024 --out .tools/profile-ring
+python -B -m tests.p7.frame_profile "$m" --lines 2048 --out .tools/profile-prefix
+```
+
+[分测工具](../../tests/p7/frame_profile.py)另需 `psutil`。三个单项模块只导入原检查的前置模块，保留原组合检查及最终定理。每半秒按模块摘要匹配 Lean 子进程，Windows 报告观测到的进程峰值工作集，缺样记为空。性能记录不用于签发数学回执。

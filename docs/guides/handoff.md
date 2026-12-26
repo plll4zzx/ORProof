@@ -2,13 +2,15 @@
 
 > 写作日期：2026-12-26
 >
-> 范围：本地研究分支 `research/nurse-bound`，变量布局、列名和行批次证明提交 `9a43d37`，二元变量界修复提交 `9d8b97b`。交付状态见[开发状态](../development-status.md#153-m417-分批构造变量与约束行)。
+> 范围：本地研究分支 `research/nurse-bound`，清单 229 的半整数割、首列检查和变量域证明。基线与实验范围见[开发状态](../development-status.md#154-m417-半整数割与变量域核验)。
 
 ## 1. 接手结论
 
+**本轮进展。** [嵌套半整数割](agent.md#1768-核对半整数割和首次换列)把公开排班题的标准化模型内核证明区间收紧到 62 至 115。此前的 60 至 115 作为固定证书对照保留。全文件字节证明和精确最优性仍开放。
+
 **当前为 M4.17 分块证明研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。[分段证明](agent.md#1762-核对原文检查点与派生割)已从千列环模型的原始字节证到最优值 500。[排班题联合证明](agent.md#1764-在同一模型上核对候选与下界)在完整标准化模型上核验 115 分候选、全部 516 条割与下界 60。[流式解析](agent.md#1765-核对流式解析)已在环覆盖上获得原文字节证明。排班题的原始文件对应仍依赖运行时。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
 
-**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#228-二元变量界)。复核历史版本时使用独立目录和该版本的清单。
+**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#229-半整数割与变量域核验)。复核历史版本时使用独立目录和该版本的清单。
 
 ```sh
 git fetch origin --tags
@@ -113,7 +115,7 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#228-二元变量界)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#229-半整数割与变量域核验)。
 
 ```bash
 git status -sb
@@ -123,7 +125,7 @@ git merge-base --is-ancestor 9d8b97b HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10
+export ORPROOF_BASELINE=0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -143,7 +145,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **前版交接时复验。** 在与代码提交一致的干净副本中，同版 85 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、执行对应和拒绝路径见[开发状态](../development-status.md#118-m416-对象状态与结构归纳)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1215` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1216` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
@@ -161,7 +163,9 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 ### 4.1 通用研究能力优先
 
-按[流式重放](agent.md#1765-核对流式解析)先复验 102 列环覆盖的原文字节证明，再核对排班题的完整标准化模型。再按[布局与行核对](agent.md#1767-核对变量布局与约束行)复验 256 列和 512 列环覆盖及排班文件的前 2048 行。下一步优先降低行对应模块的峰值内存，再拆分检查点所在的输入模块，扩大原文证明至真实列记录。保留 `aligned` 的双向对应要求。复验[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)，保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
+按[原文证明与求解联合计划](../implementation-plan.md#114-m417-原文证明与求解联合计划)推进。按[流式重放](agent.md#1765-核对流式解析)复验 102 列环覆盖与排班题的完整标准化模型，按[布局与行核对](agent.md#1767-核对变量布局与约束行)复验 256 列和 512 列环覆盖及排班文件的前 2048 行。
+
+按[清单 229 的复核步骤](agent.md#1768-核对半整数割和首次换列)核对变量域优化、半整数割和排班文件首次换列。保留 `aligned` 的双向对应要求。继续从 62 至 115 的区间搜索，按[程序族与反馈对照](agent.md#1761-核对程序族与反馈对照)追踪新提议、失败与修订。保留求解器未定、预算用尽和旧修订被拒的记录。独立评估者尚未安排。
 
 先复验[递归遍历与显式栈](agent.md#1741-递归遍历与显式栈)，再按[三阶段实施方案](../implementation-plan.md#1132-m416-三阶段实施方案)推进 A5 的执行对应。[标量与对象对照](agent.md#1743-同一容量问题的两条执行路径)已比较整数决策，[逐条更新](agent.md#1744-定位被覆盖的写入)已覆盖对象状态，跨程序的动作和失败路径仍需核对。保留 A1 至 A3 的旧回执、错误更新、错误条件和证书拒绝对照。
 

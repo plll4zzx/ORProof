@@ -148,16 +148,31 @@ private def checkpointExpr {α : Type} [ToExpr α] (a : α) : MetaM Expr := do
   let name ← mkFreshUserName `mpsCheckpoint
   Meta.mkAuxDefinition name (toTypeExpr α) (ShareCommon.shareCommon (toExpr a)) (compile := false)
 
+-- The parser prepends declarations. Quote only the new cons cells, with
+-- a reference to the previous tail, even when the full list is very deep.
+private def withRules (q : Cursor) (xs : List (String × String)) : Cursor :=
+  {q with rules := {q.rules with rules := xs}}
+
 open Lean in
 def stateTerms (chunks : Array String) : MetaM (Cursor × Expr) := do
   let mut q := initial
   let mut states := []
+  let mut tailExpr := toExpr ([] : List (String × String))
   for chunk in chunks do
     match feed q (tokenize chunk) with
     | .error msg => throwError "stream checkpoint: {msg}"
     | .ok state =>
+      let count := state.rules.rules.length - q.rules.rules.length
+      if count > 0 then
+        for pair in (state.rules.rules.take count).reverse do
+          tailExpr := mkApp3 (mkConst ``List.cons [.zero]) (toTypeExpr (String × String))
+            (toExpr pair) tailExpr
+        tailExpr ← Meta.mkAuxDefinition (← mkFreshUserName `mpsRows)
+          (toTypeExpr (List (String × String))) (ShareCommon.shareCommon tailExpr) (compile := false)
+      let fields ← checkpointExpr (withRules state [])
+      let cursor := mkApp2 (mkConst ``withRules) fields tailExpr
+      states := cursor :: states
       q := state
-      states := (← checkpointExpr state) :: states
   return (q,← Meta.mkListLit (mkConst ``Cursor) states.reverse)
 
 open Lean in

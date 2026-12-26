@@ -1534,5 +1534,19 @@
         "d64026b8a66d4cbd1fe5566e9a12d285808bd232ace7e8cbbac111efc4c43c9b"
       ]
     }
+  },
+  "rounding": {
+    "before": "ae2fb5a81b9a96d7f653c84d240aba573fcb2ac40380467d43503980a0d1dc10",
+    "after": "0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9",
+    "delta": {
+      "archive/registry.json": [
+        "529253110eefcfdfaf0117e3c78cc79dd3e63514db03d5c22753ee7e60dc8e1a",
+        "b55386a01ea271a3907669829bd78a1bddee187d66495ef8f3dd2d8cf85aeb1a"
+      ],
+      "orproof/rounding.py": [
+        null,
+        "859c93de560870f96bc58ae07f56be29ffcc543d2c91d9dde7b535efff14c2bc"
+      ]
+    }
   }
 }

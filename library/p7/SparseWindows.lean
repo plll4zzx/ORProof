@@ -9,13 +9,43 @@ open ORProof.Packed
 def domainPrefix (m : Model) (base n i : Nat) :=
   ((List.range n).take i).all (domain m.rows.toArray base)
 
+-- Traverse the suffix once. No kernel reduction of the entire model to an
+-- Array is needed to check each lower bound.
+private def lowerOK (i : Nat) : Option Row → Bool
+  | some [(0,b),(j,a)] => decide (0 ≤ b) && j == i+1 && a == -1
+  | _ => false
+
+def domainWindow (rs : List Row) (i : Nat) : Nat → Bool
+  | 0 => true
+  | k+1 => lowerOK i rs[0]? && domainWindow (rs.drop 2) (i+1) k
+
+private theorem windowAt {rs : List Row} {i k : Nat} (h : domainWindow rs i k)
+    (j : Nat) (lt : j < k) : lowerOK (i+j) rs[2*j]? := by
+  induction k generalizing rs i j with
+  | zero => omega
+  | succ k ih =>
+    simp only [domainWindow,Bool.and_eq_true] at h
+    cases j with
+    | zero => simpa using h.1
+    | succ j =>
+      have e := ih h.2 j (by omega)
+      rw [List.getElem?_drop,show i+1+j = i+(j+1) by omega,
+          show 2+2*j = 2*(j+1) by omega] at e
+      exact e
+
 theorem moreDomain (m : Model) (base n i k : Nat)
     (prev : domainPrefix m base n i)
-    (step : (((List.range n).drop i).take k).all (domain m.rows.toArray base)) :
+    (step : domainWindow (m.rows.drop (base+2*i)) i k) :
     domainPrefix m base n (i+k) := by
   unfold domainPrefix at *
-  rw [List.take_add,List.all_append,prev,step]
-  rfl
+  rw [List.take_add,List.all_append,prev,Bool.true_and,List.all_eq_true]
+  intro v member
+  obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp member
+  have lt : j < k := by simp only [List.length_take] at hj; omega
+  have e := windowAt step j lt
+  rw [List.getElem?_drop,show base+2*i+2*j = base+2*(i+j) by omega] at e
+  simp only [List.getElem_take,List.getElem_drop,List.getElem_range,domain,List.getElem?_toArray]
+  exact e
 
 theorem closeDomain {m : Model} {base n : Nat} (ok : domainPrefix m base n n) :
     (List.range n).all (domain m.rows.toArray base) := by
