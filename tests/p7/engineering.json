@@ -1188,5 +1188,31 @@
         "bc416ab8b5e0456fd2819e294077387f40e3619084979303856e9fb4c81580e8"
       ]
     }
+  },
+  "brand-light": {
+    "before": "9066d8a70dbf311630262042f7660ed9c96a3da463a66cf5072e6a33de81e193",
+    "after": "e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9",
+    "delta": {
+      "archive/registry.json": [
+        "3922534b70ff8652fe7cf638200c0edc17cc61353bf2482729da643e6b476ea1",
+        "e670cf258ff62ee19e66e21abf51c684f98bc2bd7cd1c4c957495b5503118c69"
+      ],
+      "docs/guides/images/orproof-mark.svg": [
+        "eaa5f1b40cbd015c7f9c7d38ab3d00783bff31e0a9b8dbe3b03e2e2c255240f6",
+        "ced9acab70e792b5defd2ee6e29dc92342bf5b7d4b06c6e51410d2572ef4bc58"
+      ],
+      "docs/guides/images/orproof.svg": [
+        "2f18c7dbb85aa2f1fe281c2359b44c4fdd77bc261e5c82dd6afa69f99dc1129c",
+        "3ba5134a5ed1fb8cdd11f79241aa9e79f4d522c4d5f751ae65b6378aa30660f9"
+      ],
+      "docs/guides/images/proof-flow-zh.svg": [
+        "9ae41fd70c8abb0021c911fef4bda810852861925b5bf3a735559d446cd06d76",
+        "4f30adb9db25b546bd32f17717943e5acc1a25b03ee1ffdde0c54445dc6d75a5"
+      ],
+      "docs/guides/images/proof-flow.svg": [
+        "bc416ab8b5e0456fd2819e294077387f40e3619084979303856e9fb4c81580e8",
+        "6d0f3906d0a57695c65e9ae69e2b5b8f8e20908d0ace8abb506c11c8b8dcaaa8"
+      ]
+    }
   }
 }
