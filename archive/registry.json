@@ -1399,6 +1399,11 @@
       "digest": "2f5dffbddc37a42d3a1000fb580f8f985c784043aaebcddf1ce37fdb4b8c5b4c",
       "kind": "baseline",
       "pin": "00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda"
+    },
+    "tests/p7/p7-raw-mps-topic.lock.json": {
+      "digest": "46fa24a171d7db939324f22335922a52e0034a49e6cf802f360af411778913b2",
+      "kind": "baseline",
+      "pin": "777310f4368b15014e196a825c595a25c5b52852f8efeea65c78368fd34a1fc7"
     }
   }
 }
