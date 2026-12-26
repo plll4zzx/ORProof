@@ -111,10 +111,11 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-On the Hard instance `nursesched-medium-hint03`, the runtime checker combines [290 row weights](examples/p7/miplib/nurse.json) with variable bounds to establish **34 ≤ optimum ≤ 115**. The gap remains open. For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
+On the Hard instance `nursesched-medium-hint03`, the [runtime replay](docs/guides/agent.md#1759-用稀疏证书复核整数界) raises the baseline lower bound from 34 to 60 using 516 cuts, giving **60 ≤ optimum ≤ 115**. The full instance has no kernel proof yet. The gap remains open. For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
 
 ## 5. Reproduce the research
 
+- [Check a small integer MPS from source bytes to optimality in Lean](docs/guides/agent.md#1758-从原始字节证明最优性)
 - [Technical report and measurements](paper/README.md) include a standalone Lean proof, mutation experiments and failure records. Use the historical snapshot specified there for replication.
 - [Public comparisons](docs/implementation-plan.md#1139-八个公开实例的分组复核) cover eight LLM4MIP instances. The [experiment plan](docs/implementation-plan.md) also describes comparisons with OptinAGI. Public examples stay separate from unseen evaluations.
 - For `dfn-bwin-DBE`, an exact feasibility check on a reconstructed point returned 73,623.79. A tree calculation gave the same value. The [conditional theorem](library/p7/TreeCover.lean) still needs a verified connection to the MPS input and computed table. Instance optimality remains open.

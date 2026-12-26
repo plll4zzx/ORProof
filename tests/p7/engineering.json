@@ -1340,5 +1340,39 @@
         "eaf9a7a65e76363f4b0fe5fe0574ff600f2cabfa0154d37608c1e8f533ce0aa8"
       ]
     }
+  },
+  "sparse-bytes": {
+    "before": "00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda",
+    "after": "777310f4368b15014e196a825c595a25c5b52852f8efeea65c78368fd34a1fc7",
+    "delta": {
+      "README.md": [
+        "e9131efca9396e4c71f2c7fcb7d549bdd4182cd0567759ed261a6cc531f04b35",
+        "91423a28c190c2c97864912d888ce782182c349b6fa01102f067387c90149360"
+      ],
+      "README.zh-CN.md": [
+        "9f383cc5501c01fbbef3049d0da6f0b1b710ee7ec8178ed6ec2c5add3f90d920",
+        "eba1a2e05d7b25f07677a4c8740d6c28147682f03af8f361814c97704d20436b"
+      ],
+      "archive/registry.json": [
+        "eaf9a7a65e76363f4b0fe5fe0574ff600f2cabfa0154d37608c1e8f533ce0aa8",
+        "c9a8b3603b870fc5d7820d73ecda95abeec7e79c5073e67a5a1ae1b7df343810"
+      ],
+      "orproof/mps_optimal.py": [
+        null,
+        "24797c9223ce9ded25764d9b02e67c6720be632a0b2ee139862484fcb10075f7"
+      ],
+      "orproof/packing.py": [
+        null,
+        "c6c19d83e400352add8029eca57086044d7ba1ca7dd00dbf531201ccc050def6"
+      ],
+      "orproof/packing_proposal.py": [
+        null,
+        "e1d04eb76e4cf1f6125caf17c0fac668a08c321899cc9f3fc7c6e792b24eec53"
+      ],
+      "orproof/sparse_bytes.py": [
+        null,
+        "7d0325889052784135e5812f8ad2252e2064e0137ced390e6d047ab62506d1a9"
+      ]
+    }
   }
 }

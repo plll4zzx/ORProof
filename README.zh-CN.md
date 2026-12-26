@@ -93,10 +93,11 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-在 Hard 实例 `nursesched-medium-hint03` 上，运行时检查器结合 [290 个行权重](examples/p7/miplib/nurse.json)和变量界，核对出 **34 ≤ 最优值 ≤ 115**，最优性仍待证明。`markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
+在 Hard 实例 `nursesched-medium-hint03` 上，[运行时复核](docs/guides/agent.md#1759-用稀疏证书复核整数界)通过 516 条割把下界从 34 提高到 60，得到 **60 ≤ 最优值 ≤ 115**。完整排班题尚无内核证明。`markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
 
 ## 5. 复现实验
 
+- [从原始 MPS 字节到整数规划最优性的 Lean 内核证明](docs/guides/agent.md#1758-从原始字节证明最优性)
 - [技术报告](paper/README.md)包含 Lean 证明、变异实验、原始结果与失败记录。复现实验使用报告指定的历史快照。
 - [公开对照](docs/implementation-plan.md#1139-八个公开实例的分组复核)登记 LLM4MIP 八题，另有 OptinAGI 对照计划。公开样例不计入独立未见题。
 - `dfn-bwin-DBE` 重建候选经精确可行性检查得到 73,623.79。树形动态规划得到相同费用。[条件下界定理](library/p7/TreeCover.lean)仍需与原始模型和递推表绑定，完整最优性证明待完成。

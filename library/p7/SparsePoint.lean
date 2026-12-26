@@ -293,13 +293,83 @@ def projectFour (witness : String) (rows : Map String) (rhs prices : Map Rat)
   let premise := conditions.tail.foldl (fun acc t => t ++ " and (" ++ acc ++ ")") conditions.head!
   return s!"theorem projected({args}) when {premise} = 4 <= total(p) by"
 
+/- In the abstract model a column consists of its membership in each of
+   three rows and its value at an arbitrary nonnegative integer point. -/
+structure PackingColumn where
+  a : Bool
+  b : Bool
+  c : Bool
+  value : Nat
+
+def shared (x : PackingColumn) : Bool :=
+  (x.a && x.b) || (x.b && x.c) || (x.a && x.c)
+
+def load (select : PackingColumn → Bool) (xs : List PackingColumn) : Nat :=
+  (xs.map (fun x => if select x then x.value else 0)).sum
+
+theorem coverage (xs : List PackingColumn) :
+    2 * load shared xs ≤ load PackingColumn.a xs + load PackingColumn.b xs +
+      load PackingColumn.c xs := by
+  induction xs with
+  | nil => simp [load]
+  | cons x xs ih =>
+    rcases x with ⟨a,b,c,n⟩
+    unfold load at *
+    simp [shared] at ih
+    cases a <;> cases b <;> cases c <;>
+      simp [shared] <;> omega
+
+theorem trianglePacking (xs : List PackingColumn)
+    (ha : load PackingColumn.a xs ≤ 1) (hb : load PackingColumn.b xs ≤ 1)
+    (hc : load PackingColumn.c xs ≤ 1) : load shared xs ≤ 1 := by
+  have h := coverage xs
+  omega
+
+structure Triangle where
+  weight : Rat
+  sources : List String
+
+def parseDual (file : String) : Check (Rat × Map Rat × Array Triangle) := do
+  let mut ordinary := #[]
+  let mut cuts := #[]
+  for line in file.splitOn "\n" do
+    if let ["=triangle=",v,i,j,k] := words line then
+      let w ← number v
+      if !w.isInt || w ≥ 0 then throw "invalid triangle weight"
+      if i == j || i == k || j == k then throw "repeated triangle source"
+      cuts := cuts.push (Triangle.mk w [i,j,k])
+    else ordinary := ordinary.push line
+  let (k,y) ← solution (String.intercalate "\n" ordinary.toList)
+  return (k,y,cuts)
+
+def applyTriangles (cuts : Array Triangle) (rows : Map String) (rhs lower : Map Rat)
+    (sources : Map (List String)) (initial : Map Rat) : Check (Map Rat × Rat) := do
+  let mut sums := initial
+  let mut offset : Rat := 0
+  for cut in cuts do
+    let mut counts : Map Nat := {}
+    for r in cut.sources do
+      if !(rows[r]? == some "E" || rows[r]? == some "L") || rhs.getD r 0 != 1 then
+        throw "expected unit packing row"
+      for j in sources.getD r [] do
+        if lower.getD j 0 < 0 then throw "negative packing domain"
+        counts := counts.insert j (counts.getD j 0 + 1)
+    let mut used := false
+    for (j,n) in counts do
+      if n ≥ 2 then
+        sums := sums.insert j (sums.getD j 0 + cut.weight)
+        used := true
+    if !used then throw "empty triangle"
+    offset := offset + cut.weight
+  return (sums,offset)
+
 /- For minimization, y*A*x ≥ y*b. Complete the inequality by
    minimizing each residual (k*c - y*A) over its variable bounds.
    This executable check trusts the MPS decoder and the accumulator. -/
-def dualBound (k : Rat) (weights sums : Map Rat) (rows : Map String)
+def dualBound (k offset : Rat) (weights sums : Map Rat) (rows : Map String)
     (rhs prices lower upper : Map Rat) (columns : Map Bool) : Check String := do
   if !k.isInt || k ≤ 0 then throw "positive integer scale required"
-  let mut b : Rat := 0
+  let mut b : Rat := offset
   for (r,w) in weights do
     let some kind := rows[r]? | throw "unknown weighted row"
     if !w.isInt || !(kind == "E" || (kind == "L" && w ≤ 0) || (kind == "G" && w ≥ 0)) then
@@ -321,9 +391,12 @@ def dualBound (k : Rat) (weights sums : Map Rat) (rows : Map String)
 def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) (projection : Option String := none)
     (dual : Option String := none) : Check String := do
   let (claimed,x) ← solution sol
-  let (factor,weights) ← match dual with
-    | none => pure (0, ({} : Map Rat))
-    | some file => solution file
+  let (factor,weights,cuts) ← match dual with
+    | none => pure (0, ({} : Map Rat), #[])
+    | some file => parseDual file
+  let mut sources : Map (List String) := {}
+  for cut in cuts do
+    for r in cut.sources do sources := sources.insert r []
   let mut sums : Map Rat := {}
   let mut stage := "start"
   let mut rows : Map String := {}
@@ -383,6 +456,9 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       for (r,a) in ← pairs entries do
         if !rows.contains r || seen.contains r then throw "unknown or duplicate coefficient"
         if dual.isSome then
+          if let some js := sources[r]? then
+            if a != 1 then throw "expected unit packing coefficient"
+            sources := sources.insert r (name :: js)
           if let some w := weights[r]? then sums := sums.insert name (sums.getD name 0 + w*a)
         if network && r != obj then incidence := incidence.insert name ((r,a) :: incidence.getD name [])
         if projection.isSome && r != obj then
@@ -456,7 +532,9 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
     extra := "\n" ++ statement
   if dual.isSome then
     if projection.isSome || network || opening.isSome then throw "incompatible modes"
-    extra ← dualBound factor weights sums rows rhs prices lower upper columns
+    let (combined,offset) ← applyTriangles cuts rows rhs lower sources sums
+    extra ← dualBound factor offset weights combined rows rhs prices lower upper columns
+    if !cuts.isEmpty then extra := extra ++ s!" triangles={cuts.size}"
   return s!"point_checked rows={rows.size-1} columns={columns.size} nonzeros={nnz} objective={cost} optimality=open{extra}"
 
 end ORProof.SparsePoint
