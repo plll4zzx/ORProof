@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#222-位掩码下界与原行对应) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#224-分块证明索引长度) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -904,4 +904,30 @@ python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_packed
 python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
 python -B -m unittest -v tests.test_p7_sparse_bytes tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 223. 完整行索引与联合证明
+
+[前版清单](../../tests/p7/p7-signed-frame.lock.json)保存清单 222，摘要为 `f917a65905e14c451516130aee9afae40a5d68b5c7f882780c04e2a980a0e492`。[差异表](../../tests/p7/engineering.json)的 `signed-frame` 记录新增的联合入口、分块入口、位掩码入口及归档表。受保护文件共 1215 项。扩展区的 Lean 定理须结合提交号、模块源码和[联合重放步骤](../guides/agent.md#1764-在同一模型上核对候选与下界)核对。
+
+```bash
+export ORPROOF_BASELINE=e575fc9a5857be56dab0d1d855ae20b9a80c851d2940f26db35134bfa6292722
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 224. 分块证明索引长度
+
+[前版清单](../../tests/p7/p7-frame-spans.lock.json)保留清单 223，摘要为 `e575fc9a5857be56dab0d1d855ae20b9a80c851d2940f26db35134bfa6292722`。在真实排班题上，一次性核验所有分割位置触及单模块 120 秒上限。[差异表](../../tests/p7/engineering.json)的 `frame-spans` 只调整联合入口和归档表。各块分别证明所覆盖的行数，合并时核对分割位置与左子树行数相等。受保护文件仍为 1215 项。复验细节见[联合重放](../guides/agent.md#1764-在同一模型上核对候选与下界)。
+
+```bash
+export ORPROOF_BASELINE=3939d263af5fb6ea1b9a39a9b321d7843e394535ca499fb102bd45ad7cef4299
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
 ```
