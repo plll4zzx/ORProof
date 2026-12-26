@@ -1369,6 +1369,11 @@
       "digest": "f9745202d82060257e3cc52d8794e34b78cbf55871052c1a700016b8c4cbc8a8",
       "kind": "baseline",
       "pin": "9066d8a70dbf311630262042f7660ed9c96a3da463a66cf5072e6a33de81e193"
+    },
+    "tests/p7/p7-order-animation.lock.json": {
+      "digest": "753e9ccf4d35274dc10142a4d8a5c32602e9c919b5fae73cbd3dd923d69299ea",
+      "kind": "baseline",
+      "pin": "e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9"
     }
   }
 }

@@ -6,9 +6,11 @@
 
 **v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
 
-![从原问题、Agent 设计算法、ORProof 生成证明义务，到 Lean 核验和修订](docs/guides/images/proof-flow-zh.svg)
+![同一订单算法从样例通过到发现反例、修订和核验的双轨演示](docs/guides/images/agent-comparison-zh.gif)
 
-Fig. 1-1-1. 保持模型和目标保证不变，在未闭合的证明义务处修订算法或证明。
+Fig. 1-1-1. 同一程序在大订单上得到 23 分。换成一份库存和一个配件，若跳过守恒检查继续计算，只能得到 1 分。ORProof 在扣减库存时发现错误，Agent 将三项更新合并后得到最优的 3 分。
+
+这是基于[原程序](examples/p7/assembly/serial.orp)与[修订程序](examples/p7/assembly/match.orp)的流程演示。左侧假设 Agent 只检查给定样例，右侧增加边界测试和 Lean 证明。1 分是对未检查代码的推演。下方提供[复现命令](#1-用一个订单发现错误)和[实测对照](#2-比较五种算法)。未测量两组 Agent 的成功率。
 
 ## 1. 用一个订单发现错误
 
@@ -65,6 +67,10 @@ python -B -m orproof check --program examples/p7/audit/dynamic.orp --task exampl
 第一条命令的样例结果应为 5 套、8 件。`Lean family not_run` 表示本次未运行族证明。第二条命令检查另一份程序与指定任务的对应。完整核验请使用干净检出并按[环境指南](docs/guides/handoff.md)安装工具链。
 
 ## 4. 研究边界
+
+![从原问题、Agent 设计算法、ORProof 生成证明义务，到 Lean 核验和修订](docs/guides/images/proof-flow-zh.svg)
+
+Fig. 4-1-1. 保持模型和目标保证不变，在未闭合的证明义务处修订算法或证明。
 
 Agent 提出模型、算法和证明。ORProof 保存输入与修订、执行算法并生成证明义务。求解器可以提供候选，Lean 核验受支持片段中的数学命题。
 

@@ -1214,5 +1214,31 @@
         "6d0f3906d0a57695c65e9ae69e2b5b8f8e20908d0ace8abb506c11c8b8dcaaa8"
       ]
     }
+  },
+  "order-animation": {
+    "before": "e5c7053a5953d8441c244060a44a35eef5f0b1f6fc2c9a73f5f26ed000cb57a9",
+    "after": "76e0fd8193ca43c2d304b1eb2bebbcb59ce90bad00579003f76652871123d743",
+    "delta": {
+      "README.md": [
+        "3b51a506934a2096e3cfa5ae4eeed35b2f2525d40d34c2b2f277f85f8273d00e",
+        "975cb76c8f59cdcd58845c832cebccc6d714d3c70e839f0b9153a2631507b785"
+      ],
+      "README.zh-CN.md": [
+        "f733bd45316b8b38d954eff8613fd4eab529cc561c67efdd6dc62f0148797b52",
+        "7f824840273bed80d73035a98bc1132611cb854ade1d1e6cc28e625f0477af5a"
+      ],
+      "archive/registry.json": [
+        "e670cf258ff62ee19e66e21abf51c684f98bc2bd7cd1c4c957495b5503118c69",
+        "0e2c285bafd81378ded1500135672d41b7a4a926aaf9b81a5aa17d830362be6a"
+      ],
+      "docs/guides/images/agent-comparison-zh.gif": [
+        null,
+        "8c3014346a5ede05318cabe0e662626bfc381fc108b00590c1977b27bdc6e2be"
+      ],
+      "docs/guides/images/agent-comparison.gif": [
+        null,
+        "7f2b05eb82c10b7d96029c76d0439d61e4fbfea710e705a49ae843885df9a644"
+      ]
+    }
   }
 }

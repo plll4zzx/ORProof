@@ -10,9 +10,11 @@ An algorithm can return the optimal answer on a benchmark and still lose invento
 
 The agent proposes a model, algorithm and proof. ORProof tracks inputs and revisions, executes the program and generates obligations. A solver can supply a candidate. Lean checks the mathematical claims for supported fragments. A successful run on one input and a theorem about every legal input have different evidence requirements.
 
-![Model, agent design, ORProof obligations and Lean verification with a revision loop](docs/guides/images/proof-flow.svg)
+![Two workflows for the same order, from a passing sample to a counterexample, repair and proof](docs/guides/images/agent-comparison.gif)
 
-Fig. 1-1-1. When proof obligations remain open, revise the algorithm or proof while keeping the model and guarantee fixed.
+Fig. 1-1-1. Both runs score 23 on the sample. With one stock unit and one part, continuing without the invariant check would score just 1. ORProof flags the lost stock. The agent combines the updates and earns the optimal 3 points.
+
+This walkthrough uses the [original](examples/p7/assembly/serial.orp) and [revised](examples/p7/assembly/match.orp) programs. The left side assumes a sample-only workflow. The right adds a boundary test and a Lean proof. The unchecked score is a prediction from the code. [Replay the example](#1-find-a-bug-with-one-command) or [inspect the measurements](#2-compare-five-programs). Agent success rates were not measured.
 
 ## 1. Find a bug with one command
 
@@ -81,6 +83,10 @@ python -B -m orproof check --program examples/p7/audit/dynamic.orp --task exampl
 This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof, or the [maintenance guide](docs/guides/maintenance.md) for repository checks and replay commands.
 
 ## 4. Research scope
+
+![Model, agent design, ORProof obligations and Lean verification with a revision loop](docs/guides/images/proof-flow.svg)
+
+Fig. 4-1-1. When proof obligations remain open, revise the algorithm or proof while keeping the model and guarantee fixed.
 
 The automatic proof path targets deterministic integer programs with straight-line code or consecutive top-level scalar loops, including conditional branches inside loops. Authors supply loop invariants and a decreasing measure. Lean checks the typed stack program. Parsing, elaboration and the correspondence with the Python interpreter still have trust assumptions. This research preview is unsuitable for production decisions.
 
