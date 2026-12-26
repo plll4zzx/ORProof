@@ -148,14 +148,51 @@ theorem frameFromBytes : ∃ m, decode dataBytes = .ok m ∧ m.names = {json.dum
     return [[("library",base,lib,[])],shards,[fit],traces,[root]],d
 
 
-def staged(waves,raw,d,columns,total,z,u):
+def stream_library(waves):
+    stage,names,body,deps = waves[0][0]
+    body += (packed.LIB/"SparseStream.lean").read_text(encoding="utf8")
+    # The last declaration is the import key of an existing module.
+    extra = ["ORProof.SparseStream.advance","ORProof.SparseStream.close",
+             "ORProof.SparseStream.decodeStream"]
+    waves[0][0] = stage,extra+names,body,deps
+
+
+def stream_mapping(chunks):
+    """Each kernel transition consumes exactly the tokens of its byte fragment."""
+    literals = ",".join(json.dumps(c.decode("ascii")) for c in chunks)
+    def joined(prefix,op):
+        return blocks.tree([f"{prefix}{i}" for i in range(len(chunks))],op)
+
+    yield "input",["byteEq","scan"],f"""open ORProof.SparseStream
+noncomputable def rawInput : List Nat := {joined('input','link')}
+noncomputable def expected := {joined('token','List.append')}
+theorem byteEq : rawInput = {joined('chunk','link')} := {joined('boundBytes','linkEq')}
+theorem scan : lex rawInput = .ok expected := by
+  rw [byteEq]
+  exact {joined('scan','tokenJoin _ _ _ _')}
+noncomputable def proposal := streamProposal {literals}
+noncomputable def decodedModel := proposal.model"""
+    previous = "ORProof.SparseStream.initial"
+    for i in range(len(chunks)):
+        current = f"(proposal.atStep {i})"
+        yield "stream",[f"edge{i}"],f"""theorem edge{i} :
+    ORProof.SparseStream.Segment token{i} {previous} {current} :=
+  ORProof.SparseStream.one (checkedEq _ _ (by decide +kernel))"""
+        previous = current
+    yield "model",["mapping"],f"""theorem mapping : decode rawInput = .ok decodedModel :=
+  ORProof.SparseStream.decodeStream scan {joined('edge','ORProof.SparseStream.join')}
+    (checkedEq _ _ (by decide +kernel))"""
+
+
+def staged(waves,raw,d,columns,total,z,u,*,stream=False):
     """Attach the original byte fragments and a checked cover of both row lists."""
     lib,ns,body,deps = waves[0][0]
     for filename in ("SparseBlocks.lean","SparseStages.lean","SparseFrameStages.lean"):
         body += "\n"+(packed.LIB/filename).read_text(encoding="utf8")
     waves[0][0] = lib,ns,body,deps
     inputs = []
-    for i,chunk in enumerate(blocks.records(raw,32)):
+    chunks = blocks.records(raw,32)
+    for i,chunk in enumerate(chunks):
         inputs.append((f"scan{i}",blocks.byte_chunk(i,chunk)))
     byte_deps = []
     for start in range(0,len(inputs),16):
@@ -166,14 +203,23 @@ def staged(waves,raw,d,columns,total,z,u):
         byte_deps.append(names[-1])
     predecessor = byte_deps
     steps = []
-    for stage,names,src in blocks.mapping(raw,columns,32):
+    mapping = stream_mapping(chunks) if stream else blocks.mapping(raw,columns,32)
+    for stage,names,src in mapping:
         steps.append((stage,names,src))
         if stage=="model":
             break
     if len(raw)<=4096:
         steps = [("decode",[name for _,names,_ in steps for name in names],
                   "\n".join(src for _,_,src in steps))]
+    edges = []
     for stage,names,src in steps:
+        if stage=="stream":
+            edges.append((stage,names,blocks.OPTIONS+src,predecessor))
+            continue
+        if edges:
+            waves.append(edges)
+            predecessor = [ns[-1] for _,ns,_,_ in edges]
+            edges = []
         waves.append([(stage,names,blocks.OPTIONS+src,predecessor)])
         predecessor = [names[-1]]
     n,off = d["n"],d["offset"]
@@ -200,10 +246,10 @@ theorem frameFromBytes : ∃ m, decode rawInput = .ok m ∧ m.names = {json.dump
 
 def runtime(d,columns):
     order = json.dumps("\n".join(columns))
-    return OPEN+packed.parser()+f"""
+    return OPEN+(packed.LIB/"SparseStreamIO.lean").read_text(encoding="utf8")+f"""
 def main (args : List String) : IO Unit := do
   let [path] := args | throw (IO.userError "expected one MPS")
-  let m ← IO.ofExcept (parseFile (← IO.FS.readFile path))
+  let m ← parseStream path
   unless String.intercalate "\\n" m.names == {order} do
     throw (IO.userError "column order mismatch")
   unless aligned m fullTree {d['n']} {d['base']} chargesList ({d['offset']}) do
@@ -213,19 +259,21 @@ def main (args : List String) : IO Unit := do
 
 
 def replay(raw,point,cert,out,*,batch=96,size=384,jobs=1,mode="runtime"):
-    if mode not in ("kernel","staged","runtime","normalized"):
+    if mode not in ("kernel","staged","stream","runtime","normalized"):
         raise ValueError("unknown linkage")
     start = perf_counter()
     model = blocks.normalize(raw,point,cert)
     waves,d = plan(model,batch,size,raw if mode=="kernel" else None)
-    if mode=="staged":
-        staged(waves,raw,d,model[7],len(model[1]),model[5],model[6])
+    if mode in ("runtime","stream"):
+        stream_library(waves)
+    if mode in ("staged","stream"):
+        staged(waves,raw,d,model[7],len(model[1]),model[5],model[6],stream=mode=="stream")
     link = runtime(d,model[7]) if mode=="runtime" else None
     graph,version,driver = packed.audit(raw,out,jobs,waves,link)
     z,u = model[5:7]
     if z>u:
         raise ValueError("inconsistent interval")
-    kernel = mode in ("kernel","staged")
+    kernel = mode in ("kernel","staged","stream")
     label = "optimal" if z==u else "bounds"
     doc = dict(status=("kernel_" if kernel else "normalized_")+label,
                original_model_kernel_proof=label if kernel else "open",linkage=mode,
@@ -249,7 +297,7 @@ if __name__=="__main__":
     p.add_argument("--batch",type=int,default=96)
     p.add_argument("--rows",type=int,default=384)
     p.add_argument("--jobs",type=int,default=1)
-    p.add_argument("--linkage",choices=("runtime","kernel","staged","normalized"),default="runtime")
+    p.add_argument("--linkage",choices=("runtime","kernel","staged","stream","normalized"),default="runtime")
     a = p.parse_args()
     report = replay(packing.read(a.model),packing.read(a.point),a.certificate.read_bytes(),a.out,
                     batch=a.batch,size=a.rows,jobs=a.jobs,mode=a.linkage)

@@ -1429,6 +1429,11 @@
       "digest": "93344401c1b335585d012f03a89a01fb09ab52b01d6f59ec59bd0e3ef2291d3a",
       "kind": "baseline",
       "pin": "e575fc9a5857be56dab0d1d855ae20b9a80c851d2940f26db35134bfa6292722"
+    },
+    "tests/p7/p7-stream-scan.lock.json": {
+      "digest": "964e5b5aabf6967e97e116978b4391cc4f83a2994a9707b0d9de5f60e955812d",
+      "kind": "baseline",
+      "pin": "3939d263af5fb6ea1b9a39a9b321d7843e394535ca499fb102bd45ad7cef4299"
     }
   }
 }

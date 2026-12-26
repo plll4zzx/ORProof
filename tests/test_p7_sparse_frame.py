@@ -32,6 +32,54 @@ class Frame(TestCase):
         decls = [n for m in r["modules"] for n in m["declarations"]]
         self.assertTrue({"scan0","valuesStep2","extent0","extent1","fullIndex","mapping","lines9","completeLink","frameFromBytes"}<=set(decls))
 
+    def test_stream(self):
+        # Split an active integer column across fragments, keep CRLF, omit final LF.
+        raw = (b"* comment\n"*23+MODEL.rstrip()).replace(b"\n",b"\r\n")
+        with TemporaryDirectory() as t:
+            doc = frame.replay(raw,POINT,cert(raw),Path(t)/"checked",mode="stream",jobs=2)
+        self.assertEqual((doc["status"],doc["original_model_kernel_proof"],doc["driver"]),
+                         ("kernel_optimal","optimal",None))
+        self.assertEqual(doc["lower"],-1)
+        decls = [n for m in doc["modules"] for n in m["declarations"]]
+        self.assertTrue({"scan1","edge0","edge1","mapping","frameFromBytes"}<=set(decls))
+
+    def test_stream_boundaries(self):
+        # Exercise the binary driver without Python normalization screening its input.
+        raw = MODEL.rstrip()
+        cases = [
+            b"*" + b"a"*65537 + b"\n" + raw,
+            raw.replace(b" a AC",b"\n"*503+b" a AC"),
+            raw.replace(b" a AC 1",b"\n"*503+b" a AB 1"),
+            raw.replace(b" c AC 1",b"\n"*499+b" a AC 1"),
+            raw.replace(b" m 'MARKER' 'INTEND'",b"\n"*510),
+            raw.replace(b" rhs AC",b"\n"*510+b" rhs BC"),
+            raw.replace(b" UP u c",b"\n"*510+b" UP u b"),
+            raw+b"\n"*515+b"EXTRA", b"*\x00\n"+raw, raw+b"\xff", raw[:-6],
+        ]
+        lib = frame.packed.LIB
+        src = frame.packed.sparse_bytes.library()
+        src += (lib/"SparseStream.lean").read_text(encoding="utf8")
+        src += (lib/"SparseStreamIO.lean").read_text(encoding="utf8")
+        src += """
+def main (files : List String) : IO Unit := do
+  for path in files do
+    try
+      let m ← parseStream path
+      IO.println s!"{m.names.length},{m.rows.length}"
+    catch _ => IO.println "rejected"
+"""
+        with TemporaryDirectory() as t:
+            path = Path(t)/"Boundary.lean"
+            path.write_bytes(src.encode())
+            inputs = []
+            for i,data in enumerate(cases):
+                p = Path(t)/f"{i}.mps"
+                p.write_bytes(data)
+                inputs.append(str(p))
+            run = kernel.lake(kernel.ROOT,"env","lean","-s65536","--run",str(path),*inputs)
+        self.assertEqual(run.returncode,0,run.stdout[-1000:])
+        self.assertEqual(run.stdout.strip().splitlines(),["3,9"]*2+["rejected"]*(len(cases)-2))
+
     def test_normalized_and_runtime(self):
         raw,point,c = fixture(5,True)
         weak = json.loads(c)
