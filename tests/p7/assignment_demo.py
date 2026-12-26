@@ -78,13 +78,25 @@ def proof(out):
     return statement, "\n".join(groups)+"\n", result["module"]
 
 
-def replay(model, point, work, witness=None):
+def nurse_dual():
+    raw = (BASE/"nurse.json").read_bytes()
+    if digest(raw) != "307fa5470b3fe99b3e457997c657e46b8a02caa658ce9eb685196b7195a0d87d":
+        raise ValueError("changed nurse certificate")
+    data = json.loads(raw)
+    return f"=obj= {data['scale']}\n" + "".join(
+        f"{r} {w}\n" for r,w in data["weights"].items())
+
+
+def replay(model, point, work, witness=None, dual=None):
     (work/"model.mps").write_bytes(model)
     (work/"point.sol").write_bytes(point)
     cmd = ["lean","--run",str(LEAN),"model.mps","point.sol"]
     if witness is not None:
         (work/"groups.txt").write_bytes(witness.encode("ascii"))
         cmd.extend(["four","groups.txt"])
+    if dual is not None:
+        (work/"dual.txt").write_bytes(dual.encode("ascii"))
+        cmd.extend(["dual","dual.txt"])
     return subprocess.run(cmd,cwd=work,capture_output=True,encoding="utf8",timeout=900)
 
 
@@ -99,8 +111,9 @@ def run(name, folder, out, download, checked):
         point = rounded_hint(point)
         (out/(name+".candidate.sol")).write_bytes(point)
     record["candidate_sha256"] = digest(point)
+    dual = nurse_dual() if hint else None
     with TemporaryDirectory() as temp:
-        r = replay(model,point,Path(temp),checked[1] if projected else None)
+        r = replay(model,point,Path(temp),checked[1] if projected else None,dual)
     if r.returncode:
         raise ValueError(name+": "+r.stderr[-500:])
     lines = r.stdout.splitlines()
@@ -114,6 +127,11 @@ def run(name, folder, out, download, checked):
             raise ValueError("point does not meet the proved lower bound")
         record.update(statement=lines[1],projection="runtime_match",lower_bound_module=checked[2],
                       scope="matching_bounds_under_runtime_translation")
+    elif hint:
+        if not lines[0].endswith(" objective=115 optimality=open scale=13200 weighted=290 bound=441784 integer_lower=34"):
+            raise ValueError("unexpected nurse bounds")
+        record.update(scope="runtime_integer_bounds",lower=34,upper=115,
+                      dual_sha256=digest(dual.encode("ascii")))
     else:
         record["scope"] = "point_only"
     return record

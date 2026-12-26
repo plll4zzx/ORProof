@@ -65,3 +65,39 @@ class AssignmentDemo(TestCase):
     def test_rounding_is_only_a_proposal(self):
         raw = b"=obj= 115.0000000000012\nx 0.99999999999\n"
         self.assertEqual(demo.rounded_hint(raw),b"=obj= 115\nx 1\n")
+
+    def test_integer_bound_and_signs(self):
+        # 2x >= 3, y <= 1. min x-y = 1. The negative residual on y
+        # must use its upper bound, even when the row weight is zero.
+        model = b"""NAME tiny
+ROWS
+ N cost
+ G need
+ L cap
+COLUMNS
+ m 'MARKER' 'INTORG'
+ x cost 1 need 2
+ y cost -1 cap 1
+ m 'MARKER' 'INTEND'
+RHS
+ r need 3 cap 1
+BOUNDS
+ UP b x 4
+ UP b y 1
+ENDATA
+"""
+        point = b"=obj= 1\nx 2\ny 1\n"
+        good = demo.replay(model,point,self.work,dual="=obj= 2\nneed 1\n")
+        self.assertEqual(good.returncode,0,good.stderr)
+        self.assertIn("optimality=open scale=2 weighted=1 bound=1 integer_lower=1",good.stdout)
+        for w,reason in [("need -1","invalid multiplier"), ("cap 1","invalid multiplier"),
+                         ("cost 1","invalid multiplier"), ("missing 1","unknown weighted row")]:
+            with self.subTest(w=w):
+                bad = demo.replay(model,point,self.work,dual=f"=obj= 2\n{w}\n")
+                self.assertNotEqual(bad.returncode,0)
+                self.assertIn(reason,bad.stderr)
+
+    def test_pinned_nurse_weights(self):
+        weights = demo.nurse_dual()
+        self.assertEqual(len(weights.splitlines()),291)
+        self.assertTrue(weights.startswith("=obj= 13200\n"))

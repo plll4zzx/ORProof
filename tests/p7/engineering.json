@@ -1322,5 +1322,23 @@
         "ebf84514d09c19bd62c897b823b5985b729834c53b207924c5e2c1057b5a35c9"
       ]
     }
+  },
+  "nurse-bound": {
+    "before": "59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5",
+    "after": "00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda",
+    "delta": {
+      "README.md": [
+        "30c46c17cd48dbab5e7793e7636f1e948b2bb8c265f7cfd6fe483a26f42b092e",
+        "e9131efca9396e4c71f2c7fcb7d549bdd4182cd0567759ed261a6cc531f04b35"
+      ],
+      "README.zh-CN.md": [
+        "04f8225334117c166b36d20e032138238c1d9c4e12664cac33245455d9ce2625",
+        "9f383cc5501c01fbbef3049d0da6f0b1b710ee7ec8178ed6ec2c5add3f90d920"
+      ],
+      "archive/registry.json": [
+        "ef4684d3ae29b5ecfe2b005d5afb4d110d45008aedfa6e7395a9e9bd34323c17",
+        "eaf9a7a65e76363f4b0fe5fe0574ff600f2cabfa0154d37608c1e8f533ce0aa8"
+      ]
+    }
   }
 }

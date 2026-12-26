@@ -111,7 +111,7 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-For two Hard instances, `markshare2` and `nursesched-medium-hint03`, the demo only checks feasible points with values 1 and 115. These public examples do not establish that other agents cannot solve or prove them.
+On the Hard instance `nursesched-medium-hint03`, the runtime checker combines [290 row weights](examples/p7/miplib/nurse.json) with variable bounds to establish **34 ≤ optimum ≤ 115**. The gap remains open. For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
 
 ## 5. Reproduce the research
 

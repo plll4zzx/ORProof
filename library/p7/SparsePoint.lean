@@ -293,8 +293,38 @@ def projectFour (witness : String) (rows : Map String) (rhs prices : Map Rat)
   let premise := conditions.tail.foldl (fun acc t => t ++ " and (" ++ acc ++ ")") conditions.head!
   return s!"theorem projected({args}) when {premise} = 4 <= total(p) by"
 
-def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) (projection : Option String := none) : Check String := do
+/- For minimization, y*A*x ≥ y*b. Complete the inequality by
+   minimizing each residual (k*c - y*A) over its variable bounds.
+   This executable check trusts the MPS decoder and the accumulator. -/
+def dualBound (k : Rat) (weights sums : Map Rat) (rows : Map String)
+    (rhs prices lower upper : Map Rat) (columns : Map Bool) : Check String := do
+  if !k.isInt || k ≤ 0 then throw "positive integer scale required"
+  let mut b : Rat := 0
+  for (r,w) in weights do
+    let some kind := rows[r]? | throw "unknown weighted row"
+    if !w.isInt || !(kind == "E" || (kind == "L" && w ≤ 0) || (kind == "G" && w ≥ 0)) then
+      throw "invalid multiplier"
+    b := b + w * rhs.getD r 0
+  for (j,isInt) in columns do
+    let c := prices.getD j 0
+    if !isInt || !c.isInt then throw "integer model required"
+    let a := k*c - sums.getD j 0
+    if a < 0 then
+      let some u := upper[j]? | throw "missing residual upper bound"
+      b := b + a*u
+    else
+      b := b + a*lower.getD j 0
+  if !b.isInt then throw "nonintegral scaled bound"
+  let z := -((-b.num) / k.num)
+  return s!" scale={k} weighted={weights.size} bound={b} integer_lower={z}"
+
+def replay (model sol : String) (opening : Option (Nat × Nat)) (network := false) (projection : Option String := none)
+    (dual : Option String := none) : Check String := do
   let (claimed,x) ← solution sol
+  let (factor,weights) ← match dual with
+    | none => pure (0, ({} : Map Rat))
+    | some file => solution file
+  let mut sums : Map Rat := {}
   let mut stage := "start"
   let mut rows : Map String := {}
   let mut lhs : Map Rat := {}
@@ -352,6 +382,8 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       if marked && !value.isInt then throw s!"nonintegral {name} = {value}"
       for (r,a) in ← pairs entries do
         if !rows.contains r || seen.contains r then throw "unknown or duplicate coefficient"
+        if dual.isSome then
+          if let some w := weights[r]? then sums := sums.insert name (sums.getD name 0 + w*a)
         if network && r != obj then incidence := incidence.insert name ((r,a) :: incidence.getD name [])
         if projection.isSome && r != obj then
           incidence := incidence.insert r ((name,a) :: incidence.getD r [])
@@ -422,6 +454,9 @@ def replay (model sol : String) (opening : Option (Nat × Nat)) (network := fals
       if !isInt || lower.getD key 0 != 0 || upper[key]? != some 1 then throw "expected binary MPS"
     let statement ← projectFour witness rows rhs prices incidence
     extra := "\n" ++ statement
+  if dual.isSome then
+    if projection.isSome || network || opening.isSome then throw "incompatible modes"
+    extra ← dualBound factor weights sums rows rhs prices lower upper columns
   return s!"point_checked rows={rows.size-1} columns={columns.size} nonzeros={nnz} objective={cost} optimality=open{extra}"
 
 end ORProof.SparsePoint
@@ -431,7 +466,11 @@ def main (args : List String) : IO UInt32 := do
   let projection ← match options with
     | ["four",file] => some <$> IO.FS.readFile file
     | _ => pure none
+  let dual ← match options with
+    | ["dual",file] => some <$> IO.FS.readFile file
+    | _ => pure none
   let opening ← match options with
+    | ["dual",_] => pure none
     | ["four",_] => pure none
     | [] => pure none
     | [op,s,k] => do
@@ -440,6 +479,6 @@ def main (args : List String) : IO UInt32 := do
       let some threshold := k.toNat? | throw (IO.userError "invalid threshold")
       pure (some (scale,threshold))
     | _ => throw (IO.userError "expected (opening|network) scale threshold")
-  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") projection with
+  match ORProof.SparsePoint.replay (← IO.FS.readFile model) (← IO.FS.readFile sol) opening (options.head? == some "network") projection dual with
   | .ok result => IO.println result; return 0
   | .error msg => IO.eprintln msg; return 1

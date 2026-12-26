@@ -93,7 +93,7 @@ python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-另两个 Hard 实例 `markshare2` 和 `nursesched-medium-hint03` 仅复核了目标值为 1 和 115 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
+在 Hard 实例 `nursesched-medium-hint03` 上，运行时检查器结合 [290 个行权重](examples/p7/miplib/nurse.json)和变量界，核对出 **34 ≤ 最优值 ≤ 115**，最优性仍待证明。`markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
 
 ## 5. 复现实验
 
