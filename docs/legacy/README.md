@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#220-分块证明) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#221-稀疏解析与派生割) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -880,4 +880,16 @@ python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_sparse_bytes te
 export ORPROOF_BASELINE=141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_blocks tests.test_p7_branch_bytes tests.test_p7_path_family tests.test_p7_branch_search tests.test_p7_sparse_bytes
+```
+
+## 221. 稀疏解析与派生割
+
+[前版清单](../../tests/p7/p7-sparse-stages.lock.json)保存清单 220，摘要为 `141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9`。[差异表](../../tests/p7/engineering.json)的 `sparse-stages` 登记分块入口及归档表的变化。保护范围仍为 1213 项。扩展区的 Lean 源码、检查点和生成程序结合提交号与[分段重放记录](../guides/agent.md#1762-核对原文检查点与派生割)核对。
+
+```bash
+export ORPROOF_BASELINE=32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_stages
+python -B -m unittest -v tests.test_p7_blocks tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_branch_bytes tests.test_p7_branch_search
 ```

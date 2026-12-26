@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9
+base=32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#220-分块证明)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#221-稀疏解析与派生割)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#220-分块证明)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#221-稀疏解析与派生割)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#220-分块证明)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#221-稀疏解析与派生割)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#220-分块证明)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#221-稀疏解析与派生割)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#220-分块证明)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#221-稀疏解析与派生割)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#220-分块证明)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#221-稀疏解析与派生割)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#220-分块证明)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#221-稀疏解析与派生割)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -588,7 +588,7 @@ Table 17-27-1. 组织者与外部进程分别使用的材料
 | `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
 | `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
 
-以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 220](../legacy/README.md#220-分块证明)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
 
 ```bash
 set -e
@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#147-m417-分块证明)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#148-m417-千列原模型与派生割)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=5b1c9ba77878106b6a0756cbc475cdafcaf810cf93fe8fb84d7901353ab955ac
+plan=c0831fb4cdef83097b83195e827d00cdf7dd553efb1ce9c7efff73e09fa4b78d
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -691,7 +691,7 @@ done
 
 ### 17.30 定位开放目标并重验
 
-先按[清单 220](../legacy/README.md#220-分块证明)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
+先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
 
 ```bash
 set -e
@@ -768,7 +768,7 @@ python -B -m unittest -v tests.test_p7_cut_feedback.Feedback.test_alternative_re
 
 ### 17.32 复核跨文件数学依赖
 
-先按[清单 220](../legacy/README.md#220-分块证明)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
+先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
 
 ```bash
 out=$(mktemp -d .tools/math-change-XXXXXXXX)
@@ -795,7 +795,7 @@ python -B -m unittest -v tests.test_p7_math_modules
 
 ### 17.33 复核共享批次失败隔离
 
-先按[清单 220](../legacy/README.md#220-分块证明)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
+先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
 
 ```bash
 out=$(mktemp -d .tools/isolate-XXXXXXXX)
@@ -835,7 +835,7 @@ python -B -m unittest -v tests.test_p7_isolation
 
 ### 17.34 复核连续修订会话
 
-按[清单 220](../legacy/README.md#220-分块证明)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
 
 ```bash
 out=$(mktemp -d .tools/chain-XXXXXXXX)
@@ -893,7 +893,7 @@ cat "$out/runs/cost.json"
 
 ### 17.35 复核自定义定理和程序契约
 
-按[清单 220](../legacy/README.md#220-分块证明)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
 
 ```bash
 mkdir -p .tools
@@ -915,7 +915,7 @@ python -B -m orproof prove "${args[@]}" --previous "$out/full" --output "$out/re
 
 ### 17.36 复核对象状态与执行对应
 
-先按[清单 220](../legacy/README.md#220-分块证明)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
+先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
 
 ```bash
 mkdir -p .tools
@@ -937,7 +937,7 @@ python -B -m orproof run "${args[@]}" --output "$out/instance"
 
 ### 17.37 外部对象与结构化输出
 
-按[清单 220](../legacy/README.md#220-分块证明)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
 
 ```bash
 mkdir -p .tools
@@ -952,7 +952,7 @@ python -B -m unittest tests.test_p7_external_objects
 
 ### 17.38 对象条件分支与列表循环
 
-使用[清单 220](../legacy/README.md#220-分块证明)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
+使用[清单 221](../legacy/README.md#221-稀疏解析与派生割)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
 
 ```bash
 src=examples/p7/construction
@@ -965,7 +965,7 @@ python -B -m unittest tests.test_p7_dispatch
 
 ### 17.39 核对动态拆单与状态更新
 
-按[清单 220](../legacy/README.md#220-分块证明)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
 
 ```bash
 mkdir -p .tools
@@ -995,7 +995,7 @@ python -B -m unittest tests.test_p7_selection
 
 ### 17.41 递归遍历与显式栈
 
-按[清单 220](../legacy/README.md#220-分块证明)准备环境。在仓库根目录执行以下命令。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备环境。在仓库根目录执行以下命令。
 
 ```bash
 src=examples/p7/construction
@@ -1040,7 +1040,7 @@ python -B -m unittest tests.test_p7_update_plan
 
 ### 17.45 核对固定费用与下界
 
-按[清单 220](../legacy/README.md#220-分块证明)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
 
 ```bash
 src=examples/p7/construction
@@ -1056,7 +1056,7 @@ python -B -m unittest tests.test_p7_universal_domain
 
 ### 17.46 核对整数取整和路径证书
 
-使用[清单 220](../legacy/README.md#220-分块证明)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
+使用[清单 221](../legacy/README.md#221-稀疏解析与派生割)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
 
 ```bash
 src=examples/p7/construction
@@ -1071,7 +1071,7 @@ python -B -m unittest tests.test_p7_universal_domain tests.test_p7_conjunction
 
 ### 17.47 复核剪枝与动态规划
 
-按[清单 220](../legacy/README.md#220-分块证明)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
 
 ```bash
 src=examples/p7/construction
@@ -1086,7 +1086,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.48 设施选址与在线库存
 
-在仓库根目录执行。先按[清单 220](../legacy/README.md#220-分块证明)固定受保护源码。
+在仓库根目录执行。先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)固定受保护源码。
 
 ```bash
 src=examples/p7/construction
@@ -1101,7 +1101,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.49 登记候选与核对分组回执
 
-[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 220](../legacy/README.md#220-分块证明)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
+[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 221](../legacy/README.md#221-稀疏解析与派生割)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
 
 ```json
 {
@@ -1219,7 +1219,7 @@ python -B -m unittest -v tests.test_p7_network_tree tests.test_p7_point_proposal
 
 一个求解器交回四色方案后，复核者还要回答两个问题。它是否满足原模型的每一行？能否排除所有只用三色的方案？[演示入口](../../tests/p7/assignment_demo.py)分别保存这两类证据。
 
-在干净的 Git 副本中，按[清单 220](../legacy/README.md#220-分块证明)设置 `ORPROOF_BASELINE`，使用 Python 3.11、[后端依赖](../../requirements-backend.txt)和 Lean 4.19。在仓库根目录运行以下命令。每次换一个尚不存在的输出目录。
+在干净的 Git 副本中，按[清单 221](../legacy/README.md#221-稀疏解析与派生割)设置 `ORPROOF_BASELINE`，使用 Python 3.11、[后端依赖](../../requirements-backend.txt)和 Lean 4.19。在仓库根目录运行以下命令。每次换一个尚不存在的输出目录。
 
 ```bash
 cd formal
@@ -1302,7 +1302,7 @@ $$
 
 ### 17.58 从原始字节证明最优性
 
-先按[清单 220](../legacy/README.md#220-分块证明)准备 Python 3.11 和 Lean 4.19。在干净副本的仓库根目录运行，每次换一个新目录。
+先按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备 Python 3.11 和 Lean 4.19。在干净副本的仓库根目录运行，每次换一个新目录。
 
 ```bash
 python -B -m tests.p7.sparse_scale 5 --cycle --out .tools/cover5
@@ -1365,7 +1365,7 @@ python -B -m orproof.packing "$m" "$x" .tools/proposed.json
 
 ### 17.60 重放分块证明与整数分支
 
-在干净检出中按[清单 220](../legacy/README.md#220-分块证明)配置环境。每次运行给输出指定新目录。下面先证明奇环上的最小覆盖，再单独测试标准化行的规模。第二次运行的 `normalized_only` 不能用于声称已验证 MPS 翻译。
+在干净检出中按[清单 221](../legacy/README.md#221-稀疏解析与派生割)配置环境。每次运行给输出指定新目录。下面先证明奇环上的最小覆盖，再单独测试标准化行的规模。第二次运行的 `normalized_only` 不能用于声称已验证 MPS 翻译。
 
 ```bash
 d=.tools/ring97
@@ -1376,7 +1376,7 @@ python -B -m tests.p7.sparse_scale 10000 --cycle --out "$d"
 python -B -m orproof.blocks "$d/model.mps" "$d/point.sol" "$d/dual.json" --normalized-only --rows 32 --batch 32 --out .tools/rows10000
 ```
 
-[生成器](../../orproof/blocks.py)以 `--rows` 指定每块的约束数和每个原文片段的行数，以 `--batch` 指定每个编译单元的块数。两种分组独立。[合并定理](../../library/p7/SparseBlocks.lean)要求相邻块的边界多项式一致，根节点两端为空。所有块共享候选和比例因子。完整模式从分块字节复原换行、分词，核对模型、列序、全部标准化行和目标函数，最终审计 `fromBytes`。带派生割的证书仍走[稀疏入口](#1759-用稀疏证书复核整数界)。
+[生成器](../../orproof/blocks.py)以 `--rows` 指定每块的约束数和每个原文片段的行数，以 `--batch` 指定每个编译单元的块数。两种分组独立。[合并定理](../../library/p7/SparseBlocks.lean)要求相邻块的边界多项式一致，根节点两端为空。所有块共享候选和比例因子。完整模式从分块字节复原换行、分词，核对模型、列序、全部标准化行和目标函数，最终审计 `fromBytes`。带派生割的证书可以走[分段证明](#1762-核对原文检查点与派生割)，也可用[稀疏入口](#1759-用稀疏证书复核整数界)做小模型对照。
 
 [分支入口](../../orproof/branch_bytes.py)接受整数最小化模型。原文需符合[解码器](../../library/p7/RawMps.lean)的有界整数子集。[样例](../../tests/test_p7_branch_bytes.py)给出 JSON 构造方式。可行候选按原列序给出 `point`、目标 `value` 和下界 `bound`。仅提交 `model_sha256` 与 `tree` 时必须证明整题无解。
 
@@ -1410,7 +1410,7 @@ python -B -m orproof.branch_bytes .tools/pilot/input.mps .tools/pilot/groups/fee
 
 `run` 的可选 `agent(raw, request)` 回调接收原始字节和本轮请求，返回证书对象或 `None`。请求含模型摘要和带常数坐标的候选，证书的 `point` 去掉常数坐标。回调在本机进程内执行，仅接入可信代码。调用次数只统计内置 Z3 搜索。外部模型预算、信息隔离与独立评估需另行组织。五组使用同一核验入口，未安排独立盲评。
 
-复核三题时，在同一环境中执行下列命令。第三题把第二列的上界从 2 改成 0，保留原目标和其他约束。结果见[开发记录](../development-status.md#147-m417-分块证明)。
+复核三题时，在同一环境中执行下列命令。第三题把第二列的上界从 2 改成 0，保留原目标和其他约束。结果见[开发记录](../development-status.md#148-m417-千列原模型与派生割)。
 
 ```bash
 python -B - <<'PY'
@@ -1427,3 +1427,41 @@ for name, raw in cases:
         print(name, group, report["status"], report["calls"], len(report["history"]))
 PY
 ```
+
+### 17.62 核对原文检查点与派生割
+
+按[清单 221](../legacy/README.md#221-稀疏解析与派生割)准备干净检出。在仓库根目录生成千列环覆盖问题，每个顶点至少由相邻的两个决策变量之一覆盖。目标是使选中次数最少。将全部覆盖不等式相加可以得到目标下界 500，隔一个顶点选一个达到这个界。
+
+```bash
+d=.tools/ring1000
+python -B -m tests.p7.sparse_scale 1000 --cycle --out "$d"
+python -B -m orproof.blocks "$d/model.mps" "$d/point.sol" "$d/dual.json" --rows 32 --batch 32 --out .tools/proof1000
+```
+
+[分段定理](../../library/p7/SparseStages.lean)将[原始文件解析](../../library/p7/RawMps.lean)和[稀疏矩阵转换](../../library/p7/SparseBytes.lean)拆成可以单独重放的步骤。每批最多 400 条列记录或 200 个矩阵列。起始状态为空，下一批以已核验的状态为输入。最后证明已覆盖完整列表。检查点由程序提议，Lean 重新计算每一次转移。[名称索引](../../library/p7/SparseIndex.lean)另有写入和查询定理，两个名称即使走过相同路径也要比较全文。
+
+Table 17-62-1. 查看输出目录中的 `Replay.lean` 和 `report.json`
+
+| 声明 | 要核对的内容 |
+| --- | --- |
+| `byteEq`、`tokenEq`、`scan` | 字节片段、换行顺序和完整分词一致 |
+| `secOK`、`rulesOK`、`prefix*`、`colsOK` | 文件分节、约束类型、整数标志和全部列记录 |
+| `valuesOK`、`limitsOK`、`layoutOK` | 右端项、变量界与原文布局 |
+| `matrix*`、`mapping` | 稀疏列转行及原始字节到模型的等式 |
+| `orderChecked`、`completeRows`、`pricesChecked` | 列次序、完整原约束列表和对任意赋值均相同的目标值 |
+| `cut*`、`justified` | 有割时从原行编号推导每条割，再证明全部派生行同时成立 |
+| `interval`、`fromBytes` | 原约束上的界、原文模型的可行性和界 |
+
+默认顺序合并时，各块只传递尚未抵消的列系数。长距离共享列较多时可以加 `--tree`。此时[树形合并定理](../../library/p7/SparseResidual.lean)逐个核对父节点的余项等于左右子节点之和，允许不同块引用相同列。根节点余项必须为空。两种模式都要核对所有原约束及变量界。加入割之后，证明候选满足全部约束，并用已证的割推导将下界还原到原约束集合。
+
+用[排班题准备方法](#1757-复核排班题的整数下界)取得模型和候选。以下命令分别统计分块和检验单条割。编号从 0 开始。
+
+```bash
+m=.tools/public-assignment/nursesched-medium-hint03.mps.gz
+x=.tools/nurse-bound/nursesched-medium-hint03.candidate.sol
+c=examples/p7/miplib/packing.json
+python -B -m orproof.blocks "$m" "$x" "$c" --plan
+python -B -m orproof.blocks "$m" "$x" "$c" --local-cut 5 --out .tools/nurse-cut5
+```
+
+`unverified_plan` 只统计预计条目。比较 `boundary_terms` 与 `tree_terms` 时还要看单个节点的峰值。`local_implication` 表示给定所选行时的推论已经证明，所选行与原文件的对应关系仍待核对。完整模式不能沿用这份局部回执。它必须重建原模型和全部派生行的证明。参见[同版结果](../development-status.md#148-m417-千列原模型与派生割)。
