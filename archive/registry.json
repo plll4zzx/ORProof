@@ -1439,6 +1439,11 @@
       "digest": "ec5a8ab694241cca1653b94947587513ef1d23c28ed931c9fba01f30e2c5ff1e",
       "kind": "baseline",
       "pin": "6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca"
+    },
+    "tests/p7/p7-stream-assembly.lock.json": {
+      "digest": "9833f5c46c0c7a9bc5478417b9276130505c47e1155ab8dd434ffdf174434d92",
+      "kind": "baseline",
+      "pin": "49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792"
     }
   }
 }

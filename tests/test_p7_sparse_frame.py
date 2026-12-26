@@ -41,19 +41,20 @@ class Frame(TestCase):
                          ("kernel_optimal","optimal",None))
         self.assertEqual(doc["lower"],-1)
         decls = [n for m in doc["modules"] for n in m["declarations"]]
-        self.assertTrue({"scan8","edge0","edge1","matrix0","domain3","prices3","mapping","frameFromBytes"}<=set(decls))
+        self.assertTrue({"scan8","edge0","edge1","variables0","matrix0","rows0","rowsOK",
+                         "domain3","prices3","mapping","frameFromBytes"}<=set(decls))
 
     def test_stream_rejects_substitution(self):
-        raw = b"* comment\n"*23+MODEL.rstrip()
+        raw = b"* comment\n"*23+MODEL.rstrip().replace(b" L AB",b" E AB").replace(b" L BC",b" G BC")
         chunks = blocks.records(raw,32)
         self.assertEqual(len(chunks),2)
         lib = frame.packed.LIB
         src = frame.packed.sparse_bytes.library()
-        for name in ("SparseStream","SparseBlocks","SparseStages"):
+        for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
             src += (lib/(name+".lean")).read_text(encoding="utf8")
         src += blocks.OPTIONS
         src += "\n".join(blocks.byte_chunk(i,c) for i,c in enumerate(chunks))+"\n"
-        src += "\n".join(code for _,_,code in frame.stream_mapping(chunks,3,window=1,width=2))+"\n"
+        src += "\n".join(code for _,_,code in frame.stream_mapping(chunks,["a","b","c"],window=1,width=2))+"\n"
         src += "run_cmd ORProof.audit `mapping\n"
         names = ["mapping"]
         status,_,log = kernel.audited_module(kernel.ROOT,src,names)
@@ -66,8 +67,13 @@ class Frame(TestCase):
             ("UP u c 1","UP u c 2"),
             ("Segment token1 (proposal.atStep 0)","Segment token1 ORProof.SparseStream.initial"),
             ("Segment token1","Segment token0"),
-            ("Columns proposal.layout 2 1","Columns proposal.layout 1 1"),
+            ("Columns streamLayout 2 1","Columns streamLayout 1 1"),
             ("(proposal.matrix 0) (proposal.matrix 1)","(proposal.matrix 0) (proposal.matrix 0)"),
+            ('streamLayout 0 2 ["a", "b"]','streamLayout 0 2 ["b", "a"]'),
+            ("(proposal.matrix 1) 0 2 (proposal.batch 0)",
+             "(proposal.matrix 1) 0 2 ((proposal.batch 0).drop 1)"),
+            ("(proposal.matrix 1) 2 1 (proposal.batch 1)",
+             "(proposal.matrix 1) 2 1 (proposal.batch 0)"),
         ]:
             with self.subTest(change=old):
                 self.assertEqual(proposal.count(old),1)

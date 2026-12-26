@@ -268,41 +268,4 @@ theorem closeColumns {q : Cursor} {l : Layout} {n : Nat} {c : Coefficients} {m :
   simp [SparseBytes.compile,direction,h,final]
   rfl
 
-/- The elaborator proposes one state per window, independent of the
-   smaller byte fragments. The kernel checks every edge and both lengths. -/
-structure Proposal where
-  states : List Cursor
-  layout : Layout
-  matrices : List Coefficients
-  model : Model
-  deriving Lean.ToExpr
-
-def Proposal.atStep (p : Proposal) (i : Nat) : Cursor := p.states[i]?.getD initial
-
-def Proposal.matrix (p : Proposal) (i : Nat) : Coefficients :=
-  p.matrices[i]?.getD emptyMatrix
-
-open Lean in
-elab "streamProposal " width:num chunks:str,+ : term => do
-  let size := width.getNat
-  if size == 0 then throwError "empty matrix window"
-  let mut q := initial
-  let mut states := []
-  for chunk in chunks.getElems do
-    match feed q (tokenize chunk.getString) with
-    | .error msg => throwError "stream checkpoint: {msg}"
-    | .ok state =>
-      q := state
-      states := state :: states
-  let .ok l := finish q | throwError "invalid final cursor"
-  let mut c := emptyMatrix
-  let mut matrices := []
-  let mut rest := entries l
-  while !rest.isEmpty do
-    c := (rest.take size).foldl insertColumn c
-    matrices := c :: matrices
-    rest := rest.drop size
-  let p := Proposal.mk states.reverse l matrices.reverse (makeModel l c)
-  return Lean.ShareCommon.shareCommon (toExpr p)
-
 end ORProof.SparseStream

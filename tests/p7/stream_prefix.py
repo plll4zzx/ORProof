@@ -11,15 +11,7 @@ PROPOSE = """
 open ORProof.SparseStream ORProof.RawMps
 open Lean in
 elab "prefixStates " chunks:str,+ : term => do
-  let mut q := initial
-  let mut states := []
-  for chunk in chunks.getElems do
-    match feed q (tokenize chunk.getString) with
-    | .error msg => throwError "prefix checkpoint: {msg}"
-    | .ok state =>
-      q := state
-      states := state :: states
-  return Lean.ShareCommon.shareCommon (toExpr states.reverse)
+  return (← stateTerms (chunks.getElems.map fun s => s.getString)).2
 
 def stateAt (xs : List Cursor) (i : Nat) := xs[i]?.getD initial
 """
@@ -28,7 +20,7 @@ def stateAt (xs : List Cursor) (i : Nat) := xs[i]?.getD initial
 def plan(prefix):
     chunks = blocks.records(prefix,32)
     body = next(packed.modules([],{},1))[2]
-    for name in ("SparseStream","SparseBlocks","SparseStages"):
+    for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly"):
         body += (packed.LIB/(name+".lean")).read_text(encoding="utf8")
     lib = ("library",["ORProof.SparseStream.advance","ORProof.SparseStream.join"],body+PROPOSE,[])
     leaves = []
