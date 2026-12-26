@@ -1444,6 +1444,11 @@
       "digest": "9833f5c46c0c7a9bc5478417b9276130505c47e1155ab8dd434ffdf174434d92",
       "kind": "baseline",
       "pin": "49e9532452a563cedce4b7b6357850c342972ccd7dab52bd65fe99d7cf757792"
+    },
+    "tests/p7/p7-binary-bounds.lock.json": {
+      "digest": "46904fcab6da0da66973fd2f428d8b30089088ab367ea0b041be328500c5d778",
+      "kind": "baseline",
+      "pin": "21b7b7f11e82347f5a113bbe3905aed4891e368e10decbde32818bc8b2605a19"
     }
   }
 }

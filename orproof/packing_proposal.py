@@ -79,9 +79,17 @@ def parse(model):
                 else:
                     terms[row][columns.setdefault(name,len(columns))] = int(value)
         elif stage=="BOUNDS":
-            kind,_,name,value = parts
-            if kind not in ("UP","LO","FX"):
+            if len(parts)==3 and parts[0]=="BV":
+                _,_,name = parts
+                if name in lower or name in upper:
+                    raise ValueError("repeated binary bound")
+                lower[name],upper[name] = 0,1
+                continue
+            if len(parts)!=4 or parts[0] not in ("UP","LO","FX"):
                 raise ValueError("unsupported bound")
+            kind,_,name,value = parts
+            if (kind!="LO" and name in upper) or (kind!="UP" and name in lower):
+                raise ValueError("repeated variable bound")
             if kind!="LO":
                 upper[name] = int(value)
             if kind!="UP":

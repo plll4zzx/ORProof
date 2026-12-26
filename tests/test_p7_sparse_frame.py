@@ -114,6 +114,26 @@ def decodedModel : Model := ⟨["a","b","c"],
                 self.assertNotEqual(status,"accepted")
                 self.assertIn("error: tactic 'decide'",log)
 
+    def test_binary_bounds_and_mixed_rows(self):
+        # BV alone supplies integrality and both bounds. There are no structural rows.
+        box = (b"NAME bounds\nROWS\n N cost\nCOLUMNS\n a cost 1\nRHS\n"
+               b"BOUNDS\n BV b a\nENDATA\n")
+        mixed = MODEL.replace(b" L AB",b" E AB").replace(b" L AC",b" G AC")
+        mixed = mixed.replace(b"cost -1",b"cost 1").replace(b" UP u a",b" LO u a 1\n UP u a")
+        mixed = mixed.replace(b"rhs AC 1",b"rhs AC 1 cost -2")
+        for raw,point,value,rows in [(box,b"=obj= 0\na 0\n",0,2),(mixed,b"=obj= 3\na 1\n",3,10)]:
+            with self.subTest(value=value), TemporaryDirectory() as t:
+                proof = json.loads(cert(raw))
+                proof["triangles"] = []
+                doc = frame.replay(raw,point,json.dumps(proof).encode(),Path(t)/"checked",
+                                   mode="stream",jobs=2)
+                self.assertEqual((doc["status"],doc["lower"],doc["upper"],doc["rows"]),
+                                 ("kernel_optimal",value,value,rows))
+        for bad in (b" BV b a 1",b" BV b a\n BV b a",b" BV b a\n UP b a 2",
+                    b" LO b a 0\n BV b a",b" FX b a 1\n LO b a 0"):
+            with self.subTest(bound=bad), self.assertRaisesRegex(ValueError,"bound"):
+                blocks.matrix(box.replace(b" BV b a",bad))
+
     def test_prefix_scope(self):
         from tests.p7 import stream_prefix
         raw = MODEL+b"EXTRA\n"
