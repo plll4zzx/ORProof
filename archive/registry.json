@@ -1359,6 +1359,11 @@
       "digest": "5b198470604969bb188489171c3f791955e199382b28d671567ae4f503effcc1",
       "kind": "baseline",
       "pin": "900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721ee9774ad"
+    },
+    "tests/p7/p7-brand.lock.json": {
+      "digest": "8b7f6d274365f7ba0082fc1529ea3c8a0cd4db69267a3d258f1a8565b8397ace",
+      "kind": "baseline",
+      "pin": "65f3d45c01d996d49b6414557c7fc58e9d67631901e8594a51c6a41b6579a3c1"
     }
   }
 }

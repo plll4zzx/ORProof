@@ -15,7 +15,7 @@
     "archive/bounded_expansion.py": "deeb19856bde687b0c01881994e706931b06d2df80375387eeb81606c25a30ee",
     "archive/catalog.py": "b254470ccdb6efa3e3d446a433c1a85be1d0adb6fed45238a4a45197b3aa788d",
     "archive/history.py": "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8",
-    "archive/registry.json": "f6170a15752a0194464ba3573b3318a12c9b28700f0082e61b0f9bcb194c249e",
+    "archive/registry.json": "3922534b70ff8652fe7cf638200c0edc17cc61353bf2482729da643e6b476ea1",
     "archive/relocation.py": "5ac775719eeda0a5cfac6dbd1a5a46319913faee671d324c4232d36b8a0e0ffc",
     "benchmarks/__init__.py": "42a00e872b76c653f6ff7a4f6337afc558262564b0ac081e83689ac3a6173101",
     "benchmarks/miplib/__init__.py": "899b843f1a6c78ea84ef4c5a664ae2b75ccb533a845c82a490906d72577adbff",
@@ -342,10 +342,10 @@
     "docs/guides/images/algorithm-results-zh.svg": "81522bb6c5289f7a9510805be6c55411a7759c195d1b8b88c67ad53d284d59a3",
     "docs/guides/images/algorithm-results.svg": "210c1b21f0b42a5acbfeeb05eb9bc5418028aaabfe7bfabd015bf3d49f047264",
     "docs/guides/images/assembly-grid.svg": "aedaa914fbd7f9f9bd241f69b6bd941bb0f853e1d4d2a7ef972a3067fe75a314",
-    "docs/guides/images/orproof-mark.svg": "28dabf305856adb4aedfe3f2e637fc78c974883a3f33f7deb9f669f7576e2a39",
-    "docs/guides/images/orproof.svg": "73f74a187ed7b2f1b14bbaf436daa05ced3dac6c3e0a1f071d0b4e0d000c41ad",
-    "docs/guides/images/proof-flow-zh.svg": "5e5cd99b8ffae06e88cc3f99f6ffec11784741a8cbc6f10dd8a537fc4ab7d9d1",
-    "docs/guides/images/proof-flow.svg": "dae0bc680261cbaacfc711dcd2c5df6f6aa77949b3fd23df42682d104ae27117",
+    "docs/guides/images/orproof-mark.svg": "eaa5f1b40cbd015c7f9c7d38ab3d00783bff31e0a9b8dbe3b03e2e2c255240f6",
+    "docs/guides/images/orproof.svg": "2f18c7dbb85aa2f1fe281c2359b44c4fdd77bc261e5c82dd6afa69f99dc1129c",
+    "docs/guides/images/proof-flow-zh.svg": "9ae41fd70c8abb0021c911fef4bda810852861925b5bf3a735559d446cd06d76",
+    "docs/guides/images/proof-flow.svg": "bc416ab8b5e0456fd2819e294077387f40e3619084979303856e9fb4c81580e8",
     "examples/agent/audit.py": "7792d7acd5e607cc6e4ba04f3e0294efb225492a9e943ef1da99c04f7438cf75",
     "examples/agent/branch.py": "080a625fffa101fdc39a598450dad9e0db666f5ea8731cdf0f962f8e7e942524",
     "examples/agent/capacity.json": "bec6e00c32e9166938f4be76a0e07e6a988852567e94a2a159e2f4ba97c81ffd",
@@ -1204,6 +1204,6 @@
     "tests/test_vector_order.py": "05b1de392467bdb8eac11bd6d11b680028da7fd8396dd31cc010039b866c7021",
     "tests/test_wire.py": "79afac64e9a44f2a0efa9dc2d4b92ee0f0d5831e515b04c8eb0c1b5827aadb6d"
   },
-  "id": "65f3d45c01d996d49b6414557c7fc58e9d67631901e8594a51c6a41b6579a3c1",
+  "id": "9066d8a70dbf311630262042f7660ed9c96a3da463a66cf5072e6a33de81e193",
   "schema": "orproof.freeze.v1"
 }

@@ -1,56 +1,175 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="368" viewBox="0 0 1100 368" role="img" aria-labelledby="title">
-<title id="title">How ORProof connects an algorithm to a proof</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="626" viewBox="0 0 1280 626" role="img" aria-labelledby="title">
+<title id="title">From a model to a checked proof</title>
 <defs>
-<linearGradient id="bg" x2="1" y2=".55"><stop stop-color="#09192F"/><stop offset="1" stop-color="#103650"/></linearGradient>
-<linearGradient id="mint" x2="1" y2="1"><stop stop-color="#82FDE2"/><stop offset="1" stop-color="#23C4CB"/></linearGradient>
-<linearGradient id="body" x2="1" y2=".4"><stop stop-color="#E9F6F7"/><stop offset="1" stop-color="#F4F7FC"/></linearGradient>
-<pattern id="stripes" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#F9CA75"/><rect width="2" height="9" fill="#EFB65C"/></pattern>
+<linearGradient id="night" x2="1" y2=".6"><stop stop-color="#050D20"/><stop offset=".57" stop-color="#091837"/><stop offset="1" stop-color="#0A2140"/></linearGradient>
+<linearGradient id="ice" x2=".3" y2="1"><stop stop-color="#A9FFF6"/><stop offset=".55" stop-color="#30F5E3"/><stop offset="1" stop-color="#00AFFF"/></linearGradient>
+<linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3AE5FF"/><stop offset=".6" stop-color="#3479FF"/><stop offset="1" stop-color="#7553FF"/></linearGradient>
+<linearGradient id="iris" x2=".1" y2="1"><stop stop-color="#B2BBFF"/><stop offset="1" stop-color="#6565FF"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#0AF7FE" stop-opacity=".6"/><stop offset="1" stop-color="#0089FF" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#5695DA" stroke-opacity=".21"/></pattern>
 </defs>
-<rect x="0" y="0" width="1100" height="368" rx="22" fill="url(#body)"/>
-<text x="38" y="48" fill="#112C46" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="30" font-weight="700" text-anchor="start" letter-spacing="0">From model to evidence</text>
-<text x="1062" y="46" fill="#146965" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="16" font-weight="700" text-anchor="end" letter-spacing="2">RESEARCH WORKFLOW</text>
-<rect x="38" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
-<text x="58" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">Problem</text>
-<g transform="translate(212 95)">
-<path d="M2 32V2M2 32H35M8 25L15 13L29 6M9 6L28 28" fill="none" stroke="#08756F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="18" cy="12" r="4" fill="#08756F"/>
+<clipPath id="frame"><rect width="1280" height="626" rx="24"/></clipPath>
+<g clip-path="url(#frame)"><rect width="1280" height="626" fill="url(#night)"/>
+<path d="M0 0H1280V620H0Z" fill="url(#grid)" stroke="none" stroke-width="1" opacity="0.62" />
+<circle cx="680" cy="226" r="380" fill="url(#glow)" opacity="0.17"/>
+<text x="45" y="59" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="700" font-size="35" fill="#F1FAFF" text-anchor="start" letter-spacing="0">From a model to a checked proof</text>
+<text x="1230" y="55" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="600" font-size="17" fill="#86B0DE" text-anchor="end" letter-spacing="2.6">ORPROOF   /   RESEARCH LOOP</text>
+<path d="M46 88H1234" fill="none" stroke="#376088" stroke-width="1.2" opacity="1" />
+<path d="M46 88H142" fill="none" stroke="#51F5EB" stroke-width="3" opacity="1" />
+<g transform="translate(172 270) scale(1)">
+<circle cx="0" cy="-12" r="125" fill="url(#glow)" opacity="0.3"/>
+<path d="M-103 0 0 49 103 0V13L0 62 -103 13Z" fill="#102A54" stroke="#5EDDFE" stroke-width="1" opacity="0.8" />
+<path d="M0 -50 103 0 0 50 -103 0Z" fill="#102748" stroke="#5EDDFE" stroke-width="2" opacity="1" />
+<path d="M-77 0L0 -36 77 0 0 36Z M-50 0L0 -24 50 0 0 24Z" fill="none" stroke="#5EDDFE" stroke-width="1" opacity="0.35" />
+<path d="M-70 22L-44 35M45 35L70 22" fill="none" stroke="#5EDDFE" stroke-width="3" opacity="1" />
 </g>
-<path d="M58 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-<text x="58" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Model + constraints</text>
-<text x="58" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Target guarantee</text>
-<path d="M276 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="302" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
-<text x="322" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">Agent</text>
-<g transform="translate(476 95)">
-<path d="M4 18L17 5L33 16L22 31Z M17 5L22 31" fill="none" stroke="#08756F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="4" cy="18" r="4" fill="#08756F"/>
-<circle cx="17" cy="5" r="4" fill="#08756F"/>
-<circle cx="33" cy="16" r="4" fill="#08756F"/>
-<circle cx="22" cy="31" r="4" fill="#08756F"/>
+<g transform="translate(281 270) scale(1)">
+<path d="M0 0H78" fill="none" stroke="#5EDDFE" stroke-width="2" opacity="1" />
+<path d="M8 -6H54M8 6H54" fill="none" stroke="#5EDDFE" stroke-width="1" opacity="0.35" />
+<path d="M71 -8L88 0 71 8Z" fill="#5EDDFE" stroke="none" stroke-width="1" opacity="1" />
+<circle cx="45" cy="0" r="4" fill="#5EDDFE" opacity="1"/>
 </g>
-<path d="M322 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-<text x="322" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Design an algorithm</text>
-<text x="322" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Propose a proof</text>
-<path d="M540 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="566" y="79" width="232" height="175" rx="15" fill="#103754"/>
-<text x="586" y="121" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">ORProof</text>
-<g transform="translate(740 95)">
-<path d="M11 6L1 17L11 28M25 6L35 17L25 28M21 3L15 31" fill="none" stroke="#80F3E2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<text x="172" y="388" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="700" font-size="31" fill="#F1F7FF" text-anchor="middle" letter-spacing="0">Original model</text>
+<text x="172" y="425" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Set constraints</text>
+<text x="172" y="456" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Specify a guarantee</text>
+<text x="57" y="140" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="650" font-size="18" fill="#5EDDFE" text-anchor="start" letter-spacing="2">01</text>
+<g transform="translate(484 270) scale(1)">
+<circle cx="0" cy="-12" r="125" fill="url(#glow)" opacity="0.3"/>
+<path d="M-103 0 0 49 103 0V13L0 62 -103 13Z" fill="#102A54" stroke="#A5A2FF" stroke-width="1" opacity="0.8" />
+<path d="M0 -50 103 0 0 50 -103 0Z" fill="#102748" stroke="#A5A2FF" stroke-width="2" opacity="1" />
+<path d="M-77 0L0 -36 77 0 0 36Z M-50 0L0 -24 50 0 0 24Z" fill="none" stroke="#A5A2FF" stroke-width="1" opacity="0.35" />
+<path d="M-70 22L-44 35M45 35L70 22" fill="none" stroke="#A5A2FF" stroke-width="3" opacity="1" />
 </g>
-<path d="M586 148h192" fill="none" stroke="#44627D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-<text x="586" y="187" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Execute the program</text>
-<text x="586" y="221" fill="#FFFFFF" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Generate obligations</text>
-<path d="M804 166h19m-7 -7l7 7l-7 7" fill="none" stroke="#08756F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="830" y="79" width="232" height="175" rx="15" fill="#FFFFFF"/>
-<text x="850" y="121" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="27" font-weight="700" text-anchor="start" letter-spacing="0">Lean</text>
-<g transform="translate(1004 95)">
-<path d="M18 1L32 7V16Q31 27 18 34Q5 27 4 16V7Z M11 16L16 21L25 11" fill="none" stroke="#08756F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(593 270) scale(1)">
+<path d="M0 0H78" fill="none" stroke="#A5A2FF" stroke-width="2" opacity="1" />
+<path d="M8 -6H54M8 6H54" fill="none" stroke="#A5A2FF" stroke-width="1" opacity="0.35" />
+<path d="M71 -8L88 0 71 8Z" fill="#A5A2FF" stroke="none" stroke-width="1" opacity="1" />
+<circle cx="45" cy="0" r="4" fill="#A5A2FF" opacity="1"/>
 </g>
-<path d="M850 148h192" fill="none" stroke="#DCE9EE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-<text x="850" y="187" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Check the theorem</text>
-<text x="850" y="221" fill="#28445A" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">Report open goals</text>
-<path d="M946 255V310H418V264M411 272L418 264L425 272" fill="none" stroke="#08756F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="492" y="287" width="380" height="45" rx="22" fill="#CCECE8"/>
-<text x="682" y="317" fill="#08756F" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="600" text-anchor="middle" letter-spacing="0">Revise and replay if goals remain</text>
-<text x="39" y="317" fill="#103754" font-family="Segoe UI, Arial, Microsoft YaHei, sans-serif" font-size="19" font-weight="600" text-anchor="start" letter-spacing="0">Fixed model and guarantee</text>
-</svg>
+<text x="484" y="388" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="700" font-size="31" fill="#F1F7FF" text-anchor="middle" letter-spacing="0">Agent</text>
+<text x="484" y="425" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Design an algorithm</text>
+<text x="484" y="456" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Propose a proof</text>
+<text x="369" y="140" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="650" font-size="18" fill="#A5A2FF" text-anchor="start" letter-spacing="2">02</text>
+<g transform="translate(796 270) scale(1)">
+<circle cx="0" cy="-12" r="125" fill="url(#glow)" opacity="0.3"/>
+<path d="M-103 0 0 49 103 0V13L0 62 -103 13Z" fill="#102A54" stroke="#53F1D7" stroke-width="1" opacity="0.8" />
+<path d="M0 -50 103 0 0 50 -103 0Z" fill="#102748" stroke="#53F1D7" stroke-width="2" opacity="1" />
+<path d="M-77 0L0 -36 77 0 0 36Z M-50 0L0 -24 50 0 0 24Z" fill="none" stroke="#53F1D7" stroke-width="1" opacity="0.35" />
+<path d="M-70 22L-44 35M45 35L70 22" fill="none" stroke="#53F1D7" stroke-width="3" opacity="1" />
+</g>
+<g transform="translate(905 270) scale(1)">
+<path d="M0 0H78" fill="none" stroke="#53F1D7" stroke-width="2" opacity="1" />
+<path d="M8 -6H54M8 6H54" fill="none" stroke="#53F1D7" stroke-width="1" opacity="0.35" />
+<path d="M71 -8L88 0 71 8Z" fill="#53F1D7" stroke="none" stroke-width="1" opacity="1" />
+<circle cx="45" cy="0" r="4" fill="#53F1D7" opacity="1"/>
+</g>
+<text x="796" y="388" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="700" font-size="31" fill="#F1F7FF" text-anchor="middle" letter-spacing="0">ORProof</text>
+<text x="796" y="425" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Run the program</text>
+<text x="796" y="456" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Generate obligations</text>
+<text x="681" y="140" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="650" font-size="18" fill="#53F1D7" text-anchor="start" letter-spacing="2">03</text>
+<g transform="translate(1108 270) scale(1)">
+<circle cx="0" cy="-12" r="125" fill="url(#glow)" opacity="0.3"/>
+<path d="M-103 0 0 49 103 0V13L0 62 -103 13Z" fill="#102A54" stroke="#FFCD7B" stroke-width="1" opacity="0.8" />
+<path d="M0 -50 103 0 0 50 -103 0Z" fill="#102748" stroke="#FFCD7B" stroke-width="2" opacity="1" />
+<path d="M-77 0L0 -36 77 0 0 36Z M-50 0L0 -24 50 0 0 24Z" fill="none" stroke="#FFCD7B" stroke-width="1" opacity="0.35" />
+<path d="M-70 22L-44 35M45 35L70 22" fill="none" stroke="#FFCD7B" stroke-width="3" opacity="1" />
+</g>
+<text x="1108" y="388" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="700" font-size="31" fill="#F1F7FF" text-anchor="middle" letter-spacing="0">Lean</text>
+<text x="1108" y="425" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Check the proof</text>
+<text x="1108" y="456" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="450" font-size="22" fill="#BDD0ED" text-anchor="middle" letter-spacing="0">Report proof status</text>
+<text x="993" y="140" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="650" font-size="18" fill="#FFCD7B" text-anchor="start" letter-spacing="2">04</text>
+<g transform="translate(172 270) scale(1)">
+<path d="M-73 -88L0 -126 73 -88V-6L0 31 -73 -6Z M-73 -88L0 -50 73 -88 M0 -50V31 M0 -126V-44 M-73 -6L0 -44 73 -6" fill="none" stroke="#5EDDFE" stroke-width="1.4" opacity="0.45" stroke-dasharray="5 5"/>
+<path d="M-65 -25L-35 -90 31 -104 68 -43 21 15Z" fill="#0D668B" stroke="#5EDDFE" stroke-width="2" opacity="0.94" />
+<path d="M-65 -25L-35 -90 4 -43 21 15Z" fill="#185693" stroke="#5EDDFE" stroke-width="1.6" opacity="1" />
+<path d="M4 -43L31 -104 68 -43 21 15Z" fill="#143F7F" stroke="#5EDDFE" stroke-width="1.6" opacity="1" />
+<path d="M-35 -90L31 -104 4 -43Z" fill="url(#ice)" stroke="none" stroke-width="1" opacity="1" />
+<circle cx="-65" cy="-25" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="-35" cy="-90" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="4" cy="-43" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="68" cy="-43" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="21" cy="15" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="31" cy="-104" r="5" fill="#C3F8FF" opacity="1"/>
+<circle cx="31" cy="-104" r="22" fill="url(#glow)" opacity="1"/>
+<circle cx="31" cy="-104" r="8" fill="#FFD07B" opacity="1"/>
+</g>
+<g transform="translate(484 270) scale(1)">
+<path d="M-79,-47L-42,-100" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-79,-47L-38,-5" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-42,-100L-38,-5" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-42,-100L5,-59" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-38,-5L5,-59" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-42,-100L46,-115" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-38,-5L45,-18" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M5,-59L46,-115" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M5,-59L45,-18" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M46,-115L86,-66" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M45,-18L86,-66" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M5,-59L86,-66" fill="none" stroke="#A5A2FF" stroke-width="2.3" opacity="0.78" />
+<path d="M-79 -47L-38 -5 5 -59 46 -115 86 -66" fill="none" stroke="#E1DEFF" stroke-width="4" opacity="1" />
+<circle cx="-79" cy="-47" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="-79" cy="-47" r="11" fill="#272D70" opacity="1"/>
+<circle cx="-79" cy="-47" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="-81" cy="-49" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="-42" cy="-100" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="-42" cy="-100" r="11" fill="#272D70" opacity="1"/>
+<circle cx="-42" cy="-100" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="-44" cy="-102" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="-38" cy="-5" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="-38" cy="-5" r="11" fill="#272D70" opacity="1"/>
+<circle cx="-38" cy="-5" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="-40" cy="-7" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="5" cy="-59" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="5" cy="-59" r="11" fill="#272D70" opacity="1"/>
+<circle cx="5" cy="-59" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="3" cy="-61" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="46" cy="-115" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="46" cy="-115" r="11" fill="#272D70" opacity="1"/>
+<circle cx="46" cy="-115" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="44" cy="-117" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="45" cy="-18" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="45" cy="-18" r="11" fill="#272D70" opacity="1"/>
+<circle cx="45" cy="-18" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="43" cy="-20" r="3.5" fill="#F3EAFF" opacity="1"/>
+<circle cx="86" cy="-66" r="18" fill="url(#glow)" opacity="1"/>
+<circle cx="86" cy="-66" r="11" fill="#272D70" opacity="1"/>
+<circle cx="86" cy="-66" r="8" fill="url(#iris)" opacity="1"/>
+<circle cx="84" cy="-68" r="3.5" fill="#F3EAFF" opacity="1"/>
+</g>
+<g transform="translate(796 270) scale(1)">
+<g transform="translate(0 -22) scale(1)">
+<path d="M-75 0L0 36 75 0V10L0 46 -75 10Z" fill="#0D796F" stroke="#53F1D7" stroke-width="1.5" opacity="1" />
+<path d="M-75 0L0 -36 75 0 0 36Z" fill="#103858" stroke="#53F1D7" stroke-width="2" opacity="1" />
+<path d="M-52 16l20 10M45 20l12 -6" fill="none" stroke="#AAFFF5" stroke-width="3" opacity="1" />
+</g>
+<g transform="translate(0 -56) scale(1)">
+<path d="M-75 0L0 36 75 0V10L0 46 -75 10Z" fill="#0D796F" stroke="#53F1D7" stroke-width="1.5" opacity="1" />
+<path d="M-75 0L0 -36 75 0 0 36Z" fill="#103858" stroke="#53F1D7" stroke-width="2" opacity="1" />
+<path d="M-52 16l20 10M45 20l12 -6" fill="none" stroke="#AAFFF5" stroke-width="3" opacity="1" />
+</g>
+<g transform="translate(0 -90) scale(1)">
+<path d="M-75 0L0 36 75 0V10L0 46 -75 10Z" fill="#0D796F" stroke="#53F1D7" stroke-width="1.5" opacity="1" />
+<path d="M-75 0L0 -36 75 0 0 36Z" fill="#106C72" stroke="#53F1D7" stroke-width="2" opacity="1" />
+<path d="M-52 16l20 10M45 20l12 -6" fill="none" stroke="#AAFFF5" stroke-width="3" opacity="1" />
+</g>
+<g transform="translate(0 -91) scale(1)">
+<path d="M-17 -9L-37 0 -17 9M17 -9L37 0 17 9M14 -14L-14 14" fill="none" stroke="#BDFFF9" stroke-width="5" opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</g>
+<g transform="translate(1108 270) scale(1)">
+<path d="M0 -128L63 -103V-61Q62 -10 0 20Q-62 -10 -63 -61V-103Z" fill="#65473A" stroke="#FFDB92" stroke-width="3" opacity="1" />
+<path d="M0 -115L51 -95V-61Q49 -19 0 7Q-49 -19 -51 -61V-95Z" fill="#192646" stroke="#F4AF55" stroke-width="1.5" opacity="1" />
+<path d="M0 -115V7Q49 -19 51 -61V-95Z" fill="#433445" stroke="none" stroke-width="1" opacity="1" />
+<path d="M-28 -56L-7 -35 33 -80" fill="none" stroke="#FFDF98" stroke-width="10" opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<path d="M1108 476V507Q1108 521 1094 521H498Q484 521 484 507V482" fill="none" stroke="#A29FFF" stroke-width="2.5" opacity="1" />
+<path d="M476 492L484 477 492 492Z" fill="#A29FFF" stroke="none" stroke-width="1" opacity="1" />
+<path d="M565 496H1025L1040 521 1025 546H565L550 521Z" fill="#202958" stroke="#8184DF" stroke-width="1.5" opacity="1" />
+<text x="795" y="528" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="600" font-size="21" fill="#DEDFFF" text-anchor="middle" letter-spacing="0">Open goals  ·  Revise and replay</text>
+<path d="M172 476V567Q172 583 188 583H1093Q1108 583 1108 568V547" fill="none" stroke="#4FEED8" stroke-width="2" opacity="0.62" stroke-dasharray="6 7"/>
+<circle cx="172" cy="476" r="5" fill="#51F5EB" opacity="1"/>
+<circle cx="1108" cy="547" r="5" fill="#51F5EB" opacity="1"/>
+<path d="M345 563H934V604H345Z" fill="#0A1B37" stroke="none" stroke-width="1" opacity="1" />
+<text x="640" y="590" font-family="Segoe UI,Arial,Microsoft YaHei,sans-serif" font-weight="600" font-size="22" fill="#51F5EB" text-anchor="middle" letter-spacing="0">Keep the original model and guarantee fixed</text>
+
+</g></svg>
