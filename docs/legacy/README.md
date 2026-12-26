@@ -741,3 +741,13 @@ export ORPROOF_BASELINE=182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d7
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_p7_experiment
 ```
+
+## 209. 双语首页与图表
+
+[前版清单](../../tests/p7/p7-readme-visuals.lock.json)为 `182157c397483caedb29a36d0097427b2dd413cb3fe87dd347d863d75b0144ef`。[差异表](../../tests/p7/engineering.json)的 `readme-visuals` 登记两份首页、六份 SVG 和归档登记。保护范围为 1203 项。统计值来自[首次运行实验](../../tests/test_p7_experiment.py)，原始网格及判定规则不变。
+
+```bash
+export ORPROOF_BASELINE=900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721ee9774ad
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_experiment tests.test_p7_layout tests.test_p7_relocation
+```
