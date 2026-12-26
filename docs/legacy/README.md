@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#215-公开整数规划证据) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#216-流程动画节奏) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -836,4 +836,14 @@ python -B -m frontends.compose examples/p7/assembly/match-task.json --program ex
 export ORPROOF_BASELINE=69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_assignment_demo
+```
+
+## 216. 流程动画节奏
+
+[前版清单](../../tests/p7/p7-smooth-flow.lock.json)为 `69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920`。[差异表](../../tests/p7/engineering.json)的 `smooth-flow` 登记双语流程动图与归档记录，保护范围为 1206 项。订单程序、样例和证明不变。
+
+```bash
+export ORPROOF_BASELINE=59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_relocation
 ```
