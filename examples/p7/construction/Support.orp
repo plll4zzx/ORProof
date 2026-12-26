@@ -1,0 +1,51 @@
+math v1
+object Offer(price:Nat,chosen:Bool)
+def countOpen(xs:List[Offer]) : Nat = foldList(xs,0,x,n,chooseWhen(chosen(x) == btrue,n + 1,n))
+def bill(xs:List[Offer]) : Nat = foldList(xs,0,x,n,chooseWhen(chosen(x) == btrue,price(x) + n,n))
+def slack(xs:List[Offer],k:Nat) : Nat = foldList(xs,0,x,n,k - price(x) + n)
+theorem lower(xs:List[Offer],k:Nat) = k * countOpen(xs) <= bill(xs) + slack(xs,k) by
+  inductList xs
+    nil
+      change k * 0 <= 0 + 0
+      simp
+    cons v rest ih
+      change k * chooseWhen(chosen(v) == btrue,countOpen(rest) + 1,countOpen(rest)) <= chooseWhen(chosen(v) == btrue,price(v) + bill(rest),bill(rest)) + (k - price(v) + slack(rest,k))
+      split
+      branch
+        change k * countOpen(rest) + k <= price(v) + bill(rest) + (k - price(v) + slack(rest,k))
+        omega
+      branch
+        omega
+theorem monotone(k:Nat,n:Nat,m:Nat) = implies(m <= n,k * m <= k * n) by
+  induct n
+    zero
+      intro bounded
+      have z : m == 0 by
+        omega
+      rewrite z
+      omega
+    succ j ih
+      intro bounded
+      cases m == j + 1
+      branch
+        have end : m == j + 1 by
+          assumption
+        rewrite end
+        omega
+      branch
+        have inside : m <= j by
+          omega
+        specialize ih(inside)
+        change k * m <= k * j + k
+        omega
+theorem cutoff(xs:List[Offer],k:Nat,budget:Nat,limit:Nat) when bill(xs) <= budget and budget + slack(xs,k) < k * limit = countOpen(xs) < limit by
+  have base = lower(xs,k)
+  cases countOpen(xs) < limit
+  branch
+    assumption
+  branch
+    have le : limit <= countOpen(xs) by
+      omega
+    have bound = monotone(k,countOpen(xs),limit)
+    specialize bound(le)
+    omega

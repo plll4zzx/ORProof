@@ -1,0 +1,22 @@
+math v1
+import math Support
+input budget() : Nat
+input threshold() : Nat
+input deficit() : Nat
+input limit() : Nat
+theorem cheaper() = budget() + deficit() < threshold() * limit() by
+  decide
+theorem survives(xs:List[Offer]) when slack(xs,threshold()) == deficit() and bill(xs) <= budget() = countOpen(xs) < limit() by
+  have gap = cheaper()
+  apply cutoff(xs,threshold(),budget(),limit())
+  omega
+def floorPrice() : Nat = threshold() * limit() - deficit()
+theorem excludedCost(xs:List[Offer]) when slack(xs,threshold()) == deficit() and limit() <= countOpen(xs) = floorPrice() <= bill(xs) by
+  have bound = monotone(threshold(),countOpen(xs),limit())
+  have enough : limit() <= countOpen(xs) by
+    omega
+  specialize bound(enough)
+  have base = lower(xs,threshold())
+  unfold floorPrice
+  omega
+emit openingFloor() : Nat = floorPrice()
