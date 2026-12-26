@@ -115,6 +115,8 @@ class Rounding(TestCase):
         code = "\n".join(body for wave in waves for _,_,body,_ in wave)
         code += "\nrun_cmd ORProof.audit `columnsFromBytes\n"
         kernel.build(kernel.ROOT)
+        built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
+        self.assertEqual(built.returncode,0,built.stdout[-1000:])
         def audit(text):
             return kernel.audited_module(kernel.ROOT,text,["columnsFromBytes"])
         status,_,log = audit(code)
@@ -144,6 +146,8 @@ class Rounding(TestCase):
         src += "\nrun_cmd ORProof.audit `originalInterval\n"
         names = ["originalInterval"]
         kernel.build(kernel.ROOT)
+        built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
+        self.assertEqual(built.returncode,0,built.stdout[-1000:])
         ok, _, log = kernel.audited_module(kernel.ROOT, src, names)
         self.assertEqual(ok, "accepted", log[-1000:])
         for before, after in [("[[0], [1], [2]]","[[1], [1], [2]]"),

@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#231-历史解释器与回归) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#232-互补分支决策重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -1012,4 +1012,15 @@ export ORPROOF_BASELINE=f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd7
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_jsp_runner tests.test_traceability
 python -B -m unittest -v tests.test_p7_packed_split tests.test_p7_m4_challenge.Protocol tests.test_p7_u1012.Controls.test_interrupted
+```
+
+## 232. 互补分支决策重放
+
+[前版清单](../../tests/p7/p7-split-search.lock.json)保留清单 231，标识为 `f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd78d54321f`。[差异表](../../tests/p7/engineering.json)的 `split-search` 新增两个受保护的 Python 模块并更新归档索引，共 1221 项。旧命令委托给正式入口。清单 231 生成的轨迹未保存完整的松弛观测，复核旧证书仍使用原修订。新回执见[互补整数分支](../guides/agent.md#1769-复核互补整数分支)。
+
+```bash
+export ORPROOF_BASELINE=9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_packed_split
+python -B -S -m unittest -v tests.test_p7_split_replay
 ```

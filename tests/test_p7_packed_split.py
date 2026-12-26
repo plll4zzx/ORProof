@@ -6,8 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from formal import kernel
-from orproof import packed, packing, rounding
-from tests.p7 import packed_split, split_proposal
+from orproof import packed, packed_split, packing, rounding, split_search as split_proposal
 
 
 MODEL = b"""NAME double
@@ -123,6 +122,8 @@ class Complement(TestCase):
         src += "\n".join(body for wave in waves[1:] for _,_,body,_ in wave)
         src += "\nrun_cmd ORProof.audit `originalInterval\n"
         kernel.build(kernel.ROOT)
+        built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")
+        self.assertEqual(built.returncode,0,built.stdout[-1000:])
         def check(code):
             return kernel.audited_module(kernel.ROOT,code,["originalInterval"])
         result,_,log = check(src)

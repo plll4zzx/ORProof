@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd78d54321f
+base=9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#231-历史解释器与回归)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#232-互补分支决策重放)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#231-历史解释器与回归)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#232-互补分支决策重放)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#231-历史解释器与回归)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#232-互补分支决策重放)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#231-历史解释器与回归)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#232-互补分支决策重放)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#231-历史解释器与回归)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#232-互补分支决策重放)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#231-历史解释器与回归)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#232-互补分支决策重放)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#231-历史解释器与回归)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#232-互补分支决策重放)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -1623,7 +1623,7 @@ python -B -m tests.p7.stream_prefix "$m" --lines 2048 --jobs 2 --out .tools/sche
 
 ### 17.68 核对半整数割和首次换列
 
-**重放给定证书。** 使用[排班基线](#1757-复核排班题的整数下界)的原文件和整数候选。先执行[清单 231](../legacy/README.md#231-历史解释器与回归)的预检。重放需要 Python 和 Lean，无需求解器。
+**重放给定证书。** 使用[排班基线](#1757-复核排班题的整数下界)的原文件和整数候选。先执行[清单 232](../legacy/README.md#232-互补分支决策重放)的预检。重放需要 Python 和 Lean，无需求解器。
 
 ```bash
 m=.tools/public-assignment/nursesched-medium-hint03.mps.gz
@@ -1688,7 +1688,7 @@ python -B -m tests.p7.frame_profile "$m" --lines 2048 --out .tools/profile-prefi
 
 ### 17.69 复核互补整数分支
 
-[分支提议器](../../tests/p7/split_proposal.py)从松弛解中选择接近半整数的分量 $x_j$，令 $t=\lfloor x_j\rfloor$。分别在 $x_j\le t$ 和 $x_j\ge t+1$ 下求解。两侧可以使用不同乘子和尺度，共享的割只能来自原约束、全局变量界及先前的全局割。没有两份可核验证书时，入口不能签发新的全局界。
+[分支提议器](../../orproof/split_search.py)从松弛解中选择接近半整数的分量 $x_j$，令 $t=\lfloor x_j\rfloor$。分别在 $x_j\le t$ 和 $x_j\ge t+1$ 下求解。两侧可以使用不同乘子和尺度，共享的割只能来自原约束、全局变量界及先前的全局割。没有两份可核验证书时，入口不能签发新的全局界。
 
 [分支定理](../../library/p7/SparseSplit.lean)从左支的整数表达式 $h(x)=x_j-t$ 构造右支 $1-h(x)$。每个叶子只能在本支条件下证明同一目标不等式。两个条件覆盖全部整数点，因而可以取两支下界的较小值。最终仍须在同一棵约束树上检查候选、费用和原文对应。
 
@@ -1696,10 +1696,19 @@ python -B -m tests.p7.frame_profile "$m" --lines 2048 --out .tools/profile-prefi
 
 ```bash
 python -B -m unittest -v tests.test_p7_packed_split
-python -B -m tests.p7.packed_split "$m" "$x" examples/p7/miplib/split.json --linkage runtime --jobs 3 --out .tools/split-fixed
-python -B -m tests.p7.split_proposal "$m" --warm "$c" --point "$x" --kernel runtime --seed 17 --seconds 240 --jobs 3 --out .tools/split-search
+python -B -m orproof.packed_split "$m" "$x" examples/p7/miplib/split.json --linkage runtime --jobs 3 --out .tools/split-fixed
+python -B -m orproof.split_search "$m" --warm "$c" --point "$x" --kernel runtime --seed 17 --seconds 240 --jobs 3 --out .tools/split-search
 ```
 
-第一条排班命令无需安装 HiGHS。另一条重新搜索并调用同一[证明生成器](../../tests/p7/packed_split.py)。不提供 `--point` 和 `--kernel` 时只保存提议。使用 `stream` 时还需从原始字节核验模型对应。两种模式都不把求解器的数值状态当作定理。`leaf_estimates` 用于解释选界依据，内核核验的是每个叶子对最终共同下界的证明。
+第一条排班命令无需安装 HiGHS。另一条重新搜索并调用同一[证明生成器](../../orproof/packed_split.py)。不提供 `--point` 和 `--kernel` 时只保存提议。使用 `stream` 时还需从原始字节核验模型对应。两种模式都不把求解器的数值状态当作定理。`leaf_estimates` 用于解释选界依据，内核核验的是每个叶子对最终共同下界的证明。
 
 可在搜索命令后加 `--candidates 16` 比较多个候选变量。每次换列前删除上一条局部约束并恢复根松弛的基。两支共用同一尺度，按原行、全局割、分支乘子及变量界余项重算整数分子。选择两支中较小分子最大的候选，同分保留先出现的候选。保留各次的 `candidate*.json` 与轨迹。只对选中的证书签发联合回执。搜索用时上限由所有候选共享，证明用时另计。
+
+**从观测重放分支选择。** 完成搜索后，在独立位置保存命令输出的 `joint_sha256`。复核端从该记录设置 `SPLIT_PIN`，使用同一模型、可行点与预加载割，另建输出目录。不要从待验目录重新计算期望值。若搜索时没有提供 `--warm`，复核时也应省略该选项。
+
+```bash
+python -B -S -m unittest -v tests.test_p7_split_replay
+python -B -S -m orproof.split_search "$m" --warm "$c" --point "$x" --replay .tools/split-search --expect "${SPLIT_PIN:?}" --jobs 3 --out .tools/split-replay
+```
+
+复核时仅读取保存的数据，使用本地版本的程序和 Lean 重新构造证明。即使选中的答案相同，落选提议、顺序、乘子、版本或证明依赖变化也会导致拒绝。成功后查看 `replay.json`。其中 `search_decisions` 仅说明能从给定观测重建决策，`program_correspondence` 仍为 `open`。模式由原回执决定，`runtime` 仍依赖原文对应检查。旧版轨迹缺少松弛观测，不能用于本项验收。

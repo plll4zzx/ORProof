@@ -32,7 +32,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd78d54321f
+python -B -m checks.freeze --expect 9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -61,11 +61,11 @@ Set-Location ORProof
 
 环境诊断检查 Git 历史、工具版本、输入和归档。快速复核检查当前源码清单、需求索引、迁移测试，重放 Lean 定理并重建冻结结论。每次输出到新的 `.tools/verify-*` 目录。查看 `verdict.json` 中的提交、待验项和计数。冻结候选 `bcee359` 应显示 104 条通过、36 条待验及 `PENDING`。复现此状态后可按[交接说明](../../AGENTS.md)继续工作。
 
-当前主测试使用 Python 3.11。历史作业车间回执单独绑定 Windows CPython 3.9.12 的原始构建。若主解释器不同，在上述快速复核后，用[当前清单](../legacy/README.md#231-历史解释器与回归)运行以下 PowerShell 命令。先设置 `ORPROOF_BASELINE`，并确保 Lean 工具链的 `bin` 在 `PATH` 中。原生执行测试在 Windows 使用 Lean 随附的 Clang 或 MinGW GCC。
+当前主测试使用 Python 3.11。历史作业车间回执单独绑定 Windows CPython 3.9.12 的原始构建。若主解释器不同，在上述快速复核后，用[当前清单](../legacy/README.md#232-互补分支决策重放)运行以下 PowerShell 命令。先设置 `ORPROOF_BASELINE`，并确保 Lean 工具链的 `bin` 在 `PATH` 中。原生执行测试在 Windows 使用 Lean 随附的 Clang 或 MinGW GCC。
 
 ```powershell
 $historical = Resolve-Path .tools/m1-runtime/python.exe
-python -B -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --jsp-python $historical --output .tools/regression-231.json
+python -B -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --jsp-python $historical --output .tools/regression-232.json
 ```
 
 若原始构建位于其他目录，将第一行改为实际位置。每次使用新输出路径。只有 `tests.test_p7_jsp_replay` 使用该解释器。模块及测试名称由主解释器统一发现，结果缺项、版本不符或执行期间文件变化都不能通过。选项省略时全部使用主解释器。
