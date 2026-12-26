@@ -1698,6 +1698,28 @@ python -B -m tests.p7.stream_prefix "$m" --records --columns 512 --width 16 --jo
 
 后两条命令从文件头连续核验。`--records` 仅用于每块不超过 4096 字节、各行为空或以空格起始的可打印 ASCII 块。含标题、行首注释或回车的块在生成前选用原检查器。查看 `report.json` 中 `record_encoding.encoded` 和从 0 计数的 `fallback_indices`。内核拒绝后不重试。核对前缀摘要、列边界、系数和公理依赖，比较两种方法时保持输入、切分、并发和缓存条件一致。结果范围见[记录编码试验](../development-status.md#161-m417-稀疏记录编码对照)。
 
+**按字节区间拼接。** [窗口证明入口](../../tests/p7/span_prefix.py)用[区间定理](../../library/p7/SparseSpan.lean)核对原文字节长度、分词和解析状态转移。每块用从 0 开始的半开区间表示。相邻区间之间保留一个换行字节，最终由 `covered` 和 `exactSize` 核对从 0 开始的完整前缀。输入文件由运行时读取。区间证明约束的是交给 Lean 的字面量。
+
+```bash
+python -B -m tests.p7.span_prefix "$m" --lines 1024 --jobs 2 --out .tools/span-separate
+python -B -m tests.p7.span_prefix "$m" --lines 1024 --jobs 2 --fuse --out .tools/span-fused
+python -B -m tests.p7.span_prefix "$m" --columns 512 --probe-windows 54 55 79 --out .tools/span-local
+python -B -m tests.p7.span_prefix "$m" --columns 512 --jobs 2 --fuse --out .tools/span-columns
+```
+
+前两条命令对同一前缀作冷重放。默认将字节块与解析步骤分开编译。`--fuse` 将同一窗口的声明放在一起。核对两份 `report.json` 的输入摘要、范围、所有声明名和公理依赖。模块划分不同会改变导入和模块摘要。输出目录须为新路径。
+
+第三条命令只做诊断，另需 `psutil`。窗口编号从 0 开始。程序从文件头生成候选状态，依序核验所选窗口内的字节、转移及列边界。未选窗口的状态仍为提议。`windows.json` 和 `profile.json` 标记为 `profile_only`，不生成 `covered` 或 `columnsFromBytes`。第四条命令才从初始状态逐窗核验至指定列数。列模式下 `ranges` 记录入口和出口状态编号、已闭合列数和活动列名。检查每个 `boundary` 的审计记录以及最后的列结论。可用 `--split` 在指定物理行后强制切分，测试跨窗口续写同一列。
+
+**核对修订后的前缀。** [修订对照入口](../../tests/p7/span_session.py)先核验父版，再在同一临时目录复用直接父版的已核验模块，最后销毁该目录，在新目录从头核验修订版。下面用两个输入文件的前 512 个完整整数列作比较。小模型测试改动跨窗口列的一个系数。
+
+```bash
+python -B -m unittest -v tests.test_p7_span_prefix tests.test_p7_span_session
+python -B -m tests.p7.span_session "$parent" "$revised" --columns 512 --out .tools/span-revisions
+```
+
+检查 `comparison.json` 的 `parent`、`revised` 和 `cold`。模块键绑定工具链、生成器、任务、允许公理、声明、模块源码和直接依赖。根模块另绑定完整文件摘要及前缀信息。临时编译文件和审计结果须通过封印检查。修订版和空缓存版的命题、范围、模块图与公理记录须逐项相同，空缓存版不能有复用记录。时间独立计量。入口不导入历史目录中的编译文件。
+
 ### 17.69 复核互补整数分支
 
 [分支提议器](../../orproof/split_search.py)从松弛解中选择接近半整数的分量 $x_j$，令 $t=\lfloor x_j\rfloor$。分别在 $x_j\le t$ 和 $x_j\ge t+1$ 下求解。两侧可以使用不同乘子和尺度，共享的割只能来自原约束、全局变量界及先前的全局割。没有两份可核验证书时，入口不能签发新的全局界。
