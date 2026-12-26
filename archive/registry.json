@@ -1459,6 +1459,11 @@
       "digest": "ed9a6f31b3fb179dc7acf61141bfb02f452e614f209956cecf43846f81e58a53",
       "kind": "baseline",
       "pin": "0d501f79559dc71812aea534fb34bf2a8e51b0cd5f11540a2c0c7ee8d944a1f9"
+    },
+    "tests/p7/p7-jsp-runtime.lock.json": {
+      "digest": "bde74163edce1c04804a9d268e2adddd696706cd25bc9bdaf29f4f76f853c0bc",
+      "kind": "baseline",
+      "pin": "28832d2f455308a2539e86d8f2cd8de8ccd58947455e0b76e04a5051354e7d10"
     }
   }
 }

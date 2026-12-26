@@ -1582,5 +1582,19 @@
         "15a8e1c8df316e2e71786f9206709e5cfb0db1f12f99c87bc2fab0fc36cc43ad"
       ]
     }
+  },
+  "jsp-runtime": {
+    "before": "28832d2f455308a2539e86d8f2cd8de8ccd58947455e0b76e04a5051354e7d10",
+    "after": "f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd78d54321f",
+    "delta": {
+      "archive/registry.json": [
+        "a89b7acdcc35050ed903c1c8a188f2d2bbf088142ab15b4081a784e939b07f27",
+        "2ad7230b050f66c49e6df1a52103550950c1632c31edc67d2072d1ec3e6977aa"
+      ],
+      "checks/regression.py": [
+        "e62607879ff14d6d53e8b59c2f38e20b9d3c7dff4fd3a5423f2cf501968147bd",
+        "6dfbc6203d15f34301d3a8a9de3931fb75f314b0f995949145b7eb6282b95e82"
+      ]
+    }
   }
 }

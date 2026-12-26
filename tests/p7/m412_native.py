@@ -1,10 +1,12 @@
 """Experimental, untrusted native executor for scalar and bounded-vector ORProof feedback loops."""
 from ctypes import CDLL, POINTER, c_longlong
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
+from weakref import finalize
 
 from core.math import Vector
 from formal import kernel
@@ -189,18 +191,47 @@ I resume(I *s, I n, I width, const I *hits, const I *gaps, const I *costs) {
     return "\n".join(lines+["default: return -6; } } return -7; }\n"])
 
 
+def _close_windows(handle, folder):
+    from _ctypes import FreeLibrary
+    FreeLibrary(handle)
+    folder.cleanup()
+
+
+def _controller(source):
+    windows = sys.platform == "win32"
+    if windows:
+        # The Windows Lean toolchain includes a GNU-targeting Clang.
+        compiler = shutil.which("clang.exe") or shutil.which("gcc.exe")
+        if not compiler:
+            raise RuntimeError("need a GNU-targeting C compiler on PATH (Lean bin or MinGW)")
+        flags = ["-shared", "-Wl,--export-all-symbols"]
+    else:
+        compiler = "/usr/bin/cc"
+        flags = ["-fPIC", "-dynamiclib" if sys.platform == "darwin" else "-shared"]
+    folder = TemporaryDirectory()
+    try:
+        path = Path(folder.name)/("controller.dll" if windows else "controller.so")
+        subprocess.run([compiler,"-std=c11","-O2",*flags,"-x","c","-","-o",str(path)],
+                       input=source,text=True,timeout=30,check=True)
+        library = CDLL(str(path))
+    except BaseException:
+        folder.cleanup()
+        raise
+    if windows:
+        # A loaded DLL cannot be removed. The function keeps its library alive.
+        finalize(library, _close_windows, library._handle, folder)
+    else:
+        folder.cleanup()
+    return library.resume
+
+
 class Native:
     def __init__(self, algorithm):
         start = perf_counter_ns()
         self.policy = lab.ctl.compile_policy(algorithm)
         self.source = emit(self.policy[0])
         self.digest = kernel.digest(self.source)
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp)/"controller.so"
-            mode = "-dynamiclib" if sys.platform == "darwin" else "-shared"
-            subprocess.run(["/usr/bin/cc","-std=c11","-O2","-fPIC",mode,"-x","c","-","-o",str(path)],
-                           input=self.source,text=True,timeout=30,check=True)
-            self.resume = CDLL(str(path)).resume
+        self.resume = _controller(self.source)
         word = c_longlong
         self.resume.argtypes = [POINTER(word),word,word,*([POINTER(word)]*3)]
         self.resume.restype = word

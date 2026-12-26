@@ -18,16 +18,20 @@ class Protocol(TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)/"session"
-        self.pin = study.freeze(self.path, [])
+        # Synthetic protocol control. Coarse host clocks can return the same
+        # timestamp twice. Real submissions must still be strictly ordered.
+        with patch.object(study,"now",return_value="2020-01-01T00:00:00+00:00"):
+            self.pin = study.freeze(self.path, [])
         self.record = load(self.path/"freeze.json")
         self.raw = study.draw("regression", 3)
-        t = study.now()
+        t = "2020-01-01T00:00:01+00:00"
         self.selection = dict(actor="reviewer", selected=t, freeze=self.pin, draw=None,
                               inputs=[sha256(self.raw).hexdigest()],
                               contacts=[dict(actor="reviewer", role="select", at=t)])
 
     def test_order_and_first_attempt(self):
-        for changes in [dict(selected=self.record["frozen"]), dict(contacts=[]),
+        for changes in [dict(selected=self.record["frozen"]),
+                        dict(selected="2019-12-31T23:59:59+00:00"), dict(contacts=[]),
                         dict(freeze="old"), dict(inputs=[]), dict(draw="not-this-draw"),
                         dict(contacts=[dict(self.selection["contacts"][0], role="developer")])]:
             with self.assertRaises(ValueError):

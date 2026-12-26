@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#230-联合证据重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#231-历史解释器与回归) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -1001,4 +1001,15 @@ export ORPROOF_BASELINE=28832d2f455308a2539e86d8f2cd8de8ccd58947455e0b76e04a5051
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_half_replay tests.test_p7_half_integral
 python -B -m unittest -v tests.test_p7_sparse_frame.Frame.test_stream tests.test_p7_sparse_frame.Frame.test_stream_rejects_substitution
+```
+
+## 231. 历史解释器与回归
+
+[前版清单](../../tests/p7/p7-jsp-runtime.lock.json)保留清单 230，标识为 `28832d2f455308a2539e86d8f2cd8de8ccd58947455e0b76e04a5051354e7d10`。[差异表](../../tests/p7/engineering.json)的 `jsp-runtime` 只更新分模块回归入口和归档索引，共 1219 项受保护文件。复核时保持主解释器的测试发现清单。历史调度模块可指定原版 Python，执行前后检查完整版本和可执行文件摘要。其他模块仍使用主解释器。见[回归步骤](../guides/commands.md#11-在新电脑恢复工作区)。
+
+```bash
+export ORPROOF_BASELINE=f42a98a6d7d315abd704df997763da3f50c3a4d89fc6a46b3ca1bcd78d54321f
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_jsp_runner tests.test_traceability
+python -B -m unittest -v tests.test_p7_packed_split tests.test_p7_m4_challenge.Protocol tests.test_p7_u1012.Controls.test_interrupted
 ```

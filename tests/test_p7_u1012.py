@@ -34,15 +34,21 @@ class Controls(unittest.TestCase):
         self.base = Path(tmp.name)
 
     def test_interrupted(self):
-        out = self.base/"session"
-        with patch("orproof.driver.Profile.compile",side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
-            study(None,"program v1",out,action="lemmas")
-        cost = load(out/"cost.json")
-        self.assertEqual(cost["status"],"interrupted")
-        self.assertEqual(cost["calls"]["compile"],1)
-        self.assertEqual(sum(cost["exclusive_ns"].values()),cost["elapsed_ns"])
-        with self.assertRaises(FileExistsError):
-            study(None,"",out)
+        # Resolution and compilation are separately timed, including the call
+        # that was interrupted. Exercise the boundary on each side.
+        for target, expected in [("modules.resolve",1), ("Profile.compile",2)]:
+            with self.subTest(target=target):
+                out = self.base/target
+                with patch("orproof.driver."+target,side_effect=KeyboardInterrupt) as stop:
+                    with self.assertRaises(KeyboardInterrupt):
+                        study(None,"program v1",out,action="lemmas")
+                    stop.assert_called_once()
+                cost = load(out/"cost.json")
+                self.assertEqual(cost["status"],"interrupted")
+                self.assertEqual(cost["calls"]["compile"],expected)
+                self.assertEqual(sum(cost["exclusive_ns"].values()),cost["elapsed_ns"])
+                with self.assertRaises(FileExistsError):
+                    study(None,"",out)
 
     def test_solver_timeout(self):
         raw = u12.draw(31)

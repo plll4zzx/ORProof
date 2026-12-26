@@ -63,10 +63,25 @@ def compare_report(actual, expected):
                   json.dumps(actual[k], sort_keys=True) != json.dumps(expected[k], sort_keys=True))
 
 
-def invoke(folder, *argv, timeout=1800):
-    proc = subprocess.run([sys.executable, "-B", "-X", "utf8", *argv], cwd=ROOT/folder,
+def invoke(folder, *argv, timeout=1800, executable=None):
+    proc = subprocess.run([executable or sys.executable, "-B", "-X", "utf8", *argv], cwd=ROOT/folder,
                           stdout=subprocess.PIPE, encoding="utf8", timeout=timeout)
     return proc.returncode, json.loads(proc.stdout)
+
+
+JSP_MODULE = "tests.test_p7_jsp_replay"
+
+
+def jsp_interpreter(path):
+    """Identify the actual interpreter required by the archived JSP receipts."""
+    path = Path(path).resolve(strict=True)
+    code, version = invoke(".", "-I", "-c",
+        "import json,sys; print(json.dumps([sys.implementation.name,sys.version]))",
+        timeout=30, executable=path)
+    original = json.loads((ROOT/"tests/p7/receipts/jsp-report.json").read_bytes())["host"]["python"]
+    if code or version != ["cpython", original]:
+        raise ValueError("JSP replay requires the exact archived Python build")
+    return dict(engine=version[0], python=version[1], executable_sha256=sha256(path.read_bytes()).hexdigest())
 
 
 REPLACE_DELAYS = (0.025, 0.05, 0.1, 0.2, 0.4, 0.8)
@@ -102,7 +117,7 @@ def save(path, report):
     return sha256(data).hexdigest()
 
 
-def run_modules(report, output, folder, pattern, *, journal=None):
+def run_modules(report, output, folder, pattern, *, journal=None, jsp_python=None):
     """Keep completed modules visible even if a later process times out."""
     args = (".", str(ROOT/"checks/suite.py"), folder, pattern)
     code, modules = invoke(*args, "--inventory")
@@ -117,6 +132,11 @@ def run_modules(report, output, folder, pattern, *, journal=None):
         names.extend(cases)
     if len(set(names)) != len(names):
         raise ValueError("duplicate test in main suite discovery")
+    if jsp_python is not None:
+        if JSP_MODULE not in modules:
+            raise ValueError("missing JSP replay module")
+        jsp_python = Path(jsp_python).resolve(strict=True)
+        report["module_interpreters"] = {JSP_MODULE: jsp_interpreter(jsp_python)}
     report["discovered"] = modules
     total = report["suites"]["main"] = dict(ran=0, passed=[], skipped=[], errors=[],
                                             unexpected=[], expected_failures=[])
@@ -126,7 +146,12 @@ def run_modules(report, output, folder, pattern, *, journal=None):
         if journal:
             journal.record("start", module, cases)
         print("Running "+module, file=sys.stderr, flush=True)
-        code, row = invoke(*args, "--module", module)
+        if module == JSP_MODULE and jsp_python is not None:
+            code, row = invoke(*args, "--module", module, executable=jsp_python)
+            if jsp_interpreter(jsp_python) != report["module_interpreters"][module]:
+                raise ValueError("JSP interpreter changed during replay")
+        else:
+            code, row = invoke(*args, "--module", module)
         if code:
             if journal:
                 journal.record("failed", module, [code,row])
@@ -145,7 +170,8 @@ def run_modules(report, output, folder, pattern, *, journal=None):
     return 0, total
 
 
-def run(report, require_current, expected=None, *, by_module=False, output=None, journal=None):
+def run(report, require_current, expected=None, *, by_module=False, output=None, journal=None,
+        jsp_python=None):
     errors = report["errors"]
     initial = report["freeze"] = freeze.verify(expect=expected)
     if initial["status"] != "unchanged":
@@ -174,7 +200,7 @@ def run(report, require_current, expected=None, *, by_module=False, output=None,
     for name, cwd, folder, pattern, minimum in SUITES:
         print(f"Running {name}", file=sys.stderr, flush=True)
         if name == "main" and by_module:
-            code, result = run_modules(report, output, folder, pattern, journal=journal)
+            code, result = run_modules(report, output, folder, pattern, journal=journal, jsp_python=jsp_python)
         else:
             if journal:
                 journal.record("start", name, None)
@@ -211,6 +237,9 @@ def run(report, require_current, expected=None, *, by_module=False, output=None,
 def collect(args, report):
     """A failed job may leave evidence, never a success summary or success exit code."""
     journal = None
+    jsp_python = getattr(args, "jsp_python", None)
+    if jsp_python is not None and not args.by_module:
+        raise ValueError("--jsp-python requires --by-module")
     if args.audit_log:
         if not (args.output and args.by_module and args.require_current and args.expect and args.runner_id):
             raise ValueError("audit requires output, pinned modular regression and runner identity")
@@ -226,7 +255,7 @@ def collect(args, report):
             journal.record("begin", "regression", journal.binding)
         try:
             run(report, args.require_current, args.expect, by_module=args.by_module,
-                output=args.output, journal=journal)
+                output=args.output, journal=journal, jsp_python=jsp_python)
         except (ValueError, OSError, PackageNotFoundError, SyntaxError, subprocess.SubprocessError) as exc:
             report["errors"].append(type(exc).__name__ if journal else str(exc))
         report["status"] = "failed" if report["errors"] else "passed"
@@ -249,6 +278,8 @@ def main(argv=None):
     parser.add_argument("--require-current", action="store_true")
     parser.add_argument("--by-module", action="store_true",
                         help="discover all main tests, then run each module with its own 1800s timeout")
+    parser.add_argument("--jsp-python", type=Path,
+                        help="use the archived CPython build for the strict JSP module only")
     parser.add_argument("--expect", help="independent P7 baseline digest")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--audit-log", type=Path, help="new file for the ordered execution journal")
