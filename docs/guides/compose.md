@@ -38,7 +38,7 @@ python -B -m frontends.compose "$task" --program .tools/trial.orp
 从可信来源独立核对[清单 172](../legacy/README.md#172-研究引理调用审计)和[组件目录](../../library/p7/ScalarKit.json)。配置 [Lean 4.19.0](../../formal/lean-toolchain) 与配套 Lake。证明阶段会编译并执行本地 Lean 源码。保留上节的变量，选用未使用过的报告路径。
 
 ```sh
-export ORPROOF_BASELINE=c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd
+export ORPROOF_BASELINE=69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920
 python -B -m checks.freeze --expect "$ORPROOF_BASELINE"
 python -B -m frontends.compose "$task" --program .tools/trial.orp --prove "$ORPROOF_BASELINE" --report .tools/trial.json
 ```

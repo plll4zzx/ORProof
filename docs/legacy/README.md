@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#214-浅色首页与流程动画) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#215-公开整数规划证据) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -826,4 +826,14 @@ python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m frontends.experiment --case 13 5
 python -B -m frontends.experiment --case 1 1
 python -B -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/match.orp --prove "$ORPROOF_BASELINE"
+```
+
+## 215. 公开整数规划证据
+
+[前版清单](../../tests/p7/p7-assignment-evidence.lock.json)为 `c3526936624bff6fb1dbf92e13e29e3644f17e492b56c9b6cd08bc76b7152cfd`。[差异表](../../tests/p7/engineering.json)的 `assignment-evidence` 登记双语首页、冲突图和归档记录，保护范围为 1206 项。扩展区中的[公开演示](../guides/agent.md#1756-从四色解到下界证明)另行固定输入及证明源码。公开实例不计入独立验收。
+
+```bash
+export ORPROOF_BASELINE=69027d548079b5cf4d8f7855151bc1df585dcaecbf350e073e05aefeb17f2920
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_assignment_demo
 ```
