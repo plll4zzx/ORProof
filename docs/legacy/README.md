@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#216-流程动画节奏) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#217-排班整数下界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -846,4 +846,14 @@ python -B -m unittest -v tests.test_p7_assignment_demo
 export ORPROOF_BASELINE=59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_relocation
+```
+
+## 217. 排班整数下界
+
+[前版清单](../../tests/p7/p7-nurse-bound.lock.json)为 `59d71a6dc976ed89d7165b72b0d14a21dfcc00f2aa49c1f964d9285af18560b5`。[差异表](../../tests/p7/engineering.json)的 `nurse-bound` 登记双语首页和归档记录，保护范围为 1206 项。扩展区的[排班案例](../guides/agent.md#1757-复核排班题的整数下界)另行固定权重和原始数据摘要。
+
+```bash
+export ORPROOF_BASELINE=00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_assignment_demo
 ```
