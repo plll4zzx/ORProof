@@ -1414,6 +1414,11 @@
       "digest": "5eca3e46f596ec8285fe22738ae82c3230ff622456b3764c9ffe30712056aaa9",
       "kind": "baseline",
       "pin": "141c8eeaa52d52360b904bb7533208de8277013bf47f84b402a6aabd9a5beff9"
+    },
+    "tests/p7/p7-packed-projection.lock.json": {
+      "digest": "c1d1d96d27154c7e16f3430ca3103e421269179aefb721b7f93f0822adf76621",
+      "kind": "baseline",
+      "pin": "32b560b9ab28dc0c73baca01b293e9498817e1e20bec5feae44a853ff1f9d0ce"
     }
   }
 }

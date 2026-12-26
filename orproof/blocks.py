@@ -82,6 +82,7 @@ def point_expr(x):
 
 # Large files would otherwise be repeated once per checkpoint.
 INLINE_BYTES = 128 * 1024
+RECORD_BATCH = 400
 
 
 def mapping(raw,columns,size):
@@ -103,37 +104,56 @@ theorem scan : lex rawInput = .ok expected := by
   rw [byteEq,tokenEq]
   exact {tree(lexes,'tokenJoin _ _ _ _')}"""
 
-    yield "sections",["secOK"],f"""{alias}noncomputable def sec := {stage_term} "sections" 0
-theorem secOK : ORProof.RawMps.sections expected = .ok sec := checkedEq _ _ (by decide +kernel)"""
-    yield "rules",["rulesOK"],f"""noncomputable def ruleData := {stage_term} "rules" 0
-theorem rulesOK : ORProof.RawMps.readRules sec.rows = .ok ruleData := checkedEq _ _ (by decide +kernel)
-theorem prefix0 : partialCols sec ruleData 0 = .ok col0 := rfl"""
-
-    # Estimates only determine checkpoint locations. Coverage itself is a Lean obligation.
-    section = ""
-    count = 0
-    for line in raw.splitlines():
-        fields = line.split()
-        if not fields or line.startswith(b"*"):
+    # Host counts schedule checkpoints only. Lean proves coverage and the last transition.
+    counts = Counter()
+    section = None
+    for line in raw.split(b"\n"):
+        if line.startswith(b"*"):
             continue
-        if fields==[b"COLUMNS"]:
-            section = "columns"
-        elif fields==[b"RHS"]:
-            break
-        elif section:
-            count += 1
-    for i in range(0,count,400):
-        end = min(count,i+400)
+        counts["sections"] += 1
+        fields = line.split()
+        if not fields:
+            continue
+        if len(fields)==1 and fields[0] in (b"ROWS",b"COLUMNS",b"RHS",b"BOUNDS",b"ENDATA"):
+            section = fields[0]
+        else:
+            counts[section] += 1
+
+    def stages(label,key,output,name,call,parser,lines,total,initial=""):
+        p = f"(ORProof.RawMps.{parser})"
+        body = initial
+        eq = "checkedEq _ _ (by decide +kernel)"
+        if total>RECORD_BATCH:
+            prev = "rfl"
+            state = p+".start"
+            for i in range(0,total,RECORD_BATCH):
+                end = min(total,i+RECORD_BATCH)
+                step = f"{key}Step{end}"
+                var = f"{key}State{end}"
+                yield label,[step],body+f"""noncomputable def {var} := {stage_term} "{key}State" {end}
+theorem {step} : checkpoint {p} {lines} {end} = .ok {var} :=
+  advance {p} {lines} {i} {end-i} {state} {var} {prev} (checkedEq _ _ (by decide +kernel))"""
+                body,prev,state = "",step,var
+            eq = f"closeParser {p} {lines} {total} {state} _ {prev} (by decide +kernel) ({eq})"
+        yield label,[name],body+f"""noncomputable def {output} := {stage_term} "{key}" 0
+theorem {name} : ORProof.RawMps.{call} {lines} = .ok {output} := {eq}"""
+
+    yield from stages("sections","sections","sec","secOK","sections","sectionParser","expected",
+                      counts["sections"],alias)
+    yield from stages("rules","rules","ruleData","rulesOK","readRules","ruleParser","sec.rows",counts[b"ROWS"])
+    count = counts[b"COLUMNS"]
+    yield "columns",["prefix0"],"theorem prefix0 : partialCols sec ruleData 0 = .ok col0 := rfl"
+    for i in range(0,count,RECORD_BATCH):
+        end = min(count,i+RECORD_BATCH)
         yield "columns",[f"prefix{end}"],f"""noncomputable def col{end} := {stage_term} "columns" {end}
 theorem prefix{end} : partialCols sec ruleData {end} = .ok col{end} :=
   moreCols sec ruleData {i} {end-i} col{i} col{end} prefix{i} (checkedEq _ _ (by decide +kernel))"""
-    yield "rhs",["colsOK","valuesOK"],f"""theorem colsOK : ORProof.RawMps.readCols ruleData sec.cols = .ok col{count} :=
-  allCols sec ruleData {count} _ prefix{count} (by decide +kernel)
-noncomputable def vals := {stage_term} "values" 0
-theorem valuesOK : ORProof.RawMps.readValues ruleData sec.rhs = .ok vals := checkedEq _ _ (by decide +kernel)"""
-    yield "bounds",["limitsOK"],f"""noncomputable def limits := {stage_term} "limits" 0
-theorem limitsOK : ORProof.RawMps.readLimits col{count} sec.bounds = .ok limits :=
-  checkedEq _ _ (by decide +kernel)"""
+    yield "columns",["colsOK"],f"""theorem colsOK : ORProof.RawMps.readCols ruleData sec.cols = .ok col{count} :=
+  allCols sec ruleData {count} _ prefix{count} (by decide +kernel)"""
+    yield from stages("rhs","values","vals","valuesOK","readValues ruleData","valueParser ruleData",
+                      "sec.rhs",counts[b"RHS"])
+    yield from stages("bounds","limits","limits","limitsOK",f"readLimits col{count}",f"limitParser col{count}",
+                      "sec.bounds",counts[b"BOUNDS"])
     yield "layout",["layoutOK"],f"""noncomputable def layout := readLayout {text}
 theorem layoutOK : ORProof.RawMps.assemble expected = .ok layout :=
   assembled _ _ _ _ _ _ _ secOK rulesOK colsOK (by decide +kernel) valuesOK limitsOK

@@ -19,15 +19,40 @@ elab "byteTermOf " raw:str : term => do
 theorem linkEq {a b c d : List Nat} (h : a = b) (g : c = d) :
     ORProof.SparseBlocks.link a c = ORProof.SparseBlocks.link b d := by cases h; cases g; rfl
 
+def checkpoint {α β : Type} (p : RawMps.Parser α β) (ls : List (List String)) (n : Nat) :=
+  (ls.take n).foldlM p.step p.start
+
+theorem advance {α β : Type} (p : RawMps.Parser α β) (ls : List (List String))
+    (i n : Nat) (a b : α) (prev : checkpoint p ls i = .ok a)
+    (step : ((ls.drop i).take n).foldlM p.step a = .ok b) :
+    checkpoint p ls (i+n) = .ok b := by
+  unfold checkpoint at *
+  rw [List.take_add,List.foldlM_append,prev]
+  exact step
+
+theorem closeParser {α β : Type} (p : RawMps.Parser α β) (ls : List (List String))
+    (n : Nat) (a : α) (b : β) (prev : checkpoint p ls n = .ok a)
+    (enough : ls.length ≤ n) (final : p.finish a = .ok b) : p.run ls = .ok b := by
+  unfold checkpoint at prev
+  rw [List.take_of_length_le enough] at prev
+  unfold RawMps.Parser.run
+  rw [prev]
+  exact final
+
 open Lean in
 private def propose (raw stage : String) (n : Nat) : Except String Expr := do
-  let s ← sections (tokenize raw)
+  let lines := tokenize raw
+  if stage == "sectionsState" then return toExpr (← checkpoint sectionParser lines n)
+  let s ← sections lines
   if stage == "sections" then return toExpr s
+  if stage == "rulesState" then return toExpr (← checkpoint ruleParser s.rows n)
   let r ← readRules s.rows
   if stage == "rules" then return toExpr r
   if stage == "columns" then return toExpr (← readCols r (s.cols.take n))
+  if stage == "valuesState" then return toExpr (← checkpoint (valueParser r) s.rhs n)
   let c ← readCols r s.cols
   if stage == "values" then return toExpr (← readValues r s.rhs)
+  if stage == "limitsState" then return toExpr (← checkpoint (limitParser c) s.bounds n)
   let b ← readLimits c s.bounds
   if stage == "limits" then return toExpr b
   let l ← makeLayout s r c (← readValues r s.rhs) b

@@ -39,19 +39,6 @@ private def pairs (xs : Tokens) : Except String Entries := do
 private def lookup (xs : Entries) (name : String) : Int :=
   (xs.lookup name).getD 0
 
-private def takeSection (lines : List Tokens) (next : String) :
-    Except String (List Tokens × List Tokens) := do
-  let (chunk, rest) := lines.span (· != [next])
-  if rest.isEmpty then throw s!"missing takeSection {next}"
-  return (chunk, rest.drop 1)
-
-private def header (lines : List Tokens) : Except String (String × List Tokens) := do
-  match lines with
-  | ["NAME", _] :: ["ROWS"] :: rest => return ("minimize", rest)
-  | ["NAME", _] :: ["OBJSENSE"] :: ["MAX"] :: ["ROWS"] :: rest => return ("maximize", rest)
-  | ["NAME", _] :: ["OBJSENSE"] :: ["MIN"] :: ["ROWS"] :: rest => return ("minimize", rest)
-  | _ => throw "expected NAME, optional OBJSENSE and ROWS"
-
 structure Layout where
   direction : String
   variables : List Variable
@@ -129,29 +116,70 @@ structure Limits where
   integers : Index Bool
   deriving Lean.ToExpr, DecidableEq
 
-def sections (lines : List Tokens) : Except String Sections := do
-  let (direction, body) ← header (lines.filter (!·.isEmpty))
-  let (rows, body) ← takeSection body "COLUMNS"
-  let (cols, body) ← takeSection body "RHS"
-  let (rhs, body) ← takeSection body "BOUNDS"
-  let (bounds, tail) ← takeSection body "ENDATA"
-  unless tail.isEmpty do throw "extra records"
-  return ⟨direction, rows, cols, rhs, bounds⟩
+/- A checkpoint contains the whole parser state, including the active set
+   names and duplicate indexes. Only the final checkpoint may close it. -/
+structure Parser (α β : Type) where
+  start : α
+  step : α → Tokens → Except String α
+  finish : α → Except String β
 
-def readRules (rows : List Tokens) : Except String Rules := do
-  let mut names : Index Bool := .empty
-  let mut obj := ""
-  let mut rules : List (String × String) := []
-  for row in rows do
-    let [k, n] := row | throw "row declaration"
-    if names.has n then throw "duplicate row"
-    names := names.add n true
+def Parser.run {α β : Type} (p : Parser α β) (ls : List Tokens) : Except String β := do
+  p.finish (← ls.foldlM p.step p.start)
+
+inductive Phase where
+  | name | sense | direction | header | rows | cols | rhs | bounds | done
+  deriving Lean.ToExpr, DecidableEq
+
+structure SectionState where
+  phase : Phase
+  data : Sections
+  deriving Lean.ToExpr, DecidableEq
+
+def sectionParser : Parser SectionState Sections where
+  start := ⟨.name,⟨"minimize",[],[],[],[]⟩⟩
+  step := fun st line => do
+    let s := st.data
+    match st.phase, line with
+    | _, [] => return st
+    | .name, ["NAME",_] => return ⟨.sense,s⟩
+    | .sense, ["OBJSENSE"] => return ⟨.direction,s⟩
+    | .direction, ["MAX"] => return ⟨.header,{s with direction := "maximize"}⟩
+    | .direction, ["MIN"] => return ⟨.header,s⟩
+    | .sense, ["ROWS"] | .header, ["ROWS"] => return ⟨.rows,s⟩
+    | .rows, ["COLUMNS"] => return ⟨.cols,s⟩
+    | .rows, _ => return ⟨.rows,{s with rows := line :: s.rows}⟩
+    | .cols, ["RHS"] => return ⟨.rhs,s⟩
+    | .cols, _ => return ⟨.cols,{s with cols := line :: s.cols}⟩
+    | .rhs, ["BOUNDS"] => return ⟨.bounds,s⟩
+    | .rhs, _ => return ⟨.rhs,{s with rhs := line :: s.rhs}⟩
+    | .bounds, ["ENDATA"] => return ⟨.done,s⟩
+    | .bounds, _ => return ⟨.bounds,{s with bounds := line :: s.bounds}⟩
+    | .done, _ => throw "extra records"
+    | _, _ => throw "expected NAME, optional OBJSENSE and ROWS"
+  finish := fun st => do
+    let .done := st.phase | throw "incomplete sections"
+    let s := st.data
+    return ⟨s.direction,s.rows.reverse,s.cols.reverse,s.rhs.reverse,s.bounds.reverse⟩
+
+def sections := sectionParser.run
+
+def ruleParser : Parser Rules Rules where
+  start := ⟨.empty,"",[]⟩
+  step := fun s row => do
+    let [k,n] := row | throw "row declaration"
+    if s.names.has n then throw "duplicate row"
+    let names := s.names.add n true
     match k with
-    | "N" => if obj == "" then obj := n else throw "multiple objectives"
-    | "L" | "G" | "E" => rules := (n,k) :: rules
+    | "N" =>
+      if s.obj != "" then throw "multiple objectives"
+      return ⟨names,n,s.rules⟩
+    | "L" | "G" | "E" => return ⟨names,s.obj,(n,k) :: s.rules⟩
     | _ => throw "unsupported row type"
-  if obj == "" then throw "missing objective"
-  return ⟨names,obj,rules.reverse⟩
+  finish := fun s => do
+    if s.obj == "" then throw "missing objective"
+    return {s with rules := s.rules.reverse}
+
+def readRules := ruleParser.run
 
 def addColumn (names : Index Bool) (st : Cols) (col : Tokens) : Except String Cols := do
     let mut matrix := st.matrix
@@ -183,31 +211,45 @@ def addColumn (names : Index Bool) (st : Cols) (col : Tokens) : Except String Co
 def readCols (r : Rules) (cols : List Tokens) : Except String Cols :=
   cols.foldlM (addColumn r.names) ⟨[],.empty,.empty,false⟩
 
-def readValues (r : Rules) (rhs : List Tokens) : Except String Entries := do
-  let names := r.names
-  let mut values : Entries := []
-  let mut stored : Index Bool := .empty
-  let mut vec := ""
-  for line in rhs do
+structure ValueState where
+  values : Entries
+  stored : Index Bool
+  vec : String
+  deriving Lean.ToExpr, DecidableEq
+
+def valueParser (r : Rules) : Parser ValueState Entries where
+  start := ⟨[],.empty,""⟩
+  step := fun s line => do
+    let names := r.names
+    let mut values := s.values
+    let mut stored := s.stored
+    let vec := s.vec
     let set :: fields := line | throw "empty RHS"
     if vec != "" && vec != set then throw "multiple RHS"
-    vec := set
     for (r,a) in ← pairs fields do
       unless names.has r && !(stored.has r) do throw "invalid RHS"
       stored := stored.add r true
       values := (r,a) :: values
-  return values
+    return ⟨values,stored,set⟩
+  finish := fun s => .ok s.values
 
-def readLimits (c : Cols) (bounds : List Tokens) : Except String Limits := do
-  let columns := c.columns
-  let mut integers := c.integers
-  let mut lower : Index Int := .empty
-  let mut upper : Index Int := .empty
-  let mut group := ""
-  for line in bounds do
+def readValues (r : Rules) := (valueParser r).run
+
+structure LimitState where
+  limits : Limits
+  group : String
+  deriving Lean.ToExpr, DecidableEq
+
+def limitParser (c : Cols) : Parser LimitState Limits where
+  start := ⟨⟨.empty,.empty,c.integers⟩,""⟩
+  step := fun s line => do
+    let columns := c.columns
+    let mut integers := s.limits.integers
+    let mut lower := s.limits.lower
+    let mut upper := s.limits.upper
+    let group := s.group
     let kind :: set :: x :: fields := line | throw "bound syntax"
     if group != "" && group != set then throw "multiple bound sets"
-    group := set
     if !columns.has x then throw "unknown variable"
     let v ← match kind, fields with
       | "BV", [] => pure 1
@@ -220,7 +262,10 @@ def readLimits (c : Cols) (bounds : List Tokens) : Except String Limits := do
     if kind != "LO" then
       if (upper.get? x).isSome then throw "repeated upper bound"
       upper := upper.add x v
-  return ⟨lower,upper,integers⟩
+    return ⟨⟨lower,upper,integers⟩,set⟩
+  finish := fun s => .ok s.limits
+
+def readLimits (c : Cols) := (limitParser c).run
 
 def makeLayout (s : Sections) (r : Rules) (c : Cols) (values : Entries) (b : Limits) :
     Except String Layout := do

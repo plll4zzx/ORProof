@@ -69,6 +69,33 @@ class Stages(TestCase):
                 self.assertNotEqual(altered,code)
                 self.audit(altered,names,False)
 
+    def test_parser_checkpoints(self):
+        with patch.object(blocks,"RECORD_BATCH",1):
+            src,names,_ = blocks.generate(MODEL,POINT,cert(),4)
+        self.assertTrue({"sectionsStep2","rulesStep3","valuesStep2","limitsStep3"}<=set(names))
+        self.audit(src,names)
+        broken = src.replace("sec.bounds 2 1 limitsState2","sec.bounds 2 1 limitsState1",1)
+        self.assertNotEqual(src,broken)
+        self.audit(broken,names,False)
+
+    def test_parser_rejects_invalid_suffix(self):
+        raw = (LIB/"RawMps.lean").read_text(encoding="utf8")
+        cases = [
+            MODEL+b" L extraneous\n",MODEL.replace(b"ENDATA",b""),
+            MODEL.replace(b"rhs AC 1",b"other AC 1"),MODEL.replace(b"rhs AC 1",b"rhs AB 1"),
+            MODEL.replace(b"UP u c",b"UP v c"),MODEL.replace(b"UP u c",b"UP u a"),
+            MODEL.replace(b"L AC",b"L AB"),MODEL.replace(b"N cost",b"L cost"),
+        ]
+        decls = []
+        for i,model in enumerate(cases):
+            decls.append(f"invalid{i}")
+            raw += f"""
+theorem invalid{i} : (match ORProof.RawMps.layout {json.dumps(model.decode())} with
+    | .ok _ => false | .error _ => true) = true := by decide +kernel
+run_cmd ORProof.audit `invalid{i}
+"""
+        self.audit(raw,decls)
+
     def test_plan(self):
         for data in (fixture(23,True),(MODEL,POINT,cert())):
             for size in [1,7,64]:
