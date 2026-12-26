@@ -18,7 +18,7 @@ ORProof 是面向 Agent、以数学保证驱动的运筹优化研究语言。研
 
 按[文档索引](docs/README.md)的权威顺序阅读[需求](docs/requirements.md)、[架构](docs/architecture.md)、[详细设计](docs/detailed-design.md)、[验收计划](docs/implementation-plan.md)和[开发状态](docs/development-status.md)。写 Markdown 遵循[仓库内的格式规范](docs/guides/doc-format.md)。优先更新已有文档，保留 docs 根目录六份核心文档。
 
-用 `git status -sb` 和 `git worktree list` 核对工作区。日常从 main 开短期分支。当前开发交接见 [handoff](docs/guides/handoff.md)。论文保留原历史版本的复现条件。评审历史在 `review/m1-bcee359`，冻结候选在 `fix/m1-branch-client`。保留 `wip/m3-session-budget` 的独立实验，避免将其混进 M1。
+用 `git status -sb` 和 `git worktree list` 核对工作区。日常从 main 开短期分支。当前开发交接见 [handoff](docs/guides/handoff.md)。论文保留原历史版本的复现条件。用标签 `m1/review-b143f19` 复核评审历史，用 `m1/candidate-bcee359` 复现冻结候选。保留 `wip/m3-session-budget` 的独立实验，避免将其混进 M1。
 
 ## 2. 从当前入口开始
 

@@ -1148,5 +1148,19 @@
         "dae0bc680261cbaacfc711dcd2c5df6f6aa77949b3fd23df42682d104ae27117"
       ]
     }
+  },
+  "branch-archive": {
+    "before": "900f4d138ba068ece4709b771cf3fbf1a0e1c8654d4773ed23169721ee9774ad",
+    "after": "65f3d45c01d996d49b6414557c7fc58e9d67631901e8594a51c6a41b6579a3c1",
+    "delta": {
+      "AGENTS.md": [
+        "c143344e5ab7b4e79fb19e888e2f7b4fe3d1468934a748c1aa2d143cd193dcb2",
+        "7ed9d9bb55b7589f4110babd17f54350d295f102d458f7901228314ff2236ad8"
+      ],
+      "archive/registry.json": [
+        "b83e34cb98bb7e2c501f4b856a56d0103627e242f7c6508824155a48cd62a9c7",
+        "f6170a15752a0194464ba3573b3318a12c9b28700f0082e61b0f9bcb194c249e"
+      ]
+    }
   }
 }
