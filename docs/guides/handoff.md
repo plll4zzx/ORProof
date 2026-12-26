@@ -2,13 +2,13 @@
 
 > 写作日期：2026-12-26
 >
-> 范围：主线 `main`，公开研究候选版 `bd7e2f9`。交付状态见[开发状态](../development-status.md#145-m416-排班整数下界)。
+> 范围：本地研究分支 `research/nurse-bound`，稀疏证明候选版 `730ac20`。交付状态见[开发状态](../development-status.md#146-m416-稀疏内核证明)。
 
 ## 1. 接手结论
 
-**当前为 M4.16 研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
+**当前为 M4.16 研究预览。** 主线整合对象执行、结构归纳、公开模型对照和[技术报告](../../paper/README.md)。[Agent 接入规划](agent-integration-plan.md)作为单独工作项保留。[四个公开整数规划实例](agent.md#1756-从四色解到下界证明)展示投影下界、可行解重放和[排班整数下界](agent.md#1757-复核排班题的整数下界)。[稀疏证明](agent.md#1759-用稀疏证书复核整数界)当前仅对较小模型取得内核结论。排班题 60 至 115 为运行时区间。完整验收仍开放。后续从最新 `main` 开短期分支，保留历史修复、评审标签和独立的会话预算实验。
 
-**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#217-排班整数下界)。复核历史版本时使用独立目录和该版本的清单。
+**分支与标签。** 远端保留 `main` 和独立实验 `wip/m3-session-budget`。旧分支与标签的对应见[归档记录](../legacy/README.md#219-稀疏证明登记)。复核历史版本时使用独立目录和该版本的清单。
 
 ```sh
 git fetch origin --tags
@@ -16,14 +16,14 @@ git worktree add --detach ../ORProof-review refs/tags/m1/review-b143f19
 git worktree add --detach ../ORProof-candidate refs/tags/m1/candidate-bcee359
 ```
 
-使用完整克隆。若已有仓库，先核对工作区，再用 `git fetch origin`、`git switch main` 和 `git merge --ff-only origin/main` 更新。以下祖先检查应返回 0。
+本地候选尚未并入公开主线。以下命令从含研究分支的仓库根目录创建独立检出。公开仓库的 `main` 仍使用其对应清单。
 
 ```sh
-git clone --branch main https://github.com/plll4zzx/ORProof.git ORProof
-cd ORProof
+git clone --local --branch research/nurse-bound . ../ORProof-kernel
+cd ../ORProof-kernel
 git status -sb
 git log -1 --oneline
-git merge-base --is-ancestor bd7e2f9 HEAD
+git merge-base --is-ancestor 730ac20 HEAD
 ```
 
 按[第 3.1 节](#31-核对版本和环境)安装环境。使用干净检出，避免本地阅读器在根目录生成额外文件。保留原始清单，漂移时先检查差异。
@@ -113,17 +113,17 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#217-排班整数下界)。
+**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#219-稀疏证明登记)。
 
 ```bash
 git status -sb
 git worktree list
 git log -1 --oneline
-git merge-base --is-ancestor bd7e2f9 HEAD
+git merge-base --is-ancestor 730ac20 HEAD
 python -V
 lean --version
 python -c 'import z3; print(z3.get_version_string())'
-export ORPROOF_BASELINE=00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda
+export ORPROOF_BASELINE=8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
@@ -143,7 +143,7 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **前版交接时复验。** 在与代码提交一致的干净副本中，同版 85 项测试和另行运行的 51 项量词、向量及工程测试全部通过。版本、执行对应和拒绝路径见[开发状态](../development-status.md#118-m416-对象状态与结构归纳)。
 
-祖先检查应返回 0。预检应显示 `status=checked`、`protected=1206` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
+祖先检查应返回 0。预检应显示 `status=checked`、`protected=1210` 和 `acceptance=open`。若版本不同，先核对提交与清单差异。不要用当前工作区临时算出的摘要替换预期值。后续版本按[迁移流程](maintenance.md#3-r5-至-r8-的迁移范围)保留前版清单和拒绝错误重放的测试。
 
 ### 3.2 检查实际证明
 
@@ -173,12 +173,12 @@ python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_t
 
 **可直接交给下一台电脑的开发指令**
 
-> 先读 `AGENTS.md` 和 `docs/guides/handoff.md`，确认位于 `main`。按第 3 节完成环境核对，从第 4.1 节继续 M4.16。先检查前版同版复核的失败和未覆盖项，再核对标量程序与对象程序共同支持的整数运算、分支和调用。记录输入域、结果、可观察动作和错误。对照递归遍历与显式栈的访问次序和结果，保留缺分支、递归不下降和栈预算耗尽的测试。以双仓调拨为对照，保留错误更新、错误前提和旧回执被拒的测试。坚持冻结 Python 数学核验器，成本优化后置，M5 暂缓，M4.7、M4.8 独立验收待办，S17 不测。更新交接材料，后续开发只做本地提交，除非另有推送授权。
+> 先读 `AGENTS.md` 和 `docs/guides/handoff.md`，核对当前分支与候选版本。按第 3 节完成环境核对，从第 4.1 节继续 M4.16。先检查前版同版复核的失败和未覆盖项，再核对标量程序与对象程序共同支持的整数运算、分支和调用。记录输入域、结果、可观察动作和错误。对照递归遍历与显式栈的访问次序和结果，保留缺分支、递归不下降和栈预算耗尽的测试。以双仓调拨为对照，保留错误更新、错误前提和旧回执被拒的测试。坚持冻结 Python 数学核验器，成本优化后置，M5 暂缓，M4.7、M4.8 独立验收待办，S17 不测。更新交接材料，后续开发只做本地提交，除非另有推送授权。
 
 **恢复开发后。** 已核对[写入序列与输入域](agent.md#1752-核对每次写入和输入域)。保留清单 203 全仓回归的跳过与 Windows SQLite 清理错误。沿用现有 A、B、C 顺序，按[实验 E1 至 E8](../implementation-plan.md#11310-实验顺序与结论边界)已补[同答案错误推导](agent.md#1753-同答案反例与八题材料登记)，并登记[八个公开实例](../implementation-plan.md#1139-八个公开实例的分组复核)的材料。首批两题均有[精确候选观测](agent.md#1754-逐行核对公开候选与开通费用)。继续证明 `dfn-bwin-DBE` 的网络连通性、树分解覆盖与九条边的费用下界，以及 `sudost` 的指派对应和全局下界。保留从原始 MPS 到数学结构的翻译义务。独立选题与重放尚未安排，公开题不得填补缺口。
 
 ### 4.2 保留的验收缺口
 
-按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#145-m416-排班整数下界)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
+按[退出条件](../implementation-plan.md#113-m416-通用研究基础设施)和[同版记录](../development-status.md#146-m416-稀疏内核证明)逐项核对。G12 汇总中的领域和扩展证据来自公开样例。完整回归、独立选题与重验、九层评分、安全签收仍待补。定向复验不得冒充独立验收。M4.7、M4.8 独立验收继续保留待办，M5 暂缓，S17 暂停。
 
 每轮更新[开发状态](../development-status.md)，写明代码版本、测试范围、失败记录和未覆盖能力。沿用[目录职责](maintenance.md)，历史候选的通过记录仅归原版本。

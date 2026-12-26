@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#217-排班整数下界) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#219-稀疏证明登记) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -856,4 +856,18 @@ python -B -m unittest -v tests.test_p7_relocation
 export ORPROOF_BASELINE=00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_assignment_demo
+```
+
+## 218. 原文与稀疏证书
+
+[前版清单](../../tests/p7/p7-sparse-bytes.lock.json)为 `00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda`。差异表的 `sparse-bytes` 登记四个通用入口、双语首页与归档记录。此版本的预检拒绝未分类的 `RawMps.lean`，不作为当前通过版本。清单摘要为 `777310f4368b15014e196a825c595a25c5b52852f8efeea65c78368fd34a1fc7`。
+
+## 219. 稀疏证明登记
+
+[前版清单](../../tests/p7/p7-raw-mps-topic.lock.json)保存清单 218。[差异表](../../tests/p7/engineering.json)的 `raw-mps-topic` 补登记原文解码器的主题和归档记录，保护范围为 1210 项。扩展区证明源码仍需独立核对。使用[原文证明](../guides/agent.md#1758-从原始字节证明最优性)和[稀疏证明](../guides/agent.md#1759-用稀疏证书复核整数界)重放。
+
+```bash
+export ORPROOF_BASELINE=8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_sparse_bytes tests.test_p7_packing
 ```

@@ -249,7 +249,7 @@ Table 14-2-1. 本次复用的组件边界。
 **复现。** 用已核对的本地 Lean 4.19.0 环境，从仓库根目录执行。先独立核对[源码清单](../legacy/README.md#172-研究引理调用审计)、[人员配置](../../library/p7/QueueStages.json)和[材料切割](../../library/p7/CutStages.json)两份配置与其中的 Lean 文件。报告保存到新的目录。以下命令用于 macOS 或 Linux。
 
 ```sh
-base=00c8675a26aedd5f410ba983a8fa4a1a33805834cfc57a70b35445d1bb310dda
+base=8873d0b9c34a240ce1c7e44ed51d605fb4d3f475ae81b0036afee306cdf60b67
 queue=b291569dd9e59fde5f557d748ca2bc7f943e78f3e778acf7d3db126f7a172726
 cut=a53cfda10912e22aa32a4049e973369745adf83e2b8d4af49138e95fc408e267
 python -B -m checks.freeze --expect "$base"
@@ -359,7 +359,7 @@ PY
 
 ### 17.20 统一检查、执行和证明
 
-从仓库根目录运行。使用[当前清单](../legacy/README.md#217-排班整数下界)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
+从仓库根目录运行。使用[当前清单](../legacy/README.md#219-稀疏证明登记)固定版本。证明和证明重放需要 Lean。每次使用新输出目录，省略 `--output` 时命令会在 `.tools` 下分配目录。
 
 ```sh
 work=$(mktemp -d)
@@ -390,7 +390,7 @@ python -B -m orproof prove --program examples/program/initialize.orp \
 
 ### 17.21 核验动态整数子问题
 
-使用[当前清单](../legacy/README.md#217-排班整数下界)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
+使用[当前清单](../legacy/README.md#219-稀疏证明登记)和仓库中指定的 Lean 工具链。默认适配器依赖 [Z3](../../requirements-backend.txt)。`check` 只检查程序，`run` 先用 Lean 核验每个子问题的证据，`prove` 另外证明原题及解恢复。
 
 ```sh
 work=$(mktemp -d)
@@ -424,7 +424,7 @@ Table 17-21-1. 求解器返回状态
 
 ### 17.22 从失败程序到程序族重验
 
-准备好 Lean 环境并固定[当前清单](../legacy/README.md#217-排班整数下界)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
+准备好 Lean 环境并固定[当前清单](../legacy/README.md#219-稀疏证明登记)。以下命令在 Bash 中运行。先单独检查[量词与集合声明](../language/algorithms.md#65-整数集合索引与量词)，再核验一份故意写错守卫的程序。
 
 ```bash
 work=$(mktemp -d)
@@ -469,7 +469,7 @@ python -B -m orproof prove --program examples/program/pack_scan.orp \
 
 ### 17.23 按同版预算重建对照
 
-使用[当前清单](../legacy/README.md#217-排班整数下界)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
+使用[当前清单](../legacy/README.md#219-稀疏证明登记)、Lean 和 [Z3](../../requirements-backend.txt)。先冻结程序、测试、工具版本与预算，再选择种子。下方使用[本轮记录](../development-status.md#1717-m415-成本原模型与跨任务对照)的种子重放。输出放在源码清单之外，每次分配新目录。
 
 ```bash
 mkdir -p .tools
@@ -497,7 +497,7 @@ python -B -m benchmarks.miplib.binary --directory "$MPS_DIR" --output "$work/aga
 
 ### 17.24 重放动态调用和多级恢复
 
-按[当前基线](../legacy/README.md#217-排班整数下界)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
+按[当前基线](../legacy/README.md#219-稀疏证明登记)配置环境。以下命令在仓库根目录用 Bash 执行。两个程序使用相同的[固定任务](../../examples/p7/audit/complement.json)。
 
 ```sh
 base=examples/p7/audit
@@ -513,7 +513,7 @@ python -B -m unittest tests.test_p7_g123
 
 ### 17.25 复核数学模块和组合程序族
 
-按[当前基线](../legacy/README.md#217-排班整数下界)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
+按[当前基线](../legacy/README.md#219-稀疏证明登记)核对环境，在仓库根目录用 Bash、Python 3.11、Lean 和 Z3 执行。保留 [Batch.orp](../../examples/p7/audit/Batch.orp) 和 [Pairs.orp](../../examples/p7/audit/Pairs.orp) 与入口文件的相对位置。
 
 ```bash
 base=examples/p7/audit
@@ -541,7 +541,7 @@ python -B -m unittest tests.test_p7_g456
 
 ### 17.26 稀疏模型与增量重验
 
-先按[当前基线](../legacy/README.md#217-排班整数下界)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
+先按[当前基线](../legacy/README.md#219-稀疏证明登记)设置环境变量。以下命令分别核对[整数模型](../../examples/p7/miplib/sparse-ip.json)和[松弛模型](../../examples/p7/miplib/sparse-lp.json)，再从输入重放。
 
 ```bash
 out=$(mktemp -d)
@@ -588,7 +588,7 @@ Table 17-27-1. 组织者与外部进程分别使用的材料
 | `--replay` | 本组原回执目录和已固定的包 | 从输入重建历史，包括开放目标。内容不符返回 `receipt mismatch` |
 | `--compare` | 组织者原始参考、计划摘要与依次排列的 A、B、C 目录 | 冷重建三组，检查 `reference_checked`、`algorithm_controlled` 和 `observations` |
 
-以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 217](../legacy/README.md#217-排班整数下界)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
+以下 Bash 命令在仓库根目录重放[固定输入](../../tests/test_p7_research_api.py)。先按[清单 219](../legacy/README.md#219-稀疏证明登记)设置环境。示例由同一个开发进程组织，不得将生成所有候选的脚本或参考目录发给独立受测者。
 
 ```bash
 set -e
@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#145-m416-排班整数下界)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#146-m416-稀疏内核证明)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=1e70fc8653de2bea95daa279eb9056ee98c9b7adfe7319fe8876f9de91dd4ca2
+plan=c7afdad13e2c94d5b6d465cb8516bd07c997f82ce9e9b40f9531e79c8fe8c29f
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -691,7 +691,7 @@ done
 
 ### 17.30 定位开放目标并重验
 
-先按[清单 217](../legacy/README.md#217-排班整数下界)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
+先按[清单 219](../legacy/README.md#219-稀疏证明登记)设置环境。以下 Bash 命令从[同一个程序](../../tests/test_p7_cut_feedback.py)生成两个版本。仅改变不变式，保留循环、递归、调用、求解和实例。第一次与最后一次预期返回 `open`，中间修订和重放应为 `family_checked`。
 
 ```bash
 set -e
@@ -768,7 +768,7 @@ python -B -m unittest -v tests.test_p7_cut_feedback.Feedback.test_alternative_re
 
 ### 17.32 复核跨文件数学依赖
 
-先按[清单 217](../legacy/README.md#217-排班整数下界)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
+先按[清单 219](../legacy/README.md#219-稀疏证明登记)固定环境。以下 Bash 命令在副本中把 `space` 的函数体从 `2 * n` 改成 `n + n`。父版只做定型，证明必须从本轮生成的内容开始核验。
 
 ```bash
 out=$(mktemp -d .tools/math-change-XXXXXXXX)
@@ -795,7 +795,7 @@ python -B -m unittest -v tests.test_p7_math_modules
 
 ### 17.33 复核共享批次失败隔离
 
-先按[清单 217](../legacy/README.md#217-排班整数下界)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
+先按[清单 219](../legacy/README.md#219-稀疏证明登记)配置环境。以下 Bash 命令从[跨文件用例](../../tests/test_p7_isolation.py)生成父版，只修改一条无关引理。两次命令都会因 `bad` 未证而返回 2。保留失败目录。
 
 ```bash
 out=$(mktemp -d .tools/isolate-XXXXXXXX)
@@ -835,7 +835,7 @@ python -B -m unittest -v tests.test_p7_isolation
 
 ### 17.34 复核连续修订会话
 
-按[清单 217](../legacy/README.md#217-排班整数下界)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)准备环境。`--program` 指定首版，随后按顺序重复 `--revision`。各版从各自入口的同级目录加载数学文件。下列 Bash 命令只改 `edit`，保留直接失败的 `bad` 和受阻的 `dependent`。末版预期返回 2。
 
 ```bash
 out=$(mktemp -d .tools/chain-XXXXXXXX)
@@ -893,7 +893,7 @@ cat "$out/runs/cost.json"
 
 ### 17.35 复核自定义定理和程序契约
 
-按[清单 217](../legacy/README.md#217-排班整数下界)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)准备环境，在仓库根目录用 Bash 执行。只修改副本中的证明引用。数学声明和程序分别见[证明构造](../language/algorithms.md#611-程序契约引用定理)和[完整程序](../../examples/p7/construction/Pack.orp)。
 
 ```bash
 mkdir -p .tools
@@ -915,7 +915,7 @@ python -B -m orproof prove "${args[@]}" --previous "$out/full" --output "$out/re
 
 ### 17.36 复核对象状态与执行对应
 
-先按[清单 217](../legacy/README.md#217-排班整数下界)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
+先按[清单 219](../legacy/README.md#219-稀疏证明登记)准备环境。从仓库根目录用 Bash 执行。前两次命令核对[缓冲区组合](../../examples/p7/construction/Batches.orp)的闭合整数表达式。最后两次命令分别核对[标量程序](../../examples/p7/construction/StatePack.orp)的全输入保证和具体执行。
 
 ```bash
 mkdir -p .tools
@@ -937,7 +937,7 @@ python -B -m orproof run "${args[@]}" --output "$out/instance"
 
 ### 17.37 外部对象与结构化输出
 
-按[清单 217](../legacy/README.md#217-排班整数下界)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)核对环境。从仓库根目录用 Bash 运行[库存程序](../../examples/p7/construction/ReadStock.orp)与[外部实例](../../examples/p7/construction/stock.json)。执行和重放分别使用新目录。
 
 ```bash
 mkdir -p .tools
@@ -952,7 +952,7 @@ python -B -m unittest tests.test_p7_external_objects
 
 ### 17.38 对象条件分支与列表循环
 
-使用[清单 217](../legacy/README.md#217-排班整数下界)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
+使用[清单 219](../legacy/README.md#219-稀疏证明登记)的环境。先用[单笔入口](../../examples/p7/construction/Order.orp)核对等量发货，再用[列表入口](../../examples/p7/construction/Orders.orp)核对超量请求被拒。两者共用[同一策略与证明](../../examples/p7/construction/Dispatch.orp)。
 
 ```bash
 src=examples/p7/construction
@@ -965,7 +965,7 @@ python -B -m unittest tests.test_p7_dispatch
 
 ### 17.39 核对动态拆单与状态更新
 
-按[清单 217](../legacy/README.md#217-排班整数下界)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)准备 Python、Z3 和 Lean。先重放[运力为 4 的实例](../../examples/p7/construction/split.json)，再减少一次必要求解的预算。三次运行均从源程序重建。
 
 ```bash
 mkdir -p .tools
@@ -995,7 +995,7 @@ python -B -m unittest tests.test_p7_selection
 
 ### 17.41 递归遍历与显式栈
 
-按[清单 217](../legacy/README.md#217-排班整数下界)准备环境。在仓库根目录执行以下命令。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)准备环境。在仓库根目录执行以下命令。
 
 ```bash
 src=examples/p7/construction
@@ -1040,7 +1040,7 @@ python -B -m unittest tests.test_p7_update_plan
 
 ### 17.45 核对固定费用与下界
 
-按[清单 217](../legacy/README.md#217-排班整数下界)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)准备环境，从根目录运行。参见[量词与保证](../language/algorithms.md#620-量词与变换保证)。
 
 ```bash
 src=examples/p7/construction
@@ -1056,7 +1056,7 @@ python -B -m unittest tests.test_p7_universal_domain
 
 ### 17.46 核对整数取整和路径证书
 
-使用[清单 217](../legacy/README.md#217-排班整数下界)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
+使用[清单 219](../legacy/README.md#219-稀疏证明登记)，在仓库根目录运行。两例的数学范围见[取整与路径比较](../language/algorithms.md#621-取整与路径比较)。
 
 ```bash
 src=examples/p7/construction
@@ -1071,7 +1071,7 @@ python -B -m unittest tests.test_p7_universal_domain tests.test_p7_conjunction
 
 ### 17.47 复核剪枝与动态规划
 
-按[清单 217](../legacy/README.md#217-排班整数下界)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
+按[清单 219](../legacy/README.md#219-稀疏证明登记)配置环境。下列命令在仓库根目录执行。证明结构见[匿名函数与搜索](../language/algorithms.md#622-匿名函数与搜索)。
 
 ```bash
 src=examples/p7/construction
@@ -1086,7 +1086,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.48 设施选址与在线库存
 
-在仓库根目录执行。先按[清单 217](../legacy/README.md#217-排班整数下界)固定受保护源码。
+在仓库根目录执行。先按[清单 219](../legacy/README.md#219-稀疏证明登记)固定受保护源码。
 
 ```bash
 src=examples/p7/construction
@@ -1101,7 +1101,7 @@ python -B -m unittest tests.test_p7_abstraction
 
 ### 17.49 登记候选与核对分组回执
 
-[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 217](../legacy/README.md#217-排班整数下界)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
+[登记入口](../../orproof/cohort.py)供组织者使用。先在干净 Git 副本中按[清单 219](../legacy/README.md#219-稀疏证明登记)固定版本。以下是单题公开开发对照的协议示例。正式评估需另行登记真实 Agent 配置、资源范围、允许操作和评审规则。
 
 ```json
 {
@@ -1219,7 +1219,7 @@ python -B -m unittest -v tests.test_p7_network_tree tests.test_p7_point_proposal
 
 一个求解器交回四色方案后，复核者还要回答两个问题。它是否满足原模型的每一行？能否排除所有只用三色的方案？[演示入口](../../tests/p7/assignment_demo.py)分别保存这两类证据。
 
-在干净的 Git 副本中，按[清单 217](../legacy/README.md#217-排班整数下界)设置 `ORPROOF_BASELINE`，使用 Python 3.11、[后端依赖](../../requirements-backend.txt)和 Lean 4.19。在仓库根目录运行以下命令。每次换一个尚不存在的输出目录。
+在干净的 Git 副本中，按[清单 219](../legacy/README.md#219-稀疏证明登记)设置 `ORPROOF_BASELINE`，使用 Python 3.11、[后端依赖](../../requirements-backend.txt)和 Lean 4.19。在仓库根目录运行以下命令。每次换一个尚不存在的输出目录。
 
 ```bash
 cd formal
@@ -1240,7 +1240,7 @@ python -B -m unittest -v tests.test_p7_assignment_demo
 | [chromaticindex512-7](https://miplib.zib.de/instance_details_chromaticindex512-7.html) | Easy | 33,791 | 36,864 | 公开解为 4，投影下界为 4 |
 | [chromaticindex1024-7](https://miplib.zib.de/instance_details_chromaticindex1024-7.html) | Easy | 67,583 | 73,728 | 同一条下界定理，另验全模型的解为 4 |
 | [markshare2](https://miplib.zib.de/instance_details_markshare2.html) | Hard | 7 | 74 | 可行值 1，未排除 0 |
-| [nursesched-medium-hint03](https://miplib.zib.de/instance_details_nursesched-medium-hint03.html) | Hard | 14,062 | 34,248 | [整数下界 34](#1757-复核排班题的整数下界)，可行值 115 |
+| [nursesched-medium-hint03](https://miplib.zib.de/instance_details_nursesched-medium-hint03.html) | Hard | 14,062 | 34,248 | [基线下界 34](#1757-复核排班题的整数下界)，[加入割后下界 60](#1759-用稀疏证书复核整数界)，可行值 115 |
 
 **检查上界。** [SparsePoint](../../library/p7/SparsePoint.lean)用有理数检查整数性、变量界、每一行与目标值。排班题公开文件报告 115.0000000000012。演示保留原文件，按十进制就近取整生成独立的 `.candidate.sol`，再按原模型完整复验。取整本身不保证可行。
 
@@ -1298,4 +1298,67 @@ $$
 
 因为 $13200 × 33 = 435600 < 441784$，且目标系数和变量均为整数，罚分至少为 34。忽略两项负贡献会错误地把这份证书的下界抬高到 41。
 
-**读回执。** 预期实例 JSON 中 `scope=runtime_integer_bounds`、`lower=34`、`upper=115`。上下界差 81，不能据此宣布最优。检查器以精确有理数执行，仍信任 MPS 解释、加权累加和界计算。尚未在 Lean 内核中证明从文件到该界的完整对应。后续应检验更强的整数约束能否改善下界，并单独核验其有效性。
+**读回执。** 预期实例 JSON 中 `scope=runtime_integer_bounds`、`lower=34`、`upper=115`。上下界差 81，不能据此宣布最优。检查器以精确有理数执行，仍信任 MPS 解释、加权累加和界计算。尚未在 Lean 内核中证明从文件到该界的完整对应。[引入割后的实验](#1759-用稀疏证书复核整数界)另行记录。
+
+### 17.58 从原始字节证明最优性
+
+先按[清单 219](../legacy/README.md#219-稀疏证明登记)准备 Python 3.11 和 Lean 4.19。在干净副本的仓库根目录运行，每次换一个新目录。
+
+```bash
+python -B -m tests.p7.sparse_scale 5 --cycle --out .tools/cover5
+python -B -m orproof.mps_optimal .tools/cover5/model.mps --point 1 0 1 0 1 --value 3 --out .tools/cover5-proof
+cd formal
+lake env lean ../.tools/cover5-proof/Replay.lean
+cd ..
+```
+
+环上每条边至少有一个端点被选中。将五条约束相加，每个变量出现两次，所以必须至少选三个点。按列顺序给出的方案达到三点。将 `--point` 改为 `1 1 1 1 1`，同时把 `--value` 改为 5，使用另一个输出目录。这个方案可行，最优性证明不会通过。再加 `--bound 3` 可以只证明上下界。
+
+[小模型入口](../../orproof/mps_optimal.py)沿用有界纯整数 MPS 子集，最多 64 KiB、64 列和 64 条原始约束，支持最大化、最小化、等式和目标常数。小模型的 `endToEnd` 把原始字节、[可归约解码器](../../library/p7/RawMps.lean)、独立提取的类型化模型、语义对应、可行解和所有可行点上的界放在同一条定理里。界相等时再核验 `optimalFromBytes`。对任意新模型，自动证明可能无法完成。
+
+**信任范围。** 两条内核路径均以解压后的 ASCII 字节字面量为起点。独立复核应先比对输入文件与 `Replay.lean` 中的字节序列，再核对解码器版本、定理陈述与公理审计。文件读取、解压及宿主把文件写成字面量仍在内核之外。解码器定义本项目接受的 MPS 语义，不覆盖任意方言，也没有证明任意第三方读取器与它等价。
+
+### 17.59 用稀疏证书复核整数界
+
+[稀疏入口](../../orproof/sparse_bytes.py)使用最小化、有整数系数和显式有限变量界的纯整数 MPS。证书准备器读取空格分词的文本记录，支持带数值的 `LO`、`UP` 和 `FX`，候选使用整数 SOL。先试五点环，再运行更大的奇环。以下命令沿用上一节的五点环目录。
+
+```bash
+python -B -m orproof.sparse_bytes .tools/cover5/model.mps .tools/cover5/point.sol .tools/cover5/dual.json --out .tools/cover5-sparse
+python -B -m tests.p7.sparse_scale 97 --cycle --out .tools/cover97
+python -B -m orproof.sparse_bytes .tools/cover97/model.mps .tools/cover97/point.sol .tools/cover97/dual.json --out .tools/cover97-proof
+```
+
+[生成器](../../tests/p7/sparse_scale.py)去掉 `--cycle` 时生成对角约束，便于区分矩阵规模与耦合结构的影响。[稀疏定理](../../library/p7/SparseBytes.lean)按列整理非零项，等式拆成两个方向，每个变量保留上下界。权重为零的约束也必须检查。第零列固定为 1，承载常数。原模型每个可行点都满足派生割后，才能把割加入[加权消元与整数取整](../../library/p7/SparseDual.lean)。
+
+表 17-59-1. 在 `Replay.lean` 和 `lean.log` 中查看证据
+
+| 声明 | 内核检查的内容 |
+| --- | --- |
+| `lexEq`、`layoutEq`、`matrixEq`、`sourceEq` | 原字节、分词、列记录和声明的稀疏模型一致 |
+| `namesEq`、`rowEq` | 列序和加权前后的完整约束列表一致 |
+| `pointOK` | 候选满足原模型全部标准化约束 |
+| `cut0` 等、`justified` | 用原约束编号重建每条割的推导，验证全部派生行 |
+| `boundOK`、`sparseEnd` | 消元和下界成立，候选在原模型上的费用给出上界 |
+
+只在审计通过时报告 `kernel_bounds` 或 `kernel_optimal`。后者要求同一条定理的上下界相等。超时、资源不足和未完成的证明不能作为反例或通过记录。
+
+**排班题的规模检查。** 先按[基线实验](#1757-复核排班题的整数下界)生成整数候选。以下 Bash 命令复用下载缓存。
+
+```bash
+m=.tools/public-assignment/nursesched-medium-hint03.mps.gz
+x=.tools/nurse-bound/nursesched-medium-hint03.candidate.sol
+c=examples/p7/miplib/packing.json
+python -B -m orproof.sparse_bytes "$m" "$x" "$c" --plan
+python -B -m orproof.packing "$m" "$x" "$c" --save .tools/packing-replay.json
+```
+
+第一条命令只准备证书并统计规模，返回 `unverified_plan`。第二条由 [Lean 运行时](../../library/p7/SparsePoint.lean)在每组三条单位装箱约束中找出至少出现两次的列。将三条约束相加，这些列的和乘二最多为三，整数性使其和至多为一。程序从系数恢复这些列并检查乘子方向。完整排班题仍为 `original_model_kernel_proof=open`。
+
+[固定证书](../../examples/p7/miplib/packing.json)包含 1733 个原行乘子和 516 条割。按十亿倍放大，运行时重算得到 59212877164，故整数下界为 60。候选上界为 115。可选用安装了 SciPy 和 HiGHS 接口的 Python 环境重新提议证书，重放本身无需 SciPy。
+
+```bash
+python -B -m orproof.packing_proposal "$m" --out .tools/proposed.json
+python -B -m orproof.packing "$m" "$x" .tools/proposed.json
+```
+
+提议器只按列交集和系数筛选，限制每行尝试的组合数量。不同求解器版本可能给出不同乘子。JSON 包含解压后模型的 `model_sha256`、正整数 `scale`、按原行名给出的有符号整数 `weights` 和 `triangles`。每条割记录三条原行名和一个负乘子。可用 `--no-cuts` 只提议原行乘子。
