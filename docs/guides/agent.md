@@ -633,11 +633,11 @@ research --packet "$out/issued/C.json" --expect "$(research_id C)" --replay "$ou
 
 ### 17.28 同版证据汇总
 
-[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#136-m416-同答案错误推导与公开材料)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
+[汇总程序](../../checks/m416.py)冻结测试清单和源码内的预算参数。先用 `--plan` 查看摘要，再与[本版记录](../development-status.md#137-m416-公开候选解与开通费用)核对。环境不同需要独立登记新计划。每次使用空白输出路径。
 
 ```bash
 python -B -m checks.m416 --plan
-plan=639350f536a63734b120838d9f585cc4335f20e4256c1488b9590c7e6ef67504
+plan=3f3b0109e8cdbbee189037e6e85b17e28f8bcf521869d418fbea1797e7df6625
 audit=$(mktemp -d .tools/m416-XXXXXXXX)
 python -B -m checks.m416 --expect "$plan" --output "$audit/run"
 ```
@@ -1174,3 +1174,29 @@ python -B -m unittest tests.test_p7_public_materials tests.test_p7_universal_dom
 ```
 
 `matched` 核对压缩包摘要与文件数，`profiled` 核对模型摘要、名称、维数、变量类型和显式连续下界。未登记的六份模型单列。对照[读取器](../../benchmarks/miplib/sparse_rows.py)只在显式开启时接受连续列的单个 `LO`，保留原始十进制文本。摘要不符、缺失或结构检查失败时，保存全部八项状态并返回非零。数学翻译与独立认证均须另验。
+
+### 17.54 逐行核对公开候选与开通费用
+
+先按第 17.53 节准备原始模型。在 Bash 中用以下命令取得 MIPLIB 公开候选。不要将候选解发给自主研究组。按[候选测试](../../tests/test_p7_point_replay.py)固定两个压缩包的摘要，按[提示重建测试](../../tests/test_p7_point_proposal.py)核对新生成的解。
+
+```bash
+export ORPROOF_LLM4MIP_POINTS="$ORPROOF_LLM4MIP"
+root=https://miplib.zib.de/downloads/solutions
+for item in dfn-bwin-DBE/3 neos-2629914-sudost/2
+do
+  name=${item%/*}
+  curl --fail --location --max-filesize 2000000 --output "$ORPROOF_LLM4MIP_POINTS/$name.sol.gz" "$root/$item/$name.sol.gz" || exit 1
+done
+python -B -m unittest -v tests.test_p7_point_replay tests.test_p7_point_proposal
+```
+
+[Lean 程序](../../library/p7/SparsePoint.lean)直接读取解压后的空格分隔 MPS 和 SOL。只支持单目标、单 RHS 和单个边界组，约束类型为 `E`、`L`、`G`。默认下界为 0，整数列必须显式给出上界。未列出的解坐标为 0。按十进制精确解析数值，拒绝重复项、未知坐标、越界、非整数、违反约束及错误目标。遇到其他格式不得自行删除记录。
+
+```bash
+lean --run library/p7/SparsePoint.lean model.mps point.sol
+lean --run library/p7/SparsePoint.lean model.mps candidate.sol opening 100 815840
+src=examples/p7/construction
+python -B -m orproof evaluate --program "$src/SupportRun.orp" --data "$src/opening.json"
+```
+
+第二条命令只用于二元开通变量承担全部费用的模型，要求缩放后费用均为非负整数。先核对 `objective`、`scale`、`threshold` 和 `deficit` 与[对照输入](../../examples/p7/construction/opening.json)一致，再读[条件下界](../language/algorithms.md#624-开通数量与费用下界)。`point_checked` 只表示该求值器接受了候选。行比较与逻辑谓词的等价已证明，整份 MPS 解码、聚合量与通用定理的绑定仍待证明。
