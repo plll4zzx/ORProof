@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#224-分块证明索引长度) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#225-流式解析与分块核验) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -925,6 +925,19 @@ python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.t
 
 ```bash
 export ORPROOF_BASELINE=3939d263af5fb6ea1b9a39a9b321d7843e394535ca499fb102bd45ad7cef4299
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
+python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
+python -B -m unittest -v tests.test_p7_sparse_packed tests.test_p7_sparse_bytes
+python -B -m unittest -v tests.test_p7_mps_optimal tests.test_p7_packing tests.test_p7_branch_bytes tests.test_p7_branch_search
+```
+
+## 225. 流式解析与分块核验
+
+[前版清单](../../tests/p7/p7-stream-scan.lock.json)保留清单 224，摘要为 `3939d263af5fb6ea1b9a39a9b321d7843e394535ca499fb102bd45ad7cef4299`。[差异表](../../tests/p7/engineering.json)的 `stream-scan` 更新联合入口和归档表。受保护文件共 1215 项。[流式重放](../guides/agent.md#1765-核对流式解析)新增按片段证明解析状态转移的模式，默认运行时路径改用二进制分块读取。沿用原始字节解码的定义和完整行对应条件。核对[本轮记录](../development-status.md#151-m417-流式解析与分块核验)时使用以下命令。
+
+```bash
+export ORPROOF_BASELINE=6d27f92e988032c17616d5d1afa6f1eea290367d8df8b9520ce8076544a5f7ca
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_sparse_frame
 python -B -m unittest -v tests.test_p7_sparse_stages tests.test_p7_blocks
