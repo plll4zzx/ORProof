@@ -1865,7 +1865,7 @@ pin=$(python -B -c 'import json,sys;print(json.load(open(sys.argv[1]))["request"
 python -B -m tests.p7.machine_trial "$d/first" "$d/cold" --replay "$pin"
 ```
 
-**分组与修订。** [分发程序](../../tests/p7/machine_study.py)先固定接口、工具版本、初始输入、种子及预算，再核验每题的完整参考和初始失败。相同的输入只核验一次并冷重放，不为种子重复计数。[选择题校准样例](../implementation-plan.md#1163-怎样判断系统自动识别了该证明什么)仅限开发，所有分组使用其他输入。旧版 `public-machine-study-v1` 留作诊断，禁止分发。第二版保留作历史对照，当前使用[第三版](#17615-复核控制流与换列实验)的独立清单。组织者须在核对清单后分发。
+**分组与修订。** [分发程序](../../tests/p7/machine_study.py)先固定接口、工具版本、初始输入、种子及预算，再核验每题的完整参考和初始失败。相同的输入只核验一次并冷重放，不为种子重复计数。[选择题校准样例](../implementation-plan.md#1163-怎样判断系统自动识别了该证明什么)仅限开发，所有分组使用其他输入。旧版 `public-machine-study-v1` 留作诊断，禁止分发。第二、三版保留作历史对照，当前使用[第四版](#17616-核对不可行点与分组成绩)的独立清单。组织者须在核对清单后分发。
 
 ```bash
 python -B -m tests.p7.machine_study prepare .tools/public-study
@@ -1890,7 +1890,7 @@ python -B -m tests.p7.machine_study submit "$packet" "$history" "$out" --expect 
 
 参与者不得访问组织者目录、其他组材料、旧回执或参考源码。使用新的隔离环境，并由外部运行方记录 Agent 版本、输入、时长、令牌、内存、线程、调用及所有提交。分发脚本只能检查包、程序限制、提交次数和本地核验耗时。它不能强制隔离对话，不能证明外部预算一致，也不能证明提交前未删除失败轮次。结构摘要抹去局部变量名和数值，只供初筛，研究结论还须核对真实轨迹和移除结构改动后的结果。
 
-**归档复核。** 生成和提交须使用同一份干净源码、工程基线和工具链。第三版在 `12c6d13` 生成和复查。第二版在 `dee4026` 生成，在 `8acb534` 使用[复查工具](../../tests/p7/machine_review.py)。组织者在复查版本中运行以下命令。令 `study` 指向前一命令生成的目录，`plan_pin` 取自另行保管的 `plan.json` 摘要。运行耗时参与组内预算分配，重新生成会得到新摘要。
+**归档复核。** 生成和提交须使用同一份干净源码、工程基线和工具链。第四版在 `05f6eee` 生成和复查。第三版在 `12c6d13` 生成和复查。第二版在 `dee4026` 生成，在 `8acb534` 使用[复查工具](../../tests/p7/machine_review.py)。组织者在复查版本中运行以下命令。令 `study` 指向前一命令生成的目录，`plan_pin` 取自另行保管的 `plan.json` 摘要。运行耗时参与组内预算分配，重新生成会得到新摘要。
 
 ```bash
 python -B -m tests.p7.machine_review review "$study" --expect "$plan_pin" > review.json
@@ -2018,3 +2018,39 @@ python -B -m unittest -v tests.test_p7_machine_transfer tests.test_p7_machine_re
 ```
 
 [迁移复查](../../tests/p7/machine_transfer_review.py)重建请求和预期证明源码，第三步自身不运行 Lean。若要重验证书，按[冷重放命令](#17612-从执行轨迹重放小型-mps-的最优性)对指定题目的 `initial` 使用对应的原始版本和外部固定的请求摘要。冲突样例只在执行阶段被拒绝，查看 `rows/collision/initial/execution.json` 中的 `exit`。结果与范围见[开发状态](../development-status.md#168-控制流证明与换列实验)。
+
+### 17.6.16 核对不可行点与分组成绩
+
+**版本和输入。** 在 `05f6eee` 的干净副本中，按[分组与修订](#17612-从执行轨迹重放小型-mps-的最优性)重新生成第四版，保管清单和每个包的独立摘要。用该版本接收本次提交。按[逐轮记账](#17614-记录逐轮提交和资源消耗)保存会话，不能把其他版本的回执并入本轮。第三版仍用 `12c6d13` 重放。以下命令假定 Bash 和[清单 232 的工具环境](../legacy/README.md#232-互补分支决策重放)，各个路径在源码副本外，输出目录须为新路径。
+
+**定位不可行点。** [核验入口](../../tests/p7/machine_trial.py)遇到不可行返回点时，重新从 MPS 字节展开行，连接类型化执行与输出，交由[违反约束的引理](../../library/p7/SparseViolation.lean)核对正残差。读 `initial/violation/Generated.lean`、`audit.log` 和 `witness.json`。行号从零开始。`E+` 是等式左端过大，`E-` 是等式左端过小。`G` 和 `L` 分别是下限和上限行，`lo`、`hi` 是变量界。正残差给出违反量。证明只排除提交程序返回的点，不能据此排除整个模型的可行解。
+
+若执行没有返回点或 Lean 证明未通过，不能使用日志里的候选行。仅在核验通过后，详细组会收到行号、原名、方向和违反量。固定组和简略组不接收行细节。即使反例证明通过，原最优性请求仍为 `execution_open`，上界与下界均为空。
+
+**开发者对照。** 令 `out` 为外部证据根目录。在 `11cbfa4` 运行容量实验。在 `0122c88` 复查并运行测试。最后在 `2c9e5ee` 用同样的两道费用变体测试第三种处理顺序。两种费用的首轮和修订结果都保留。最后一步比较同一输入、同一证书和不同程序的实际轨迹与返回向量。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m tests.p7.machine_capacity "$out/capacity"
+python -B -m tests.p7.machine_capacity_review "$out/capacity" > "$out/capacity-review.json"
+python -B -m unittest -v tests.test_p7_machine_violation
+python -B -m tests.p7.machine_regret "$out/regret"
+python -B -m tests.p7.machine_regret "$out/regret" --compare "$out/capacity" > "$out/regret-review.json"
+```
+
+**检验共享费用。** 在 `379dcef` 中运行[跨题族对照](../../tests/p7/machine_overlap.py)。核对 `summary.json`、各次 `program.orp` 与请求摘要。三个执行记录和两个处理顺序变体使用相同的程序源码。目录 `shared` 和 `reference` 使用同一输入，前者取程序实际输出，后者单独传入开发者给出的点。两者结论不能互相替代。
+
+```bash
+python -B -m tests.p7.machine_overlap "$out/overlap"
+```
+
+**汇总已提交会话。** 在 `85597a2` 的独立复查副本运行[汇总程序](../../tests/p7/machine_outcomes.py)。`study` 是第四版完整组织者目录。`sessions` 是会话根目录，子目录按 `plan.json` 中的实验包键排列。每个键对应一份完整的逐轮目录。`registry` 指向由组织者保管的 JSON 文件，字段 `plan` 是清单摘要，`heads` 将已提交实验包键映射到各会话的末轮回执摘要。清单和登记表的摘要均从独立记录取得。没有提交时使用空目录与空映射。
+
+```bash
+python -B -m tests.p7.machine_outcomes "$study" "$registry" "$sessions" "$out/review" \
+  --plan "$plan_pin" --expect "$registry_pin"
+python -B -m unittest -v tests.test_p7_machine_outcomes
+```
+
+读 `outcomes.json`。程序保留各轮请求和原始资源账，另做冷重放，复查耗时单独计算。逐题、逐种子分别比较是否闭合最优性和最终上界。上界较低者胜。无有效上界时不比较费用。未提交、未结束、执行失败或超限的条件不能凑成平局。程序与轨迹都不变且闭合原费用时，才将该次变化记为补证。同题中程序和轨迹发生变化且上界严格下降时，才记录决策改进。开发者对照、模拟用量和未获外部见证的会话都不足以证明 Agent 自主性、隔离或详细反馈的稳定增益。
