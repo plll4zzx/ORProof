@@ -127,6 +127,42 @@ class SpanPrefix(TestCase):
         self.assertEqual(len(errors),4,log[-1000:])
         self.assertTrue(all("type mismatch" in message for _,message in errors))
 
+    def test_split_only_at_original_lf(self):
+        for data in (b"a"*2048, b"a"*3455, b"a"*2049+b"\n"+b"b"*10):
+            self.assertIsNone(span_prefix.char_pair(data))
+        for raw in (b"\n".join([b"  "+b"b"*105]*32), b"a"*2048+b"\n"+b"b"*2048,
+                    b" "*2048+b"\n\n"):
+            a,b = span_prefix.char_pair(raw)
+            self.assertLessEqual(max(len(a),len(b)),2048)
+            self.assertEqual(a+b"\n"+b,raw)
+
+    def test_kernel_checks_both_fragments_lf_and_shared_columns(self):
+        kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT,"build","ORProof.Mps").returncode,0)
+        prefix,_,obs = span_prefix.prepare(MODEL,None,2)
+        waves,_ = span_prefix.plan(prefix,obs,9,1,fuse=True,chars=True)
+        self.assertIn("expectedColumns1",waves[-1][0][2])
+        self.assertNotIn('("BC",(1))',waves[-1][0][2])
+        src = "\n".join(t for wave in waves for _,_,t,_ in wave)
+        block = b"\n".join([b"  column     row 1".ljust(107)]*32)
+        code = span_prefix.piece(88,block,0,len(block),chars=True)
+        self.assertIn("bindPair",code)
+        src += "\n"+code+"\nrun_cmd ORProof.audit `span88\nrun_cmd ORProof.audit `columnsFromBytes\n"
+        left,right = (json.dumps(b.decode()) for b in span_prefix.char_pair(block))
+        bad = [
+            f'example : {left.replace("row 1","row 2",1)}.toList = ORProof.SparseRecords.characters leftRows88 := by spanRefl',
+            f'example : {right.replace("row 1","row 2",1)}.toList = ORProof.SparseRecords.characters rightRows88 := by spanRefl',
+            f'example : input88[{len(json.loads(left))}]? = some 32 := by spanRefl',
+            'example : columnBatch (stateAt states 1) 1 "c" [("b",[("cost",(-1)),("BC",(2)),("AB",(1))])] = true := by spanRefl']
+        first = src.count("\n")+1
+        status,_,log = kernel.audited_module(kernel.ROOT,src+"\n".join(bad)+"\n",["span88","columnsFromBytes"])
+        self.assertNotEqual(status,"accepted")
+        for name in ("span88","columnsFromBytes"):
+            self.assertIn("ORPROOF_AXIOMS "+name,log)
+        errors = re.findall(r"Replay\.lean:(\d+):\d+: error: ([^\n]*)",log)
+        self.assertEqual([int(n) for n,_ in errors],list(range(first,first+len(bad))),log[-1100:])
+        self.assertTrue(all("type mismatch" in msg for _,msg in errors),errors)
+
     def test_kernel_rejects_bad_joins(self):
         kernel.build(kernel.ROOT)
         built = kernel.lake(kernel.ROOT,"build","ORProof.Mps")

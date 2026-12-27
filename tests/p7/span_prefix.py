@@ -11,6 +11,7 @@ OPTIONS = blocks.OPTIONS + "open ORProof.SparseSpan ORProof.SparseStream\n"
 # Long character-list comparisons can exhaust Lean's expression-equality stack.
 # Select the encoding before compilation. Both paths prove the same byte equality.
 CHAR_LIMIT = 2048
+OBSERVATIONS_PER_MODULE = 4
 
 
 def ranges(prefix, split):
@@ -43,8 +44,20 @@ def library(*, chars=False):
              "ORProof.SparseSpan.merge","ORProof.SparseSpan.fromStart"]
     if chars:
         body += (packed.LIB/"SparseChars.lean").read_text(encoding="utf8")
-        names = ["ORProof.SparseRecords.bindChars","ORProof.SparseRecords.byteSize"]+names
+        names = ["ORProof.SparseRecords.bindChars","ORProof.SparseRecords.bindPair",
+                 "ORProof.SparseRecords.byteSize"]+names
     return "library",names,body+stream_prefix.PROPOSE+stream_prefix.OBSERVE_BATCH,[]
+
+
+def char_pair(chunk):
+    """Use one original LF near the midpoint, or retain the byte fallback."""
+    if not CHAR_LIMIT<len(chunk)<=2*CHAR_LIMIT+1:
+        return None
+    cuts = [i for i in range(len(chunk)-CHAR_LIMIT-1,CHAR_LIMIT+1) if chunk[i]==10]
+    if not cuts:
+        return None
+    cut = min(cuts,key=lambda i:abs(2*i+1-len(chunk)))
+    return chunk[:cut],chunk[cut+1:]
 
 
 def piece(j, chunk, lo, hi, *, chars=False):
@@ -52,12 +65,22 @@ def piece(j, chunk, lo, hi, *, chars=False):
     if record_bytes.eligible(chunk):
         literal = json.dumps(chunk.decode("ascii"))
         binding = "by spanRefl"
+        rows = f"def rowData{j} : List ORProof.SparseRecords.Record := recordTerms {literal}"
+        raw = f"({literal} : String).toList.map Char.toNat"
         if chars and len(chunk)<=CHAR_LIMIT:
             binding = f"ORProof.SparseRecords.bindChars {literal} rowData{j} (by spanRefl)"
+        elif chars and (pair:=char_pair(chunk)):
+            a,b = (json.dumps(p.decode("ascii")) for p in pair)
+            rows = f"""def leftRows{j} : List ORProof.SparseRecords.Record := recordTerms {a}
+def rightRows{j} : List ORProof.SparseRecords.Record := recordTerms {b}
+def rowData{j} := leftRows{j} ++ rightRows{j}"""
+            raw = f"link (({a} : String).toList.map Char.toNat) (({b} : String).toList.map Char.toNat)"
+            binding = (f"ORProof.SparseRecords.bindPair {a} {b} leftRows{j} rightRows{j} "
+                       "(by decide +kernel) (by decide +kernel) (by spanRefl) (by spanRefl)")
         if chars:
             size = f"(ORProof.SparseRecords.byteSize {lo} {hi} boundBytes{j} (by spanRefl))"
-        code = f"""def rowData{j} : List ORProof.SparseRecords.Record := recordTerms {literal}
-def input{j} : List Nat := ({literal} : String).toList.map Char.toNat
+        code = f"""{rows}
+def input{j} : List Nat := {raw}
 def chunk{j} := ORProof.SparseRecords.bytes rowData{j}
 def token{j} := rowData{j}.map ORProof.SparseRecords.words
 theorem boundBytes{j} : input{j} = chunk{j} := {binding}
@@ -159,9 +182,15 @@ theorem prefixFromBytes : lex rawInput = .ok recordsIn ∧ Prefix recordsIn {las
   ⟨(fromStart covered).2.1,(fromStart covered).2.2,openEnd⟩"""
     names = ["covered","exactSize","prefixFromBytes"]
     if observation is not None:
-        helpers,proof = stream_prefix.batch_claims(observation,last,width)
-        for stage,ns,code,_ in helpers:
-            edges.append((stage,ns,code,["openEnd"]))
+        helpers,proof = stream_prefix.batch_claims(observation,last,width,shared=True)
+        # Share imports only. Each batch has its own goal and axiom audit,
+        # and the root still requires every batch in order.
+        group = OBSERVATIONS_PER_MODULE if fuse else 1
+        for i in range(0,len(helpers),group):
+            items = helpers[i:i+group]
+            ns = [name for _,names_,_,_ in items for name in names_]
+            code = "\n".join(t for _,_,t,_ in items)
+            edges.append(("columns",ns,code,["openEnd"]))
             deps.append(ns[-1])
         body += proof
         names.append("columnsFromBytes")
@@ -210,6 +239,7 @@ def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=Fal
         doc["record_extent"] = "bound_field_widths"
     if obs:
         doc.update(columns=columns,observation=obs,width=width)
+        doc["observations_per_module"] = OBSERVATIONS_PER_MODULE if fuse else 1
     if split is not None:
         doc["split_after_line"] = split
     (out/"report.json").write_bytes((json.dumps(doc,indent=2)+"\n").encode())

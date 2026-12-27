@@ -79,22 +79,33 @@ def first_column(raw):
     return dict(**result, first=first, entries=entries)
 
 
-def batch_claims(observation, previous, width):
+def batch_claims(observation, previous, width, *, shared=False):
     columns = observation["columns"]
     obj = json.dumps(observation["objective"])
     following = json.dumps(observation["next"])
     claims = [f"columnBoundary q {obj} {following} {len(columns)} = true"]
+    definitions = [""]
     for start in range(0, len(columns), width):
         values = []
         for name, entries in columns[start:start+width]:
             terms = ",".join(f"({json.dumps(r)},({v}))" for r,v in entries)
             values.append(f"({json.dumps(name)},[{terms}])")
-        claims.append(f"columnBatch q {start} {following} [{','.join(values)}] = true")
+        literal = "["+",".join(values)+"]"
+        if shared:
+            # Keep exact data in the audited batch module. The root imports
+            # that module and uses the very same transparent constant.
+            name = f"expectedColumns{start}"
+            definitions.append(f"def {name} : List (String × List (String × Int)) := {literal}\n")
+            literal = name
+        else:
+            definitions.append("")
+        claims.append(f"columnBatch q {start} {following} {literal} = true")
     helpers = []
     for i, claim in enumerate(claims):
         name = f"observed{i}"
         body = blocks.OPTIONS+"open ORProof.SparseStream\n"
-        body += f"theorem {name} : {claim.replace(' q ', ' '+previous+' ')} := by decide +kernel"
+        body += definitions[i]
+        body += f"theorem {name} : {claim.replace(' q ', ' '+previous+' ',1)} := by decide +kernel"
         helpers.append(("columns",[name],body,["scan"]))
     result = " ∧\n    ".join(claims)
     names = [item[1][0] for item in helpers]
