@@ -1911,3 +1911,60 @@ do
   python -B -m tests.p7.machine_review repair "$task" ablation ".tools/loop-$task"
 done
 ```
+
+### 17.6.13 重放多层下界和局部分离实验
+
+**多层依赖。** [小模型入口](#17612-从执行轨迹重放小型-mps-的最优性)的 `parts` 可以通过 `uses` 列出较早线性式的索引，从 0 开始。每个索引只能列一次。权重按列出的顺序排列且必须为正。带 `split` 的线性式把同一份依赖交给两个分支，必须先证明覆盖才能供后续引用。未被其他项引用的线性式按原顺序传给 `globalBound`。不写 `uses` 时，全部线性式直接供最终界使用。旧实验仍在原冻结版本重放。
+
+[覆盖对照](../../tests/test_p7_bound_dependencies.py)先证明 $x+y\ge 1$。若 $z\ge 1$，则三项之和至少为 2。若 $z\le 0$，将第一条界与另外两条覆盖约束的两倍相加，得到 $3(x+y+z)\ge 5$，再用整数性得到相同结论。覆盖两支后，用 $y\ge 0$ 推出目标 $x+2y+z\ge 2$。程序的返回点与这个界在同一个原文模型上核验。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m unittest -v tests.test_p7_bound_dependencies
+python -B - <<'PY'
+from pathlib import Path
+from tests.test_p7_bound_dependencies import run_chain
+for r in run_chain(Path(".tools/chain")):
+    print(r["request"], r.get("first_failure"), r["lower"], r["upper"])
+PY
+```
+
+**局部割和价格对照。** 从[大模型输入](#17611-核对分组定价分支与界传递)取得 `m`、`x`、`c`。前两项为同一排班实例的 MPS 和费用 115 的可行解，`c` 是 [原有割与乘子](../../examples/p7/miplib/rounding.json)。以下搜索另需 HiGHS。组织者为每次运行指定新目录。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m unittest -v tests.test_p7_local_pricing
+python -B -m tests.p7.pricing_search "$m" "$c" .tools/local-fixed --passes 3 --seed 17 --local-rounds 12 --refinements 3 --hold-prices
+python -B -m tests.p7.pricing_search "$m" "$c" .tools/local-walk --passes 3 --seed 17 --local-rounds 12 --refinements 3
+python -B -m tests.p7.pricing_replay "$m" "$x" .tools/local-walk/proposal.json .tools/local-proof --jobs 2
+```
+
+[提议程序](../../tests/p7/pricing_search.py)按连接等式分组，初次定价后在各块的紧约束上尝试半整数割。每个分量每轮最多追加 16 条。局部行和变量索引必须转回全局编号，保留所有被引用的上游割。价格探索组在两次分离间尝试邻近价格，逐轮拆分相同初始乘子的行组。固定组在相同的位置重复求解当前价格。两个选项都不改变证明规则。
+
+查阅 `settings.json` 和 `history.jsonl`。比较 `separation_input` 中的局部解和价格，`separation` 中新增的割，`epoch` 中的取整前后数值。两组价格评估次数相同，实际分离次数及耗时须单列。求解器输出只能提出候选。最终以[冷重放](../../tests/p7/pricing_replay.py)的 `report.json` 为准，核对原始输入、点、证书和运行时对应检查。
+
+**重放已经提交的候选。** 若不做价格搜索，可以直接使用第 1.67 节的[固定证书](../../examples/p7/miplib/pricing-refined.json)。下列命令也用于复核同一输入的字节前缀。价格证明与原文前缀的目标不同。全文件 SHA-256 为 `a04867f5d1cb274d811990761c6e74986beaa58c157e32657d80660a831d3a3d`，费用 115 的点为 `dbdd9bc18870a0c8e837d1e16878ac5243c4a5a70e7aab690edb7d5fc0d408a2`。压缩输入以解压后的内容为准。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m tests.p7.pricing_replay "$m" "$x" examples/p7/miplib/pricing-refined.json .tools/price-66 --jobs 2
+python -B -m tests.p7.span_prefix "$m" --columns 512 --width 16 --jobs 2 --fuse --chars --bundle 4 --out .tools/columns-512
+```
+
+**单独计时。** 关闭由组织者启动的其他核验任务后分别运行两个版本。单窗口版本去掉 `--bundle 4`，另选输出目录。合并版将四个连续窗口的原证明放入同一个模块。检查两个报告中相同的输入摘要、前缀区间、系数观察、逐条声明顺序和公理。不要直接比较整个模块的摘要，导入关系变化会改变摘要。
+
+### 17.6.14 记录逐轮提交和资源消耗
+
+[组织者入口](../../tests/p7/machine_session.py)为每个实验包保留一份独立目录。每次只接收本轮的 `submission` 和 `usage`。前者含 `candidate`、`rationale`，后者由外部运行方记录。提供本轮 Agent 用时 `seconds`、增量令牌 `tokens`、外部调用次数 `tool_calls`、峰值线程数 `threads` 和峰值字节数 `peak_bytes`。Agent 用时应排除由入口另计的本地核验时间。总量包括首轮注入失败消耗、每次代理用时及各轮重新核验完整历史和冷重放的实际用时。
+
+整组实验须使用同一份代码。新实验先用包含入口的版本冻结。若复核旧包，保留原分发源码并从外部载入已固定的组织者脚本，单独登记组织者版本和干预。旧包演示只记开发对照。
+
+首轮令 `head` 等于包摘要。以后使用组织者另行保存的上一轮回执摘要。不得把会话目录或回执交给参与者。参与者只接收返回值中的 `feedback`。超出预算时不提供反馈，也不采纳超时后得到的结论。运行失败和超限会保留记录。脚本核对的是已提交的资源数据与回执链，不负责外部进程隔离、计量或运行方身份认证。
+
+```bash
+python -B -m tests.p7.machine_session "$packet" "$entry" "$session" --expect "$packet_pin" --head "$head"
+python -B -m unittest -v tests.test_p7_machine_session
+```
