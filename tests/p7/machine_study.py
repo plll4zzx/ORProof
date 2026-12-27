@@ -27,18 +27,23 @@ Use 2-space indentation, program v1, algorithm Name() implements host,
 state name = expr, let, if/else, while ... invariant ... decreases ...,
 update name[index] = expr, update name = expr, return x = expr,
 fill(n, integer), zero-based indexing, + - * min max, == <= < and or.
+The while guard, invariant and rank are checked on entry and on every revisit
+including exit. The rank must be nonnegative and strictly decrease on revisits.
 parts is a list of {form:[[index,integer],...],bound:integer} for linear lower
 bounds. Index 0 is the constant, columns start at 1. Optional split is a form g:
 supply both branches g<=0 and 1-g<=0. witnesses maps part0, part1, ... (or
 part0Left and part0Right etc.) and globalBound to
 {rows:[[rowIndex,nonnegativeWeight],...],scale:positiveInteger,numerator:integer,
-weights:[positiveWeightForEachPart]}. Local weights is []. For a split add
+weights:[positiveWeightForEachDependency]}. A part can optionally list uses,
+distinct earlier part indices starting at zero. Both branches use these
+dependencies in order. Without uses the local weights are []. globalBound
+uses all parts not consumed by any other part in declaration order. For a split add
 multiplier:nonnegativeInteger on its branch. Check exact cancellation of
 scale*form - numerator + weighted row residuals + weighted (bound - part form)
 and round numerator/scale up. globalBound uses the original objective including
 bias and must reach the executed cost. Return a brief design rationale naming
 your decision rule and its origin. Use only these materials and no tools."""
-SCHEMA = "public-machine-study-v2"
+SCHEMA = "public-machine-study-v3"
 
 
 def check_model(raw):
@@ -70,6 +75,10 @@ def project(report,condition):
         info = report.get("optimal",{})
         public.update(location=report.get("first_failure","unknown"),
                       missing=info.get("missing",[]),status=report["status"])
+        if "control_failure" in report:
+            info = report["control_failure"]
+            public["condition"] = {k:info[k] for k in ("code","index","required","actual","previous")
+                                   if k in info}
     return public
 
 

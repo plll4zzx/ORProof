@@ -19,6 +19,7 @@ from orproof import packing, packing_proposal
 from orproof.language import Profile
 from orproof.packing_search import encoded, write
 from tests.p7 import price_obligations as po
+from tests.p7 import trace_goals
 
 ROOT = Path(__file__).resolve().parents[2]
 FUEL = 20000
@@ -98,6 +99,11 @@ def linked_module(raw,goal,proposal,execution):
     delta = pre.count("\n")-1
     code = pre+proof.split("\n",1)[1]
     code += (ROOT/"library/p7/SparseMachine.lean").read_text(encoding="utf8")
+    code += trace_goals.LIB.read_text(encoding="utf8")
+    controls = trace_goals.declarations(trace_goals.outline(program,record))
+    control_start = code.count("\n")+1
+    code += controls
+    names += ["ORProof.SparseControl.bind","controlCatalog","checkedVisits","controlCovered"]
     claim = goals[-1]["claim"].removeprefix("∃ original, ")
     position = code.count("\n")+1
     code += f"""theorem inputLink : sourceMachine.inputs = ORProof.SparseMachine.inputs inputModel := by
@@ -105,6 +111,7 @@ def linked_module(raw,goal,proposal,execution):
   decide +kernel
 theorem certifiedResult : ∃ original,
     ORProof.SparseMachine.Linked original sourceMachine observed {xs} ∧
+    ORProof.SparseControl.Covered sourceMachine controlSites controlVisits ∧
     ({claim}) := by
   obtain ⟨original,h⟩ := resultFromBytes
   have eq : original = inputModel := by
@@ -112,12 +119,13 @@ theorem certifiedResult : ∃ original,
     rw [mapping] at d
     exact (Except.ok.inj d).symm
   subst original
-  exact ⟨inputModel, ORProof.SparseMachine.connect inputLink completeRun answerBound,h⟩
+  exact ⟨inputModel, ORProof.SparseMachine.connect inputLink completeRun answerBound,controlCovered,h⟩
 run_cmd ORProof.audit `ORProof.SparseMachine.connect
 run_cmd ORProof.audit `inputLink
 run_cmd ORProof.audit `certifiedResult
 """
     mapping = {i+delta:name for i,name in lines.items()}
+    mapping.update({i:"controlCovered" for i in range(control_start,position)})
     mapping.update({i:"inputLink" for i in range(position,position+3)})
     names += [g["name"] for g in goals]+["ORProof.SparseMachine.connect","inputLink","certifiedResult"]
     return goals,[],code,names,mapping
@@ -125,6 +133,7 @@ run_cmd ORProof.audit `certifiedResult
 
 def protocol():
     sources = [Path(__file__), ROOT/"library/p7/SparseMachine.lean",Path(stack_machine.__file__),
+               Path(trace_goals.__file__),trace_goals.LIB,
                ROOT/"examples/contracts/family_feasible.json", ROOT/"examples/analysis/offline.json"]
     return dict(sparse=po.protocol(),files={f.name:packing.digest(f.read_bytes().replace(b"\r\n",b"\n"))
                                            for f in sources},fuel=FUEL)
@@ -200,8 +209,14 @@ def audit(raw,submission,out,*,parent=None):
         write(out/"data.json",encoded(data))
         enc = stack_machine.Encode.from_program(program,instance)
         report.update(program=program.id,trace=digest(record),runtime=record["status"])
+        index = trace_goals.outline(program,record)
+        write(out/"controls.json",encoded(dict(index,model=request["model"],revision=report["request"],
+                                               program=program.id,trace=report["trace"])))
         if record["status"]!="execution_checked":
             report.update(status="execution_open",first_failure=step)
+            failed = trace_goals.failed(record)
+            if failed:
+                report.update(first_failure=failed["path"],control_failure=failed)
         else:
             # Screening only. This does not classify algorithm originality.
             structure = [re.sub(r"\.num \(-?\d+\)",".num _",enc.proc(p)) for p in program.procedures]

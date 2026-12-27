@@ -90,7 +90,12 @@ def control(folder, row, raw, ref):
             kernel.valid_audit(names,audit),"incomplete audit record")
     execution = read(path/"execution.json",a["trace"])
     require(execution==run[-1],"unexpected execution")
+    control_index = read(path/"controls.json")
+    require(control_index==dict(trial.trace_goals.outline(run[2],execution),model=a["model"],
+                                revision=a["request"],program=run[2].id,trace=a["trace"]),
+            "control index disagrees with the program or execution")
     a["evidence"] = evidence(checked,execution,src)
+    a["evidence"]["controls"] = control_index
     return a
 
 
@@ -106,9 +111,12 @@ def evidence(checked, execution, source):
         "answerBound": [],
         "completeRun": ["translation"],
         "onlyRun": ["completeRun"],
+        "controlCatalog": ["translation"],
+        "checkedVisits": ["translation","completeRun"],
+        "controlCovered": ["completeRun","controlCatalog","checkedVisits","ORProof.SparseControl.bind"],
         "inputLink": ["translation","mapping"],
         "certifiedResult": ["resultFromBytes","inputLink","completeRun","answerBound",
-                            "ORProof.SparseMachine.connect"],
+                            "ORProof.SparseMachine.connect","controlCovered"],
     }
     for name,deps in dependencies.items():
         head = "theorem "+name+" : "
@@ -116,13 +124,13 @@ def evidence(checked, execution, source):
         claim,sep,_ = source.split(head,1)[1].partition(" :=")
         require(bool(sep),"missing statement")
         nodes.append(dict(name=name,depends=deps,claim=claim))
-    seen = {"ORProof.SparseMachine.connect"}
+    seen = {"ORProof.SparseMachine.connect","ORProof.SparseControl.bind"}
     for node in nodes:
         require(node["name"] not in seen and set(node["depends"])<=seen,"invalid dependency")
         seen.add(node["name"])
     require(seen<=set(checked["axioms"]),"unaudited declaration")
     events = [dict(index=i,site=e["block"],procedure=e["procedure"],op=e["op"],
-                   taken=e["taken"],rank=e.get("rank"),covered_by="completeRun")
+                   taken=e["taken"],rank=e.get("rank"),covered_by="controlCovered")
               for i,e in enumerate(execution["trace"]) if e["op"] in ("if","while")]
     return dict(goal=checked["goal"],source=checked["source"],nodes=nodes,events=events,
                 scope="one_checked_execution",family="open")
