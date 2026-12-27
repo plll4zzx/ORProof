@@ -84,3 +84,11 @@ def public_cases():
         ids = [[3+2*j,c-base] for j,c in enumerate(fees) if c>base]
         yield "cover"+str(i),reprice(raw,fees),dict(source=OMIT,parts=p["parts"],
             witnesses=dict(part0=w["part0"],globalBound=witness(ids,2*base,[base])))
+
+
+def study_cases():
+    """The worked two-variable example in §1.16.3 is for calibration only."""
+    for label,raw,ref in public_cases():
+        if label!="choose1":
+            yield label,raw,ref
+    yield "choose4",*selection([6,5,7,3,8])

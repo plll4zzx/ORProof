@@ -7,7 +7,8 @@ from unittest import TestCase
 from formal import kernel
 from orproof import packing
 from tests.p7 import machine_trial as trial
-from tests.p7.machine_controls import public_cases
+from tests.p7.machine_controls import public_cases, study_cases
+from tests.p7 import machine_study as study
 
 
 class MachineTrial(TestCase):
@@ -27,6 +28,41 @@ class MachineTrial(TestCase):
             self.assertEqual(record["status"],"execution_checked")
             self.assertEqual(record["exit"]["checked_points"],0)
         self.assertEqual(len(seen),3)
+
+    def test_study_excludes_worked_example_and_withholds_answers(self):
+        cases = list(study_cases())
+        self.assertEqual(len({raw for _,raw,_ in cases}),9)
+        self.assertEqual(sorted(k[:-1] for k,_,_ in cases),
+                         ["assignment"]*3+["choose"]*3+["cover"]*3)
+        for raw in (self.raw,self.raw.replace(b"NAME choose",b"NAME other")):
+            with self.assertRaisesRegex(ValueError,"outside study"):
+                study.packet({},raw,17,"C",self.plan)
+        for label,raw,ref in cases:
+            c = study.packet({},raw,17,"C",ref)
+            self.assertEqual(set(c),{"common","model","seed","arm","remaining_seconds"})
+            b = study.packet({},raw,17,"B",ref)
+            self.assertEqual(set(b["given"]),{"source"})
+            self.assertNotRegex(b["given"]["source"],r"\b(invariant|decreases|lemma|ensures|requires)\b")
+            study.check_candidate(b,ref)
+            bad = study.first_failure(label,ref,"algorithm")
+            with self.assertRaisesRegex(ValueError,"changed algorithm"):
+                study.check_candidate(b,bad)
+
+    def test_matched_feedback_and_fixed_program(self):
+        label,raw,ref = next(study_cases())
+        bad = study.first_failure(label,ref,"algorithm")
+        report = dict(status="open",upper=2,lower=None,first_failure="globalBound",
+                      optimal=dict(missing=["globalBound"]),secret=ref)
+        f,m,d = [study.packet({},raw,29,k,bad,report=report,spent=9)
+                 for k in study.CONDITIONS]
+        for p in (f,m,d):
+            self.assertEqual(p["initial"],bad)
+            self.assertEqual((p["remaining_attempts"],p["remaining_seconds"]),(2,891))
+        self.assertEqual(f["feedback"],m["feedback"])
+        self.assertEqual(set(m["feedback"]),{"passed","upper","lower"})
+        self.assertEqual(set(d["feedback"]),set(m["feedback"])|{"status","location","missing"})
+        with self.assertRaisesRegex(ValueError,"fixed algorithm changed"):
+            study.check_candidate(f,ref)
 
     def test_tamper_cost_rhs_matrix_and_taken_branch(self):
         trial.build()

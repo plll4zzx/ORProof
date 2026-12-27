@@ -19,11 +19,13 @@ source (single deterministic ORProof program v1 implementing host), parts,
 witnesses, and a separate rationale. Do not supply x or its objective.
 Inputs n, m, size=m*n are Nat. bias is Int. Zero-based vectors cost[n], a[size],
 b[m] contain the objective, row-major coefficients and RHS of a*x <= b.
-Rows follow declaration order, G is negated, E gives positive then negative
+Rows are zero-based in declaration order, excluding the objective row.
+G is negated, E gives positive then negative
 direction. Each column appends its lower then upper bound row. Columns follow
 first appearance. Output x is a vector of n binary integers.
 Use 2-space indentation, program v1, algorithm Name() implements host,
-state, let, if/else, while ... invariant ... decreases ..., update, return x = ...,
+state name = expr, let, if/else, while ... invariant ... decreases ...,
+update name[index] = expr, update name = expr, return x = expr,
 fill(n, integer), zero-based indexing, + - * min max, == <= < and or.
 parts is a list of {form:[[index,integer],...],bound:integer} for linear lower
 bounds. Index 0 is the constant, columns start at 1. Optional split is a form g:
@@ -36,7 +38,16 @@ scale*form - numerator + weighted row residuals + weighted (bound - part form)
 and round numerator/scale up. globalBound uses the original objective including
 bias and must reach the executed cost. Return a brief design rationale naming
 your decision rule and its origin. Use only these materials and no tools."""
-SCHEMA = "public-machine-study-v1"
+SCHEMA = "public-machine-study-v2"
+
+
+def check_model(raw):
+    # Fail closed on issuance and receipt. Never admit the worked example,
+    # even if it was labelled as a study case or copied into a new packet.
+    from tests.p7.machine_controls import study_cases, public_cases
+    reserved = {data for name,data,_ in public_cases() if name=="choose1"}
+    if not reserved or raw in reserved or not any(raw==data for _,data,_ in study_cases()):
+        raise ValueError("model outside study")
 
 
 def skeleton(source):
@@ -82,6 +93,7 @@ def first_failure(label,source,mode):
 
 
 def packet(common,raw,seed,arm,given,*,report=None,spent=0):
+    check_model(raw)
     if seed not in SEEDS or arm not in ("A","B","C",*CONDITIONS):
         raise ValueError("invalid cell")
     item = dict(common=common,model=raw.decode("ascii"),seed=seed,arm=arm,
@@ -112,8 +124,12 @@ def verified(out,raw,candidate):
 
 
 def prepare(out):
-    from tests.p7.machine_controls import public_cases
-    cases = list(public_cases())
+    from tests.p7.machine_controls import study_cases
+    cases = list(study_cases())
+    for _,raw,_ in cases:
+        check_model(raw)
+    if len({raw for _,raw,_ in cases})!=len(cases):
+        raise ValueError("duplicate task")
     common = frozen()
     out.mkdir(parents=True,exist_ok=False)
     # Freeze before building any reference or revealing any packet.
@@ -163,6 +179,7 @@ def load_packet(path,pin):
     doc = json.loads(payload,object_pairs_hook=packing.unique)
     if doc["common"]!=frozen():
         raise ValueError("version or interface changed")
+    check_model(doc["model"].encode("ascii"))
     return doc
 
 
