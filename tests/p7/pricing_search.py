@@ -49,7 +49,8 @@ def separate_local(h, js, ids, rows, bounds, cuts, seed, rounds, record):
                     after=h.getObjectiveValue(),cuts=cuts[-len(batch):]))
 
 
-def propose(raw, warm, seed, passes, record, *, local_rounds=0, refinements=0, hold_prices=False):
+def propose(raw, warm, seed, passes, record, *, local_rounds=0, refinements=0, hold_prices=False,
+            checkpoint=None):
     import highspy
     if type(local_rounds) is not int or local_rounds<0:
         raise ValueError("expected nonnegative local round count")
@@ -147,11 +148,17 @@ def propose(raw, warm, seed, passes, record, *, local_rounds=0, refinements=0, h
             if not refinements:
                 break
             record(dict(event="epoch",index=epoch,rank=rank,prices=list(prices.items()),cuts=len(cuts)))
+            if checkpoint is not None:
+                checkpoint(epoch,rank,certificate(raw,solvers,parts,local,costs,cuts,base,prices))
             if epoch<refinements:
                 prices = walk(prices,directions,1,fixed=hold_prices)
                 _,costs = evaluate(prices)
                 directions = [part for ids in directions for part in
                               (ids[:(len(ids)+1)//2],ids[(len(ids)+1)//2:]) if part]
+    return certificate(raw,solvers,parts,local,costs,cuts,base,prices)
+
+
+def certificate(raw,solvers,parts,local,costs,cuts,base,prices):
     # Coalesce blocks with a common denominator only when their LP optima
     # appear integral. Exact rounding is always repeated by the kernel.
     groups = {}
