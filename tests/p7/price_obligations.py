@@ -56,10 +56,18 @@ def statement(raw, goal, program):
     if type(program["parts"]) is not list:
         raise ValueError("expected a sequence of linear forms")
     rows = []
-    for part in program["parts"]:
+    consumed = set()
+    for i,part in enumerate(program["parts"]):
         split = isinstance(part,dict) and "split" in part
-        fields(part,["form","bound","split"] if split else ["form","bound"])
-        rows.append((pairs(part["form"]),number(part["bound"]),pairs(part["split"]) if split else None))
+        reuse = isinstance(part,dict) and "uses" in part
+        fields(part,["form","bound"]+(["split"] if split else [])+(["uses"] if reuse else []))
+        uses = part.get("uses",[])
+        if (type(uses) is not list or any(type(j) is not int or not 0<=j<i for j in uses)
+                or len(set(uses))!=len(uses)):
+            raise ValueError(f"part{i} requires distinct earlier part indices")
+        consumed.update(uses)
+        rows.append((pairs(part["form"]),number(part["bound"]),
+                     pairs(part["split"]) if split else None,uses))
     point = program["point"]
     if type(point) is not list:
         raise ValueError("expected a point vector")
@@ -93,17 +101,21 @@ def statement(raw, goal, program):
                           claim=f"primal inputModel {point} ({value}) = true"))
         required.append("candidate")
     if kind in ("lower","optimal"):
-        for i,(form,b,guard) in enumerate(rows):
+        for i,(form,b,guard,uses) in enumerate(rows):
             name = f"part{i}"
-            deps = ["mapping"]
+            # Only a proved global Lower can be reused. Neither child of a
+            # conditional is a permissible reference until both are covered.
+            sources = ["mapping",*[f"part{j}" for j in uses]]
+            deps = sources
             if guard is not None:
                 deps = [name+"Left",name+"Right"]
                 for branch,g in zip(deps,[str(guard),f"(opposite {guard})"],strict=True):
-                    goals.append(dict(name=branch,depends=["mapping"],rule="conditional",
+                    goals.append(dict(name=branch,depends=sources.copy(),rule="conditional",
                                       claim=f"Conditional inputModel {g} {form} ({b})"))
             goals.append(dict(name=name,depends=deps,rule="cover" if guard is not None else "combine",
                               claim=f"Lower inputModel {form} ({b})"))
-        goals.append(dict(name="globalBound",depends=["mapping",*[f"part{i}" for i in range(len(rows))]],
+        roots = [f"part{i}" for i in range(len(rows)) if i not in consumed]
+        goals.append(dict(name="globalBound",depends=["mapping",*roots],
                           claim=f"Lower inputModel inputModel.objective ({value})"))
         required.append("globalBound")
     conclusion = ["decode bytesIn = .ok original"]
