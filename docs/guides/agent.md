@@ -2145,3 +2145,46 @@ python -B -m tests.p7.machine_transition "$base/joint/scan/initial" "$out/scan" 
 ```
 
 **隔离范围。** [分发入口](../../tests/p7/machine_public.py)对应的 `public/delivery.json` 摘要为 `2935f71b4a36302853272ef03a3c6efe2d3cd8c913b40e0a18f74a8d14369c59`。每组只接收自己的 `prompt.txt` 和本组允许的反馈。转录时间和参与者标签由组织者登记，摘要只能固定已记录的内容。没有独立计量的运行不得补写正式资源回执。后续有可审计资源记录时，沿用[会话入口](#17616-核对不可行点与分组成绩)另建登记表。公开试验范围和结果见[开发状态](../development-status.md#171-第四版公开题的隔离试验与扫描反例)。
+
+### 17.6.19 核验修复和跨模型回退
+
+使用提交 `70a0e77` 和[清单 232 环境](../legacy/README.md#232-互补分支决策重放)。令 `archive` 指向组织者存档 `repair-evidence.zip`，`out` 为尚不存在的证据目录。先核对独立摘要。参与者不能接收整包。下列命令用 Bash 在仓库根目录执行。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+echo "b0a3b1db33de42353bf3fe69e4478d216281b73ea75f12cbca39d8b722139ed8  $archive" | sha256sum -c -
+mkdir "$out"
+base="$out/record"
+python -B -m zipfile -e "$archive" "$base"
+joint="$base/feedback/joint/initial"
+pin=65c0a0959c2c579fcb709fa87b29894df3b99a1a1748d7a2aa81af52f6b286f5
+python -B -m tests.p7.machine_repair "$joint" "$out/replayed" --expect "$pin" --replay
+python -B -m tests.p7.machine_repair_suite "$joint" "$out/suite" \
+  "$base"/suite/{1,2,3,4,5,6}/input.mps --expect "$pin"
+python -B -m tests.p7.machine_repair_controls "$base/collision" "$out/calibration"
+python -B -m unittest tests.test_p7_machine_repair tests.test_p7_machine_repair_suite
+```
+
+**给新修订签发结论。** [联合修复入口](../../tests/p7/machine_repair.py)接收旧版最优性请求所在目录、独立保存的旧请求摘要和新提交。新提交只含 `source`、`parts`、`witnesses`。以下示例使用归档的 Agent 提交。仅核验可行性时显式选 `--guarantee upper`，提供空的 `parts` 和 `witnesses`。若前后点均可行，按[严格改进](#17617-联合核验两次执行与严格改进)另验。
+
+```bash
+python -B -m tests.p7.machine_repair "$base/feedback/initial" "$out/new" \
+  --expect 327cf32fe6fd2b3d2888bc378f363531735c90f285709c59e6b7b09cca31feb7 \
+  --submission "$base/feedback/submission.json" --guarantee optimal
+```
+
+检查 `report.json` 中的 `status`、`violation`、`lower` 和 `upper`。仅进程正常退出不足以确认结论。检查 `Generated.lean` 中的 `priorFailure`、`fixedRow` 与 `certifiedRepair`。在[多题检查](../../tests/p7/machine_repair_suite.py)的 `result.json` 中逐一核对 `screening` 和 `certified`。回退通过反向调用修复证明来核验，费用属于原可行点。未观察到可行性变化的记录只有运行时筛查。
+
+**大模型单行检查。** 令 `m` 为原始整数 MPS，`x` 为对应的整值候选，`label` 为 `color512`、`color1024` 或 `nurse`。原始大文件留在本地，模型和候选摘要分别在存档的 `request.json` 中，定位见 `inputs.json`。解文件首行为目标信息，允许前导空白。目标值不参与本检查，未列出的变量取零。
+
+```bash
+row=1
+if [ "$label" = color1024 ]; then row=2; fi
+request="$base/retry/$label/initial/request.json"
+expected=$(sha256sum "$request" | cut -d' ' -f1)
+python -B -m tests.p7.sparse_repair "$m" "$base/empty.sol" "$x" "$out/$label" \
+  --row "$row" --expect "$expected"
+```
+
+行号从零开始。等式先正向再反向，变量界追加在结构行后。第零列是常数项。原文到行及变量名的对应由运行时提供，Lean 核验投影行上的残差和必有一项贡献下降。具体显示项来自求值输出。单行核验不能代替整个原始问题的证明。详见[修复证据与回退](../development-status.md#172-从失败点到修复的联合证明与跨题回退)。
