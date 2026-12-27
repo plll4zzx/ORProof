@@ -50,22 +50,35 @@ def disclosure(doc, arm, reference, failure=None):
         require(doc["feedback"]==expected,"unexpected feedback")
 
 
-def control(folder, row, raw, ref):
+def control(folder, row, raw, ref, *, parent=None):
     # Compare durable replay artifacts. Wall-clock timings legitimately differ.
     reports = []
     for tag in ("initial","cold"):
         path = folder/tag
         req = read(path/"request.json",row["request"])
         require(req==dict(model=packing.digest(raw),contract="optimal",protocol=trial.protocol(),
-                          submission=ref,parent=None) and (path/"input.mps").read_bytes()==raw,
+                          submission=ref,parent=parent) and (path/"input.mps").read_bytes()==raw
+                and (path/"program.orp").read_bytes()==ref["source"].encode(),
                 "request changed")
         r = read(path/"report.json")
         r.pop("seconds")
-        require(r["request"]==row["request"] and r["artifacts"]==trial.artifacts(path),
+        require(r["request"]==row["request"] and r["parent"]==parent and
+                r["model"]==req["model"] and r["artifacts"]==trial.artifacts(path),
                 "different artifacts")
         reports.append(r)
     a,b = reports
     require(a==b,"cold report drift")
+    run = trial.execute(raw,ref["source"])
+    require(a["program"]==run[2].id and a["runtime"]==run[-1]["status"],"different program or outcome")
+    if row["arm"]=="counterexample":
+        record = run[-1]
+        require(record["status"]=="counterexample" and record["exit"]["reason"]=="infeasible_point"
+                and a["status"]=="execution_open" and a["runtime"]==record["status"]
+                and a["first_failure"]=="execution" and a["upper"] is None and a["lower"] is None
+                and "optimal" not in a and "feasibility" not in a
+                and read(folder/"initial"/"execution.json",a["trace"])==record,
+                "unexpected failure evidence")
+        return a
     mode = row["arm"]
     expected = {"A":"accepted","proof":"invalid_witness","algorithm":"open"}[mode]
     require(a["status"]==expected and a["upper"] is not None,"unexpected control outcome")
@@ -79,7 +92,6 @@ def control(folder, row, raw, ref):
     proof = path/("optimal" if mode=="A" else "upper")
     src = (proof/"Generated.lean").read_text(encoding="utf8")
     audit = checked["axioms"]
-    run = trial.execute(raw,ref["source"])
     target = dict(model=packing.digest(raw),kind="optimal" if mode=="A" else "upper",
                   value=trial.po.number(run[-1]["exit"]["objective"]))
     proposal = ref if mode=="A" else dict(parts=[],witnesses={})

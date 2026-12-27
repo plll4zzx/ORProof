@@ -1,11 +1,37 @@
 """Metamorphic checks for organizer-generated MPS test inputs."""
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from tests.p7.machine_transfer import study_cases, trial, variant
 
 
 class Transfer(unittest.TestCase):
+    def test_reject_stale_parent_duplicate_and_promoted_failure(self):
+        from tests.p7.machine_transfer_review import check, indexed, read
+        label,raw,ref = next(study_cases())
+        raw,ref = variant(raw,ref,[6,*range(6)])
+        parent = "c"*64
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            r = trial.audit(raw,ref,path/"initial",parent=parent)
+            c = trial.cold(path/"initial",path/"cold",r["request"])
+            row = dict(r,label=label,failure=r["first_failure"],seconds=r["seconds"]+c["seconds"])
+            check(path,raw,ref,parent,0,True,row)
+            with self.assertRaisesRegex(ValueError,"digest mismatch"):
+                check(path,raw,ref,None,0,True,row)
+            with self.assertRaisesRegex(ValueError,"incorrect transfer"):
+                check(path,raw,ref,parent,0,True,dict(row,upper=0))
+            trial.write(path/"dup.json",trial.encoded([row,row]))
+            with self.assertRaisesRegex(ValueError,"duplicate"):
+                indexed(path/"dup.json",["label"],2)
+            for tag in ("initial","cold"):
+                report = path/tag/"report.json"
+                report.write_bytes(trial.encoded(dict(read(report),upper=0)))
+            with self.assertRaisesRegex(ValueError,"unexpected failure"):
+                check(path,raw,ref,parent,0,True,dict(row,upper=0))
+
     def test_row_scan_inner_restart_and_capacity_conflict(self):
         from tests.p7.machine_rows import cases, SOURCE
         inputs = list(cases())
