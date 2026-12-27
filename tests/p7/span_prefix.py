@@ -118,9 +118,24 @@ def column_ends(chunks, windows):
         yield closed,active
 
 
-def plan(prefix, observation=None, split=None, width=16, *, fuse=False, chars=False):
+def bundle_windows(edges, count):
+    """Group adjacent windows without changing statements, order or imports."""
+    groups = []
+    for i in range(0,len(edges),count):
+        batch = edges[i:i+count]
+        if any(stage!="window" or parents!=["openEnd"] for stage,_,_,parents in batch):
+            raise ValueError("expected independently fused windows")
+        names = [name for _,ns,_,_ in batch for name in ns]
+        body = "\n".join(code for _,_,code,_ in batch)
+        groups.append(("window",names,body,["openEnd"]))
+    return groups
+
+
+def plan(prefix, observation=None, split=None, width=16, *, fuse=False, chars=False, bundle=1):
     if width < 1:
         raise ValueError("positive column batch size required")
+    if type(bundle) is not int or bundle<1 or (bundle!=1 and not fuse):
+        raise ValueError("window bundling requires a positive count and fused byte proofs")
     chunks, offsets, windows = ranges(prefix,split)
     lib = library(chars=chars)
     shared = [lib[1][-1]]
@@ -171,6 +186,8 @@ theorem openEnd : {last}.phase ≠ ORProof.RawMps.Phase.done := by decide +kerne
     def join(name,op):
         return blocks.tree([tree(w,name,op) for w in windows],op)
 
+    if bundle>1:
+        edges = bundle_windows(edges,bundle)
     deps = [edge[1][-1] for edge in edges]
     body = OPTIONS+f"""noncomputable def rawInput : List Nat := {join('input','link')}
 noncomputable def recordsIn := {join('token','List.append')}
@@ -224,15 +241,17 @@ def window_probe(raw,columns,selected,split=None,*,chars=False):
     return prefix, waves[:2]+[[node] for node in local], [index[i] for i in selected]
 
 
-def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=False,chars=False):
+def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=False,chars=False,bundle=1):
     start = perf_counter()
     prefix,lines,obs = prepare(raw,lines,columns)
-    waves,index = plan(prefix,obs,split,width,fuse=fuse,chars=chars)
+    waves,index = plan(prefix,obs,split,width,fuse=fuse,chars=chars,bundle=bundle)
     graph,version,_ = packed.audit(prefix,out,jobs,waves,None)
     doc = dict(scope="mps_byte_prefix",status="kernel_columns" if obs else "kernel_prefix",
                original_model_kernel_proof="open",source=packing.digest(raw),prefix=packing.digest(prefix),
                lines=lines,bytes=len(prefix),windows=len(index),ranges=index,modules=graph,
                toolchain=version,jobs=jobs,fused=fuse,seconds=perf_counter()-start)
+    if bundle>1:
+        doc["windows_per_module"] = bundle
     if chars:
         doc["character_binding"] = True
         doc["character_limit"] = CHAR_LIMIT
@@ -257,10 +276,13 @@ if __name__ == "__main__":
     p.add_argument("--jobs",type=int,default=1)
     p.add_argument("--split",type=int)
     p.add_argument("--fuse",action="store_true",help="compile each window and its byte proofs together")
+    p.add_argument("--bundle",type=int,default=1,help="adjacent fused windows per Lean module")
     p.add_argument("--chars",action="store_true",help="prove character equality before byte mapping")
     p.add_argument("--probe-windows",nargs="+",type=int,metavar="INDEX",
                    help="profile selected zero-based fused windows only, without prefix certification")
     a = p.parse_args()
+    if a.bundle<1 or (a.bundle!=1 and (not a.fuse or a.probe_windows is not None)):
+        p.error("use a positive --bundle with --fuse on a complete prefix")
     if a.probe_windows is not None:
         if a.columns is None or a.jobs != 1 or a.width != 16:
             p.error("window profiling uses --columns, one compiler and the default width")
@@ -276,5 +298,5 @@ if __name__ == "__main__":
         print(json.dumps(info))
         raise SystemExit(0)
     doc = replay(packing.read(a.model),a.out,lines=a.lines,columns=a.columns,
-                 split=a.split,width=a.width,jobs=a.jobs,fuse=a.fuse,chars=a.chars)
+                 split=a.split,width=a.width,jobs=a.jobs,fuse=a.fuse,chars=a.chars,bundle=a.bundle)
     print(json.dumps({k:v for k,v in doc.items() if k not in ("modules","ranges","observation")}))

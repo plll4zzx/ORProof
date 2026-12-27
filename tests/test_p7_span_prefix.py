@@ -136,11 +136,31 @@ class SpanPrefix(TestCase):
             self.assertLessEqual(max(len(a),len(b)),2048)
             self.assertEqual(a+b"\n"+b,raw)
 
+    def test_window_bundles_preserve_declarations_bodies_and_root(self):
+        raw = b"\n".join([b" row value"]*1030)
+        before,ix = span_prefix.plan(raw,fuse=True,chars=True)
+        after,iy = span_prefix.plan(raw,fuse=True,chars=True,bundle=4)
+        self.assertEqual(ix,iy)
+        self.assertEqual(len(ix),5)
+        self.assertEqual(len(after[2]),2)
+        self.assertEqual(before[-1][0][:3],after[-1][0][:3])
+        self.assertEqual(after[-1][0][3],["step3","step4"])
+        def obligations(wave):
+            return [name for _,ns,_,_ in wave for name in ns],"\n".join(src for _,_,src,_ in wave)
+        self.assertEqual(obligations(before[2]),obligations(after[2]))
+        for size in (0,-1,True):
+            with self.assertRaisesRegex(ValueError,"bundling"):
+                span_prefix.plan(raw,fuse=True,bundle=size)
+        with self.assertRaisesRegex(ValueError,"bundling"):
+            span_prefix.plan(raw,bundle=2)
+        with self.assertRaisesRegex(ValueError,"independently fused"):
+            span_prefix.bundle_windows([("window",["step0"],"code",["different"])],2)
+
     def test_kernel_checks_both_fragments_lf_and_shared_columns(self):
         kernel.build(kernel.ROOT)
         self.assertEqual(kernel.lake(kernel.ROOT,"build","ORProof.Mps").returncode,0)
         prefix,_,obs = span_prefix.prepare(MODEL,None,2)
-        waves,_ = span_prefix.plan(prefix,obs,9,1,fuse=True,chars=True)
+        waves,_ = span_prefix.plan(prefix,obs,9,1,fuse=True,chars=True,bundle=2)
         self.assertIn("expectedColumns1",waves[-1][0][2])
         self.assertNotIn('("BC",(1))',waves[-1][0][2])
         src = "\n".join(t for wave in waves for _,_,t,_ in wave)
