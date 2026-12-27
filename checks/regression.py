@@ -13,7 +13,7 @@ import sys
 from tempfile import NamedTemporaryFile
 import time
 
-from . import audit_log, freeze, packages
+from . import audit_log, freeze, packages, reference_docs
 from .trace import ROOT, audit
 
 SUITES = (("main", ".", "tests", "test*.py", 370),
@@ -22,7 +22,7 @@ SUITES = (("main", ".", "tests", "test*.py", 370),
 
 
 def sources(root):
-    included = ["README.md", "AGENTS.md", "ORProof.md", "requirements-backend.txt", ".github/workflows/regression.yml"]
+    included = ["README.md", "README.zh-CN.md", "SECURITY.md", "RELEASE.md", "requirements-backend.txt", ".github/workflows/regression.yml"]
     for directory in ("orproof", "benchmarks", "experiments", "archive", "core", "checks", "tests", "frontends", "formal", "library", "examples", "legacy", "docs"):
         for p in (root / directory).rglob("*"):
             if {".lake", "__pycache__", ".venv", ".git"}.intersection(p.relative_to(root).parts):
@@ -30,20 +30,33 @@ def sources(root):
             if p.is_file() and (p.suffix in (".py", ".md", ".json", ".lean", ".toml", ".orp") or
                                 p.name == "lean-toolchain"):
                 included.append(p.relative_to(root).as_posix())
-    return {k: sha256((root/k).read_bytes()).hexdigest() for k in sorted(included)}
+    result = {k: sha256((root/k).read_bytes()).hexdigest() for k in sorted(included)}
+    for name, data in reference_docs.snapshot().items():
+        result.setdefault(name, sha256(data).hexdigest())
+    return result
 
 
 def check_links(root):
     errors = []
-    for p in [root/"README.md", root/"AGENTS.md", root/"ORProof.md", root/"formal/README.md",
-              *(root/"docs").rglob("*.md")]:
-        text = p.read_text(encoding="utf8")
+    archived = reference_docs.snapshot()
+    pages = {root/"README.md", root/"README.zh-CN.md", root/"SECURITY.md", root/"RELEASE.md",
+             root/"paper/README.md", *(root/"docs").rglob("*.md")}
+    pages.update(root/name for name in archived if not name.startswith("legacy/"))
+    for p in sorted(pages):
+        name = p.relative_to(root).as_posix()
+        text = p.read_text(encoding="utf8") if p.exists() else archived[name].decode("utf8")
         if p == root/"docs/guides/doc-format.md":
             # The writing guide illustrates links to hypothetical files.
             text = re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", "", text, flags=re.M | re.S)
         for link in re.findall(r"\]\(([^)]+)\)", text):
             if "://" not in link and not (p.parent/link.split("#")[0]).exists():
-                errors.append(f"{p.relative_to(root)}: {link}")
+                # Only archived pages can resolve links against the development snapshot.
+                target = Path(os.path.abspath(p.parent/link.split("#")[0]))
+                if name in archived and target.is_relative_to(root):
+                    key = target.relative_to(root).as_posix()
+                    if key in archived or any(k.startswith(key+"/") for k in archived):
+                        continue
+                errors.append(f"{name}: {link}")
     return errors
 
 

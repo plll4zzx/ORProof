@@ -8,9 +8,9 @@ Run the [order experiment](README.md#1-find-a-bug-with-one-command), compare the
 
 ## 2. Evidence and limitations
 
-The [paper snapshot](paper/README.md) comes from `970aa73`. Its measurements belong to the original study. The [integration proposal](docs/guides/agent-integration-plan.md) comes from `5d49219` and describes future work. The separate session budget experiment remains outside this release.
+The [paper snapshot](paper/README.md) comes from `970aa73`. Its measurements belong to the original study. The [integration proposal](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent-integration-plan.md) comes from `5d49219` and describes future work. The separate session budget experiment remains outside this release.
 
-Use a fresh checkout for the [baseline checks](docs/guides/handoff.md). The [ledger](docs/development-status.md) records the tested revisions. Public MIPLIB experiments are development controls. End-to-end optimality, independent unseen evaluations and full release acceptance remain open.
+Use a fresh checkout for the [baseline checks](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/handoff.md). The [ledger](https://github.com/plll4zzx/ORProof/blob/develop/docs/development-status.md) records the tested revisions. Public MIPLIB experiments are development controls. End-to-end optimality, independent unseen evaluations and full release acceptance remain open.
 
 ## 3. License and external material
 

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import unittest
 
+from checks import reference_docs
 from checks import audit_log, freeze, packages, regression, trace
 from core.math import identity, load, loads
 
@@ -114,7 +115,7 @@ def prepare(pin):
     trace.audit(require_current=True)
     packages.check([], True)
     registry = load(ROOT/REGISTRY)
-    texts = [(ROOT/"docs"/(name+".md")).read_text(encoding="utf8")
+    texts = [reference_docs.text(ROOT/"docs"/(name+".md"))
              for name in ("implementation-plan","development-status","requirements")]
     names = validate(registry, *texts)
     version = dict(baseline=pin, inventory=receipt["current"],

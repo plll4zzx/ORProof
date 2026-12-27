@@ -95,7 +95,11 @@ class Layout(unittest.TestCase):
             self.assertEqual(proofs, {"library/p7/ScalarSource.lean", "library/p7/ScalarExecution.lean"}
                              if key=="g123" else {"library/p7/SparseDual.lean"} if key=="g456" else set())
             for name in row["delta"]:
-                self.assertFalse(name.startswith(("core/", "formal/", "frontends/")))
+                if key == "public-docs" and name == "formal/README.md":
+                    self.assertEqual(row["delta"][name], [old["files"][name], None])
+                    self.assertNotIn(name, current["files"])
+                else:
+                    self.assertFalse(name.startswith(("core/", "formal/", "frontends/")))
                 if name in proofs:
                     self.assertIsNone(row["delta"][name][0])
                 with self.assertRaises(Mismatch):

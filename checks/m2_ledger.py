@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 
+from checks import reference_docs
 from checks import m1, packages, trace
 from checks.m1 import ROOT, require, table
 from core.math import identity, load, loads
@@ -92,7 +93,7 @@ def prepare(pin):
     require(re.fullmatch("[0-9a-f]{64}", pin), "source pin")
     version, previous, _ = m1.prepare(pin)
     registry = load(REGISTRY)
-    plan, requirements = [(ROOT/"docs"/name).read_text(encoding="utf8")
+    plan, requirements = [reference_docs.text(ROOT/"docs"/name)
                           for name in ("implementation-plan.md", "requirements.md")]
     steps, extensions, inputs, names = validate(registry, plan, requirements)
     evidence = packages.check([], True)["evidence"]

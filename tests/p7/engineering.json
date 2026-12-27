@@ -1632,5 +1632,95 @@
         "ba59244b24b2874a2e8c40c273d095b53efb819d39af5571a61be6fea5fa70e4"
       ]
     }
+  },
+  "public-docs": {
+    "before": "1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c",
+    "after": "4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801",
+    "delta": {
+      ".github/workflows/regression.yml": [
+        "0221b09fc8dfb688e9ce8f182a7caa81f79e8506e4aedfaee45a202d45035b1e",
+        "586fb3ac975729b4c7e5f4a1a8f0e1edac1c26af50e0807a610bf31b05f0ef2a"
+      ],
+      "AGENTS.md": [
+        "7ed9d9bb55b7589f4110babd17f54350d295f102d458f7901228314ff2236ad8",
+        null
+      ],
+      "CONTRIBUTING.md": [
+        "82ecc069b680a1c9b58d314a9d2532c7aaf04b397afa023735e673150699acdf",
+        null
+      ],
+      "README.md": [
+        "f252bd1465d83ecf59d9ed57fb2312f920483f99184d588facae008d84eba026",
+        "dd585198275592ef39fae05a2dda0e95314c845d6b5c1ad598637f763fc86418"
+      ],
+      "README.zh-CN.md": [
+        "4f03b9981a481ac4c952e14214b67e0642f9e1947ecc418294cd0173e7df7977",
+        "df2deb213cafb45cf1e2d8a075e05462c13aebb3d949245642315dd632b9ecf8"
+      ],
+      "RELEASE.md": [
+        "f334946a17e3b8befadfb62b0e0746b796f141cc092e13493ecb8b81614432e0",
+        "768542172f061f65d65855ab865acb00ec945de4c62f222d1f6efe425083b6ff"
+      ],
+      "archive/registry.json": [
+        "ba59244b24b2874a2e8c40c273d095b53efb819d39af5571a61be6fea5fa70e4",
+        "d2698850ad0ee6d5eaa90ec1a4e48c066221e0c1a6bdc0d832d6952c4d702941"
+      ],
+      "checks/m1.py": [
+        "4cdcebd7df46288762ac674f3b66307b4a32fc2473782eca43f51eefbe6677b0",
+        "7f2e8edfa71d9065120f66b801e95373395d11dce2d53e2045f5384b97b739b2"
+      ],
+      "checks/m2_ledger.py": [
+        "7a25c0b03c70198fae1b5a9d999dcc6a8f613e3f5a555d4b95a5aa1b60bb3f63",
+        "abe4ea16eb1f3531bb7f67e3a27d3e4db6ea5dc1cfc13db661205d3d0dada2fb"
+      ],
+      "checks/m416.py": [
+        "bd8fe0fc825b46a3a50e1539babb1af2ee4305e9395daa734d94b59b4719cc53",
+        "1376822b479169a27b0e0bd4cfef4458ce208d197bf0d94092f307561f4d6cda"
+      ],
+      "checks/packages.py": [
+        "f484e6962e7b43eb419ea668cee7763bdb627522a9fe416fb88d788b7591b3d4",
+        "fe98b2827920c4b94d527eb41ceda5343b90d6edaa8959ba33e2fced897dfdf0"
+      ],
+      "checks/reference_docs.py": [
+        null,
+        "5fe5c8ff862b07f49bc6ebc5de51a9b1d3a231c6fae89706bb36b68873f33111"
+      ],
+      "checks/regression.py": [
+        "6dfbc6203d15f34301d3a8a9de3931fb75f314b0f995949145b7eb6282b95e82",
+        "aec0a17b82e439167d01f53febf477a4f883d29a99df550d9ed2c62b7c8b34b6"
+      ],
+      "checks/trace.py": [
+        "7a0e311c0a15e725993d0ee8f19f169c76bcfcd84a265a6f4df08825ec5b2c81",
+        "11ebe89a0beaba0537f2644e9e6c2a69c8749d4d3c12f1ddea3c712d3daf2ca8"
+      ],
+      "formal/README.md": [
+        "82cbe8ab5eafc68e9c09ee279662a81045245d5c192f23a1a6a6f777f9b84564",
+        null
+      ],
+      "legacy/ORProof.md": [
+        "e7df14144511a3b4379a348fd7b41d53e9a8194bc32f19aba28153b6494a937d",
+        null
+      ],
+      "legacy/docs/orproof-design.md": [
+        "9479658ed260505809430bd41dbdfe66963e7ce58e19ae852b41a97e01748ae9",
+        null
+      ],
+      "legacy/docs/prototype-plan-v04.md": [
+        "8709b11886b3ae871eb8e27a26fae08a58842049edb93f88e4200e01872894f9",
+        null
+      ],
+      "legacy/docs/quickstart-v02.md": [
+        "d573f63dbe1ea5f010ea5bb2a0bb20b46097d481e724fdbeec1958f5f74df492",
+        null
+      ],
+      "legacy/docs/quickstart-v03.md": [
+        "362d1206e7410b83700eb4529186a9aa28e86bdef90ae9cb7bf7cb4f95beece3",
+        null
+      ],
+      "legacy/docs/quickstart-v04.md": [
+        "076b88bd8b5ce34aee951561018595506c8c5794089b192cde54ae87f442f196",
+        null
+      ]
+    }
   }
 }

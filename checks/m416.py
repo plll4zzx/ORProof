@@ -8,6 +8,7 @@ import sys
 from time import perf_counter_ns
 import unittest
 
+from checks import reference_docs
 from core.math import identity, load
 from formal import kernel
 from . import freeze, m1
@@ -33,7 +34,7 @@ def prepare(pin):
     import z3
     snapshot = freeze.verify(expect=pin)
     require(snapshot["status"]=="unchanged" and pin,"baseline mismatch")
-    text = (freeze.ROOT/"docs/implementation-plan.md").read_text(encoding="utf8")
+    text = reference_docs.text(freeze.ROOT/"docs/implementation-plan.md")
     domains = m1.table(text,"6-6-1",3)
     extensions = m1.table(text,"6-7-1",4)
     require(len(domains)==5 and len(extensions)==7,"scope changed")

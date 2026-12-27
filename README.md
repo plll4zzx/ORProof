@@ -2,7 +2,7 @@
 
 **A research language for optimization algorithms with machine-checkable guarantees**
 
-[中文](README.zh-CN.md) · [Quick start](docs/guides/quickstart.md) · [Technical report](paper/README.md) · [Research plan](docs/implementation-plan.md) · [Release notes](RELEASE.md)
+[中文](README.zh-CN.md) · [Quick start](docs/guides/quickstart.md) · [Technical report](paper/README.md) · [Release notes](RELEASE.md)
 
 **v0.3.0-alpha candidate** · Research preview · Independent evaluation pending
 
@@ -82,7 +82,7 @@ Use `python -B -m orproof --help` for the public language commands. Try the [all
 python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
 ```
 
-This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof, or the [maintenance guide](docs/guides/maintenance.md) for repository checks and replay commands.
+This checks the program against the supplied task. See the [walkthrough](docs/guides/quickstart.md) for execution and proof,.
 
 ## 4. Research scope
 
@@ -92,9 +92,7 @@ Fig. 4-1-1. When proof obligations remain open, revise the algorithm or proof wh
 
 The automatic proof path targets deterministic integer programs with straight-line code or consecutive top-level scalar loops, including conditional branches inside loops. Authors supply loop invariants and a decreasing measure. Lean checks the typed stack program. Parsing, elaboration and the correspondence with the Python interpreter still have trust assumptions. This research preview is unsuitable for production decisions.
 
-- [Another experiment](docs/guides/preview.md) compares three ways to use spare capacity. Run `python -m frontends.demo` for the English output.
-- [Project overview](ORProof.md), [agent guide](docs/guides/agent.md) and [development ledger](docs/development-status.md) are in Chinese. M1 and M2 remain open.
-- [Historical Windows setup](docs/guides/commands.md#11-在新电脑恢复工作区) and [handoff notes](AGENTS.md) cover the original acceptance environment.
+- Run `python -m frontends.demo` to compare three ways to use spare capacity.
 
 ### 4.1 Four colors work. Why can’t three?
 
@@ -104,31 +102,29 @@ Two MIPLIB edge-coloring models have 36,864 and 73,728 binary variables. We sele
 
 Fig. 4-1-2. The left assignment works if one conflict is omitted. The right shows a local repair. The upper bound for each full model comes from checking its public MIPLIB solution row by row.
 
-[One Lean-checked proof](examples/p7/miplib/FourResources.orp) rules out **every** three-color assignment under those premises. The matrix-to-theorem translation is checked at runtime and remains outside the kernel proof. After [setup](docs/guides/agent.md#1756-从四色解到下界证明), run the proof and counterexample offline, then download and check one full model.
+[One Lean-checked proof](examples/p7/miplib/FourResources.orp) rules out **every** three-color assignment under those premises. The matrix-to-theorem translation is checked at runtime and remains outside the kernel proof. After [setup](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#1756-%E4%BB%8E%E5%9B%9B%E8%89%B2%E8%A7%A3%E5%88%B0%E4%B8%8B%E7%95%8C%E8%AF%81%E6%98%8E), run the proof and counterexample offline, then download and check one full model.
 
 ```bash
 python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-On the Hard instance `nursesched-medium-hint03`, the Lean kernel checked **66 ≤ optimum ≤ 115** on the full normalized model. The [pricing certificate](examples/p7/miplib/pricing-refined.json) improves on the [earlier lower bound of 62](examples/p7/miplib/rounding.json). [Replay the bound](docs/guides/agent.md#17613-重放多层下界和局部分离实验) with the original input and candidate. The remaining gap is 49. The mapping from raw MPS to the normalized model still relies on runtime checks.
-
-[Research roadmap](docs/implementation-plan.md#118-五条研发线的实施与验收) · [Open problems and evidence](docs/development-status.md#174-通用能力缺口台账)
+On the Hard instance `nursesched-medium-hint03`, the Lean kernel checked **66 ≤ optimum ≤ 115** on the full normalized model. The [pricing certificate](examples/p7/miplib/pricing-refined.json) improves on the [earlier lower bound of 62](examples/p7/miplib/rounding.json). [Replay the bound](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#17613-%E9%87%8D%E6%94%BE%E5%A4%9A%E5%B1%82%E4%B8%8B%E7%95%8C%E5%92%8C%E5%B1%80%E9%83%A8%E5%88%86%E7%A6%BB%E5%AE%9E%E9%AA%8C) with the original input and candidate. The remaining gap is 49. The mapping from raw MPS to the normalized model still relies on runtime checks.
 
 For `markshare2`, only a feasible point of value 1 has been checked. These public examples do not establish that other agents cannot solve or prove them.
 
 ## 5. Reproduce the research
 
-- [Check a small integer MPS from source bytes to optimality in Lean](docs/guides/agent.md#1758-从原始字节证明最优性)
+- [Check a small integer MPS from source bytes to optimality in Lean](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#1758-%E4%BB%8E%E5%8E%9F%E5%A7%8B%E5%AD%97%E8%8A%82%E8%AF%81%E6%98%8E%E6%9C%80%E4%BC%98%E6%80%A7)
 - [Technical report and measurements](paper/README.md) include a standalone Lean proof, mutation experiments and failure records. Use the historical snapshot specified there for replication.
-- [Public comparisons](docs/implementation-plan.md#1139-八个公开实例的分组复核) cover eight LLM4MIP instances. The [experiment plan](docs/implementation-plan.md) also describes comparisons with OptinAGI. Public examples stay separate from unseen evaluations.
+- [Public comparisons](https://github.com/plll4zzx/ORProof/blob/develop/docs/implementation-plan.md#1139-%E5%85%AB%E4%B8%AA%E5%85%AC%E5%BC%80%E5%AE%9E%E4%BE%8B%E7%9A%84%E5%88%86%E7%BB%84%E5%A4%8D%E6%A0%B8) cover eight LLM4MIP instances. Public examples stay separate from unseen evaluations.
 - For `dfn-bwin-DBE`, an exact feasibility check on a reconstructed point returned 73,623.79. A tree calculation gave the same value. The [conditional theorem](library/p7/TreeCover.lean) still needs a verified connection to the MPS input and computed table. Instance optimality remains open.
-- [Replay instructions](docs/guides/agent.md) cover model digests, optional data and rejection cases. Obtain benchmark data separately. Record the commit, toolchain, input digest and verification scope with each result.
+- [Replay instructions](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md) cover model digests, optional data and rejection cases. Obtain benchmark data separately. Record the commit, toolchain, input digest and verification scope with each result.
 
 ## 6. Work with the project
 
-The next milestones are verified model transformations, program correspondence and independent trials on unseen problems. See the [development ledger](docs/development-status.md), [agent integration proposal](docs/guides/agent-integration-plan.md) and [handoff](docs/guides/handoff.md).
+The [development branch](https://github.com/plll4zzx/ORProof/tree/develop) contains the [research roadmap](https://github.com/plll4zzx/ORProof/blob/develop/docs/implementation-plan.md) and [evidence ledger](https://github.com/plll4zzx/ORProof/blob/develop/docs/development-status.md).
 
-[Download the standalone logo](docs/guides/images/orproof-mark.svg). Start from `main`. Read [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). To cite a result, use [CITATION.cff](CITATION.cff) and include the exact commit and experiment identifier.
+[Download the standalone logo](docs/guides/images/orproof-mark.svg). Read [Contributing](https://github.com/plll4zzx/ORProof/blob/develop/CONTRIBUTING.md) and [Security](SECURITY.md). To cite a result, use [CITATION.cff](CITATION.cff) and include the exact commit and experiment identifier.
 
 Original ORProof software is available under [MIT](LICENSE). See [scope and exclusions](RELEASE.md#3-license-and-external-material).

@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from unittest import TestCase
+from unittest.mock import patch
 
 from checks import freeze, trace
 from tests.p7 import relocation as moved
@@ -926,8 +927,18 @@ class DocumentationMigration(TestCase):
                      *moved.STOP_SOURCES, *moved.STOP_EDITS,
                      *moved.REGRESSION_SOURCES, *moved.REGRESSION_EDITS,
                      *moved.DIMENSIONS_SOURCES, *moved.DIMENSIONS_EDITS, *moved.GUARD_SOURCES, *moved.GUARD_EDITS, *moved.LOCAL_SOURCES, *moved.LOCAL_EDITS, *moved.INPUT_SOURCES, *moved.INPUT_EDITS, *moved.SCOPE_SOURCES, *moved.TASK_REVISIONS, *moved.STRICT_BOUND):
-            with self.subTest(name=name), self.assertRaises(Mismatch):
-                moved.methods_inventory({key: value for key, value in files.items() if key != name})
+            if name == "AGENTS.md":
+                # The handoff now enters the reconstruction at the documentation boundary.
+                delta = moved.ENGINEERING["public-docs"]["delta"]
+                self.assertNotIn(name, files)
+                with self.subTest(name=name), patch.dict(delta), self.assertRaises(Mismatch):
+                    del delta[name]
+                    moved.methods_inventory(files)
+                with self.assertRaises(Mismatch):
+                    moved.methods_inventory({**files, name: "0"*64})
+            else:
+                with self.subTest(name=name), self.assertRaises(Mismatch):
+                    moved.methods_inventory({key: value for key, value in files.items() if key != name})
 
     def test_only_six_theory_references_moved(self):
         archive = ROOT / "docs/legacy/p7-public"

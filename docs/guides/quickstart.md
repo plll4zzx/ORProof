@@ -4,7 +4,7 @@
 >
 > Scope · Run the order experiment, replace an algorithm and replay an optional Lean proof.
 
-[Home](../../README.md) · [中文指南](compose.md) · [Program sources](../../examples/p7/assembly)
+[Home](../../README.md) · [Program sources](../../examples/p7/assembly)
 
 To inspect a program, run `python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json` from the checkout. Replace `check` with `run` to execute it or `prove` to verify the fixed instance with Lean. All three commands print the same revision ID. Only the proof establishes the optimum of 12.
 
@@ -78,14 +78,14 @@ The following optional commands require [Lean 4.19.0](../../formal/lean-toolchai
 ```sh
 lean --version
 lake --version
-python -m checks.freeze --expect 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c
+python -m checks.freeze --expect 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801
 ```
 
 Check for `status` equal to `unchanged`. If you skipped the export step, create `.tools` now. Choose an unused report path.
 
 ```sh
 python -c "from pathlib import Path; Path('.tools').mkdir(exist_ok=True)"
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c --report .tools/direct.json
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801 --report .tools/direct.json
 ```
 
 Expect `Lean family proved`, `Instance proof proved` and `cold check identical_single_file`. These distinguish the theorem about the typed program, the sample proof and agreement with a fresh reconstruction. Save the printed **Digest** separately from the report.
@@ -95,7 +95,7 @@ Expect `Lean family proved`, `Instance proof proved` and `cold check identical_s
 Replace `SAVED_DIGEST` with the value you retained. Use the original inputs, report and toolchain. A valid replay prints `Replayed`. You can additionally require a reviewed plan by passing `--plan` with the earlier `Plan` value.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c --report .tools/direct.json --expect SAVED_DIGEST
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/direct.orp --prove 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801 --report .tools/direct.json --expect SAVED_DIGEST
 ```
 
 Changing the original task, candidate, evidence or expected digest invalidates replay. On another platform, generate a fresh report and retain its own digest. Do not derive the expected digest from a report you are trying to verify.
@@ -139,7 +139,7 @@ The expected result is `family_checked`. Replace the program with `examples/prog
 Copy [doubling.orp](../../examples/p7/assembly/doubling.orp) to `.tools/trial.orp` and change `state width = 1` to `state width = 2`. Preserve the original file and its task.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program .tools/trial.orp --prove 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c
+python -m frontends.compose examples/p7/assembly/match-task.json --program .tools/trial.orp --prove 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801
 ```
 
 The sample still earns 23 points. Its instruction count drops from 12 to 10. You should get a new obligation and the same `ScalarWhile.lean` entry. For this supported change, no new Python checker, Lean lemma or proof configuration is needed. The loop author still specifies the invariants and decreasing measure.
@@ -151,7 +151,7 @@ The [staffing task](../../examples/p7/staffing/task.json) changes the objective 
 Try [AssembleThenFill](../../examples/p7/assembly/staged.orp) under the original contract. The first loop makes kits in pairs when possible. The second fills the remaining orders with singles. The same command can check another model in the same run.
 
 ```sh
-python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/staged.orp --also examples/p7/sequence/cut-task.json --prove 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c --report .tools/stages.json
+python -m frontends.compose examples/p7/assembly/match-task.json --program examples/p7/assembly/staged.orp --also examples/p7/sequence/cut-task.json --prove 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801 --report .tools/stages.json
 ```
 
 Look for `StackSequence.lean` and a separate family result for each task. Substitutions apply only to the first task. The second task can reuse the audited library while Lean checks its own program and obligations afresh. A new process reconstructs both results without this cache. Keep the batch digest and replay in the same order.
@@ -173,9 +173,9 @@ The automatic strategies cover a restricted set of deterministic integer program
 The [retained report](../../tests/p7/receipts/m3-matrix.json) contains 36 runs. Each public problem uses one contract across three algorithm groups and four configurations. To export all rows, use Python 3.11 with `psutil` installed. Choose a new output path.
 
 ```sh
-python -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect e510d0419d0dba683197b8b530b7985181464898940b034c1795193d2f15547d --output results.csv
+python -m tests.p7.matrix_results tests/p7/receipts/m3-matrix.json --expect 4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801 --output results.csv
 ```
 
 Filter on `control=full`. The original, parameter-only and structural groups met the requested guarantees on one, two and three tasks respectively. On the two tasks where tuning and structural edits both succeeded, they tied on cost and execution steps. The additional success came from [sourcing](../../examples/p7/session/sourcing.json), where a retrieved scan found a solution costing 12 and Lean checked a matching lower bound. With retrieval disabled, the best feasible candidate cost 15 and missed the guarantee.
 
-A blank `best_verified_cost` means the guarantee was not established. Keep these rows in the denominator. The CSV summarizes saved observations. To rerun Lean on a trusted POSIX machine, follow the [matrix instructions](agent.md#163-以相同预算比较算法与三项消融). These are public development examples. Timing and sampled memory depend on the machine.
+A blank `best_verified_cost` means the guarantee was not established. Keep these rows in the denominator. The CSV summarizes saved observations. To rerun Lean on a trusted POSIX machine, follow the [matrix instructions](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#163-%E4%BB%A5%E7%9B%B8%E5%90%8C%E9%A2%84%E7%AE%97%E6%AF%94%E8%BE%83%E7%AE%97%E6%B3%95%E4%B8%8E%E4%B8%89%E9%A1%B9%E6%B6%88%E8%9E%8D). These are public development examples. Timing and sampled memory depend on the machine.

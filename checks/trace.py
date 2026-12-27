@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import sys
 
+from checks import reference_docs
+
 ROOT = Path(__file__).resolve().parents[1]
 IDS = tuple([f"R{i:02}" for i in range(1, 46)] + [f"Q{i:02}" for i in range(1, 8)])
 EARLIER = set(IDS) - {f"R{i}" for i in range(38, 46)}
@@ -38,7 +40,7 @@ def design(root, require_current=False):
     docs = []
     for name, section in (("requirements", None), ("detailed-design", "10"), ("implementation-plan", "5")):
         path = root / "docs" / (name+".md")
-        text = path.read_text(encoding="utf8")
+        text = reference_docs.text(path)
         if section:
             parts = re.split(r"^## "+section+r"\. ", text, flags=re.M)
             if len(parts) != 2:
@@ -103,7 +105,7 @@ def audit(root=ROOT, *, require_current=False):
     changed = [k for k, stamp in fingerprints(docs).items() if lock[k] != stamp]
     if changed:
         raise Invalid("review changed requirements or mappings: "+", ".join(changed))
-    ledger = table((root / LEDGER).read_text(encoding="utf8"), LEDGER, 7)
+    ledger = table(reference_docs.text(root / LEDGER), LEDGER, 7)
     if tuple(ledger) != IDS:
         raise Invalid("missing or out-of-order ledger rows")
     items = {}

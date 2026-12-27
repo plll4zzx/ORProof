@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 import re
 
+from checks import reference_docs
 from .trace import ROOT, Invalid
 
 EXPECTED = {f"P{i}-{j:02}" for i, n in enumerate((10, 5, 5, 7, 7, 4), 1) for j in range(1, n+1)}
@@ -36,6 +37,6 @@ def review(plan, registry, passed, *, current=True):
 
 
 def check(passed, current, root=ROOT):
-    plan = (root/"docs/implementation-plan.md").read_text(encoding="utf8")
+    plan = reference_docs.text(root/"docs/implementation-plan.md")
     registry = json.loads((root/"checks/packages.json").read_bytes())
     return review(plan, registry, passed, current=current)

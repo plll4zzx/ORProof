@@ -2,7 +2,7 @@
 
 **面向人与 Agent 的运筹优化研究语言，用机器可核验的证明说明算法提供什么保证。**
 
-[English](README.md) · [中文入门](docs/guides/compose.md) · [技术报告](paper/README.md) · [开发计划](docs/implementation-plan.md) · [版本说明](RELEASE.md)
+[English](README.md) · [中文入门](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/compose.md) · [技术报告](paper/README.md) · [开发计划](https://github.com/plll4zzx/ORProof/blob/develop/docs/implementation-plan.md) · [版本说明](RELEASE.md)
 
 **v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
 
@@ -66,7 +66,7 @@ python -m frontends.compose examples/p7/assembly/match-task.json --program examp
 python -B -m orproof check --program examples/p7/audit/dynamic.orp --task examples/p7/audit/residual.json
 ```
 
-第一条命令的样例结果应为 5 套、8 件。`Lean family not_run` 表示本次未运行族证明。第二条命令检查另一份程序与指定任务的对应。完整核验请使用干净检出并按[环境指南](docs/guides/handoff.md)安装工具链。
+第一条命令的样例结果应为 5 套、8 件。`Lean family not_run` 表示本次未运行族证明。第二条命令检查另一份程序与指定任务的对应。完整核验请使用干净检出并按[环境指南](docs/guides/quickstart.md#3-run-lean)安装工具链。
 
 ## 4. 研究边界
 
@@ -86,31 +86,31 @@ MIPLIB 的两个边着色模型分别有 36,864 和 73,728 个二元变量。我
 
 Fig. 4-1-2. 左图是漏掉一对冲突时可行的反例。右图只展示局部修复。完整模型的四色上界来自逐行复核的 MIPLIB 公开解。
 
-[同一份证明](examples/p7/miplib/FourResources.orp)在 Lean 中排除了所有三色分配。矩阵到定理前提的转换由程序在运行时核对，尚未在 Lean 内核中证明。按[复现指南](docs/guides/agent.md#1756-从四色解到下界证明)准备环境后，第一条命令离线检查证明和反例，第二条下载并核对一个完整模型。
+[同一份证明](examples/p7/miplib/FourResources.orp)在 Lean 中排除了所有三色分配。矩阵到定理前提的转换由程序在运行时核对，尚未在 Lean 内核中证明。按[复现指南](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#1756-%E4%BB%8E%E5%9B%9B%E8%89%B2%E8%A7%A3%E5%88%B0%E4%B8%8B%E7%95%8C%E8%AF%81%E6%98%8E)准备环境后，第一条命令离线检查证明和反例，第二条下载并核对一个完整模型。
 
 ```bash
 python -B -m tests.p7.assignment_demo proof --out .tools/colors-proof
 python -B -m tests.p7.assignment_demo chromaticindex512-7 --download --out .tools/colors-512
 ```
 
-在 Hard 实例 `nursesched-medium-hint03` 的完整标准化模型上，Lean 内核已核验 **66 ≤ 最优值 ≤ 115**。[定价证书](examples/p7/miplib/pricing-refined.json)将[此前的下界 62](examples/p7/miplib/rounding.json)提高到 66。使用原始输入和候选点可[重放证明](docs/guides/agent.md#17613-重放多层下界和局部分离实验)。上下界还差 49，原始 MPS 与标准化模型的对应仍依赖运行时检查。
+在 Hard 实例 `nursesched-medium-hint03` 的完整标准化模型上，Lean 内核已核验 **66 ≤ 最优值 ≤ 115**。[定价证书](examples/p7/miplib/pricing-refined.json)将[此前的下界 62](examples/p7/miplib/rounding.json)提高到 66。使用原始输入和候选点可[重放证明](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#17613-%E9%87%8D%E6%94%BE%E5%A4%9A%E5%B1%82%E4%B8%8B%E7%95%8C%E5%92%8C%E5%B1%80%E9%83%A8%E5%88%86%E7%A6%BB%E5%AE%9E%E9%AA%8C)。上下界还差 49，原始 MPS 与标准化模型的对应仍依赖运行时检查。
 
-[五条研发线](docs/implementation-plan.md#118-五条研发线的实施与验收) · [通用能力缺口与证据](docs/development-status.md#174-通用能力缺口台账)
+[五条研发线](https://github.com/plll4zzx/ORProof/blob/develop/docs/implementation-plan.md#118-%E4%BA%94%E6%9D%A1%E7%A0%94%E5%8F%91%E7%BA%BF%E7%9A%84%E5%AE%9E%E6%96%BD%E4%B8%8E%E9%AA%8C%E6%94%B6) · [通用能力缺口与证据](https://github.com/plll4zzx/ORProof/blob/develop/docs/development-status.md#174-%E9%80%9A%E7%94%A8%E8%83%BD%E5%8A%9B%E7%BC%BA%E5%8F%A3%E5%8F%B0%E8%B4%A6)
 
 `markshare2` 仅复核了目标值为 1 的可行解。四例均为公开对照，不能据此判断其他 Agent 无法求解或证明。
 
 ## 5. 复现实验
 
-- [从原始 MPS 字节到整数规划最优性的 Lean 内核证明](docs/guides/agent.md#1758-从原始字节证明最优性)
+- [从原始 MPS 字节到整数规划最优性的 Lean 内核证明](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md#1758-%E4%BB%8E%E5%8E%9F%E5%A7%8B%E5%AD%97%E8%8A%82%E8%AF%81%E6%98%8E%E6%9C%80%E4%BC%98%E6%80%A7)
 - [技术报告](paper/README.md)包含 Lean 证明、变异实验、原始结果与失败记录。复现实验使用报告指定的历史快照。
-- [公开对照](docs/implementation-plan.md#1139-八个公开实例的分组复核)登记 LLM4MIP 八题，另有 OptinAGI 对照计划。公开样例不计入独立未见题。
+- [公开对照](https://github.com/plll4zzx/ORProof/blob/develop/docs/implementation-plan.md#1139-%E5%85%AB%E4%B8%AA%E5%85%AC%E5%BC%80%E5%AE%9E%E4%BE%8B%E7%9A%84%E5%88%86%E7%BB%84%E5%A4%8D%E6%A0%B8)登记 LLM4MIP 八题，另有 OptinAGI 对照计划。公开样例不计入独立未见题。
 - `dfn-bwin-DBE` 重建候选经精确可行性检查得到 73,623.79。树形动态规划得到相同费用。[条件下界定理](library/p7/TreeCover.lean)仍需与原始模型和递推表绑定，完整最优性证明待完成。
-- 按 [Agent 指南](docs/guides/agent.md)另行取得公开数据，记录提交、工具链、输入摘要和结论范围。
+- 按 [Agent 指南](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent.md)另行取得公开数据，记录提交、工具链、输入摘要和结论范围。
 
 ## 6. 参与项目
 
-接下来重点验证模型变换、程序实现对应和未见问题上的自主研究能力。详见[开发状态](docs/development-status.md)、[Agent 接入规划](docs/guides/agent-integration-plan.md)和[项目交接](docs/guides/handoff.md)。
+接下来重点验证模型变换、程序实现对应和未见问题上的自主研究能力。详见[开发状态](https://github.com/plll4zzx/ORProof/blob/develop/docs/development-status.md)、[Agent 接入规划](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/agent-integration-plan.md)和[项目交接](https://github.com/plll4zzx/ORProof/blob/develop/docs/guides/handoff.md)。
 
-[下载独立 Logo](docs/guides/images/orproof-mark.svg)。从 `main` 新建短期分支，参阅[贡献指南](CONTRIBUTING.md)与[安全说明](SECURITY.md)。引用实验结果时请使用[引用信息](CITATION.cff)并写明提交与实验编号。
+[下载独立 Logo](docs/guides/images/orproof-mark.svg)。参阅[贡献指南](https://github.com/plll4zzx/ORProof/blob/develop/CONTRIBUTING.md)与[安全说明](SECURITY.md)。引用实验结果时请使用[引用信息](CITATION.cff)并写明提交与实验编号。
 
 ORProof 自有软件采用 [MIT 许可证](LICENSE)。论文及第三方材料的范围见[版本说明](RELEASE.md#3-license-and-external-material)。
