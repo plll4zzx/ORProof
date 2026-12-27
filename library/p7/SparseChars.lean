@@ -27,4 +27,38 @@ theorem mappedSize (lo hi : Nat) (s : String) (ok : lo + s.toList.length = hi) :
     lo + (s.toList.map Char.toNat).length = hi := by
   rw [List.length_map,ok]
 
+-- Count each declared gap, field and inter-record newline once. The equality
+-- binding the original bytes is still required, including for long records.
+def recordWidth : Record → Nat
+  | [] => 0
+  | (k,w)::r => 1 + k + w.toList.length + recordWidth r
+
+theorem textWidth (r : Record) : (text r).length = recordWidth r := by
+  induction r with
+  | nil => rfl
+  | cons p rest ih =>
+    rcases p with ⟨k,w⟩
+    simp only [text,List.length_cons,List.length_append,List.length_replicate,ih,recordWidth]
+    omega
+
+def recordSize : List Record → Nat
+  | [] => 0
+  | [r] => recordWidth r
+  | r :: s :: rs => recordWidth r + 1 + recordSize (s :: rs)
+
+theorem totalWidth (rs : List Record) : (characters rs).length = recordSize rs := by
+  induction rs with
+  | nil => rfl
+  | cons r rs ih =>
+    cases rs with
+    | nil => exact textWidth r
+    | cons s tail =>
+      rw [characters,List.length_append,List.length_cons,textWidth,ih,recordSize]
+      omega
+
+theorem byteSize {raw : List Nat} {rows : List Record}
+    (lo hi : Nat) (bound : raw = bytes rows) (size : lo + recordSize rows = hi) :
+    lo + raw.length = hi := by
+  rw [bound,← asBytes,List.length_map,totalWidth,size]
+
 end ORProof.SparseRecords

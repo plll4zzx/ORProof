@@ -101,6 +101,7 @@ class SpanPrefix(TestCase):
             chunk = b" "+b"x"*(length-1)
             generated = span_prefix.piece(0,chunk,0,length,chars=True)
             self.assertEqual("bindChars" in generated,length<=2048)
+            self.assertIn(f"byteSize 0 {length} boundBytes0",generated)
             self.assertIn("boundBytes0 : input0 = chunk0",generated)
         _,probes,_ = span_phases.probes(MODEL,2,[0])
         self.assertEqual([w[0][0] for w in probes],["library","states","bytes","transition","boundary"])
@@ -118,11 +119,12 @@ class SpanPrefix(TestCase):
             self.assertNotEqual(sample,altered)
             src += f"example : {json.dumps(altered)}.toList = ORProof.SparseRecords.characters rowData1 := by spanRefl\n"
         src += f"example : 91 + {json.dumps(sample)}.toList.length = 139 := by spanRefl\n"
+        src += "example : 91 + input1.length = 139 := ORProof.SparseRecords.byteSize 91 139 boundBytes1 (by spanRefl)\n"
         status,_,log = kernel.audited_module(kernel.ROOT,src,["columnsFromBytes"])
         self.assertNotEqual(status,"accepted")
         self.assertIn("ORPROOF_AXIOMS columnsFromBytes",log)
         errors = re.findall(r"Replay\.lean:(\d+):\d+: error: ([^\n]*)",log)
-        self.assertEqual(len(errors),3,log[-1000:])
+        self.assertEqual(len(errors),4,log[-1000:])
         self.assertTrue(all("type mismatch" in message for _,message in errors))
 
     def test_kernel_rejects_bad_joins(self):

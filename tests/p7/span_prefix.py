@@ -43,7 +43,7 @@ def library(*, chars=False):
              "ORProof.SparseSpan.merge","ORProof.SparseSpan.fromStart"]
     if chars:
         body += (packed.LIB/"SparseChars.lean").read_text(encoding="utf8")
-        names = ["ORProof.SparseRecords.bindChars","ORProof.SparseRecords.mappedSize"]+names
+        names = ["ORProof.SparseRecords.bindChars","ORProof.SparseRecords.byteSize"]+names
     return "library",names,body+stream_prefix.PROPOSE+stream_prefix.OBSERVE_BATCH,[]
 
 
@@ -54,7 +54,8 @@ def piece(j, chunk, lo, hi, *, chars=False):
         binding = "by spanRefl"
         if chars and len(chunk)<=CHAR_LIMIT:
             binding = f"ORProof.SparseRecords.bindChars {literal} rowData{j} (by spanRefl)"
-            size = f"(ORProof.SparseRecords.mappedSize {lo} {hi} {literal} (by spanRefl))"
+        if chars:
+            size = f"(ORProof.SparseRecords.byteSize {lo} {hi} boundBytes{j} (by spanRefl))"
         code = f"""def rowData{j} : List ORProof.SparseRecords.Record := recordTerms {literal}
 def input{j} : List Nat := ({literal} : String).toList.map Char.toNat
 def chunk{j} := ORProof.SparseRecords.bytes rowData{j}
@@ -206,6 +207,7 @@ def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=Fal
     if chars:
         doc["character_binding"] = True
         doc["character_limit"] = CHAR_LIMIT
+        doc["record_extent"] = "bound_field_widths"
     if obs:
         doc.update(columns=columns,observation=obs,width=width)
     if split is not None:
