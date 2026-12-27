@@ -1865,7 +1865,7 @@ pin=$(python -B -c 'import json,sys;print(json.load(open(sys.argv[1]))["request"
 python -B -m tests.p7.machine_trial "$d/first" "$d/cold" --replay "$pin"
 ```
 
-**分组与修订。** [分发程序](../../tests/p7/machine_study.py)先固定接口、工具版本、初始输入、种子及预算，再核验每题的完整参考和初始失败。相同的输入只核验一次并冷重放，不为种子重复计数。[选择题校准样例](../implementation-plan.md#1163-怎样判断系统自动识别了该证明什么)仅限开发，所有分组使用其他输入。旧版 `public-machine-study-v1` 留作诊断，禁止分发。组织者应等第二版 `plan.json` 生成并核对后再分发。
+**分组与修订。** [分发程序](../../tests/p7/machine_study.py)先固定接口、工具版本、初始输入、种子及预算，再核验每题的完整参考和初始失败。相同的输入只核验一次并冷重放，不为种子重复计数。[选择题校准样例](../implementation-plan.md#1163-怎样判断系统自动识别了该证明什么)仅限开发，所有分组使用其他输入。旧版 `public-machine-study-v1` 留作诊断，禁止分发。第二版保留作历史对照，当前使用[第三版](#17615-复核控制流与换列实验)的独立清单。组织者须在核对清单后分发。
 
 ```bash
 python -B -m tests.p7.machine_study prepare .tools/public-study
@@ -1890,7 +1890,7 @@ python -B -m tests.p7.machine_study submit "$packet" "$history" "$out" --expect 
 
 参与者不得访问组织者目录、其他组材料、旧回执或参考源码。使用新的隔离环境，并由外部运行方记录 Agent 版本、输入、时长、令牌、内存、线程、调用及所有提交。分发脚本只能检查包、程序限制、提交次数和本地核验耗时。它不能强制隔离对话，不能证明外部预算一致，也不能证明提交前未删除失败轮次。结构摘要抹去局部变量名和数值，只供初筛，研究结论还须核对真实轨迹和移除结构改动后的结果。
 
-**归档复核。** 生成和提交须使用同一份干净源码、工程基线和工具链。本轮分发版本为 `dee4026`，另在 `8acb534` 加入[复查工具](../../tests/p7/machine_review.py)。组织者在复查版本中运行以下命令。令 `study` 指向前一命令生成的目录，`plan_pin` 取自另行保管的 `plan.json` 摘要。运行耗时参与组内预算分配，重新生成会得到新摘要。
+**归档复核。** 生成和提交须使用同一份干净源码、工程基线和工具链。第三版在 `12c6d13` 生成和复查。第二版在 `dee4026` 生成，在 `8acb534` 使用[复查工具](../../tests/p7/machine_review.py)。组织者在复查版本中运行以下命令。令 `study` 指向前一命令生成的目录，`plan_pin` 取自另行保管的 `plan.json` 摘要。运行耗时参与组内预算分配，重新生成会得到新摘要。
 
 ```bash
 python -B -m tests.p7.machine_review review "$study" --expect "$plan_pin" > review.json
@@ -1968,3 +1968,53 @@ python -B -m tests.p7.span_prefix "$m" --columns 512 --width 16 --jobs 2 --fuse 
 python -B -m tests.p7.machine_session "$packet" "$entry" "$session" --expect "$packet_pin" --head "$head"
 python -B -m unittest -v tests.test_p7_machine_session
 ```
+
+### 17.6.15 复核控制流与换列实验
+
+**版本分工。** 在 `12c6d13` 的独立干净副本中，按[分组与修订](#17612-从执行轨迹重放小型-mps-的最优性)生成第三版，另存清单摘要。使用同一版本接收第三版提交。以下开发者实验在其他副本运行，不能把实验目录交给参与者。示例为 Bash，先在各副本按[清单 232](../legacy/README.md#232-互补分支决策重放)配置环境。令 `out` 指向仓库外新的证据目录，`study` 指向第三版目录，`plan_pin` 为单独保存的清单摘要。每次重新生成后都要使用新摘要。
+
+**控制流。** 在 `12c6d13` 中运行。每次提交有独立的请求和父请求。失败由测试注入，后一轮由开发者指定，四轮用于定位诊断能力，不受参与者三次提交的口径约束。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m unittest -v tests.test_p7_trace_goals
+python -B - "$out/repairs" <<'PY'
+from pathlib import Path
+import sys
+from tests.test_p7_trace_goals import trace_repairs
+
+for name, report, _ in trace_repairs(Path(sys.argv[1])):
+    print(name, report["status"], report.get("control_failure"), report["request"])
+PY
+```
+
+比较各轮的 `feedback.json`。详细组只收到所交程序的失败条件和位置。通过时，`controls.json` 中的 `sites` 包含未访问分支，`visits` 只记录实际执行。检查 `optimal/Generated.lean` 的 `controlCatalog`、`checkedVisits`、`controlCovered` 和 `certifiedResult`，并核对 `optimal/audit.log`。静态索引无法证明未走分支上的程序性质。
+
+**分别检查三种保证。** 在 `82b3d57` 中运行[分离清单](../../tests/test_p7_machine_matrix.py)。对同一程序分别要求上界、下界与最优性，检查节点、依赖、控制流和缺失证书后的输出。第一条命令只比较生成结果。最后一条命令对单独的下界调用 Lean 并冷重放。原有上界与最优性重放保留在第三版组织者目录中。
+
+```bash
+python -B -m tests.test_p7_machine_matrix > "$out/matrix.json"
+python -B -m unittest -v tests.test_p7_machine_matrix
+python -B - "$out/lower" <<'PY'
+from pathlib import Path
+import sys
+from tests.test_p7_machine_matrix import lower_replays
+
+lower_replays(Path(sys.argv[1]))
+PY
+```
+
+**换列与修订。** 依次在 `e1278c5`、`c89eb27`、`40a3795` 的干净副本运行下列三步。各步沿用同一组环境变量。第一步按原列编号改名，再另做一次改名并将末列移到最前。只重排线性式、分支式与变量界行引用，重新证明新输入的结论。第二步仅替换程序，额外保留一个有意制造同价冲突的输入。第三步核对第三版清单、分发内容、每个修订的父请求、实际轨迹与前后证书。两份摘要表须和逐题报告一致。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m tests.p7.machine_transfer "$out/transfer"
+python -B -m tests.p7.machine_rows "$out/rows"
+python -B -m tests.p7.machine_transfer_review "$study" "$out/transfer" "$out/rows" \
+  --expect "$plan_pin" > "$out/transfer-review.json"
+python -B -m unittest -v tests.test_p7_machine_transfer tests.test_p7_machine_review
+```
+
+[迁移复查](../../tests/p7/machine_transfer_review.py)重建请求和预期证明源码，第三步自身不运行 Lean。若要重验证书，按[冷重放命令](#17612-从执行轨迹重放小型-mps-的最优性)对指定题目的 `initial` 使用对应的原始版本和外部固定的请求摘要。冲突样例只在执行阶段被拒绝，查看 `rows/collision/initial/execution.json` 中的 `exit`。结果与范围见[开发状态](../development-status.md#168-控制流证明与换列实验)。
