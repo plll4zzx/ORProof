@@ -7,7 +7,7 @@ from unittest import TestCase
 
 from formal import kernel
 from orproof import packing
-from tests.p7 import span_prefix, stream_prefix
+from tests.p7 import span_phases, span_prefix, stream_prefix
 from tests.test_p7_packing import MODEL
 
 
@@ -88,6 +88,42 @@ class SpanPrefix(TestCase):
         for selected in ([],[-1],[0,0],[1,0],[2]):
             with self.assertRaises(ValueError):
                 span_prefix.window_probe(MODEL,2,selected,split=9)
+
+    def test_character_binding_preserves_scope(self):
+        prefix,_,obs = span_prefix.prepare(MODEL,None,2)
+        old,ix = span_prefix.plan(prefix,obs,9,fuse=True)
+        new,iy = span_prefix.plan(prefix,obs,9,fuse=True,chars=True)
+        self.assertEqual(ix,iy)
+        self.assertEqual(old[-1],new[-1])
+        self.assertIn("bindChars",new[2][1][2])
+        self.assertNotIn("bindChars",new[2][0][2])
+        for length in (2048,2049,3455):
+            chunk = b" "+b"x"*(length-1)
+            generated = span_prefix.piece(0,chunk,0,length,chars=True)
+            self.assertEqual("bindChars" in generated,length<=2048)
+            self.assertIn("boundBytes0 : input0 = chunk0",generated)
+        _,probes,_ = span_phases.probes(MODEL,2,[0])
+        self.assertEqual([w[0][0] for w in probes],["library","states","bytes","transition","boundary"])
+        self.assertNotIn("columnsFromBytes",probes[-1][0][1])
+
+    def test_character_binding_rejects_altered_input(self):
+        kernel.build(kernel.ROOT)
+        self.assertEqual(kernel.lake(kernel.ROOT,"build","ORProof.Mps").returncode,0)
+        prefix,_,obs = span_prefix.prepare(MODEL,None,2)
+        waves,_ = span_prefix.plan(prefix,obs,9,fuse=True,chars=True)
+        src = "\n".join(t for wave in waves for _,_,t,_ in wave)
+        src += "\nrun_cmd ORProof.audit `columnsFromBytes\n"
+        sample = prefix[91:].decode("ascii")
+        for altered in (" "+sample,sample.replace("AC 1","AC 2")):
+            self.assertNotEqual(sample,altered)
+            src += f"example : {json.dumps(altered)}.toList = ORProof.SparseRecords.characters rowData1 := by spanRefl\n"
+        src += f"example : 91 + {json.dumps(sample)}.toList.length = 139 := by spanRefl\n"
+        status,_,log = kernel.audited_module(kernel.ROOT,src,["columnsFromBytes"])
+        self.assertNotEqual(status,"accepted")
+        self.assertIn("ORPROOF_AXIOMS columnsFromBytes",log)
+        errors = re.findall(r"Replay\.lean:(\d+):\d+: error: ([^\n]*)",log)
+        self.assertEqual(len(errors),3,log[-1000:])
+        self.assertTrue(all("type mismatch" in message for _,message in errors))
 
     def test_kernel_rejects_bad_joins(self):
         kernel.build(kernel.ROOT)

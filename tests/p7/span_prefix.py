@@ -8,6 +8,9 @@ from orproof import blocks, frame, packed, packing
 from tests.p7 import record_bytes, stream_prefix
 
 OPTIONS = blocks.OPTIONS + "open ORProof.SparseSpan ORProof.SparseStream\n"
+# Long character-list comparisons can exhaust Lean's expression-equality stack.
+# Select the encoding before compilation. Both paths prove the same byte equality.
+CHAR_LIMIT = 2048
 
 
 def ranges(prefix, split):
@@ -30,7 +33,7 @@ def ranges(prefix, split):
     return chunks, offsets, windows
 
 
-def library():
+def library(*, chars=False):
     body = next(packed.modules([],{},1))[2]
     for name in ("SparseStream","SparseBlocks","SparseStages","SparseAssembly","SparseRecords","SparseSpan"):
         body += (packed.LIB/(name+".lean")).read_text(encoding="utf8")
@@ -38,24 +41,32 @@ def library():
              "ORProof.SparseStream.advance","ORProof.SparseStream.join",
              "ORProof.SparseSpan.leaf","ORProof.SparseSpan.stitch",
              "ORProof.SparseSpan.merge","ORProof.SparseSpan.fromStart"]
+    if chars:
+        body += (packed.LIB/"SparseChars.lean").read_text(encoding="utf8")
+        names = ["ORProof.SparseRecords.bindChars","ORProof.SparseRecords.mappedSize"]+names
     return "library",names,body+stream_prefix.PROPOSE+stream_prefix.OBSERVE_BATCH,[]
 
 
-def piece(j, chunk, lo, hi):
+def piece(j, chunk, lo, hi, *, chars=False):
+    size = "(by spanRefl)"
     if record_bytes.eligible(chunk):
         literal = json.dumps(chunk.decode("ascii"))
+        binding = "by spanRefl"
+        if chars and len(chunk)<=CHAR_LIMIT:
+            binding = f"ORProof.SparseRecords.bindChars {literal} rowData{j} (by spanRefl)"
+            size = f"(ORProof.SparseRecords.mappedSize {lo} {hi} {literal} (by spanRefl))"
         code = f"""def rowData{j} : List ORProof.SparseRecords.Record := recordTerms {literal}
 def input{j} : List Nat := ({literal} : String).toList.map Char.toNat
 def chunk{j} := ORProof.SparseRecords.bytes rowData{j}
 def token{j} := rowData{j}.map ORProof.SparseRecords.words
-theorem boundBytes{j} : input{j} = chunk{j} := by spanRefl
+theorem boundBytes{j} : input{j} = chunk{j} := {binding}
 theorem scan{j} : lex chunk{j} = .ok token{j} :=
   ORProof.SparseRecords.scan rowData{j} (by decide +kernel) (by spanRefl)"""
     else:
         code = blocks.byte_chunk(j,chunk)
     return code+f"""
 theorem span{j} : Span {lo} {hi} input{j} token{j} :=
-  leaf (by spanRefl) boundBytes{j} scan{j}"""
+  leaf {size} boundBytes{j} scan{j}"""
 
 
 def tree(w, name, op):
@@ -83,11 +94,11 @@ def column_ends(chunks, windows):
         yield closed,active
 
 
-def plan(prefix, observation=None, split=None, width=16, *, fuse=False):
+def plan(prefix, observation=None, split=None, width=16, *, fuse=False, chars=False):
     if width < 1:
         raise ValueError("positive column batch size required")
     chunks, offsets, windows = ranges(prefix,split)
-    lib = library()
+    lib = library(chars=chars)
     shared = [lib[1][-1]]
     literals = ",".join(json.dumps(prefix[offsets[w[0]][0]:offsets[w[-1]][1]].decode("ascii"))
                         for w in windows)
@@ -104,7 +115,7 @@ theorem openEnd : {last}.phase ≠ ORProof.RawMps.Phase.done := by decide +kerne
         local_names, local_code = [], []
         for start in range(w.start,w.stop,4):
             group = range(start,min(start+4,w.stop))
-            body = "\n".join(piece(j,chunks[j],*offsets[j]) for j in group)
+            body = "\n".join(piece(j,chunks[j],*offsets[j],chars=chars) for j in group)
             names = [f"{kind}{j}" for j in group for kind in ("boundBytes","scan","span")]
             if fuse:
                 local_names.extend(names)
@@ -171,10 +182,10 @@ def prepare(raw,lines,columns):
     return b"\n".join(pieces[:-1]),lines,obs
 
 
-def window_probe(raw,columns,selected,split=None):
+def window_probe(raw,columns,selected,split=None,*,chars=False):
     """Profile local steps only. Omit the prefix root and all global column claims."""
     prefix,_,obs = prepare(raw,None,columns)
-    waves,index = plan(prefix,obs,split,fuse=True)
+    waves,index = plan(prefix,obs,split,fuse=True,chars=chars)
     if (not selected or any(type(i) is not int or not 0 <= i < len(index) for i in selected)
             or selected != sorted(set(selected))):
         raise ValueError("choose distinct increasing window indices inside the prefix")
@@ -183,15 +194,18 @@ def window_probe(raw,columns,selected,split=None):
     return prefix, waves[:2]+[[node] for node in local], [index[i] for i in selected]
 
 
-def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=False):
+def replay(raw,out,*,lines=None,columns=None,split=None,width=16,jobs=1,fuse=False,chars=False):
     start = perf_counter()
     prefix,lines,obs = prepare(raw,lines,columns)
-    waves,index = plan(prefix,obs,split,width,fuse=fuse)
+    waves,index = plan(prefix,obs,split,width,fuse=fuse,chars=chars)
     graph,version,_ = packed.audit(prefix,out,jobs,waves,None)
     doc = dict(scope="mps_byte_prefix",status="kernel_columns" if obs else "kernel_prefix",
                original_model_kernel_proof="open",source=packing.digest(raw),prefix=packing.digest(prefix),
                lines=lines,bytes=len(prefix),windows=len(index),ranges=index,modules=graph,
                toolchain=version,jobs=jobs,fused=fuse,seconds=perf_counter()-start)
+    if chars:
+        doc["character_binding"] = True
+        doc["character_limit"] = CHAR_LIMIT
     if obs:
         doc.update(columns=columns,observation=obs,width=width)
     if split is not None:
@@ -211,6 +225,7 @@ if __name__ == "__main__":
     p.add_argument("--jobs",type=int,default=1)
     p.add_argument("--split",type=int)
     p.add_argument("--fuse",action="store_true",help="compile each window and its byte proofs together")
+    p.add_argument("--chars",action="store_true",help="prove character equality before byte mapping")
     p.add_argument("--probe-windows",nargs="+",type=int,metavar="INDEX",
                    help="profile selected zero-based fused windows only, without prefix certification")
     a = p.parse_args()
@@ -219,13 +234,15 @@ if __name__ == "__main__":
             p.error("window profiling uses --columns, one compiler and the default width")
         from tests.p7 import frame_profile
         raw = packing.read(a.model)
-        prefix,waves,index = window_probe(raw,a.columns,a.probe_windows,a.split)
+        prefix,waves,index = window_probe(raw,a.columns,a.probe_windows,a.split,chars=a.chars)
         metrics = frame_profile.profile(raw,waves,a.out)
         info = dict(scope="profile_only",source=metrics["model"],prefix=packing.digest(prefix),
                     columns=a.columns,split=a.split,ranges=index,seconds=metrics["seconds"])
+        if a.chars:
+            info.update(character_binding=True,character_limit=CHAR_LIMIT)
         (a.out/"windows.json").write_bytes((json.dumps(info,indent=2)+"\n").encode())
         print(json.dumps(info))
         raise SystemExit(0)
     doc = replay(packing.read(a.model),a.out,lines=a.lines,columns=a.columns,
-                 split=a.split,width=a.width,jobs=a.jobs,fuse=a.fuse)
+                 split=a.split,width=a.width,jobs=a.jobs,fuse=a.fuse,chars=a.chars)
     print(json.dumps({k:v for k,v in doc.items() if k not in ("modules","ranges","observation")}))

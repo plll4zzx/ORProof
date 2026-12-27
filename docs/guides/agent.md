@@ -1782,3 +1782,54 @@ python -B -S -m tests.p7.block_replay "$m" "$x" "$c" .tools/exchange --expect "$
 ```
 
 [重放器](../../tests/p7/block_replay.py)逐步核对分解、原列序、固定集合、目标常数及费用变化。局部无解和超时仅作观测。选择 `--linkage stream` 后，还须核验原文字节。若有改进，另为每次交换生成[代入与恢复定理](../../library/p7/SparseNeighborhood.lean)，核验局部点、全局点和归还原列序后的每一项。查看 `replay.json` 的 `kernel_exchanges`。该值为零时不能声称已证明某次交换。局部求解器的运行过程及 Python 程序对应仍待证明。
+
+### 17.6.11 核对分组定价、分支与界传递
+
+**先按保证生成义务。** [实验入口](../../tests/p7/price_obligations.py)的 `statement(raw, goal, program)` 只接收原始 MPS、目标和点与线性式，不接收证书。目标绑定原文摘要和整数值。请求 `upper` 时检查原始点和给定费用相等，请求 `lower` 时检查各线性式在全部可行点上的下界及其向目标的传递，`optimal` 要求两者同时成立。小模型的表达式第 0 列是常数，变量从 1 起算。权重引用解码后的不等式，编号从 0 开始。等式展开为两个方向。
+
+[定价引理](../../library/p7/SparsePricing.lean)要求加权约束与目标的所有系数和常数精确抵消。线性式可带一个整数分支 `split`。给出 $g(x)$ 后，系统分别要求在 $g(x)\le 0$ 与 $1-g(x)\le 0$ 上证明同一下界，自动生成覆盖要求。只有覆盖成立后，父结论才能引用该界。缺失一支时不签发父结论。此处尚未覆盖任意嵌套、循环或程序实现对应。
+
+```bash
+python -B -m tests.p7.price_calibration .tools/pricing-controls
+python -B -m unittest -v tests.test_p7_price_obligations tests.test_p7_pricing_replay
+```
+
+**把代入与分支放在同一原题上。** 请求上界或最优性时可附加 `exchange`。用 `old`、`before`、`free`、`local` 给出旧点、旧费用、从 0 编号的自由列和局部点。系统增加列映射、严格改进和恢复向量三项义务。恢复向量必须等于当前候选，局部限制不能参与全局下界推导。[联合测试](../../tests/test_p7_price_obligations.py)在三角覆盖模型上把第三列从 1 改为 0，再用第一列的互补分支证明最优值 2。替换为另一个同价可行点也会在恢复步骤被拒绝。
+
+[对照程序](../../tests/p7/price_calibration.py)按模型保存每轮输入、父修订摘要、待证命题、诊断和冷重放。查看 `trials.jsonl` 中的 `request` 和 `parent`。用 `replay(path, out, expected_request)` 从独立保存的请求摘要重建源码，忽略交付的 Lean 文件和旧回执。缺证明记为 `open`。只有 Lean 明确判定具体核验条件为假才记为 `invalid_witness`，原始诊断和内核状态一并保留。该状态不说明数学命题本身必假。给定证明和注入错误的记录只用于校准。
+
+**重放大模型。** 沿用[半整数割的输入](#1768-核对半整数割和首次换列)中的 `m`、`x` 和 `c`。下列第一条命令仅需 Python 和 Lean，其他命令另需 HiGHS。输出目录都须为新路径。先重放[固定证书](../../examples/p7/miplib/pricing.json)，再选择是否重新搜索。
+
+```bash
+python -B -m tests.p7.pricing_replay "$m" "$x" examples/p7/miplib/pricing.json .tools/pricing-proof --jobs 2
+python -B -m tests.p7.pricing_search "$m" "$c" .tools/pricing-search --passes 3 --seed 17
+python -B -m tests.p7.pricing_replay "$m" "$x" .tools/pricing-search/proposal.json .tools/pricing-new --jobs 2
+```
+
+[搜索](../../tests/p7/pricing_search.py)按连接等式分解，保留未与连接行相交的分量。大模型的列和原约束都从 0 编号，原约束跳过目标行，等式不拆号。与小模型的编号约定分开。令原目标为 $c^T x+c_0$，连接等式为 $Ax=b$，价格为 $w$。每个分组给出线性式 $f_i(x)$，全部分组之和须等于 $(c+A^T w)^T x$。若整数费用 $f_i(x)$ 满足 $k_i f_i(x)\ge n_i$ 且 $k_i>0$，原目标满足
+
+$$
+c^T x+c_0 \ge c_0-w^T b+\sum_i \left\lceil n_i/k_i \right\rceil .
+$$
+
+[证明生成器](../../tests/p7/pricing_replay.py)从原约束、变量界和已证割建立分组证明。[取整定理](../../library/p7/SparseDivide.lean)对任意受支持的正整数尺度核对系数和常数。最后在同一棵约束树上核验完整目标和原候选。分块策略、局部 LP 的最优性及浮点计算均不作为前提。检查 `report.json` 的 `status`、`groups` 和 `original_model_kernel_proof`。最后一项为 `open` 时，原文对应仍依赖 Lean 运行时。
+
+**比较候选恢复。** [恢复实验](../../tests/p7/pricing_recovery.py)给直接求解和先定价再恢复两种策略相同的搜索时间上限。定价组最多用 80% 的搜索时间求各块候选，再放开与原点取值不同的列，固定其余列，恢复全部连接约束并求解。两组均保留原解作为起点。额外的运行时复核单独计时。此处复核用原有半整数割证书，返回的下界与分组证明分列。
+
+```bash
+python -B -m tests.p7.price_calibration .tools/recovery-controls --compare-recovery
+for method in priced direct expanded
+do
+  python -B -m tests.p7.pricing_recovery "$m" "$x" "$c" ".tools/recover-$method" --method "$method" --seconds 180 --seed 17
+done
+```
+
+在二元题和指派题中，三种恢复策略共用局部观测和起点。`expanded` 额外放开与改变列处于同一连接等式的替代列。`direct` 放开全部列。真实题的三次搜索各自运行，限时导致的局部观测差异须单独记录。
+
+**拆测稀疏核验。** 前两条命令分开测量字节核对、索引、状态转移与边界观察，只产生采样记录。`--row-index` 限于只含约束声明的窗口。最后一条命令使用[字符对应定理](../../library/p7/SparseChars.lean)在映射到字节前证明字符列表相等。只对不超过 2048 字节的合格记录块选择这条路径，其他块沿用原有字节核验。最终仍要求原始字节、长度、完整列和下一列边界的根结论。
+
+```bash
+python -B -m tests.p7.span_phases "$m" .tools/span-phases --columns 512 --windows 10 50 60 79
+python -B -m tests.p7.span_phases "$m" .tools/span-index --columns 512 --windows 10 50 --row-index
+python -B -m tests.p7.span_prefix "$m" --columns 512 --width 16 --jobs 2 --fuse --chars --out .tools/span-chars
+```
