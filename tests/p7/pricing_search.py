@@ -8,12 +8,55 @@ from pathlib import Path
 from random import Random
 from time import perf_counter
 
-from orproof import packing, packing_search as ps, split_search
+from orproof import packing, packing_search as ps, rounding_search, split_search
 from tests.p7 import block_neighborhood
 
 
-def propose(raw, warm, seed, passes, record):
+def separate_local(h, js, ids, rows, bounds, cuts, seed, rounds, record):
+    """Propose half-integral rows on the *priced* relaxation of one block.
+
+    Local solver row numbers must never escape into the global proof. Keep
+    the original equality orientation and lift both parents and box choices.
+    """
     import highspy
+    col = {j:i for i,j in enumerate(js)}
+    domain = [bounds[j] for j in js]
+    local = [({col[j]:c for j,c in rows[i][0].items()},rows[i][1]) for i in ids]
+    seen = set()
+    for step in range(rounds):
+        x = h.getSolution().col_value
+        pending = []
+        for src,upper in rounding_search.tight_groups(local,domain,x,seed+step,6):
+            a,b = rounding_search.derive(local,src,set(upper),domain)
+            key = (tuple(sorted(a.items())),b)
+            if key not in seen and sum(x[j]*v for j,v in a.items())>b+1e-7:
+                pending.append((len(a),src,upper,a,b))
+                seen.add(key)
+        if not pending:
+            break
+        before = h.getObjectiveValue()
+        batch = sorted(pending)[:16]
+        for _,src,upper,a,b in batch:
+            cuts.append([[ids[i] for i in src],[js[j] for j in upper]])
+            ids.append(len(rows))
+            rows.append(({js[j]:c for j,c in a.items()},b))
+            local.append((a,b))
+        ps.add_rows(h,((a,-highspy.kHighsInf,b) for _,_,_,a,b in batch))
+        ps.require(h.run())
+        if h.getModelStatus()!=highspy.HighsModelStatus.kOptimal:
+            raise ValueError("unfinished local separation")
+        record(dict(event="separation",step=step,first_column=js[0],before=before,
+                    after=h.getObjectiveValue(),cuts=cuts[-len(batch):]))
+
+
+def propose(raw, warm, seed, passes, record, *, local_rounds=0, refinements=0, hold_prices=False):
+    import highspy
+    if type(local_rounds) is not int or local_rounds<0:
+        raise ValueError("expected nonnegative local round count")
+    if type(refinements) is not int or refinements<0 or (refinements and not local_rounds):
+        raise ValueError("repricing requires positive local rounds")
+    if hold_prices and not refinements:
+        raise ValueError("fixed-price control requires refinement epochs")
     data, rows, base, eq, cuts = split_search.prepare(raw, warm)
     kinds, terms, rhs, bounds = data
     obj, = [r for r in kinds if kinds[r] == "N"]
@@ -65,20 +108,50 @@ def propose(raw, warm, seed, passes, record):
         record(dict(event="trial",prices=list(pi.items()),offset=offset,values=values,rank=score))
         return score,costs
 
-    best,_ = evaluate(prices)
     rng = Random(seed)
-    for _ in range(passes):
-        order = list(families)
-        rng.shuffle(order)
-        for key in order:
-            for step in (1,-1):
-                trial = dict(prices)
-                for i in families[key]:
-                    trial[i] += step
-                rank,_ = evaluate(trial)
-                if rank > best:
-                    best,prices = rank,trial
+    def walk(pi, directions, count, *, fixed=False):
+        best,_ = evaluate(pi)
+        for _ in range(count):
+            order = list(directions)
+            rng.shuffle(order)
+            for indices in order:
+                for step in (1,-1):
+                    trial = dict(pi)
+                    if not fixed:
+                        for i in indices:
+                            trial[i] += step
+                    rank,_ = evaluate(trial)
+                    if rank > best:
+                        best,pi = rank,trial
+        return pi
+
+    prices = walk(prices,families.values(),passes)
     _,costs = evaluate(prices)
+    if local_rounds:
+        # Row IDs in the certificate always refer to this one growing pool.
+        # Splitting tied multipliers allows a previously coupled decision to move.
+        directions = list(families.values())
+        for epoch in range(refinements+1):
+            if refinements:
+                # Snapshot the LP point that actually seeds separation. A
+                # degenerate optimum can move even if prices did not change.
+                record(dict(event="separation_input",index=epoch,prices=list(prices.items()),
+                            blocks=[dict(value=h.getObjectiveValue(),
+                                         point=[[j,float(x)] for j,x in zip(js,h.getSolution().col_value,strict=True) if x])
+                                    for h,js in zip(solvers,parts,strict=True)]))
+            for h,js,ids in zip(solvers,parts,local,strict=True):
+                if ids:
+                    separate_local(h,js,ids,rows,bounds,cuts,seed+epoch*local_rounds,
+                                   local_rounds,record)
+            rank,costs = evaluate(prices)
+            if not refinements:
+                break
+            record(dict(event="epoch",index=epoch,rank=rank,prices=list(prices.items()),cuts=len(cuts)))
+            if epoch<refinements:
+                prices = walk(prices,directions,1,fixed=hold_prices)
+                _,costs = evaluate(prices)
+                directions = [part for ids in directions for part in
+                              (ids[:(len(ids)+1)//2],ids[(len(ids)+1)//2:]) if part]
     # Coalesce blocks with a common denominator only when their LP optima
     # appear integral. Exact rounding is always repeated by the kernel.
     groups = {}
@@ -110,16 +183,24 @@ def main():
         p.add_argument(key,type=Path)
     p.add_argument("--seed",type=int,default=17)
     p.add_argument("--passes",type=int,default=0)
+    p.add_argument("--local-rounds",type=int,default=0)
+    p.add_argument("--refinements",type=int,default=0)
+    p.add_argument("--hold-prices",action="store_true",
+                   help="repeat the incumbent instead of changing prices in each refinement trial")
     a = p.parse_args()
     raw,warm = packing.read(a.model),a.warm.read_bytes()
     a.out.mkdir(parents=True,exist_ok=False)
     start = perf_counter()
     ps.write(a.out/"settings.json",ps.encoded(dict(scope="guided_proposal",model=packing.digest(raw),
-             warm=packing.digest(warm),seed=a.seed,passes=a.passes,threads=1,highs=highspy.Highs().version())))
+             warm=packing.digest(warm),seed=a.seed,passes=a.passes,local_rounds=a.local_rounds,
+             refinements=a.refinements,hold_prices=a.hold_prices,
+             generator=packing.digest(Path(__file__).read_bytes().replace(b"\r\n",b"\n")),
+             threads=1,highs=highspy.Highs().version())))
     with (a.out/"history.jsonl").open("x",encoding="utf8") as f:
         def record(event):
             print(json.dumps(dict(event,seconds=perf_counter()-start)),file=f,flush=True)
-        proof = propose(raw,warm,a.seed,a.passes,record)
+        proof = propose(raw,warm,a.seed,a.passes,record,local_rounds=a.local_rounds,
+                        refinements=a.refinements,hold_prices=a.hold_prices)
     ps.write(a.out/"proposal.json",(json.dumps(proof,separators=(",",":"))+"\n").encode())
 
 
