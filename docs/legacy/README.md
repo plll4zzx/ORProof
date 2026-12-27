@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#232-互补分支决策重放) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#233-整向量赋值) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -1023,4 +1023,14 @@ export ORPROOF_BASELINE=9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest -v tests.test_p7_layout tests.test_p7_relocation tests.test_p7_packed_split
 python -B -S -m unittest -v tests.test_p7_split_replay
+```
+
+## 233. 整向量赋值
+
+[前版清单](../../tests/p7/p7-stack-copy.lock.json)保留清单 232，标识为 `9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11`。[语义差异表](../../tests/p7/semantic.json)的 `stack-copy` 修改 Lean 栈机、Python 编码器、历史回溯入口和归档索引。受保护项仍为 1221 项。该变更单列，既有工程迁移仍禁止改动证明后端。核验见[向量赋值与局部问题](../guides/agent.md#17620-对齐局部问题并重放向量赋值)。
+
+```bash
+export ORPROOF_BASELINE=6ee2f349a0820626426a0bbad463727e9b4cf6517d0026042e0364b4cb7554a3
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_p7_stack_copy
 ```

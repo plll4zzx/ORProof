@@ -94,8 +94,8 @@ class Encode:
             vec = "true" if size is not None or isinstance(rhs.kind, Vector) else "false"
             return f".init {slot(key)} {vec} {self.maybe(size)} {self.term(rhs)}"
         if op == "update":
-            require(all(not isinstance(rhs.kind, Vector) for _, _, rhs in a),
-                    "E_ENCODING", b.path, "scalar or indexed writes", "vector replacement")
+            require(all(i is None or not isinstance(rhs.kind, Vector) for _, i, rhs in a),
+                    "E_ENCODING", b.path, "scalar indexed write", "vector element")
             return ".update "+array(f"⟨{slot(k)}, {self.maybe(i)}, {self.term(t)}⟩" for k, i, t in a)
         if op == "while":
             return f".loop {self.term(a[0])} {self.terms(a[1])} {self.term(a[2])}"

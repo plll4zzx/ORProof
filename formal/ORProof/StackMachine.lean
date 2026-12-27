@@ -7,7 +7,18 @@ namespace ORProof.StackMachine
 abbrev Cell := List Int
 abbrev Store := List (Option Cell)
 abbrev Read := Nat × Option Nat
-abbrev Write := Nat × Option Nat × Int
+inductive Payload where
+  | scalar (value : Int)
+  | vector (values : Cell)
+  deriving DecidableEq, Lean.ToExpr
+
+-- Preserve the report's distinction between a scalar and a singleton vector.
+instance : Lean.FromJson Payload where
+  fromJson? j := if j.getArr?.isOk then
+    Payload.vector <$> Lean.fromJson? j
+  else Payload.scalar <$> Lean.fromJson? j
+
+abbrev Write := Nat × Option Nat × Payload
 
 inductive Ref where
   | input (i : Nat)
@@ -243,20 +254,31 @@ def prepare (p : Program) (f : Frame) (u : Update) : Eval Write := do
     let i ← value p f t
     guard (0 ≤ i)
     return i.toNat
-  return (u.slot,pos,← value p f u.rhs)
+  if pos.isNone && (f.sizes.lookup u.slot).isSome then
+    return (u.slot,none,.vector (← cell p f u.rhs))
+  return (u.slot,pos,.scalar (← value p f u.rhs))
 
 def commit (env : Store) (w : Write) : Eval Store := do
   let (i,pos,x) := w
   let xs ← requireSome (env[i]?.join)
-  modifyCounts fun c => {c with writes := c.writes+1}
-  match pos with
-  | none =>
+  match pos,x with
+  | none,.vector ys =>
+    guard (xs.length == ys.length)
+    modifyCounts fun c => {c with writes := c.writes+ys.length}
+    put env i ys
+  | none,.scalar a =>
     guard (xs.length == 1)
-    put env i [x]
-  | some j =>
+    modifyCounts fun c => {c with writes := c.writes+1}
+    put env i [a]
+  | some j,.scalar a =>
     guard (j < xs.length)
-    modifyCounts fun c => {c with indexed := c.indexed+1}
-    put env i (xs.set j x)
+    modifyCounts fun c => {c with writes := c.writes+1, indexed := c.indexed+1}
+    put env i (xs.set j a)
+  | some _,.vector _ => failure
+
+-- A whole-cell replacement overlaps every indexed write to that slot.
+def disjoint (ws : List Write) : Bool :=
+  ws.all fun w => w.2.1.isNone || ws.all fun v => v.1 != w.1 || v.2.1.isSome
 
 def enter (p : Program) (target slot : Nat) (args : List Int) : Eval Frame := do
   let proc ← requireSome p.procs[target]?
@@ -297,6 +319,7 @@ def perform (p : Program) (s : State) (f : Frame) (rest : List Frame)
   | .update ws =>
     let writes ← ws.mapM (prepare p f)
     guard (writes.map (fun w => (w.1,w.2.1))).Nodup
+    guard (disjoint writes)
     changeEvent fun e => {e with writes}
     let locals ← writes.foldlM commit f.locals
     return back s {next with locals} rest

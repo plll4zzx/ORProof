@@ -146,7 +146,8 @@ run_cmd ORProof.audit `certifiedResult
 
 
 def protocol():
-    sources = [Path(__file__), ROOT/"library/p7/SparseMachine.lean",Path(stack_machine.__file__),
+    sources = [Path(__file__), ROOT/"formal/ORProof/StackMachine.lean",
+               ROOT/"formal/ORProof/StackDecode.lean", ROOT/"library/p7/SparseMachine.lean",Path(stack_machine.__file__),
                Path(trace_goals.__file__),trace_goals.LIB,
                Path(machine_violation.__file__),machine_violation.LIB,
                ROOT/"examples/contracts/family_feasible.json", ROOT/"examples/analysis/offline.json"]
@@ -194,6 +195,26 @@ def artifacts(path):
             raise ValueError("linked evidence")
         if f.is_file() and f!=path/"report.json" and f.name!="audit.log":
             result[f.relative_to(path).as_posix()] = packing.digest(f.read_bytes())
+    return result
+
+
+def source_issue(source,issue):
+    """Map the offending IR node back to its submitted statement, without guessing a fix."""
+    from orproof.driver import issue_location
+    result = issue.record()
+    try:
+        _,spans = Profile(source).compile()
+    except Diagnostic:
+        spans = {}
+    location = issue_location(issue.path,spans)
+    lines = source.splitlines()
+    if location and 1<=location["line"]<=len(lines):
+        line = lines[location["line"]-1]
+        result.update(source=location,statement=line.strip()[:500])
+        if (issue.code=="E_TYPE" and issue.expected=="Nat" and issue.actual=="Int"
+                and line.lstrip().startswith("update ")):
+            result["rule"] = ("State types follow their initializers. Nonnegative integer literals "
+                              "infer Nat. Subtraction returns Int. Updates must preserve the target type.")
     return result
 
 
@@ -272,6 +293,8 @@ def audit(raw,submission,out,*,parent=None):
                     report["upper"] = value
     except (Diagnostic,ValueError) as e:
         report.update(status="open",first_failure=step,reason=str(e)[:500])
+        if step=="execution" and isinstance(e,Diagnostic):
+            report["diagnostic"] = source_issue(source,e)
     report["artifacts"] = artifacts(out)
     report["seconds"] = perf_counter()-start
     write(out/"report.json",encoded(report))

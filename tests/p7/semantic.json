@@ -1,0 +1,24 @@
+{
+  "stack-copy": {
+    "before": "9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11",
+    "after": "6ee2f349a0820626426a0bbad463727e9b4cf6517d0026042e0364b4cb7554a3",
+    "delta": {
+      "archive/history.py": [
+        "dfb58128dd6b8038156e743c5cef19bce1232056057c8a3d258639dcb5e219b8",
+        "b2ae5d32746a0a5f06caf9ecf8e2be12dafaa4e8676bd14ecdec3994f3c7caa3"
+      ],
+      "archive/registry.json": [
+        "ccf00edaee8745f3e089510c474979a5553db4c85fc2305dc46743d4f49609cb",
+        "fedeb3106654458dcd231edd06af7aa8435428e6605f4e5da05c187e942efb3d"
+      ],
+      "formal/ORProof/StackMachine.lean": [
+        "4504b1df2c634912a50cf0eb6b74fb3f52a175d8e5a6a2b9391116ebbadce128",
+        "c4d8717ce40d598476a7fa87edb80ec155b04175c9b56390d44393c3bc22409e"
+      ],
+      "formal/stack_machine.py": [
+        "d621f14a73e283b482024d1161a29a82966b3383130ecd54b8d0ea074991afea",
+        "135e9b5f98c4efc0171700fd296e3dc8720635bde9078a805e126e87c8046911"
+      ]
+    }
+  }
+}

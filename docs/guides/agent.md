@@ -2188,3 +2188,35 @@ python -B -m tests.p7.sparse_repair "$m" "$base/empty.sol" "$x" "$out/$label" \
 ```
 
 行号从零开始。等式先正向再反向，变量界追加在结构行后。第零列是常数项。原文到行及变量名的对应由运行时提供，Lean 核验投影行上的残差和必有一项贡献下降。具体显示项来自求值输出。单行核验不能代替整个原始问题的证明。详见[修复证据与回退](../development-status.md#172-从失败点到修复的联合证明与跨题回退)。
+
+### 17.6.20 对齐局部问题并重放向量赋值
+
+**局部最优。** 在仓库根目录使用 Python 3.11、SciPy 和 Lean 4.19。先按[清单 233](../legacy/README.md#233-整向量赋值)检查基线。下例需要组织者的 `cross251.zip` 解压目录 `base` 和未使用的输出目录 `out`。也可直接用原始二元 MPS 和整数解文件。解文件首行格式为 `=obj= 数值`，只读取变量赋值，重新计算目标。
+
+```bash
+python -B -m tests.p7.binary_slice "$base/trial/original.mps" "$base/empty.sol" "$out/original" --free 0 1 2 3
+same=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["slice_id"])' "$out/original/cold/report.json")
+python -B -m tests.p7.binary_slice "$base/trial/permuted.mps" "$base/empty.sol" "$out/aligned" --free 3 4 5 6 --expect-slice "$same"
+```
+
+列号从零开始，按参数顺序映射到局部坐标，最多八列。运行时固定其他列，对线性项相同的约束保留最紧常数。摘要比较维度、排序后的行和目标，忽略原列名与约束顺序。第二条核验若仍取 0 至 3 列，应在调用求解器前拒绝。该检查只判断给定坐标下的投影是否相同，不推断变量映射，也不证明两个原始模型等价。初验由求解器提议候选，冷重放直接取请求中的候选重建证明。检查 `local_minimum` 和 `global_bound` 时须区分局部最优和原题保证。
+
+**程序与反例。** 新协议绑定栈机和解码器源码。整向量同步更新先读旧状态，等长替换按分量计写。同一槽的整体与局部同时写入应被拒绝。检查报告中的 `diagnostic.source`、`statement` 和 `rule`，修订时另存程序。以下命令验证开发者版本和大模型原文前缀。将 `model` 设为排班原始 MPS 路径。
+
+```bash
+python -B -m unittest tests.test_p7_stack_copy
+python -B -c 'from tests.p7.machine_trial import build; build()'
+prior="$base/upgraded/single/original/initial"
+pin=$(sha256sum "$prior/request.json" | cut -d' ' -f1)
+python -B -m tests.p7.machine_trial "$prior" "$out/copy" --replay "$pin"
+LEAN_NUM_THREADS=1 python -B -m tests.p7.span_prefix "$model" --columns 1024 --width 16 --jobs 2 --fuse --chars --bundle 4 --out "$out/prefix"
+```
+
+**历史公开对照。** 先独立核对存档和请求摘要。在提交 `a390d84` 的干净副本中执行下列命令，沿用解压目录。旧协议与当前版本不兼容。组织者转录的两条原始提交均无可比较成绩。另见[试验归因](../development-status.md#173-整向量重放与局部问题对齐)。
+
+```bash
+python -B -m tests.p7.machine_panel_review "$base" "$out/review" \
+  --plan 5b7afa423c8d0741d48f59a4ced9064bb4c16bebd774be41ae0d47dbd980ff30 \
+  --single 2396a2811bc4661013685db6e22cb3fad688bcbf00ff4a1d2cd24693d9f3c39f \
+  --paired db0acb75247aa1efa097b90f348ddf65a4bb9a10fd22ec96a906f6a13de88cfe
+```
