@@ -4,6 +4,8 @@
 >
 > 范围：现行设计、语言规范、使用方法、历史证据，以及研究者和 Agent 的维护规则。
 
+**分支分工。** `develop` 保存开发方案、设计、验收台账、交接材料与中文指南。[主分支](https://github.com/plll4zzx/ORProof/tree/main)保留中英文 README、配图和面向使用者的英文资料。开发文档在本分支更新。复核前先按[分支与清单](guides/handoff.md#12-当前分支与历史标签)选择对应版本。
+
 ## 1. 从哪一份文档开始
 
 [English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)

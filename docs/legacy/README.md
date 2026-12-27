@@ -6,7 +6,7 @@
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#234-研发方案与文档入口) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#234-研发方案与文档入口)（develop） · [主分支基线](#235-主分支的独立文档输入) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -1045,4 +1045,24 @@ python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m checks.layout
 python -B -m checks.trace --require-current
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight tests.test_p7_stack_copy
+```
+
+## 235. 主分支的独立文档输入
+
+主分支版本 [a76f3ea](https://github.com/plll4zzx/ORProof/commit/a76f3ea) 保留双语 README、配图、英文快速入门、安全说明、版本说明和论文说明。开发资料仍在本分支。主分支的[前版清单](https://github.com/plll4zzx/ORProof/blob/a76f3ea/tests/p7/p7-public-docs.lock.json)保存清单 234 的 1221 个受保护项。新清单保护 1213 项。后端证明与历史记录继续按原版本核对。
+
+**普通使用。** 运行公开示例无需开发文档。源码预检和追踪从本机 Git 对象库读取固定提交 `21340dcca4dac7d7184763e0f059e84a288dad7a`，不跟随开发分支的最新提交。使用完整克隆，浅克隆和源码压缩包可能缺少该对象。以下命令在主分支的干净检出中运行。
+
+```bash
+export ORPROOF_BASELINE=4a9cf64995dc1d294c919dff43c6d388d8d5f144dd1fa0a271f2a90de2521801
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m checks.trace --require-current
+python -B -m unittest tests.test_p7_experiment
+```
+
+**测试输入。** 部分历史测试必须在实际文件上验证表格变异、错误来源和交付证据。只在一次性检出中执行下列命令，已有文件会被拒绝覆盖。六份复核输入仅供测试使用，不提交到主分支。CI 使用同一固定版本。
+
+```bash
+python -B -m checks.reference_docs --disposable-checkout
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight
 ```

@@ -29,7 +29,7 @@ Table 1-1-1. 按要执行的任务选择入口。
 | 复核最新研究 | [局部最优与向量赋值](agent.md#17620-对齐局部问题并重放向量赋值)、[定价下界](agent.md#17613-重放多层下界和局部分离实验) | Agent 指南 17.6.20、17.6.13 |
 | 重放已冻结研究 | [归档版本](../legacy/README.md#10-文档路径与验收基线迁移)、[选址](../examples/facility-location.md) | 2.33 至 2.39 |
 
-当前源码在干净副本中用下列命令核对。历史命令中带有旧摘要时须使用对应版本。
+以下命令核对 `develop` 干净副本。主分支使用[清单 235 及其复核步骤](../legacy/README.md#235-主分支的独立文档输入)。历史命令中带有旧摘要时须使用对应版本。
 
 ```powershell
 python -B -m checks.trace --require-current
@@ -43,7 +43,7 @@ python -B -m checks.freeze --expect 1c9b23359f1586eee5e585a8e2febc0e39e53f1b7714
 在 Windows x64 上安装 Git、Conda 和 64 位 Python 3.9 或更高版本，推荐 Python 3.11。使用有仓库读取权限的账号完整克隆。保留 Git 历史，复核工具会从历史提交重建候选。以下命令在能找到 `conda.exe` 的 PowerShell 中执行，从准备存放仓库的父目录开始。
 
 ```powershell
-git clone --branch main https://github.com/plll4zzx/ORProof.git
+git clone --branch develop https://github.com/plll4zzx/ORProof.git
 Set-Location ORProof
 .\scripts\setup.ps1
 .\scripts\doctor.ps1

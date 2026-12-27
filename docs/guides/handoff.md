@@ -2,7 +2,7 @@
 
 > 写作日期：2026-12-27
 >
-> 范围：`main` 的开发入口、清单 234、研究证据和未完成的验收。
+> 范围：`develop` 的开发资料、两条分支的验收入口、研究证据和剩余工作。
 
 ## 1. 接手结论
 
@@ -32,14 +32,21 @@
 
 ### 1.2 当前分支与历史标签
 
-日常从 `main` 新建短期开发分支。`wip/m3-session-budget` 保持独立。新环境可直接克隆主分支，已有工作区先检查本地修改。
+开发文档和中文指南以 `develop` 为准。面向用户的中英文 README 及配图在 `main` 同步维护。开发材料的修改只提交到 `develop`。向主分支交付时单独选取代码、测试和用户说明，检查待合入的文件列表，避免将开发资料重新带回主分支。保留 `wip/m3-session-budget` 的独立实验。
+
+Table 1-2-1. 分支使用不同的源码清单。清单编号只标识核验输入。
+
+| 分支 | 基线 | 使用方法 |
+| --- | --- | --- |
+| `develop` | [234](../legacy/README.md#234-研发方案与文档入口) | 按下方第 3 节准备本地开发环境 |
+| `main` | [235](../legacy/README.md#235-主分支的独立文档输入) | 使用完整 Git 克隆，预检直接读取固定提交的表格 |
 
 ```sh
-git clone --branch main https://github.com/plll4zzx/ORProof.git ORProof-kernel
-cd ORProof-kernel
+git clone --branch develop https://github.com/plll4zzx/ORProof.git ORProof-development
+cd ORProof-development
 git status -sb
 git log -1 --oneline
-git merge-base --is-ancestor f7bc07d HEAD
+git merge-base --is-ancestor 21340dc HEAD
 ```
 
 仅复核 M1 历史时，在独立目录使用原标签和对应清单。
@@ -139,7 +146,7 @@ elan toolchain install "$ELAN_TOOLCHAIN"
 
 **Windows。** 使用[换机指南](commands.md#11-在新电脑恢复工作区)中的 PowerShell 安装流程。已克隆时跳过重复克隆。运行证明前在 `formal` 目录执行上面相同的 `lake build` 命令。直接运行 Python 时选用仓库内的虚拟环境，PowerShell 中通过 `$env:ORPROOF_BASELINE` 设置下方摘要。
 
-**核对当前版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#234-研发方案与文档入口)。
+**核对开发分支版本。** 不复制旧机的虚拟环境、构建缓存、临时回执、数据库或凭据。新终端需重新激活环境并设置工具链与清单。本机核对环境为 Python 3.11.18、Lean 4.19.0 和 Z3 5.5.0。以下 Bash 命令使用交接时的[受保护源码清单](../legacy/README.md#234-研发方案与文档入口)。
 
 ```bash
 git status -sb
