@@ -23,6 +23,9 @@ Rows are zero-based in declaration order, excluding the objective row.
 G is negated, E gives positive then negative
 direction. Each column appends its lower then upper bound row. Columns follow
 first appearance. Output x is a vector of n binary integers.
+When available, a violation identifies a zero-based expanded row, its original
+row or variable name, side (L, G, E+ for excess, E- for deficit, lo or hi),
+and the positive residual. It refutes that returned point only.
 Use 2-space indentation, program v1, algorithm Name() implements host,
 state name = expr, let, if/else, while ... invariant ... decreases ...,
 update name[index] = expr, update name = expr, return x = expr,
@@ -43,7 +46,7 @@ scale*form - numerator + weighted row residuals + weighted (bound - part form)
 and round numerator/scale up. globalBound uses the original objective including
 bias and must reach the executed cost. Return a brief design rationale naming
 your decision rule and its origin. Use only these materials and no tools."""
-SCHEMA = "public-machine-study-v3"
+SCHEMA = "public-machine-study-v4"
 
 
 def check_model(raw):
@@ -79,6 +82,10 @@ def project(report,condition):
             info = report["control_failure"]
             public["condition"] = {k:info[k] for k in ("code","index","required","actual","previous")
                                    if k in info}
+        bad = report.get("violation",{})
+        if (report["status"]=="execution_open" and report.get("runtime")=="counterexample"
+                and bad.get("status")=="accepted" and "witness" in bad):
+            public["violation"] = {k:bad["witness"][k] for k in ("index","name","side","residual")}
     return public
 
 

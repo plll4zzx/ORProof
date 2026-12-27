@@ -78,6 +78,17 @@ def control(folder, row, raw, ref, *, parent=None):
                 and "optimal" not in a and "feasibility" not in a
                 and read(folder/"initial"/"execution.json",a["trace"])==record,
                 "unexpected failure evidence")
+        goals,_,code,names,_ = trial.violation_module(raw,run)
+        bad = a["violation"]
+        require(bad["status"]=="accepted" and bad["obligations"]==goals
+                and bad["source"]==kernel.digest(code) and kernel.valid_audit(names,bad["axioms"]),
+                "unverified row violation")
+        for tag in ("initial","cold"):
+            proof = folder/tag/"violation"
+            log = (proof/"audit.log").read_text(encoding="utf8")
+            require((proof/"Generated.lean").read_text(encoding="utf8")==code and
+                    read(proof/"witness.json")==bad["witness"] and
+                    trial.machine_violation.witness(log)==bad["witness"],"different violation evidence")
         return a
     mode = row["arm"]
     expected = {"A":"accepted","proof":"invalid_witness","algorithm":"open"}[mode]

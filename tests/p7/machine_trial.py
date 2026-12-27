@@ -19,7 +19,7 @@ from orproof import packing, packing_proposal
 from orproof.language import Profile
 from orproof.packing_search import encoded, write
 from tests.p7 import price_obligations as po
-from tests.p7 import trace_goals
+from tests.p7 import trace_goals, machine_violation
 
 ROOT = Path(__file__).resolve().parents[2]
 FUEL = 20000
@@ -78,14 +78,27 @@ def execute(raw,source):
 
 def linked_module(raw,goal,proposal,execution):
     """Translate a complete request. No Lean statements come from the submission."""
-    data,_,program,instance,record = execution
-    xs = record["output"]["point"]["x"]
+    xs = execution[-1]["output"]["point"]["x"]
     spec = dict(point=xs,parts=proposal["parts"])
     if "exchange" in proposal:
         spec["exchange"] = proposal["exchange"]
     goals,missing,proof,lines = po.generate(raw,goal,spec,proposal["witnesses"])
     if missing:
         return goals,missing,None,[],{}
+    return link(execution,goals,proof,lines)
+
+
+def violation_module(raw,execution):
+    record = execution[-1]
+    if record["status"]!="counterexample" or record["exit"].get("reason")!="infeasible_point":
+        raise ValueError("expected a failed point")
+    goals,proof = machine_violation.module(raw,record["output"]["point"]["x"])
+    return link(execution,goals,proof,{},["ORProof.SparseViolation.refute"])
+
+
+def link(execution,goals,proof,lines,extra=()):
+    data,_,program,instance,record = execution
+    xs = record["output"]["point"]["x"]
     enc = stack_machine.Encode.from_program(program,instance)
     if list(enc.params)!=["bias","m","n","size","a","b","cost"]:
         raise ValueError("unknown machine input order")
@@ -104,6 +117,7 @@ def linked_module(raw,goal,proposal,execution):
     control_start = code.count("\n")+1
     code += controls
     names += ["ORProof.SparseControl.bind","controlCatalog","checkedVisits","controlCovered"]
+    names.extend(extra)
     claim = goals[-1]["claim"].removeprefix("∃ original, ")
     position = code.count("\n")+1
     code += f"""theorem inputLink : sourceMachine.inputs = ORProof.SparseMachine.inputs inputModel := by
@@ -134,6 +148,7 @@ run_cmd ORProof.audit `certifiedResult
 def protocol():
     sources = [Path(__file__), ROOT/"library/p7/SparseMachine.lean",Path(stack_machine.__file__),
                Path(trace_goals.__file__),trace_goals.LIB,
+               Path(machine_violation.__file__),machine_violation.LIB,
                ROOT/"examples/contracts/family_feasible.json", ROOT/"examples/analysis/offline.json"]
     return dict(sparse=po.protocol(),files={f.name:packing.digest(f.read_bytes().replace(b"\r\n",b"\n"))
                                            for f in sources},fuel=FUEL)
@@ -217,6 +232,21 @@ def audit(raw,submission,out,*,parent=None):
             failed = trace_goals.failed(record)
             if failed:
                 report.update(first_failure=failed["path"],control_failure=failed)
+            elif record["status"]=="counterexample" and record["exit"].get("reason")=="infeasible_point":
+                step = "violation"
+                report["toolchain"] = build()
+                goals,_,code,names,_ = violation_module(raw,execution)
+                folder = out/"violation"
+                folder.mkdir()
+                write(folder/"Generated.lean",code.encode())
+                status,axioms,log = kernel.audited_module(kernel.ROOT,code,names)
+                write(folder/"audit.log",log.encode())
+                item = dict(status=status,source=kernel.digest(code),obligations=goals)
+                report["violation"] = item
+                if status=="accepted":
+                    witness = machine_violation.witness(log)
+                    item.update(witness=witness,axioms=axioms)
+                    write(folder/"witness.json",encoded(witness))
         else:
             # Screening only. This does not classify algorithm originality.
             structure = [re.sub(r"\.num \(-?\d+\)",".num _",enc.proc(p)) for p in program.procedures]
