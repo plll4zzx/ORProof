@@ -6,6 +6,8 @@
 
 **v0.3.0-alpha candidate** · Research preview · Independent evaluation pending
 
+Use the optional [ORProof Agent](https://github.com/plll4zzx/ORProof-Agent) preview to check a fixed integer instance, run a candidate, and replay a Lean proof through a local MCP server or the Codex plugin.
+
 An algorithm can return the optimal answer on a benchmark and still lose inventory on a smaller order. ORProof lets people and agents keep the original model and its guarantee fixed, change the algorithm, and inspect which proof obligation breaks.
 
 The agent proposes a model, algorithm and proof. ORProof tracks inputs and revisions, executes the program and generates obligations. A solver can supply a candidate. Lean checks the mathematical claims for supported fragments. A successful run on one input and a theorem about every legal input have different evidence requirements.

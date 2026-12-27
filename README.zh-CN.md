@@ -6,6 +6,8 @@
 
 **v0.3.0-alpha 候选版**，用于研究与复现。独立验收待办。
 
+[ORProof Agent](https://github.com/plll4zzx/ORProof-Agent) 提供可选的研究用 Skill、本地 MCP 服务和 Codex 插件。当前预览版支持检查固定整数优化实例、运行候选算法和重放 Lean 证明。
+
 ![Agent 先交付样例答案，接入 ORProof 后根据反例修订算法，再交付答案和证明](docs/guides/images/agent-comparison-zh.gif)
 
 Fig. 1-1-1. 样例同样得到 23 分，接入 ORProof 后多验证了什么？
