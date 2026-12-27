@@ -8,15 +8,18 @@
 
 [English quick start](guides/quickstart.md) · [中文入门](guides/compose.md) · [项目进度交接](guides/handoff.md)
 
-继续开发请读[用多类难题检验通用能力](implementation-plan.md#117-用多类难题检验通用能力)和[三项自主研究实验与并行开发计划](implementation-plan.md#116-三项自主研究实验与并行开发计划)。交付条件见[升级方案](implementation-plan.md#115-稀疏证明算法研究与执行核验升级方案)。既有基线见 [M4.17 原文证明与求解联合计划](implementation-plan.md#114-m417-原文证明与求解联合计划)。通用程序、模型变换与独立未见题的评价方法见 [M4.16 三阶段实施方案](implementation-plan.md#1132-m416-三阶段实施方案)。
+**继续开发。** 从[五条研发线](implementation-plan.md#118-五条研发线的实施与验收)选择任务，按[通用能力缺口台账](development-status.md#174-通用能力缺口台账)查已有证据。当前先复现类型错误与数学反例，再处理稀疏投影和原始模型的对应。各工作包的[验收条件](implementation-plan.md#1186-交付顺序与退出条件)单独列出。
 
-研究定位见[自主研究的成功判据](requirements.md#18-agent-自主研究的成功判据)。外部对照见[LLM4MIP 八题](implementation-plan.md#1139-八个公开实例的分组复核)和[实验 E1 至 E8](implementation-plan.md#11310-实验顺序与结论边界)。
+Table 1-1-1. 按读者目标选择入口。
 
-要用自己的算法复核原保证，请看[通用组件与自动核验](guides/compose.md)。首次试用请看[预览版快速体验](guides/preview.md)。只需 Python 3.11 即可运行三个算法并找到反例，配置 Lean 后可以进一步核对全输入保证。
-
-**[工程整理 R1 至 R8](development-status.md#18-工程整理与兼容性复核)已有定向验收记录。** [目录职责](guides/maintenance.md)说明新实现、研究实验、测试和旧版复核的位置。程序从[统一入口](guides/agent.md#1720-统一检查执行和证明)开始。先看[最新状态](development-status.md#11-里程碑进度)，再看[验收条件](implementation-plan.md#11-怎样阅读计划)。M5 暂缓，M4.7 和 M4.8 的独立验收仍待办。
-
-[研究与基础设施分工](architecture.md#15-研究决策和基础设施的边界)与[失败归因](detailed-design.md#13-失败归因和对照输入)适用于全部实验。历史版命令及结果按[阶段档案](legacy/README.md)复核。
+| 想做什么 | 从这里开始 | 接下来核对 |
+| --- | --- | --- |
+| 运行示例或替换算法 | [快速体验](guides/preview.md) | [组件与自动核验](guides/compose.md) |
+| 恢复开发环境 | [换机指南](guides/commands.md#11-在新电脑恢复工作区) | [当前工程基线](legacy/README.md#1-按阶段查阅)与[目录职责](guides/maintenance.md) |
+| 理解研究定位 | [自主研究成功判据](requirements.md#18-agent-自主研究的成功判据) | [系统分工](architecture.md#15-研究决策和基础设施的边界)与[失败归因](detailed-design.md#13-失败归因和对照输入) |
+| 核验程序和数学结论 | [统一命令](guides/agent.md#1720-统一检查执行和证明) | [局部核验与向量重放](guides/agent.md#17620-对齐局部问题并重放向量赋值) |
+| 查当前结果与限制 | [最新研究证据](development-status.md#173-整向量重放与局部问题对齐) | [里程碑进度](development-status.md#11-里程碑进度)与[历史档案](legacy/README.md) |
+| 设计对照实验 | [公开八题](implementation-plan.md#1139-八个公开实例的分组复核)与[实验 E1 至 E8](implementation-plan.md#11310-实验顺序与结论边界) | [多轮反馈对照](implementation-plan.md#1184-多轮自主修订与反馈对照)与[独立验收](implementation-plan.md#1185-公开研究对照与独立验收) |
 
 M1 至 M5 表示用户能力的交付顺序。R、Q 和 S 分别追踪功能、质量和安全需求，P、F0 和 I1 用于定位工作包，B 用于定位验收问题。旧工作包的案例可复用，里程碑按独立退出条件判定。
 
@@ -24,7 +27,7 @@ M1 至 M5 表示用户能力的交付顺序。R、Q 和 S 分别追踪功能、�
 
 了解非线性、凸、随机、在线、多目标优化、动态规划与大规模分解，先查[目前支持到哪一步](development-status.md#13-七类扩展的现状)，再查[各自的验收任务](implementation-plan.md#67-七类扩展怎样进入路线)。
 
-Table 1-1-1. 根目录的六份长期文档。
+Table 1-1-2. 根目录的六份长期文档。
 
 | 文件 | 回答的问题 | 什么时候更新 |
 | --- | --- | --- |

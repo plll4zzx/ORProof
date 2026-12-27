@@ -1,6 +1,6 @@
 # ORProof 命令与示例索引
 
-> 写作日期：2026-12-25
+> 写作日期：2026-12-27
 >
 > 范围：从符号模型到公开基准的重放入口。命令均从仓库根目录执行。
 
@@ -26,13 +26,14 @@ Table 1-1-1. 按要执行的任务选择入口。
 | 检查模型重构、解恢复与求解器响应 | [生产排程](../examples/production.md)、[外部求解](backend.md) | 2.4、2.17、2.19、2.20、2.26、2.27、2.48、2.49 |
 | 评价邻域、修改算法和组合证明 | [局部搜索](../examples/local-search.md)、[顶点覆盖](../examples/vertex-cover.md) | 2.18、2.21 至 2.25、2.28 |
 | 接入 Agent | [机器协议](agent.md) | 2.29 至 2.32、2.44 至 2.47 |
+| 复核最新研究 | [局部最优与向量赋值](agent.md#17620-对齐局部问题并重放向量赋值)、[定价下界](agent.md#17613-重放多层下界和局部分离实验) | Agent 指南 17.6.20、17.6.13 |
 | 重放已冻结研究 | [归档版本](../legacy/README.md#10-文档路径与验收基线迁移)、[选址](../examples/facility-location.md) | 2.33 至 2.39 |
 
 当前源码在干净副本中用下列命令核对。历史命令中带有旧摘要时须使用对应版本。
 
 ```powershell
 python -B -m checks.trace --require-current
-python -B -m checks.freeze --expect 9af46554d38d6fb6cbf18680eacc8a1263275e6fb4cedb2be5b25f05a3890c11
+python -B -m checks.freeze --expect 1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c
 ```
 
 ### 1.1 在新电脑恢复工作区
@@ -61,11 +62,11 @@ Set-Location ORProof
 
 环境诊断检查 Git 历史、工具版本、输入和归档。快速复核检查当前源码清单、需求索引、迁移测试，重放 Lean 定理并重建冻结结论。每次输出到新的 `.tools/verify-*` 目录。查看 `verdict.json` 中的提交、待验项和计数。冻结候选 `bcee359` 应显示 104 条通过、36 条待验及 `PENDING`。复现此状态后可按[交接说明](../../AGENTS.md)继续工作。
 
-当前主测试使用 Python 3.11。历史作业车间回执单独绑定 Windows CPython 3.9.12 的原始构建。若主解释器不同，在上述快速复核后，用[当前清单](../legacy/README.md#232-互补分支决策重放)运行以下 PowerShell 命令。先设置 `ORPROOF_BASELINE`，并确保 Lean 工具链的 `bin` 在 `PATH` 中。原生执行测试在 Windows 使用 Lean 随附的 Clang 或 MinGW GCC。
+当前主测试使用 Python 3.11。历史作业车间回执单独绑定 Windows CPython 3.9.12 的原始构建。若主解释器不同，在上述快速复核后，用[当前清单](../legacy/README.md#234-研发方案与文档入口)运行以下 PowerShell 命令。先设置 `ORPROOF_BASELINE`，并确保 Lean 工具链的 `bin` 在 `PATH` 中。原生执行测试在 Windows 使用 Lean 随附的 Clang 或 MinGW GCC。
 
 ```powershell
 $historical = Resolve-Path .tools/m1-runtime/python.exe
-python -B -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --jsp-python $historical --output .tools/regression-232.json
+python -B -m checks.regression --require-current --by-module --expect $env:ORPROOF_BASELINE --jsp-python $historical --output .tools/regression-234.json
 ```
 
 若原始构建位于其他目录，将第一行改为实际位置。每次使用新输出路径。只有 `tests.test_p7_jsp_replay` 使用该解释器。模块及测试名称由主解释器统一发现，结果缺项、版本不符或执行期间文件变化都不能通过。选项省略时全部使用主解释器。

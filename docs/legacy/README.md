@@ -1,12 +1,12 @@
 # ORProof 阶段档案
 
-> 写作日期：2026-12-26
+> 写作日期：2026-12-27
 >
 > 范围：历史判断、原始实施顺序与旧冻结命令。
 
 ## 1. 按阶段查阅
 
-[当前工程基线](#233-整向量赋值) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
+[当前工程基线](#234-研发方案与文档入口) · [基准与兼容命令](../guides/maintenance.md) · [历史开发记录](milestones/early.md)。以下章节标题保留原锚点，点击进入对应分卷。
 
 [公开基准阶段归档](p7-public/README.md)保存语言研发调整前的五份设计与台账快照，以及四份实验报告。以下记录保留当时的结论。复核当前实现请回到[文档总览](../README.md)和[开发状态](../development-status.md)。
 
@@ -1033,4 +1033,16 @@ python -B -S -m unittest -v tests.test_p7_split_replay
 export ORPROOF_BASELINE=6ee2f349a0820626426a0bbad463727e9b4cf6517d0026042e0364b4cb7554a3
 python -B -m checks --expect "$ORPROOF_BASELINE"
 python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_p7_stack_copy
+```
+
+## 234. 研发方案与文档入口
+
+[前版清单](../../tests/p7/p7-research-guide.lock.json)保留提交 `f7bc07d` 的清单 233，标识为 `6ee2f349a0820626426a0bbad463727e9b4cf6517d0026042e0364b4cb7554a3`。[工程差异表](../../tests/p7/engineering.json)的 `research-guide` 仅变更受保护的中英文 README 与归档索引，仍为 1221 项。证明后端、研究协议和历史结果均未修改。新入口见[研发方案](../implementation-plan.md#118-五条研发线的实施与验收)和[能力台账](../development-status.md#174-通用能力缺口台账)。
+
+```bash
+export ORPROOF_BASELINE=1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c
+python -B -m checks --expect "$ORPROOF_BASELINE"
+python -B -m checks.layout
+python -B -m checks.trace --require-current
+python -B -m unittest tests.test_p7_layout tests.test_p7_relocation tests.test_traceability tests.test_preflight tests.test_p7_stack_copy
 ```

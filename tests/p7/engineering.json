@@ -1614,5 +1614,23 @@
         "cec51fead1676e5b43a8a04bd97709f7d0f0be2e353a18b3d4535d10af3c601b"
       ]
     }
+  },
+  "research-guide": {
+    "before": "6ee2f349a0820626426a0bbad463727e9b4cf6517d0026042e0364b4cb7554a3",
+    "after": "1c9b23359f1586eee5e585a8e2febc0e39e53f1b77140c9117ad9d308bf7529c",
+    "delta": {
+      "README.md": [
+        "99c1f8749c173d3bbf21f91e0ae8e15d4e74eec522a837c12b65702460633411",
+        "f252bd1465d83ecf59d9ed57fb2312f920483f99184d588facae008d84eba026"
+      ],
+      "README.zh-CN.md": [
+        "f95ee07ee5acd21fe0a1ca0a1be459814abee74e8a0c5cc02898bf904ea58a74",
+        "4f03b9981a481ac4c952e14214b67e0642f9e1947ecc418294cd0173e7df7977"
+      ],
+      "archive/registry.json": [
+        "fedeb3106654458dcd231edd06af7aa8435428e6605f4e5da05c187e942efb3d",
+        "ba59244b24b2874a2e8c40c273d095b53efb819d39af5571a61be6fea5fa70e4"
+      ]
+    }
   }
 }
