@@ -35,6 +35,18 @@ class PriceReplay(TestCase):
         self.assertEqual(packing.digest(path.read_bytes()),
                          "0b3c3351e970836a027d43ba3b6f9b769b6258d246e49ed1694b485f5434f9cb")
 
+    def test_refined_identity_keeps_prices_but_replaces_support(self):
+        folder = Path(__file__).resolve().parents[1]/"examples/p7/miplib"
+        before = json.loads((folder/"pricing.json").read_bytes())
+        raw = (folder/"pricing-refined.json").read_bytes()
+        self.assertEqual(packing.digest(raw),
+                         "4b0ba3475999740849afd9835a862b0ec7c14ff9bca88a0c50d2a0e163c723a5")
+        after = json.loads(raw,object_pairs_hook=packing.unique)
+        self.assertEqual(after["model"],before["model"])
+        self.assertEqual(after["prices"],before["prices"])
+        self.assertNotEqual(after["cuts"],before["cuts"])
+        self.assertEqual((len(after["cuts"]),len(after["groups"])),(335,11))
+
     def test_integer_rounding_and_prices(self):
         triangle = dict(model=packing.digest(COVER),cuts=[],prices=[],
                         groups=[dict(scale=2,weights=[[0,1],[1,1],[2,1]],form=[[0,1],[1,1],[2,1]])])
