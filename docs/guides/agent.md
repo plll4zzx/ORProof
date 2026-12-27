@@ -2109,3 +2109,39 @@ done
 ```
 
 输出的 `report.json` 包含标准化区间、模块摘要、声明和公理清单。`link.log` 的 `projection_checked` 由运行时对应检查给出。范围与测量见[开发状态](../development-status.md#170-两次执行的联合证明与同预算定价)。
+
+### 17.6.18 重放公开隔离试验
+
+**材料。** 组织者存档 `public-pilot.zip` 的 SHA-256 为 `063932387f4c4105ec9be8ff88244020eb5817502a05cca495ea6248a53e4aa1`。存档包含答案和失败记录，不能整包分发给参与者。第四版底稿来自 `05f6eee`。分发入口为 `c8f3c7d`，复核用 `09e4aee` 和[清单 232 的环境](../legacy/README.md#232-互补分支决策重放)。未随源码提交本地证据包。
+
+令 `archive` 指向包文件，`out` 为新建的仓库外目录。以下 Bash 命令从仓库根目录执行。先核对独立摘要，再解包。复核用的快照摘要和分发摘要不能互换。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+echo "063932387f4c4105ec9be8ff88244020eb5817502a05cca495ea6248a53e4aa1  $archive" | sha256sum -c -
+mkdir "$out"
+base="$out/record"
+python -B -m zipfile -e "$archive" "$base"
+snap=705b07fa5e4efd3991155233c9f8b5fb501bbd52408579987dbd76a0207eefd1
+python -B -m tests.p7.machine_public_review "$base/public" "$base/snapshot.json" \
+  --expect "$snap" --study "$base/frozen-v4" --out "$out/review"
+python -B -m tests.p7.machine_public_goals "$base/public" "$base/snapshot.json" \
+  "$out/graphs.json" --expect "$snap"
+python -B -m tests.p7.machine_public_transfer "$base/public/assignment2/17/C/0/response.json" \
+  "$out/transfer" --expect 3410667537b47228a2454ebc0d4f5f825eb6f0501198ca26304538567092cf59
+python -B -m unittest tests.test_p7_machine_public tests.test_p7_machine_outcomes
+```
+
+**核对结果。** [复核入口](../../tests/p7/machine_public_review.py)按文件摘要、分发提示、参与者标识、父回执、回复和历史请求逐项检查。在新目录重新调用 Lean。查看 `review/outcomes.json` 的 `states`、`results` 和 `groups`。仅有逐题配对才能比较，未提交项不得计负。[义务检查](../../tests/p7/machine_public_goals.py)输出与撤证结果见 `graphs.json`。[扫描实验](../../tests/p7/machine_public_transfer.py)的 `ablation.json` 保留三条违反行和两次只获上界的结果。实际计时随机器变化，比较时另核对请求身份、轨迹、状态与界。
+
+**联合重放。** 选择题使用详细反馈组的真实修订。扫描实验使用开发者准备的改价模型、截短程序和证书。按[联合入口](#17617-联合核验两次执行与严格改进)重放同一模型上的两次执行。
+
+```bash
+python -B -m tests.p7.machine_transition "$base/joint/selection/initial" "$out/selection" \
+  --expect 3df13067d346408876465812f070cff12300486f563d9b4058a0c8fd3a84bdc0 --replay
+python -B -m tests.p7.machine_transition "$base/joint/scan/initial" "$out/scan" \
+  --expect b37b9948f10e15543190828ed7c3e34854784ebae5a79e172889b32147c6743c --replay
+```
+
+**隔离范围。** [分发入口](../../tests/p7/machine_public.py)对应的 `public/delivery.json` 摘要为 `2935f71b4a36302853272ef03a3c6efe2d3cd8c913b40e0a18f74a8d14369c59`。每组只接收自己的 `prompt.txt` 和本组允许的反馈。转录时间和参与者标签由组织者登记，摘要只能固定已记录的内容。没有独立计量的运行不得补写正式资源回执。后续有可审计资源记录时，沿用[会话入口](#17616-核对不可行点与分组成绩)另建登记表。公开试验范围和结果见[开发状态](../development-status.md#171-第四版公开题的隔离试验与扫描反例)。
