@@ -6,6 +6,26 @@ from tests.p7.machine_transfer import study_cases, trial, variant
 
 
 class Transfer(unittest.TestCase):
+    def test_row_scan_inner_restart_and_capacity_conflict(self):
+        from tests.p7.machine_rows import cases, SOURCE
+        inputs = list(cases())
+        self.assertEqual(len(inputs),10)
+        for label,raw,ref,parent in inputs:
+            with self.subTest(label=label):
+                self.assertEqual(ref["source"],SOURCE)
+                self.assertEqual(parent is None,label=="collision")
+                data,_,program,_,run = trial.execute(raw,SOURCE)
+                if label=="collision":
+                    self.assertEqual(run["status"],"counterexample")
+                    self.assertEqual(run["exit"]["reason"],"infeasible_point")
+                    continue
+                self.assertEqual(run["status"],"execution_checked")
+                index = trial.trace_goals.outline(program,run)
+                outer,inner = [s["pc"] for s in index["sites"] if "invariants" in s]
+                self.assertNotEqual(outer,inner)
+                ranks = [v["rank"] for v in index["visits"] if v["pc"]==inner]
+                self.assertEqual(ranks,list(range(data["n"],-1,-1))*sum(b<0 for b in data["b"]))
+
     def test_same_program_on_renamed_and_reordered_data(self):
         for label,raw,ref in study_cases():
             with self.subTest(label=label):
