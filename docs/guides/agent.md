@@ -1,6 +1,6 @@
 # Agent 修订与核验指南
 
-> 写作日期：2026-12-26
+> 写作日期：2026-12-27
 >
 > 范围：以 JSON Lines 查询目标、提交修改、重验、恢复中断并比较数学保证。
 
@@ -1832,4 +1832,82 @@ done
 python -B -m tests.p7.span_phases "$m" .tools/span-phases --columns 512 --windows 10 50 60 79
 python -B -m tests.p7.span_phases "$m" .tools/span-index --columns 512 --windows 10 50 --row-index
 python -B -m tests.p7.span_prefix "$m" --columns 512 --width 16 --jobs 2 --fuse --chars --out .tools/span-chars
+```
+
+### 17.6.12 从执行轨迹重放小型 MPS 的最优性
+
+**适用范围。** [实验入口](../../tests/p7/machine_trial.py)接收确定性的单文件 ORProof 程序、二元最小化 MPS 和证明材料。原模型最多 64 列、64 条声明约束，另有变量上下界。此处使用小型稠密输入，排班题继续走[大模型分组证明](#17611-核对分组定价分支与界传递)。只对输入实例核验。未将多个实例上的成功推广为问题族定理。
+
+**程序接口。** 令 $n$ 为列数，$m$ 为展开后的约束数，$\mathrm{size}=mn$。程序读取 `n`、`m`、`size`、目标常数 `bias`、目标系数 `cost`、按行排列的矩阵 `a` 和右端 `b`。变量和输入向量从 0 计数。等式展开为正反两个方向，随后每列附下界和上界。返回长度为 $n$ 的二元向量 `x`。提交对象包含 `source`、`parts` 和 `witnesses`。点和费用从执行中提取，不允许另交答案。分组证书的常数和变量索引沿用第 17.6.11 节。
+
+**证明边界。** 运行时只检查可行性，关闭穷举最优点的反馈。Lean 从 MPS 字节重建约束表，核对栈机输入、执行事件、费用和输出点。[连接定理](../../library/p7/SparseMachine.lean)将相同输入和相同输出绑定到唯一核验轨迹。最终的 `certifiedResult` 要求轨迹、可行点与全局下界引用同一模型。缺少有效下界时独立重放上界。检查 `report.json` 中的 `lower`、`upper`、`optimal` 和 `feasibility`。源码解析和向类型化控制流的编译仍有运行时信任，详见 `frontend_correspondence`。
+
+**从公开样例复核。** Bash 示例在含完整工具链的新检出中运行。先按[清单 232](../legacy/README.md#232-互补分支决策重放)设置环境。每次使用空输出目录。演示中的摘要来自本机，外部复核应使用另行保存的请求摘要。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m unittest -v tests.test_p7_machine_trial
+python -B - <<'PY'
+from pathlib import Path
+from tests.p7.machine_controls import public_cases
+from orproof.packing_search import encoded
+
+out = Path(".tools/public-machine")
+out.mkdir(parents=True)
+name, raw, candidate = next(public_cases())
+(out/"model.mps").write_bytes(raw)
+(out/"candidate.json").write_bytes(encoded(candidate))
+PY
+d=.tools/public-machine
+python -B -m tests.p7.machine_trial "$d/model.mps" "$d/first" --submission "$d/candidate.json"
+pin=$(python -B -c 'import json,sys;print(json.load(open(sys.argv[1]))["request"])' "$d/first/report.json")
+python -B -m tests.p7.machine_trial "$d/first" "$d/cold" --replay "$pin"
+```
+
+**分组与修订。** [分发程序](../../tests/p7/machine_study.py)先固定接口、工具版本、初始输入、种子及预算，再核验每题的完整参考和初始失败。相同的输入只核验一次并冷重放，不为种子重复计数。[选择题校准样例](../implementation-plan.md#1163-怎样判断系统自动识别了该证明什么)仅限开发，所有分组使用其他输入。旧版 `public-machine-study-v1` 留作诊断，禁止分发。组织者应等第二版 `plan.json` 生成并核对后再分发。
+
+```bash
+python -B -m tests.p7.machine_study prepare .tools/public-study
+```
+
+Table 17-6-12-1. 每位参与者只获得一个输入包及独立保管的包摘要。
+
+| 路径末段 | 参与者可见材料 | 修订约束 |
+| --- | --- | --- |
+| `A` | 原题、接口、预算、完整程序和证书 | 固定参考 |
+| `B` | 原题、接口、预算和剥离证明后的算法骨架 | 保持算法，补全证明 |
+| `C` | 原题、接口和预算 | 自行构造程序和证明 |
+| `fixed` | 给定首版、是否通过及经核验的界 | 固定程序源码 |
+| `minimal` | 与固定组相同 | 可修订程序和证书 |
+| `detailed` | 另有失败位置、状态及缺失义务 | 可修订程序和证书 |
+
+反馈实验中的 `proof` 和 `algorithm` 分别表示人为注入的证明错误和决策错误。组织者保存每位参与者的完整有序历史，JSON 数组元素为 `candidate` 与 `rationale`。后者记录算法来源、决策依据和修改理由。下列命令由组织者运行。传给参与者的只有最新一轮的 `feedback.json`。
+
+```bash
+python -B -m tests.p7.machine_study submit "$packet" "$history" "$out" --expect "$packet_pin"
+```
+
+参与者不得访问组织者目录、其他组材料、旧回执或参考源码。使用新的隔离环境，并由外部运行方记录 Agent 版本、输入、时长、令牌、内存、线程、调用及所有提交。分发脚本只能检查包、程序限制、提交次数和本地核验耗时。它不能强制隔离对话，不能证明外部预算一致，也不能证明提交前未删除失败轮次。结构摘要抹去局部变量名和数值，只供初筛，研究结论还须核对真实轨迹和移除结构改动后的结果。
+
+**归档复核。** 生成和提交须使用同一份干净源码、工程基线和工具链。本轮分发版本为 `dee4026`，另在 `8acb534` 加入[复查工具](../../tests/p7/machine_review.py)。组织者在复查版本中运行以下命令。令 `study` 指向前一命令生成的目录，`plan_pin` 取自另行保管的 `plan.json` 摘要。运行耗时参与组内预算分配，重新生成会得到新摘要。
+
+```bash
+python -B -m tests.p7.machine_review review "$study" --expect "$plan_pin" > review.json
+python -B -m unittest -v tests.test_p7_machine_review
+```
+
+复查程序核对披露字段、剩余预算、首版、请求、冷重放产物和实际执行，重新生成对应的 Lean 源码。报告逐项列出实例定理、依赖和分支事件。它不重新调用 Lean，数学结论仍须用上面的 `--replay` 入口重放。原始包的独立摘要、受控分发和预算凭据由组织者另存。
+
+**开发者修订对照。** 以下命令重建已知错误，保存修改理由，在新目录中修订并分别冷重放。读 `chain.json` 中的父请求、执行分支、费用与界。第三组从同一程序移除一层循环，保留初始选择，再恢复原程序。三组均使用已知材料，不计为参与者提交。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m tests.p7.machine_review repair cover1 proof .tools/fix-proof
+python -B -m tests.p7.machine_review repair assignment1 algorithm .tools/fix-rule
+for task in choose2 choose3 choose4
+do
+  python -B -m tests.p7.machine_review repair "$task" ablation ".tools/loop-$task"
+done
 ```
