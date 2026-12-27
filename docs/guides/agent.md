@@ -2054,3 +2054,58 @@ python -B -m unittest -v tests.test_p7_machine_outcomes
 ```
 
 读 `outcomes.json`。程序保留各轮请求和原始资源账，另做冷重放，复查耗时单独计算。逐题、逐种子分别比较是否闭合最优性和最终上界。上界较低者胜。无有效上界时不比较费用。未提交、未结束、执行失败或超限的条件不能凑成平局。程序与轨迹都不变且闭合原费用时，才将该次变化记为补证。同题中程序和轨迹发生变化且上界严格下降时，才记录决策改进。开发者对照、模拟用量和未获外部见证的会话都不足以证明 Agent 自主性、隔离或详细反馈的稳定增益。
+
+### 17.6.17 联合核验两次执行与严格改进
+
+**输入和版本。** 先按[第四版对照](#17616-核对不可行点与分组成绩)保留 `overlap` 与 `capacity` 两个开发者目录，令 `previous` 指向它们的父目录。以下 Bash 命令使用[清单 232 的环境](../legacy/README.md#232-互补分支决策重放)，各步共用仓库外的证据根目录 `out`。在 `12f4ca6` 运行第一步，在 `b05e313` 运行第二步，在 `73a76f4` 运行测试。
+
+```bash
+set -e
+export LEAN_NUM_THREADS=1
+python -B -m tests.p7.machine_marginal "$previous" "$out/pairs"
+python -B -m tests.p7.machine_transition_controls "$previous" "$out/negatives"
+python -B -m unittest -v tests.test_p7_machine_transition
+```
+
+**单项重放。** [联合入口](../../tests/p7/machine_transition.py)从前一份 `request.json` 和 `input.mps` 重新执行旧程序。新提交只包含 `source`、`parts` 和 `witnesses`。初始费用、两个返回向量、交换列和局部向量由执行记录给出。以下命令在 `12f4ca6` 的副本中重放。若只重放已归档的联合请求，第二条命令不需要旧版目录。在独立记录中查取 `parent_pin` 和 `joint_pin`，分别对应旧的最优性请求和新的联合请求。
+
+```bash
+python -B -m tests.p7.machine_transition "$previous/overlap/shared/initial" "$out/single" \
+  --expect "$parent_pin" --submission "$out/pairs/shared/proposal.json"
+python -B -m tests.p7.machine_transition "$out/pairs/shared/initial" "$out/recheck" \
+  --expect "$joint_pin" --replay
+```
+
+查看 `prior.json` 和 `current.json` 的 `output`，与 `report.json` 的 `exchange` 对照。检查 `Generated.lean` 中的 `priorInput`、`Earlier.controlCovered`、`controlCovered` 和 `certifiedTransition`，核对两次执行都绑定到同一解码模型。平局只说明这次严格改进义务不成立。联合入口没有重新签发单独的可行上界，不应将其空界解读成旧解失效。
+
+**同时间上限的定价对照。** 令 `m` 和 `c` 为[排班原文和初始证书](#17613-重放多层下界和局部分离实验)。在 `2b53105` 中运行，两个搜索串行使用相同的 90 秒上限、种子、初始乘子、局部分离轮数和单线程设置。首轮加载文件在计时前完成。不同版本的生成器摘要应分别保留。
+
+```bash
+python -B -m tests.p7.pricing_budget "$m" "$c" "$out/timed" --seconds 90 --seed 17
+```
+
+[定价计时入口](../../tests/p7/pricing_budget.py)在每轮分离后写出完整候选，保存后检查时间。事件超时后停止，不采纳未完成的轮次和超时文件。一次工具调用可能越过截止点，实际退出时间另记。核对 `registration.json`、`history.jsonl` 中的 `late` 和 `result.json` 中的 `checkpoints`。浮点排序只用于选择待验候选。数学结论另按[定价重放](#17613-重放多层下界和局部分离实验)检查，计时不含 Lean。
+
+**核验实际选中的证书。** 令 `x` 为费用 115 的原可行点。分别从两份 `result.json` 的 `best` 读取候选文件名，核对候选摘要和搜索登记表。下列命令使用独立目录，不能用同分候选的回执替代。工具另需 HiGHS 和 Lean。预算检查在 `d687aeb` 运行，搜索和证明在 `2b53105` 运行。
+
+```bash
+python -B -m unittest -v tests.test_p7_pricing_budget tests.test_p7_local_pricing
+for arm in walk fixed
+do
+  folder="$out/timed/$arm"
+  file=$(python -B - "$folder" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+
+folder = Path(sys.argv[1])
+candidate = json.loads((folder/"result.json").read_bytes())["best"]
+file = folder/candidate["file"]
+assert hashlib.sha256(file.read_bytes()).hexdigest() == candidate["digest"]
+print(file)
+PY
+  )
+  python -B -m tests.p7.pricing_replay "$m" "$x" "$file" "$out/proof-$arm" --jobs 4
+done
+```
+
+输出的 `report.json` 包含标准化区间、模块摘要、声明和公理清单。`link.log` 的 `projection_checked` 由运行时对应检查给出。范围与测量见[开发状态](../development-status.md#170-两次执行的联合证明与同预算定价)。
